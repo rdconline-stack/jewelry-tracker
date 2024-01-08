@@ -1,0 +1,72 @@
+<script lang="ts" setup>
+
+const menu : Ref<any[]> = ref([
+  {
+    title: 'List',
+    icon: 'mdi-note-text-outline',
+    link: '/'
+  },
+  {
+    title: 'Item',
+    icon: 'mdi-tray-full',
+    link: '/tracker_item'
+  }
+])
+const profile: Ref<any> = ref({
+  firstname: 'Chhorn',
+  lastname: 'Sarun',
+  coverBackground: 'https://cdn.vuetifyjs.com/images/john.png'
+})
+
+const logout = () => {
+  alert('lg out!')
+}
+</script>
+
+
+<template>
+  <v-layout>
+  <v-app-bar
+      color="primary"
+      density="compact"
+      elevation="0"
+  >
+    <template v-slot:prepend>
+      <v-btn variant="tonal" icon="mdi-home"></v-btn>
+    </template>
+    <template v-slot:append>
+      <template v-for="m in menu">
+        <v-btn variant="text" :prepend-icon="m.icon" :text="m.title" :to="m.link"></v-btn>
+        &nbsp;
+      </template>
+      <v-divider vertical="" class="ma-3" thickness="5"></v-divider>
+
+      <div class="py-2">
+        <v-menu location="bottom">
+          <template v-slot:activator="{props}">
+            <v-btn v-bind="props" :text="profile?.firstname + profile?.lastname" variant="tonal">
+              <template v-slot:append>
+                <v-avatar size="30">
+                  <UtilImage :src="profile?.coverBackground" />
+                </v-avatar>
+              </template>
+            </v-btn>
+          </template>
+          <v-card>
+            <v-btn append-icon="mdi-export" block="" color="error" text="Logout"
+                   @click="logout"
+                   variant="tonal"></v-btn>
+          </v-card>
+        </v-menu>
+      </div>
+    </template>
+
+  </v-app-bar>
+  <v-main>
+    <slot></slot>
+  </v-main>
+
+  </v-layout>
+</template>
+
+<style scoped></style>

@@ -1,0 +1,4 @@
+$font: 'Plus Jakarta Sans', 'Siemreap', sans-serif !default;
+@use 'vuetify' with (
+$body-font-family: $font
+);
