@@ -1,9 +1,9 @@
 <script setup lang="ts">
-
+const dialog = ref(false);
 </script>
 
 <template>
-  <div class="d-flex flex-row pa-3">
+  <div class="d-flex flex-row pa-3 align-center">
     <v-sheet width="220" class="pr-1">
       <v-dialog width="auto">
         <template v-slot:activator="{props}">
@@ -86,11 +86,55 @@
     <v-sheet class="pl-1">
       <v-btn variant="flat" icon="mdi-magnify"></v-btn>
     </v-sheet>
+    <v-sheet class="flex-fill text-end">
+      <v-dialog
+          v-model="dialog"
+          fullscreen=""
+          :scrim="false"
+          transition="dialog-bottom-transition"
+      >
+        <template v-slot:activator="{props}">
+          <v-btn v-bind="props" prepend-icon="mdi-plus" text="add list" color="indigo" variant="flat" size="large"></v-btn>
+        </template>
+        <v-card>
+          <v-toolbar
+              density="comfortable"
+          >
+            <v-btn
+                icon
+                dark
+                @click="dialog = false"
+            >
+              <v-icon>mdi-close</v-icon>
+            </v-btn>
+            <v-toolbar-title class="text-body-1">បង្កើតបញ្ជីជាង</v-toolbar-title>
+            <v-spacer></v-spacer>
+            <v-toolbar-items>
+
+            </v-toolbar-items>
+          </v-toolbar>
+          <v-row dense="" class="ma-0">
+            <v-col cols="7">
+              <JewelryTable />
+            </v-col>
+            <v-divider vertical=""></v-divider>
+            <v-col>
+              <EntryPickedTable />
+            </v-col>
+
+          </v-row>
+
+        </v-card>
+      </v-dialog>
+    </v-sheet>
   </div>
   <v-divider> </v-divider>
   <EntryTable/>
 </template>
 
 <style scoped>
-
+.dialog-bottom-transition-enter-active,
+.dialog-bottom-transition-leave-active {
+  transition: transform .2s ease-in-out;
+}
 </style>

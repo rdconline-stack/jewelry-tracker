@@ -84,9 +84,9 @@ const loadItems = ({page, itemsPerPage, sortBy}) => {
       <span><br></span>
       {{useTimeAgo(item.created_at).value}}
     </template>
-    <template v-slot:item.created_by="{item}">
-     {{'hello'}}
-    </template>
+<!--    <template v-slot:item.created_by="{item}">-->
+<!--     {{'hello'}}-->
+<!--    </template>-->
     <template v-slot:item.photos="{item}">
       <div class="d-flex justify-center pa-1">
 
