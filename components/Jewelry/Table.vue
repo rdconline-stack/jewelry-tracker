@@ -1,4 +1,7 @@
 <script setup lang="ts">
+
+const emit = defineEmits(['selected']);
+const submit = inject('submit');
 const headers = ref([
   {title: 'Nº', align: 'start', key: 'index', sortable: false},
   {title: 'កូដ', align: 'start', key: 'code'},
@@ -36,6 +39,9 @@ const jewelries = await useFetch('/api/jewelry');
         <v-btn
             variant="flat"
             icon="mdi-magnify"
+            @click="()=>{
+              console.log(submit)
+            }"
         >
         </v-btn>
       </v-sheet>
@@ -85,6 +91,7 @@ const jewelries = await useFetch('/api/jewelry');
           text="PICK"
           color="warning"
           append-icon="mdi-text-box-plus-outline"
+          @click="emit('selected', item)"
       ></v-btn>
     </template>
   </v-data-table-virtual>

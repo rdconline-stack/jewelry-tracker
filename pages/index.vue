@@ -1,5 +1,20 @@
 <script setup lang="ts">
 const dialog = ref(false);
+const submit: Ref<any> = ref(
+    {
+      send_to: null,
+      jewelries: [],
+    }
+);
+
+provide('submit', submit);
+const onSelectedJw = (event: any) => {
+  submit.value.jewelries.push(event);
+}
+
+const search = ()=>{
+  console.log(submit.value.jewelries);
+}
 </script>
 
 <template>
@@ -84,7 +99,11 @@ const dialog = ref(false);
       ></v-text-field>
     </v-sheet>
     <v-sheet class="pl-1">
-      <v-btn variant="flat" icon="mdi-magnify"></v-btn>
+      <v-btn
+          variant="flat"
+          icon="mdi-magnify"
+          @click="search"
+      ></v-btn>
     </v-sheet>
     <v-sheet class="flex-fill text-end">
       <v-dialog
@@ -94,7 +113,8 @@ const dialog = ref(false);
           transition="dialog-bottom-transition"
       >
         <template v-slot:activator="{props}">
-          <v-btn v-bind="props" prepend-icon="mdi-plus" text="add list" color="indigo" variant="flat" size="large"></v-btn>
+          <v-btn v-bind="props" prepend-icon="mdi-plus" text="add list" color="indigo" variant="flat"
+                 size="large"></v-btn>
         </template>
         <v-card>
           <v-toolbar
@@ -115,11 +135,13 @@ const dialog = ref(false);
           </v-toolbar>
           <v-row dense="" class="ma-0">
             <v-col cols="7">
-              <JewelryTable />
+              <JewelryTable
+                  @selected=onSelectedJw
+              />
             </v-col>
             <v-divider vertical=""></v-divider>
             <v-col>
-              <EntryPickedTable />
+              <EntryPickedTable/>
             </v-col>
 
           </v-row>
@@ -128,7 +150,7 @@ const dialog = ref(false);
       </v-dialog>
     </v-sheet>
   </div>
-  <v-divider> </v-divider>
+  <v-divider></v-divider>
   <EntryTable/>
 </template>
 
