@@ -1128,6 +1128,14 @@
     "@vueuse/shared" "10.7.1"
     vue-demi ">=0.14.6"
 
+"@vueuse/math@^10.7.1":
+  version "10.7.1"
+  resolved "https://registry.npmjs.org/@vueuse/math/-/math-10.7.1.tgz"
+  integrity sha512-Oz9OHRK+NOVhkH4FfMkQu7cHkvPhSrb3gIE0tHN0OGYplRRFeiLQit/JOLJz85Xhaae+IezCmCt2MeoLaZdgVw==
+  dependencies:
+    "@vueuse/shared" "10.7.1"
+    vue-demi ">=0.14.6"
+
 "@vueuse/metadata@10.7.1":
   version "10.7.1"
   resolved "https://registry.npmjs.org/@vueuse/metadata/-/metadata-10.7.1.tgz"

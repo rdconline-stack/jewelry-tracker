@@ -1,3 +1,11 @@
+<script setup>
+
+
+const props = defineProps(['width', 'height', 'src', 'aspectRatio', 'cover', 'border', 'dialog']);
+const getSrc = computed(() => {
+  return props.src;
+});
+</script>
 <template>
   <v-dialog width="auto">
     <template v-slot:activator="{props}">
@@ -9,7 +17,7 @@
             :cover="cover"
             :aspect-ratio="aspectRatio"
             :src="getSrc || '/no-image.png'"
-            v-bind="props"
+            v-bind="dialog ? props : ''"
         >
           <template v-slot:placeholder>
             <div class="d-flex align-center justify-center fill-height">
@@ -34,15 +42,7 @@
   </v-dialog>
 </template>
 
-<script setup>
 
-
-const props = defineProps(['width', 'height', 'src', 'aspectRatio', 'cover', 'border']);
-const getSrc = computed(() => {
-  return props.src;
-});
-
-</script>
 
 <style scoped>
 

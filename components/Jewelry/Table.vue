@@ -67,11 +67,12 @@ const jewelries = await useFetch('/api/jewelry');
             :width="130"
             :src="item.photo_url"
             :cover="true"
+            :dialog="true"
         />
       </div>
     </template>
     <template v-slot:item.weight="{item}">
-      <strong class="text-indigo">{{item.weight_init}}</strong>
+      <strong class="text-indigo">{{ item.weight_init }}</strong>
     </template>
     <template v-slot:item.size="{item}">
       <strong>{{ item.grade }}-</strong>{{ item.size }}
