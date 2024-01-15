@@ -141,7 +141,9 @@ const search = ()=>{
             </v-col>
             <v-divider vertical=""></v-divider>
             <v-col>
-              <EntryPickedTable/>
+              <EntryPickedTable
+
+              />
             </v-col>
 
           </v-row>

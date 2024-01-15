@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 
 const emit = defineEmits(['selected']);
 const submit = inject('submit');
@@ -12,6 +12,11 @@ const headers = ref([
 ]);
 
 const jewelries = await useFetch('/api/jewelry');
+const isPicked = (item) => {
+  return submit.value.jewelries.some(j => {
+    return j.id === item.id
+  })
+}
 </script>
 
 <template>
@@ -92,6 +97,7 @@ const jewelries = await useFetch('/api/jewelry');
           text="PICK"
           color="warning"
           append-icon="mdi-text-box-plus-outline"
+          :disabled="isPicked(item)"
           @click="emit('selected', item)"
       ></v-btn>
     </template>

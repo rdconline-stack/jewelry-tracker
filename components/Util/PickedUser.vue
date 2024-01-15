@@ -1,10 +1,16 @@
-<script setup lang="ts">
-import type {User} from "~/utils/util";
-
+<script setup>
 const prop = defineProps(['label'])
-const users = await useFetch<User>('/api/user');
+const emit = defineEmits(['selected']);
+const {data: users} = await useFetch('/api/user');
 const selectedUser = ref(null);
-const roles = ref(['Assembly', 'Designer', 'Setting'])
+const roles = ref(['Assembly', 'Designer', 'Setting']);
+const user = computed(()=> {
+  if(selectedUser.value) {
+    return selectedUser.value.firstName + ' ' + selectedUser.value.lastName;
+  }
+  return '';
+})
+
 </script>
 
 <template>
@@ -13,6 +19,12 @@ const roles = ref(['Assembly', 'Designer', 'Setting'])
       density="comfortable"
       :label="label"
       hide-details
+      readonly=""
+      :model-value="user"
+      clearable=""
+      @click:clear="()=> {
+        selectedUser = null
+      }"
   >
     <template v-slot:append>
       <v-dialog width="auto" persistent="">
@@ -54,12 +66,12 @@ const roles = ref(['Assembly', 'Designer', 'Setting'])
                   border
                   class="pa-0 overflow-y-auto"
                   @update:selected="(event) => {
-                    console.log(event[0]);
+                    selectedUser = event[0];
                   }"
               >
 
                 <template
-                    v-for="(item, i) in users.data.value"
+                    v-for="(item, i) in users"
                 >
                   <v-list-item
                       :value="item"
@@ -68,17 +80,18 @@ const roles = ref(['Assembly', 'Designer', 'Setting'])
                     <template v-slot:prepend>{{ i + 1 }}. &nbsp;</template>
                     <template v-slot:title>
                       <strong>
-                        {{ item.firstname + ' ' + item.lastname }}
+                        {{ item.firstName + ' ' + item.lastName }}
                       </strong>
                     </template>
                     <template v-slot:subtitle>
                       {{ item.role }}
                     </template>
                     <template v-slot:append>
-                      <v-avatar size="40" v-if="item.avatar_url">
+                      <v-avatar size="50" >
                         <v-img
+                            v-if="item.avatarUrl"
                             cover=""
-                            :src="item.avatar_url"
+                            :src="item.avatarUrl"
                         ></v-img>
                       </v-avatar>
                     </template>
@@ -94,13 +107,15 @@ const roles = ref(['Assembly', 'Designer', 'Setting'])
               <v-btn
 
                   @click="isActive.value = false"
-              >close</v-btn>
+              >close
+              </v-btn>
               <v-spacer></v-spacer>
               <v-btn
                   variant="flat"
-                  disabled=""
+                  :disabled="!selectedUser"
                   @click="()=> {
-                    isActive.value = false
+                    isActive.value = false;
+                    emit('selected', selectedUser.id);
                   }"
               >
                 select

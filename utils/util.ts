@@ -1,7 +1,7 @@
 export type User = {
     id: number;
-    firstname: string;
-    lastname: string;
+    firstName: string;
+    lastName: string;
     role: string;
-    avatar_url?: string;
+    avatarUrl?: string;
 }

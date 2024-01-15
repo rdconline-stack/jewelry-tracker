@@ -1,6 +1,7 @@
 export default defineEventHandler( (event) => {
   return [
     {
+      id: 1,
       code: 'RDR-6165E2X-NR-002',
       grade: 'B2',
       size: '15',
@@ -11,6 +12,7 @@ export default defineEventHandler( (event) => {
       photo_url: 'https://uge6gadyak.execute-api.ap-southeast-1.amazonaws.com/c2/img/?path=testjw1703755463110.PNG&width=&height=&quot;'
     },
     {
+      id: 2,
       code: 'RDR5443-NR-002',
       grade: 'B2',
       size: '12',
@@ -21,6 +23,7 @@ export default defineEventHandler( (event) => {
       photo_url: 'https://uge6gadyak.execute-api.ap-southeast-1.amazonaws.com/c2/img/?path=testjw1704862128870.PNG&width=&height=&quot;'
     },
     {
+      id: 3,
       code: 'RDE-5950E2X-VT-001',
       grade: 'B3',
       size: '0',

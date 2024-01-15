@@ -5,25 +5,25 @@ export default defineEventHandler((event) =>  {
   const users: User[] = [
     {
       id: 1,
-      firstname: 'Chhorn',
-      lastname: 'Sarun',
+      firstName: 'Chhorn',
+      lastName: 'Sarun',
       role: 'Assembly',
-      avatar_url: ''
+      avatarUrl: ''
     },
     {
       id: 2,
-      firstname: 'Lim',
-      lastname: 'Chhunly',
+      firstName: 'Lim',
+      lastName: 'Chhunly',
       role: 'Assembly',
-      avatar_url: 'https://uge6gadyak.execute-api.ap-southeast-1.amazonaws.com/c2/img/?path=test/jw1694230369921.jpg&width=&height=&quot;'
+      avatarUrl: 'https://uge6gadyak.execute-api.ap-southeast-1.amazonaws.com/c2/img/?path=test/jw1694230369921.jpg&width=&height=&quot;'
     },
     {
       id:3,
-      firstname: 'Bong',
-      lastname: 'Rin',
+      firstName: 'Bong',
+      lastName: 'Rin',
       role: 'DM',
-      avatar_url: 'https://uge6gadyak.execute-api.ap-southeast-1.amazonaws.com/c2/img/?path=test/jw1694243587845.jpg&width=&height=&quot;'
-    }
+      avatarUrl: 'https://uge6gadyak.execute-api.ap-southeast-1.amazonaws.com/c2/img/?path=test/jw1694243587845.jpg&width=&height=&quot;'
+    },
   ]
   return users;
 })

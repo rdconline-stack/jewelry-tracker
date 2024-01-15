@@ -105,8 +105,21 @@ const found = arr.find((obj) => {
     <template v-slot:bottom>
       <v-divider></v-divider>
       <div class="d-flex flex-row align-center pa-3">
-        <v-sheet width="270">
-          <UtilPickedUser :label="'ផ្តល់ជូនជាង'" />
+        <v-sheet width="300">
+          <UtilPickedUser
+              :label="'ផ្តល់ជូនជាង'"
+              @selected="args => {
+                submit.send_to = args;
+              }"
+          />
+        </v-sheet>
+        <v-divider vertical="" class="mx-5"></v-divider>
+        <v-sheet >
+          <UtilUploadMulti />
+        </v-sheet>
+        <v-divider vertical="" class="mx-5"></v-divider>
+        <v-sheet class="flex-fill">
+          <v-btn block="" color="indigo">submit</v-btn>
         </v-sheet>
       </div>
     </template>
