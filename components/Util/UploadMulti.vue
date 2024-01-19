@@ -5,18 +5,18 @@ const uploadValue = ref(0);
 const interval = ref(-1);
 const emit = defineEmits(['selected']);
 const items = ref([
-  // {
-  //   src: 'https://i.pinimg.com/564x/de/e9/f0/dee9f0821e2f946e74f616922874ed11.jpg',
-  //   uploaded: false,
-  // },
-  // {
-  //   src: 'https://i.pinimg.com/564x/11/31/e2/1131e22d62a6d61ff6fa95fb96c92c7f.jpg',
-  //   uploaded: true,
-  // },
-  // {
-  //   src: 'https://i.pinimg.com/564x/59/7f/ea/597feaf117a92e7185a2eab42d24b16d.jpg',
-  //   uploaded: true,
-  // }
+  {
+    src: 'https://i.pinimg.com/564x/de/e9/f0/dee9f0821e2f946e74f616922874ed11.jpg',
+    uploaded: false,
+  },
+  {
+    src: 'https://i.pinimg.com/564x/11/31/e2/1131e22d62a6d61ff6fa95fb96c92c7f.jpg',
+    uploaded: false,
+  },
+  {
+    src: 'https://i.pinimg.com/564x/59/7f/ea/597feaf117a92e7185a2eab42d24b16d.jpg',
+    uploaded: true,
+  }
 ]);
 onMounted(() => {
   interval.value = setInterval(() => {
@@ -48,12 +48,12 @@ const handleFileImport = () => {
         <v-btn
             text="upload រូបភាព"
             append-icon="mdi-image-plus"
-            variant="tonal"
+            variant="flat"
             v-bind="props"
         ></v-btn>
       </v-badge>
     </template>
-    <template v-slot:default>
+    <template v-slot:default="{isActive}">
       <v-card width="350">
         <v-card-title class="text-body-1 font-weight-bold">Upload រូបភាព</v-card-title>
         <v-divider></v-divider>
@@ -62,7 +62,7 @@ const handleFileImport = () => {
             <v-btn
                 block=""
                 class="h-100"
-                variant="flat"
+                variant="tonal"
                 append-icon="mdi-camera"
                 @click="handleFileImport"
             >
@@ -96,9 +96,16 @@ const handleFileImport = () => {
                       {{ uploadValue + '%' }}
                     </span>
                     </v-progress-circular>
-                    <v-icon color="indigo" v-if="item.uploaded === true">
-                      mdi-checkbox-outline
-                    </v-icon>
+                    <v-progress-circular
+                        v-if="item.uploaded === true"
+                        :rotate="360" :size="50" :width="5"
+                        model-value="100"
+                        color="indigo"
+                    >
+                      <v-icon color="indigo">
+                        mdi-check-bold
+                      </v-icon>
+                    </v-progress-circular>
                   </v-col>
                   <v-col>
                     <v-card width="120" height="80" border variant="text">
@@ -126,9 +133,18 @@ const handleFileImport = () => {
         </v-card-text>
         <v-divider></v-divider>
         <v-card-actions>
-          <v-btn block="">submit</v-btn>
+          <v-btn block=""
+                 variant="flat"
+                 color="indigo"
+                 :disabled="items.length === 0"
+                 @click="
+                 () => {
+                    emit('selected', items);
+                    isActive.value = false;
+                }"
+          >Select
+          </v-btn>
         </v-card-actions>
-
       </v-card>
     </template>
   </v-dialog>

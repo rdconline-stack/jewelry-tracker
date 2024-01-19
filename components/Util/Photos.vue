@@ -18,17 +18,14 @@ const props = defineProps(['width', 'height', 'src']);
       </v-card>
     </template>
     <template v-slot:default="{isActive}">
-      <v-card width="800">
+      <v-card width="900">
         <v-carousel>
           <template v-for="s in src">
 
             <v-carousel-item
                 :src="s"
-                cover
             ></v-carousel-item>
           </template>
-
-
         </v-carousel>
       </v-card>
     </template>

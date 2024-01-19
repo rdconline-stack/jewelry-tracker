@@ -12,9 +12,6 @@ const user: Ref<User> = ref({
 
 <template>
   <div class="pa-2">
-    <Jewelry
-        :user="user"
-    />
   </div>
 </template>
 

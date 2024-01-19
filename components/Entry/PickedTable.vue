@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {useSum} from '@vueuse/math'
-import type {Ref} from "vue";
 
 const headers = ref([
   {align: 'start', key: 'index', sortable: false},
@@ -20,17 +19,6 @@ const totalSum = computed(() => {
   const sumWeight: Ref<number> = useSum(submit.value.jewelries.map((j: any) => j.weight_init));
   return sumWeight;
 });
-
-const arr: { id: number; name: string }[] = [
-  { id: 1, name: 'Tom' },
-  { id: 2, name: 'Alfred' },
-  { id: 3, name: 'Fred' },
-];
-
-const found = arr.find((obj) => {
-  return obj.id === 2;
-});
-
 
 
 </script>
@@ -60,9 +48,11 @@ const found = arr.find((obj) => {
       {{ index + 1 }}.
     </template>
     <template v-slot:item.code="{item}">
-      <span>{{ item.code }}</span>
-      <br>
-      <strong>{{ item.order_invoice }}</strong>
+      <v-sheet width="200">
+        <span>{{ item.code }}</span>
+        <br>
+        <strong>{{ item.order_invoice }}</strong>
+      </v-sheet>
     </template>
     <template v-slot:item.photo="{item}">
       <div class="d-flex flex-row justify-center">
@@ -75,19 +65,23 @@ const found = arr.find((obj) => {
       </div>
     </template>
     <template v-slot:item.weight="{item}">
-      <strong class="text-indigo">{{ item.weight_init }}</strong>
+      <v-sheet width="50">
+        <strong class="text-indigo">{{ item.weight_init }}</strong>
+      </v-sheet>
     </template>
     <template v-slot:item.size="{item}">
-      <strong>{{ item.grade }}-</strong>{{ item.size }}
-      <br>
-      <v-chip
-          label=""
-          variant="flat"
-          :color="item.material_code === 'S' ? 'grey' : 'warning' "
-          class="font-weight-bold"
-          :text="item.material_code +'-'+item.net_level+'%'"
-      >
-      </v-chip>
+      <v-sheet width="100">
+        <strong>{{ item.grade }}-</strong>{{ item.size }}
+        <br>
+        <v-chip
+            label=""
+            variant="flat"
+            :color="item.material_code === 'S' ? 'grey' : 'warning' "
+            class="font-weight-bold"
+            :text="item.material_code +'-'+item.net_level+'%'"
+        >
+        </v-chip>
+      </v-sheet>
     </template>
     <template v-slot:item.action="{item, index}">
       <v-btn
@@ -114,8 +108,12 @@ const found = arr.find((obj) => {
           />
         </v-sheet>
         <v-divider vertical="" class="mx-5"></v-divider>
-        <v-sheet >
-          <UtilUploadMulti />
+        <v-sheet>
+          <UtilUploadMulti
+              @selected="args => {
+                submit.photos = args;
+              }"
+          />
         </v-sheet>
         <v-divider vertical="" class="mx-5"></v-divider>
         <v-sheet class="flex-fill">

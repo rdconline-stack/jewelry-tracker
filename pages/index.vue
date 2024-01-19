@@ -3,6 +3,7 @@ const dialog = ref(false);
 const submit: Ref<any> = ref(
     {
       send_to: null,
+      photos: [],
       jewelries: [],
     }
 );
@@ -13,11 +14,12 @@ const onSelectedJw = (event: any) => {
 }
 
 const search = ()=>{
-  console.log(submit.value.jewelries);
+  console.log(submit.value);
 }
 </script>
 
 <template>
+<!--  filter-->
   <div class="d-flex flex-row pa-3 align-center">
     <v-sheet width="220" class="pr-1">
       <v-dialog width="auto">
@@ -123,7 +125,10 @@ const search = ()=>{
             <v-btn
                 icon
                 dark
-                @click="dialog = false"
+                @click="() => {
+                  dialog = false;
+                  submit.value.jewelries = null;
+                }"
             >
               <v-icon>mdi-close</v-icon>
             </v-btn>
@@ -156,8 +161,4 @@ const search = ()=>{
 </template>
 
 <style scoped>
-.dialog-bottom-transition-enter-active,
-.dialog-bottom-transition-leave-active {
-  transition: transform .2s ease-in-out;
-}
 </style>

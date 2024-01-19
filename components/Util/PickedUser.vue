@@ -4,8 +4,8 @@ const emit = defineEmits(['selected']);
 const {data: users} = await useFetch('/api/user');
 const selectedUser = ref(null);
 const roles = ref(['Assembly', 'Designer', 'Setting']);
-const user = computed(()=> {
-  if(selectedUser.value) {
+const user = computed(() => {
+  if (selectedUser.value) {
     return selectedUser.value.firstName + ' ' + selectedUser.value.lastName;
   }
   return '';
@@ -30,8 +30,10 @@ const user = computed(()=> {
       <v-dialog width="auto" persistent="">
         <template v-slot:activator="{props}">
           <v-btn
-              :icon="selectedUser? 'mdi-account-check' : 'mdi-account-search'"
+              :icon="selectedUser ? 'mdi-account-check' : 'mdi-account-arrow-up'"
               v-bind="props"
+              :color="selectedUser ? 'indigo' : 'warning'"
+              :disabled="selectedUser"
           ></v-btn>
         </template>
         <template v-slot:default="{isActive}">
@@ -87,7 +89,7 @@ const user = computed(()=> {
                       {{ item.role }}
                     </template>
                     <template v-slot:append>
-                      <v-avatar size="50" >
+                      <v-avatar size="50">
                         <v-img
                             v-if="item.avatarUrl"
                             cover=""

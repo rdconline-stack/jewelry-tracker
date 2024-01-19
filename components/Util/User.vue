@@ -1,29 +1,26 @@
 <script setup lang="ts">
-const props = defineProps(['user'])
-const userMap = useUser();
+const props = defineProps([
+    'firstName',
+    'lastName',
+    'avatarUrl'
+])
 
 </script>
 
 <template>
-<v-card variant="tonal">
-  {{userMap[user]?.firstname}}
-  {{user}}
-<!--  <v-avatar-->
-<!--      size="36px"-->
-<!--  >-->
-<!--    <v-img-->
-
-<!--        alt="Avatar"-->
-<!--        :src="userMap[user].avatar_url"-->
-<!--    ></v-img>-->
-<!--&lt;!&ndash;    <v-icon&ndash;&gt;-->
-<!--&lt;!&ndash;        v-else&ndash;&gt;-->
-<!--&lt;!&ndash;        color="indigo"&ndash;&gt;-->
-<!--&lt;!&ndash;        icon="mdi-account"&ndash;&gt;-->
-<!--&lt;!&ndash;    ></v-icon>&ndash;&gt;-->
-<!--  </v-avatar>-->
-<!--  <span>{{userMap[user].firstname  + userMap[user].lastname}}</span>-->
-</v-card>
+  <v-card
+      width="180"
+      variant="tonal"
+      class="d-flex flex-row justify-space-between align-center pa-2"
+  >
+    <v-avatar size="40">
+      <v-img cover="" :src="avatarUrl || ''" v-if="avatarUrl"></v-img>
+      <v-icon icon="mdi-account-circle" v-if="!avatarUrl"></v-icon>
+    </v-avatar>
+    <v-sheet width="120" class="text-end font-weight-bold">
+       {{ firstName + ' ' + lastName }}
+    </v-sheet>
+  </v-card>
 </template>
 
 <style scoped>

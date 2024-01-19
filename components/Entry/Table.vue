@@ -2,6 +2,10 @@
 import {useDateFormat, useTimeAgo} from "@vueuse/core";
 
 const entry = useFetch('/api/entry');
+const userMap = useUser();
+onMounted(() => {
+  console.log(userMap[2].firstName);
+})
 const FakeAPI = {
   async fetch({page, itemsPerPage, sortBy, search}) {
     return new Promise(resolve => {
@@ -42,7 +46,7 @@ const headers = ref(
       {title: 'ID', key: 'id', align: 'start'},
       {title: 'អ្នកបង្កើត', key: 'created_by', align: 'center'},
       {title: 'កាលបរិច្ឆេទ', key: 'created_at', align: 'center'},
-      {title: 'ផ្តល់ទៅអោយ', key: 'send_to', align: 'end'},
+      {title: 'ផ្តល់ទៅអោយ', key: 'send_to', align: 'center'},
       {title: 'រូបភាព', key: 'photos', align: 'center', sortable: false},
       {title: 'ពត៏មានគ្រឿង', key: 'detail', align: 'end', sortable: false},
       {title: '', key: 'action', align: 'end', sortable: false},
@@ -82,11 +86,17 @@ const loadItems = ({page, itemsPerPage, sortBy}) => {
     <template v-slot:item.created_at="{item}">
       {{ useDateFormat(item.created_at, 'DD/MMM/YYYY').value }}
       <span><br></span>
-      {{useTimeAgo(item.created_at).value}}
+      {{ useTimeAgo(item.created_at).value }}
     </template>
-<!--    <template v-slot:item.created_by="{item}">-->
-<!--     {{'hello'}}-->
-<!--    </template>-->
+    <template v-slot:item.created_by="{item}">
+      <div class="d-flex align-center justify-center">
+        <UtilUser
+            :first-name="userMap[item.created_by].firstName"
+            :last-name="userMap[item.created_by].lastName"
+            :avatar-url="userMap[item.created_by].avatarUrl"
+        />
+      </div>
+    </template>
     <template v-slot:item.photos="{item}">
       <div class="d-flex justify-center pa-1">
 
@@ -95,6 +105,50 @@ const loadItems = ({page, itemsPerPage, sortBy}) => {
         />
       </div>
 
+    </template>
+    <template v-slot:item.send_to="{item}">
+      <div class="d-flex align-center justify-center">
+        <UtilUser
+            :first-name="userMap[item.send_to].firstName"
+            :last-name="userMap[item.send_to].lastName"
+            :avatar-url="userMap[item.send_to].avatarUrl"
+        />
+      </div>
+    </template>
+    <template v-slot:item.detail="{item}">
+      <v-dialog width="auto">
+        <template v-slot:activator="{props}">
+          <v-btn
+              variant="text"
+              append-icon="mdi-information-variant"
+              v-bind="props"
+          >
+            Detail
+          </v-btn>
+        </template>
+        <template v-slot:default="{isActive}">
+          <v-card width="1000">
+            <v-card-title class="text-body-2">{{item.id}}</v-card-title>
+            <v-divider></v-divider>
+            <v-card-text class="pa-1">
+              <EntryItemDetail
+                  :height="550"
+              />
+            </v-card-text>
+            <v-divider></v-divider>
+            <v-card-actions>
+              <v-btn
+                  @click="()=>{
+                    isActive.value = false
+                  }"
+                  variant="text"
+                  color="warning"
+                  text="close"
+              ></v-btn>
+            </v-card-actions>
+          </v-card>
+        </template>
+      </v-dialog>
     </template>
     <template v-slot:item.action="{item}">
       <v-btn icon="mdi-dots-vertical" variant="text"></v-btn>
