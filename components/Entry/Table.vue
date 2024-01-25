@@ -1,40 +1,11 @@
-<script setup lang="js">
+<script setup lang="ts">
+
 import {useDateFormat, useTimeAgo} from "@vueuse/core";
+import type {Entry} from "~/utils/base";
 
-const entry = useFetch('/api/entry');
 const userMap = useUser();
-onMounted(() => {
-  console.log(userMap[2].firstName);
-})
-const FakeAPI = {
-  async fetch({page, itemsPerPage, sortBy, search}) {
-    return new Promise(resolve => {
-      setTimeout(() => {
-        const start = (page - 1) * itemsPerPage
-        const end = start + itemsPerPage
-        const items = entry.data.value.slice().filter(item => {
+const filter = useState('entryFilter');
 
-
-          return true
-        })
-
-        if (sortBy.length) {
-          const sortKey = sortBy[0].key
-          const sortOrder = sortBy[0].order
-          items.sort((a, b) => {
-            const aValue = a[sortKey]
-            const bValue = b[sortKey]
-            return sortOrder === 'desc' ? bValue - aValue : aValue - bValue
-          })
-        }
-
-        const paginated = items.slice(start, end)
-
-        resolve({items: paginated, total: items.length})
-      }, 500)
-    })
-  },
-}
 const headers = ref(
     [
       {
@@ -48,24 +19,29 @@ const headers = ref(
       {title: 'កាលបរិច្ឆេទ', key: 'created_at', align: 'center'},
       {title: 'ផ្តល់ទៅអោយ', key: 'send_to', align: 'center'},
       {title: 'រូបភាព', key: 'photos', align: 'center', sortable: false},
-      {title: 'ពត៏មានគ្រឿង', key: 'detail', align: 'end', sortable: false},
+      {title: 'ពត៏មានគ្រឿង', key: 'detail', align: 'center', sortable: false},
       {title: '', key: 'action', align: 'end', sortable: false},
     ]
 );
 const itemsPerPage = ref(15);
-const serverItems = ref([]);
+const serverItems = ref<Entry[]>();
 const loading = ref(true);
-const totalItems = ref(0);
-const loadItems = ({page, itemsPerPage, sortBy}) => {
+const totalItems: Ref<Number> = ref(0);
+const loadItems = async () => {
   loading.value = true;
-  FakeAPI.fetch({page, itemsPerPage, sortBy}).then(
-      ({items, total}) => {
-        serverItems.value = items
-        totalItems.value = total
-        loading.value = false
-      }
-  )
+  const {data} = await useFetch<Entry[]>('/api/entry', {
+    method: 'GET',
+    params: (filter.value || {})
+  });
+  if (data.value)
+    serverItems.value = data.value;
+  loading.value = false;
 }
+watchEffect(() => {
+  if(filter.value) {
+    loadItems();
+  }
+})
 </script>
 
 <template>
@@ -84,24 +60,23 @@ const loadItems = ({page, itemsPerPage, sortBy}) => {
       {{ index + 1 }}.
     </template>
     <template v-slot:item.created_at="{item}">
-      {{ useDateFormat(item.created_at, 'DD/MMM/YYYY').value }}
+      {{ useDateFormat(item.createdAt, 'DD/MMM/YYYY').value }}
       <span><br></span>
-      {{ useTimeAgo(item.created_at).value }}
+      {{ useTimeAgo(item.createdAt).value }}
     </template>
     <template v-slot:item.created_by="{item}">
       <div class="d-flex align-center justify-center">
         <UtilUser
-            :first-name="userMap[item.created_by].firstName"
-            :last-name="userMap[item.created_by].lastName"
-            :avatar-url="userMap[item.created_by].avatarUrl"
+            :first-name="userMap[item.createdBy].firstName"
+            :last-name="userMap[item.createdBy].lastName"
+            :avatar-url="userMap[item.createdBy].avatarUrl"
         />
       </div>
     </template>
     <template v-slot:item.photos="{item}">
       <div class="d-flex justify-center pa-1">
-
         <UtilPhotos
-            :src="item.avatar_urls"
+            :src="item.photos"
         />
       </div>
 
@@ -109,9 +84,9 @@ const loadItems = ({page, itemsPerPage, sortBy}) => {
     <template v-slot:item.send_to="{item}">
       <div class="d-flex align-center justify-center">
         <UtilUser
-            :first-name="userMap[item.send_to].firstName"
-            :last-name="userMap[item.send_to].lastName"
-            :avatar-url="userMap[item.send_to].avatarUrl"
+            :first-name="userMap[item.receivedBy].firstName"
+            :last-name="userMap[item.receivedBy].lastName"
+            :avatar-url="userMap[item.receivedBy].avatarUrl"
         />
       </div>
     </template>
@@ -128,10 +103,11 @@ const loadItems = ({page, itemsPerPage, sortBy}) => {
         </template>
         <template v-slot:default="{isActive}">
           <v-card width="1000">
-            <v-card-title class="text-body-2">{{item.id}}</v-card-title>
+            <v-card-title class="text-body-2">{{ item.id }}</v-card-title>
             <v-divider></v-divider>
             <v-card-text class="pa-1">
               <EntryItemDetail
+                  :items="item.detail"
                   :height="550"
               />
             </v-card-text>
@@ -139,8 +115,8 @@ const loadItems = ({page, itemsPerPage, sortBy}) => {
             <v-card-actions>
               <v-btn
                   @click="()=>{
-                    isActive.value = false
-                  }"
+                        isActive.value = false
+                      }"
                   variant="text"
                   color="warning"
                   text="close"

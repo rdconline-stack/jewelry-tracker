@@ -2,14 +2,19 @@
 
 const menu : Ref<any[]> = ref([
   {
-    title: 'List',
+    title: 'បញ្ជីជួសជុល',
     icon: 'mdi-note-text-outline',
     link: '/'
   },
   {
-    title: 'Item',
+    title: 'ទទួលមកវិញ',
     icon: 'mdi-tray-full',
     link: '/tracker_item'
+  },
+  {
+    title: 'Test-Lab',
+    icon: 'mdi-hand-coin',
+    link: '/test'
   }
 ])
 const profile: Ref<any> = ref({

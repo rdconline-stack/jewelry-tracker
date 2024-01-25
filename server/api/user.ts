@@ -1,4 +1,4 @@
-import {User} from "~/utils/util";
+import {User} from "~/utils/base";
 
 export default defineEventHandler((event) =>  {
 
@@ -22,6 +22,13 @@ export default defineEventHandler((event) =>  {
       firstName: 'Bong',
       lastName: 'Rin',
       role: 'DM',
+      avatarUrl: 'https://uge6gadyak.execute-api.ap-southeast-1.amazonaws.com/c2/img/?path=test/jw1694243587845.jpg&width=&height=&quot;'
+    },
+    {
+      id:4,
+      firstName: 'Bong',
+      lastName: 'Mary',
+      role: 'Officer',
       avatarUrl: 'https://uge6gadyak.execute-api.ap-southeast-1.amazonaws.com/c2/img/?path=test/jw1694243587845.jpg&width=&height=&quot;'
     },
   ]

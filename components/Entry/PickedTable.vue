@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {useSum} from '@vueuse/math'
+import {SubmitListData} from "~/utils/base";
 
 const headers = ref([
   {align: 'start', key: 'index', sortable: false},
@@ -10,13 +11,13 @@ const headers = ref([
   {align: 'end', key: 'action', sortable: false},
 
 ])
-const submit: any = inject('submit');
+const submit = inject<SubmitListData | any>('submit');
 const onRemove = (i: number) => {
   submit.value.jewelries.splice(i, 1)
 }
 
 const totalSum = computed(() => {
-  const sumWeight: Ref<number> = useSum(submit.value.jewelries.map((j: any) => j.weight_init));
+  const sumWeight: Ref<number> = useSum(submit.value.jewelries.map((j: any) => j.weightInit));
   return sumWeight;
 });
 
@@ -51,7 +52,7 @@ const totalSum = computed(() => {
       <v-sheet width="200">
         <span>{{ item.code }}</span>
         <br>
-        <strong>{{ item.order_invoice }}</strong>
+        <strong>{{ item.orderInvoice }}</strong>
       </v-sheet>
     </template>
     <template v-slot:item.photo="{item}">
@@ -59,7 +60,7 @@ const totalSum = computed(() => {
         <UtilImage
             :height="80"
             :width="130"
-            :src="item.photo_url"
+            :src="item.avatarUrl"
             :cover="true"
         />
       </div>
@@ -76,9 +77,9 @@ const totalSum = computed(() => {
         <v-chip
             label=""
             variant="flat"
-            :color="item.material_code === 'S' ? 'grey' : 'warning' "
+            :color="item.materialCode === 'S' ? 'grey' : 'warning' "
             class="font-weight-bold"
-            :text="item.material_code +'-'+item.net_level+'%'"
+            :text="item.materialCode +'-'+item.netLevel+'%'"
         >
         </v-chip>
       </v-sheet>
@@ -103,7 +104,7 @@ const totalSum = computed(() => {
           <UtilPickedUser
               :label="'ផ្តល់ជូនជាង'"
               @selected="args => {
-                submit.send_to = args;
+                submit.sendTo = args;
               }"
           />
         </v-sheet>

@@ -1,5 +1,5 @@
 <script setup>
-const prop = defineProps(['label'])
+const prop = defineProps(['label', 'compact'])
 const emit = defineEmits(['selected']);
 const {data: users} = await useFetch('/api/user');
 const selectedUser = ref(null);
@@ -16,7 +16,7 @@ const user = computed(() => {
 <template>
   <v-text-field
       variant="outlined"
-      density="comfortable"
+      :density="compact ? 'compact' : 'comfortable'"
       :label="label"
       hide-details
       readonly=""
@@ -26,14 +26,16 @@ const user = computed(() => {
         selectedUser = null
       }"
   >
-    <template v-slot:append>
+    <template v-slot:append-inner>
       <v-dialog width="auto" persistent="">
         <template v-slot:activator="{props}">
           <v-btn
+              size="small"
               :icon="selectedUser ? 'mdi-account-check' : 'mdi-account-arrow-up'"
               v-bind="props"
               :color="selectedUser ? 'indigo' : 'warning'"
-              :disabled="selectedUser"
+              :disabled="selectedUser !== null"
+              variant="text"
           ></v-btn>
         </template>
         <template v-slot:default="{isActive}">
@@ -107,14 +109,13 @@ const user = computed(() => {
             <v-divider></v-divider>
             <v-card-actions>
               <v-btn
-
                   @click="isActive.value = false"
               >close
               </v-btn>
               <v-spacer></v-spacer>
               <v-btn
                   variant="flat"
-                  :disabled="!selectedUser"
+                  :disabled="selectedUser === null"
                   @click="()=> {
                     isActive.value = false;
                     emit('selected', selectedUser.id);

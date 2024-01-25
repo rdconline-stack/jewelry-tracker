@@ -1,6 +1,5 @@
 <script setup>
 
-
 const props = defineProps(['width', 'height', 'src', 'aspectRatio', 'cover', 'border', 'dialog']);
 const getSrc = computed(() => {
   return props.src;
