@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import type {Jewellery} from "~/utils/base";
 interface Props {
   height?: number,
-  items?: Jewellery[],
+  items?: any[],
 }
 // const props = defineProps({
 //   height: Number,
@@ -16,7 +15,7 @@ const headers = ref([
   {title: 'ទម្ងន់កែប្រែ', align: 'end', key: 'weightUpdate'},
   {title: 'ទទួលត្រលប់', align: 'end', key: 'isBacked', sortable: false},
 ]);
-const jewelries = ref<Jewellery[]>();
+const jewelries = ref();
 </script>
 
 <template>

@@ -1,9 +1,8 @@
-import {Entry} from "~/utils/base";
 
 export default defineEventHandler(async (event) => {
     const params = await getQuery(event);
     console.log(params);
-    const records = <Entry[]> [
+    const records =  [
         {
             id: 'SERV0001',
             createdBy: 1,

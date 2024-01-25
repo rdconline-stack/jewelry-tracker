@@ -1,7 +1,6 @@
-import {Jewellery} from "~/utils/base";
 
 export default defineEventHandler( (event) => {
-  return <Jewellery[]>[
+  return [
     {
       id: 1,
       code: 'RDR-6165E2X-NR-002',

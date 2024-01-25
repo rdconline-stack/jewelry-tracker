@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {useSum} from '@vueuse/math'
-import {SubmitListData} from "~/utils/base";
 
 const headers = ref([
   {align: 'start', key: 'index', sortable: false},
@@ -11,7 +10,7 @@ const headers = ref([
   {align: 'end', key: 'action', sortable: false},
 
 ])
-const submit = inject<SubmitListData | any>('submit');
+const submit = inject<any>('submit');
 const onRemove = (i: number) => {
   submit.value.jewelries.splice(i, 1)
 }

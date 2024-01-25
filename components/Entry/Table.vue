@@ -1,7 +1,6 @@
 <script setup lang="ts">
 
 import {useDateFormat, useTimeAgo} from "@vueuse/core";
-import type {Entry} from "~/utils/base";
 
 const userMap = useUser();
 const filter = useState('entryFilter');
@@ -24,12 +23,12 @@ const headers = ref(
     ]
 );
 const itemsPerPage = ref(15);
-const serverItems = ref<Entry[]>();
+const serverItems = ref();
 const loading = ref(true);
 const totalItems: Ref<Number> = ref(0);
 const loadItems = async () => {
   loading.value = true;
-  const {data} = await useFetch<Entry[]>('/api/entry', {
+  const {data} = await useFetch('/api/entry', {
     method: 'GET',
     params: (filter.value || {})
   });

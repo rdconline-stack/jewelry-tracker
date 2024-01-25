@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import {Jewellery ,SubmitListData} from "~/utils/base";
 
-const jewelries = ref<Jewellery[]>();
-const submitData = inject<SubmitListData>('submit');
+const jewelries = ref();
+const submitData = inject('submit');
 const headers = ref([
   {title: 'Nº', align: 'start', key: 'index', sortable: false},
   {title: 'កូដ', align: 'start', key: 'code'},

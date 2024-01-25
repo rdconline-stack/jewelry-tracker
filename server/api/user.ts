@@ -1,8 +1,7 @@
-import {User} from "~/utils/base";
 
 export default defineEventHandler((event) =>  {
 
-  const users: User[] = [
+  const users = [
     {
       id: 1,
       firstName: 'Chhorn',

@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import {SubmitListData} from "~/utils/base";
 
 const dialog = ref(false);
 
-const submit = ref<SubmitListData>();
+const submit = ref();
 
 provide('submit', submit);
 
