@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {SubmitListData} from "~/types";
+import {SubmitListData} from "~/utils/base";
 
 const dialog = ref(false);
 
