@@ -10,15 +10,30 @@ const headers = ref([
   {align: 'end', key: 'action', sortable: false},
 
 ])
+const loading = ref(false);
 const submit = inject<any>('submit');
 const onRemove = (i: number) => {
-  submit.value.jewelries.splice(i, 1)
+  submit.value.picks.splice(i, 1)
 }
 
 const totalSum = computed(() => {
-  const sumWeight: Ref<number> = useSum(submit.value.jewelries.map((j: any) => j.weightInit));
-  return sumWeight;
+  if (submit.value.picks) {
+    const sumWeight: Ref<number> = useSum(submit.value.picks.map((j: any) => j.weightInit));
+    return sumWeight;
+  }
+  return 0;
 });
+const validateSubmit = computed(() => {
+  if (submit.value.sendTo === null || submit.value.picks.length === 0)
+    return true;
+})
+const onSubmit = () => {
+  loading.value = true;
+  setInterval(()=> {
+    loading.value = false
+  }, 1500)
+  console.log(submit.value)
+}
 
 
 </script>
@@ -27,13 +42,15 @@ const totalSum = computed(() => {
   <v-data-table-virtual
       no-filter=""
       :headers="headers"
-      :items="(submit.jewelries || [])"
       :height="$vuetify.display.height - 200"
+      :items="submit.picks"
+      class="elevation-5"
+
   >
     <template v-slot:top>
       <div class="pa-3 bg-indigo d-flex flex-row justify-space-between align-center">
         <v-badge
-            :content="submit.jewelries?.length"
+            :content="submit.picks?.length"
         >
           <v-icon size="30">mdi-text-box-outline</v-icon>
         </v-badge>
@@ -105,6 +122,9 @@ const totalSum = computed(() => {
               @selected="args => {
                 submit.sendTo = args;
               }"
+              @clear="arg => {
+                submit.sendTo = null
+              }"
           />
         </v-sheet>
         <v-divider vertical="" class="mx-5"></v-divider>
@@ -117,7 +137,13 @@ const totalSum = computed(() => {
         </v-sheet>
         <v-divider vertical="" class="mx-5"></v-divider>
         <v-sheet class="flex-fill">
-          <v-btn block="" color="indigo">submit</v-btn>
+          <v-btn
+              block=""
+              color="indigo"
+              :disabled="validateSubmit"
+              :loading="loading"
+              @click="onSubmit"
+          >submit</v-btn>
         </v-sheet>
       </div>
     </template>

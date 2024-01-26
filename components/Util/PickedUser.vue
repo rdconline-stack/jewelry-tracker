@@ -1,6 +1,6 @@
 <script setup>
 const prop = defineProps(['label', 'compact'])
-const emit = defineEmits(['selected']);
+const emit = defineEmits(['selected', 'clear']);
 const {data: users} = await useFetch('/api/user');
 const selectedUser = ref(null);
 const roles = ref(['Assembly', 'Designer', 'Setting']);
@@ -23,7 +23,8 @@ const user = computed(() => {
       :model-value="user"
       clearable=""
       @click:clear="()=> {
-        selectedUser = null
+        selectedUser = null;
+        emit('clear')
       }"
   >
     <template v-slot:append-inner>

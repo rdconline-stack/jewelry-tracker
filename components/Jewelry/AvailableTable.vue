@@ -1,7 +1,7 @@
 <script setup lang="ts">
 
 const jewelries = ref();
-const submitData = inject('submit');
+const submitData = inject<any>('submit');
 const headers = ref([
   {title: 'Nº', align: 'start', key: 'index', sortable: false},
   {title: 'កូដ', align: 'start', key: 'code'},
@@ -12,15 +12,22 @@ const headers = ref([
 ]);
 
 const loading = ref(false);
+const onFetchData = async () => {
+  loading.value = true;
+  const {data} = await useFetch('/api/jewelry');
+  jewelries.value = data.value;
+  loading.value = false
+}
 const selected = (event: any) => {
-  console.log(event);
+  submitData.value.picks.push(event)
 }
 const isPicked = (event: any) => {
-  return false;
+ return submitData.value.picks.some((element: any) => {
+    return element === event;
+  })
 };
-onMounted(()=> {
-  const {data} = useFetch('/api/jewelry');
-  console.log(data)
+onMounted(() => {
+  onFetchData();
 })
 </script>
 
@@ -28,6 +35,8 @@ onMounted(()=> {
   <v-data-table-virtual
       :headers="headers"
       :height="$vuetify.display.height-130"
+      :loading="loading"
+      :items="jewelries"
       fixed-header=""
   >
     <!--    filter-->

@@ -50,9 +50,8 @@ const filter = ref({
     </v-sheet>
   </div>
   <v-divider></v-divider>
-  <EntryItem
-      :filter="filter"
-  />
+ <JewelryFollowUpTable />
+
 </template>
 
 <style scoped>

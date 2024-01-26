@@ -1,8 +1,8 @@
-<script setup>
+<script setup lang="ts">
 const filePicker = ref(null);
 const isSelecting = ref(false);
 const uploadValue = ref(0);
-const interval = ref(-1);
+const interval = ref<any>(-1);
 const emit = defineEmits(['selected']);
 const items = ref([
   {
@@ -18,6 +18,9 @@ const items = ref([
     uploaded: true,
   }
 ]);
+const onRemove = (i: number) => {
+  items.value.splice(i, 1)
+}
 onMounted(() => {
   interval.value = setInterval(() => {
     if (uploadValue.value === 100) {
@@ -42,7 +45,7 @@ const handleFileImport = () => {
 </script>
 
 <template>
-  <v-dialog width="auto" persistent="">
+  <v-dialog width="auto" >
     <template v-slot:activator="{props}">
       <v-badge :content="items.length">
         <v-btn
@@ -54,7 +57,7 @@ const handleFileImport = () => {
       </v-badge>
     </template>
     <template v-slot:default="{isActive}">
-      <v-card width="350">
+      <v-card width="400">
         <v-card-title class="text-body-1 font-weight-bold">Upload រូបភាព</v-card-title>
         <v-divider></v-divider>
         <v-card-text class="pa-2">
@@ -79,15 +82,15 @@ const handleFileImport = () => {
           <v-sheet height="5"></v-sheet>
           <v-list class="overflow-y-auto pa-0" border height="400">
             <template v-if="items.length === 0">
-              <div class="d-flex align-center">Empty</div>
+              <div class="d-flex align-center justify-center pa-2">Empty Photo</div>
             </template>
             <template v-if="items" v-for="(item, i) in items">
               <v-list-item>
                 <v-row align="center" align-content="center">
-                  <v-col>
+                  <v-col cols="1">
                     {{ i + 1 }}.
                   </v-col>
-                  <v-col align-self="center" align="center">
+                  <v-col cols="3" align-self="center" align="center">
                     <v-progress-circular
                         v-if="item.uploaded === false"
                         :rotate="360" :size="50" :width="5" :model-value="uploadValue" color="teal"
@@ -107,7 +110,7 @@ const handleFileImport = () => {
                       </v-icon>
                     </v-progress-circular>
                   </v-col>
-                  <v-col>
+                  <v-col align-self="center" align="center">
                     <v-card width="120" height="80" border variant="text">
                       <v-img
                           cover=""
@@ -124,6 +127,14 @@ const handleFileImport = () => {
                         </template>
                       </v-img>
                     </v-card>
+                  </v-col>
+                  <v-col cols="2">
+                    <v-btn
+                        icon="mdi-cancel"
+                        size="small"
+                        variant="text"
+                        @click="onRemove(i)"
+                    ></v-btn>
                   </v-col>
                 </v-row>
               </v-list-item>

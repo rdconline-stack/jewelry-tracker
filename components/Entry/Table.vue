@@ -22,10 +22,9 @@ const headers = ref(
       {title: '', key: 'action', align: 'end', sortable: false},
     ]
 );
-const itemsPerPage = ref(15);
-const serverItems = ref();
-const loading = ref(true);
-const totalItems: Ref<Number> = ref(0);
+const itemsPerPage = ref(25);
+const serverItems = ref<any[]>([]);
+const loading = ref(false);
 const loadItems = async () => {
   loading.value = true;
   const {data} = await useFetch('/api/entry', {
@@ -34,10 +33,11 @@ const loadItems = async () => {
   });
   if (data.value)
     serverItems.value = data.value;
+  console.log(serverItems)
   loading.value = false;
 }
 watchEffect(() => {
-  if(filter.value) {
+  if (filter.value) {
     loadItems();
   }
 })
@@ -45,16 +45,16 @@ watchEffect(() => {
 
 <template>
   <v-data-table-server
-      fixed-header=""
-      fixed-footer=""
-      v-model:items-per-page="itemsPerPage"
+      fixed-header
+      fixed-footer
       :headers="headers"
-      :items-length="totalItems"
       :items="serverItems"
       :loading="loading"
-      @update:options="loadItems"
       :height="$vuetify.display.height-190"
+      :itemsPerPage="itemsPerPage"
+      :itemsLength="serverItems.length"
   >
+    <!--      @update:options="loadItems"-->
     <template v-slot:item.index="{index}">
       {{ index + 1 }}.
     </template>
@@ -90,40 +90,40 @@ watchEffect(() => {
       </div>
     </template>
     <template v-slot:item.detail="{item}">
-      <v-dialog width="auto">
-        <template v-slot:activator="{props}">
-          <v-btn
-              variant="text"
-              append-icon="mdi-information-variant"
-              v-bind="props"
-          >
-            Detail
-          </v-btn>
-        </template>
-        <template v-slot:default="{isActive}">
-          <v-card width="1000">
-            <v-card-title class="text-body-2">{{ item.id }}</v-card-title>
-            <v-divider></v-divider>
-            <v-card-text class="pa-1">
-              <EntryItemDetail
-                  :items="item.detail"
-                  :height="550"
-              />
-            </v-card-text>
-            <v-divider></v-divider>
-            <v-card-actions>
-              <v-btn
-                  @click="()=>{
-                        isActive.value = false
-                      }"
-                  variant="text"
-                  color="warning"
-                  text="close"
-              ></v-btn>
-            </v-card-actions>
-          </v-card>
-        </template>
-      </v-dialog>
+            <v-dialog width="auto">
+              <template v-slot:activator="{props}">
+                <v-btn
+                    variant="text"
+                    append-icon="mdi-information-variant"
+                    v-bind="props"
+                >
+                  Detail
+                </v-btn>
+              </template>
+              <template v-slot:default="{isActive}">
+                <v-card width="1000">
+                  <v-card-title class="text-body-2">{{ item.id }}</v-card-title>
+                  <v-divider></v-divider>
+                  <v-card-text class="pa-1">
+                    <JewelryDetailByEntry
+                        :items="item"
+                        :height="550"
+                    />
+                  </v-card-text>
+                  <v-divider></v-divider>
+                  <v-card-actions>
+                    <v-btn
+                        @click="()=>{
+                              isActive.value = false
+                            }"
+                        variant="text"
+                        color="warning"
+                        text="close"
+                    ></v-btn>
+                  </v-card-actions>
+                </v-card>
+              </template>
+            </v-dialog>
     </template>
     <template v-slot:item.action="{item}">
       <v-btn icon="mdi-dots-vertical" variant="text"></v-btn>
