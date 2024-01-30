@@ -12,7 +12,10 @@ export default defineEventHandler(async (event) => {
                 netLevel: 30,
                 weightInit: 560,
                 weightUpdate: 600,
-                avatarUrl: 'https://uge6gadyak.execute-api.ap-southeast-1.amazonaws.com/c2/img/?path=testjw1703755463110.PNG&width=&height=&quot;'
+                avatarUrl: 'https://uge6gadyak.execute-api.ap-southeast-1.amazonaws.com/c2/img/?path=testjw1703755463110.PNG&width=&height=&quot;',
+                status: 'pending',
+                createdAt: '2023-12-31T15:58:06.326899+07:00',
+                createdBy: 1,
             },
             {
                 id: 2,
@@ -24,7 +27,10 @@ export default defineEventHandler(async (event) => {
                 netLevel: 30,
                 weightInit: 570,
                 weightUpdate: 600,
-                avatarUrl: 'https://uge6gadyak.execute-api.ap-southeast-1.amazonaws.com/c2/img/?path=testjw1704862128870.PNG&width=&height=&quot;'
+                avatarUrl: 'https://uge6gadyak.execute-api.ap-southeast-1.amazonaws.com/c2/img/?path=testjw1704862128870.PNG&width=&height=&quot;',
+                status: 'pending',
+                createdAt: '2023-10-04T15:58:06.326899+07:00',
+                createdBy: 2
             },
             {
                 id: 3,
@@ -36,7 +42,10 @@ export default defineEventHandler(async (event) => {
                 netLevel: 100,
                 weightInit: 1120,
                 weightUpdate: 1200,
-                avatarUrl: 'https://uge6gadyak.execute-api.ap-southeast-1.amazonaws.com/c1/img/?path=testjw1702374496923.PNG&width=&height=&quot;'
+                avatarUrl: 'https://uge6gadyak.execute-api.ap-southeast-1.amazonaws.com/c1/img/?path=testjw1702374496923.PNG&width=&height=&quot;',
+                status: 'done',
+                createdAt: '2023-10-04T15:58:06.326899+07:00',
+                createdBy: 3
             },
         ]
     if (params.idJewelries) {
