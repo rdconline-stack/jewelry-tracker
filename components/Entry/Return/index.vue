@@ -10,6 +10,7 @@ const items = ref([
 
 const submitData = ref<any>(
     {
+      referenceUrl: null,
       services: []
     }
 );
@@ -45,6 +46,8 @@ const serviceModel = ref<any>(
 onMounted(() => {
   if (submitData.value.services.length === 0) {
     serviceModel.value.weightLatest = props.item.weightInit;
+  } else {
+    serviceModel.value.weightLatest = submitData.value.services[submitData.value.services.length - 1].weightUpdate;
   }
 })
 const addToServiceList = () => {
@@ -55,11 +58,21 @@ const addToServiceList = () => {
 }
 const removeIndex = (i: number) => {
   submitData.value.services.splice(i, 1);
-  serviceModel.value.weightLatest = submitData.value.services[submitData.value.services.length - 1].weightUpdate;
-}
+  if (submitData.value.services.length === 0) {
+    serviceModel.value.weightLatest = props.item.weightInit;
+  } else {
+    serviceModel.value.weightLatest = submitData.value.services[submitData.value.services.length - 1].weightUpdate;
+  }
+};
+
 const validateForm = computed(() => {
-  return true;
-})
+  return false;
+});
+const onSubmit = () => {
+  console.log('service detail: ', submitData.value.services);
+  console.log('reference url:', submitData.value.referenceUrl);
+}
+
 </script>
 
 <template>
@@ -78,13 +91,16 @@ const validateForm = computed(() => {
             show-actions
         >
           <template v-slot:item.1>
-            <div class="d-flex flex-row">
+            <v-sheet height="480" class="d-flex flex-row">
               <div class="d-flex flex-column align-center">
                 <strong>រូបភាពក្រដាសបញ្ជី</strong>
                 <br>
                 <UtilUploadSingleImage
                     :width="220"
                     :height="200"
+                    @selected="args => {
+                      submitData.referenceUrl = args;
+                    }"
                 />
                 <br>
                 <div>ទម្ងន់ដើម៖ <b>{{ item.weightInit }}</b></div>
@@ -118,11 +134,13 @@ const validateForm = computed(() => {
                               {{ service.weightUpdate - service.weightLatest }}
                             </b>
                           </v-col>
-                          <v-col>
+                          <v-col align="end">
                             <v-btn
+                                v-if="submitData.services.length - 1 === i"
                                 icon="mdi-close-circle"
                                 variant="text"
                                 size="small"
+                                color="error"
                                 @click="removeIndex(i)"
                             ></v-btn>
                           </v-col>
@@ -197,8 +215,28 @@ const validateForm = computed(() => {
                   <v-divider></v-divider>
                 </v-list>
               </div>
-            </div>
+            </v-sheet>
             <v-divider></v-divider>
+          </template>
+          <template v-slot:item.2>
+            <v-sheet class="d-flex flex-row justify-lg-space-around" height="480">
+              <div class="d-flex flex-column align-center">
+                <strong>រូបភាពលើជញ្ជីង</strong>
+                <br>
+                <UtilUploadSingleImage
+                    :width="220"
+                    :height="200"
+                />
+              </div>
+              <div class="d-flex flex-column align-center">
+                <strong>រូបភាពបញ្ជប់</strong>
+                <br>
+                <UtilUploadSingleImage
+                    :width="220"
+                    :height="200"
+                />
+              </div>
+            </v-sheet>
           </template>
         </v-stepper>
       </v-card-text>
@@ -208,7 +246,11 @@ const validateForm = computed(() => {
             variant="tonal"
             color="error"
             text="close"
-            @click="emit('close')"
+            @click="args => {
+              emit('close');
+              submitData.referenceUrl = null;
+              submitData.services = null;
+            }"
         ></v-btn>
         <v-spacer></v-spacer>
         <v-btn
@@ -217,6 +259,7 @@ const validateForm = computed(() => {
             :disabled="validateForm"
             text="submit"
             append-icon="mdi-arrow-down-thick"
+            @click="onSubmit"
         ></v-btn>
       </v-card-actions>
     </v-card>

@@ -9,57 +9,60 @@ const submit = ref<any>({
 });
 
 provide('submit', submit);
-
+const {data: entryTypes} = await useFetch('/api/entry-category');
+const selectedTypeValue = ref<string>();
+const onDialog = (type: string) => {
+  selectedTypeValue.value = type;
+  dialog.value = true;
+}
+watchEffect(()=> {
+  console.log(entryTypes.value)
+})
 </script>
 
 <template>
   <div class="d-flex flex-row justify-space-between align-center pr-2">
-    <EntryFilter />
+    <EntryFilter/>
     <div>
-
+      <v-menu>
+        <template v-slot:activator="{props}">
+          <v-btn v-bind="props">
+            បង្កើតបញ្ជីថ្មី
+          </v-btn>
+        </template>
+        <template #default>
+          <v-list density="comfortable" class="pa-0">
+            <template v-for="type in entryTypes">
+              <v-list-item
+                  class="text-body-2 "
+                  @click="onDialog(type.id)"
+              >
+                <template #prepend>
+                  {{ type.title }}
+                </template>
+                <template #append>
+                  <v-icon>{{ type.icon }}</v-icon>
+                </template>
+              </v-list-item>
+              <v-divider></v-divider>
+            </template>
+          </v-list>
+        </template>
+      </v-menu>
     </div>
     <v-dialog
-          v-model="dialog"
-          fullscreen
-          :scrim="false"
-          transition="dialog-bottom-transition"
-      >
-        <template v-slot:activator="{props}">
-          <v-btn v-bind="props" prepend-icon="mdi-plus" text="add list" color="indigo" variant="flat"
-                 size="large"></v-btn>
-        </template>
-        <v-card>
-          <v-toolbar
-              density="comfortable"
-          >
-            <v-btn
-                icon=""
-                dark
-                @click="()=> {
-                          dialog = false;
-                          submit.picks = [];
-                          submit.photos = [];
-                          submit.sendTo = null;
-                        }"
-            >
-              <v-icon>mdi-close</v-icon>
-            </v-btn>
-            <v-toolbar-title class="text-body-1">បង្កើតបញ្ជីជាង</v-toolbar-title>
-            <v-spacer></v-spacer>
-            <v-toolbar-items>
+        v-model="dialog"
+        fullscreen
+        :scrim="false"
+        transition="dialog-bottom-transition"
+    >
+      <EntryAdd
+          :type="selectedTypeValue"
+          @close="dialog=false"
+      />
+    </v-dialog>
 
-            </v-toolbar-items>
-          </v-toolbar>
-          <v-row dense class="ma-0">
-            <v-col cols="7">
-              <JewelryAvailableTable/>
-            </v-col>
-            <v-col>
-              <EntryPickedTable/>
-            </v-col>
-          </v-row>
-        </v-card>
-      </v-dialog>
+
   </div>
   <v-divider></v-divider>
   <EntryTable/>

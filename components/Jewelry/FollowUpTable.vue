@@ -109,7 +109,7 @@ function onReturn(item: any) {
       hover
       color="success"
   >
-    <template v-slot:top>
+    <template #top>
       <div class="pa-3 d-flex">
         <v-sheet width="200">
           <v-select

@@ -33,3 +33,26 @@
 //     role: string;
 //     avatarUrl?: string;
 // }
+
+export const services = [
+    {
+        code: 'pol',
+        title: 'សៃណៃ ក្រឡុក',
+    },
+    {
+        code: 'sn',
+        title: 'ខាត់'
+    },
+    {
+        code: 'shk',
+        title: 'ឆក់ ប៉ូលា'
+    },
+    {
+        code: 'set',
+        title: 'ដាំ'
+    },
+    {
+        code: 'pol2',
+        title: 'ប៉ូលាសម្រេច'
+    }
+];

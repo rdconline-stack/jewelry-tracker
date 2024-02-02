@@ -7,6 +7,10 @@ export default defineEventHandler(async (event) => {
             createdBy: 1,
             createdAt: '2023-10-04T15:58:06.326899+07:00',
             receivedBy: 2,
+            type: 'assembly',
+            isMaterialStrict: true,
+            isLossTracking: false,
+            isInitWeightRequiredInDetail: false,
             photos: [
                 'https://i.pinimg.com/564x/a3/6f/82/a36f8243f770142bb8a8268d60a7d557.jpg',
                 'https://i.pinimg.com/564x/11/31/e2/1131e22d62a6d61ff6fa95fb96c92c7f.jpg',
@@ -17,6 +21,7 @@ export default defineEventHandler(async (event) => {
         {
             id: 'SERV0002',
             createdBy: 2,
+            type: 'stone',
             createdAt: '2023-10-04T15:58:06.326899+07:00',
             receivedBy: 3,
             photos: [
@@ -32,6 +37,7 @@ export default defineEventHandler(async (event) => {
             createdBy: 2,
             createdAt: '2023-10-04T15:58:06.326899+07:00',
             receivedBy: 3,
+            type: 'assembly',
             photos: [
                 'https://i.pinimg.com/564x/5e/ec/95/5eec953eab2e7617a9da9a424599ac7a.jpg',
                 'https://cdn.vuetifyjs.com/images/cards/hotel.jpg',
