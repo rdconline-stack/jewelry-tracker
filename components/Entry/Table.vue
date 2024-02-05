@@ -36,6 +36,13 @@ const loadItems = async () => {
   console.log(serverItems)
   loading.value = false;
 }
+const entryCategoryMap = ref<any>(await useEntryCategoryMap());
+const selectedItem = ref(null);
+const dialogAccessory = ref(false);
+const onDialogAccessory = (item: any) => {
+  selectedItem.value = item;
+  dialogAccessory.value = true;
+}
 watchEffect(() => {
   if (filter.value) {
     loadItems();
@@ -44,126 +51,150 @@ watchEffect(() => {
 </script>
 
 <template>
-  <v-data-table-server
-      hover
-      fixed-header
-      fixed-footer
-      :headers="headers"
-      :items="serverItems"
-      :loading="loading"
-      :height="$vuetify.display.height-190"
-      :itemsPerPage="itemsPerPage"
-      :itemsLength="serverItems.length"
-  >
-    <!--      @update:options="loadItems"-->
-    <template v-slot:item.index="{index}">
-      {{ index + 1 }}.
-    </template>
-    <template v-slot:item.id="{item}">
-      <span>{{ item.id }}</span>
-      &nbsp;
-      <v-chip class="font-weight-bold " color="error" variant="elevated" v-if="item.type==='stone'">ដាំ</v-chip>
-    </template>
-    <template v-slot:item.created_at="{item}">
-      {{ useDateFormat(item.createdAt, 'DD/MMM/YYYY').value }}
-      <span><br></span>
-      {{ useTimeAgo(item.createdAt).value }}
-    </template>
-    <template v-slot:item.created_by="{item}">
-      <div class="d-flex align-center justify-center">
-        <UtilUser
-            :first-name="userMap[item.createdBy].firstName"
-            :last-name="userMap[item.createdBy].lastName"
-            :avatar-url="userMap[item.createdBy].avatarUrl"
-        />
-      </div>
-    </template>
-    <template v-slot:item.photos="{item}">
-      <div class="d-flex justify-center pa-1">
-        <UtilPhotos
-            :src="item.photos"
-        />
-      </div>
+  <div>
 
-    </template>
-    <template v-slot:item.send_to="{item}">
-      <div class="d-flex align-center justify-center">
-        <UtilUser
-            :first-name="userMap[item.receivedBy].firstName"
-            :last-name="userMap[item.receivedBy].lastName"
-            :avatar-url="userMap[item.receivedBy].avatarUrl"
-        />
-      </div>
-    </template>
-    <template v-slot:item.detail="{item}">
-      <v-dialog width="auto">
-        <template v-slot:activator="{props}">
-          <v-btn
-              variant="text"
-              append-icon="mdi-information-variant"
-              v-bind="props"
-          >
-            Detail
-          </v-btn>
-        </template>
-        <template v-slot:default="{isActive}">
-          <v-card width="1000">
-            <v-card-title class="text-body-2">{{ item.id }}</v-card-title>
-            <v-divider></v-divider>
-            <v-card-text class="pa-1">
-              <JewelryDetailByEntry
-                  :items="item"
-                  :height="550"
-              />
-            </v-card-text>
-            <v-divider></v-divider>
-            <v-card-actions>
-              <v-btn
-                  @click="()=>{
+    <v-data-table-server
+        hover
+        fixed-header
+        fixed-footer
+        :headers="headers"
+        :items="serverItems"
+        :loading="loading"
+        :height="$vuetify.display.height-190"
+        :itemsPerPage="itemsPerPage"
+        :itemsLength="serverItems.length"
+    >
+      <!--      @update:options="loadItems"-->
+      <template v-slot:item.index="{index}">
+        {{ index + 1 }}.
+      </template>
+      <template v-slot:item.id="{item}">
+        <span>{{ item.id }}</span>
+        &nbsp;
+        <v-chip
+            class="font-weight-bold"
+            :color="entryCategoryMap[item.type].color"
+            :append-icon="entryCategoryMap[item.type].icon"
+            variant="tonal"
+            size="small"
+        >{{ entryCategoryMap[item.type].title }}
+        </v-chip>
+      </template>
+      <template v-slot:item.created_at="{item}">
+        {{ useDateFormat(item.createdAt, 'DD/MMM/YYYY').value }}
+        <span><br></span>
+        {{ useTimeAgo(item.createdAt).value }}
+      </template>
+      <template v-slot:item.created_by="{item}">
+        <div class="d-flex align-center justify-center">
+          <UtilUser
+              :first-name="userMap[item.createdBy].firstName"
+              :last-name="userMap[item.createdBy].lastName"
+              :avatar-url="userMap[item.createdBy].avatarUrl"
+          />
+        </div>
+      </template>
+      <template v-slot:item.photos="{item}">
+        <div class="d-flex justify-center pa-1">
+          <UtilPhotos
+              :src="item.photos"
+          />
+        </div>
+
+      </template>
+      <template v-slot:item.send_to="{item}">
+        <div class="d-flex align-center justify-center">
+          <UtilUser
+              :first-name="userMap[item.receivedBy].firstName"
+              :last-name="userMap[item.receivedBy].lastName"
+              :avatar-url="userMap[item.receivedBy].avatarUrl"
+          />
+        </div>
+      </template>
+      <template v-slot:item.detail="{item}">
+        <v-dialog width="auto">
+          <template v-slot:activator="{props}">
+            <v-btn
+                variant="text"
+                append-icon="mdi-information-variant"
+                v-bind="props"
+            >
+              Detail
+            </v-btn>
+          </template>
+          <template v-slot:default="{isActive}">
+            <v-card width="1000">
+              <v-card-title class="text-body-2">{{ item.id }}</v-card-title>
+              <v-divider></v-divider>
+              <v-card-text class="pa-1">
+                <JewelryDetailByEntry
+                    :items="item"
+                    :height="550"
+                />
+              </v-card-text>
+              <v-divider></v-divider>
+              <v-card-actions>
+                <v-btn
+                    @click="()=>{
                               isActive.value = false
                             }"
-                  variant="text"
-                  color="warning"
-                  text="close"
-              ></v-btn>
-            </v-card-actions>
-          </v-card>
-        </template>
+                    variant="text"
+                    color="warning"
+                    text="close"
+                ></v-btn>
+              </v-card-actions>
+            </v-card>
+          </template>
+        </v-dialog>
+      </template>
+      <template v-slot:item.action="{item}">
+        <v-menu>
+          <template v-slot:activator="{props}">
+            <v-btn
+                icon="mdi-dots-vertical"
+                variant="text"
+                v-bind="props"
+            ></v-btn>
+          </template>
+          <template v-slot:default>
+            <v-list
+                class="pa-0"
+                density="comfortable"
+            >
+              <v-list-item
+                  class="text-body-2 font-weight-bold"
+                  @click="onDialogAccessory(item)"
+              >
+                <template #prepend>
+                  បនែ្ថមគ្រឿងលើកញ្ចប់
+                </template>
+                <template #append>
+                  <v-icon>mdi-archive-plus-outline</v-icon>
+                </template>
+              </v-list-item>
+            </v-list>
+          </template>
+        </v-menu>
+      </template>
+      <template v-slot:no-data>
+        <div class="text-capitalize text-error font-weight-light">ទិន្នន័យរកមិនឃើញ!</div>
+      </template>
+      <template v-slot:footer.prepend>
+        <v-divider class="mb-2"></v-divider>
+      </template>
+    </v-data-table-server>
+    <div>
+      <v-dialog
+          v-model="dialogAccessory"
+          width="auto"
+          persistent
+      >
+          <EntryAccessory
+              :selectedItem="selectedItem"
+          />
       </v-dialog>
-    </template>
-    <template v-slot:item.action="{item}">
-      <v-menu>
-        <template v-slot:activator="{props}">
-          <v-btn
-              icon="mdi-dots-vertical"
-              variant="text"
-              v-bind="props"
-          ></v-btn>
-        </template>
-        <template #default>
-          <v-list
-              class="pa-0"
-              density="compact"
-          >
-            <v-list-item>
-              <template #prepend>
-                បនែ្ថមគ្រឿងលើកញ្ចប់
-              </template>
-              <template #append>
-                <v-icon>mdi-archive-plus-outline</v-icon>
-              </template>
-            </v-list-item>
-          </v-list>
-        </template>
-      </v-menu>
-    </template>
-    <template v-slot:no-data>
-      <div class="text-capitalize text-error font-weight-light">ទិន្នន័យរកមិនឃើញ!</div>
-    </template>
-    <template v-slot:footer.prepend>
-      <v-divider class="mb-2"></v-divider>
-    </template>
-  </v-data-table-server>
+    </div>
+  </div>
 </template>
 
 <style scoped>

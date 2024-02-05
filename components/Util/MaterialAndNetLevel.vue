@@ -91,7 +91,7 @@ const show = () => {
         <v-divider></v-divider>
         <v-card-actions>
           <v-btn
-              block=""
+              block
               @click="()=>{
                 isActive.value = false;
                 emits('filter', {

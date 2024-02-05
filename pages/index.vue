@@ -35,6 +35,7 @@ watchEffect(()=> {
             <template v-for="type in entryTypes">
               <v-list-item
                   class="text-body-2 "
+                  :class="`bg-${type.color}`"
                   @click="onDialog(type.id)"
               >
                 <template #prepend>

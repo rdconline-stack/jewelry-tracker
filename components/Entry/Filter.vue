@@ -1,7 +1,9 @@
 <script setup lang="ts">
 
-const shareFilter = useState<any>('entryFilter', () => {})
+const shareFilter = useState<any>('entryFilter', () => {});
+const {data: types} = await useFetch('/api/entry-category');
 const filter = ref({
+  type: null,
   sendTo: null,
   search: null,
 })
@@ -17,6 +19,18 @@ const onSearch = () => {
 <template>
   <client-only>
     <div class="d-flex flex-row pa-3 align-center">
+      <v-sheet width="220" class="mr-2">
+        <v-select
+          variant="outlined"
+          density="comfortable"
+          label="ប្រភេទបញ្ជី"
+          v-model="filter.type"
+          :items="types"
+          item-value="id"
+          hide-details
+          clearable
+          ></v-select>
+      </v-sheet>
       <v-sheet width="250" class="mr-2">
         <UtilPickedUser
             :label="'ជាង'"

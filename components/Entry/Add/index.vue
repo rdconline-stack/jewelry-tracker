@@ -16,8 +16,8 @@ console.log(mapType.value[1].title)
         elevation="5"
     >
       <v-toolbar-title class="text-body-1 font-weight-bold">
-<!--        {{ `បង្កើតបញ្ជី ${mapType[type].title}` }}-->
-<!--        <v-icon>{{mapType[type].icon}}</v-icon>-->
+        {{ `បង្កើតបញ្ជី ${mapType[type].title}` }}
+        <v-icon color="black">{{mapType[type].icon}}</v-icon>
       </v-toolbar-title>
       <v-spacer></v-spacer>
       <v-btn
