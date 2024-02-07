@@ -1,15 +1,12 @@
 <script setup lang="ts">
-const emit = defineEmits(['submit', 'close']);
+const emit = defineEmits([ 'close']);
 const minVal = 0;
 const maxVal = 100;
-const minWeightVal = 0;
 const numberRules = [
   (v: number) => !v || v >= minVal || `លេខមិនអាចតូចជាង ${minVal}`,
   (v: number) => !v || v <= maxVal || `លេខមិនអាចធំជាង ${maxVal}`,
 ];
-// const weightNumberRule = [
-//   (v: number) => !v || v >= minVal || `លេខមិនអាចតូចជាង ${minWeightVal}`
-// ];
+
 const loading = ref(false);
 const submit = ref<any>(
     {
@@ -22,10 +19,11 @@ const submit = ref<any>(
 );
 const onSubmit = () => {
   loading.value= true;
-  emit('submit', submit);
   setInterval(()=>{
     loading.value= false;
-  }, 1000);
+    emit('close', submit);
+  }, 700);
+
 }
 const validateForm = computed(()=>{
   if (submit.value.materialCode === null || submit.value.netLevel === null){
@@ -90,6 +88,9 @@ const validateForm = computed(()=>{
           type="number"
           hide-spin-buttons
           v-model="submit.weight"
+          :class="submit.weight < 0 ? 'text-error' :
+                  submit.weight == 0 ? '' : 'text-indigo'"
+          class="font-weight-bold"
       ></v-text-field>
       <v-textarea
           label="ចំណាំ"
@@ -106,6 +107,7 @@ const validateForm = computed(()=>{
           text="close"
           variant="text"
           color="error"
+          @click="emit('close')"
       ></v-btn>
       <v-spacer></v-spacer>
       <v-btn

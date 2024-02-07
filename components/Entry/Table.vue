@@ -172,6 +172,17 @@ watchEffect(() => {
                   <v-icon>mdi-archive-plus-outline</v-icon>
                 </template>
               </v-list-item>
+              <v-list-item
+                  class="text-body-2 font-weight-bold"
+                  @click="onDialogAccessory(item)"
+              >
+                <template #prepend>
+                   ទទួលកំទេច
+                </template>
+                <template #append>
+                  <v-icon>mdi-dots-hexagon</v-icon>
+                </template>
+              </v-list-item>
             </v-list>
           </template>
         </v-menu>
@@ -188,9 +199,11 @@ watchEffect(() => {
           v-model="dialogAccessory"
           width="auto"
           persistent
+          no-click-animation
       >
           <EntryAccessory
               :selectedItem="selectedItem"
+              @close="dialogAccessory=false"
           />
       </v-dialog>
     </div>

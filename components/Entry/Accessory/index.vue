@@ -7,10 +7,10 @@ const {data: entryMaterialNotes} = await useFetch('/api/entry-material-not');
 </script>
 
 <template>
-  <v-card width="500">
+  <v-card width="600">
     <v-card-title class="text-body-2 font-weight-bold">
       បន្ថែមគ្រឿងក្នុងបញ្ជី(
-      {{selectedItem.id}}
+      {{ selectedItem.id }}
       <v-chip
           size="small"
           class="font-weight-bold"
@@ -43,18 +43,14 @@ const {data: entryMaterialNotes} = await useFetch('/api/entry-material-not');
       </v-tabs>
       <v-window v-model="tab">
         <v-window-item
-            transition="false"
             :value="1"
         >
-            <EntryAccessoryAsMaterialNote />
+          <EntryAccessoryAsMaterialNote/>
         </v-window-item>
         <v-window-item
             :value="2"
         >
-          <v-sheet height="450" border>
-
-
-          </v-sheet>
+          <EntryAccessoryAsStoneNote/>
         </v-window-item>
       </v-window>
     </v-card-text>

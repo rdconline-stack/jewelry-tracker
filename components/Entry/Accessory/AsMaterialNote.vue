@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import FormAddMaterialNote from "~/components/Entry/Accessory/FormAddMaterialNote.vue";
+import {useDateFormat, useTimeAgo} from "@vueuse/core";
 
 const {data: items} = await useFetch('/api/entry-material-not');
 </script>
@@ -28,7 +29,9 @@ const {data: items} = await useFetch('/api/entry-material-not');
           </v-list-item>
         </template>
         <template v-slot:default="{isActive}">
-          <FormAddMaterialNote />
+          <FormAddMaterialNote
+              @close="isActive.value=false"
+          />
         </template>
       </v-dialog>
       <v-divider></v-divider>
@@ -36,7 +39,19 @@ const {data: items} = await useFetch('/api/entry-material-not');
         <v-list-item>
           <template #default>
             <v-row dense align="center">
-              <v-col>{{ i + 1 }}-</v-col>
+
+              <v-col cols="4">
+                <div class="d-flex flex-row justify-space-around">
+                  <div>{{ i + 1 }}-</div>
+                  <div class="text-caption">
+                    <p>
+                      {{ useDateFormat(item.createdAt, 'Do/MMM/YY hh:mm A').value }}
+                    </p>
+                    <strong>{{ useTimeAgo(item.createdAt).value }} ({{useDateFormat(item.createdAt, 'dddd').value}})</strong>
+                  </div>
+                </div>
+
+              </v-col>
               <v-col>
                 <UtilImage
                     :height="60"
@@ -136,7 +151,6 @@ const {data: items} = await useFetch('/api/entry-material-not');
         <v-divider></v-divider>
       </template>
     </v-list>
-
   </div>
 
 </template>
