@@ -39,9 +39,14 @@ const loadItems = async () => {
 const entryCategoryMap = ref<any>(await useEntryCategoryMap());
 const selectedItem = ref(null);
 const dialogAccessory = ref(false);
+const dialogReturn = ref(false);
 const onDialogAccessory = (item: any) => {
   selectedItem.value = item;
   dialogAccessory.value = true;
+}
+const onDialogReturn = (item: any) => {
+  selectedItem.value = item;
+  dialogReturn.value = true;
 }
 watchEffect(() => {
   if (filter.value) {
@@ -52,7 +57,6 @@ watchEffect(() => {
 
 <template>
   <div>
-
     <v-data-table-server
         hover
         fixed-header
@@ -174,7 +178,7 @@ watchEffect(() => {
               </v-list-item>
               <v-list-item
                   class="text-body-2 font-weight-bold"
-                  @click="onDialogAccessory(item)"
+                  @click="onDialogReturn(item)"
               >
                 <template #prepend>
                    ទទួលកំទេច
@@ -205,6 +209,17 @@ watchEffect(() => {
               :selectedItem="selectedItem"
               @close="dialogAccessory=false"
           />
+      </v-dialog>
+      <v-dialog
+          v-model="dialogReturn"
+          width="auto"
+          persistent
+          no-click-animation
+      >
+        <EntryReturnMaterial
+            :item="selectedItem"
+            @close="dialogReturn=false"
+        />
       </v-dialog>
     </div>
   </div>
