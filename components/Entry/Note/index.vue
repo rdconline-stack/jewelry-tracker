@@ -2,11 +2,10 @@
 import {useTimeAgo} from "@vueuse/core";
 
 const props = defineProps<{
-    item: any
+    item: any,
+    notes: any[]
 }>();
 const emit = defineEmits(['close'])
-const notes = ref<any[]>([]);
-const loading = ref(false);
 const headers = [
     {
         key: 'index',
@@ -43,24 +42,24 @@ const headers = [
 
 ];
 const actionNames = computed(() => {
-    if (notes.value && notes.value.length) {
-        return Array.from(new Set(notes.value.map((note: any) => note.actionName)));
+    if (props.notes && props.notes.length) {
+        return Array.from(new Set(props.notes.map((note: any) => note.actionName)));
     }
     return [];
 })
 const filterAction = ref();
 const filterNotes = computed(() => {
-    let list = notes.value || [];
+    let list = props.notes || [];
     if (filterAction.value) {
         return list.filter((item: any) => item.actionName === filterAction.value);
     }
     return list;
 });
-onMounted(async () => {
-    loading.value = true;
-    notes.value = await useEntry().entryNotes({entryId: props.item?.id});
-    loading.value = false;
-})
+// onMounted(async () => {
+//     loading.value = true;
+//     notes.value = await useEntry().entryNotes({entryId: props.item?.id});
+//     loading.value = false;
+// })
 </script>
 
 <template>
@@ -68,7 +67,7 @@ onMounted(async () => {
             width="1100"
     >
         <v-card-title class="text-body-2 d-flex align-center">
-            <span>{{ $t('note') + ' ' + $t('entry') }} <b>{{ item.entryNumber }}</b></span>
+            <span>{{ $t('note') + ' ' + $t('entry') }} <b>{{ item?.entryNumber }}</b></span>
             <v-spacer></v-spacer>
             <v-sheet width="300">
                 <v-select
@@ -97,7 +96,7 @@ onMounted(async () => {
                 </template>
 
                 <template #item.value="{value, index}">
-                    <v-table>
+                    <v-table density="compact">
                         <tbody>
                         <template
                                 v-for="(val, key) in value.current"

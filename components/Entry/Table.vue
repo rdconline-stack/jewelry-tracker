@@ -14,6 +14,7 @@ import PrintEntry from "../Print/Entry.vue";
 defineEmits(['viewDetail']);
 const filter = inject<any>('entryFilter');
 const loading = useState('entryLoading', () => false);
+const overloading = ref(false);
 const headers = ref<Header[]>(
 	[
 		{
@@ -90,126 +91,131 @@ const dynamicPropsAndEvents = shallowRef<any>({
 });
 const actions: Action[] = [
 
-	{
-		title: $t('detail'),
-		icon: 'mdi-printer',
-		disableState: 'isClosed',
-		coverState: 'isClosed',
-		onChange(item: any) {
-			dynamicPropsAndEvents.value = {
-				props: {item},
-				events: {close: closeDialog}
-			}
-			dialogComponent.value = PrintEntry;
-			dialog.value = true;
-		}
-	},
-	{
-	    title: $t('chart') + ' ' + $t('progress'),
-	    icon: 'mdi-fence',
-	    disableState: 'isClosed',
-	    coverState: 'isClosed',
-	    onChange(item: any) {
-	        dynamicPropsAndEvents.value = {
-	            props: {item},
-	            events: {close: closeDialog}
-	        }
-	        dialogComponent.value = EntryGraph;
-	        dialog.value = true;
-	    }
-	},
-	{
-		title: $t('table') + ' ' + $t('remark'),
-		icon: 'mdi-swap-vertical-variant',
-		disableState: 'isClosed',
-		coverState: 'isClosed',
-		onChange(item: any) {
-			dynamicPropsAndEvents.value = {
-				props: {item},
-				events: {close: closeDialog}
-			}
-			dialogComponent.value = EntryNote;
-			dialog.value = true;
-		}
-	},
-	{
-		title: `${$t('add')} | ${$t('return')} ${$t('weight')}`,
-		icon: 'mdi-swap-vertical-circle',
-		disableState: 'isClosed',
-		coverState: 'isClosed',
-		onChange(item: any) {
-			dynamicPropsAndEvents.value = {
-				props: {item},
-				events: {close: closeDialog}
-			}
-			dialogComponent.value = EntryAccessory;
-			dialog.value = true;
-		}
-	},
-	{
-		title: `${$t('set')} ${$t('jeweller')}  ${$t('entry')}`,
-		icon: 'mdi-account-multiple',
-		disableState: 'isClosed',
-		coverState: 'isClosed',
-		onChange(item: any) {
-			dynamicPropsAndEvents.value = {
-				props: {entry: item},
-				events: {close: closeDialog}
-			}
-			dialogComponent.value = EntryFormUpsertJeweller;
-			dialog.value = true;
-		}
-	},
-	{
-		title: $t('edit'),
-		icon: 'mdi-transit-connection-horizontal',
-		enableState: 'isDeletable',
-		coverState: 'isClosed',
-		onChange(item: any) {
-			navigateTo({
-				name: 'entry-edit-id',
-				params: {id: item.id}
-			})
-		}
-	},
-	{
-		title: $t('spareEntry'),
-		icon: 'mdi-text-box-minus-outline',
-		disableState: 'isClosed',
-		coverState: 'isClosed',
-		onChange(item: any) {
-			dynamicPropsAndEvents.value = {
-				props: {item},
-				events: {close: closeDialog}
-			}
-			dialogComponent.value = EntrySpare;
-			dialog.value = true;
-		}
-	},
-	{
-		title: $t('closeEntry'),
-		icon: 'mdi-tooltip-check-outline',
-		enableState: 'isClosable',
-		coverState: 'isClosed',
-		onChange(item: any) {
-			navigateTo(`/entry/close?id=${item.id}`)
-		}
-	},
-	{
-		title: $t('returnClosedEntry'),
-		icon: 'mdi-tooltip-check-outline',
-		coverState: 'isClosable',
-		showState: 'isClosed',
-		enableState: 'isClosed',
-		onChange(item: any) {
-			dynamicPropsAndEvents.value = {
-				props: {text: `${$t('areYouSure')} ${$t('return')} ? ${item.entryNumber}`},
-				events: {disprove: closeDialog, confirm: cancelClosedEntry}
-			}
-			dialogComponent.value = UtilAskToDelete;
-			dialog.value = true;
-		}
-	}
+    {
+        title: $t('detail'),
+        icon: 'mdi-printer',
+        disableState: 'isClosed',
+        coverState: 'isClosed',
+        onChange(item: any) {
+            dynamicPropsAndEvents.value = {
+                props: {item},
+                events: {close: closeDialog}
+            }
+            dialogComponent.value = PrintEntry;
+            dialog.value = true;
+        }
+    },
+    // {
+    //     title: $t('chart') + ' ' + $t('progress'),
+    //     icon: 'mdi-fence',
+    //     disableState: 'isClosed',
+    //     coverState: 'isClosed',
+    //     onChange(item: any) {
+    //         dynamicPropsAndEvents.value = {
+    //             props: {item},
+    //             events: {close: closeDialog}
+    //         }
+    //         dialogComponent.value = EntryGraph;
+    //         dialog.value = true;
+    //     }
+    // },
+    {
+        title: $t('table') + ' ' + $t('remark'),
+        icon: 'mdi-swap-vertical-variant',
+        disableState: 'isClosed',
+        coverState: 'isClosed',
+        async onChange(item: any) {
+            overloading.value = true;
+            dynamicPropsAndEvents.value = {
+                props: {
+                    item,
+                    notes: await useEntry().entryNotes({entryId: item.id}),
+                },
+                events: {close: closeDialog}
+            }
+            overloading.value = false;
+            dialogComponent.value = EntryNote;
+            dialog.value = true;
+        }
+    },
+    {
+        title: `${$t('add')} | ${$t('return')} ${$t('weight')}`,
+        icon: 'mdi-swap-vertical-circle',
+        disableState: 'isClosed',
+        coverState: 'isClosed',
+        onChange(item: any) {
+            dynamicPropsAndEvents.value = {
+                props: {item},
+                events: {close: closeDialog}
+            }
+            dialogComponent.value = EntryAccessory;
+            dialog.value = true;
+        }
+    },
+    {
+        title: `${$t('set')} ${$t('jeweller')}  ${$t('entry')}`,
+        icon: 'mdi-account-multiple',
+        disableState: 'isClosed',
+        coverState: 'isClosed',
+        onChange(item: any) {
+            dynamicPropsAndEvents.value = {
+                props: {entry: item},
+                events: {close: closeDialog}
+            }
+            dialogComponent.value = EntryFormUpsertJeweller;
+            dialog.value = true;
+        }
+    },
+    {
+        title: $t('edit'),
+        icon: 'mdi-transit-connection-horizontal',
+        enableState: 'isDeletable',
+        coverState: 'isClosed',
+        onChange(item: any) {
+            navigateTo({
+                name: 'entry-edit-id',
+                params: {id: item.id}
+            })
+        }
+    },
+    {
+        title: $t('spareEntry'),
+        icon: 'mdi-text-box-minus-outline',
+        disableState: 'isClosed',
+        coverState: 'isClosed',
+        onChange(item: any) {
+            dynamicPropsAndEvents.value = {
+                props: {item},
+                events: {close: closeDialog}
+            }
+            dialogComponent.value = EntrySpare;
+            dialog.value = true;
+        }
+    },
+    {
+        title: $t('closeEntry'),
+        icon: 'mdi-tooltip-check-outline',
+        enableState: 'isClosable',
+        coverState: 'isClosed',
+        onChange(item: any) {
+            navigateTo(`/entry/close?id=${item.id}`)
+        }
+    },
+    {
+        title: $t('returnClosedEntry'),
+        icon: 'mdi-tooltip-check-outline',
+        coverState: 'isClosable',
+        showState: 'isClosed',
+        enableState: 'isClosed',
+        onChange(item: any) {
+            dynamicPropsAndEvents.value = {
+                props: {text: `${$t('areYouSure')} ${$t('return')} ? ${item.entryNumber}`},
+                events: {disprove: closeDialog, confirm: cancelClosedEntry}
+            }
+            dialogComponent.value = UtilAskToDelete;
+            dialog.value = true;
+        }
+    }
 ];
 const closeDialog = (event: any) => {
 	dialog.value = false;
@@ -360,29 +366,39 @@ defineExpose({
 				</UtilActions>
 			</template>
 
-			<template #no-data>
-				<UtilEmpty
-					:title="$t('noData')"
-				/>
-			</template>
-			<template #footer.prepend>
-				<div><b class="text-warning">*{{ $t('note') }}:</b> {{ $t('closableNote') }}</div>
-				<v-spacer></v-spacer>
-			</template>
-		</v-data-table-server>
-		<v-dialog
-			v-model="dialog"
-			width="auto"
-			persistent
-			no-click-animation
-		>
-			<component
-				:is="dialogComponent"
-				v-bind="dynamicPropsAndEvents.props"
-				v-on="dynamicPropsAndEvents.events"
-			/>
-		</v-dialog>
-	</div>
+            <template #no-data>
+                <UtilEmpty
+                        :title="$t('noData')"
+                />
+            </template>
+            <template #footer.prepend>
+                <div><b class="text-warning">*{{$t('note')}}:</b> {{$t('closableNote')}}</div>
+                <v-spacer></v-spacer>
+            </template>
+        </v-data-table-server>
+        <v-dialog
+                v-model="dialog"
+                width="auto"
+                persistent
+                no-click-animation
+        >
+            <component
+                    :is="dialogComponent"
+                    v-bind="dynamicPropsAndEvents.props"
+                    v-on="dynamicPropsAndEvents.events"
+            />
+        </v-dialog>
+        <v-overlay
+            :model-value="overloading"
+            class="align-center justify-center"
+        >
+            <v-progress-circular
+                color="primary"
+                size="64"
+                indeterminate
+            ></v-progress-circular>
+        </v-overlay>
+    </div>
 </template>
 
 <style scoped>
