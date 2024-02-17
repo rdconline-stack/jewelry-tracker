@@ -26,7 +26,7 @@ watchEffect(()=> {
     <div>
       <v-menu>
         <template v-slot:activator="{props}">
-          <v-btn v-bind="props">
+          <v-btn v-bind="props" append-icon="mdi-arrow-down">
             បង្កើតបញ្ជីថ្មី
           </v-btn>
         </template>

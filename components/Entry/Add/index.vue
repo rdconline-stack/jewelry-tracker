@@ -1,12 +1,16 @@
 <script setup lang="ts">
 
-const submit = inject('submit');
+const submit = inject<any>('submit');
 const prop = defineProps(['type'])
 const emits = defineEmits(['close']);
 
 const mapType = ref<any>(await useEntryCategoryMap());
-console.log(mapType.value[1].title)
-
+const closeDialog = () => {
+  emits('close');
+  submit.value.picks = [];
+  submit.photos = [];
+  submit.sendTo = null;
+}
 </script>
 
 <template>
@@ -14,24 +18,20 @@ console.log(mapType.value[1].title)
     <v-toolbar
         density="compact"
         elevation="5"
+        :color="mapType[type].color"
     >
-      <v-toolbar-title class="text-body-1 font-weight-bold">
-        {{ `បង្កើតបញ្ជី ${mapType[type].title}` }}
-        <v-icon color="black">{{mapType[type].icon}}</v-icon>
-      </v-toolbar-title>
-      <v-spacer></v-spacer>
       <v-btn
           icon=""
           dark
-          @click="()=> {
-            emits('close');
-            submit.picks = [];
-            submit.photos = [];
-            submit.sendTo = null;
-            }"
+          @click="closeDialog"
       >
         <v-icon>mdi-close</v-icon>
       </v-btn>
+      <v-toolbar-title class="text-body-1 font-weight-bold">
+        {{ `បង្កើតបញ្ជី ${mapType[type].title}` }}
+        <v-icon>{{mapType[type].icon}}</v-icon>
+      </v-toolbar-title>
+      <v-spacer></v-spacer>
       <v-toolbar-items>
 
       </v-toolbar-items>

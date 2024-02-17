@@ -1,5 +1,9 @@
 <script setup lang="ts">
+interface Props {
+  isRemaining: boolean
+}
 const emit = defineEmits([ 'close']);
+const props = defineProps<Props>()
 const minVal = 0;
 const maxVal = 100;
 const numberRules = [
@@ -14,16 +18,17 @@ const submit = ref<any>(
       materialCode: null,
       netLevel: null,
       weight: null,
-      note: null
+      note: null,
+      isRemaining: null,
     }
 );
 const onSubmit = () => {
   loading.value= true;
+  console.log(submit.value)
   setInterval(()=>{
     loading.value= false;
     emit('close', submit);
   }, 700);
-
 }
 const validateForm = computed(()=>{
   if (submit.value.materialCode === null || submit.value.netLevel === null){
@@ -33,13 +38,17 @@ const validateForm = computed(()=>{
     return true
   }
 });
+onMounted(()=>{
+  submit.value.isRemaining = props.isRemaining;
+})
 </script>
 
 <template>
   <v-card width="300">
     <v-card-title
         class="text-body-2 font-weight-bold"
-        v-text="'បន្ថែមលោះ'"
+        :class="isRemaining ? 'bg-red-darken-4' : ''"
+        v-text="isRemaining ? 'ទទួលត្រលប់' : 'បន្ថែមលោះ'"
     ></v-card-title>
     <v-divider></v-divider>
     <v-card-text class="pa-2">

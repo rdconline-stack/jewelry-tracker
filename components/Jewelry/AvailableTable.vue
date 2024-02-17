@@ -1,9 +1,13 @@
 <script setup lang="ts">
 
+import {useDateFormat, useTimeAgo} from "@vueuse/core";
+
 const jewelries = ref();
 const submitData = inject<any>('submit');
 const headers = ref([
   {title: 'Nº', align: 'start', key: 'index', sortable: false},
+  {title: 'ប្រភេទ', align: 'start', key: 'type', sortable: true},
+  {title: 'កាលបរិច្ឆេទ', align: 'start', key: 'date', sortable: true},
   {title: 'កូដ', align: 'start', key: 'code'},
   {title: 'រូបភាព 4-VIEW', align: 'center', key: 'photo', sortable: false},
   {title: 'ទម្ងន់ដើម', align: 'center', key: 'weight'},
@@ -21,11 +25,29 @@ const onFetchData = async () => {
 const selected = (event: any) => {
   submitData.value.picks.push(event)
 }
+const jewelryTypeFrom = ref([
+  'គ្រឿងជួសជុល',
+  'គ្រឿងពីចាក់ពុម្ព'
+])
 const isPicked = (event: any) => {
- return submitData.value.picks.some((element: any) => {
+  return submitData.value.picks.some((element: any) => {
     return element === event;
   })
 };
+const getTypeColor = (color: string) => {
+  if (color === 'FIXING')
+    return 'orange'
+  else if (color === 'ASSEMBLY')
+    return 'indigo'
+  else
+    return '';
+}
+const onSearch = () => {
+  loading.value = true;
+  setInterval(() => {
+    loading.value = false
+  }, 700)
+}
 onMounted(() => {
   onFetchData();
 })
@@ -37,11 +59,24 @@ onMounted(() => {
       :height="$vuetify.display.height-130"
       :loading="loading"
       :items="jewelries"
-      fixed-header=""
+      fixed-header
   >
     <!--    filter-->
     <template v-slot:top>
       <v-sheet class="d-flex flex-row align-center pa-2">
+        <v-sheet width="220" class="mr-2">
+          <v-select
+              variant="outlined"
+              label="ប្រភេទគ្រឿង"
+              chips
+              hide-details
+              density="compact"
+              :items="jewelryTypeFrom"
+              class="text-caption font-weight-bold"
+          >
+
+          </v-select>
+        </v-sheet>
         <v-sheet width="300" class="mr-2">
           <v-text-field
               variant="outlined"
@@ -57,11 +92,12 @@ onMounted(() => {
         <v-btn
             variant="flat"
             icon="mdi-magnify"
-            @click="()=>{
-              // console.log(submitData)
-            }"
+            :loading="loading"
+            @click="onSearch"
         >
         </v-btn>
+        <v-spacer></v-spacer>
+        <div>សរុបចំនួន៖ &nbsp; <b class="text-body-1 font-weight-bold text-indigo">{{ 10 }}</b></div>
       </v-sheet>
       <v-divider></v-divider>
     </template>
@@ -72,6 +108,22 @@ onMounted(() => {
     <!--    data-->
     <template v-slot:item.index="{index}">
       {{ index + 1 }}.
+    </template>
+    <template v-slot:item.type="{value}">
+      <v-chip
+          class="font-weight-bold"
+          :color="getTypeColor(value)"
+      >
+        {{
+          value === 'FIXING' ? 'គ្រឿងជួសជុល'
+              : value === 'ASSEMBLY' ? 'គ្រឿងចាក់'
+                  : value
+        }}
+      </v-chip>
+    </template>
+    <template v-slot:item.date="{value}">
+      <div class="text-caption">{{ useDateFormat((value), 'DD/MMM/YYYY').value }}</div>
+      <span class="font-weight-bold">{{ useTimeAgo(value).value }}</span>
     </template>
     <template v-slot:item.code="{item}">
       <span>{{ item.code }}</span>
@@ -106,9 +158,9 @@ onMounted(() => {
     </template>
     <template v-slot:item.action="{item}">
       <v-btn
-          variant="text"
-          text="PICK"
-          color="warning"
+          variant="flat"
+          text="ជ្រើសរើស"
+          color="indigo"
           append-icon="mdi-text-box-plus-outline"
           :disabled="isPicked(item)"
           @click="selected(item)"

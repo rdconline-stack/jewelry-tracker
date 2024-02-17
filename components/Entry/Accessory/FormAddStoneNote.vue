@@ -1,6 +1,11 @@
 <script setup lang="ts">
-const emit = defineEmits([ 'close']);
 
+interface Props {
+  isRemaining: boolean;
+}
+
+const emit = defineEmits(['close']);
+const props = defineProps<Props>();
 const minVal = 0;
 const sizeNumberRule = [
   (v: number) => !v || v >= minVal || `លេខមិនអាចតូចជាង ${minVal}`
@@ -9,7 +14,7 @@ const sizeNumberRule = [
 const loading = ref(false);
 const stones = ref<any[]>();
 const {data: stoneFetch} = await useFetch('/api/stone-type');
-if (stoneFetch.value?.data){
+if (stoneFetch.value?.data) {
   stones.value = stoneFetch.value.data;
 }
 const submit = ref<any>(
@@ -18,28 +23,31 @@ const submit = ref<any>(
       photoUrl: null,
       size: null,
       weight: null,
-      note: null
+      note: null,
+      isRemaining: false
     }
 );
+onMounted(() => {
+  submit.value.isRemaining = props.isRemaining;
+})
 const onSubmit = () => {
-  loading.value= true;
-  setInterval(()=>{
-    loading.value= false;
+  loading.value = true;
+  setInterval(() => {
+    loading.value = false;
     emit('close', submit);
   }, 700);
-  console.log(submit.value)
 }
-const validateForm = computed(()=>{
-  if (submit.value.stoneTypeId === null){
+const validateForm = computed(() => {
+  if (submit.value.stoneTypeId === null) {
     return true;
   }
 
-  if ( submit.value.weight === null || submit.value.weight == 0 ){
+  if (submit.value.weight === null || submit.value.weight == 0) {
     return true
   }
 });
-const validateInput = computed(()=>{
-  if (submit.value.stoneTypeId === null){
+const validateInput = computed(() => {
+  if (submit.value.stoneTypeId === null) {
     return true;
   }
 })
@@ -49,7 +57,8 @@ const validateInput = computed(()=>{
   <v-card width="300">
     <v-card-title
         class="text-body-2 font-weight-bold"
-        v-text="'បន្ថែមត្បូង'"
+        v-text="isRemaining ? 'ទទួលត្រលប់ត្បូង':'បន្ថែមត្បូង'"
+        :class="isRemaining?'bg-red-darken-4':''"
     ></v-card-title>
     <v-divider></v-divider>
     <v-card-text class="pa-2">

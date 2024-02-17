@@ -6,13 +6,17 @@ const filter = ref({
   type: null,
   sendTo: null,
   search: null,
-})
+});
+const loading = ref(false);
 const onSearch = () => {
+  loading.value = true;
+  setInterval(()=> {
+    loading.value = false;
+  }, 700)
   shareFilter.value = {
     ...shareFilter.value,
     ...filter.value
   };
-  console.log(filter.value)
 }
 </script>
 
@@ -59,6 +63,7 @@ const onSearch = () => {
             variant="flat"
             icon="mdi-magnify"
             @click="onSearch"
+            :loading="loading"
         ></v-btn>
       </v-sheet>
       <!--    add new entry list-->

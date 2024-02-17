@@ -1,52 +1,72 @@
 <script setup lang="ts">
 import {useDateFormat, useTimeAgo} from "@vueuse/core";
 
-
 const {data: items} = await useFetch('/api/entry-stone-note');
+const dialog = ref(false);
+const isRemainingSelected = ref(false);
+const stoneMap = await useStone();
+const onDialog = (isRemaining: boolean) => {
+  dialog.value = true;
+  isRemainingSelected.value = isRemaining;
+}
 </script>
 
 <template>
   <div>
-    <v-list height="450" class="pa-0 overflow-y-auto">
+    <v-list height="650" class="pa-0 overflow-y-auto">
       <v-divider></v-divider>
-      <v-dialog
-          width="auto"
-          persistent
+      <v-list-item
+          class="px-2"
       >
-        <template v-slot:activator="{props}">
-          <v-list-item
-              class="px-2"
-          >
+        <v-row dense>
+          <v-col>
             <v-btn
                 block
                 text="បន្ថែមត្បូង"
-                variant="flat"
+                variant="elevated"
                 color="indigo"
-                append-icon="mid-plus"
-                v-bind="props"
+                append-icon="mdi-arrow-up-box"
+                @click="onDialog(false)"
             ></v-btn>
-          </v-list-item>
-        </template>
-        <template v-slot:default="{isActive}">
-          <EntryAccessoryFormAddStoneNote
-              @close="isActive.value = false"
-          />
-        </template>
-      </v-dialog>
+          </v-col>
+          <v-col>
+            <v-btn
+                block
+                text="ទទួលត្បូងត្រលប់"
+                variant="elevated"
+                color="error"
+                append-icon="mdi-arrow-down-box"
+                @click="onDialog(true)"
+            ></v-btn>
+          </v-col>
+        </v-row>
+      </v-list-item>
       <v-divider></v-divider>
       <template v-for="(item, i) in items">
         <v-list-item class="text-body-2">
           <template #default>
             <v-row dense align="center">
-              <v-col cols="4">
-                <div class="d-flex flex-row justify-space-around">
+              <v-col cols="6">
+                <div class="d-flex text-caption flex-row align-center justify-space-around">
                   <div>{{ i + 1 }}-</div>
+                  <div>
+                    <v-chip
+                        size="small"
+                        class="font-weight-bold"
+                        :text="item.isRemaining ? 'ទទួល'  : 'បញ្ជូល'"
+                        :prepend-icon="item.isRemaining ? 'mdi-arrow-down':'mdi-arrow-up'"
+                        :color="item.isRemaining ? 'error':'indigo'"
+                    ></v-chip>
+                  </div>
+                  <div>
+                    {{stoneMap[item.stoneTypeId].name}}
+                  </div>
                   <div class="text-caption">
                     <p>
-                      {{ useDateFormat(item.createdAt, 'Do/MMM/YY hh:mm A').value }}
+                      {{ useDateFormat(item.createdAt, 'DD/MMM/YY hh:mm A').value }}
                     </p>
                     <strong>{{ useTimeAgo(item.createdAt).value }}
-                      ({{ useDateFormat(item.createdAt, 'dddd').value }})</strong>
+                      ({{ useDateFormat(item.createdAt, 'ddd').value }})</strong>
                   </div>
                 </div>
               </v-col>
@@ -88,7 +108,7 @@ const {data: items} = await useFetch('/api/entry-stone-note');
                   <template #default>
                     <v-list density="compact" class="pa-0" variant="text">
                       <v-list-item
-                          base-color="indigo-darken-1"
+                          base-color="red-darken-4"
                       >
                         <template v-slot:prepend>
                           លុប
@@ -107,6 +127,20 @@ const {data: items} = await useFetch('/api/entry-stone-note');
         <v-divider></v-divider>
       </template>
     </v-list>
+  </div>
+  <div>
+    <v-dialog
+        width="auto"
+        persistent
+        v-model="dialog"
+    >
+      <EntryAccessoryFormAddStoneNote
+          :is-remaining="isRemainingSelected"
+          @close="args => {
+            dialog=false
+          }"
+      />
+    </v-dialog>
   </div>
 </template>
 

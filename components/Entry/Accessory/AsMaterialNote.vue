@@ -3,54 +3,78 @@ import FormAddMaterialNote from "~/components/Entry/Accessory/FormAddMaterialNot
 import {useDateFormat, useTimeAgo} from "@vueuse/core";
 
 const {data: items} = await useFetch('/api/entry-material-not');
+const dialog = ref(false);
+const isRemainingSelected = ref(false);
+const onDialog = (isRemaining: boolean) => {
+  dialog.value = true;
+  isRemainingSelected.value = isRemaining;
+}
 </script>
 
 <template>
   <div>
-
-    <v-list height="450" class="pa-0 overflow-y-auto">
+    <v-list height="650" class="pa-0 overflow-y-auto">
       <v-divider></v-divider>
-      <v-dialog
-          width="auto"
-          persistent
-      >
-        <template v-slot:activator="{props}">
-          <v-list-item
-              class="px-2"
-          >
+      <v-list-item class="px-2">
+        <v-row dense>
+          <v-col>
             <v-btn
                 block
-                text="បន្ថែមលោះ"
-                variant="flat"
+                text="បញ្ជូលលើកញ្ចប់"
+                variant="elevated"
                 color="indigo"
-                append-icon="mid-plus"
-                v-bind="props"
+                append-icon="mdi-arrow-up-box"
+                @click="onDialog(false)"
             ></v-btn>
-          </v-list-item>
-        </template>
-        <template v-slot:default="{isActive}">
-          <FormAddMaterialNote
-              @close="isActive.value=false"
-          />
-        </template>
-      </v-dialog>
+
+          </v-col>
+          <v-col>
+            <v-btn
+                block
+                variant="elevated"
+                color="error"
+                append-icon="mdi-arrow-down-box"
+                text="ទទួលត្រលប់"
+                @click="onDialog(true)"
+            ></v-btn>
+          </v-col>
+        </v-row>
+      </v-list-item>
       <v-divider></v-divider>
+      <!--      បញ្ជីរាយគ្រឿងលោហះ-->
       <template v-for="(item, i) in items">
-        <v-list-item>
+        <v-list-item :class="item.isRemaining ? 'bg-red-lighten-5': ''">
           <template #default>
             <v-row dense align="center">
-
-              <v-col cols="4">
-                <div class="d-flex flex-row justify-space-around">
+              <v-col cols="5">
+                <div class="d-flex flex-row justify-space-around align-center">
                   <div>{{ i + 1 }}-</div>
+                  <div>
+                    <v-chip
+                        size="small"
+                        class="font-weight-bold"
+                        :text="item.isRemaining ? 'ទទួល'  : 'បញ្ជូល'"
+                        :prepend-icon="item.isRemaining ? 'mdi-arrow-down':'mdi-arrow-up'"
+                        :color="item.isRemaining ? 'error':'indigo'"
+                    ></v-chip>
+                  </div>
                   <div class="text-caption">
                     <p>
-                      {{ useDateFormat(item.createdAt, 'Do/MMM/YY hh:mm A').value }}
+                      {{ useDateFormat(item.createdAt, 'DD/MMM/YY hh:mm A').value }}
                     </p>
-                    <strong>{{ useTimeAgo(item.createdAt).value }} ({{useDateFormat(item.createdAt, 'dddd').value}})</strong>
+                    <strong>{{ useTimeAgo(item.createdAt).value }}
+                      ({{ useDateFormat(item.createdAt, 'ddd').value }})</strong>
                   </div>
                 </div>
 
+              </v-col>
+              <v-col>
+              </v-col>
+              <v-col>
+                <UtilMaterialView
+                    :code="item.materialCode"
+                    :level="item.netLevel"
+                />
               </v-col>
               <v-col>
                 <UtilImage
@@ -60,14 +84,9 @@ const {data: items} = await useFetch('/api/entry-material-not');
                     :dialog="true"
                 />
               </v-col>
-              <v-col>
-                <UtilMaterialView
-                    :code="item.materialCode"
-                    :level="item.netLevel"
-                />
-              </v-col>
               <v-col align="center">
-                <div class="text-body-2"><span v-if="item.weight > 0">+</span>{{ item.weight }}</div>
+                <div class="text-subtitle-1 font-weight-bold"><span v-if="item.weight > 0">+</span>{{ item.weight }}
+                </div>
               </v-col>
               <v-col>
                 <UtilNoteView
@@ -114,33 +133,33 @@ const {data: items} = await useFetch('/api/entry-material-not');
                         </template>
                       </v-dialog>
                       <v-divider></v-divider>
-                      <v-dialog width="auto" persistent>
-                        <template v-slot:activator="{props}">
-                          <v-list-item
-                              class="text-body-2"
-                              base-color="warning"
-                              v-bind="props"
-                          >
-                            <template #append>
-                              ត្រលប់
-                            </template>
-                            <template #prepend>
-                              <v-icon>mdi-restore</v-icon>
-                            </template>
-                          </v-list-item>
-                        </template>
-                        <template v-slot:default="{isActive}">
-                          <UtilAskToDelete
-                              :text="'ពិតជាចង់ត្រលប់?'"
-                              :type="'warning'"
-                              :icon="'mdi-restore'"
-                              @disprove="isActive.value = false"
-                              @confirm="arg => {
-                                isActive.value = false;
-                              }"
-                          />
-                        </template>
-                      </v-dialog>
+                      <!--                      <v-dialog width="auto" persistent>-->
+                      <!--                        <template v-slot:activator="{props}">-->
+                      <!--                          <v-list-item-->
+                      <!--                              class="text-body-2"-->
+                      <!--                              base-color="warning"-->
+                      <!--                              v-bind="props"-->
+                      <!--                          >-->
+                      <!--                            <template #append>-->
+                      <!--                              ត្រលប់-->
+                      <!--                            </template>-->
+                      <!--                            <template #prepend>-->
+                      <!--                              <v-icon>mdi-restore</v-icon>-->
+                      <!--                            </template>-->
+                      <!--                          </v-list-item>-->
+                      <!--                        </template>-->
+                      <!--                        <template v-slot:default="{isActive}">-->
+                      <!--                          <UtilAskToDelete-->
+                      <!--                              :text="'ពិតជាចង់ត្រលប់?'"-->
+                      <!--                              :type="'warning'"-->
+                      <!--                              :icon="'mdi-restore'"-->
+                      <!--                              @disprove="isActive.value = false"-->
+                      <!--                              @confirm="arg => {-->
+                      <!--                                isActive.value = false;-->
+                      <!--                              }"-->
+                      <!--                          />-->
+                      <!--                        </template>-->
+                      <!--                      </v-dialog>-->
                     </v-list>
                   </template>
                 </v-menu>
@@ -152,7 +171,20 @@ const {data: items} = await useFetch('/api/entry-material-not');
       </template>
     </v-list>
   </div>
-
+  <div>
+    <v-dialog
+        width="auto"
+        persistent
+        v-model="dialog"
+    >
+      <FormAddMaterialNote
+          :is-remaining="isRemainingSelected"
+          @close="args => {
+            dialog = false
+          }"
+      />
+    </v-dialog>
+  </div>
 </template>
 
 <style scoped>

@@ -19,6 +19,7 @@ const headers = ref(
       {title: 'ផ្តល់ទៅអោយ', key: 'send_to', align: 'center'},
       {title: 'រូបភាព', key: 'photos', align: 'center', sortable: false},
       {title: 'ពត៏មានគ្រឿង', key: 'detail', align: 'center', sortable: false},
+      {title: 'ស្ថានភាព', key: 'status', align: 'center', sortable: false},
       {title: '', key: 'action', align: 'end', sortable: false},
     ]
 );
@@ -40,6 +41,7 @@ const entryCategoryMap = ref<any>(await useEntryCategoryMap());
 const selectedItem = ref(null);
 const dialogAccessory = ref(false);
 const dialogReturn = ref(false);
+const dialogSwipe = ref(false);
 const onDialogAccessory = (item: any) => {
   selectedItem.value = item;
   dialogAccessory.value = true;
@@ -48,11 +50,22 @@ const onDialogReturn = (item: any) => {
   selectedItem.value = item;
   dialogReturn.value = true;
 }
+const onDialogSwipe = (item: any) => {
+  selectedItem.value = item;
+  dialogSwipe.value = true;
+}
 watchEffect(() => {
   if (filter.value) {
     loadItems();
   }
-})
+});
+const progressPercent = 50;
+const progressColor = (percent: number) => {
+  if (percent > 95) return 'green'
+    else if (percent > 70) return 'darken-orange'
+      else if (percent > 50) return 'orange'
+         else return 'warning';
+};
 </script>
 
 <template>
@@ -151,11 +164,18 @@ watchEffect(() => {
           </template>
         </v-dialog>
       </template>
+      <template v-slot:item.status="{item}">
+        <v-progress-linear
+            :color="progressColor(10)"
+            :model-value="10"
+        ></v-progress-linear>
+        ({{ 10 }} %)
+      </template>
       <template v-slot:item.action="{item}">
-        <v-menu>
+        <v-menu location="left">
           <template v-slot:activator="{props}">
             <v-btn
-                icon="mdi-dots-vertical"
+                icon="mdi-more"
                 variant="text"
                 v-bind="props"
             ></v-btn>
@@ -170,27 +190,29 @@ watchEffect(() => {
                   @click="onDialogAccessory(item)"
               >
                 <template #prepend>
-                  បនែ្ថមគ្រឿងលើកញ្ចប់
+                  បន្ថែម/ទទួល គ្រឿងលើកញ្ចប់
                 </template>
                 <template #append>
-                  <v-icon>mdi-archive-plus-outline</v-icon>
+                  <v-icon>mdi-swap-vertical-circle</v-icon>
                 </template>
               </v-list-item>
+              <v-divider></v-divider>
               <v-list-item
                   class="text-body-2 font-weight-bold"
-                  @click="onDialogReturn(item)"
+                  @click="onDialogSwipe(item)"
               >
                 <template #prepend>
-                   ទទួលកំទេច
+                  ផ្លាស់ប្តូរគ្រឿង
                 </template>
                 <template #append>
-                  <v-icon>mdi-dots-hexagon</v-icon>
+                  <v-icon>mdi-transfer</v-icon>
                 </template>
               </v-list-item>
             </v-list>
           </template>
         </v-menu>
       </template>
+
       <template v-slot:no-data>
         <div class="text-capitalize text-error font-weight-light">ទិន្នន័យរកមិនឃើញ!</div>
       </template>
@@ -205,10 +227,10 @@ watchEffect(() => {
           persistent
           no-click-animation
       >
-          <EntryAccessory
-              :selectedItem="selectedItem"
-              @close="dialogAccessory=false"
-          />
+        <EntryAccessory
+            :selectedItem="selectedItem"
+            @close="dialogAccessory=false"
+        />
       </v-dialog>
       <v-dialog
           v-model="dialogReturn"
@@ -220,6 +242,13 @@ watchEffect(() => {
             :item="selectedItem"
             @close="dialogReturn=false"
         />
+      </v-dialog>
+      <v-dialog
+          width="auto"
+          v-model="dialogSwipe"
+          persistent
+      >
+        <EntrySwipe />
       </v-dialog>
     </div>
   </div>
