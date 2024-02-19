@@ -1,6 +1,11 @@
 <script setup lang="ts">
+interface Props {
+  text: string;
+  type?: string;
+  icon?: string
+}
 const emit = defineEmits(['confirm', 'disprove'])
-const props = defineProps(['text', 'type', 'icon']);
+const props = defineProps<Props>();
 const loading = ref(false);
 const onConfirm = () => {
   loading.value = true

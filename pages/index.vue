@@ -16,7 +16,6 @@ const onDialog = (type: string) => {
   dialog.value = true;
 }
 watchEffect(()=> {
-  console.log(entryTypes.value)
 })
 </script>
 

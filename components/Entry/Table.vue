@@ -42,6 +42,9 @@ const selectedItem = ref(null);
 const dialogAccessory = ref(false);
 const dialogReturn = ref(false);
 const dialogSwipe = ref(false);
+const dialogRemove = ref(false);
+const dialogClose = ref(false);
+const dialogSpare = ref(false);
 const onDialogAccessory = (item: any) => {
   selectedItem.value = item;
   dialogAccessory.value = true;
@@ -54,17 +57,29 @@ const onDialogSwipe = (item: any) => {
   selectedItem.value = item;
   dialogSwipe.value = true;
 }
+const onDialogRemove = (item: any) => {
+  selectedItem.value = item;
+  dialogRemove.value = true;
+}
+const onDialogClose = (item: any) => {
+  selectedItem.value = item;
+  dialogClose.value = true;
+}
+const onDialogSpare = (item: any) => {
+  selectedItem.value = item;
+  dialogSpare.value = true;
+}
+
 watchEffect(() => {
   if (filter.value) {
     loadItems();
   }
 });
-const progressPercent = 50;
 const progressColor = (percent: number) => {
   if (percent > 95) return 'green'
-    else if (percent > 70) return 'darken-orange'
-      else if (percent > 50) return 'orange'
-         else return 'warning';
+  else if (percent > 70) return 'darken-orange'
+  else if (percent > 50) return 'orange'
+  else return 'warning';
 };
 </script>
 
@@ -86,15 +101,15 @@ const progressColor = (percent: number) => {
         {{ index + 1 }}.
       </template>
       <template v-slot:item.id="{item}">
-        <span>{{ item.id }}</span>
+        <span>{{ item.entryNumber }}</span>
         &nbsp;
         <v-chip
             class="font-weight-bold"
-            :color="entryCategoryMap[item.type].color"
-            :append-icon="entryCategoryMap[item.type].icon"
+            :color="entryCategoryMap[item.categoryId].color"
+            :append-icon="entryCategoryMap[item.categoryId].icon"
             variant="tonal"
             size="small"
-        >{{ entryCategoryMap[item.type].title }}
+        >{{ entryCategoryMap[item.categoryId].title }}
         </v-chip>
       </template>
       <template v-slot:item.created_at="{item}">
@@ -114,7 +129,7 @@ const progressColor = (percent: number) => {
       <template v-slot:item.photos="{item}">
         <div class="d-flex justify-center pa-1">
           <UtilPhotos
-              :src="item.photos"
+              :src="item.photoUrls"
           />
         </div>
 
@@ -122,9 +137,9 @@ const progressColor = (percent: number) => {
       <template v-slot:item.send_to="{item}">
         <div class="d-flex align-center justify-center">
           <UtilUser
-              :first-name="userMap[item.receivedBy].firstName"
-              :last-name="userMap[item.receivedBy].lastName"
-              :avatar-url="userMap[item.receivedBy].avatarUrl"
+              :first-name="userMap[item.jewellerId].firstName"
+              :last-name="userMap[item.jewellerId].lastName"
+              :avatar-url="userMap[item.jewellerId].avatarUrl"
           />
         </div>
       </template>
@@ -141,7 +156,7 @@ const progressColor = (percent: number) => {
           </template>
           <template v-slot:default="{isActive}">
             <v-card width="1000">
-              <v-card-title class="text-body-2">{{ item.id }}</v-card-title>
+              <v-card-title class="text-body-2">{{ item.entryNumber }}</v-card-title>
               <v-divider></v-divider>
               <v-card-text class="pa-1">
                 <JewelryDetailByEntry
@@ -196,16 +211,52 @@ const progressColor = (percent: number) => {
                   <v-icon>mdi-swap-vertical-circle</v-icon>
                 </template>
               </v-list-item>
+              <!--              <v-divider></v-divider>-->
+              <!--              <v-list-item-->
+              <!--                  class="text-body-2 font-weight-bold"-->
+              <!--                  @click="onDialogSwipe(item)"-->
+              <!--              >-->
+              <!--                <template #prepend>-->
+              <!--                  ផ្លាស់ប្តូរគ្រឿង-->
+              <!--                </template>-->
+              <!--                <template #append>-->
+              <!--                  <v-icon>mdi-transfer</v-icon>-->
+              <!--                </template>-->
+              <!--              </v-list-item>-->
               <v-divider></v-divider>
               <v-list-item
                   class="text-body-2 font-weight-bold"
-                  @click="onDialogSwipe(item)"
+                  @click="onDialogRemove(item)"
               >
                 <template #prepend>
-                  ផ្លាស់ប្តូរគ្រឿង
+                  ដកគ្រឿងចេញ
                 </template>
                 <template #append>
                   <v-icon>mdi-transfer</v-icon>
+                </template>
+              </v-list-item>
+              <v-divider></v-divider>
+              <v-list-item
+                  class="text-body-2 font-weight-bold"
+                  @click="onDialogSpare(item)"
+              >
+                <template #prepend>
+                  គ្រឿងផ្នែកសល់
+                </template>
+                <template #append>
+                  <v-icon>mdi-text-box-minus-outline</v-icon>
+                </template>
+              </v-list-item>
+              <v-divider></v-divider>
+              <v-list-item
+                  class="text-body-2 font-weight-bold"
+                  @click="onDialogClose(item)"
+              >
+                <template #prepend>
+                  បញ្ចប់បញ្ជី
+                </template>
+                <template #append>
+                  <v-icon>mdi-tooltip-check-outline</v-icon>
                 </template>
               </v-list-item>
             </v-list>
@@ -248,7 +299,35 @@ const progressColor = (percent: number) => {
           v-model="dialogSwipe"
           persistent
       >
-        <EntrySwipe />
+        <EntrySwipe/>
+      </v-dialog>
+      <v-dialog
+          v-model="dialogRemove"
+          width="auto"
+          persistent
+      >
+        <EntryRemove
+            :item="selectedItem"
+            @close="dialogRemove=false"
+        />
+      </v-dialog>
+      <v-dialog
+          v-model="dialogSpare"
+          width="auto"
+          persistent
+      >
+        <EntrySpare
+            :item="selectedItem"
+        />
+      </v-dialog>
+      <v-dialog
+          v-model="dialogClose"
+          width="auto"
+          persistent
+      >
+        <EntryClose
+            :item="selectedItem"
+        />
       </v-dialog>
     </div>
   </div>

@@ -1,5 +1,10 @@
 <script setup lang="ts">
-const props = defineProps(['width', 'height', 'note'])
+interface Props {
+  note: string;
+  height?: number;
+  width?: number;
+}
+const props = defineProps<Props>();
 </script>
 
 <template>
@@ -9,7 +14,7 @@ const props = defineProps(['width', 'height', 'note'])
       border
       variant="text"
   >
-    <v-card-text class="pa-1 text-caption font-weight-light">
+    <v-card-text class="pa-1 text-caption text-left font-weight-light">
       {{note}}
     </v-card-text>
   </v-card>

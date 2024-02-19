@@ -23,7 +23,8 @@ const onFetchData = async () => {
   loading.value = false
 }
 const selected = (event: any) => {
-  submitData.value.picks.push(event)
+  submitData.value.picks.push(event);
+  console.log(submitData.value.picks);
 }
 const jewelryTypeFrom = ref([
   'គ្រឿងជួសជុល',
@@ -47,7 +48,8 @@ const onSearch = () => {
   setInterval(() => {
     loading.value = false
   }, 700)
-}
+};
+
 onMounted(() => {
   onFetchData();
 })
@@ -148,7 +150,7 @@ onMounted(() => {
       <strong>{{ item.grade }}-</strong>{{ item.size }}
       <br>
       <v-chip
-          label=""
+          label
           variant="flat"
           :color="item.materialCode === 'S' ? 'grey' : 'warning' "
           class="font-weight-bold"
@@ -157,14 +159,98 @@ onMounted(() => {
       </v-chip>
     </template>
     <template v-slot:item.action="{item}">
-      <v-btn
-          variant="flat"
-          text="ជ្រើសរើស"
-          color="indigo"
-          append-icon="mdi-text-box-plus-outline"
-          :disabled="isPicked(item)"
-          @click="selected(item)"
-      ></v-btn>
+      <v-dialog
+          persistent
+          width="auto"
+      >
+        <template v-slot:activator="{props}">
+          <v-btn
+              variant="flat"
+              text="ជ្រើសរើស"
+              color="indigo"
+              append-icon="mdi-text-box-plus-outline"
+              v-bind="props"
+              :disabled="isPicked(item)"
+          ></v-btn>
+        </template>
+        <template v-slot:default="{isActive}">
+          <v-card width="350">
+            <v-card-title
+                v-text="item.code"
+                class="text-body-2"
+            ></v-card-title>
+            <v-divider></v-divider>
+            <v-card-text class="pa-4">
+              <v-row dense>
+                <v-col>
+                  <v-text-field
+                      variant="outlined"
+                      density="compact"
+                      label="ទម្ងន់ដើម(មុនយកឲ្យជាង)"
+                      readonly
+                      v-model="item.weightInit"
+                  ></v-text-field>
+                </v-col>
+                <v-col>
+                  <v-text-field
+                      variant="outlined"
+                      density="compact"
+                      label="ទម្ងន់ផ្នែកសល់"
+                      class="text-error font-weight-bold"
+                      v-model="item.weightSpare"
+                      readonly
+                  ></v-text-field>
+                </v-col>
+              </v-row>
+              <v-text-field
+                  variant="outlined"
+                  density="compact"
+                  label="ទម្ងន់យកទៅឲ្យជាង"
+                  type="number"
+                  hide-spin-buttons
+                  v-model="item.weightJeweller"
+                  @update:model-value="arg => {
+                    item.weightSpare = item.weightInit - item.weightJeweller
+                  }"
+              ></v-text-field>
+              <v-textarea
+                  label="ចំណាំ"
+                  variant="outlined"
+                  density="compact"
+                  rows="2"
+                  hide-details
+                  v-model="item.notes[0].description"
+              >
+
+              </v-textarea>
+            </v-card-text>
+            <v-divider></v-divider>
+            <v-card-actions>
+              <v-btn
+                  variant="text"
+                  text="close"
+                  color="error"
+                  @click="arg => {
+                    isActive.value = false;
+                  }"
+              >
+              </v-btn>
+              <v-spacer></v-spacer>
+              <v-btn
+                  variant="elevated"
+                  text="submit"
+                  color="indigo"
+                  :disabled="item.weightJeweller <= 0 || item.weightJeweller > item.weightInit"
+                  @click="arg => {
+                    isActive.value = false;
+                    selected(item);
+                  }"
+              ></v-btn>
+            </v-card-actions>
+          </v-card>
+        </template>
+
+      </v-dialog>
     </template>
   </v-data-table-virtual>
 </template>

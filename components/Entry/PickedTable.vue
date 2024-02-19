@@ -2,11 +2,12 @@
 import {useSum} from '@vueuse/math'
 
 const headers = ref([
-  {align: 'start', key: 'index', sortable: false},
+  // {align: 'start', key: 'index', sortable: false},
   {align: 'start', key: 'code', sortable: false},
-  {align: 'center', key: 'photo', sortable: false},
+  {align: 'center', key: 'photo', sortable: false, width: 120},
   {align: 'center', key: 'weight', sortable: false},
   {align: 'start', key: 'size', sortable: false},
+  {align: 'center', key: 'note', sortable: false},
   {align: 'end', key: 'action', sortable: false},
 
 ])
@@ -40,7 +41,7 @@ const onSubmit = () => {
 
 <template>
   <v-data-table-virtual
-      no-filter=""
+      no-filter
       :headers="headers"
       :height="$vuetify.display.height - 200"
       :items="submit.picks"
@@ -65,7 +66,7 @@ const onSubmit = () => {
       {{ index + 1 }}.
     </template>
     <template v-slot:item.code="{item}">
-      <v-sheet width="200">
+      <v-sheet width="160">
         <span>{{ item.code }}</span>
         <br>
         <strong>{{ item.orderInvoice }}</strong>
@@ -74,24 +75,26 @@ const onSubmit = () => {
     <template v-slot:item.photo="{item}">
       <div class="d-flex flex-row justify-center">
         <UtilImage
-            :height="80"
-            :width="130"
+            :height="70"
+            :width="110"
             :src="item.avatarUrl"
             :cover="true"
         />
       </div>
     </template>
     <template v-slot:item.weight="{item}">
-      <v-sheet width="50">
-        <strong class="text-indigo">{{ item.weight_init }}</strong>
+      <v-sheet  max-width="90" class="d-flex flex-column align-start">
+        <div>ដើម៖ <span class="text-indigo font-weight-bold">{{ item.weightInit }}</span></div>
+        <div>ឲ្យជាង៖ {{item.weightJeweller}}</div>
+        <div>*សល់៖ <b class="text-error">{{item.weightSpare}}</b></div>
       </v-sheet>
     </template>
     <template v-slot:item.size="{item}">
-      <v-sheet width="100">
+      <v-sheet width="80">
         <strong>{{ item.grade }}-</strong>{{ item.size }}
         <br>
         <v-chip
-            label=""
+            label
             variant="flat"
             :color="item.materialCode === 'S' ? 'grey' : 'warning' "
             class="font-weight-bold"
@@ -99,6 +102,14 @@ const onSubmit = () => {
         >
         </v-chip>
       </v-sheet>
+    </template>
+    <template v-slot:item.note="{item}">
+      <div class="d-flex align-center">
+        <UtilNoteView
+            :note="item.notes[0].description"
+            :width="120"
+        />
+      </div>
     </template>
     <template v-slot:item.action="{item, index}">
       <v-btn
@@ -135,10 +146,10 @@ const onSubmit = () => {
               }"
           />
         </v-sheet>
-        <v-divider vertical="" class="mx-5"></v-divider>
+        <v-divider vertical class="mx-5"></v-divider>
         <v-sheet class="flex-fill">
           <v-btn
-              block=""
+              block
               color="indigo"
               :disabled="validateSubmit"
               :loading="loading"
