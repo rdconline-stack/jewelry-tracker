@@ -18,7 +18,8 @@ const headers = ref(
       {title: 'កាលបរិច្ឆេទ', key: 'created_at', align: 'center'},
       {title: 'ផ្តល់ទៅអោយ', key: 'send_to', align: 'center'},
       {title: 'រូបភាព', key: 'photos', align: 'center', sortable: false},
-      {title: 'ពត៏មានគ្រឿង', key: 'detail', align: 'center', sortable: false},
+      {title: 'ទឹកគ្រឿងក្នុងកញ្ចប់', key: 'material', align: 'center', sortable: false},
+      {title: 'ទម្ងន់កញ្ចប់', key: 'weight', align: 'center', sortable: false},
       {title: 'ស្ថានភាព', key: 'status', align: 'center', sortable: false},
       {title: '', key: 'action', align: 'end', sortable: false},
     ]
@@ -75,12 +76,23 @@ watchEffect(() => {
     loadItems();
   }
 });
+const getTotalProgress = (finished: number, total: number) => {
+  return (finished / total) * 100;
+}
 const progressColor = (percent: number) => {
-  if (percent > 95) return 'green'
-  else if (percent > 70) return 'darken-orange'
-  else if (percent > 50) return 'orange'
-  else return 'warning';
+  if (percent < 40){
+    return 'error';
+  }
+  if (percent < 55){
+    return 'warning'
+  } if (percent < 80)
+  {
+    return 'orange-lighten-2';
+  }
+  return 'green'
+
 };
+
 </script>
 
 <template>
@@ -115,7 +127,9 @@ const progressColor = (percent: number) => {
       <template v-slot:item.created_at="{item}">
         {{ useDateFormat(item.createdAt, 'DD/MMM/YYYY').value }}
         <span><br></span>
-        {{ useTimeAgo(item.createdAt).value }}
+        <strong>
+          {{ useTimeAgo(item.createdAt).value }}
+        </strong>
       </template>
       <template v-slot:item.created_by="{item}">
         <div class="d-flex align-center justify-center">
@@ -179,12 +193,31 @@ const progressColor = (percent: number) => {
           </template>
         </v-dialog>
       </template>
+      <template v-slot:item.material="{item}">
+        <UtilMaterialView
+            v-if="item.isMaterialStrict"
+            :code="item.materialCode"
+            :level="item.netLevel"
+        />
+      </template>
+      <template v-slot:item.weight="{item}">
+        <EntryWeight
+            :init="item.weightInit"
+            :spare="item.weightSpare"
+            :added="item.weightAdded"
+            :jeweller="item.weightJeweller"
+            :remaining="item.weightRemaining"
+            :update="item.weightUpdate"
+        />
+      </template>
       <template v-slot:item.status="{item}">
-        <v-progress-linear
-            :color="progressColor(10)"
-            :model-value="10"
-        ></v-progress-linear>
-        ({{ 10 }} %)
+        <div >
+          <v-progress-linear
+              :color="progressColor(getTotalProgress(item.totalProgress, item.totalCount))"
+              :model-value="getTotalProgress(item.totalProgress, item.totalCount)"
+          ></v-progress-linear>
+          ({{ item.totalProgress + '/' + item.totalCount }})
+        </div>
       </template>
       <template v-slot:item.action="{item}">
         <v-menu location="left">
@@ -251,6 +284,7 @@ const progressColor = (percent: number) => {
               <v-list-item
                   class="text-body-2 font-weight-bold"
                   @click="onDialogClose(item)"
+                  :disabled="!item.isClosable"
               >
                 <template #prepend>
                   បញ្ចប់បញ្ជី
@@ -279,7 +313,7 @@ const progressColor = (percent: number) => {
           no-click-animation
       >
         <EntryAccessory
-            :selectedItem="selectedItem"
+            :item="selectedItem"
             @close="dialogAccessory=false"
         />
       </v-dialog>
@@ -318,15 +352,18 @@ const progressColor = (percent: number) => {
       >
         <EntrySpare
             :item="selectedItem"
+            @close="dialogSpare = false"
         />
       </v-dialog>
       <v-dialog
           v-model="dialogClose"
-          width="auto"
+          fullscreen
           persistent
+          scrim="false"
       >
         <EntryClose
             :item="selectedItem"
+            @close="dialogClose=false"
         />
       </v-dialog>
     </div>

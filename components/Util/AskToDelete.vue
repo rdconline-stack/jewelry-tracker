@@ -4,8 +4,8 @@ interface Props {
   type?: string;
   icon?: string
 }
-const emit = defineEmits(['confirm', 'disprove'])
 const props = defineProps<Props>();
+const emit = defineEmits(['confirm', 'disprove'])
 const loading = ref(false);
 const onConfirm = () => {
   loading.value = true

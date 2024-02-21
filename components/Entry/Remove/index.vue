@@ -64,9 +64,9 @@ onMounted(() => {
                 >
                   <template v-slot:activator="{props}">
                     <v-btn
-                        variant="elevated"
+                        variant="text"
                         text="ដកចេញ"
-                        color="indigo"
+                        color="error"
                         append-icon="mdi-restore"
                         v-bind="props"
                     ></v-btn>

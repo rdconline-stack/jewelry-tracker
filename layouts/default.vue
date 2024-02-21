@@ -7,9 +7,17 @@ const menu : Ref<any[]> = ref([
     link: '/'
   },
   {
-    title: 'ទទួលមកវិញ',
+    title: 'គ្រឿងនិមួយៗ',
     icon: 'mdi-tray-full',
     link: '/tracker_item'
+  },
+  {
+    title: 'គ្រឿងសល់',
+    icon: 'mdi-dots-hexagon',
+  },
+  {
+    title: 'របាយ៍ការណ',
+    icon: 'mdi-chart-bar-stacked'
   },
   {
     title: 'Test-Lab',
@@ -24,7 +32,7 @@ const profile: Ref<any> = ref({
 })
 
 const logout = () => {
-  alert('lg out!')
+  console.warn('log out!');
 }
 </script>
 
@@ -41,11 +49,14 @@ const logout = () => {
     </template>
     <template v-slot:append>
       <template v-for="m in menu">
-        <v-btn variant="text" :prepend-icon="m.icon" :text="m.title" :to="m.link"></v-btn>
-        &nbsp;
+        <v-btn
+            variant="text"
+            :prepend-icon="m.icon"
+            :text="m.title"
+            :to="m.link"
+        ></v-btn>&nbsp;
       </template>
-      <v-divider vertical="" class="ma-3" thickness="5"></v-divider>
-
+      <v-divider vertical class="ma-3" thickness="5"></v-divider>
       <div class="py-2">
         <v-menu location="bottom">
           <template v-slot:activator="{props}">
@@ -58,7 +69,7 @@ const logout = () => {
             </v-btn>
           </template>
           <v-card>
-            <v-btn append-icon="mdi-export" block="" color="error" text="Logout"
+            <v-btn append-icon="mdi-export" block color="error" text="Logout"
                    @click="logout"
                    variant="tonal"></v-btn>
           </v-card>

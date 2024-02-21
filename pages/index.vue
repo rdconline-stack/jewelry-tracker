@@ -55,6 +55,7 @@ watchEffect(()=> {
         fullscreen
         :scrim="false"
         transition="dialog-bottom-transition"
+        persistent
     >
       <EntryAdd
           :type="selectedTypeValue"

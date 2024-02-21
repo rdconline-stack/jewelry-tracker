@@ -1,5 +1,10 @@
 <script setup lang="ts">
-const props = defineProps(['selectedItem']);
+
+interface Props {
+  item: any;
+}
+
+const props = defineProps<Props>();
 const entryCategoryMap = ref(await useEntryCategoryMap());
 const emit = defineEmits(['close']);
 const tab = ref(null);
@@ -9,13 +14,13 @@ const tab = ref(null);
   <v-card width="850" height="800">
     <v-card-title class="text-body-2 font-weight-bold">
      បន្ថែម/ទទួល គ្រឿងលើបញ្ជី(
-      {{ selectedItem.id }}
+      {{ item.entryNumber }}
       <v-chip
           size="small"
           class="font-weight-bold"
-          :append-icon="entryCategoryMap[selectedItem.type].icon"
-          :text="entryCategoryMap[selectedItem.type].title"
-          :color="entryCategoryMap[selectedItem.type].color"
+          :append-icon="entryCategoryMap[item.categoryId].icon"
+          :text="entryCategoryMap[item.categoryId].title"
+          :color="entryCategoryMap[item.categoryId].color"
       ></v-chip>
       )
     </v-card-title>

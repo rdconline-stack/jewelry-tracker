@@ -2,7 +2,7 @@
 import FormAddMaterialNote from "~/components/Entry/Accessory/FormAddMaterialNote.vue";
 import {useDateFormat, useTimeAgo} from "@vueuse/core";
 
-const {data: items} = await useFetch('/api/entry-material-not');
+const {data: items} = await useFetch('/api/entry-material-note');
 const dialog = ref(false);
 const isRemainingSelected = ref(false);
 const onDialog = (isRemaining: boolean) => {
