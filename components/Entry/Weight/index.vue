@@ -3,9 +3,10 @@ interface Props {
   init: number;
   spare: number;
   jeweller: number;
-  added: number;
-  remaining: number;
   update: number;
+  added?: number;
+  remaining?: number;
+  isBalance: false;
 }
 
 const props = defineProps<Props>();
@@ -13,19 +14,23 @@ const props = defineProps<Props>();
 
 <template>
   <v-card width="260" height="70" elevation="5" class="text-body-2">
-    <v-card-text class="pa-1 d-flex flex-row">
-      <div class="d-flex flex-column text-left">
+    <v-row align="center" class="ma-0" dense>
+      <v-col>
         <div>ដើម៖ <b>{{ init }}</b></div>
         <div>សល់៖ <span class="text-error">{{ spare }}</span></div>
         <div>នៅជាង៖ {{ jeweller }}</div>
-      </div>
-     <v-sheet width="20"></v-sheet>
-      <div class="d-flex flex-column text-left">
-        <div>បន្ថែម៖ <span>{{ added || 0}}</span></div>
-        <div>ទទួល៖ <span>{{ remaining }}</span></div>
-        <div>ចុងក្រោយ៖ {{ update }}</div>
-      </div>
-    </v-card-text>
+      </v-col>
+      <v-col class="d-flex flex-column text-left">
+        <div v-if="added != null">បន្ថែម៖ <span>{{ added}}</span></div>
+        <div v-if="remaining != null">ទទួល៖ <span>{{ remaining }}</span></div>
+        <div>ចុងក្រោយ៖ <b>{{ update || '?'}}</b></div>
+        <div v-if="isBalance && update">Balance៖
+          <b
+              :class="update-init < 0 ? 'text-error' : 'text-indigo'"
+          >{{ update - jeweller }}</b>
+        </div>
+      </v-col>
+    </v-row>
   </v-card>
 </template>
 

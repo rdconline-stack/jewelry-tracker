@@ -19,7 +19,7 @@ const headers = ref(
       {title: 'ផ្តល់ទៅអោយ', key: 'send_to', align: 'center'},
       {title: 'រូបភាព', key: 'photos', align: 'center', sortable: false},
       {title: 'ទឹកគ្រឿងក្នុងកញ្ចប់', key: 'material', align: 'center', sortable: false},
-      {title: 'ទម្ងន់កញ្ចប់', key: 'weight', align: 'center', sortable: false},
+      {title: 'ទម្ងន់កញ្ចប់', key: 'weight', align: 'start', sortable: false},
       {title: 'ស្ថានភាព', key: 'status', align: 'center', sortable: false},
       {title: '', key: 'action', align: 'end', sortable: false},
     ]
@@ -208,6 +208,7 @@ const progressColor = (percent: number) => {
             :jeweller="item.weightJeweller"
             :remaining="item.weightRemaining"
             :update="item.weightUpdate"
+            :is-balance="false"
         />
       </template>
       <template v-slot:item.status="{item}">

@@ -8,7 +8,8 @@ const headers = ref([
   {title: 'Nº', align: 'center', key: 'index', sortable: false, width: 20},
   {title: 'ពត៏មានគ្រឿង', align: 'start', key: 'name', sortable: false},
   {title: 'រូបភាព', align: 'center', key: 'photo', sortable: false, width: 120},
-  {title: 'ទម្ងន់', align: 'center', key: 'weight', sortable: false, width: 120},
+  {title: 'ទម្ងន់', align: 'center', key: 'weight', sortable: false, width: 150},
+  {title: 'Balance', align: 'center', key: 'balance', sortable: false, width: 120},
   {title: 'Status', align: 'end', key: 'status', sortable: false},
 ]);
 const {data: items} = await useFetch('/api/entry-detail', {
@@ -24,9 +25,10 @@ const {data: items} = await useFetch('/api/entry-detail', {
       :headers="headers"
       :items="items"
       fixed-header
+      hover
   >
     <template #top>
-      <div class="pa-4 text-subtitle-2 font-weight-bold text-center align-center bg-indigo-lighten-5">
+      <div class="pa-4 text-subtitle-2 font-weight-bold text-center align-center bg-indigo-lighten-4">
         <span>ពត័មានគ្រឿង</span>
         <v-icon>mdi-ring</v-icon>
       </div>
@@ -55,15 +57,31 @@ const {data: items} = await useFetch('/api/entry-detail', {
             :src="item.initPhotoUrl"/>
       </div>
     </template>
+
+    <template #item.weight="{item}">
+      <div class="d-flex flex-column align-start">
+        <div>ដើម៖ <b>{{ item.weightInit }}</b></div>
+        <div>សល់៖ <b class="text-error">{{ item.weightSpare }}</b></div>
+        <div>ឲ្យជាង៖ {{ item.weightJeweller }}</div>
+        <div>សម្រេច៖ <b class="text-indigo-accent-4">{{item.isFinished ? item.weightUpdate : '?'}}</b></div>
+      </div>
+    </template>
+    <template #item.balance="{item}">
+      <span
+
+          :class="item.weightUpdate-item.weightJeweller < 0 ? 'text-error' : 'text-indigo-accent-4'"
+      >{{item.isFinished ? item.weightUpdate - item.weightJeweller : '?'}}</span>
+    </template>
     <template #item.status="{item}">
-      <v-chip
-          v-if="item.isFinished"
-          text="បានទទួល"
-          prepend-icon="mdi-checkbox-outline"
-          color="indigo"
-          label
-          size="small"
-      ></v-chip>
+      <div v-if="item.isFinished">
+        <v-chip
+            text="បានទទួល"
+            prepend-icon="mdi-checkbox-outline"
+            color="indigo"
+            label
+            size="small"
+        ></v-chip>
+      </div>
       <v-chip
           v-else
           text="នៅជាង"

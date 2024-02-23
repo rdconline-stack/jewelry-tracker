@@ -1,9 +1,10 @@
 <script setup lang="ts">
-const props = defineProps([
-    'firstName',
-    'lastName',
-    'avatarUrl'
-])
+interface Props {
+  firstName: string;
+  lastName: string;
+  avatarUrl?: string;
+}
+const props = defineProps<Props>();
 
 </script>
 

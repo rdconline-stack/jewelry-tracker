@@ -8,9 +8,9 @@ const emit = defineEmits(['close']);
 const entryCategoryMap = await useEntryCategoryMap();
 const loading = ref(false);
 const onSubmit = () => {
-  loading.value= true;
-  setInterval(()=>{
-    loading.value= false;
+  loading.value = true;
+  setInterval(() => {
+    loading.value = false;
     emit('close');
   }, 700);
 }
@@ -44,6 +44,7 @@ const onSubmit = () => {
           append-icon="mdi-arrow-up-box"
           text="បិតបញ្ជី"
           color="indigo"
+          :disabled="!item.isClosable"
           :loading="loading"
           @click="onSubmit"
       ></v-btn>
@@ -56,30 +57,40 @@ const onSubmit = () => {
               :height="$vuetify.display.height - 65"
               border
           >
-            <EntryCloseDetail />
+            <EntryCloseDetail
+                :id="props.item.id"
+            />
           </v-sheet>
         </v-col>
         <v-col>
           <v-row dense>
             <v-col>
               <v-sheet border height="600">
-                <EntryCloseMaterial />
+                <EntryCloseMaterial
+                    :id="props.item.id"
+                />
               </v-sheet>
             </v-col>
             <v-col>
               <v-sheet border height="600">
-                <EntryCloseStone />
+                <EntryCloseStone
+                    :id="props.item.id"
+                />
               </v-sheet>
             </v-col>
             <v-col>
               <v-sheet border height="600">
-                <EntryCloseSpare />
+                <EntryCloseSpare
+                    :id="props.item.id"
+                />
               </v-sheet>
             </v-col>
           </v-row>
 
           <v-sheet class="mt-2" :height="$vuetify.display.height - 673" border>
-            <EntryCloseSummary />
+            <EntryCloseSummary
+                :item="item"
+            />
           </v-sheet>
         </v-col>
       </v-row>

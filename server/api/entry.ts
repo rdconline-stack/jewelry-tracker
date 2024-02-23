@@ -31,7 +31,6 @@ export default defineEventHandler(async (event) => {
                 'https://i.pinimg.com/564x/11/31/e2/1131e22d62a6d61ff6fa95fb96c92c7f.jpg',
                 'https://i.pinimg.com/736x/0d/eb/2b/0deb2b1d3e7941d6ac25646c8be947b7.jpg'
             ],
-            detail: [1, 2]
         },
         {
             id: 2,
@@ -63,7 +62,6 @@ export default defineEventHandler(async (event) => {
                 'https://i.pinimg.com/564x/11/31/e2/1131e22d62a6d61ff6fa95fb96c92c7f.jpg',
                 'https://i.pinimg.com/736x/0d/eb/2b/0deb2b1d3e7941d6ac25646c8be947b7.jpg'
             ],
-            detail: [1, 2]
         },
         {
             id: 3,
@@ -95,7 +93,6 @@ export default defineEventHandler(async (event) => {
                 'https://i.pinimg.com/564x/11/31/e2/1131e22d62a6d61ff6fa95fb96c92c7f.jpg',
                 'https://i.pinimg.com/736x/0d/eb/2b/0deb2b1d3e7941d6ac25646c8be947b7.jpg'
             ],
-            detail: [1, 2]
         },
     ]
     if (params.search) {

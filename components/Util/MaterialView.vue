@@ -2,6 +2,7 @@
 interface Props {
   code: string;
   level: number;
+  size?: '';
 }
 
 const props = defineProps<Props>();
@@ -19,9 +20,10 @@ const getColor = (code: string) => {
 <template>
   <v-chip
       variant="text"
-      class="text-uppercase font-weight-bold"
+      class="text-uppercase font-weight-bold text-uppercase"
       :text="`${code}-${level}%`"
       :color="getColor(code)"
+      :size="size"
   ></v-chip>
 </template>
 

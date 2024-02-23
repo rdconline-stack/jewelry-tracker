@@ -7,9 +7,9 @@ const menu : Ref<any[]> = ref([
     link: '/'
   },
   {
-    title: 'គ្រឿងនិមួយៗ',
+    title: 'គ្រឿងក្នុងកញ្ជប់',
     icon: 'mdi-tray-full',
-    link: '/tracker_item'
+    link: '/entry_detail'
   },
   {
     title: 'គ្រឿងសល់',
