@@ -34,25 +34,35 @@ const onSubmit = () => {
       <v-row dense class="ma-0">
         <v-col>
           <v-text-field
-              label="ទម្ងន់ផ្តល់ឲ្យជាង"
+              label="ទម្ងន់ដើម"
               variant="outlined"
               density="compact"
               class="font-weight-bold"
               hide-details
               readonly
               v-model="item.weightInit"
-
           ></v-text-field>
         </v-col>
         <v-col>
           <v-text-field
-              label=""
+              label="ទម្ងន់សល់"
               variant="outlined"
               density="compact"
-              class="font-weight-bold"
+              class="text-error"
               hide-details
               readonly
-              v-model="item.weightInit"
+              v-model="item.weightSpare"
+          ></v-text-field>
+        </v-col>
+        <v-col>
+          <v-text-field
+              label="ទម្ងន់ផ្តល់ឲ្យជាង"
+              variant="outlined"
+              density="compact"
+              class="font-weight-bold text-indigo"
+              hide-details
+              readonly
+              v-model="item.weightJeweller"
           ></v-text-field>
         </v-col>
       </v-row>
