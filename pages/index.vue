@@ -1,5 +1,7 @@
 <script setup lang="ts">
-
+definePageMeta({
+  middleware: "protected"
+})
 const dialog = ref(false);
 
 const submit = ref<any>({
@@ -9,7 +11,7 @@ const submit = ref<any>({
 });
 
 provide('submit', submit);
-const {data: entryTypes} = await useFetch('/api/entry-category');
+const categories = await useEntryCategory().list();
 const selectedTypeValue = ref<string>();
 const onDialog = (type: string) => {
   selectedTypeValue.value = type;
@@ -31,17 +33,16 @@ watchEffect(()=> {
         </template>
         <template #default>
           <v-list density="comfortable" class="pa-0">
-            <template v-for="type in entryTypes">
+            <template v-for="type in categories">
               <v-list-item
                   class="text-body-2 "
-                  :class="`bg-${type.color}`"
                   @click="onDialog(type.id)"
               >
                 <template #prepend>
                   {{ type.title }}
                 </template>
                 <template #append>
-                  <v-icon>{{ type.icon }}</v-icon>
+                  <v-icon :color="type.color">{{ type.icon }}</v-icon>
                 </template>
               </v-list-item>
               <v-divider></v-divider>

@@ -4,7 +4,7 @@ const submit = inject<any>('submit');
 const prop = defineProps(['type'])
 const emits = defineEmits(['close']);
 
-const mapType = ref<any>(await useEntryCategoryMap());
+const mapType = await useEntryCategory().map();
 const closeDialog = () => {
   emits('close');
   submit.value.picks = [];

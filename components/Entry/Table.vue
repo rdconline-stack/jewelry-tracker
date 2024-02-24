@@ -1,44 +1,45 @@
 <script setup lang="ts">
 
 import {useDateFormat, useTimeAgo} from "@vueuse/core";
+import type {Pagination} from "~/utils/PaginatedData";
 
-const userMap = useUser();
+const staffMap = await useStaff().map();
 const filter = useState('entryFilter');
 
 const headers = ref(
     [
-      {
-        title: 'Nº',
-        align: 'start',
-        sortable: false,
-        key: 'index',
-      },
-      {title: 'ID', key: 'id', align: 'start'},
+      {title: 'Nº', align: 'start', sortable: false, key: 'index'},
+      {title: 'លេខសំគាល់', key: 'id', align: 'start'},
       {title: 'អ្នកបង្កើត', key: 'created_by', align: 'center'},
       {title: 'កាលបរិច្ឆេទ', key: 'created_at', align: 'center'},
-      {title: 'ផ្តល់ទៅអោយ', key: 'send_to', align: 'center'},
+      {title: 'ផ្តល់ទៅអោយ', key: 'jewellerId', align: 'center'},
       {title: 'រូបភាព', key: 'photos', align: 'center', sortable: false},
-      {title: 'ទឹកគ្រឿងក្នុងកញ្ចប់', key: 'material', align: 'center', sortable: false},
+      {title: 'វត្ថុធាតុដើម', key: 'material', align: 'center', sortable: false},
       {title: 'ទម្ងន់កញ្ចប់', key: 'weight', align: 'start', sortable: false},
       {title: 'ស្ថានភាព', key: 'status', align: 'center', sortable: false},
       {title: '', key: 'action', align: 'end', sortable: false},
     ]
 );
 const itemsPerPage = ref(25);
+const serverPagination = ref<Pagination | {}>({});
 const serverItems = ref<any[]>([]);
+const serverSummary = ref<any>({});
 const loading = ref(false);
 const loadItems = async () => {
   loading.value = true;
-  const {data} = await useFetch('/api/entry', {
-    method: 'GET',
-    params: (filter.value || {})
-  });
-  if (data.value)
-    serverItems.value = data.value;
-  console.log(serverItems)
+  const {records, pagination, summary} = await useEntry().list(filter.value || {})
+  if (records){
+    serverItems.value = records;
+  }
+  if(serverPagination) {
+    serverPagination.value = pagination;
+  }
+  if(summary) {
+    serverSummary.value = summary;
+  }
   loading.value = false;
 }
-const entryCategoryMap = ref<any>(await useEntryCategoryMap());
+const entryCategoryMap = await useEntryCategory().map();
 const selectedItem = ref(null);
 const dialogAccessory = ref(false);
 const dialogReturn = ref(false);
@@ -106,7 +107,7 @@ const progressColor = (percent: number) => {
         :loading="loading"
         :height="$vuetify.display.height-190"
         :itemsPerPage="itemsPerPage"
-        :itemsLength="serverItems.length"
+        :itemsLength="serverPagination.totalRecord || 0"
     >
       <!--      @update:options="loadItems"-->
       <template v-slot:item.index="{index}">
@@ -125,7 +126,7 @@ const progressColor = (percent: number) => {
         </v-chip>
       </template>
       <template v-slot:item.created_at="{item}">
-        {{ useDateFormat(item.createdAt, 'DD/MMM/YYYY').value }}
+        {{ useDateFormat(item.createdAt, 'DD/MMM/YYYY hh:mm a').value }}
         <span><br></span>
         <strong>
           {{ useTimeAgo(item.createdAt).value }}
@@ -134,26 +135,26 @@ const progressColor = (percent: number) => {
       <template v-slot:item.created_by="{item}">
         <div class="d-flex align-center justify-center">
           <UtilUser
-              :first-name="userMap[item.createdBy].firstName"
-              :last-name="userMap[item.createdBy].lastName"
-              :avatar-url="userMap[item.createdBy].avatarUrl"
+              :first-name="item.createdByProfile?.firstname"
+              :last-name="item.createdByProfile?.lastname"
+              :avatar-url="item.createdByProfile?.coverbackground"
           />
         </div>
       </template>
       <template v-slot:item.photos="{item}">
         <div class="d-flex justify-center pa-1">
           <UtilPhotos
-              :src="item.photoUrls"
+              :src="item.photoUrls.split(';')"
           />
         </div>
 
       </template>
-      <template v-slot:item.send_to="{item}">
+      <template v-slot:item.jewellerId="{item}">
         <div class="d-flex align-center justify-center">
           <UtilUser
-              :first-name="userMap[item.jewellerId].firstName"
-              :last-name="userMap[item.jewellerId].lastName"
-              :avatar-url="userMap[item.jewellerId].avatarUrl"
+              :first-name="staffMap[item.jewellerId]?.name"
+              :last-name="`${staffMap[item.jewellerId]?.nickname ? '('+ staffMap[item.jewellerId].nickname + ')' : ''}`"
+              :avatar-url="staffMap[item.jewellerId]?.avatarUrl"
           />
         </div>
       </template>
@@ -195,10 +196,11 @@ const progressColor = (percent: number) => {
       </template>
       <template v-slot:item.material="{item}">
         <UtilMaterialView
-            v-if="item.isMaterialStrict"
+            v-if="entryCategoryMap[item.categoryId]?.isMaterialStrict"
             :code="item.materialCode"
             :level="item.netLevel"
         />
+        <span v-else>N/A</span>
       </template>
       <template v-slot:item.weight="{item}">
         <EntryWeight
@@ -341,7 +343,7 @@ const progressColor = (percent: number) => {
           width="auto"
           persistent
       >
-        <EntryRemove
+        <EntryDetailUpsert
             :item="selectedItem"
             @close="dialogRemove=false"
         />

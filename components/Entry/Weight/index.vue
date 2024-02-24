@@ -13,7 +13,7 @@ const props = defineProps<Props>();
 </script>
 
 <template>
-  <v-card width="260" height="70" elevation="5" class="text-body-2">
+  <v-card width="260" height="70" elevation="3" class="text-body-2">
     <v-row align="center" class="ma-0" dense>
       <v-col>
         <div>ដើម៖ <b>{{ init }}</b></div>

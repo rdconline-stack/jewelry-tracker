@@ -1,15 +1,30 @@
 <script setup>
+
 const prop = defineProps(['label', 'compact'])
 const emit = defineEmits(['selected', 'clear']);
-const {data: users} = await useFetch('/api/user');
-const selectedUser = ref(null);
-const roles = ref(['Assembly', 'Designer', 'Setting']);
+const staffGroups = await useStaff().groupList();
+const staffs = await useStaff().list();
+const selectedStaff = ref(null);
 const user = computed(() => {
-  if (selectedUser.value) {
-    return selectedUser.value.firstName + ' ' + selectedUser.value.lastName;
+  if (selectedStaff.value) {
+    return `${selectedStaff.value.name} ${selectedStaff.value.nickname? ('(' + selectedStaff.value.nickname + ')') : ''}`;
   }
   return '';
-})
+});
+const filter = ref({
+  search: null,
+  group: null
+});
+const filteredStaffs = computed(() => {
+  let filtered = staffs.value;
+  if(filter.value.group) {
+    filtered = filtered.filter(fi => fi.groupCode === filter.value.group);
+  }
+  if(filter.value.search) {
+    filtered = filtered.filter(fi => (fi.name + (fi.nickname ?? '')).toLowerCase().includes(filter.value.search.toLocaleString().trim()))
+  }
+  return filtered;
+});
 
 </script>
 
@@ -23,7 +38,7 @@ const user = computed(() => {
       :model-value="user"
       clearable=""
       @click:clear="()=> {
-        selectedUser = null;
+        selectedStaff = null;
         emit('clear')
       }"
   >
@@ -32,10 +47,10 @@ const user = computed(() => {
         <template v-slot:activator="{props}">
           <v-btn
               size="small"
-              :icon="selectedUser ? 'mdi-account-check' : 'mdi-account-arrow-up'"
+              :icon="selectedStaff ? 'mdi-account-check' : 'mdi-account-arrow-up'"
               v-bind="props"
-              :color="selectedUser ? 'indigo' : 'warning'"
-              :disabled="selectedUser !== null"
+              :color="selectedStaff ? 'indigo' : 'warning'"
+              :disabled="selectedStaff !== null"
               variant="text"
           ></v-btn>
         </template>
@@ -45,25 +60,32 @@ const user = computed(() => {
               {{ label || '?' }}
             </v-card-title>
             <v-divider></v-divider>
-            <div class="d-flex flex-row align-center pa-2">
-              <v-select
-                  variant="outlined"
-                  density="compact"
-                  label="Role"
-                  :items="roles"
-                  clearable=""
-                  hide-details
-              ></v-select>
-              &nbsp;
-              <v-text-field
-                  variant="outlined"
-                  density="compact"
-                  label="Search"
-                  hide-details
-                  clearable=""
-              >
-              </v-text-field>
-            </div>
+            <v-row dense class="ma-0">
+              <v-col cols="6">
+                <v-select
+                    variant="outlined"
+                    density="compact"
+                    label="ក្រុមការងារ"
+                    :items="staffGroups"
+                    item-value="code"
+                    item-title="description"
+                    clearable=""
+                    hide-details
+                    v-model="filter.group"
+                ></v-select>
+              </v-col>
+              <v-col>
+                <v-text-field
+                    variant="outlined"
+                    density="compact"
+                    label="Search"
+                    hide-details
+                    clearable=""
+                    v-model="filter.search"
+                >
+                </v-text-field>
+              </v-col>
+            </v-row>
             <v-card-text class="pa-1">
               <v-list
                   density="comfortable"
@@ -71,12 +93,12 @@ const user = computed(() => {
                   border
                   class="pa-0 overflow-y-auto"
                   @update:selected="(event) => {
-                    selectedUser = event[0];
+                    selectedStaff = event[0];
                   }"
               >
 
                 <template
-                    v-for="(item, i) in users"
+                    v-for="(item, i) in filteredStaffs"
                 >
                   <v-list-item
                       :value="item"
@@ -85,19 +107,22 @@ const user = computed(() => {
                     <template v-slot:prepend>{{ i + 1 }}. &nbsp;</template>
                     <template v-slot:title>
                       <strong>
-                        {{ item.firstName + ' ' + item.lastName }}
+                        {{ item.name }}
+                        <span v-if="item.nickname">({{item.nickname}})</span>
                       </strong>
                     </template>
                     <template v-slot:subtitle>
                       {{ item.role }}
                     </template>
                     <template v-slot:append>
-                      <v-avatar size="50">
-                        <v-img
+                      <v-avatar size="50" :color="item.gender === 'M' ? 'blue':'red'">
+                        <UtilImage
                             v-if="item.avatarUrl"
                             cover=""
+                            size="50"
                             :src="item.avatarUrl"
-                        ></v-img>
+                        ></UtilImage>
+                        <span v-else>{{item.name[0]}}</span>
                       </v-avatar>
                     </template>
                   </v-list-item>
@@ -116,10 +141,10 @@ const user = computed(() => {
               <v-spacer></v-spacer>
               <v-btn
                   variant="flat"
-                  :disabled="selectedUser === null"
+                  :disabled="selectedStaff === null"
                   @click="()=> {
                     isActive.value = false;
-                    emit('selected', selectedUser.id);
+                    emit('selected', selectedStaff.id);
                   }"
               >
                 select

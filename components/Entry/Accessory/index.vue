@@ -5,13 +5,13 @@ interface Props {
 }
 
 const props = defineProps<Props>();
-const entryCategoryMap = ref(await useEntryCategoryMap());
+const entryCategoryMap = await useEntryCategory().map();
 const emit = defineEmits(['close']);
 const tab = ref(null);
 </script>
 
 <template>
-  <v-card width="850" height="800">
+  <v-card width="850" height="550">
     <v-card-title class="text-body-2 font-weight-bold">
      បន្ថែម/ទទួល គ្រឿងលើបញ្ជី(
       {{ item.entryNumber }}
