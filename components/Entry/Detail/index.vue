@@ -1,6 +1,7 @@
 <script setup lang="ts">
 
 import {useDateFormat, useTimeAgo} from "@vueuse/core";
+import {tryCatch} from "standard-as-callback/built/utils";
 
 const filter = ref<any>({});
 const serverItems = ref<any>([]);
@@ -9,6 +10,8 @@ const totalItems = ref(0);
 const itemsPerPage = ref(15);
 const userMap = useUser();
 const dialogReturn = ref(false);
+const dialogCancelReturn = ref(false);
+const dialogFrozen = ref(false);
 const selectedItem = ref<any>();
 const headers = ref([
   {
@@ -111,6 +114,15 @@ const getFetchData = async () => {
 function onReturn(item: any) {
   dialogReturn.value = true;
   selectedItem.value = item;
+}
+
+const onCancelReturn = (item: any) => {
+  selectedItem.value = item;
+  dialogCancelReturn.value = true;
+}
+const onFrozen = (item: any) => {
+  selectedItem.value = item;
+  dialogFrozen.value = true;
 }
 
 </script>
@@ -257,7 +269,21 @@ function onReturn(item: any) {
             </v-list-item>
             <v-divider></v-divider>
             <v-list-item
+                v-if="item.isFinished"
                 class="text-body-2 font-weight-bold text-error"
+                @click="onCancelReturn(item);"
+            >
+              <template #prepend>
+                លុបទទួលវិញ
+              </template>
+              <template #append>
+                <v-icon>mdi-undo</v-icon>
+              </template>
+            </v-list-item>
+            <v-divider></v-divider>
+            <v-list-item
+                class="text-body-2 font-weight-bold "
+                @click="onFrozen(item)"
             >
               <template #prepend>
                 បង្កក់
@@ -297,6 +323,46 @@ function onReturn(item: any) {
             dialogReturn = false
           }"
       />
+    </v-dialog>
+    <v-dialog
+        v-model="dialogCancelReturn"
+        persistent
+        width="auto"
+    >
+      <UtilAskToDelete
+          :text="`លុបទទួលគ្រឿងទម្ងន់ទទួល ០! (${selectedItem.code})`"
+          type="warning"
+          icon="mdi-undo"
+          @disprove="()=>{
+            dialogCancelReturn = false;
+          }"
+          @confirm="()=> {
+            dialogCancelReturn= false
+          }"
+      />
+    </v-dialog>
+    <v-dialog
+      v-model="dialogFrozen"
+      width="400"
+      persistent
+    >
+      <UtilFreezeItem
+          :title="`បង្កក់គ្រឿងលេខកូដ ${selectedItem.code}`"
+          @confirm="()=> {
+
+          }"
+          @disprove="()=> {
+
+          }"
+      >
+        <template #body>
+          <v-list class="ma-0">
+            <v-list-item>
+              Hello
+            </v-list-item>
+          </v-list>
+        </template>
+      </UtilFreezeItem>
     </v-dialog>
   </div>
 </template>
