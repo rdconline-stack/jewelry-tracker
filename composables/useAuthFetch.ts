@@ -1,4 +1,4 @@
-import type {ResponseData} from "~/utils/ResponseData";
+import {ResponseData} from "~/utils/ResponseData";
 
 export const useAuthFetch = async <T>(url: string, option: any = {}) => {
     const {data} = await useFetch<ResponseData<T>, any>(url, option);
@@ -6,6 +6,7 @@ export const useAuthFetch = async <T>(url: string, option: any = {}) => {
         let resData = null;
         const method = option.method ?? 'GET';
         const {errorCode, message} = data.value;
+        useDefaultSnackbar().value = {errorCode, message, method: option.method || 'GET'};
         switch (errorCode) {
             case '200':
             case '201': {

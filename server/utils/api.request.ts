@@ -102,7 +102,7 @@ export const getUserActions = async (event: any, userIds: number[]) => {
 }
 export const setUpUserAction = async (records: any[], event: any) => {
     if(records && records.length) {
-        const userIds = records.map((rc: any) => rc.createdBy);
+        const userIds = records.map((rc: any) => rc.createdBy).concat(records.map((rc: any) => rc.updatedBy));
         const users = await getUserActions(event, userIds);
         const map: any = {};
         if(users.data && users.data.length) {
@@ -113,7 +113,8 @@ export const setUpUserAction = async (records: any[], event: any) => {
         return records.map((rc: any) => {
             return {
                 ...rc,
-                createdByProfile: (map[rc.createdBy] || {firstname: 'unknown'})
+                createdByProfile: (map[rc.createdBy] || {firstname: 'unknown'}),
+                updatedByProfile: (rc.updatedBy ? (map[rc.updatedBy] || {firstname: 'unknown'}): null)
             }
         });
     }

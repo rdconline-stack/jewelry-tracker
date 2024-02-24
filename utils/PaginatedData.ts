@@ -1,6 +1,7 @@
 export interface PaginatedData<T> {
     records: T[]
     pagination: Pagination;
+    summary: any
 }
 export interface Pagination{
     page: number;

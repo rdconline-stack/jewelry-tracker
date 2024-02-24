@@ -13,7 +13,7 @@ const onDialog = (isRemaining: boolean) => {
 
 <template>
   <div>
-    <v-list height="650" class="pa-0 overflow-y-auto">
+    <v-list height="400" class="pa-0 overflow-y-auto">
       <v-divider></v-divider>
       <v-list-item
           class="px-2"

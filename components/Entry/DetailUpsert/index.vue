@@ -4,16 +4,11 @@ interface Props {
 }
 
 const props = defineProps<Props>();
-const entryCategoryMap = await useEntryCategoryMap();
+const entryCategoryMap = await useEntryCategory().map();
 const items = ref<any>([])
 const onFetchData = async () => {
-  const {data: jw} = await useFetch('/api/jewelry', {
-    method: 'GET',
-    params: {
-      idEntryDetail: props.item.detail
-    }
-  });
-  items.value = jw.value
+  const data = await useEntry().detail({entryId: props.item.id});
+  items.value = data
 };
 const emit = defineEmits(['close'])
 onMounted(() => {
@@ -47,15 +42,14 @@ onMounted(() => {
                 {{ i + 1 }}.
               </v-col>
               <v-col cols="5">
-                <div class="font-weight-bold text-subtitle-2">{{ item.code }}</div>
+                <div class="font-weight-bold text-subtitle-2">{{ item.jewelryCode }}</div>
                 <div class="text-body-2">កម្រិត &ទំហំ៖{{ item.grade }}-{{ item.size }}</div>
                 <div class="text-body-2">ទម្ងន់ដើម៖ {{ item.weightInit }}</div>
               </v-col>
               <v-col align="center">
-                <UtilImage
+                <UtilPhotos
                     :width="120"
-                    :src="item.avatarUrl"
-                    :dialog="true"
+                    :src="item.photoUrls ? item.photoUrls.split(';') : []"
                 />
               </v-col>
               <v-col align="end">

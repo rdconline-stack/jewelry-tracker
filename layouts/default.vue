@@ -25,12 +25,7 @@ const menu : Ref<any[]> = ref([
     link: '/test'
   }
 ])
-const profile: Ref<any> = ref({
-  firstname: 'Chhorn',
-  lastname: 'Sarun',
-  coverBackground: 'https://cdn.vuetifyjs.com/images/john.png'
-})
-
+const profile: Ref<any> = useState('authProfile');
 const logout = () => {
   console.warn('log out!');
 }
@@ -45,7 +40,7 @@ const logout = () => {
       elevation="0"
   >
     <template v-slot:prepend>
-      <v-btn variant="tonal" icon="mdi-home"></v-btn>
+      <v-btn variant="tonal" icon="mdi-home" :href="useRuntimeConfig().public.mainAppLink"></v-btn>
     </template>
     <template v-slot:append>
       <template v-for="m in menu">
@@ -60,10 +55,10 @@ const logout = () => {
       <div class="py-2">
         <v-menu location="bottom">
           <template v-slot:activator="{props}">
-            <v-btn v-bind="props" :text="profile?.firstname + profile?.lastname" variant="tonal">
+            <v-btn v-bind="props" :text="profile?.profile?.firstname + profile?.profile?.lastname" variant="tonal">
               <template v-slot:append>
                 <v-avatar size="30">
-                  <UtilImage :src="profile?.coverBackground" />
+                  <UtilImage :src="profile?.profile?.coverbackground" />
                 </v-avatar>
               </template>
             </v-btn>

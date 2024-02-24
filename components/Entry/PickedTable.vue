@@ -128,7 +128,7 @@ const onSubmit = () => {
       <v-divider></v-divider>
       <div class="d-flex flex-row align-center pa-3">
         <v-sheet width="300">
-          <UtilPickedUser
+          <UtilPickStaff
               :label="'ផ្តល់ជូនជាង'"
               @selected="args => {
                 submit.sendTo = args;
