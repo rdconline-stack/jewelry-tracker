@@ -4,13 +4,7 @@ definePageMeta({
 })
 const dialog = ref(false);
 
-const submit = ref<any>({
-  sendTo: null,
-  photos: [],
-  picks: [],
-});
 
-provide('submit', submit);
 const categories = await useEntryCategory().list();
 const selectedTypeValue = ref<string>();
 const onDialog = (type: string) => {

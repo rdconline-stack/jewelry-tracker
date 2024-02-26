@@ -1,50 +1,242 @@
 <script setup lang="ts">
 
-const submit = inject<any>('submit');
 const prop = defineProps(['type'])
 const emits = defineEmits(['close']);
-
 const mapType = await useEntryCategory().map();
+
+const submit = ref<any>({
+    photos: [],
+    details: [],
+    materialCode: null,
+    netLevel: null,
+    categoryId: null,
+    jewellerId: null
+});
+provide('submitEntry', submit);
+
 const closeDialog = () => {
-  emits('close');
-  submit.value.picks = [];
-  submit.photos = [];
-  submit.sendTo = null;
+    emits('close');
+    submit.value.details = [];
+    submit.value.photos = [];
+    submit.value.sendTo = null;
+}
+const pickDialog = ref(false);
+const sliceIndex = ref(-1);
+const validateSubmit = computed(() => {
+    if (submit.value.sendTo === null || submit.value.details.length === 0)
+        return true;
+})
+const loading = ref(false);
+const onAdd = () => {
+    if(sliceIndex.value >= 0) {
+        submit.value.details.splice(sliceIndex.value, 1, {...pickingItem.value})
+    }else {
+        if(submit.value.details.length === 0 && mapType.value[prop.type].isMaterialStrict) {
+            submit.value.materialCode = pickingItem.value.infoItem.materialCode;
+            submit.value.netLevel = pickingItem.value.infoItem.netLevel;
+        }
+        submit.value.details.push({...pickingItem.value});
+    }
+}
+const isPicked = (event: any) => {
+    return submit.value.details.some((element: any) => {
+        return element.id === event.id;
+    })
+};
+const pickingItem = ref({
+    infoItem: {},
+    id: null,
+    weightInit: null,
+    weightSpare: 0,
+    weightJeweller: null,
+    note: {
+        description: null
+    }
+});
+const onPick = (item: any, slice: number = -1) => {
+    sliceIndex.value = slice;
+    pickingItem.value.infoItem = item.infoItem || item;
+    pickingItem.value.id = item.id;
+    pickingItem.value.weightInit = item.weightInit;
+    pickingItem.value.weightSpare = item.weightSpare || 0;
+    pickingItem.value.weightJeweller = (item.weightJeweller || item.weightInit);
+    pickingItem.value.note.description = item.note?.description;
+    pickDialog.value = true;
+}
+const pickable = (item: any) => {
+    let valid = true;
+    if(mapType.value[prop.type]?.isMaterialStrict) {
+        valid = (
+            (submit.value.details.length === 0) ||
+            (submit.value.materialCode === item.materialCode && submit.value.netLevel === item.netLevel)
+        );
+    }
+    return valid && !isPicked(item);
+}
+const onSubmit = () => {
+    loading.value = true;
+    setInterval(() => {
+        loading.value = false
+    }, 1500)
+    console.log(submit.value)
 }
 </script>
 
 <template>
-  <v-card>
-    <v-toolbar
-        density="compact"
-        elevation="5"
-        :color="mapType[type].color"
-    >
-      <v-btn
-          icon=""
-          dark
-          @click="closeDialog"
-      >
-        <v-icon>mdi-close</v-icon>
-      </v-btn>
-      <v-toolbar-title class="text-body-1 font-weight-bold">
-        {{ `បង្កើតបញ្ជី ${mapType[type].title}` }}
-        <v-icon>{{mapType[type].icon}}</v-icon>
-      </v-toolbar-title>
-      <v-spacer></v-spacer>
-      <v-toolbar-items>
+    <v-card>
+        <v-toolbar
+                density="compact"
+                elevation="5"
+                :color="mapType[type].color"
+        >
+            <v-btn
+                    icon=""
+                    dark
+                    @click="closeDialog"
+            >
+                <v-icon>mdi-close</v-icon>
+            </v-btn>
+            <v-toolbar-title class="text-body-1 font-weight-bold">
+                {{ `បង្កើតបញ្ជី ${mapType[type].title}` }}
+                <v-icon>{{ mapType[type].icon }}</v-icon>
+            </v-toolbar-title>
+            <v-spacer></v-spacer>
+            <v-toolbar-items>
+                <v-list-item v-if="mapType[type].isMaterialStrict" :title="`តម្រូវទឹកតែមួយ`"></v-list-item>
+            </v-toolbar-items>
+        </v-toolbar>
+        <v-row dense class="ma-0">
+            <v-col cols="7">
+                <JewelryAvailableTable>
+                    <template #action="{item}">
+                        <v-btn
+                                variant="flat"
+                                text="ជ្រើសរើស"
+                                color="indigo"
+                                append-icon="mdi-text-box-plus-outline"
+                                :disabled="!pickable(item)"
+                                @click="onPick(item)"
+                        ></v-btn>
+                    </template>
+                </JewelryAvailableTable>
+            </v-col>
+            <v-col>
+                <JewelryPickedTable
+                    @edit="onPick(submit.details[$event], $event)"
+                >
+                    <template #bottom>
+                        <v-divider></v-divider>
+                        <div class="d-flex flex-row align-center pa-3">
+                            <v-sheet width="300">
+                                <UtilPickStaff
+                                        :label="'ផ្តល់ជូនជាង'"
+                                        @selected="submit.jewellerId = $event"
+                                        @clear="submit.jewellerId = null"
+                                />
+                            </v-sheet>
+                            <v-divider vertical="" class="mx-5"></v-divider>
+                            <v-sheet>
+                                <UtilUploadMulti
+                                        @selected="submit.photos = $event"
+                                />
+                            </v-sheet>
+                            <v-divider vertical class="mx-5"></v-divider>
+                            <v-sheet class="flex-fill">
+                                <v-btn
+                                        block
+                                        color="indigo"
+                                        :disabled="validateSubmit"
+                                        :loading="loading"
+                                        @click="onSubmit"
+                                >submit
+                                </v-btn>
+                            </v-sheet>
+                        </div>
+                    </template>
+                </JewelryPickedTable>
+            </v-col>
+        </v-row>
+        <v-dialog
+                persistent
+                width="auto"
+                v-model="pickDialog"
+        >
+            <template v-slot:default="{isActive}">
+                <v-card width="350">
+                    <v-card-title
+                            v-text="pickingItem.infoItem.code"
+                            class="text-body-2"
+                    ></v-card-title>
+                    <v-divider></v-divider>
+                    <v-card-text class="pa-4">
+                        <v-row dense>
+                            <v-col>
+                                <v-text-field
+                                        variant="outlined"
+                                        density="compact"
+                                        label="ទម្ងន់ដើម(មុនយកឲ្យជាង)"
+                                        readonly
+                                        :model-value="pickingItem.weightInit"
+                                ></v-text-field>
+                            </v-col>
+                            <v-col>
+                                <v-text-field
+                                        variant="outlined"
+                                        density="compact"
+                                        label="ទម្ងន់ផ្នែកសល់"
+                                        class="text-error font-weight-bold"
+                                        :model-value="pickingItem.weightSpare || 0"
+                                        readonly
+                                ></v-text-field>
+                            </v-col>
+                        </v-row>
+                        <v-text-field
+                                variant="outlined"
+                                density="compact"
+                                label="ទម្ងន់យកទៅឲ្យជាង"
+                                type="number"
+                                hide-spin-buttons
+                                ref="inputWeightJeweller"
+                                v-model="pickingItem.weightJeweller"
+                                @update:model-value="pickingItem.weightSpare = pickingItem.weightInit - pickingItem.weightJeweller"
+                        ></v-text-field>
+                        <v-textarea
+                                label="ចំណាំ"
+                                variant="outlined"
+                                density="compact"
+                                rows="2"
+                                hide-details
+                                v-model="pickingItem.note.description"
+                        >
 
-      </v-toolbar-items>
-    </v-toolbar>
-    <v-row dense class="ma-0">
-      <v-col cols="7">
-        <JewelryAvailableTable/>
-      </v-col>
-      <v-col>
-        <EntryPickedTable/>
-      </v-col>
-    </v-row>
-  </v-card>
+                        </v-textarea>
+                    </v-card-text>
+                    <v-divider></v-divider>
+                    <v-card-actions>
+                        <v-btn
+                                variant="text"
+                                text="close"
+                                color="error"
+                                @click="isActive.value = false;"
+                        >
+                        </v-btn>
+                        <v-spacer></v-spacer>
+                        <v-btn
+                                variant="elevated"
+                                text="submit"
+                                color="indigo"
+                                :disabled="pickingItem.weightJeweller <= 0 || pickingItem.weightJeweller > pickingItem.weightInit"
+                                @click="arg => {
+                                        isActive.value = false;
+                                        onAdd();
+                                      }"
+                        ></v-btn>
+                    </v-card-actions>
+                </v-card>
+            </template>
+
+        </v-dialog>
+    </v-card>
 </template>
 
 <style scoped>
