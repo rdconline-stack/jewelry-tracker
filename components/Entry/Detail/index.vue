@@ -1,7 +1,6 @@
 <script setup lang="ts">
 
 import {useDateFormat, useTimeAgo} from "@vueuse/core";
-import {tryCatch} from "standard-as-callback/built/utils";
 
 const filter = ref<any>({});
 const serverItems = ref<any>([]);
@@ -12,6 +11,7 @@ const userMap = useUser();
 const dialogReturn = ref(false);
 const dialogCancelReturn = ref(false);
 const dialogFrozen = ref(false);
+const dialogUnfreeze = ref(false);
 const selectedItem = ref<any>();
 const headers = ref([
   {
@@ -95,10 +95,22 @@ const headers = ref([
 
 ]);
 const categoryMapById = await useEntryCategoryMap();
+const freezeReason = ref([
+  'រង់ចាំគ្រឿងខ្វះ',
+  'ផ្សេងៗ',
+]);
+const otherReasonValue = ref(null);
+const submitFrozenItem = ref<any>({
+  id: null,
+  isFrozen: false,
+  note: {
+    reason: null,
+    reasonIndex: null
+  }
+})
 const onFilter = (event: any) => {
   if (event) {
     filter.value = event;
-    console.log(filter.value)
   }
   getFetchData();
 }
@@ -109,11 +121,13 @@ const getFetchData = async () => {
   });
   serverItems.value = data.value;
   loading.value = false
+
 }
 
 function onReturn(item: any) {
   dialogReturn.value = true;
   selectedItem.value = item;
+
 }
 
 const onCancelReturn = (item: any) => {
@@ -124,7 +138,23 @@ const onFrozen = (item: any) => {
   selectedItem.value = item;
   dialogFrozen.value = true;
 }
-
+const onUnfrozenItem = (item: any) => {
+  selectedItem.value = item;
+  dialogUnfreeze.value = true;
+}
+const onSubmitFrozenItem = () => {
+  submitFrozenItem.value.id = selectedItem.value.id;
+  if (submitFrozenItem.value.note.reasonIndex < freezeReason.value.length - 1) {
+    submitFrozenItem.value.note.reason = freezeReason.value[submitFrozenItem.value.note.reasonIndex];
+  } else {
+    submitFrozenItem.value.note.reason = otherReasonValue.value;
+  }
+  dialogFrozen.value = false;
+}
+const onSubmitUnfreeze = () =>{
+  // selectedItem.value.id as Id to submit
+  dialogUnfreeze.value = false;
+}
 </script>
 
 <template>
@@ -139,7 +169,6 @@ const onFrozen = (item: any) => {
       :loading="loading"
       item-value="id"
       hover
-      color="success"
   >
     <template #top>
       <EntryDetailFilter
@@ -147,22 +176,34 @@ const onFrozen = (item: any) => {
       />
       <v-divider></v-divider>
     </template>
+
     <template #item.index="{index}">
       {{ index + 1 }}.
     </template>
     <template #item.status="{item}">
+      <div v-if="!item.isFrozen">
+        <v-chip
+            v-if="!item.isFinished"
+            append-icon="mdi-account-clock-outline"
+            color="warning"
+            text="នៅជាង"
+        ></v-chip>
+        <v-chip
+            v-if="item.isFinished"
+            append-icon="mdi-check-circle-outline"
+            color="success"
+            text="បានទទួល"
+        ></v-chip>
+      </div>
       <v-chip
-          v-if="!item.isFinished"
-          append-icon="mdi-account-clock-outline"
-          color="warning"
-          text="នៅជាង"
-      ></v-chip>
-      <v-chip
-          v-if="item.isFinished"
-          append-icon="mdi-check-circle-outline"
-          color="success"
-          text="បានទទួល"
-      ></v-chip>
+          v-if="item.isFrozen"
+          append-icon="mdi-snowflake"
+          text="បានបង្កក"
+          variant="flat"
+          color="indigo-lighten-4"
+      >
+        បានបង្កក
+      </v-chip>
     </template>
     <template #item.dated="{value}">
       <div class="text-caption">
@@ -248,6 +289,7 @@ const onFrozen = (item: any) => {
               size="small"
               v-bind="props"
           >
+
           </v-btn>
         </template>
         <template #default>
@@ -256,6 +298,7 @@ const onFrozen = (item: any) => {
               density="comfortable"
           >
             <v-list-item
+                :disabled="item.isFrozen"
                 v-if="!item.isFinished"
                 class="text-body-2 font-weight-bold text-indigo"
                 @click="onReturn(item);"
@@ -269,6 +312,7 @@ const onFrozen = (item: any) => {
             </v-list-item>
             <v-divider></v-divider>
             <v-list-item
+                :disabled="item.isFrozen"
                 v-if="item.isFinished"
                 class="text-body-2 font-weight-bold text-error"
                 @click="onCancelReturn(item);"
@@ -282,7 +326,8 @@ const onFrozen = (item: any) => {
             </v-list-item>
             <v-divider></v-divider>
             <v-list-item
-                class="text-body-2 font-weight-bold "
+                v-if="!item.isFrozen"
+                class="text-body-2 font-weight-bold text-error"
                 @click="onFrozen(item)"
             >
               <template #prepend>
@@ -290,6 +335,18 @@ const onFrozen = (item: any) => {
               </template>
               <template #append>
                 <v-icon>mdi-snowflake</v-icon>
+              </template>
+            </v-list-item>
+            <v-list-item
+                v-if="item.isFrozen"
+                class="text-body-2 font-weight-bold text-indigo-darken-1"
+                @click="onUnfrozenItem(item)"
+            >
+              <template #prepend>
+                ដំណើរការឡើងវិញ
+              </template>
+              <template #append>
+                <v-icon>mdi-snowflake-off</v-icon>
               </template>
             </v-list-item>
           </v-list>
@@ -342,27 +399,66 @@ const onFrozen = (item: any) => {
       />
     </v-dialog>
     <v-dialog
-      v-model="dialogFrozen"
-      width="400"
-      persistent
+        v-model="dialogFrozen"
+        width="300"
+        persistent
     >
       <UtilFreezeItem
           :title="`បង្កក់គ្រឿងលេខកូដ ${selectedItem.code}`"
-          @confirm="()=> {
-
-          }"
+          @confirm="onSubmitFrozenItem"
           @disprove="()=> {
-
+            dialogFrozen = false
           }"
       >
         <template #body>
-          <v-list class="ma-0">
-            <v-list-item>
-              Hello
+          <v-list
+              class="ma-0 pa-0"
+              @update:selected="value => {
+                submitFrozenItem.note.reasonIndex = value[0];
+              }"
+          >
+            <template v-for="(reason, i) in freezeReason">
+              <v-list-item :value="i">
+                <template v-slot:prepend="{ isActive }">
+                  <v-list-item-action start>
+                    <v-checkbox-btn :model-value="isActive"></v-checkbox-btn>
+                  </v-list-item-action>
+                  <v-list-item-action end>
+                    {{ reason }}
+                  </v-list-item-action>
+                </template>
+              </v-list-item>
+              <v-divider></v-divider>
+            </template>
+            <v-list-item class="pa-2">
+              <v-textarea
+                  rows="2"
+                  variant="outlined"
+                  density="comfortable"
+                  hide-details
+                  :disabled="submitFrozenItem.note.reasonIndex < freezeReason.length -1"
+                  v-model="otherReasonValue"
+                  placeholder="ផ្សេងៗ"
+              ></v-textarea>
             </v-list-item>
           </v-list>
         </template>
       </UtilFreezeItem>
+    </v-dialog>
+    <v-dialog
+        v-model="dialogUnfreeze"
+        persistent
+        width="auto"
+    >
+      <UtilAskToDelete
+          :text="`ដំណើរត្រលប់ ${selectedItem.code}`"
+          text-color="indigo"
+          icon="mdi-snowflake-off"
+          @confirm="onSubmitUnfreeze"
+          @disprove="()=> {
+            dialogUnfreeze = false;
+          }"
+      />
     </v-dialog>
   </div>
 </template>

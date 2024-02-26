@@ -2,7 +2,8 @@
 interface Props {
   text: string;
   type?: string;
-  icon?: string
+  icon?: string;
+  textColor?: string;
 }
 const props = defineProps<Props>();
 const emit = defineEmits(['confirm', 'disprove'])
@@ -20,8 +21,9 @@ const onConfirm = () => {
 <template>
 <v-card max-width="500" min-width="300">
   <v-alert
-      density="default"
+      density="comfortable"
       :type="type || 'error'"
+      :class="`text-${textColor}`"
       variant="text"
       :text="text"
       :icon="icon || 'mdi-trash-can'"
@@ -37,7 +39,8 @@ const onConfirm = () => {
     <v-btn
       text="confirm"
       variant="flat"
-      :color="type || 'error'"
+      :color="type"
+      :class="`bg-${textColor}`"
       :append-icon="icon || 'mdi-delete'"
       :loading="loading"
       @click="onConfirm"

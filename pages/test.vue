@@ -8,7 +8,6 @@ const getFetchAllProduct = async () => {
   products.value = productFetch.value;
   loading.value = false
 }
-
 </script>
 
 <template>

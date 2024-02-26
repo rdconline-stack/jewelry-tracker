@@ -28,13 +28,13 @@ const loading = ref(false);
 const loadItems = async () => {
   loading.value = true;
   const {records, pagination, summary} = await useEntry().list(filter.value || {})
-  if (records){
+  if (records) {
     serverItems.value = records;
   }
-  if(serverPagination) {
+  if (serverPagination) {
     serverPagination.value = pagination;
   }
-  if(summary) {
+  if (summary) {
     serverSummary.value = summary;
   }
   loading.value = false;
@@ -47,6 +47,8 @@ const dialogSwipe = ref(false);
 const dialogRemove = ref(false);
 const dialogClose = ref(false);
 const dialogSpare = ref(false);
+const dialogAddWeightItem = ref(false);
+const dialogNote = ref(false);
 const onDialogAccessory = (item: any) => {
   selectedItem.value = item;
   dialogAccessory.value = true;
@@ -71,7 +73,14 @@ const onDialogSpare = (item: any) => {
   selectedItem.value = item;
   dialogSpare.value = true;
 }
-
+const onDialogAddWeightItem = (item: any) => {
+  selectedItem.value = item;
+  dialogAddWeightItem.value = true;
+}
+const onDialogNote = (item: any) => {
+  selectedItem.value = item;
+  dialogNote.value = true;
+}
 watchEffect(() => {
   if (filter.value) {
     loadItems();
@@ -81,17 +90,16 @@ const getTotalProgress = (finished: number, total: number) => {
   return (finished / total) * 100;
 }
 const progressColor = (percent: number) => {
-  if (percent < 40){
+  if (percent < 40) {
     return 'error';
   }
-  if (percent < 55){
+  if (percent < 55) {
     return 'warning'
-  } if (percent < 80)
-  {
+  }
+  if (percent < 80) {
     return 'orange-lighten-2';
   }
   return 'green'
-
 };
 
 </script>
@@ -115,7 +123,6 @@ const progressColor = (percent: number) => {
       </template>
       <template v-slot:item.id="{item}">
         <span>{{ item.entryNumber }}</span>
-        &nbsp;
         <v-chip
             class="font-weight-bold"
             :color="entryCategoryMap[item.categoryId].color"
@@ -214,7 +221,7 @@ const progressColor = (percent: number) => {
         />
       </template>
       <template v-slot:item.status="{item}">
-        <div >
+        <div>
           <v-progress-linear
               :color="progressColor(getTotalProgress(item.totalProgress, item.totalCount))"
               :model-value="getTotalProgress(item.totalProgress, item.totalCount)"
@@ -236,6 +243,18 @@ const progressColor = (percent: number) => {
                 class="pa-0"
                 density="comfortable"
             >
+              <v-list-item
+                  class="text-body-2 font-weight-bold"
+                  @click="onDialogNote(item)"
+              >
+                <template #prepend>
+                  តារាងចំណាំ
+                </template>
+                <template #append>
+                  <v-icon>mdi-swap-vertical-variant</v-icon>
+                </template>
+              </v-list-item>
+              <v-divider></v-divider>
               <v-list-item
                   class="text-body-2 font-weight-bold"
                   @click="onDialogAccessory(item)"
@@ -269,6 +288,20 @@ const progressColor = (percent: number) => {
                 </template>
                 <template #append>
                   <v-icon>mdi-transfer</v-icon>
+                </template>
+              </v-list-item>
+
+              <v-divider></v-divider>
+              <v-list-item
+                  class="text-body-2 font-weight-bold"
+                  @click="onDialogAddWeightItem(item)"
+                  :disabled="item.isClosable"
+              >
+                <template #prepend>
+                  បន្ថែមទម្ងន់គ្រឿងលើកញ្ចប់
+                </template>
+                <template #append>
+                  <v-icon>mdi-tooltip-check-outline</v-icon>
                 </template>
               </v-list-item>
               <v-divider></v-divider>
@@ -367,6 +400,29 @@ const progressColor = (percent: number) => {
         <EntryClose
             :item="selectedItem"
             @close="dialogClose=false"
+        />
+      </v-dialog>
+      <v-dialog
+          v-model="dialogAddWeightItem"
+          width="auto"
+          persistent
+      >
+        <EntryAddWeightByItem
+            :item="selectedItem"
+            @close="args => {
+              dialogAddWeightItem = false;
+
+            }"
+        />
+      </v-dialog>
+      <v-dialog
+        v-model="dialogNote"
+        width="auto"
+        persistent
+      >
+        <EntryNote
+            :item="selectedItem"
+            @close="dialogNote = false"
         />
       </v-dialog>
     </div>

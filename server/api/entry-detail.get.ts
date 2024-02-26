@@ -28,6 +28,7 @@ export default defineEventHandler(async (event) => {
             updatedBy: 1,
             isFinished: false,
             isDeleted: false,
+            isFrozen: false,
             remark: 'test remark'
 
         },
@@ -56,6 +57,7 @@ export default defineEventHandler(async (event) => {
             updatedBy: 1,
             isFinished: true,
             isDeleted: false,
+            isFrozen: true,
             remark: ''
         },
         {
@@ -83,6 +85,7 @@ export default defineEventHandler(async (event) => {
             updatedBy: 1,
             isFinished: true,
             isDeleted: false,
+            isFrozen: false,
             remark: ''
         },
         {
@@ -110,6 +113,7 @@ export default defineEventHandler(async (event) => {
             updatedBy: 1,
             isFinished: true,
             isDeleted: false,
+            isFrozen: false,
             remark: ''
         },
         {
@@ -137,6 +141,7 @@ export default defineEventHandler(async (event) => {
             updatedBy: 1,
             isFinished: false,
             isDeleted: false,
+            isFrozen: false,
             remark: ''
         },
         {
@@ -164,6 +169,7 @@ export default defineEventHandler(async (event) => {
             updatedBy: 1,
             isFinished: false,
             isDeleted: false,
+            isFrozen: false,
             remark: ''
         },
         {
@@ -191,6 +197,7 @@ export default defineEventHandler(async (event) => {
             updatedBy: 1,
             isFinished: false,
             isDeleted: false,
+            isFrozen: false,
             remark: ''
         },
         {
@@ -218,6 +225,7 @@ export default defineEventHandler(async (event) => {
             updatedBy: 1,
             isFinished: false,
             isDeleted: false,
+            isFrozen: false,
             remark: ''
         },
         {
@@ -245,6 +253,7 @@ export default defineEventHandler(async (event) => {
             updatedBy: 1,
             isFinished: false,
             isDeleted: false,
+            isFrozen: false,
             remark: ''
         },
     ];
