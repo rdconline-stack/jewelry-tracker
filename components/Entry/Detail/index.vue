@@ -1,6 +1,9 @@
 <script setup lang="ts">
 
 import {useDateFormat, useTimeAgo} from "@vueuse/core";
+import type {Action} from "~/types/action";
+import type {Header} from "~/types/type";
+import {reasons} from "~/types/reason";
 
 const filter = ref<any>({});
 const serverItems = ref<any>([]);
@@ -13,13 +16,13 @@ const dialogCancelReturn = ref(false);
 const dialogFrozen = ref(false);
 const dialogUnfreeze = ref(false);
 const selectedItem = ref<any>();
-const headers = ref([
+const headers: Header[] = [
   {
     title: 'Nº',
     align: 'center',
     sortable: false,
     key: 'index',
-    width: 20
+    maxWidth: '20'
   },
   {
     title: 'កាលបរិច្ឆេទ📅',
@@ -92,13 +95,9 @@ const headers = ref([
     sortable: false,
     width: 40
   },
-
-]);
+];
 const categoryMapById = await useEntryCategoryMap();
-const freezeReason = ref([
-  'រង់ចាំគ្រឿងខ្វះ',
-  'ផ្សេងៗ',
-]);
+const freezeReason = reasons;
 const otherReasonValue = ref(null);
 const submitFrozenItem = ref<any>({
   id: null,
@@ -108,6 +107,54 @@ const submitFrozenItem = ref<any>({
     reasonIndex: null
   }
 })
+const actions: Action[] = [
+  {
+    title: 'ទទួលគ្រឿងពីជាង',
+    icon: 'mdi-arrow-down-box',
+    coverState: 'isFinished',
+    showState: '',
+    enableState: '',
+    disableState: 'isFrozen',
+    onChange(item: any) {
+      dialogReturn.value = true;
+      selectedItem.value = item;
+    }
+  },
+  {
+    title: 'លុបទទួលវិញ',
+    icon: 'mdi-undo',
+    showState: 'isFinished',
+    coverState: '',
+    enableState: '',
+    disableState: 'isFrozen',
+    onChange(item: any) {
+      dialogCancelReturn.value = true;
+      selectedItem.value = item;
+    }
+  },
+  {
+    title: 'បង្កក់',
+    icon: 'mdi-snowflake',
+    showState: '',
+    coverState: 'isFrozen',
+    enableState: '',
+    disableState: 'isFrozen',
+    onChange(item: any) {
+      dialogFrozen.value = true;
+      selectedItem.value = item;
+    }
+  },
+  {
+    title: 'ដំណើរការឡើងវិញ',
+    icon: 'mdi-snowflake-off',
+    showState: 'isFrozen',
+    enableState: 'isFrozen',
+    onChange(item: any) {
+      dialogUnfreeze.value = true;
+      selectedItem.value = item
+    }
+  }
+]
 const onFilter = (event: any) => {
   if (event) {
     filter.value = event;
@@ -124,28 +171,10 @@ const getFetchData = async () => {
 
 }
 
-function onReturn(item: any) {
-  dialogReturn.value = true;
-  selectedItem.value = item;
-
-}
-
-const onCancelReturn = (item: any) => {
-  selectedItem.value = item;
-  dialogCancelReturn.value = true;
-}
-const onFrozen = (item: any) => {
-  selectedItem.value = item;
-  dialogFrozen.value = true;
-}
-const onUnfrozenItem = (item: any) => {
-  selectedItem.value = item;
-  dialogUnfreeze.value = true;
-}
 const onSubmitFrozenItem = () => {
   submitFrozenItem.value.id = selectedItem.value.id;
-  if (submitFrozenItem.value.note.reasonIndex < freezeReason.value.length - 1) {
-    submitFrozenItem.value.note.reason = freezeReason.value[submitFrozenItem.value.note.reasonIndex];
+  if (submitFrozenItem.value.note.reasonIndex < freezeReason.length - 1) {
+    submitFrozenItem.value.note.reason = freezeReason[submitFrozenItem.value.note.reasonIndex];
   } else {
     submitFrozenItem.value.note.reason = otherReasonValue.value;
   }
@@ -281,80 +310,13 @@ const onSubmitUnfreeze = () =>{
       </div>
     </template>
     <template #item.action="{item}">
-      <v-menu location="left">
-        <template #activator="{props}">
-          <v-btn
-              variant="text"
-              icon="mdi-dots-vertical"
-              size="small"
-              v-bind="props"
-          >
-
-          </v-btn>
-        </template>
-        <template #default>
-          <v-list
-              class="pa-0"
-              density="comfortable"
-          >
-            <v-list-item
-                :disabled="item.isFrozen"
-                v-if="!item.isFinished"
-                class="text-body-2 font-weight-bold text-indigo"
-                @click="onReturn(item);"
-            >
-              <template #prepend>
-                ទទួលគ្រឿងពីជាង
-              </template>
-              <template #append>
-                <v-icon>mdi-arrow-down-box</v-icon>
-              </template>
-            </v-list-item>
-            <v-divider></v-divider>
-            <v-list-item
-                :disabled="item.isFrozen"
-                v-if="item.isFinished"
-                class="text-body-2 font-weight-bold text-error"
-                @click="onCancelReturn(item);"
-            >
-              <template #prepend>
-                លុបទទួលវិញ
-              </template>
-              <template #append>
-                <v-icon>mdi-undo</v-icon>
-              </template>
-            </v-list-item>
-            <v-divider></v-divider>
-            <v-list-item
-                v-if="!item.isFrozen"
-                class="text-body-2 font-weight-bold text-error"
-                @click="onFrozen(item)"
-            >
-              <template #prepend>
-                បង្កក់
-              </template>
-              <template #append>
-                <v-icon>mdi-snowflake</v-icon>
-              </template>
-            </v-list-item>
-            <v-list-item
-                v-if="item.isFrozen"
-                class="text-body-2 font-weight-bold text-indigo-darken-1"
-                @click="onUnfrozenItem(item)"
-            >
-              <template #prepend>
-                ដំណើរការឡើងវិញ
-              </template>
-              <template #append>
-                <v-icon>mdi-snowflake-off</v-icon>
-              </template>
-            </v-list-item>
-          </v-list>
-        </template>
-      </v-menu>
+      <div class="d-flex align-end">
+        <UtilActions
+            :lists="actions"
+            :item="item"
+        />
+      </div>
     </template>
-
-
     <template #no-data>
       <div class="font-weight-bold text-error">
         Empty data! (

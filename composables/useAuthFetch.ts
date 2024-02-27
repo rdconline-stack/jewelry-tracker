@@ -1,4 +1,4 @@
-import {ResponseData} from "~/utils/ResponseData";
+import type {ResponseData} from "~/types/response.data";
 
 export const useAuthFetch = async <T>(url: string, option: any = {}) => {
     const {data} = await useFetch<ResponseData<T>, any>(url, option);

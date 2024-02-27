@@ -1,13 +1,13 @@
-import {PaginatedData} from "~/utils/PaginatedData";
+import type {PaginatedData} from "~/types/pagination";
 
 export const useJewelry = () => {
     const list = async (filter: any): Promise<PaginatedData<any>> => {
-        const data: PaginatedData<any> = await useAuthFetch<PaginatedData<any>>('/api/jewelry_list', {
+        // @ts-ignore
+        return await useAuthFetch<PaginatedData<any>>('/api/jewelry_list', {
             params: filter
         });
-        return data;
     };
-    const addNew = async (body: any) => {
+    const add = async (body: any) => {
         return await useAuthFetch<any>('/api/jewelry', {body, method: 'post'});
     };
     const edit = async (body: any) => {
@@ -16,6 +16,6 @@ export const useJewelry = () => {
     return ({
         list,
         edit,
-        addNew
+        add
     });
 }
