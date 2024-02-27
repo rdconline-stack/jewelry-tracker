@@ -1,11 +1,11 @@
-import {PaginatedData} from "~/utils/PaginatedData";
+import type {PaginatedData} from "~/types/pagination";
 
 export const useEntry = () => {
     const list = async (filter: any): Promise<PaginatedData<any>> => {
-        const data: PaginatedData<any> = await useAuthFetch<PaginatedData<any>>('/api/entry_list', {
+        // @ts-ignore
+        return await useAuthFetch<PaginatedData<any>>('/api/entry_list', {
             params: filter
         });
-        return data;
     };
     const detail = async (filter: {entryId: number}): Promise<any[]> => {
         const data: any[] = await useAuthFetch<any[]>('/api/entry_detail', {

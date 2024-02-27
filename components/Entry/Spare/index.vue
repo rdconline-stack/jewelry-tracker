@@ -57,9 +57,8 @@ const onSubmitAdd = () => {
           <v-data-table-virtual
               border
               :headers="headers"
-              height="500"
               :items="items"
-              item-value="name"
+              height="500"
           >
             <template #no-data>
               <span class="text-error">គ្មានគ្រឿងសល់ទេ</span>

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 
 import {useDateFormat, useTimeAgo} from "@vueuse/core";
-import type {Pagination} from "~/utils/PaginatedData";
+import type {Action} from "~/types/action";
+import type {Pagination} from "~/types/pagination";
 
 const staffMap = await useStaff().map();
 const filter = useState('entryFilter');
@@ -28,13 +29,13 @@ const loading = ref(false);
 const loadItems = async () => {
   loading.value = true;
   const {records, pagination, summary} = await useEntry().list(filter.value || {})
-  if (records){
+  if (records) {
     serverItems.value = records;
   }
-  if(serverPagination) {
+  if (serverPagination) {
     serverPagination.value = pagination;
   }
-  if(summary) {
+  if (summary) {
     serverSummary.value = summary;
   }
   loading.value = false;
@@ -47,31 +48,8 @@ const dialogSwipe = ref(false);
 const dialogRemove = ref(false);
 const dialogClose = ref(false);
 const dialogSpare = ref(false);
-const onDialogAccessory = (item: any) => {
-  selectedItem.value = item;
-  dialogAccessory.value = true;
-}
-const onDialogReturn = (item: any) => {
-  selectedItem.value = item;
-  dialogReturn.value = true;
-}
-const onDialogSwipe = (item: any) => {
-  selectedItem.value = item;
-  dialogSwipe.value = true;
-}
-const onDialogRemove = (item: any) => {
-  selectedItem.value = item;
-  dialogRemove.value = true;
-}
-const onDialogClose = (item: any) => {
-  selectedItem.value = item;
-  dialogClose.value = true;
-}
-const onDialogSpare = (item: any) => {
-  selectedItem.value = item;
-  dialogSpare.value = true;
-}
-
+const dialogAddWeightItem = ref(false);
+const dialogNote = ref(false);
 watchEffect(() => {
   if (filter.value) {
     loadItems();
@@ -81,19 +59,79 @@ const getTotalProgress = (finished: number, total: number) => {
   return (finished / total) * 100;
 }
 const progressColor = (percent: number) => {
-  if (percent < 40){
+  if (percent < 40) {
     return 'error';
   }
-  if (percent < 55){
+  if (percent < 55) {
     return 'warning'
-  } if (percent < 80)
-  {
+  }
+  if (percent < 80) {
     return 'orange-lighten-2';
   }
   return 'green'
-
 };
-
+const actions: Action[] = [
+  {
+    title: 'តារាងចំណាំ',
+    icon: 'mdi-swap-vertical-variant',
+    disableState: 'isClosable',
+    enableState: '',
+    onChange(item: any) {
+      selectedItem.value = item;
+      dialogNote.value = true;
+    }
+  },
+  {
+    title: 'បន្ថែម/ទទួល គ្រឿងលើកញ្ចប់',
+    icon: 'mdi-swap-vertical-circle',
+    disableState: 'isClosable',
+    enableState: '',
+    onChange(item: any) {
+      selectedItem.value = item;
+      dialogAccessory.value = true;
+    }
+  },
+  {
+    title: 'ដកគ្រឿងចេញ',
+    icon: 'mdi-transfer',
+    disableState: 'isClosable',
+    enableState: '',
+    onChange(item: any) {
+      selectedItem.value = item;
+      dialogRemove.value = true;
+    }
+  },
+  {
+    title: 'បន្ថែមទម្ងន់គ្រឿងលើកញ្ចប់',
+    icon: 'mdi-tooltip-check-outline',
+    disableState: 'isClosable',
+    enableState: '',
+    onChange(item: any) {
+      selectedItem.value = item;
+      dialogAddWeightItem.value = true;
+    }
+  },
+  {
+    title: 'គ្រឿងផ្នែកសល់',
+    icon: 'mdi-text-box-minus-outline',
+    disableState: 'isClosable',
+    enableState: '',
+    onChange(item: any) {
+      selectedItem.value = item;
+      dialogSpare.value = true;
+    }
+  },
+  {
+    title: 'បញ្ចប់បញ្ជី',
+    icon: 'mdi-tooltip-check-outline',
+    disableState: '',
+    enableState: 'isClosable',
+    onChange(item: any) {
+      selectedItem.value = item;
+      dialogClose.value = true;
+    }
+  }
+]
 </script>
 
 <template>
@@ -115,7 +153,6 @@ const progressColor = (percent: number) => {
       </template>
       <template v-slot:item.id="{item}">
         <span>{{ item.entryNumber }}</span>
-        &nbsp;
         <v-chip
             class="font-weight-bold"
             :color="entryCategoryMap[item.categoryId].color"
@@ -214,7 +251,7 @@ const progressColor = (percent: number) => {
         />
       </template>
       <template v-slot:item.status="{item}">
-        <div >
+        <div>
           <v-progress-linear
               :color="progressColor(getTotalProgress(item.totalProgress, item.totalCount))"
               :model-value="getTotalProgress(item.totalProgress, item.totalCount)"
@@ -223,82 +260,44 @@ const progressColor = (percent: number) => {
         </div>
       </template>
       <template v-slot:item.action="{item}">
-        <v-menu location="left">
-          <template v-slot:activator="{props}">
-            <v-btn
-                icon="mdi-more"
-                variant="text"
-                v-bind="props"
-            ></v-btn>
-          </template>
-          <template v-slot:default>
-            <v-list
-                class="pa-0"
-                density="comfortable"
-            >
-              <v-list-item
-                  class="text-body-2 font-weight-bold"
-                  @click="onDialogAccessory(item)"
-              >
-                <template #prepend>
-                  បន្ថែម/ទទួល គ្រឿងលើកញ្ចប់
-                </template>
-                <template #append>
-                  <v-icon>mdi-swap-vertical-circle</v-icon>
-                </template>
-              </v-list-item>
-              <!--              <v-divider></v-divider>-->
-              <!--              <v-list-item-->
-              <!--                  class="text-body-2 font-weight-bold"-->
-              <!--                  @click="onDialogSwipe(item)"-->
-              <!--              >-->
-              <!--                <template #prepend>-->
-              <!--                  ផ្លាស់ប្តូរគ្រឿង-->
-              <!--                </template>-->
-              <!--                <template #append>-->
-              <!--                  <v-icon>mdi-transfer</v-icon>-->
-              <!--                </template>-->
-              <!--              </v-list-item>-->
-              <v-divider></v-divider>
-              <v-list-item
-                  class="text-body-2 font-weight-bold"
-                  @click="onDialogRemove(item)"
-              >
-                <template #prepend>
-                  ដកគ្រឿងចេញ
-                </template>
-                <template #append>
-                  <v-icon>mdi-transfer</v-icon>
-                </template>
-              </v-list-item>
-              <v-divider></v-divider>
-              <v-list-item
-                  class="text-body-2 font-weight-bold"
-                  @click="onDialogSpare(item)"
-              >
-                <template #prepend>
-                  គ្រឿងផ្នែកសល់
-                </template>
-                <template #append>
-                  <v-icon>mdi-text-box-minus-outline</v-icon>
-                </template>
-              </v-list-item>
-              <v-divider></v-divider>
-              <v-list-item
-                  class="text-body-2 font-weight-bold"
-                  @click="onDialogClose(item)"
-                  :disabled="!item.isClosable"
-              >
-                <template #prepend>
-                  បញ្ចប់បញ្ជី
-                </template>
-                <template #append>
-                  <v-icon>mdi-tooltip-check-outline</v-icon>
-                </template>
-              </v-list-item>
-            </v-list>
-          </template>
-        </v-menu>
+        <UtilActions
+            :item="item"
+            :lists="actions"
+        />
+<!--        <v-menu   location="left">-->
+<!--          <template v-slot:activator="{props}">-->
+<!--            <v-btn-->
+<!--                icon="mdi-more"-->
+<!--                variant="text"-->
+<!--                v-bind="props"-->
+<!--            ></v-btn>-->
+<!--          </template>-->
+<!--          <template v-slot:default>-->
+<!--            <v-list-->
+<!--                class="pa-0"-->
+<!--                density="comfortable"-->
+<!--            >-->
+<!--              <template v-for="action in actions">-->
+<!--                <v-list-item-->
+<!--                    class="text-body-2 font-weight-bold"-->
+<!--                    @click="action.onChange(item)"-->
+<!--                    :disabled="(-->
+<!--                        action.disableState ? item[action.disableState]-->
+<!--                        : !item[action.enableState]-->
+<!--                    )"-->
+<!--                >-->
+<!--                  <template #prepend>-->
+<!--                    {{ action.title }}-->
+<!--                  </template>-->
+<!--                  <template #append>-->
+<!--                    <v-icon>{{ action.icon }}</v-icon>-->
+<!--                  </template>-->
+<!--                </v-list-item>-->
+<!--                <v-divider></v-divider>-->
+<!--              </template>-->
+<!--            </v-list>-->
+<!--          </template>-->
+<!--        </v-menu>-->
       </template>
 
       <template v-slot:no-data>
@@ -367,6 +366,29 @@ const progressColor = (percent: number) => {
         <EntryClose
             :item="selectedItem"
             @close="dialogClose=false"
+        />
+      </v-dialog>
+      <v-dialog
+          v-model="dialogAddWeightItem"
+          width="auto"
+          persistent
+      >
+        <EntryAddWeightByItem
+            :item="selectedItem"
+            @close="args => {
+              dialogAddWeightItem = false;
+
+            }"
+        />
+      </v-dialog>
+      <v-dialog
+        v-model="dialogNote"
+        width="auto"
+        persistent
+      >
+        <EntryNote
+            :item="selectedItem"
+            @close="dialogNote = false"
         />
       </v-dialog>
     </div>

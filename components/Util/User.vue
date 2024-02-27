@@ -18,7 +18,7 @@ const props = defineProps<Props>();
       <UtilImage size="40" cover="cover" :src="avatarUrl || ''" v-if="avatarUrl"></UtilImage>
       <v-icon icon="mdi-account-circle" v-else></v-icon>
     </v-avatar>
-    <v-sheet width="120" class="text-end font-weight-bold">
+    <v-sheet width="140" class="text-end text-caption font-weight-bold">
        {{ firstName + ' ' + lastName }}
     </v-sheet>
   </v-card>

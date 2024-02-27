@@ -2,7 +2,8 @@ export const useCustomer = () => {
     const list = async (forceFetch: boolean = false) => {
         const customers = useState<any[]>('customers');
         if(!customers.value || forceFetch){
-            const data= await useFetchData<any[]>('/api/customer', {key: 'customers'});
+            const data= await useAuthFetch<any[]>('/api/customer', {key: 'customers'});
+            // @ts-ignore
             customers.value = (data || []);
         }
         const customerMap = useState<any>('customerMap', () => { return {}});
@@ -14,7 +15,8 @@ export const useCustomer = () => {
     const groupList = async (forceFetch: boolean = false) => {
         const groups = useState<any[]>('customerGroups');
         if(!groups.value || forceFetch){
-            const data= await useFetchData<any[]>('/api/customer_group', {key: 'customerGroups'});
+            const data= await useAuthFetch<any[]>('/api/customer_group', {key: 'customerGroups'});
+            // @ts-ignore
             groups.value = (data || []);
         }
         const customerGroupMap = useState<any>('customerGroupMap', () => { return {}});

@@ -46,7 +46,7 @@ const emit = defineEmits(['filter']);
       ></v-select>
     </v-sheet>
     <v-sheet width="250" class="px-2">
-      <UtilPickedUser
+      <UtilPickStaff
           :label="'ជាង'"
           @selected="args => {
             filter.receiver = args;
