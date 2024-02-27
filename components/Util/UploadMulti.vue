@@ -1,13 +1,8 @@
-<script setup lang="ts">
+<script setup>
 
 const filePicker = ref(null);
 const isSelecting = ref(false);
-const uploadingImages = ref<{
-    preview: String,
-    uploadingValue: number,
-    uploadedUrl: String | null,
-    formData: FormData
-}[]>([]);
+const uploadingImages = ref([]);
 const emit = defineEmits(['selected']);
 
 const handleFileImport = () => {
@@ -18,37 +13,44 @@ const handleFileImport = () => {
         filePicker.value.click();
     }
 };
-const onFileChanged = (e: any) => {
+const onFileChanged = (e) => {
     const files = e.target.files;
     const fileArray = Array.from(files);
-    uploadingImages.value.push(
-        ...fileArray.map((file: any) => {
-            const blobURL: string = window.URL.createObjectURL(file);
-            const formData = new FormData();
-            useImage().compress(new Image(blobURL), 1, 1, (compressed) => {
-                formData.append("file", compressed, "upload.png");
-            });
-            const img = {
-                preview: blobURL,
-                uploadingValue: 0,
-                uploadedUrl: null,
-                formData
-            };
+    const images = fileArray.map((file) => {
+        const blobURL = window.URL.createObjectURL(file);
+        const img = {
+            preview: blobURL,
+            uploadingValue: 0,
+            uploading: false,
+            uploadedUrl: null,
+            formData: null
+        };
+        const formData = new FormData();
+        formData.append("file", file, file.name);
+        img.formData = formData;
+        return img;
+    });
+    uploadingImages.value = uploadingImages.value.concat(
+        ...images
+    );
+    uploadImageAsMulti(uploadingImages.value);
+};
+const uploadImageAsMulti = (images = []) => {
+    images.forEach(img => {
+        if(!img.uploadedUrl) {
+            img.uploading = true;
             useUploader()
                 .upload(img.formData)
                 .then(url => {
                     img.uploadedUrl = url;
                     img.uploadingValue = 100;
+                    img.uploading = false;
                 });
-            return img;
-        })
-    );
-    uploadImageAsMulti();
-};
-const uploadImageAsMulti = () => {
+        }
+    });
 }
 
-const onRemove = (i: number) => {
+const onRemove = (i) => {
     uploadingImages.value.splice(i, 1)
 }
 
@@ -110,6 +112,7 @@ const onRemove = (i: number) => {
                                                 :size="50"
                                                 :width="5"
                                                 :model-value="preview.uploadingValue"
+                                                :indeterminate="preview.uploading"
                                                 color="teal"
                                         >
                                             <span class="text-caption">
