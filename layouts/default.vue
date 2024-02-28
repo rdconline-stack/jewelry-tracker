@@ -17,7 +17,7 @@ const menu : Ref<any[]> = ref([
   },
   {
     title: 'បញ្ជីគ្រឿង',
-    icon: 'mdi-dots-hexagon',
+    icon: 'mdi-string-lights',
     link: '/jewelry'
   },
   {

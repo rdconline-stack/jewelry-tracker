@@ -1,7 +1,7 @@
 <script setup lang="ts">
 definePageMeta({
   middleware: "protected"
-})
+});
 </script>
 
 <template>
@@ -27,9 +27,8 @@ definePageMeta({
         </template>
       </v-dialog>
     </div>
-    <client-only>
-        <JewelryFixType/>
-    </client-only>
+    <v-divider></v-divider>
+    <JewelryFixType/>
   </div>
 </template>
 
