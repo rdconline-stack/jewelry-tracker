@@ -10,7 +10,7 @@ const serverFilter = ref({
     customerGroup: null,
     isFinished: false
 });
-const serverPagination = ref();
+const serverPagination = ref({});
 const customerMap = await useCustomer().map();
 const submitData = inject<any>('submitEntry');
 const headers = ref([
@@ -26,8 +26,9 @@ const headers = ref([
 
 const loading = ref(false);
 const onFetchData = async () => {
+    console.log('calling')
     loading.value = true;
-    const {records, pagination} = await useJewelry().list(serverFilter.value);
+    const {records, pagination} = await useJewelry().list({...serverFilter.value});
     jewelries.value = records;
     serverPagination.value = pagination;
     loading.value = false
@@ -38,21 +39,21 @@ const jewelryTypeFrom = ref([
     {value: true, title: 'គ្រឿងផលិត'}
 ])
 
-const onSearch = () => {
+const onSearch = (event: any) => {
+    console.log(event.target)
     onFetchData();
 };
-onMounted(() => {
-    onFetchData()
-});
 
 </script>
 
 <template>
-    <v-data-table-virtual
+    <v-data-table-server
             :headers="headers"
             :height="$vuetify.display.height-130"
             :loading="loading"
             :items="jewelries"
+            :items-length="serverPagination.totalRecord || 0"
+            :items-per-page="serverPagination.limit || 25"
             fixed-header
     >
         <!--    filter-->
@@ -68,6 +69,7 @@ onMounted(() => {
                             :items="jewelryTypeFrom"
                             item-title="title"
                             item-value="value"
+                            v-model="serverFilter.isManufacturing"
                             class="text-caption font-weight-bold"
                     >
 
@@ -90,7 +92,7 @@ onMounted(() => {
                         variant="flat"
                         icon="mdi-magnify"
                         :loading="loading"
-                        @click="onSearch"
+                        @click.exact="onSearch"
                 >
                 </v-btn>
                 <v-spacer></v-spacer>
@@ -143,7 +145,7 @@ onMounted(() => {
         <template v-slot:item.action="{item}">
             <slot name="action" :item="item"></slot>
         </template>
-    </v-data-table-virtual>
+    </v-data-table-server>
 </template>
 
 <style scoped>
