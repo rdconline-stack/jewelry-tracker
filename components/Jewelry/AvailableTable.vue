@@ -10,7 +10,7 @@ const serverFilter = ref({
     customerGroup: null,
     isFinished: false
 });
-const serverPagination = ref();
+const serverPagination = ref({});
 const customerMap = await useCustomer().map();
 const submitData = inject<any>('submitEntry');
 const headers = ref([
@@ -26,8 +26,9 @@ const headers = ref([
 
 const loading = ref(false);
 const onFetchData = async () => {
+    console.log('calling')
     loading.value = true;
-    const {records, pagination} = await useJewelry().list(serverFilter.value);
+    const {records, pagination} = await useJewelry().list({...serverFilter.value});
     jewelries.value = records;
     serverPagination.value = pagination;
     loading.value = false
@@ -38,36 +39,38 @@ const jewelryTypeFrom = ref([
     {value: true, title: 'គ្រឿងផលិត'}
 ])
 
-const onSearch = () => {
+const onSearch = (event: any) => {
+    console.log(event.target)
     onFetchData();
 };
-onMounted(() => {
-    onFetchData()
-});
 
 </script>
 
 <template>
-    <v-data-table-virtual
+    <v-data-table-server
             :headers="headers"
             :height="$vuetify.display.height-130"
             :loading="loading"
             :items="jewelries"
+            :items-length="serverPagination.totalRecord || 0"
+            :items-per-page="serverPagination.limit || 25"
+            :items-per-page-text="$text('itemsPerPageText')"
             fixed-header
     >
         <!--    filter-->
-        <template v-slot:top>
+        <template #top>
             <v-sheet class="d-flex flex-row align-center pa-2">
                 <v-sheet width="220" class="mr-2">
                     <v-select
                             variant="outlined"
-                            label="ប្រភេទគ្រឿង"
+                            :label="$text('jewelryType')"
                             chips
                             hide-details
                             density="compact"
                             :items="jewelryTypeFrom"
                             item-title="title"
                             item-value="value"
+                            v-model="serverFilter.isManufacturing"
                             class="text-caption font-weight-bold"
                     >
 
@@ -90,7 +93,7 @@ onMounted(() => {
                         variant="flat"
                         icon="mdi-magnify"
                         :loading="loading"
-                        @click="onSearch"
+                        @click.exact="onSearch"
                 >
                 </v-btn>
                 <v-spacer></v-spacer>
@@ -99,14 +102,14 @@ onMounted(() => {
             <v-divider></v-divider>
         </template>
         <!--    no data-->
-        <template v-slot:no-data>
+        <template #no-data>
             <span class="text-warning">NO DATA!</span>
         </template>
         <!--    data-->
-        <template v-slot:item.index="{index}">
+        <template #item.index="{index}">
             {{ index + 1 }}.
         </template>
-        <template v-slot:item.type="{item}">
+        <template #item.type="{item}">
             <v-chip
                     class="font-weight-bold"
                     :color="item.referenceManufacturingId ? 'orange' : 'indigo'"
@@ -114,16 +117,16 @@ onMounted(() => {
                 {{ item.referenceManufacturingId ? 'ផលិត' : 'ជួសជុល' }}
             </v-chip>
         </template>
-        <template v-slot:item.createdAt="{value}">
+        <template #item.createdAt="{value}">
             <div class="text-caption">{{ useDateFormat((value), 'DD/MMM/YYYY').value }}</div>
             <span class="font-weight-bold">{{ useTimeAgo(value).value }}</span>
         </template>
-        <template v-slot:item.code="{item}">
+        <template #item.code="{item}">
             <strong>{{ item.code }}</strong>
             <br>
             <span>{{ customerMap[item.customerId]?.group }} - {{ customerMap[item.customerId]?.name }}</span>
         </template>
-        <template v-slot:item.photo="{item}">
+        <template #item.photo="{item}">
             <div class="d-flex flex-row justify-center my-1">
                 <UtilPhotos
                         :src="(item.photoUrls || '').split(';')"
@@ -132,18 +135,18 @@ onMounted(() => {
                 />
             </div>
         </template>
-        <template v-slot:item.weight="{item}">
+        <template #item.weight="{item}">
             <strong class="text-indigo">{{ item.weightInit }}</strong>
         </template>
-        <template v-slot:item.size="{item}">
+        <template #item.size="{item}">
             <ChipMaterial v-bind="item" />
             <br>
             <strong>{{ item.grade }} {{ item.size }}</strong>
         </template>
-        <template v-slot:item.action="{item}">
+        <template #item.action="{item}">
             <slot name="action" :item="item"></slot>
         </template>
-    </v-data-table-virtual>
+    </v-data-table-server>
 </template>
 
 <style scoped>
