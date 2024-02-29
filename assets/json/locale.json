@@ -1,0 +1,20 @@
+{
+	"en": {
+		"itemsPerPageText": "items per page",
+		"jewelryType": "Jewelry Type",
+		"jeweller": "Jeweller",
+		"entry": "Entry",
+		"entryItems": "Entry Item",
+		"jewelryList": "Jewelry List",
+		"report": "Report"
+	},
+	"kh": {
+		"itemsPerPageText": "ក្នុង១ទំព័រ",
+		"jewelryType": "ប្រភេទគ្រឿង",
+		"jeweller": "ជាង",
+		"entry": "បញ្ជីការងារ",
+		"entryItems": "គ្រឿងក្នុងបញ្ជី",
+		"jewelryList": "បញ្ជីគ្រឿង",
+		"report": "របាយការណ៍"
+	}
+}

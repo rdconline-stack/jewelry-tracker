@@ -54,15 +54,16 @@ const onSearch = (event: any) => {
             :items="jewelries"
             :items-length="serverPagination.totalRecord || 0"
             :items-per-page="serverPagination.limit || 25"
+            :items-per-page-text="$text('itemsPerPageText')"
             fixed-header
     >
         <!--    filter-->
-        <template v-slot:top>
+        <template #top>
             <v-sheet class="d-flex flex-row align-center pa-2">
                 <v-sheet width="220" class="mr-2">
                     <v-select
                             variant="outlined"
-                            label="ប្រភេទគ្រឿង"
+                            :label="$text('jewelryType')"
                             chips
                             hide-details
                             density="compact"
@@ -101,14 +102,14 @@ const onSearch = (event: any) => {
             <v-divider></v-divider>
         </template>
         <!--    no data-->
-        <template v-slot:no-data>
+        <template #no-data>
             <span class="text-warning">NO DATA!</span>
         </template>
         <!--    data-->
-        <template v-slot:item.index="{index}">
+        <template #item.index="{index}">
             {{ index + 1 }}.
         </template>
-        <template v-slot:item.type="{item}">
+        <template #item.type="{item}">
             <v-chip
                     class="font-weight-bold"
                     :color="item.referenceManufacturingId ? 'orange' : 'indigo'"
@@ -116,16 +117,16 @@ const onSearch = (event: any) => {
                 {{ item.referenceManufacturingId ? 'ផលិត' : 'ជួសជុល' }}
             </v-chip>
         </template>
-        <template v-slot:item.createdAt="{value}">
+        <template #item.createdAt="{value}">
             <div class="text-caption">{{ useDateFormat((value), 'DD/MMM/YYYY').value }}</div>
             <span class="font-weight-bold">{{ useTimeAgo(value).value }}</span>
         </template>
-        <template v-slot:item.code="{item}">
+        <template #item.code="{item}">
             <strong>{{ item.code }}</strong>
             <br>
             <span>{{ customerMap[item.customerId]?.group }} - {{ customerMap[item.customerId]?.name }}</span>
         </template>
-        <template v-slot:item.photo="{item}">
+        <template #item.photo="{item}">
             <div class="d-flex flex-row justify-center my-1">
                 <UtilPhotos
                         :src="(item.photoUrls || '').split(';')"
@@ -134,15 +135,15 @@ const onSearch = (event: any) => {
                 />
             </div>
         </template>
-        <template v-slot:item.weight="{item}">
+        <template #item.weight="{item}">
             <strong class="text-indigo">{{ item.weightInit }}</strong>
         </template>
-        <template v-slot:item.size="{item}">
+        <template #item.size="{item}">
             <ChipMaterial v-bind="item" />
             <br>
             <strong>{{ item.grade }} {{ item.size }}</strong>
         </template>
-        <template v-slot:item.action="{item}">
+        <template #item.action="{item}">
             <slot name="action" :item="item"></slot>
         </template>
     </v-data-table-server>
