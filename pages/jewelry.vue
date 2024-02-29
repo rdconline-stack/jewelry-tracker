@@ -10,7 +10,7 @@ definePageMeta({
       <JewelryFixTypeFilter/>
       <v-dialog
           persistent
-          width="600"
+          width="auto"
       >
         <template #activator="{props}">
           <v-btn

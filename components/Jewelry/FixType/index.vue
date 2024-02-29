@@ -8,6 +8,7 @@ const serverPagination: Ref<Pagination | {}> = ref({});
 const filter = useState('jewelryFilter');
 const customerMap = await useCustomer().map();
 const loading = ref(false);
+const dialogFinish = ref(false)
 const headers: Header[] = [
   {
     title: 'No',
@@ -79,9 +80,9 @@ const headers: Header[] = [
 const actions: Ref<Action[]> = ref([
   {
     title: 'បញ្ជប់',
-    icon: 'mdi-checked',
+    icon: 'mdi-check',
     onChange(item: any) {
-
+      dialogFinish.value = true;
     }
   }
 ])
