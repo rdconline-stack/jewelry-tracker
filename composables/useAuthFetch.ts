@@ -3,7 +3,7 @@ import type {ResponseData} from "~/types/response.data";
 export const useAuthFetch = async <T>(url: string, option: any = {}) => {
     const {data} = await useFetch<ResponseData<T>, any>(url, option);
     if(data.value) {
-        let resData = null;
+        let resData: any = null;
         const method = option.method ?? 'GET';
         const {errorCode, message} = data.value;
         useDefaultSnackbar().value = {errorCode, message, method: option.method || 'GET'};
