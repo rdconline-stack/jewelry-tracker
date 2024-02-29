@@ -5,7 +5,21 @@ const filter = ref({
   materialCode: null,
   netLevel: null,
 })
-const types = ['គ្រឿងជួសជុល', 'គ្រឿងផលិត']
+const types = ['គ្រឿងជួសជុល', 'គ្រឿងផលិត'];
+const loading = ref(false);
+const jewelryFilter = useState<any>('jewelryFilter', () => {
+});
+const onFilter = () => {
+  loading.value = true;
+
+  setInterval(()=> {
+    loading.value = false;
+  }, 700)
+  jewelryFilter.value = {
+    ...jewelryFilter.value,
+    ...filter.value,
+  }
+}
 </script>
 
 <template>
@@ -16,19 +30,27 @@ const types = ['គ្រឿងជួសជុល', 'គ្រឿងផលិត
           label="ប្រភេទគ្រឿង"
           density="comfortable"
           hide-details
+          clearable
           :items="types"
           v-model="filter.type"
       ></v-select>
     </v-sheet>
-    <v-sheet width="200" class="ml-2">
+    <v-sheet width="200" class="mx-2">
       <v-text-field
           variant="outlined"
           label="Search"
           density="comfortable"
+          clearable
           hide-details
           v-model="filter.search"
       ></v-text-field>
     </v-sheet>
+    <v-btn
+      variant="elevated"
+      icon="mdi-magnify"
+      :loading="loading"
+      @click="onFilter"
+    ></v-btn>
   </div>
 </template>
 
