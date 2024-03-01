@@ -52,7 +52,7 @@ const totalWeightJeweller = computed(() => {
       class="elevation-3"
 
   >
-    <template v-slot:top>
+    <template #top>
       <div class="pa-3 bg-indigo d-flex flex-row justify-space-between align-center">
         <v-badge
             :content="submit.details?.length"
@@ -66,22 +66,22 @@ const totalWeightJeweller = computed(() => {
             class="ml-5"
         />
         <v-spacer></v-spacer>
-        <div>ទម្ងន់សរុប៖
+        <div>{{ $text('weightTotal') }}៖
           <v-chip width="120" class="font-weight-bold">{{ totalSum }}</v-chip>
         </div>
-        <div>ឱ្យជាង៖
+        <div>{{ $text('weightJeweller') }}៖
           <v-chip width="120" class="font-weight-bold">{{ totalWeightJeweller }}</v-chip>
         </div>
-        <div>នៅសល់៖
+        <div>{{ $text('weightSpare') }}៖
           <v-chip width="120" class="font-weight-bold">{{ totalWeightSpare }}</v-chip>
         </div>
       </div>
       <v-divider></v-divider>
     </template>
-    <template v-slot:item.index="{index}">
+    <template #item.index="{index}">
       {{ index + 1 }}.
     </template>
-    <template v-slot:item.code="{item}">
+    <template #item.code="{item}">
       <v-sheet width="160">
         <strong>{{ item.infoItem.code }}</strong>
         <br>
@@ -90,7 +90,7 @@ const totalWeightJeweller = computed(() => {
       <ChipMaterial v-bind="item.infoItem" density="compact"/>
 
     </template>
-    <template v-slot:item.photo="{item}">
+    <template #item.photo="{item}">
       <div class="d-flex flex-row justify-center">
         <UtilPhotos
             :height="70"
@@ -100,14 +100,14 @@ const totalWeightJeweller = computed(() => {
         />
       </div>
     </template>
-    <template v-slot:item.weight="{item}">
+    <template #item.weight="{item}">
       <v-sheet  max-width="90" class="d-flex flex-column align-start">
         <div>ដើម៖ <span class="text-indigo font-weight-bold">{{ item.weightInit }}</span></div>
         <div>ឲ្យជាង៖ <b>{{item.weightJeweller}}</b></div>
         <div>*សល់៖ <b class="text-error">{{item.weightSpare}}</b></div>
       </v-sheet>
     </template>
-    <template v-slot:item.note="{item}">
+    <template #item.note="{item}">
       <div class="d-flex align-center">
         <UtilNoteView
             :note="item.note.description"
@@ -115,7 +115,7 @@ const totalWeightJeweller = computed(() => {
         />
       </div>
     </template>
-    <template v-slot:item.action="{item, index}">
+    <template #item.action="{item, index}">
       <v-btn
           icon="mdi-close-circle-outline"
           variant="text"
@@ -133,11 +133,11 @@ const totalWeightJeweller = computed(() => {
       >
       </v-btn>
     </template>
-    <template v-slot:no-data>
-      <span>EMPTY</span>
+    <template #no-data>
+      <span>{{$text('noData')}}</span>
     </template>
-    <template v-slot:headers></template>
-    <template v-slot:bottom>
+    <template #headers></template>
+    <template #bottom>
       <slot name="bottom"></slot>
 
     </template>

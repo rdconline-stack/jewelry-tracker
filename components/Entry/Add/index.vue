@@ -97,12 +97,12 @@ const onSubmit = () => {
                 <v-icon>mdi-close</v-icon>
             </v-btn>
             <v-toolbar-title class="text-body-1 font-weight-bold">
-                {{ `បង្កើតបញ្ជី ${mapType[type].title}` }}
+                {{ `${$text('addEntry')} ${mapType[type].title}` }}
                 <v-icon>{{ mapType[type].icon }}</v-icon>
             </v-toolbar-title>
             <v-spacer></v-spacer>
             <v-toolbar-items>
-                <v-list-item v-if="mapType[type].isMaterialStrict" :title="`តម្រូវទឹកតែមួយ`"></v-list-item>
+                <v-list-item v-if="mapType[type].isMaterialStrict" :title="$text('materialStrict')"></v-list-item>
             </v-toolbar-items>
         </v-toolbar>
         <v-row dense class="ma-0">
@@ -111,7 +111,7 @@ const onSubmit = () => {
                     <template #action="{item}">
                         <v-btn
                                 variant="flat"
-                                text="ជ្រើសរើស"
+                                :text="$text('choose')"
                                 color="indigo"
                                 append-icon="mdi-text-box-plus-outline"
                                 :disabled="!pickable(item)"
@@ -129,7 +129,7 @@ const onSubmit = () => {
                         <div class="d-flex flex-row align-center pa-3">
                             <v-sheet width="300">
                                 <UtilPickStaff
-                                        :label="'ផ្តល់ជូនជាង'"
+                                        :label="$text('jeweller')"
                                         @selected="submit.jewellerId = $event"
                                         @clear="submit.jewellerId = null"
                                 />
@@ -148,7 +148,7 @@ const onSubmit = () => {
                                         :disabled="validateSubmit"
                                         :loading="loading"
                                         @click="onSubmit"
-                                >submit
+                                >{{ $text('submit') }}
                                 </v-btn>
                             </v-sheet>
                         </div>
@@ -174,7 +174,7 @@ const onSubmit = () => {
                                 <v-text-field
                                         variant="outlined"
                                         density="compact"
-                                        label="ទម្ងន់ដើម(មុនយកឲ្យជាង)"
+                                        :label="$text('weightInit')"
                                         readonly
                                         :model-value="pickingItem.weightInit"
                                 ></v-text-field>
@@ -183,7 +183,7 @@ const onSubmit = () => {
                                 <v-text-field
                                         variant="outlined"
                                         density="compact"
-                                        label="ទម្ងន់ផ្នែកសល់"
+                                        :label="$text('weightSpare')"
                                         class="text-error font-weight-bold"
                                         :model-value="pickingItem.weightSpare || 0"
                                         readonly
@@ -193,7 +193,7 @@ const onSubmit = () => {
                         <v-text-field
                                 variant="outlined"
                                 density="compact"
-                                label="ទម្ងន់យកទៅឲ្យជាង"
+                                :label="$text('weightJeweller')"
                                 type="number"
                                 hide-spin-buttons
                                 ref="inputWeightJeweller"
@@ -201,7 +201,7 @@ const onSubmit = () => {
                                 @update:model-value="pickingItem.weightSpare = pickingItem.weightInit - pickingItem.weightJeweller"
                         ></v-text-field>
                         <v-textarea
-                                label="ចំណាំ"
+                                :label="$text('note')"
                                 variant="outlined"
                                 density="compact"
                                 rows="2"
@@ -223,7 +223,7 @@ const onSubmit = () => {
                         <v-spacer></v-spacer>
                         <v-btn
                                 variant="elevated"
-                                text="submit"
+                                text="Add"
                                 color="indigo"
                                 :disabled="pickingItem.weightJeweller <= 0 || pickingItem.weightJeweller > pickingItem.weightInit"
                                 @click="arg => {

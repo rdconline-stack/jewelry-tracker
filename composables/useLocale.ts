@@ -11,12 +11,15 @@ export const useLocale = () => {
         },
     ];
     const getLocale = () => {
-        const locale = localStorage.getItem('locale');
-        if(!locale) {
-            setLocale(locales[0].value);
-            return locales[0];
+        if(process.client) {
+            const locale = localStorage.getItem('locale');
+            if(!locale) {
+                setLocale(locales[0].value);
+                return locales[0];
+            }
+            return locales.find(lc => lc.value === locale) || locales[0];
         }
-        return locales.find(lc => lc.value === locale) || locales[0];
+        return locales[0];
     }
     const setLocale = (value: string) => {
         if(locales.some((l: any) => l.value === value)){

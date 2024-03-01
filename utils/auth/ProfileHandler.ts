@@ -3,7 +3,6 @@ import type {AuthenticationValidator} from "~/utils/auth/AuthenticationValidator
 
 export class ProfileHandler extends AbstractAuthHandler {
     public async handle(authValidator: AuthenticationValidator): Promise<AuthenticationValidator> {
-        console.log('profile hander', authValidator)
         const res = await $fetch('/api/userProfile', {
             headers: {
                 customcookie: JSON.stringify(authValidator.cookies)
