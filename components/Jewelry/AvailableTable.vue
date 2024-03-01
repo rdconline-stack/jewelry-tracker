@@ -39,7 +39,7 @@ const onFetchData = async (filter: any) => {
             :items="jewelries"
             :items-length="serverPagination.totalRecord || 0"
             :items-per-page="serverPagination.limit || 25"
-            :items-per-page-text="$text('itemsPerPageText')"
+            :items-per-page-text="$t('itemsPerPageText')"
             fixed-header
     >
         <!--    filter-->
@@ -48,7 +48,7 @@ const onFetchData = async (filter: any) => {
         </template>
         <!--    no data-->
         <template #no-data>
-            <span class="text-warning">{{$text('noData')}}</span>
+            <span class="text-warning">{{$t('noData')}}</span>
         </template>
         <!--    data-->
         <template #item.index="{index}">
@@ -59,7 +59,7 @@ const onFetchData = async (filter: any) => {
                     class="font-weight-bold"
                     :color="item.referenceManufacturingId ? 'orange' : 'indigo'"
             >
-                {{ item.referenceManufacturingId ? $text('manufacturing') : $text('repairing') }}
+                {{ item.referenceManufacturingId ? $t('manufacturing') : $t('repairing') }}
             </v-chip>
         </template>
         <template #item.createdAt="{value}">
