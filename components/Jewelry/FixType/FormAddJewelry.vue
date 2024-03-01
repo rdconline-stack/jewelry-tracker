@@ -127,7 +127,7 @@ const onSubmit = async () => {
             </v-sheet>
           </div>
           <div class="pt-2">
-            <UtilSelectCustomer />
+              <UtilSelectCustomer />
           </div>
           <div>
             <v-textarea
