@@ -1,15 +1,11 @@
 <script setup lang="ts">
 
 import {useDateFormat, useTimeAgo} from "@vueuse/core";
-const jewelries = ref();
-const serverFilter = ref({
-    isManufacturing: null,
-    search: null,
-    materialCode: null,
-    netLevel: null,
-    customerGroup: null,
-    isFinished: false
+defineProps({
+    height: Number
 });
+const jewelries = ref();
+
 const serverPagination = ref({});
 const customerMap = await useCustomer().map();
 const submitData = inject<any>('submitEntry');
@@ -25,31 +21,20 @@ const headers = ref([
 ]);
 
 const loading = ref(false);
-const onFetchData = async () => {
-    console.log('calling')
+const onFetchData = async (filter: any) => {
     loading.value = true;
-    const {records, pagination} = await useJewelry().list({...serverFilter.value});
+    const {records, pagination} = await useJewelry().list({...filter});
     jewelries.value = records;
     serverPagination.value = pagination;
     loading.value = false
 }
-
-const jewelryTypeFrom = ref([
-    {value: false, title: 'គ្រឿងជួសជុល'},
-    {value: true, title: 'គ្រឿងផលិត'}
-])
-
-const onSearch = (event: any) => {
-    console.log(event.target)
-    onFetchData();
-};
 
 </script>
 
 <template>
     <v-data-table-server
             :headers="headers"
-            :height="$vuetify.display.height-130"
+            :height="(height || $vuetify.display.height - 180)"
             :loading="loading"
             :items="jewelries"
             :items-length="serverPagination.totalRecord || 0"
@@ -59,51 +44,11 @@ const onSearch = (event: any) => {
     >
         <!--    filter-->
         <template #top>
-            <v-sheet class="d-flex flex-row align-center pa-2">
-                <v-sheet width="220" class="mr-2">
-                    <v-select
-                            variant="outlined"
-                            :label="$text('jewelryType')"
-                            chips
-                            hide-details
-                            density="compact"
-                            :items="jewelryTypeFrom"
-                            item-title="title"
-                            item-value="value"
-                            v-model="serverFilter.isManufacturing"
-                            class="text-caption font-weight-bold"
-                    >
-
-                    </v-select>
-                </v-sheet>
-                <v-sheet width="300" class="mr-2">
-                    <v-text-field
-                            variant="outlined"
-                            label="Search"
-                            placeholder="Code,....."
-                            hide-details
-                            density="compact"
-                            clearable=""
-                            v-model="serverFilter.search"
-                    >
-
-                    </v-text-field>
-                </v-sheet>
-                <v-btn
-                        variant="flat"
-                        icon="mdi-magnify"
-                        :loading="loading"
-                        @click.exact="onSearch"
-                >
-                </v-btn>
-                <v-spacer></v-spacer>
-                <div>សរុបចំនួន៖ &nbsp; <b class="text-body-1 font-weight-bold text-indigo">{{ 10 }}</b></div>
-            </v-sheet>
-            <v-divider></v-divider>
+            <JewelryFilter @search="onFetchData"/>
         </template>
         <!--    no data-->
         <template #no-data>
-            <span class="text-warning">NO DATA!</span>
+            <span class="text-warning">{{$text('noData')}}</span>
         </template>
         <!--    data-->
         <template #item.index="{index}">
@@ -114,7 +59,7 @@ const onSearch = (event: any) => {
                     class="font-weight-bold"
                     :color="item.referenceManufacturingId ? 'orange' : 'indigo'"
             >
-                {{ item.referenceManufacturingId ? 'ផលិត' : 'ជួសជុល' }}
+                {{ item.referenceManufacturingId ? $text('manufacturing') : $text('repairing') }}
             </v-chip>
         </template>
         <template #item.createdAt="{value}">
