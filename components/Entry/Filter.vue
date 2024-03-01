@@ -29,7 +29,7 @@ const onSearch = () => {
                 <v-select
                         variant="outlined"
                         density="comfortable"
-                        label="ប្រភេទបញ្ជី"
+                        :label="$t('entryCategory')"
                         v-model="filter.type"
                         :items="entryCategories"
                         item-value="id"
@@ -54,7 +54,7 @@ const onSearch = () => {
             </v-sheet>
             <v-sheet width="250" class="mr-2">
                 <UtilPickStaff
-                        :label="'ជាង'"
+                        :label="$t('jeweller')"
                         @selected="arg => {
             filter.sendTo = arg;
           }"
@@ -69,8 +69,8 @@ const onSearch = () => {
                         variant="outlined"
                         density="comfortable"
                         hide-details
-                        label="SEARCH"
-                        v-model="filter.search"
+                        :label="$t('search')"
+                        v-model.trim="filter.search"
                         @keydown="onSearch"
                 >
                     <template #append>

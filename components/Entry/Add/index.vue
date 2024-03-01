@@ -22,16 +22,17 @@ const closeDialog = () => {
 }
 const pickDialog = ref(false);
 const sliceIndex = ref(-1);
+const inputWeightJeweller = ref(null);
 const validateSubmit = computed(() => {
     if (submit.value.sendTo === null || submit.value.details.length === 0)
         return true;
 })
 const loading = ref(false);
 const onAdd = () => {
-    if(sliceIndex.value >= 0) {
+    if (sliceIndex.value >= 0) {
         submit.value.details.splice(sliceIndex.value, 1, {...pickingItem.value})
-    }else {
-        if(submit.value.details.length === 0 && mapType.value[prop.type].isMaterialStrict) {
+    } else {
+        if (submit.value.details.length === 0 && mapType.value[prop.type].isMaterialStrict) {
             submit.value.materialCode = pickingItem.value.infoItem.materialCode;
             submit.value.netLevel = pickingItem.value.infoItem.netLevel;
         }
@@ -62,10 +63,13 @@ const onPick = (item: any, slice: number = -1) => {
     pickingItem.value.weightJeweller = (item.weightJeweller || item.weightInit);
     pickingItem.value.note.description = item.note?.description;
     pickDialog.value = true;
+    setTimeout(() => {
+        inputWeightJeweller.value.focus();
+    }, 100);
 }
 const pickable = (item: any) => {
     let valid = true;
-    if(mapType.value[prop.type]?.isMaterialStrict) {
+    if (mapType.value[prop.type]?.isMaterialStrict) {
         valid = (
             (submit.value.details.length === 0) ||
             (submit.value.materialCode === item.materialCode && submit.value.netLevel === item.netLevel)
@@ -86,7 +90,7 @@ const onSubmit = () => {
     <v-card>
         <v-toolbar
                 density="compact"
-                elevation="5"
+                elevation="2"
                 :color="mapType[type].color"
         >
             <v-btn
@@ -97,12 +101,12 @@ const onSubmit = () => {
                 <v-icon>mdi-close</v-icon>
             </v-btn>
             <v-toolbar-title class="text-body-1 font-weight-bold">
-                {{ `${$text('addEntry')} ${mapType[type].title}` }}
+                {{ `${$t('addEntry')} ${mapType[type].title}` }}
                 <v-icon>{{ mapType[type].icon }}</v-icon>
             </v-toolbar-title>
             <v-spacer></v-spacer>
             <v-toolbar-items>
-                <v-list-item v-if="mapType[type].isMaterialStrict" :title="$text('materialStrict')"></v-list-item>
+                <v-list-item v-if="mapType[type].isMaterialStrict" :title="$t('materialStrict')"></v-list-item>
             </v-toolbar-items>
         </v-toolbar>
         <v-row dense class="ma-0">
@@ -111,7 +115,7 @@ const onSubmit = () => {
                     <template #action="{item}">
                         <v-btn
                                 variant="flat"
-                                :text="$text('choose')"
+                                :text="$t('choose')"
                                 color="indigo"
                                 append-icon="mdi-text-box-plus-outline"
                                 :disabled="!pickable(item)"
@@ -122,14 +126,14 @@ const onSubmit = () => {
             </v-col>
             <v-col>
                 <JewelryPickedTable
-                    @edit="onPick(submit.details[$event], $event)"
+                        @edit="onPick(submit.details[$event], $event)"
                 >
                     <template #bottom>
                         <v-divider></v-divider>
                         <div class="d-flex flex-row align-center pa-3">
                             <v-sheet width="300">
                                 <UtilPickStaff
-                                        :label="$text('jeweller')"
+                                        :label="$t('jeweller')"
                                         @selected="submit.jewellerId = $event"
                                         @clear="submit.jewellerId = null"
                                 />
@@ -148,7 +152,7 @@ const onSubmit = () => {
                                         :disabled="validateSubmit"
                                         :loading="loading"
                                         @click="onSubmit"
-                                >{{ $text('submit') }}
+                                >{{ $t('submit') }}
                                 </v-btn>
                             </v-sheet>
                         </div>
@@ -174,7 +178,7 @@ const onSubmit = () => {
                                 <v-text-field
                                         variant="outlined"
                                         density="compact"
-                                        :label="$text('weightInit')"
+                                        :label="$t('weightInit')"
                                         readonly
                                         :model-value="pickingItem.weightInit"
                                 ></v-text-field>
@@ -183,7 +187,7 @@ const onSubmit = () => {
                                 <v-text-field
                                         variant="outlined"
                                         density="compact"
-                                        :label="$text('weightSpare')"
+                                        :label="$t('weightSpare')"
                                         class="text-error font-weight-bold"
                                         :model-value="pickingItem.weightSpare || 0"
                                         readonly
@@ -193,15 +197,16 @@ const onSubmit = () => {
                         <v-text-field
                                 variant="outlined"
                                 density="compact"
-                                :label="$text('weightJeweller')"
-                                type="number"
+                                :label="$t('weightJeweller')"
                                 hide-spin-buttons
                                 ref="inputWeightJeweller"
-                                v-model="pickingItem.weightJeweller"
+                                type="number"
+                                v-model.number="pickingItem.weightJeweller"
                                 @update:model-value="pickingItem.weightSpare = pickingItem.weightInit - pickingItem.weightJeweller"
+                                @focusin="$event.target.select()"
                         ></v-text-field>
                         <v-textarea
-                                :label="$text('note')"
+                                :label="$t('note')"
                                 variant="outlined"
                                 density="compact"
                                 rows="2"
@@ -215,7 +220,7 @@ const onSubmit = () => {
                     <v-card-actions>
                         <v-btn
                                 variant="text"
-                                text="close"
+                                :text="$t('cancel')"
                                 color="error"
                                 @click="isActive.value = false;"
                         >
@@ -223,7 +228,7 @@ const onSubmit = () => {
                         <v-spacer></v-spacer>
                         <v-btn
                                 variant="elevated"
-                                text="Add"
+                                :text="$t('addToList')"
                                 color="indigo"
                                 :disabled="pickingItem.weightJeweller <= 0 || pickingItem.weightJeweller > pickingItem.weightInit"
                                 @click="arg => {

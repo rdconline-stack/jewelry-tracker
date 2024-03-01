@@ -66,13 +66,13 @@ const totalWeightJeweller = computed(() => {
             class="ml-5"
         />
         <v-spacer></v-spacer>
-        <div>{{ $text('weightTotal') }}៖
+        <div>{{ $t('weightTotal') }}៖
           <v-chip width="120" class="font-weight-bold">{{ totalSum }}</v-chip>
         </div>
-        <div>{{ $text('weightJeweller') }}៖
+        <div>{{ $t('weightJeweller') }}៖
           <v-chip width="120" class="font-weight-bold">{{ totalWeightJeweller }}</v-chip>
         </div>
-        <div>{{ $text('weightSpare') }}៖
+        <div>{{ $t('weightSpare') }}៖
           <v-chip width="120" class="font-weight-bold">{{ totalWeightSpare }}</v-chip>
         </div>
       </div>
@@ -134,7 +134,7 @@ const totalWeightJeweller = computed(() => {
       </v-btn>
     </template>
     <template #no-data>
-      <span>{{$text('noData')}}</span>
+      <span>{{$t('noData')}}</span>
     </template>
     <template #headers></template>
     <template #bottom>
