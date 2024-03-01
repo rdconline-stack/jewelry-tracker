@@ -1,7 +1,5 @@
 <script lang="ts" setup>
 
-import type {Action} from "~/types/action";
-
 const menu: Ref<any[]> = ref([
     {
         title: 'បញ្ជីជួសជុល',
