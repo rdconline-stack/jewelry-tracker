@@ -24,12 +24,12 @@ const submitData = ref<Jewelry>({
   note: null
 })
 const loading = ref(false);
-const validateForm = computed(()=> {
-  return true;
+const validateForm = computed(() => {
+  return false;
 })
 const onSubmit = async () => {
-  const response = await useJewelry().add(submitData.value);
-  console.log(response.value);
+  // const response = await useJewelry().add(submitData.value);
+  // console.log(response.value);
   console.log(submitData.value)
 }
 </script>
@@ -55,9 +55,9 @@ const onSubmit = async () => {
                   label="ប្រភេទគ្រឿង"
                   variant="outlined"
                   density="comfortable"
-                  hide-details
                   prepend-inner-icon="mdi-shape-outline"
                   v-model="submitData.categoryId"
+
               ></v-select>
             </v-sheet>
             &nbsp;
@@ -70,9 +70,73 @@ const onSubmit = async () => {
                   prepend-inner-icon="mdi-counter"
                   class="font-weight-bold"
                   reverse
-                  hide-details
+                  v-model="submitData.code"
               ></v-text-field>
             </v-sheet>
+
+          </div>
+          <div class="d-flex flex-row align-center">
+            <v-sheet
+                width="150"
+            >
+              <v-select
+                  label="លោហះ"
+                  variant="outlined"
+                  density="comfortable"
+                  prepend-inner-icon="mdi-gold"
+                  class="text-uppercase"
+                  clearable
+                  :items="['k', 's', 'kw']"
+                  v-model="submitData.materialCode"
+              ></v-select>
+            </v-sheet>
+            &nbsp;
+            &nbsp;
+            <v-sheet width="120">
+              <v-text-field
+                  label="កម្រិត"
+                  variant="outlined"
+                  density="comfortable"
+                  type="number"
+                  hide-spin-buttons
+                  v-model="submitData.netLevel"
+                  :readonly="!submitData.materialCode"
+                  :rules="[
+                      v => !!v || 'តូ្រវបញ្ជូល',
+                      v => v >= 0 || '0-100',
+                      v => v <= 100 || '0-100',
+                      ]"
+              >
+                <template #append-inner>
+                  <span>%</span>
+                </template>
+              </v-text-field>
+            </v-sheet>
+            <v-sheet width="160" class="ml-2">
+              <v-text-field
+                  variant="outlined"
+                  density="comfortable"
+                  type="number"
+                  label="ទម្ងន់គ្រឿង"
+                  class="font-weight-bold"
+                  clearable
+                  reverse
+                  hide-spin-buttons
+                  v-model="submitData.weightInit"
+              ></v-text-field>
+            </v-sheet>
+          </div>
+          <div class="pt-2">
+              <UtilSelectCustomer />
+          </div>
+          <div>
+            <v-textarea
+                rows="2"
+                label="ចំណាំ"
+                variant="outlined"
+                density="comfortable"
+                hide-details
+            ></v-textarea>
           </div>
         </div>
       </v-card-text>
