@@ -3,7 +3,7 @@ interface Jewelry {
     categoryId: number | null;
     photoUrl: string | null;
     code: string | null;
-    color: string | null;
+    color?: string | null;
     tags?: string[];
     size?: string | null;
     grade?: string | null;

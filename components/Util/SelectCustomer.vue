@@ -22,10 +22,11 @@ const headers: Header[] = [
 ]
 const customerFetch = await useCustomer().list();
 const groupFetch = await useCustomer().groupList();
+const emit = defineEmits(['selected', 'clear'])
 const selectedCustomer = ref<any[]>([]);
 const selected = ref<any>(null);
 const groupAndName =  ref<string>('');
-const filter = ref({
+const filter = ref<any>({
   name: null,
   group: null
 })
@@ -34,6 +35,7 @@ const onSelectCustomer = () => {
     selected.value = {...selectedCustomer.value[0] }
     groupAndName.value = selected.value.group + '-' + selected.value.name;
   }
+  emit('selected', selectedCustomer);
 }
 const filteredCustomer = computed(() => {
   let customers = customerFetch.value || [];
@@ -46,7 +48,10 @@ const filteredCustomer = computed(() => {
   return customers;
 })
 
-
+const onClearSelectCustomer = () => {
+  selectedCustomer.value[0] = null;
+  emit('clear');
+}
 </script>
 
 <template>
@@ -67,6 +72,7 @@ const filteredCustomer = computed(() => {
             readonly
             clearable
             v-model="groupAndName"
+            @click:clear="onClearSelectCustomer"
         >
           <template #prepend>
             <v-btn
@@ -84,18 +90,6 @@ const filteredCustomer = computed(() => {
           </v-card-title>
           <v-divider></v-divider>
           <v-card-text class=pa-0>
-<!--            <v-virtual-scroll-->
-<!--                height="400"-->
-<!--                :items="customerFetch"-->
-<!--                item-height="50"-->
-<!--            >-->
-<!--              <template #default="{item}">-->
-<!--                <v-list-item-->
-<!--                    :subtitle="`${item.name}`"-->
-<!--                    :title="`Employee Name`"-->
-<!--                ></v-list-item>-->
-<!--              </template>-->
-<!--            </v-virtual-scroll>-->
             <v-data-table-virtual
                 :headers="headers"
                 :items="filteredCustomer"
