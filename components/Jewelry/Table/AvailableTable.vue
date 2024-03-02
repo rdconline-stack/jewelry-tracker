@@ -44,7 +44,7 @@ const onFetchData = async (filter: any) => {
     >
         <!--    filter-->
         <template #top>
-            <JewelryFilter @search="onFetchData"/>
+            <JewelryFilterAvailable @search="onFetchData"/>
         </template>
         <!--    no data-->
         <template #no-data>
