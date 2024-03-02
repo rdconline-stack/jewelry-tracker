@@ -1,17 +1,6 @@
 <script setup lang="ts">
 const emit = defineEmits(['close']);
 
-// const submitData = ref<Jewelry>({
-//   categoryId: null,
-//   photoUrl: null,
-//   code: null,
-//   color: null,
-//   materialCode: null,
-//   weightInit: null,
-//   netLevel: null,
-//   customerId: null,
-//   note: null
-// })
 const submitData = ref<Jewelry>({
   categoryId: null,
   photoUrl: null,
@@ -24,13 +13,26 @@ const submitData = ref<Jewelry>({
   note: null
 })
 const loading = ref(false);
+const categoryList = ref(['RDM'])
 const validateForm = computed(() => {
-  return false;
-})
+  if (submitData.value.code === null
+      || submitData.value.netLevel === null
+      || submitData.value.weightInit === null
+      || submitData.value.customerId === null
+      || submitData.value.photoUrl === null
+      || submitData.value.weightInit <= 0
+  ) {
+    return true;
+  }
+});
+const onClearCategory = () => {
+  submitData.value.code = null;
+}
 const onSubmit = async () => {
   // const response = await useJewelry().add(submitData.value);
   // console.log(response.value);
   console.log(submitData.value)
+
 }
 </script>
 
@@ -44,7 +46,12 @@ const onSubmit = async () => {
       <v-divider></v-divider>
       <v-card-text class="pa-1 d-flex flex-row justify-center">
         <v-sheet width="200" class="text-center">
-          <UtilUploadSingleImage width="195" height="150"/>
+          <UtilUploadSingleImage
+              width="195" height="150"
+              @selected="args => {
+                submitData.photoUrl = args
+              }"
+          />
         </v-sheet>
         <div class="flex-fill pa-2">
           <div class="d-flex flex-row align-center">
@@ -57,7 +64,9 @@ const onSubmit = async () => {
                   density="comfortable"
                   prepend-inner-icon="mdi-shape-outline"
                   v-model="submitData.categoryId"
-
+                  @click:clear="onClearCategory"
+                  clearable
+                  :items="categoryList"
               ></v-select>
             </v-sheet>
             &nbsp;
@@ -71,6 +80,7 @@ const onSubmit = async () => {
                   class="font-weight-bold"
                   reverse
                   v-model="submitData.code"
+                  :disabled="!submitData.categoryId"
               ></v-text-field>
             </v-sheet>
 
@@ -87,6 +97,7 @@ const onSubmit = async () => {
                   class="text-uppercase"
                   clearable
                   :items="['k', 's', 'kw']"
+                  @click:clear="submitData.netLevel = null"
                   v-model="submitData.materialCode"
               ></v-select>
             </v-sheet>
@@ -100,7 +111,7 @@ const onSubmit = async () => {
                   type="number"
                   hide-spin-buttons
                   v-model="submitData.netLevel"
-                  :readonly="!submitData.materialCode"
+                  :disabled="!submitData.materialCode"
                   :rules="[
                       v => !!v || 'តូ្រវបញ្ជូល',
                       v => v >= 0 || '0-100',
@@ -119,6 +130,10 @@ const onSubmit = async () => {
                   type="number"
                   label="ទម្ងន់គ្រឿង"
                   class="font-weight-bold"
+                  :rules="[
+                      v => !!v || 'ត្រូវតែមាន',
+                      v => v > 0 || 'ត្រូវតែធំជាង 0'
+                  ]"
                   clearable
                   reverse
                   hide-spin-buttons
@@ -127,7 +142,13 @@ const onSubmit = async () => {
             </v-sheet>
           </div>
           <div class="pt-2">
-              <UtilSelectCustomer />
+            <UtilSelectCustomer
+                @selected="args => {
+                    submitData.customerId = args.value[0].id;
+                    console.log(args)
+                  }"
+                @clear="submitData.customerId = null"
+            />
           </div>
           <div>
             <v-textarea
@@ -136,6 +157,7 @@ const onSubmit = async () => {
                 variant="outlined"
                 density="comfortable"
                 hide-details
+                v-model="submitData.note"
             ></v-textarea>
           </div>
         </div>
