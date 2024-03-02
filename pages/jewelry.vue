@@ -7,7 +7,7 @@ definePageMeta({
 <template>
   <div>
     <div class="d-flex flex-row align-center justify-space-between pa-3">
-      <JewelryFixTypeFilter/>
+      <JewelryFilterFixType/>
       <v-dialog
           persistent
           width="auto"
@@ -21,14 +21,14 @@ definePageMeta({
         </template>
         <template #default="{isActive}">
 
-          <JewelryFixTypeFormAddJewelry
+          <JewelryFormAdd
               @close="isActive.value = false"
           />
         </template>
       </v-dialog>
     </div>
     <v-divider></v-divider>
-    <JewelryFixType/>
+    <JewelryTableFixType/>
   </div>
 </template>
 

@@ -3,7 +3,7 @@
 </script>
 
 <template>
-  <JewelryFollowUpTable/>
+  <JewelryTableFollowUp/>
 </template>
 
 <style scoped>

@@ -111,7 +111,7 @@ const onSubmit = () => {
         </v-toolbar>
         <v-row dense class="ma-0">
             <v-col cols="7">
-                <JewelryAvailableTable>
+                <JewelryTableAvailable>
                     <template #action="{item}">
                         <v-btn
                                 variant="flat"
@@ -122,10 +122,10 @@ const onSubmit = () => {
                                 @click="onPick(item)"
                         ></v-btn>
                     </template>
-                </JewelryAvailableTable>
+                </JewelryTableAvailable>
             </v-col>
             <v-col>
-                <JewelryPickedTable
+                <JewelryTablePicked
                         @edit="onPick(submit.details[$event], $event)"
                 >
                     <template #bottom>
@@ -157,7 +157,7 @@ const onSubmit = () => {
                             </v-sheet>
                         </div>
                     </template>
-                </JewelryPickedTable>
+                </JewelryTablePicked>
             </v-col>
         </v-row>
         <v-dialog

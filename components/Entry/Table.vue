@@ -211,7 +211,7 @@ const actions: Action[] = [
               <v-card-title class="text-body-2">{{ item.entryNumber }}</v-card-title>
               <v-divider></v-divider>
               <v-card-text class="pa-1">
-                <JewelryDetailByEntry
+                <JewelryTableDetailByEntry
                     :items="item"
                     :height="550"
                 />
