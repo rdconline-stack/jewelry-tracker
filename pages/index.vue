@@ -11,8 +11,6 @@ const onDialog = (type: string) => {
   selectedTypeValue.value = type;
   dialog.value = true;
 }
-watchEffect(()=> {
-})
 </script>
 
 <template>
