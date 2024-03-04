@@ -11,11 +11,12 @@ const onDialog = (type: string) => {
   selectedTypeValue.value = type;
   dialog.value = true;
 }
+const refFilter: any = ref(null);
 </script>
 
 <template>
   <div class="d-flex flex-row justify-space-between align-center pr-2">
-    <EntryFilter/>
+    <EntryFilter ref="refFilter"/>
     <div>
       <v-menu>
         <template v-slot:activator="{props}">
@@ -52,7 +53,12 @@ const onDialog = (type: string) => {
     >
       <EntryAdd
           :type="selectedTypeValue"
-          @close="dialog=false"
+          @close="args => {
+            if(args) {
+              refFilter.value.onSearch();
+            }
+            dialog = false;
+          }"
       />
     </v-dialog>
 

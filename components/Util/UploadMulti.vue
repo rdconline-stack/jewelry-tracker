@@ -16,6 +16,8 @@ const handleFileImport = () => {
 const onFileChanged = (e) => {
     const files = e.target.files;
     const fileArray = Array.from(files);
+    console.log(e.target.files)
+    console.log(fileArray)
     const images = fileArray.map((file) => {
         const blobURL = window.URL.createObjectURL(file);
         const img = {
@@ -30,7 +32,7 @@ const onFileChanged = (e) => {
         img.formData = formData;
         return img;
     });
-    uploadingImages.value = uploadingImages.value.concat(
+    uploadingImages.value.push(
         ...images
     );
     uploadImageAsMulti(uploadingImages.value);
@@ -158,10 +160,10 @@ const onRemove = (i) => {
                             color="indigo"
                             :disabled="uploadingImages.length === 0"
                             @click="
-                 () => {
-                    emit('selected', uploadingImages);
-                    isActive.value = false;
-                }"
+                             () => {
+                                emit('selected', uploadingImages);
+                                isActive.value = false;
+                            }"
                     >Select
                     </v-btn>
                 </v-card-actions>

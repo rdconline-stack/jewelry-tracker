@@ -8,7 +8,6 @@ const jewelries = ref();
 
 const serverPagination = ref({});
 const customerMap = await useCustomer().map();
-const submitData = inject<any>('submitEntry');
 const headers = ref([
     {title: 'Nº', align: 'start', key: 'index', sortable: false},
     {title: 'ប្រភេទ', align: 'start', key: 'type', sortable: true},
@@ -61,6 +60,7 @@ const onFetchData = async (filter: any) => {
             >
                 {{ item.referenceManufacturingId ? $t('manufacturing') : $t('repairing') }}
             </v-chip>
+            {{item.isLocked}}
         </template>
         <template #item.createdAt="{value}">
             <div class="text-caption">{{ useDateFormat((value), 'DD/MMM/YYYY').value }}</div>
