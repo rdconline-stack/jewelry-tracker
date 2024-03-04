@@ -2,11 +2,7 @@
 definePageMeta({
   middleware: "protected"
 });
-const onSelectedDateRange = (event:any)=> {
 
-}
-const onSelectedDate = (event: any) => {
-}
 </script>
 
 <template>
@@ -15,7 +11,6 @@ const onSelectedDate = (event: any) => {
         width="450"
         :height="$vuetify.display.height - 48"
     >
-
     </v-sheet>
     <div
        class="flex-fill bg-indigo-lighten-5"
