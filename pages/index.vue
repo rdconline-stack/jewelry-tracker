@@ -11,7 +11,7 @@ const onDialog = (type: string) => {
   selectedTypeValue.value = type;
   dialog.value = true;
 }
-const refFilter: any = ref(null);
+const refFilter = ref(null);
 </script>
 
 <template>
@@ -55,7 +55,7 @@ const refFilter: any = ref(null);
           :type="selectedTypeValue"
           @close="args => {
             if(args) {
-              refFilter.value.onSearch();
+              refFilter.onSearch();
             }
             dialog = false;
           }"
