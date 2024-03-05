@@ -28,6 +28,9 @@ export const useEntry = () => {
     const edit = async (body: any) => {
         return await useAuthFetch<any>('/api/entry', {body, method: 'put'});
     };
+    const upsertJeweller = async (body: any) => {
+        return await useAuthFetch<any>('/api/entry_jeweller', {body, method: 'put'});
+    };
     const del = async (body: any) => {
         return await useAuthFetch<any>('/api/entry', {body, method: 'patch'});
     };
@@ -38,6 +41,7 @@ export const useEntry = () => {
         detail,
         materialNotes,
         stoneNotes,
+        upsertJeweller,
         add
     });
 }
