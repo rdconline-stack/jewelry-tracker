@@ -4,6 +4,7 @@ import {useDateFormat} from "@vueuse/core";
 interface Props {
   title?: string;
   width?: number;
+  disabled?: boolean;
 }
 
 const props = defineProps<Props>();
@@ -35,6 +36,7 @@ const onPicked = () => {
         v-model="fullDateRange"
         hide-details
         clearable
+        :disabled="disabled || false"
         @click:clear="arg => {
           start = null
           end = null
@@ -50,6 +52,7 @@ const onPicked = () => {
                 variant="tonal"
                 color="indigo"
                 icon="mdi-calendar-weekend-outline"
+                :disabled="disabled || false"
                 v-bind="props"
                 @click="()=> {
                   start=null;
