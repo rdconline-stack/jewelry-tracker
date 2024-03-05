@@ -13,7 +13,8 @@ const submitData = ref<Jewelry>({
   note: null
 })
 const loading = ref(false);
-const categoryList = ref(['RDM'])
+const categoryList = await useJewelry().categories();
+const materialList = await useMaterial().list();
 const validateForm = computed(() => {
   if (submitData.value.code === null
       || submitData.value.netLevel === null
@@ -56,7 +57,7 @@ const onSubmit = async () => {
         <div class="flex-fill pa-2">
           <div class="d-flex flex-row align-center">
             <v-sheet
-                width="220"
+                width="240"
             >
               <v-select
                   label="ប្រភេទគ្រឿង"
@@ -67,11 +68,12 @@ const onSubmit = async () => {
                   @click:clear="onClearCategory"
                   clearable
                   :items="categoryList"
+                  item-value="id"
               ></v-select>
             </v-sheet>
             &nbsp;
             &nbsp;
-            <v-sheet width="220">
+            <v-sheet width="200">
               <v-text-field
                   label="កូដ"
                   variant="outlined"
@@ -87,7 +89,7 @@ const onSubmit = async () => {
           </div>
           <div class="d-flex flex-row align-center">
             <v-sheet
-                width="150"
+                width="160"
             >
               <v-select
                   label="លោហះ"
@@ -95,15 +97,14 @@ const onSubmit = async () => {
                   density="comfortable"
                   prepend-inner-icon="mdi-gold"
                   class="text-uppercase"
+                  item-value="code"
                   clearable
-                  :items="['k', 's', 'kw']"
+                  :items="materialList"
                   @click:clear="submitData.netLevel = null"
                   v-model="submitData.materialCode"
               ></v-select>
             </v-sheet>
-            &nbsp;
-            &nbsp;
-            <v-sheet width="120">
+            <v-sheet width="110">
               <v-text-field
                   label="កម្រិត"
                   variant="outlined"

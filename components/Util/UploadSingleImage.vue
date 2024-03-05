@@ -49,22 +49,35 @@ onMounted(() => {
             <br>
             <v-icon class="mt-3" size="40">mdi-camera</v-icon>
           </v-sheet>
-          <v-img
-              v-if="previewImage"
-              :width="width || 120"
-              :height="height || 90"
-              :src="previewImage"
-              :lazy-src="previewImage"
-          >
-            <template v-slot:placeholder>
-              <div class="d-flex align-center justify-center fill-height">
-                <v-progress-circular
-                    color="grey-lighten-4"
-                    indeterminate
-                ></v-progress-circular>
-              </div>
+          <v-dialog width="800">
+            <template #activator="{props}">
+              <v-img
+                  v-if="previewImage"
+                  :width="width || 120"
+                  :height="height || 90"
+                  :src="previewImage"
+                  :lazy-src="previewImage"
+                  v-bind="props"
+              >
+                <template v-slot:placeholder>
+                  <div class="d-flex align-center justify-center fill-height">
+                    <v-progress-circular
+                        color="grey-lighten-4"
+                        indeterminate
+                    ></v-progress-circular>
+                  </div>
+                </template>
+              </v-img>
             </template>
-          </v-img>
+            <template #default>
+              <v-card height="700">
+                <v-img
+                    :src="previewImage"
+                ></v-img>
+              </v-card>
+            </template>
+          </v-dialog>
+
         </v-card-text>
         <v-divider></v-divider>
         <v-card-actions>
