@@ -128,8 +128,8 @@ const onSubmit = async () => {
                 <v-list-item v-if="mapType[type].isMaterialStrict" :title="$t('materialStrict')"></v-list-item>
             </v-toolbar-items>
         </v-toolbar>
-        <v-row dense class="ma-0">
-            <v-col cols="7">
+        <div class="d-flex flex-row">
+            <div class="flex-fill px-1">
                 <JewelryTableAvailable>
                     <template #action="{item}">
                         <v-btn
@@ -142,8 +142,8 @@ const onSubmit = async () => {
                         ></v-btn>
                     </template>
                 </JewelryTableAvailable>
-            </v-col>
-            <v-col>
+            </div>
+            <v-sheet width="800" class="py-1">
                 <JewelryTablePicked
                         @edit="onPick(submit.details[$event], $event)"
                 >
@@ -179,8 +179,8 @@ const onSubmit = async () => {
                         </div>
                     </template>
                 </JewelryTablePicked>
-            </v-col>
-        </v-row>
+            </v-sheet>
+        </div>
         <v-dialog
                 persistent
                 width="auto"
