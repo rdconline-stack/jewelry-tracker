@@ -1,25 +1,23 @@
 <script setup lang="ts">
 
-const shareFilter = useState<any>('entryFilter', () => {
-});
+const shareFilter = useState<any>('entryFilter', () => {});
 const entryCategories = await useEntryCategory().list();
-console.log(entryCategories)
 const filter = ref({
     type: null,
     sendTo: null,
     search: null,
 });
-const loading = ref(false);
+const entryLoading = useState('entryLoading', () => false);
+
 const onSearch = () => {
-    loading.value = true;
-    setInterval(() => {
-        loading.value = false;
-    }, 700)
     shareFilter.value = {
         ...shareFilter.value,
         ...filter.value
     };
 }
+defineExpose({
+    onSearch
+});
 </script>
 
 <template>
@@ -78,7 +76,7 @@ const onSearch = () => {
                                 variant="flat"
                                 icon="mdi-magnify"
                                 @click="onSearch"
-                                :loading="loading"
+                                :loading="entryLoading"
                         ></v-btn>
                     </template>
                 </v-text-field>

@@ -6,7 +6,7 @@ import type {Pagination} from "~/types/pagination";
 
 const staffMap = await useStaff().map();
 const filter = useState('entryFilter');
-
+const loading = useState('entryLoading', () => false);
 const headers = ref(
     [
       {title: 'Nº', align: 'start', sortable: false, key: 'index'},
@@ -25,12 +25,11 @@ const itemsPerPage = ref(25);
 const serverPagination = ref<Pagination | {}>({});
 const serverItems = ref<any[]>([]);
 const serverSummary = ref<any>({});
-const loading = ref(false);
 const loadItems = async () => {
   loading.value = true;
   const {records, pagination, summary} = await useEntry().list(filter.value || {})
   if (records) {
-    serverItems.value = records;
+    serverItems.value = records || [];
   }
   if (serverPagination) {
     serverPagination.value = pagination;
@@ -172,9 +171,9 @@ const actions: Action[] = [
       <template v-slot:item.created_by="{item}">
         <div class="d-flex align-center justify-center">
           <UtilUser
-              :first-name="item.createdByProfile?.firstname"
-              :last-name="item.createdByProfile?.lastname"
-              :avatar-url="item.createdByProfile?.coverbackground"
+              :first-name="item.createdByProfile?.firstname || ''"
+              :last-name="item.createdByProfile?.lastname || ''"
+              :avatar-url="item.createdByProfile?.coverbackground || ''"
           />
         </div>
       </template>
@@ -189,9 +188,9 @@ const actions: Action[] = [
       <template v-slot:item.jewellerId="{item}">
         <div class="d-flex align-center justify-center">
           <UtilUser
-              :first-name="staffMap[item.jewellerId]?.name"
+              :first-name="staffMap[item.jewellerId]?.name || $t('undefined')"
               :last-name="`${staffMap[item.jewellerId]?.nickname ? '('+ staffMap[item.jewellerId].nickname + ')' : ''}`"
-              :avatar-url="staffMap[item.jewellerId]?.avatarUrl"
+              :avatar-url="staffMap[item.jewellerId]?.avatarUrl || ''"
           />
         </div>
       </template>
@@ -256,7 +255,7 @@ const actions: Action[] = [
               :color="progressColor(getTotalProgress(item.totalProgress, item.totalCount))"
               :model-value="getTotalProgress(item.totalProgress, item.totalCount)"
           ></v-progress-linear>
-          ({{ item.totalProgress + '/' + item.totalCount }})
+          ({{ item.totalProgress }}/{{ item.totalCount }})
         </div>
       </template>
       <template v-slot:item.action="{item}">
@@ -264,40 +263,6 @@ const actions: Action[] = [
             :item="item"
             :lists="actions"
         />
-<!--        <v-menu   location="left">-->
-<!--          <template v-slot:activator="{props}">-->
-<!--            <v-btn-->
-<!--                icon="mdi-more"-->
-<!--                variant="text"-->
-<!--                v-bind="props"-->
-<!--            ></v-btn>-->
-<!--          </template>-->
-<!--          <template v-slot:default>-->
-<!--            <v-list-->
-<!--                class="pa-0"-->
-<!--                density="comfortable"-->
-<!--            >-->
-<!--              <template v-for="action in actions">-->
-<!--                <v-list-item-->
-<!--                    class="text-body-2 font-weight-bold"-->
-<!--                    @click="action.onChange(item)"-->
-<!--                    :disabled="(-->
-<!--                        action.disableState ? item[action.disableState]-->
-<!--                        : !item[action.enableState]-->
-<!--                    )"-->
-<!--                >-->
-<!--                  <template #prepend>-->
-<!--                    {{ action.title }}-->
-<!--                  </template>-->
-<!--                  <template #append>-->
-<!--                    <v-icon>{{ action.icon }}</v-icon>-->
-<!--                  </template>-->
-<!--                </v-list-item>-->
-<!--                <v-divider></v-divider>-->
-<!--              </template>-->
-<!--            </v-list>-->
-<!--          </template>-->
-<!--        </v-menu>-->
       </template>
 
       <template v-slot:no-data>
