@@ -22,7 +22,7 @@ const closeDialog = () => {
 }
 const pickDialog = ref(false);
 const sliceIndex = ref(-1);
-const inputWeightJeweller = ref(null);
+const inputWeightJeweller: any = ref(null);
 const validateSubmit = computed(() => {
     if (submit.value.sendTo === null || submit.value.details.length === 0)
         return true;
@@ -61,10 +61,12 @@ const onPick = (item: any, slice: number = -1) => {
     pickingItem.value.weightInit = item.weightInit;
     pickingItem.value.weightSpare = item.weightSpare || 0;
     pickingItem.value.weightJeweller = (item.weightJeweller || item.weightInit);
-    pickingItem.value.note.description = item.note?.description;
+    pickingItem.value.note = {...(item.note || {})};
     pickDialog.value = true;
     setTimeout(() => {
-        inputWeightJeweller.value.focus();
+        if(inputWeightJeweller.value) {
+            inputWeightJeweller.value.focus();
+        }
     }, 100);
 }
 const pickable = (item: any) => {
@@ -77,12 +79,29 @@ const pickable = (item: any) => {
     }
     return valid && !isPicked(item);
 }
-const onSubmit = () => {
+const onSubmit = async () => {
     loading.value = true;
-    setInterval(() => {
-        loading.value = false
-    }, 1500)
-    console.log(submit.value)
+    const submitData = {
+        categoryId: prop.type,
+        jewellerId: submit.value.jewellerId,
+        photoUrls: submit.value.photos.map((ph: any) => ph.uploadedUrl).join(';'),
+        materialCode: submit.value.materialCode,
+        netLevel: submit.value.netLevel,
+        details: submit.value.details.map((dt: any) => {
+            return {
+                jewelryId: dt.id,
+                weightInit: dt.weightInit,
+                weightJeweller: dt.weightJeweller,
+                weightSpare: dt.weightSpare,
+                note: dt.note
+            }
+        })
+    }
+    const res = await useEntry().add(submitData);
+    loading.value = false
+    if(res) {
+        emits('close', res);
+    }
 }
 </script>
 
@@ -141,7 +160,9 @@ const onSubmit = () => {
                             <v-divider vertical="" class="mx-5"></v-divider>
                             <v-sheet>
                                 <UtilUploadMulti
-                                        @selected="submit.photos = $event"
+                                        @selected="args => {
+                                            submit.photos = args;
+                                        }"
                                 />
                             </v-sheet>
                             <v-divider vertical class="mx-5"></v-divider>

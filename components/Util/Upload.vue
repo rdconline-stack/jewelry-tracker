@@ -1,0 +1,141 @@
+<script setup>
+
+const selectFile = ref(null);
+const isSelecting = ref(false);
+const filePicker = ref(null);
+const uploadImage = ref(null);
+const form = ref(null);
+const uploading = ref(false);
+const cropDialog = ref(false);
+const cropImage = ref(null);
+const emit = defineEmits([
+    'preview',
+    'uploaded'
+]);
+const blobURL = ref(null);
+const props = defineProps(['class', 'color', 'hideButton', 'crop', 'cropRatio']);
+const customRatio = ref(null);
+const handleFileImport = () => {
+    window.addEventListener("focus", () => {
+        isSelecting.value = false;
+    })
+    if (filePicker.value) {
+        filePicker.value.click();
+    }
+}
+const onFileChanged = (e) => {
+    selectFile.value = e.target.files.item(0);
+    blobURL.value = window.URL.createObjectURL(selectFile.value);
+    useImage().compress(new Image(blobURL.value), 1, 1, (compressed) => {
+        uploadImage.value = compressed;
+    });
+    emit('preview', blobURL.value);
+    if (props.crop) {
+        cropDialog.value = true;
+    } else {
+        doUpload();
+    }
+};
+const doUpload = async () => {
+    uploading.value = true;
+    const formData = new FormData();
+    formData.append("file", uploadImage.value, "upload.png");
+    const response = await useUploader().upload(formData);
+    emit('uploaded', response);
+    uploading.value = false;
+}
+const cropChange = ($event) => {
+    cropImage.value = $event;
+}
+const onCrop = () => {
+    cropDialog.value = false;
+    useImage().compress(cropImage.value, 1, 1, (compressed) => {
+        emit("preview", URL.createObjectURL(compressed));
+        uploadImage.value = compressed;
+        doUpload();
+    });
+}
+onMounted(() => {
+    if(props.cropRatio) {
+        customRatio.value = props.cropRatio;
+    }
+})
+</script>
+
+<template>
+    <form ref="form">
+        <v-btn
+                variant="flat"
+                prepend-icon="mdi-image-move"
+                text="Pick"
+                @click="handleFileImport"
+                :loading="uploading"
+                :class="props.class || ''"
+                :color="color || 'primary'"
+                v-if="!hideButton"
+        ></v-btn>
+        <input
+                ref="filePicker"
+                class="d-none"
+                type="file"
+                name="file"
+                accept="image/*"
+                @change="onFileChanged"
+        >
+        <v-dialog v-model="cropDialog" width="auto" persistent="">
+            <v-card width="350" min-height="200">
+                <v-card-text class="d-flex flex-column align-center">
+                    <v-card width="300">
+                        <UtilCropper :img="blobURL" :aspect-ratio="customRatio" @crop="cropChange"/>
+                    </v-card>
+                    <v-radio-group v-model="customRatio" inline="" hide-details>
+                        <v-radio
+                                label="n:n"
+                                :value="null"
+                        ></v-radio>
+                        <v-radio
+                                label="1:1"
+                                :value="1"
+                        ></v-radio>
+                        <v-radio
+                                label="4:3"
+                                :value="4/3"
+                        ></v-radio>
+                        <v-radio
+                                label="ថតកាត"
+                                :value="3.5/4.5"
+                        ></v-radio>
+                    </v-radio-group>
+                </v-card-text>
+                <v-card-actions>
+                    <v-btn
+                            color="error"
+                            variant="text"
+                            @click="cropDialog = false"
+                    >
+                        បោះបង់
+                    </v-btn>
+                    <v-spacer></v-spacer>
+                    <v-btn
+                            color="secondary"
+                            variant="text"
+                            @click="handleFileImport"
+                    >
+                        រើសម្ដងទៀត
+                    </v-btn>
+                    <v-btn
+                            color="primary"
+                            variant="flat"
+                            @click="onCrop()"
+                    >
+                        កាត់
+                    </v-btn>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
+    </form>
+</template>
+
+<style scoped>
+
+</style>

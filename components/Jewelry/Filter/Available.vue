@@ -14,7 +14,8 @@ const serverFilter = ref({
     materialCode: null,
     netLevel: null,
     customerGroup: null,
-    isFinished: false
+    isFinished: false,
+    isLocked: false
 });
 const onSearch = () => {
     emit('search', serverFilter.value);
