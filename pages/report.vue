@@ -9,6 +9,12 @@ const filter = ref<any>({
   staffId: null,
 });
 provide('filter', filter);
+const selectType = ref<string>();
+const onFilter = () => {
+    console.log(filter.value);
+    selectType.value = filter.value.type;
+    console.log(selectType.value)
+}
 </script>
 
 <template>
@@ -18,16 +24,18 @@ provide('filter', filter);
         width="400"
         :height="$vuetify.display.height - 48"
     >
-      <ReportFilter />
+      <ReportFilter
+          @filter="onFilter"
+      />
     </v-sheet>
     <div
        class="flex-fill bg-indigo-lighten-5"
     >
       <ReportTableLossByStaff
-          v-if="filter.type === 'EMPLOYEE'"
+          v-if="selectType === 'EMPLOYEE'"
       />
       <ReportTableLossInEntry
-          v-if="filter.type === 'ENTRY'"
+          v-if="selectType === 'ENTRY'"
       />
     </div>
   </div>
