@@ -3,7 +3,7 @@ import type {Header} from "~/types/type";
 
 type ItemDataType = {
     employeeId: number;
-    createdAt: Date;
+    createdAt: string;
     entryCategory: string,
     type: string;
     weightLoss: number,
@@ -54,10 +54,10 @@ const headers: Header[] = [
     },
 
 ];
-const itemServer: Ref<ItemDataType[]> = ref([
+const itemServer= ref<ItemDataType[]>([
     {
         employeeId: 9,
-        createdAt: new Date(2024, 2, 1),
+        createdAt: '2024-03-04T15:58:06.326899+07:00',
         entryCategory: 'ជួសជុល',
         type: 'ប៉ូលា',
         weightLoss: 23,
@@ -71,7 +71,7 @@ const itemServer: Ref<ItemDataType[]> = ref([
     },
     {
         employeeId: 32,
-        createdAt: new Date(2024, 2, 1),
+        createdAt: '2024-03-04T15:58:06.326899+07:00',
         entryCategory: 'ជួសជុល',
         type: 'ប៉ូលា',
         weightLoss: 23,
@@ -84,7 +84,7 @@ const itemServer: Ref<ItemDataType[]> = ref([
         netLevel: 70
     },  {
         employeeId: 32,
-        createdAt: new Date(2024, 2, 1),
+        createdAt: '2024-03-04T15:58:06.326899+07:00',
         entryCategory: 'ជួសជុល',
         type: 'ប៉ូលា',
         weightLoss: 23,
@@ -103,7 +103,6 @@ const staffMap = await useStaff().map();
 
 <template>
     <v-sheet border>
-        
         <v-data-table-server
             :headers="headers"
             :items="itemServer"

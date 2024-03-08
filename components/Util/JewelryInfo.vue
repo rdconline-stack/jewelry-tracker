@@ -1,14 +1,14 @@
 <script setup lang="ts">
 interface Props {
     id?: number;
-    type: string;
-    code: string;
-    photoUrl: string;
-    size: string;
-    grade: string;
-    weight: number;
-    materialCode: string;
-    netLevel: number;
+    type?: string;
+    code?: string;
+    photoUrl?: string;
+    size?: string;
+    grade?: string;
+    weight?: number;
+    materialCode?: string;
+    netLevel?: number;
 }
 
 const props = defineProps<Props>()

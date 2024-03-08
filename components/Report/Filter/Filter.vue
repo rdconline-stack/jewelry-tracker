@@ -9,6 +9,7 @@ const dateEventDateRange = (event: any) => {
     filter.value.end = event.end;
 }
 const emit = defineEmits(['filter']);
+const entryCategoryList = await useEntryCategory().list();
 </script>
 
 <template>
@@ -43,6 +44,22 @@ const emit = defineEmits(['filter']);
 
         }"
             />
+        </div>
+        <div
+            class="w-100 px-4"
+            v-if="filter.type=== 'ENTRY'"
+        >
+            <v-select
+                label="ប្រភេទបញ្ជី"
+                prepend-inner-icon="mdi-clipboard-list-outline"
+                variant="outlined"
+                density="comfortable"
+                hide-details
+                chips
+                item-value="id"
+                :items="entryCategoryList"
+                v-model="filter.entryCategoryId"
+            ></v-select>
         </div>
         <div class="pa-4 w-100">
             <v-btn

@@ -20,7 +20,6 @@ definePageMeta({
           ></v-btn>
         </template>
         <template #default="{isActive}">
-
           <JewelryFormAdd
               @close="isActive.value = false"
           />
