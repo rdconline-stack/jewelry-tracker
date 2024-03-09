@@ -5,9 +5,17 @@ interface Props {
 
 const props = defineProps<Props>();
 const entryCategoryMap = await useEntryCategory().map();
-const staffs = await useStaff().list();
 const staffMap = await useStaff().map();
+const selectedStaff = ref(null);
 const emit = defineEmits(['close'])
+const upsertJeweller = async () => {
+  console.log(selectedStaff)
+  const res = await useEntry().upsertJeweller({
+    jewellerId: selectedStaff.value,
+    entryId: props.entry.id
+  });
+  console.log('res', res);
+}
 </script>
 
 <template>
@@ -62,7 +70,8 @@ const emit = defineEmits(['close'])
           @click="emit('close')"
       ></v-btn>
       <v-spacer></v-spacer>
-      <v-btn variant="flat">{{ $t('add') }}</v-btn>
+      <UtilPickStaff @selected="selectedStaff = $event" @clear="selectedStaff = null"/>
+      <v-btn variant="flat" :disabled="!selectedStaff" @click="upsertJeweller">{{ $t('add') }}</v-btn>
     </v-card-actions>
   </v-card>
 </template>
