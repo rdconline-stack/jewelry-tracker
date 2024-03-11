@@ -22,6 +22,7 @@ export const useStaff = () => {
         const groupMap = useState<any>('staffGroupMap', () => { return {}});
         groups.value.forEach(l => {
             groupMap.value[l.id] = l;
+            groupMap.value[l.code] = l;
         })
         return groups;
     };
