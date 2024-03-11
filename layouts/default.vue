@@ -11,7 +11,11 @@ const menu: Ref<any[]> = ref([
         icon: 'mdi-tray-full',
         link: '/entry_detail'
     },
-
+    {
+        title: 'ស្តុកលួស',
+        icon: 'mdi-gold',
+        link: '/material'
+    },
     {
         title: 'បញ្ជីគ្រឿង',
         icon: 'mdi-string-lights',
