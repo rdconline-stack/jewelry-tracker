@@ -52,13 +52,14 @@ const onSelectItem = (item: any) => {
     selectedData.value = item;
     console.log(selectedData);
 };
+const selectedTypeForm = ref<String>('');
 const actions = ref<ActionButton[]>([
     {
         title: 'បន្ថែមស្តុក',
         icon: 'mdi-import',
         showBadge: false,
         onClick() {
-            console.log(`clicked on: ${this.title}`)
+            dialogAddStock.value = true;
         }
     },
     {
@@ -66,7 +67,7 @@ const actions = ref<ActionButton[]>([
         icon: 'mdi-transfer-up',
         showBadge: false,
         onClick() {
-            console.log(`clicked on: ${this.title}`)
+            dialogTransferOut.value = true;
         }
     },
     {
@@ -82,14 +83,19 @@ const actions = ref<ActionButton[]>([
         showBadge: false,
         icon: 'mdi-note-edit-outline',
         onClick() {
-            console.log(`clicked on: ${this.title}`)
+            dialog.value = true;
+            selectedTypeForm.value = 'EDIT';
         }
     }
 ]);
 const dialog = ref(false);
+const dialogAddStock = ref(false);
+const dialogTransferOut = ref(false);
 const onAddStock = () => {
+    selectedTypeForm.value = 'ADD';
     dialog.value = true;
 }
+
 </script>
 
 <template>
@@ -127,7 +133,8 @@ const onAddStock = () => {
                 no-click-animation
             >
                 <MaterialFormStockItem
-                    type="ADD"
+                    :type="selectedTypeForm"
+                    :item="selectedData"
                     @close="dialog = false"
                 />
             </v-dialog>
@@ -139,8 +146,10 @@ const onAddStock = () => {
                 >
                     <template v-slot:default="{ items }">
                         <div class="d-flex flex-wrap pa-2 ga-2">
-                            <template v-for="(item, i) in items">
+                            <template v-for="item in items">
                                 <v-card
+                                    :class="item.raw.title === selectedData?.title ? 'bg-lime-lighten-5' : ''"
+                                    :elevation="item.raw.title === selectedData?.title ? 5 : 1"
                                     width="210"
                                     elevation="2"
                                     @click="onSelectItem(item.raw)"
@@ -167,7 +176,11 @@ const onAddStock = () => {
                 </v-data-iterator>
             </div>
             <v-sheet width="800" class="pa-0" border>
+                <div v-if="!selectedData" class="pa-5 font-weight-light text-indigo text-center">
+                    ជ្រើសរើសស្តុកដើម្បីមើលពត៏មាន
+                </div>
                 <MaterialDetailTransaction
+                    v-if="selectedData"
                     :height="128"
                     :selected="selectedData"
                 >
@@ -175,7 +188,6 @@ const onAddStock = () => {
                         <div class="d-flex align-center">
                             <div class="pa-5">
                                 <span>តារាងប្រតិបត្តិការណ៍</span>
-                                &nbsp;
                                 <strong v-if="selectedData">({{ selectedData?.title }})</strong>
                             </div>
                             <div class="flex-fill text-end pt-1 pr-2">
@@ -209,6 +221,29 @@ const onAddStock = () => {
             </v-sheet>
         </v-card-text>
     </v-card>
+    <div>
+        <v-dialog
+            v-model="dialogAddStock"
+            persistent
+            width="320"
+        >
+            <MaterialDetailAddMoreStock
+                :item="selectedData"
+                @close="args => {
+                    dialogAddStock = false;
+                }"
+            />
+        </v-dialog>
+        <v-dialog
+            v-model="dialogTransferOut"
+            persistent
+            width="320"
+        >
+            <MaterialDetailTransferOut
+                :item="selectedData"
+            />
+        </v-dialog>
+    </div>
 </template>
 
 <style scoped>
