@@ -43,7 +43,8 @@ const onFetchData = async (filter: any) => {
     >
         <!--    filter-->
         <template #top>
-            <JewelryFilterAvailable @search="onFetchData"/>
+            <JewelryFilterAvailable class="my-3" @search="onFetchData"/>
+            <v-divider></v-divider>
         </template>
         <!--    no data-->
         <template #no-data>
