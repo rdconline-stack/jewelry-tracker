@@ -1,20 +1,27 @@
-<script setup>
-
-const prop = defineProps(['label', 'compact'])
+<script setup lang="ts">
+interface Prop {
+    filterRole?: String;
+    label?: String;
+    compact?: Boolean;
+}
+const prop = defineProps<Prop>();
 const emit = defineEmits(['selected', 'clear']);
 const staffGroups = await useStaff().groupList();
 const staffs = await useStaff().list();
-const selectedStaff = ref(null);
+const selectedStaff = ref<any>(null);
 const user = computed(() => {
   if (selectedStaff.value) {
     return `${selectedStaff.value.name} ${selectedStaff.value.nickname? ('(' + selectedStaff.value.nickname + ')') : ''}`;
   }
   return '';
 });
-const filter = ref({
+const filter = ref<any>({
   search: null,
   group: null
 });
+if (prop.filterRole){
+    filter.value.group = prop.filterRole
+}
 const filteredStaffs = computed(() => {
   let filtered = staffs.value;
   if(filter.value.group) {
@@ -34,21 +41,21 @@ const filteredStaffs = computed(() => {
       :density="compact ? 'compact' : 'comfortable'"
       :label="label"
       hide-details
-      readonly=""
+      readonly
       :model-value="user"
-      clearable=""
+      clearable
       @click:clear="()=> {
         selectedStaff = null;
         emit('clear')
       }"
   >
     <template v-slot:append-inner>
-      <v-dialog width="auto" persistent="">
+      <v-dialog width="auto" persistent>
         <template v-slot:activator="{props}">
           <v-btn
               size="small"
-              :icon="selectedStaff ? 'mdi-account-check' : 'mdi-account-arrow-up'"
               v-bind="props"
+              :icon="selectedStaff ? 'mdi-account-check' : 'mdi-account-arrow-up'"
               :color="selectedStaff ? 'indigo' : 'warning'"
               :disabled="selectedStaff !== null"
               variant="text"
@@ -60,7 +67,7 @@ const filteredStaffs = computed(() => {
               {{ label || '?' }}
             </v-card-title>
             <v-divider></v-divider>
-            <v-row dense class="ma-0">
+            <v-row dense class="ma-0 py-2">
               <v-col cols="6">
                 <v-select
                     variant="outlined"
@@ -69,7 +76,7 @@ const filteredStaffs = computed(() => {
                     :items="staffGroups"
                     item-value="code"
                     item-title="description"
-                    clearable=""
+                    clearable
                     hide-details
                     v-model="filter.group"
                 ></v-select>
@@ -80,7 +87,7 @@ const filteredStaffs = computed(() => {
                     density="compact"
                     label="Search"
                     hide-details
-                    clearable=""
+                    clearable
                     v-model="filter.search"
                 >
                 </v-text-field>
@@ -96,7 +103,6 @@ const filteredStaffs = computed(() => {
                     selectedStaff = event[0];
                   }"
               >
-
                 <template
                     v-for="(item, i) in filteredStaffs"
                 >
@@ -128,9 +134,7 @@ const filteredStaffs = computed(() => {
                   </v-list-item>
                   <v-divider></v-divider>
                 </template>
-
               </v-list>
-
             </v-card-text>
             <v-divider></v-divider>
             <v-card-actions>
