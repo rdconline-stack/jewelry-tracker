@@ -23,7 +23,8 @@ const onSubmit = () => {
 
 <template>
     <v-card>
-        <v-card-title class="font-weight-bold text-body-2">
+        <v-card-title class="font-weight-bold text-body-2 text-indigo">
+            <v-icon>mdi-upload</v-icon>
             ផ្តេរចេញក្រៅ ({{ item?.title }})
         </v-card-title>
         <v-divider></v-divider>
@@ -32,6 +33,7 @@ const onSubmit = () => {
         >
             <div class="pb-5">
                 <UtilPickStaff
+                    filter-role="OFC"
                     label="ផ្ទេរទៅកាន់"
                     @selected="arg => {
                   
@@ -39,16 +41,25 @@ const onSubmit = () => {
                     }"
                 />
             </div>
+            <div class="text-body-2 pb-5">ស្តុកបច្ចុប្បន្ន៖ <b>{{ item.current }}</b></div>
             <v-text-field
+                prepend-inner-icon="mdi-weight"
+                class="font-weight-bold"
                 variant="outlined"
                 type="number"
-                label="ទម្ងន់"
+                label="ទម្ងន់ផ្ទេរចេញ"
+                reverse
+                hide-spin-buttons
+                :rules="[
+                    v => v <= item.current || 'លើសស្តុកបច្ចុប្បន្ន'
+                ]"
                 v-model="submitData.weightTransfer"
             ></v-text-field>
+            <v-sheet height="10"></v-sheet>
             <v-textarea
                 rows="2"
                 variant="outlined"
-                label="Description"
+                label="Description(Optional)"
                 v-model="submitData.description"
             ></v-textarea>
         </v-card-text>
@@ -66,7 +77,11 @@ const onSubmit = () => {
                 elevation="5"
                 text="submit"
                 append-icon="mdi-plus-thick"
-                :disabled="!submitData.weightTransfer || submitData.weightTransfer <= 0 || !submitData.receiver"
+                :disabled="!submitData.weightTransfer ||
+                            submitData.weightTransfer <= 0 ||
+                             !submitData.receiver ||
+                             submitData.weightTransfer > item.current
+                "
                 :loading="loading"
                 @click="onSubmit"
             ></v-btn>
