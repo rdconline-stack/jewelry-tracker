@@ -11,13 +11,13 @@ const headers = ref(
     [
         {title: 'Nº', align: 'start', sortable: false, key: 'index'},
         {title: 'លេខសំគាល់', key: 'id', align: 'start'},
-        {title: 'អ្នកបង្កើត', key: 'created_by', align: 'center'},
-        {title: 'កាលបរិច្ឆេទ', key: 'created_at', align: 'center'},
-        {title: 'ផ្តល់ទៅអោយ', key: 'jewellerId', align: 'center'},
-        {title: 'រូបភាព', key: 'photos', align: 'center', sortable: false},
-        {title: 'វត្ថុធាតុដើម', key: 'material', align: 'center', sortable: false},
-        {title: 'ទម្ងន់កញ្ចប់', key: 'weight', align: 'start', sortable: false},
-        {title: 'ស្ថានភាព', key: 'status', align: 'center', sortable: false},
+        {title: 'អ្នកបង្កើត', key: 'createdBy', align: 'center'},
+        {title: 'កាលបរិច្ឆេទ', key: 'createdAt', align: 'center'},
+        {title: 'ផ្តល់ទៅអោយ', key: 'jewellerIds', align: 'center'},
+        {title: 'រូបភាព', key: 'photoUrls', align: 'center', sortable: false},
+        {title: 'វត្ថុធាតុដើម', key: 'materialCode', align: 'center', sortable: false},
+        {title: 'ទម្ងន់កញ្ចប់', key: 'weightInit', align: 'start', sortable: false},
+        {title: 'ស្ថានភាព', key: 'totalProgress', align: 'center', sortable: false},
         {title: '', key: 'action', align: 'end', sortable: false},
     ]
 );
@@ -172,14 +172,14 @@ const actions: Action[] = [
                 >{{ entryCategoryMap[item.categoryId].title }}
                 </v-chip>
             </template>
-            <template v-slot:item.created_at="{item}">
+            <template v-slot:item.createdAt="{item}">
                 {{ useDateFormat(item.createdAt, 'DD/MMM/YYYY hh:mm a').value }}
                 <span><br></span>
                 <strong>
                     {{ useTimeAgo(item.createdAt).value }}
                 </strong>
             </template>
-            <template v-slot:item.created_by="{item}">
+            <template v-slot:item.createdBy="{item}">
                 <div class="d-flex align-center justify-center">
                     <UtilUser
                             :first-name="item.createdByProfile?.firstname || ''"
@@ -188,7 +188,7 @@ const actions: Action[] = [
                     />
                 </div>
             </template>
-            <template v-slot:item.photos="{item}">
+            <template v-slot:item.photoUrls="{item}">
                 <div class="d-flex justify-center pa-1">
                     <UtilPhotos
                             :src="item.photoUrls.split(';')"
@@ -196,7 +196,7 @@ const actions: Action[] = [
                 </div>
 
             </template>
-            <template v-slot:item.jewellerId="{item}">
+            <template v-slot:item.jewellerIds="{item}">
                 <div class="d-flex align-center justify-center" v-if="item.jewellerIds && item.jewellerIds.length">
                     <UtilUser
                             :first-name="staffMap[item.jewellerIds[0]]?.name || $t('undefined')"
@@ -242,7 +242,7 @@ const actions: Action[] = [
                     </template>
                 </v-dialog>
             </template>
-            <template v-slot:item.material="{item}">
+            <template v-slot:item.materialCode="{item}">
                 <UtilMaterialView
                         v-if="entryCategoryMap[item.categoryId]?.isMaterialStrict"
                         :code="item.materialCode"
@@ -250,7 +250,7 @@ const actions: Action[] = [
                 />
                 <span v-else>N/A</span>
             </template>
-            <template v-slot:item.weight="{item}">
+            <template v-slot:item.weightInit="{item}">
                 <EntryWeight
                         :init="item.weightInit"
                         :spare="item.weightSpare"
@@ -261,7 +261,7 @@ const actions: Action[] = [
                         :is-balance="false"
                 />
             </template>
-            <template v-slot:item.status="{item}">
+            <template v-slot:item.totalProgress="{item}">
                 <div>
                     <v-progress-linear
                             :color="progressColor(getTotalProgress(item.totalProgress, item.totalCount))"

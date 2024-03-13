@@ -37,7 +37,7 @@ const upsertJeweller = async () => {
     <v-divider></v-divider>
     <v-card-text class="pa-0">
       <v-list class="pa-0 overflow-y-auto" height="400">
-        <template v-for="(jw, i) in entry.jewellerIds">
+        <template v-for="jw in entry.jewellerIds">
           <v-list-item >
             <template #prepend>
               <v-avatar size="40">
