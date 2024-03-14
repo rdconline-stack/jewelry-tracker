@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import {useDateFormat, useTimeAgo} from "@vueuse/core";
 
-const {data: items} = await useFetch('/api/entry-stone-note');
+const {data: itemFetch} = await useFetch('/api/entry-stone-note');
+const items = ref<any[]>()
+if (itemFetch.value){
+    items.value = itemFetch.value
+}
 const dialog = ref(false);
 const isRemainingSelected = ref(false);
 const stoneMap = await useStone();
