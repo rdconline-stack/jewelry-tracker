@@ -1,8 +1,8 @@
 interface Jewelry {
     id?: number | null;
     categoryId: number | null;
-    photoUrl: string | null;
-    code: string | null;
+    photoUrls: string | null;
+    code?: string | null;
     color?: string | null;
     tags?: string[];
     size?: string | null;

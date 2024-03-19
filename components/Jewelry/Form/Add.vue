@@ -3,9 +3,7 @@ const emit = defineEmits(['close']);
 
 const submitData = ref<Jewelry>({
   categoryId: null,
-  photoUrl: null,
-  code: null,
-  color: null,
+  photoUrls: null,
   materialCode: null,
   netLevel: null,
   weightInit: null,
@@ -16,11 +14,10 @@ const loading = ref(false);
 const categoryList = await useJewelry().categories();
 const materialList = await useMaterial().list();
 const validateForm = computed(() => {
-  if (submitData.value.code === null
-      || submitData.value.netLevel === null
+  if ( submitData.value.netLevel === null
       || submitData.value.weightInit === null
       || submitData.value.customerId === null
-      || submitData.value.photoUrl === null
+      || submitData.value.photoUrls === null
       || submitData.value.weightInit <= 0
   ) {
     return true;
@@ -30,10 +27,8 @@ const onClearCategory = () => {
   submitData.value.code = null;
 }
 const onSubmit = async () => {
-  // const response = await useJewelry().add(submitData.value);
-  // console.log(response.value);
-  console.log(submitData.value)
-
+  const response = await useJewelry().add(submitData.value);
+    console.log(response)
 }
 </script>
 
@@ -47,10 +42,10 @@ const onSubmit = async () => {
       <v-divider></v-divider>
       <v-card-text class="pa-1 d-flex flex-row justify-center">
         <v-sheet width="200" class="text-center">
-          <UtilUploadSingleImage
+          <UtilViewUpload
               width="195" height="150"
-              @selected="args => {
-                submitData.photoUrl = args
+              @uploaded="args => {
+                submitData.photoUrls = args
               }"
           />
         </v-sheet>

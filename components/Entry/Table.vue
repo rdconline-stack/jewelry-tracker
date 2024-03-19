@@ -30,6 +30,7 @@ const loadItems = async () => {
   const {records, pagination, summary} = await useEntry().list(filter.value || {})
   if (records) {
     serverItems.value = records || [];
+      console.log(records)
   }
   if (serverPagination) {
     serverPagination.value = pagination;
