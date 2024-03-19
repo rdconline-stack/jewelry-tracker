@@ -15,6 +15,7 @@ type ItemData = {
 type ActionButton = {
     title: string;
     icon?: string;
+    color?: 'indigo' | 'error' | 'success'
     showBadge?: boolean;
     onClick(): void;
 }
@@ -46,6 +47,10 @@ const items = ref<ItemData[]>([
 
 ]);
 
+const dialog = ref(false);
+const dialogAddStock = ref(false);
+const dialogTransferOut = ref(false);
+const dialogTransferAccept = ref(false);
 const selectedData = ref<ItemData>();
 const toggleButton = ref(0)
 const onSelectItem = (item: any) => {
@@ -70,14 +75,7 @@ const actions = ref<ActionButton[]>([
             dialogTransferOut.value = true;
         }
     },
-    {
-        title: 'ទទួលត្រលប់',
-        icon: 'mdi-transfer-down',
-        showBadge: true,
-        onClick() {
-            console.log(`clicked on: ${this.title}`)
-        }
-    },
+    
     {
         title: 'កែប្រែ',
         showBadge: false,
@@ -88,13 +86,26 @@ const actions = ref<ActionButton[]>([
         }
     }
 ]);
-const dialog = ref(false);
-const dialogAddStock = ref(false);
-const dialogTransferOut = ref(false);
-const onAddStock = () => {
-    selectedTypeForm.value = 'ADD';
-    dialog.value = true;
-}
+const actionAddButton = ref<ActionButton[]>([
+    {
+        title: 'ទទួលត្រលប់',
+        icon: 'mdi-transfer-down',
+        showBadge: true,
+        onClick() {
+            dialogTransferAccept.value = true;
+        }
+    },
+    {
+        title: 'បង្កើតស្តុកថ្មី',
+        icon: 'mdi-plus',
+        color: 'success',
+        showBadge: false,
+        onClick() {
+            selectedTypeForm.value = 'ADD';
+            dialog.value = true;
+        }
+    },
+])
 
 </script>
 
@@ -118,14 +129,30 @@ const onAddStock = () => {
                 </v-avatar>
             </v-chip>
             <v-spacer></v-spacer>
-            <v-btn
-                @click="onAddStock"
+            
+            <v-btn-group
                 variant="elevated"
-                text="បន្ថែមស្តុកថ្មី"
-                elevation="5"
-                color="indigo"
-                append-icon="mdi-tooltip-plus-outline"
-            ></v-btn>
+                density="comfortable"
+                class="font-weight-bold mr-2"
+                divided
+                mandatory
+                v-model="toggleButton"
+            >
+                <v-btn
+                    class="font-weight-bold"
+                    v-for="action in actionAddButton"
+                    :color="action.color"
+                    :text="action.title"
+                    @click="action.onClick()"
+                >
+                    <template #append>
+                        <v-badge v-if="action.showBadge" dot color="error" floating>
+                            <v-icon>{{ action.icon }}</v-icon>
+                        </v-badge>
+                        <v-icon v-else> {{ action.icon }}</v-icon>
+                    </template>
+                </v-btn>
+            </v-btn-group>
             <v-dialog
                 width="320"
                 persistent
@@ -241,6 +268,21 @@ const onAddStock = () => {
         >
             <MaterialDetailTransferOut
                 :item="selectedData"
+                @close="args => {
+                    dialogTransferOut = false
+                }"
+            />
+        </v-dialog>
+        <v-dialog
+            v-model="dialogTransferAccept"
+            persistent
+            width="auto"
+        >
+            <MaterialDetailTransferAccept
+                :item="selectedData"
+                @close="args => {
+                    dialogTransferAccept = false
+                }"
             />
         </v-dialog>
     </div>

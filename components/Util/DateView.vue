@@ -11,7 +11,7 @@ const props = defineProps<Props>()
 <template>
   <div class="d-flex flex-column align-start">
     <div>{{useDateFormat(date, format).value}}</div>
-    <div>{{useTimeAgo(date).value}}</div>
+    <div class="font-weight-bold">{{useTimeAgo(date).value}}</div>
   </div>
 </template>
 
