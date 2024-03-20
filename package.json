@@ -21,9 +21,10 @@
   },
   "dependencies": {
     "@mdi/font": "^7.4.47",
-    "crypto-js": "^4.1.1",
     "@vueuse/math": "^10.7.1",
-    "vue-advanced-cropper": "^2.8.8",
-    "chart.js": "^4.4.0"
+    "chart.js": "^4.4.0",
+    "crypto-js": "^4.1.1",
+    "image-blob-reduce": "^4.1.0",
+    "vue-advanced-cropper": "^2.8.8"
   }
 }
