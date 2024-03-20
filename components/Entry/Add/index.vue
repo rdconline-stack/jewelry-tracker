@@ -3,7 +3,7 @@
 const prop = defineProps(['type'])
 const emits = defineEmits(['close']);
 const mapType = await useEntryCategory().map();
-
+const materials = await useMaterial().list();
 const submit = ref<any>({
     photos: [],
     details: [],
@@ -126,7 +126,33 @@ const onSubmit = async () => {
             </v-toolbar-title>
             <v-spacer></v-spacer>
             <v-toolbar-items>
-                <v-list-item v-if="mapType[type].isMaterialStrict" :title="$t('materialStrict')"></v-list-item>
+                <template v-if="mapType[type].isMaterialStrict">
+                    <v-sheet width="150" class="bg-transparent">
+                        <v-select
+                                :items="materials"
+                                :label="$t('material')"
+                                item-value="code"
+                                item-title="name"
+                                hide-details
+                        />
+                    </v-sheet>
+                    <v-sheet width="200" class="bg-transparent">
+                        <v-text-field
+                                hide-details
+                                :label="$t('netLevel')"
+                        >
+                            <template #append-inner>
+                                %
+                            </template>
+                            <template #append>
+                                +/-{{mapType[type].strictTolerant}}%
+                            </template>
+                        </v-text-field>
+                    </v-sheet>
+                    <v-list-item
+                            :title="$t('materialStrict')"
+                    ></v-list-item>
+                </template>
             </v-toolbar-items>
         </v-toolbar>
         <div class="d-flex flex-row">
