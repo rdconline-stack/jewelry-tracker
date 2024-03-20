@@ -22,7 +22,7 @@ const headers = ref(
     ]
 );
 const itemsPerPage = ref(25);
-const serverPagination = ref<Pagination | {}>({});
+const serverPagination = ref<Pagination | any>({});
 const serverItems = ref<any[]>([]);
 const serverSummary = ref<any>({});
 const loadItems = async () => {

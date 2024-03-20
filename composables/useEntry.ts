@@ -2,6 +2,11 @@ import type {PaginatedData} from "~/types/pagination";
 
 export const useEntry = () => {
     const list = async (filter: any): Promise<PaginatedData<any>> => {
+        console.warn(filter)
+        if(filter.jewellerIds && filter.jewellerIds.length) {
+            filter.jewellerIds = filter.jewellerIds.join(',');
+        }
+        console.log(filter)
         return await useAuthFetch<PaginatedData<any>>('/api/entry_list', {
             params: filter
         });
