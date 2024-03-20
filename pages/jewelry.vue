@@ -1,13 +1,16 @@
 <script setup lang="ts">
+
 definePageMeta({
     middleware: "protected"
 });
+const tableRef = ref<any>(null);
+
 </script>
 
 <template>
     <div>
         <div class="d-flex flex-row align-center justify-space-between pa-3">
-            <JewelryFilterFixType />
+            <JewelryFilterFixType/>
             <v-dialog
                 persistent
                 width="auto"
@@ -21,13 +24,19 @@ definePageMeta({
                 </template>
                 <template #default="{isActive}">
                     <JewelryFormAdd
-                        @close="isActive.value = false"
+                        @close="args => {
+                            if(args) {
+                                tableRef.fetchData();
+                                isActive.value = false
+                            }
+                                isActive.value = false
+                        }"
                     />
                 </template>
             </v-dialog>
         </div>
         <v-divider></v-divider>
-        <JewelryTableFixType />
+        <JewelryTableFixType ref="tableRef"/>
     </div>
 </template>
 

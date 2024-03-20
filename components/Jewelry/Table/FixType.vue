@@ -100,18 +100,22 @@ watchEffect(() => {
     }
     console.log(filter.value)
 })
+defineExpose({
+    fetchData
+})
 </script>
 
 <template>
     <v-data-table-server
         :headers="headers"
         :items="serverItems"
-        :items-per-page="serverPagination.limit || 25"
-        :items-length="serverPagination.totalRecord || 0 "
         :height="$vuetify.display.height - 180"
         :loading="loading"
         fixed-header
         fixed-footer
+        :items-length="serverPagination.totalRecord || 0"
+        :items-per-page="serverPagination.limit || 25"
+        :items-per-page-text="$t('itemsPerPageText')"
     >
         <template #footer.prepend>
             <v-divider></v-divider>

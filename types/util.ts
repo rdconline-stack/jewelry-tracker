@@ -16,7 +16,7 @@ export function calculateDuration(startDate: Date, endDate: Date) {
     const minutes = Math.floor(remainingSeconds / secondsPerMinute);
     const seconds = Math.floor(remainingSeconds - minutes * secondsPerMinute);
 
-    return { days, hours, minutes, seconds };
+    return {days, hours, minutes, seconds};
 }
 
 type Enumerate<N extends number, Acc extends number[] = []> = Acc['length'] extends N
@@ -24,3 +24,5 @@ type Enumerate<N extends number, Acc extends number[] = []> = Acc['length'] exte
     : Enumerate<N, [...Acc, Acc['length']]>
 
 export type IntRange<F extends number, T extends number> = Exclude<Enumerate<T>, Enumerate<F>>
+
+export const netLevels: number[] = [30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100];
