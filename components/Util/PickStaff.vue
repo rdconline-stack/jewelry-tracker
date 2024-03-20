@@ -40,13 +40,14 @@ const onSelectList = (events: any) => {
     }
 }
 
-const onOpenDialog = () => {
-    dialog.value = true;
-}
 const onClear = () => {
     selectedStaff.value = null;
     viewStaff.value = '';
     selectedStaffs.value = [];
+}
+const onOpenDialog = () => {
+    onClear();
+    dialog.value = true;
 }
 const onCloseDialog = () => {
     onClear();
@@ -75,6 +76,7 @@ const onPickStaff = () => {
     <div>
         <v-text-field
             variant="outlined"
+            class="font-weight-bold text-caption"
             :density="compact ? 'compact' : 'comfortable'"
             :label="label"
             v-model="viewStaff"
@@ -105,7 +107,7 @@ const onPickStaff = () => {
                     {{ label || '?' }}
                 </v-card-title>
                 <v-divider></v-divider>
-                <div class="d-flex align-center pa-2 ga-2">
+                <div class="d-flex align-center pa-3 ga-2">
                     <v-sheet width="200">
                         <v-select
                             variant="outlined"
@@ -130,13 +132,13 @@ const onPickStaff = () => {
                     >
                     </v-text-field>
                 </div>
-                <v-card-text class="pa-1">
+                <v-card-text class="pa-0">
                     <v-list
                         density="comfortable"
                         height="450"
                         border
                         class="pa-0 overflow-y-auto"
-                        :select-strategy="variant === 'single' || 'classic'"
+                        :select-strategy="variant === 'single' ? 'single-independent' : 'classic'"
                         @update:selected="onSelectList"
                     >
                         <template

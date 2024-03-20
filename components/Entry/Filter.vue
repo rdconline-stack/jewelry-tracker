@@ -2,7 +2,7 @@
 
 const shareFilter = useState<any>('entryFilter', () => {
 });
-const entryCategories = await useEntryCategory().list();
+const entryCategories: Ref<any[]> = await useEntryCategory().list();
 const filter = ref({
     categoryId: null,
     jewellerIds: null,
@@ -51,7 +51,7 @@ defineExpose({
                     </template>
                 </v-select>
             </v-sheet>
-            <v-sheet width="300" class="mr-2">
+            <v-sheet width="320" class="mr-2">
                 <UtilPickStaff
                     variant="multi"
                     filter-role="OFC"
