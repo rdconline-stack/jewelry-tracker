@@ -1,147 +1,151 @@
 <script setup lang="ts">
 import {useSum} from '@vueuse/math'
+
 defineEmits(['edit']);
 const customerMap = await useCustomer().map();
-const headers = ref([
-  {align: 'start', key: 'index', sortable: false},
-  {align: 'start', key: 'code', sortable: false},
-  {align: 'center', key: 'photo', sortable: false, width: 120},
-  {align: 'center', key: 'weight', sortable: false},
-  // {align: 'start', key: 'size', sortable: false},
-  {align: 'center', key: 'note', sortable: false},
-  {align: 'end', key: 'action', sortable: false},
+const headers = ref<any[]>([
+    {align: 'start', key: 'index', sortable: false},
+    {align: 'start', key: 'code', sortable: false},
+    {align: 'center', key: 'photo', sortable: false, width: 120},
+    {align: 'center', key: 'weight', sortable: false},
+    // {align: 'start', key: 'size', sortable: false},
+    {align: 'center', key: 'note', sortable: false},
+    {align: 'end', key: 'action', sortable: false},
 
 ])
 const loading = ref(false);
 const submit = inject<any>('submitEntry');
 const onRemove = (i: number) => {
-  submit.value.details.splice(i, 1)
+    submit.value.details.splice(i, 1)
 }
 
 const totalSum = computed(() => {
-  if (submit.value.details) {
-    const sumWeight: Ref<number> = useSum(submit.value.details.map((j: any) => parseFloat(j.weightInit)));
-    return sumWeight;
-  }
-  return 0;
+    if (submit.value.details) {
+        const sumWeight: Ref<number> = useSum(submit.value.details.map((j: any) => parseFloat(j.weightInit)));
+        return sumWeight;
+    }
+    return 0;
 });
 const totalWeightSpare = computed(() => {
-  if (submit.value.details) {
-    const sumWeight: Ref<number> = useSum(submit.value.details.map((j: any) => parseFloat(j.weightSpare)));
-    return sumWeight;
-  }
-  return 0;
+    if (submit.value.details) {
+        const sumWeight: Ref<number> = useSum(submit.value.details.map((j: any) => parseFloat(j.weightSpare)));
+        return sumWeight;
+    }
+    return 0;
 });
 const totalWeightJeweller = computed(() => {
-  if (submit.value.details) {
-    const sumWeight: Ref<number> = useSum(submit.value.details.map((j: any) => parseFloat(j.weightJeweller)));
-    return sumWeight;
-  }
-  return 0;
+    if (submit.value.details) {
+        const sumWeight: Ref<number> = useSum(submit.value.details.map((j: any) => parseFloat(j.weightJeweller)));
+        return sumWeight;
+    }
+    return 0;
 });
 
 
 </script>
 
 <template>
-  <v-data-table-virtual
-      no-filter
-      :headers="headers"
-      :height="$vuetify.display.height - 200"
-      :items="submit.details"
-      class="elevation-3"
-
-  >
-    <template #top>
-      <div class="pa-3 bg-indigo d-flex flex-row justify-space-between align-center">
-        <v-badge
-            :content="submit.details?.length"
-            color="primary"
+    <div>
+        <v-data-table-virtual
+                no-filter
+                :headers="headers"
+                :height="$vuetify.display.height - 200"
+                :items="submit.details"
+                class="elevation-3"
         >
-          <v-icon size="30">mdi-text-box-outline</v-icon>
-        </v-badge>
-        <ChipMaterial
-            v-if="submit.details?.length && submit.materialCode"
-            v-bind="submit"
-            class="ml-5"
-        />
-        <v-spacer></v-spacer>
-        <div>{{ $t('weightTotal') }}៖
-          <v-chip width="120" class="font-weight-bold">{{ totalSum }}</v-chip>
-        </div>
-        <div>{{ $t('weightJeweller') }}៖
-          <v-chip width="120" class="font-weight-bold">{{ totalWeightJeweller }}</v-chip>
-        </div>
-        <div>{{ $t('weightSpare') }}៖
-          <v-chip width="120" class="font-weight-bold">{{ totalWeightSpare }}</v-chip>
-        </div>
-      </div>
-      <v-divider></v-divider>
-    </template>
-    <template #item.index="{index}">
-      {{ index + 1 }}.
-    </template>
-    <template #item.code="{item}">
-      <v-sheet width="160">
-        <strong>{{ item.infoItem.code }}</strong>
-        <br>
-        <span>{{ customerMap[item.infoItem.customerId]?.group }} - {{ customerMap[item.infoItem.customerId]?.name }}</span>
-      </v-sheet>
-      <ChipMaterial v-bind="item.infoItem" density="compact"/>
+            <template #top>
+                <div class="pa-3 bg-indigo d-flex flex-row justify-space-between align-center">
+                    <v-badge
+                            :content="submit.details?.length"
+                            color="primary"
+                    >
+                        <v-icon size="30">mdi-text-box-outline</v-icon>
+                    </v-badge>
+                    <MaterialChip
+                            v-if="submit.details?.length && submit.materialCode"
+                            v-bind="submit"
+                            class="ml-5"
+                    />
+                    <v-spacer></v-spacer>
+                    <div>{{ $t('weightTotal') }}៖
+                        <v-chip width="120" class="font-weight-bold">{{ totalSum }}</v-chip>
+                    </div>
+                    <div>{{ $t('weightJeweller') }}៖
+                        <v-chip width="120" class="font-weight-bold">{{ totalWeightJeweller }}</v-chip>
+                    </div>
+                    <div>{{ $t('weightSpare') }}៖
+                        <v-chip width="120" class="font-weight-bold">{{ totalWeightSpare }}</v-chip>
+                    </div>
+                </div>
+                <v-divider></v-divider>
+            </template>
+            <template #item.index="{index}">
+                {{ index + 1 }}.
+            </template>
+            <template #item.code="{item}">
+                <v-sheet width="160">
+                    <strong>{{ item.infoItem.code }}</strong>
+                    <br>
+                    <span>{{
+                            customerMap[item.infoItem.customerId]?.group
+                        }} - {{ customerMap[item.infoItem.customerId]?.name }}</span>
+                </v-sheet>
+                <MaterialChip v-bind="item.infoItem" density="compact"/>
 
-    </template>
-    <template #item.photo="{item}">
-      <div class="d-flex flex-row justify-center">
-        <UtilPhotos
-            :height="70"
-            :width="100"
-            :src="(item.infoItem.photoUrls || '').split(';')"
-            :cover="true"
-        />
-      </div>
-    </template>
-    <template #item.weight="{item}">
-      <v-sheet  max-width="90" class="d-flex flex-column align-start">
-        <div>ដើម៖ <span class="text-indigo font-weight-bold">{{ item.weightInit }}</span></div>
-        <div>ឲ្យជាង៖ <b>{{item.weightJeweller}}</b></div>
-        <div>*សល់៖ <b class="text-error">{{item.weightSpare}}</b></div>
-      </v-sheet>
-    </template>
-    <template #item.note="{item}">
-      <div class="d-flex align-center">
-        <UtilNoteView
-            :note="item.note.description"
-            :width="120"
-        />
-      </div>
-    </template>
-    <template #item.action="{item, index}">
-      <v-btn
-          icon="mdi-close-circle-outline"
-          variant="text"
-          density="comfortable"
-          color="error"
-          @click="onRemove(index)"
-      >
-      </v-btn>
-      <v-btn
-          icon="mdi-pencil-outline"
-          variant="text"
-          density="comfortable"
-          color="primary"
-          @click="$emit('edit', index)"
-      >
-      </v-btn>
-    </template>
-    <template #no-data>
-      <span>{{$t('noData')}}</span>
-    </template>
-    <template #headers></template>
-    <template #bottom>
-      <slot name="bottom"></slot>
+            </template>
+            <template #item.photo="{item}">
+                <div class="d-flex flex-row justify-center">
+                    <UtilPhotos
+                            :height="70"
+                            :width="100"
+                            :src="(item.infoItem.photoUrls || '').split(';')"
+                            :cover="true"
+                    />
+                </div>
+            </template>
+            <template #item.weight="{item}">
+                <v-sheet max-width="90" class="d-flex flex-column align-start">
+                    <div>ដើម៖ <span class="text-indigo font-weight-bold">{{ item.weightInit }}</span></div>
+                    <div>ឲ្យជាង៖ <b>{{ item.weightJeweller }}</b></div>
+                    <div>*សល់៖ <b class="text-error">{{ item.weightSpare }}</b></div>
+                </v-sheet>
+            </template>
+            <template #item.note="{item}">
+                <div class="d-flex align-center">
+                    <UtilNoteView
+                            :note="item.note.description"
+                            :width="120"
+                    />
+                </div>
+            </template>
+            <template #item.action="{item, index}">
+                <v-btn
+                        icon="mdi-close-circle-outline"
+                        variant="text"
+                        density="comfortable"
+                        color="error"
+                        @click="onRemove(index)"
+                >
+                </v-btn>
+                <v-btn
+                        icon="mdi-pencil-outline"
+                        variant="text"
+                        density="comfortable"
+                        color="primary"
+                        @click="$emit('edit', index)"
+                >
+                </v-btn>
+            </template>
+            <template #no-data>
+                <span>{{ $t('noData') }}</span>
+            </template>
+            <template #headers></template>
+            <template #bottom>
+                <slot name="bottom"></slot>
 
-    </template>
-  </v-data-table-virtual>
+            </template>
+        </v-data-table-virtual>
+    </div>
 </template>
 
 <style scoped>

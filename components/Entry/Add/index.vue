@@ -1,9 +1,15 @@
 <script setup lang="ts">
 
+
+
+
+import {netLevels} from "~/types/util";
+
 const prop = defineProps(['type'])
 const emits = defineEmits(['close']);
 const mapType = await useEntryCategory().map();
 const materials = await useMaterial().list();
+const levels: any[] = netLevels;
 const submit = ref<any>({
     photos: [],
     details: [],
@@ -132,13 +138,18 @@ const onSubmit = async () => {
                                 :label="$t('material')"
                                 item-value="code"
                                 item-title="name"
+                                v-model="submit.materialCode"
+                                density="comfortable"
                                 hide-details
                         />
                     </v-sheet>
                     <v-sheet width="200" class="bg-transparent">
-                        <v-text-field
-                                hide-details
+                        <v-select
+                                :items="levels"
                                 :label="$t('netLevel')"
+                                v-model="submit.netLevel"
+                                density="comfortable"
+                                hide-details
                         >
                             <template #append-inner>
                                 %
@@ -146,7 +157,7 @@ const onSubmit = async () => {
                             <template #append>
                                 +/-{{mapType[type].strictTolerant}}%
                             </template>
-                        </v-text-field>
+                        </v-select>
                     </v-sheet>
                     <v-list-item
                             :title="$t('materialStrict')"
@@ -181,6 +192,7 @@ const onSubmit = async () => {
                                         :label="$t('jeweller')"
                                         @selected="submit.jewellerId = $event"
                                         @clear="submit.jewellerId = null"
+                                        variant="single"
                                 />
                             </v-sheet>
                             <v-divider vertical="" class="mx-5"></v-divider>
@@ -278,7 +290,7 @@ const onSubmit = async () => {
                                 :text="$t('addToList')"
                                 color="indigo"
                                 :disabled="pickingItem.weightJeweller <= 0 || pickingItem.weightJeweller > pickingItem.weightInit"
-                                @click="arg => {
+                                @click.once="arg => {
                                         isActive.value = false;
                                         onAdd();
                                       }"

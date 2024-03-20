@@ -85,7 +85,7 @@ const onFetchData = async (filter: any) => {
             <strong class="text-indigo">{{ item.weightInit }}</strong>
         </template>
         <template #item.size="{item}">
-            <ChipMaterial v-bind="item" />
+            <MaterialChip v-bind="item" />
             <br>
             <strong>{{ item.grade }} {{ item.size }}</strong>
         </template>
