@@ -1,5 +1,7 @@
 <script setup>
 
+import {netLevels} from "~/types/util.ts";
+
 const emit = defineEmits(['search']);
 defineProps({
     loading: Boolean
@@ -8,6 +10,7 @@ const jewelryTypes = useJewelry().types;
 const categories = await useJewelry().categories();
 const materials = await useMaterial().list();
 const customerGroups = await useCustomer().groupList();
+const levels = netLevels;
 const serverFilter = ref({
     isManufacturing: null,
     search: null,
@@ -23,14 +26,14 @@ const onSearch = () => {
 </script>
 
 <template>
-    <v-sheet class="d-flex flex-row align-center justify-space-around">
+    <v-sheet class="d-flex flex-row align-center ga-2 px-2 py-1">
         <v-sheet width="150">
             <v-select
                 variant="outlined"
                 :label="$t('jewelryType')"
                 chips
                 hide-details
-                density="compact"
+                density="comfortable"
                 :items="jewelryTypes"
                 item-title="title"
                 item-value="value"
@@ -39,33 +42,34 @@ const onSearch = () => {
             >
             </v-select>
         </v-sheet>
-        <v-sheet width="150">
+        <v-sheet width="210">
             <v-select
                 variant="outlined"
                 :label="$t('category')"
                 chips
                 hide-details
-                density="compact"
+                density="comfortable"
                 :items="categories"
                 item-title="title"
                 item-value="id"
                 v-model="serverFilter.categoryId"
                 class="text-caption font-weight-bold"
+                clearable
             >
             
             </v-select>
         </v-sheet>
-        <v-sheet width="140">
+        <v-sheet width="135">
             <v-select
                 hide-details
                 variant="outlined"
-                density="compact"
+                density="comfortable"
                 :label="$t('material')"
                 :items="materials"
                 item-title="name"
                 item-value="code"
                 v-model="serverFilter.materialCode"
-                clearable=""
+                clearable
                 chips
             >
                 <template #chip="{item}">
@@ -73,32 +77,35 @@ const onSearch = () => {
                 </template>
             </v-select>
         </v-sheet>
-        <v-sheet width="100">
-            <v-text-field
+        <v-sheet width="125">
+            <v-select
                 variant="outlined"
+                density="comfortable"
+                clearable
+                :items="levels"
                 :label="$t('netLevel')"
-                placeholder="30, 50,....."
-                hide-details
-                density="compact"
-                @focusin="$event.target.select()"
                 v-model="serverFilter.netLevel"
+                hide-details
             >
-            </v-text-field>
+            </v-select>
         </v-sheet>
-        <v-sheet width="150">
+        <v-sheet width="170">
             <v-select
                 hide-details
                 variant="outlined"
-                density="compact"
+                density="comfortable"
                 :label="$t('customerGroup')"
                 :items="customerGroups"
                 item-title="code"
                 item-value="code"
                 v-model="serverFilter.customerGroup"
-                clearable=""
+                clearable
             >
                 <template #chip="{item}">
-                    <v-chip :color="item.raw.color">
+                    <v-chip
+                        class="font-weight-bold"
+                        :color="item.raw.color"
+                    >
                         {{ item.value }}
                     </v-chip>
                 </template>
@@ -107,15 +114,16 @@ const onSearch = () => {
                 </template>
             </v-select>
         </v-sheet>
-        <v-sheet width="300">
+        <v-sheet width="200">
             <v-text-field
                 variant="outlined"
                 :label="$t('search')"
                 placeholder="Code,....."
                 hide-details
-                density="compact"
-                clearable=""
+                density="comfortable"
                 v-model.trim="serverFilter.search"
+                @focusin="$event.target.select()"
+                @keydown.enter="onSearch"
             >
             </v-text-field>
         </v-sheet>

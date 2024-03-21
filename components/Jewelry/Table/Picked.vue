@@ -51,7 +51,6 @@ const totalWeightJeweller = computed(() => {
                 :headers="headers"
                 :height="$vuetify.display.height - 200"
                 :items="submit.details"
-                class="elevation-3"
         >
             <template #top>
                 <div class="pa-3 bg-indigo d-flex flex-row justify-space-between align-center">

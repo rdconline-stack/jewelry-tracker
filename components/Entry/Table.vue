@@ -1,12 +1,12 @@
 <script setup lang="ts">
 
-import {useDateFormat, useTimeAgo} from "@vueuse/core";
 import type {Action} from "~/types/action";
 import type {Pagination} from "~/types/pagination";
 
 const staffMap = await useStaff().map();
 const filter = useState('entryFilter');
 const loading = useState('entryLoading', () => false);
+
 const headers = ref(
     [
         {title: 'Nº', align: 'start', sortable: false, key: 'index'},
@@ -172,12 +172,11 @@ const actions: Action[] = [
                 >{{ entryCategoryMap[item.categoryId].title }}
                 </v-chip>
             </template>
-            <template v-slot:item.createdAt="{item}">
-                {{ useDateFormat(item.createdAt, 'DD/MMM/YYYY hh:mm a').value }}
-                <span><br></span>
-                <strong>
-                    {{ useTimeAgo(item.createdAt).value }}
-                </strong>
+            <template v-slot:item.createdAt="{value}">
+               <UtilDateView
+                   :date="value"
+                   format="DD/MM/YYYY hh:mm a"
+               />
             </template>
             <template v-slot:item.createdBy="{item}">
                 <div class="d-flex align-center justify-center">

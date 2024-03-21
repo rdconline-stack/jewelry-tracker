@@ -1,6 +1,7 @@
 <script setup lang="ts">
 
 import {useDateFormat, useTimeAgo} from "@vueuse/core";
+
 defineProps({
     height: Number
 });
@@ -32,14 +33,14 @@ const onFetchData = async (filter: any) => {
 
 <template>
     <v-data-table-server
-            :headers="headers"
-            :height="(height || $vuetify.display.height - 180)"
-            :loading="loading"
-            :items="jewelries"
-            :items-length="serverPagination.totalRecord || 0"
-            :items-per-page="serverPagination.limit || 25"
-            :items-per-page-text="$t('itemsPerPageText')"
-            fixed-header
+        :headers="headers"
+        :height="(height || $vuetify.display.height - 185)"
+        :loading="loading"
+        :items="jewelries"
+        :items-length="serverPagination.totalRecord || 0"
+        :items-per-page="serverPagination.limit || 25"
+        :items-per-page-text="$t('itemsPerPageText')"
+        fixed-header
     >
         <!--    filter-->
         <template #top>
@@ -48,24 +49,32 @@ const onFetchData = async (filter: any) => {
         </template>
         <!--    no data-->
         <template #no-data>
-            <span class="text-warning">{{$t('noData')}}</span>
+            <span class="text-indigo">{{ $t('noData') }}</span>
         </template>
         <!--    data-->
         <template #item.index="{index}">
             {{ index + 1 }}.
         </template>
         <template #item.type="{item}">
-            <v-chip
+            <v-badge
+                :model-value="item.isLocked"
+                icon="mdi-lock"
+            >
+
+                <v-chip
+                    label
                     class="font-weight-bold"
                     :color="item.referenceManufacturingId ? 'orange' : 'indigo'"
-            >
-                {{ item.referenceManufacturingId ? $t('manufacturing') : $t('repairing') }}
-            </v-chip>
-            {{item.isLocked}}
+                >
+                    {{ item.referenceManufacturingId ? $t('manufacturing') : $t('repairing') }}
+                </v-chip>
+            </v-badge>
         </template>
         <template #item.createdAt="{value}">
-            <div class="text-caption">{{ useDateFormat((value), 'DD/MMM/YYYY').value }}</div>
-            <span class="font-weight-bold">{{ useTimeAgo(value).value }}</span>
+            <UtilDateView
+                :date="value"
+                format="DD/MMM/YYYY"
+                />
         </template>
         <template #item.code="{item}">
             <strong>{{ item.code }}</strong>
@@ -85,12 +94,15 @@ const onFetchData = async (filter: any) => {
             <strong class="text-indigo">{{ item.weightInit }}</strong>
         </template>
         <template #item.size="{item}">
-            <MaterialChip v-bind="item" />
+            <ChipMaterial v-bind="item" />
             <br>
             <strong>{{ item.grade }} {{ item.size }}</strong>
         </template>
         <template #item.action="{item}">
             <slot name="action" :item="item"></slot>
+        </template>
+        <template #footer.prepend>
+            <v-divider></v-divider>
         </template>
     </v-data-table-server>
 </template>
