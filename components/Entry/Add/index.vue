@@ -1,8 +1,4 @@
 <script setup lang="ts">
-
-
-
-
 import {netLevels} from "~/types/util";
 
 const prop = defineProps(['type'])
@@ -18,6 +14,7 @@ const submit = ref<any>({
     categoryId: null,
     jewellerIds: null,
 });
+const availableRef = ref(null);
 provide('submitEntry', submit);
 
 const closeDialog = () => {
@@ -39,8 +36,8 @@ const onAdd = () => {
         submit.value.details.splice(sliceIndex.value, 1, {...pickingItem.value})
     } else {
         if (submit.value.details.length === 0 && mapType.value[prop.type].isMaterialStrict) {
-            submit.value.materialCode = pickingItem.value.infoItem.materialCode;
-            submit.value.netLevel = pickingItem.value.infoItem.netLevel;
+            submit.value.materialCode = submit.value.materialCode || pickingItem.value.infoItem.materialCode;
+            submit.value.netLevel = submit.value.netLevel || pickingItem.value.infoItem.netLevel;
         }
         submit.value.details.push({...pickingItem.value});
     }
@@ -79,8 +76,13 @@ const packed = (item: any) => {
     let valid = true;
     if (mapType.value[prop.type]?.isMaterialStrict) {
         valid = (
-            (submit.value.details.length === 0) ||
-            (submit.value.materialCode === item.materialCode && submit.value.netLevel === item.netLevel)
+            (
+                (!submit.value.materialCode || (submit.value.materialCode === item.materialCode)) &&
+                (!submit.value.netLevel || (
+                    (item.netLevel >= submit.value.netLevel - mapType.value[prop.type].strictTolerant) &&
+                    (item.netLevel <= submit.value.netLevel + mapType.value[prop.type].strictTolerant)
+                ))
+            )
         );
     }
     return valid && !isPicked(item);
@@ -142,6 +144,9 @@ const onSubmit = async () => {
                                 v-model="submit.materialCode"
                                 density="comfortable"
                                 hide-details
+                                @update:modelValue="args => {
+                                    availableRef.modifyFilter({materialCode: args})
+                                }"
                         />
                     </v-sheet>
                     <v-sheet width="200" class="bg-transparent">
@@ -168,7 +173,9 @@ const onSubmit = async () => {
         </v-toolbar>
         <div class="d-flex flex-row">
             <div class="flex-fill px-1">
-                <JewelryTableAvailable>
+                <JewelryTableAvailable
+                    ref="availableRef"
+                >
                     <template #action="{item}">
                         <v-btn
                             variant="flat"

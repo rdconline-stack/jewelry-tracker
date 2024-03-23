@@ -1,7 +1,5 @@
 <script setup lang="ts">
 
-import {useDateFormat, useTimeAgo} from "@vueuse/core";
-
 defineProps({
     height: Number
 });
@@ -32,7 +30,7 @@ const onFetchData = async (filter: any) => {
 </script>
 
 <template>
-    <v-data-table-server
+    <v-data-table-virtual
         :headers="headers"
         :height="(height || $vuetify.display.height - 185)"
         :loading="loading"
@@ -44,7 +42,9 @@ const onFetchData = async (filter: any) => {
     >
         <!--    filter-->
         <template #top>
-            <JewelryFilterAvailable class="my-3" @search="onFetchData"/>
+            <v-sheet height="60">
+                <JewelryFilterAvailable @search="onFetchData"/>
+            </v-sheet>
             <v-divider></v-divider>
         </template>
         <!--    no data-->
@@ -94,7 +94,7 @@ const onFetchData = async (filter: any) => {
             <strong class="text-indigo">{{ item.weightInit }}</strong>
         </template>
         <template #item.size="{item}">
-            <ChipMaterial v-bind="item" />
+            <MaterialChip v-bind="item" />
             <br>
             <strong>{{ item.grade }} {{ item.size }}</strong>
         </template>
@@ -104,7 +104,7 @@ const onFetchData = async (filter: any) => {
         <template #footer.prepend>
             <v-divider></v-divider>
         </template>
-    </v-data-table-server>
+    </v-data-table-virtual>
 </template>
 
 <style scoped>
