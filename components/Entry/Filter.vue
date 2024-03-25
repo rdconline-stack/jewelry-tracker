@@ -1,7 +1,6 @@
 <script setup lang="ts">
 
-const shareFilter = useState<any>('entryFilter', () => {
-});
+const shareFilter = useState<any>('entryFilter', () => {});
 const entryCategories: Ref<any[]> = await useEntryCategory().list();
 const filter = ref({
     categoryId: null,
@@ -64,7 +63,7 @@ defineExpose({
                     }"
                 />
             </v-sheet>
-            
+
             <v-sheet width="250">
                 <v-text-field
                     variant="outlined"
@@ -84,7 +83,7 @@ defineExpose({
                     </template>
                 </v-text-field>
             </v-sheet>
-        
+
         </div>
     </client-only>
 </template>

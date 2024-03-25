@@ -13,7 +13,7 @@ export const useStaff = () => {
         return staffs;
     };
     const groupList = async (forceFetch: boolean = false) => {
-        const groups = useState<any[]>('groups');
+        const groups = useState<any[]>('staffGroups');
         if(!(groups.value && groups.value.length) || forceFetch){
             const data= await useAuthFetch<any[]>('/api/staff_group', {key: 'staffGroup'});
             // @ts-ignore

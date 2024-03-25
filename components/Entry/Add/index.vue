@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import {netLevels} from "~/types/util";
 
 const prop = defineProps(['type'])
 const emits = defineEmits(['close']);
 const mapType = await useEntryCategory().map();
 const materials = await useMaterial().list();
+const levels: any[] = netLevels;
 const submit = ref<any>({
     photos: [],
     details: [],
@@ -12,6 +14,7 @@ const submit = ref<any>({
     categoryId: null,
     jewellerIds: null,
 });
+const availableRef = ref(null);
 provide('submitEntry', submit);
 
 const closeDialog = () => {
@@ -33,8 +36,8 @@ const onAdd = () => {
         submit.value.details.splice(sliceIndex.value, 1, {...pickingItem.value})
     } else {
         if (submit.value.details.length === 0 && mapType.value[prop.type].isMaterialStrict) {
-            submit.value.materialCode = pickingItem.value.infoItem.materialCode;
-            submit.value.netLevel = pickingItem.value.infoItem.netLevel;
+            submit.value.materialCode = submit.value.materialCode || pickingItem.value.infoItem.materialCode;
+            submit.value.netLevel = submit.value.netLevel || pickingItem.value.infoItem.netLevel;
         }
         submit.value.details.push({...pickingItem.value});
     }
@@ -73,8 +76,13 @@ const packed = (item: any) => {
     let valid = true;
     if (mapType.value[prop.type]?.isMaterialStrict) {
         valid = (
-            (submit.value.details.length === 0) ||
-            (submit.value.materialCode === item.materialCode && submit.value.netLevel === item.netLevel)
+            (
+                (!submit.value.materialCode || (submit.value.materialCode === item.materialCode)) &&
+                (!submit.value.netLevel || (
+                    (item.netLevel >= submit.value.netLevel - mapType.value[prop.type].strictTolerant) &&
+                    (item.netLevel <= submit.value.netLevel + mapType.value[prop.type].strictTolerant)
+                ))
+            )
         );
     }
     return valid && !isPicked(item);
@@ -133,13 +141,21 @@ const onSubmit = async () => {
                                 :label="$t('material')"
                                 item-value="code"
                                 item-title="name"
+                                v-model="submit.materialCode"
+                                density="comfortable"
                                 hide-details
+                                @update:modelValue="args => {
+                                    availableRef.modifyFilter({materialCode: args})
+                                }"
                         />
                     </v-sheet>
                     <v-sheet width="200" class="bg-transparent">
-                        <v-text-field
-                                hide-details
+                        <v-select
+                                :items="levels"
                                 :label="$t('netLevel')"
+                                v-model="submit.netLevel"
+                                density="comfortable"
+                                hide-details
                         >
                             <template #append-inner>
                                 %
@@ -147,7 +163,7 @@ const onSubmit = async () => {
                             <template #append>
                                 +/-{{mapType[type].strictTolerant}}%
                             </template>
-                        </v-text-field>
+                        </v-select>
                     </v-sheet>
                     <v-list-item
                             :title="$t('materialStrict')"
@@ -157,7 +173,9 @@ const onSubmit = async () => {
         </v-toolbar>
         <div class="d-flex flex-row">
             <div class="flex-fill px-1">
-                <JewelryTableAvailable>
+                <JewelryTableAvailable
+                    ref="availableRef"
+                >
                     <template #action="{item}">
                         <v-btn
                             variant="flat"
@@ -264,7 +282,7 @@ const onSubmit = async () => {
                             hide-details
                             v-model="pickingItem.note.description"
                         >
-                        
+
                         </v-textarea>
                     </v-card-text>
                     <v-divider></v-divider>
@@ -282,15 +300,15 @@ const onSubmit = async () => {
                             :text="$t('addToList')"
                             color="indigo"
                             :disabled="pickingItem.weightJeweller <= 0 || pickingItem.weightJeweller > pickingItem.weightInit"
-                            @click="arg => {
-                                        isActive.value = false;
-                                        onAdd();
-                                      }"
+                            @click.once="arg => {
+                                    isActive.value = false;
+                                    onAdd();
+                                  }"
                         ></v-btn>
                     </v-card-actions>
                 </v-card>
             </template>
-        
+
         </v-dialog>
     </v-card>
 </template>

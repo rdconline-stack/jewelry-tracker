@@ -27,7 +27,12 @@ const filteredStaffs = computed(() => {
         filtered = filtered.filter(fi => fi.groupCode === filter.value.group);
     }
     if (filter.value.search) {
-        filtered = filtered.filter(fi => (fi.name + (fi.nickname ?? '')).toLowerCase().includes(filter.value.search.toLocaleString().trim()))
+        filtered = filtered
+                    .filter(fi => {
+                        return (fi.name + (fi.nickname ?? ''))
+                            .toLowerCase()
+                            .includes(filter.value.search.toLowerCase().toLocaleString().trim())
+                    });
     }
     return filtered;
 });
