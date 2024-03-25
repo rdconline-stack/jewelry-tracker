@@ -11,7 +11,7 @@ const onDialog = (type: string) => {
     selectedTypeValue.value = type;
     dialog.value = true;
 }
-const refFilter = ref(null);
+const refFilter = ref<any>(null);
 </script>
 
 <template>
@@ -35,7 +35,9 @@ const refFilter = ref(null);
                                     {{ type.title }}
                                 </template>
                                 <template #append>
-                                    <v-icon :color="type.color">{{ type.icon }}</v-icon>
+                                    <v-icon
+                                        :color="type.color"
+                                    >{{ type.icon }}</v-icon>
                                 </template>
                             </v-list-item>
                             <v-divider></v-divider>
@@ -44,16 +46,18 @@ const refFilter = ref(null);
                 </template>
             </v-menu>
         </div>
+    </div>
+    <div>
         <v-dialog
-                v-model="dialog"
-                fullscreen
-                :scrim="false"
-                transition="dialog-bottom-transition"
-                persistent
+            v-model="dialog"
+            fullscreen
+            :scrim="false"
+            transition="dialog-bottom-transition"
+            persistent
         >
             <EntryAdd
-                    :type="selectedTypeValue"
-                    @close="args => {
+                :type="selectedTypeValue"
+                @close="args => {
             if(args) {
               refFilter.onSearch();
             }
@@ -61,8 +65,6 @@ const refFilter = ref(null);
           }"
             />
         </v-dialog>
-
-
     </div>
     <v-divider></v-divider>
     <EntryTable/>

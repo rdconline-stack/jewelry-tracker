@@ -19,12 +19,16 @@ const headers = ref([
 ]);
 
 const loading = ref(false);
+const totalRecord = ref<Number>(0);
 const onFetchData = async (filter: any) => {
     loading.value = true;
     const {records, pagination} = await useJewelry().list({...filter});
     jewelries.value = records;
     serverPagination.value = pagination;
     loading.value = false
+    if (jewelries.value && jewelries.value.length) {
+        totalRecord.value = jewelries.value.length
+    }
 }
 
 </script>
@@ -32,19 +36,17 @@ const onFetchData = async (filter: any) => {
 <template>
     <v-data-table-virtual
         :headers="headers"
-        :height="(height || $vuetify.display.height - 185)"
+        :height="(height || $vuetify.display.height - 180)"
         :loading="loading"
         :items="jewelries"
         :items-length="serverPagination.totalRecord || 0"
-        :items-per-page="serverPagination.limit || 25"
+        :items-per-page="serverPagination.limit || 50"
         :items-per-page-text="$t('itemsPerPageText')"
         fixed-header
     >
         <!--    filter-->
         <template #top>
-            <v-sheet height="60">
-                <JewelryFilterAvailable @search="onFetchData"/>
-            </v-sheet>
+            <JewelryFilterAvailable @search="onFetchData"/>
             <v-divider></v-divider>
         </template>
         <!--    no data-->
@@ -60,7 +62,7 @@ const onFetchData = async (filter: any) => {
                 :model-value="item.isLocked"
                 icon="mdi-lock"
             >
-
+                
                 <v-chip
                     label
                     class="font-weight-bold"
@@ -74,7 +76,7 @@ const onFetchData = async (filter: any) => {
             <UtilDateView
                 :date="value"
                 format="DD/MMM/YYYY"
-                />
+            />
         </template>
         <template #item.code="{item}">
             <strong>{{ item.code }}</strong>
@@ -84,9 +86,9 @@ const onFetchData = async (filter: any) => {
         <template #item.photo="{item}">
             <div class="d-flex flex-row justify-center my-1">
                 <UtilPhotos
-                        :src="(item.photoUrls || '').split(';')"
-                        :height="80"
-                        :width="130"
+                    :src="(item.photoUrls || '').split(';')"
+                    :height="80"
+                    :width="130"
                 />
             </div>
         </template>
@@ -94,15 +96,22 @@ const onFetchData = async (filter: any) => {
             <strong class="text-indigo">{{ item.weightInit }}</strong>
         </template>
         <template #item.size="{item}">
-            <MaterialChip v-bind="item" />
+            <MaterialChip v-bind="item"/>
             <br>
             <strong>{{ item.grade }} {{ item.size }}</strong>
         </template>
         <template #item.action="{item}">
             <slot name="action" :item="item"></slot>
         </template>
-        <template #footer.prepend>
+        <template #bottom>
             <v-divider></v-divider>
+            <div class="pa-3 d-flex align-center">
+                <v-spacer></v-spacer>
+                {{ $t('totalRecord') }}:
+                <v-chip label class="font-weight-bold px-4 text-indigo">
+                    {{ totalRecord }}
+                </v-chip>
+            </div>
         </template>
     </v-data-table-virtual>
 </template>

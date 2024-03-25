@@ -3,7 +3,7 @@
 interface Props {
     isRemaining: boolean;
 }
-
+const item = inject<any>('item');
 const emit = defineEmits(['close']);
 const props = defineProps<Props>();
 const minVal = 0;
@@ -13,16 +13,13 @@ const sizeNumberRule = [
 const color = inject<any>('colors');
 
 const loading = ref(false);
-const stones = ref<any[]>();
-const {data: stoneFetch} = await useFetch('/api/stone-type');
-if (stoneFetch.value?.data) {
-    stones.value = stoneFetch.value.data;
-}
+const stones = await useStone().list();
 const submit = ref<any>(
     {
+        entryId: null,
         stoneTypeId: null,
         photoUrl: null,
-        size: null,
+        length: null,
         weight: null,
         note: null,
         isRemaining: false
@@ -30,14 +27,8 @@ const submit = ref<any>(
 );
 onMounted(() => {
     submit.value.isRemaining = props.isRemaining;
+    submit.value.entryId = item.id;
 })
-const onSubmit = () => {
-    loading.value = true;
-    setInterval(() => {
-        loading.value = false;
-        emit('close', submit);
-    }, 700);
-}
 const validateForm = computed(() => {
     if (submit.value.stoneTypeId === null) {
         return true;
@@ -52,6 +43,18 @@ const validateInput = computed(() => {
         return true;
     }
 })
+const onSubmit = async () => {
+    loading.value = true;
+    const res = await useEntry().addStoneNote(submit.value);
+    loading.value = false
+    if (res){
+        console.log('Success!🤣', res)
+        emit('close', res);
+    }
+    else {
+        console.warn('false')
+    }
+}
 </script>
 
 <template>
@@ -62,10 +65,10 @@ const validateInput = computed(() => {
             :class="isRemaining ? `bg-${color.remainStone}`:`bg-${color.addStone}`"
         ></v-card-title>
         <v-divider></v-divider>
-        <v-card-text class="pa-2">
+        <v-card-text class="pa-3">
             <v-select
                 variant="outlined"
-                density="compact"
+                density="comfortable"
                 label="ប្រភេទត្បូង"
                 v-model="submit.stoneTypeId"
                 item-title="name"
@@ -73,36 +76,37 @@ const validateInput = computed(() => {
                 :items="stones"
             ></v-select>
             <div class="d-flex align-center justify-center">
-                <UtilUploadSingleImage
+                <UtilViewUpload
+                    :crop="true"
                     :width="200"
                     :height="160"
-                    @selected="args => {
-              submit.photoUrl = args;
-            }"
+                    @uploaded="args => {
+                     submit.photoUrl = args;
+                    }"
                 />
             </div>
             <br>
             <v-text-field
                 label="ទំហំត្បូង"
-                density="compact"
+                density="comfortable"
                 variant="outlined"
                 type="number"
                 :readonly="validateInput"
                 :rules="sizeNumberRule"
                 hide-spin-buttons
-                v-model="submit.size"
+                v-model="submit.length"
                 class="font-weight-bold"
             >
                 <template #append-inner>mm</template>
             </v-text-field>
             <v-text-field
                 label="ទម្ងន់ត្បូង"
-                density="compact"
+                density="comfortable"
                 variant="outlined"
                 type="number"
                 hide-spin-buttons
                 v-model="submit.weight"
-                :readonly="validateInput"
+                :disabled="validateInput"
                 :class="submit.weight < 0 ? 'text-error' :
                   submit.weight == 0 ? '' : 'text-indigo'"
                 class="font-weight-bold"
@@ -111,7 +115,7 @@ const validateInput = computed(() => {
             </v-text-field>
             <v-textarea
                 label="ចំណាំ"
-                density="compact"
+                density="comfortable"
                 variant="outlined"
                 rows="2"
                 hide-details
