@@ -3,6 +3,7 @@ interface Props {
     item: any;
 }
 
+const props = defineProps<Props>();
 const colors = ref({
     addMaterial: 'light-green-lighten-4',
     remainMaterial: 'green-lighten-2',
@@ -10,8 +11,7 @@ const colors = ref({
     addStone: 'brown-lighten-5'
 });
 provide('colors', colors);
-
-const props = defineProps<Props>();
+provide('item', props.item);
 const entryCategoryMap = await useEntryCategory().map();
 const emit = defineEmits(['close']);
 const selectSection = ref<'Material' | 'Stone'>('Material');
@@ -55,7 +55,7 @@ const onChangeSection = (selected: 'Material' | 'Stone') => {
                     @click="onChangeSection('Stone')"
                 ></v-btn>
             </v-btn-group>
-            <v-sheet height="500">
+            <v-sheet>
                 <EntryAccessoryAsMaterialNote
                     v-if="selectSection === 'Material'"
                 />

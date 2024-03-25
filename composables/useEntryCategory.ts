@@ -17,9 +17,9 @@ export const useEntryCategory = () => {
             // @ts-ignore
             entryCategories.value = (data ?? []);
         }
-        const labelMap = useState<any>('entryCategoryMap', () => { return {}});
+        const entryCategoryMap = useState<any>('entryCategoryMap', () => { return {}});
         entryCategories.value.forEach(l => {
-            labelMap.value[l.id] = l;
+            entryCategoryMap.value[l.id] = l;
         })
         return entryCategories;
     };
