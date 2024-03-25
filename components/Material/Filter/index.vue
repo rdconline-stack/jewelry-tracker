@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const dialog = ref(false);
 const filter = ref<any>({});
+const pickUserRef = ref(null);
 
 </script>
 
@@ -38,9 +39,12 @@ const filter = ref<any>({});
             class="font-weight-bold"
             elevation="5"
             @click="()=> {
-                dialog = true;
+                pickUserRef.activateDialog();
             }"
         ></v-btn>
+        <v-sheet class="d-none">
+            <UtilPickUser ref="pickUserRef" variant="single"/>
+        </v-sheet>
     </div>
     <div>
         <v-dialog

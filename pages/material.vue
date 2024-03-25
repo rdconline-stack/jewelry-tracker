@@ -43,7 +43,7 @@ const onDetail = (account: AccountMaterialStock) => {
     dialog.value = true
     selectedAccount.value = account;
 }
-
+const users = await useUser().list();
 </script>
 
 <template>
@@ -94,6 +94,7 @@ const onDetail = (account: AccountMaterialStock) => {
                 />
             </v-dialog>
         </div>
+
     </div>
 </template>
 
