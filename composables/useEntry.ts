@@ -25,7 +25,7 @@ export const useEntry = () => {
             params: filter
         });
     };
-    const addStoneNote =  async (body: any) => {
+    const upsertStone =  async (body: any) => {
         return await useAuthFetch<any>('/api/entry_stone_note', {body, method: 'put'});
     };
     const add = async (body: any) => {
@@ -47,7 +47,7 @@ export const useEntry = () => {
         detail,
         materialNotes,
         stoneNotes,
-        addStoneNote,
+        upsertStone,
         upsertJeweller,
         add
     });

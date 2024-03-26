@@ -6,21 +6,41 @@ const dialog = ref(false);
 const isRemainingSelected = ref(false);
 const stoneMap = await useStone().map();
 const items = ref<any[]>([]);
+const loading = ref(false);
+const dialogDelete = ref(false);
 const getStoneEntry = async () => {
+    loading.value = true;
     const fetchItem = await useEntry().stoneNotes({entryId: item.id});
     if (fetchItem) {
         items.value = fetchItem
     }
+    loading.value = false;
 };
-onMounted(()=> {
+onMounted(() => {
     getStoneEntry();
 })
 
+const selectedItem = ref<any>(null);
 const onDialog = (isRemaining: boolean) => {
     dialog.value = true;
     isRemainingSelected.value = isRemaining;
 }
-
+const onSelectedStoneItem = (item: any) => {
+    dialogDelete.value = true;
+    if (item) {
+        selectedItem.value = item
+    }
+}
+const onDelete = async () => {
+    if (selectedItem.value) {
+        const res = await useEntry().upsertStone({id: selectedItem.value.id, isDeleted: true});
+        if (res) {
+            await getStoneEntry();
+        } else {
+        
+        }
+    }
+}
 </script>
 
 <template>
@@ -52,13 +72,24 @@ const onDialog = (isRemaining: boolean) => {
         </v-row>
     </v-list-item>
     <v-list height="450" class="pa-0 overflow-y-auto">
-        <v-divider></v-divider>
-        <template v-if="items.length === 0">
-            <div class="d-flex align-center flex-row justify-center py-5 font-weight-light text-body-2 text-error">
-                គ្មានទិន្នន័យ
-                <v-icon>mdi-pin-off-outline</v-icon>
-            </div>
-        </template>
+            <v-overlay
+                :model-value="loading"
+                class="align-center justify-center"
+                contained
+            >
+                <v-progress-circular
+                    color="primary"
+                    size="64"
+                    indeterminate
+                ></v-progress-circular>
+            </v-overlay>
+            <v-divider></v-divider>
+            <template v-if="items.length === 0 && !loading">
+                <div class="d-flex align-center flex-row justify-center py-5 font-weight-light text-body-2 text-error">
+                    គ្មានទិន្នន័យ
+                    <v-icon>mdi-pin-off-outline</v-icon>
+                </div>
+            </template>
         <v-divider></v-divider>
         <template v-if="items && items.length > 0" v-for="(item, i) in items">
             <v-list-item class="text-body-2">
@@ -128,6 +159,7 @@ const onDialog = (isRemaining: boolean) => {
                                     <v-list density="compact" class="pa-0" variant="text">
                                         <v-list-item
                                             base-color="red-darken-4"
+                                            @click="onSelectedStoneItem(item)"
                                         >
                                             <template v-slot:prepend>
                                                 លុប
@@ -158,6 +190,22 @@ const onDialog = (isRemaining: boolean) => {
                      dialog=false;
                      getStoneEntry();
                 }"
+            />
+        </v-dialog>
+        <v-dialog
+            width="auto"
+            persistent
+            v-model="dialogDelete"
+        >
+            <UtilAskToDelete
+                text="តើអ្នកពិតជាងចង់លុប?"
+                type="error"
+                icon="mdi-cancel"
+                @confirm="arg=> {
+                    onDelete();
+                    dialogDelete = false;
+                }"
+                @disprove="dialogDelete= false"
             />
         </v-dialog>
     </div>
