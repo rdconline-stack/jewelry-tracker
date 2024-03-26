@@ -45,7 +45,7 @@ const validateInput = computed(() => {
 })
 const onSubmit = async () => {
     loading.value = true;
-    const res = await useEntry().addStoneNote(submit.value);
+    const res = await useEntry().upsertStone(submit.value);
     loading.value = false
     if (res){
         console.log('Success!🤣', res)

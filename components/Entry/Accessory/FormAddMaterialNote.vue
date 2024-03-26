@@ -2,8 +2,8 @@
 interface Props {
     isRemaining: boolean
 }
-
 const color = inject<any>('colors');
+const item = inject<any>('item');
 const emit = defineEmits(['close']);
 const props = defineProps<Props>()
 const loading = ref(false);

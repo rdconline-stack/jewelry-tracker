@@ -1,10 +1,23 @@
 <script setup lang="ts">
 import FormAddMaterialNote from "~/components/Entry/Accessory/FormAddMaterialNote.vue";
 
-const {data: items} = await useFetch('/api/entry-material-note');
 const dialog = ref(false);
 const isRemainingSelected = ref(false);
 const color = inject('colors');
+const items = ref<any[]>([]);
+const item = inject<any>('item');
+const loading = ref(false);
+const onGetMaterialList = async () => {
+    loading.value = true;
+    const fetchItem = await useEntry().materialNotes({entryId: item.entryId});
+    if (fetchItem){
+        items.value = fetchItem
+    }
+    loading.value = false;
+}
+onMounted(()=> {
+    onGetMaterialList();
+})
 const onDialog = (isRemaining: boolean) => {
     dialog.value = true;
     isRemainingSelected.value = isRemaining;
@@ -41,8 +54,29 @@ const onDialog = (isRemaining: boolean) => {
     </v-list-item>
     <v-divider></v-divider>
     <v-list class="pa-0 overflow-y-auto" height="450">
+        <v-overlay
+            :model-value="loading"
+            class="align-center justify-center"
+            contained
+        >
+            <v-progress-circular
+                color="primary"
+                size="64"
+                indeterminate
+            ></v-progress-circular>
+        </v-overlay>
+        <v-divider></v-divider>
+        <template v-if="items.length === 0 && !loading">
+            <div class="d-flex align-center flex-row justify-center py-5 font-weight-light text-body-2 text-error">
+                គ្មានទិន្នន័យ
+                <v-icon>mdi-pin-off-outline</v-icon>
+            </div>
+        </template>
         <!--      បញ្ជីរាយគ្រឿងលោហះ-->
-        <template v-for="(item, i) in items">
+        <template
+            v-if="items && items.length > 0"
+            v-for="(item, i) in items"
+        >
             <v-list-item>
                 <template #default>
                     <v-row dense align="center">
