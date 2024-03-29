@@ -72,24 +72,24 @@ const onDelete = async () => {
         </v-row>
     </v-list-item>
     <v-list height="450" class="pa-0 overflow-y-auto">
-            <v-overlay
-                :model-value="loading"
-                class="align-center justify-center"
-                contained
-            >
-                <v-progress-circular
-                    color="primary"
-                    size="64"
-                    indeterminate
-                ></v-progress-circular>
-            </v-overlay>
-            <v-divider></v-divider>
-            <template v-if="items.length === 0 && !loading">
-                <div class="d-flex align-center flex-row justify-center py-5 font-weight-light text-body-2 text-error">
-                    គ្មានទិន្នន័យ
-                    <v-icon>mdi-pin-off-outline</v-icon>
-                </div>
-            </template>
+        <v-overlay
+            :model-value="loading"
+            class="align-center justify-center"
+            contained
+        >
+            <v-progress-circular
+                color="primary"
+                size="64"
+                indeterminate
+            ></v-progress-circular>
+        </v-overlay>
+        <v-divider></v-divider>
+        <template v-if="items.length === 0 && !loading">
+            <div class="d-flex align-center flex-row justify-center py-5 font-weight-light text-body-2 text-error">
+                គ្មានទិន្នន័យ
+                <v-icon>mdi-pin-off-outline</v-icon>
+            </div>
+        </template>
         <v-divider></v-divider>
         <template v-if="items && items.length > 0" v-for="(item, i) in items">
             <v-list-item class="text-body-2">

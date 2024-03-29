@@ -1,8 +1,25 @@
 <script setup lang="ts">
-const dialog = ref(false);
-const filter = ref<any>({});
-const pickUserRef = ref(null);
 
+const filter = ref<any>({
+
+});
+const emit =  defineEmits(['search'])
+const onCreateHolder = async (id: number) => {
+    const res = await useMaterial().upsertHolder({
+        userId: id, isActive: true
+    });
+    if(res){
+        emit('search')
+    }
+}
+
+const onSearch = () => {
+    filterState.value = {
+        ...filter.value,
+        ...filter.value
+    };
+}
+const filterState = useState('materialFilter', () => {});
 </script>
 
 <template>
@@ -27,44 +44,35 @@ const pickUserRef = ref(null);
             </v-text-field>
         </v-sheet>
         <v-btn
+            @click="onSearch"
             variant="elevated"
             icon="mdi-magnify"
         ></v-btn>
         <v-spacer></v-spacer>
-        <v-btn
-            text="បង្កើតអ្នកកាន់ស្តុក"
-            prepend-icon="mdi-account-plus-outline"
-            variant="tonal"
-            color="indigo"
-            class="font-weight-bold"
-            elevation="5"
-            @click="()=> {
-                pickUserRef.activateDialog();
-            }"
-        ></v-btn>
-        <v-sheet class="d-none">
-            <UtilPickUser ref="pickUserRef" variant="single"/>
-        </v-sheet>
-    </div>
-    <div>
-        <v-dialog
-            v-model="dialog"
-            persistent
-            width="600"
-            no-click-animation
-        >
-            <MaterialFormAddAccountStock
-                @close="args => {
-                    if(args) {
-                        dialog = false;
-                        console.log(args)
-                    }
-                    else {
-                        dialog = false
-                    }
+        
+        <v-sheet>
+            <UtilPickUser
+                variant="single"
+                label="បង្កើតអ្នកកាន់ស្តុក"
+                @selected="arg => {
+                    onCreateHolder(arg);
+                    emit('search')
                 }"
-            />
-        </v-dialog>
+            >
+                
+                <template #default="{active}">
+                    <v-btn
+                        text="បង្កើតអ្នកកាន់ស្តុក"
+                        prepend-icon="mdi-account-plus-outline"
+                        variant="tonal"
+                        color="indigo"
+                        class="font-weight-bold"
+                        elevation="5"
+                        @click="active"
+                    ></v-btn>
+                </template>
+            </UtilPickUser>
+        </v-sheet>
     </div>
 </template>
 

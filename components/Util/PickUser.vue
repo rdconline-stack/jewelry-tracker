@@ -8,34 +8,27 @@ interface Prop {
 
 const prop = defineProps<Prop>();
 const emit = defineEmits(['selected', 'clear']);
-const staffGroups = await useStaff().groupList();
 const users = await useUser().list();
 const selectedUser = ref<any>(null);
 const selectedUsers = ref<any[]>();
-const viewStaff = ref<String>('');
+const viewUser = ref<String>('');
 const dialog = ref(false);
 const filter = ref<any>({
     search: null,
-    group: null
 });
-if (prop.filterRole) {
-    filter.value.group = prop.filterRole
-}
 const filteredStaffs = computed(() => {
     let filtered = users.value;
-    if (filter.value.group) {
-        filtered = filtered.filter(fi => fi.groupCode === filter.value.group);
-    }
     if (filter.value.search) {
         filtered = filtered
-                    .filter(fi => {
-                        return (fi.name + (fi.nickname ?? ''))
-                            .toLowerCase()
-                            .includes(filter.value.search.toLowerCase().toLocaleString().trim())
-                    });
+            .filter(fi => {
+                return (fi.profile.firstname + fi.profile.lastname + fi.username)
+                    .toLowerCase()
+                    .includes(filter.value.search.toLowerCase().toLocaleString().trim())
+            });
     }
     return filtered;
 });
+
 const onSelectList = (events: any) => {
     if (prop.variant === 'single') {
         selectedUser.value = events[0];
@@ -44,11 +37,23 @@ const onSelectList = (events: any) => {
         selectedUsers.value = events;
     }
 }
+const validateSubmit = computed(() => {
+    if (prop.variant === 'single') {
+        if (selectedUser.value === null) {
+            return true;
+        }
+    }
+    if (prop.variant === 'multi') {
+        if (!selectedUsers.value && selectedUser.value.length === 0) {
+            return true;
+        }
+    }
+})
 
 const onClear = () => {
     selectedUser.value = null;
-    viewStaff.value = '';
     selectedUsers.value = [];
+    viewUser.value = '';
 }
 const onOpenDialog = () => {
     onClear();
@@ -60,78 +65,61 @@ const onCloseDialog = () => {
 }
 const onPickStaff = () => {
     if (prop.variant === 'single' && selectedUser.value) {
-        viewStaff.value = `${selectedUser.value.name}`;
+        viewUser.value = `${selectedUser.value.proifle}`;
         if (selectedUser.value.nickname) {
-            viewStaff.value += `(${selectedUser.value.nickname})`;
+            viewUser.value += `(${selectedUser.value.nickname})`;
         }
         emit('selected', selectedUser.value.id)
     }
     if (prop.variant === 'multi' && selectedUsers.value) {
         selectedUsers.value?.forEach((item) => {
-            viewStaff.value += `${item.name} ,`;
+            viewUser.value += `${item.name} ,`;
         });
         emit('selected', selectedUsers.value?.map(item => item.id));
     }
     dialog.value = false;
 }
-const activateDialog = () => {
-    dialog.value = true;
-}
-defineExpose({
-    activateDialog
-})
 </script>
 
 <template>
     <div>
-        <v-text-field
-            variant="outlined"
-            class="font-weight-bold text-caption"
-            :density="compact ? 'compact' : 'comfortable'"
-            :label="label"
-            v-model="viewStaff"
-            hide-details
-            readonly
-            clearable
-            @click:clear="()=> {
+        <slot name="default" :active="onOpenDialog">
+            <v-text-field
+                variant="outlined"
+                class="font-weight-bold text-caption"
+                :density="compact ? 'compact' : 'comfortable'"
+                :label="label"
+                v-model="viewUser"
+                hide-details
+                readonly
+                clearable
+                @click:clear="()=> {
                 emit('clear');
                 onClear();
             }"
-        >
-            <template v-slot:append>
-                <v-btn
-                    variant="text"
-                    color="success"
-                    icon="mdi-account-arrow-up"
-                    @click="onOpenDialog"
-                ></v-btn>
-            </template>
-        </v-text-field>
+            >
+                <template v-slot:append>
+                    <v-btn
+                        variant="text"
+                        color="success"
+                        icon="mdi-account-arrow-up"
+                        @click="onOpenDialog"
+                    ></v-btn>
+                </template>
+            </v-text-field>
+        </slot>
         <v-dialog
             v-model="dialog"
             width="auto"
             persistent
         >
             <v-card width="450">
-                <v-card-title class="text-body-1">
-                    {{ label || '?' }}
+                <v-card-title class="text-body-1 font-weight-bold">
+                    <v-icon>mdi-account-star</v-icon>
+                    {{ label || 'pick staff component label' }}
                 </v-card-title>
                 <v-divider></v-divider>
-                <div class="d-flex align-center pa-3 ga-2">
-                    <v-sheet width="200">
-                        <v-select
-                            variant="outlined"
-                            density="comfortable"
-                            label="ក្រុមការងារ"
-                            :items="staffGroups"
-                            item-value="code"
-                            item-title="description"
-                            clearable
-                            hide-details
-                            class="text-caption"
-                            v-model="filter.group"
-                        ></v-select>
-                    </v-sheet>
+                <div class="d-flex align-center pa-3">
                     <v-text-field
                         variant="outlined"
                         density="comfortable"
@@ -148,6 +136,7 @@ defineExpose({
                         height="450"
                         border
                         class="pa-0 overflow-y-auto"
+                        lines="two"
                         :select-strategy="variant === 'single' ? 'single-independent' : 'classic'"
                         @update:selected="onSelectList"
                     >
@@ -156,31 +145,30 @@ defineExpose({
                         >
                             <v-list-item
                                 :value="item"
+                                :subtitle="item.username"
                                 color="indigo"
                             >
-                                <template v-slot:prepend>{{ i + 1 }}. &nbsp;</template>
-                                <template v-slot:title>
+                                <template #prepend>{{ i + 1 }}. &nbsp;</template>
+                                <template #title>
                                     <strong>
-                                        {{ item.name }}
-                                        <span v-if="item.nickname">({{ item.nickname }})</span>
+                                        {{ item.profile.firstname }} {{ item.profile.lastname }}
+                                        {{ item.profile.username }}
                                     </strong>
                                 </template>
-                                <template v-slot:subtitle>
-                                    {{ item.role }}
-                                </template>
-                                <template v-slot:append>
-                                    <v-avatar size="50" :color="item.gender === 'M' ? 'blue':'red'">
+                                
+                                <template #append>
+                                    <v-avatar size="60">
                                         <UtilImage
-                                            v-if="item.avatarUrl"
-                                            cover=""
-                                            size="50"
-                                            :src="item.avatarUrl"
+                                            v-if="item.profile.coverbackground"
+                                            :src="item.profile.coverbackground"
+                                            :cover="true"
+                                            size="60"
                                         ></UtilImage>
                                     </v-avatar>
                                     <!--                                            <span v-else>{{ item?.name[0] }}</span>-->
                                 </template>
                             </v-list-item>
-                            <v-divider></v-divider>
+                            <v-divider v-if="i < users.length - 1"></v-divider>
                         </template>
                     </v-list>
                 </v-card-text>
@@ -192,7 +180,11 @@ defineExpose({
                     </v-btn>
                     <v-spacer></v-spacer>
                     <v-btn
-                        variant="flat"
+                        color="success"
+                        variant="elevated"
+                        elevation="5"
+                        append-icon="mdi-card-plus-outline"
+                        :disabled="validateSubmit"
                         @click="onPickStaff"
                     >
                         ជ្រើសរើស
