@@ -14,7 +14,7 @@ const submit = ref<any>({
     categoryId: null,
     jewellerIds: null,
 });
-const availableRef = ref(null);
+const availableRef = ref<any>(null);
 provide('submitEntry', submit);
 
 const closeDialog = () => {
@@ -27,8 +27,12 @@ const pickDialog = ref(false);
 const sliceIndex = ref(-1);
 const inputWeightJeweller: any = ref(null);
 const validateSubmit = computed(() => {
-    if (submit.value.sendTo === null || submit.value.details.length === 0)
+    if (submit.value.sendTo === null || submit.value.details.length === 0){
         return true;
+    }
+    if (!submit.value.jewellerIds || submit.value.jewellerIds.length === 0){
+        return true;
+    }
 })
 const loading = ref(false);
 const onAdd = () => {
@@ -47,7 +51,7 @@ const isPicked = (event: any) => {
         return element.id === event.id;
     })
 };
-const pickingItem = ref({
+const pickingItem = ref<any>({
     infoItem: {},
     id: null,
     weightInit: null,
@@ -91,7 +95,7 @@ const onSubmit = async () => {
     loading.value = true;
     const submitData = {
         categoryId: prop.type,
-        jewellerId: submit.value.jewellerId,
+        jewellerIds: submit.value.jewellerIds,
         photoUrls: submit.value.photos.map((ph: any) => ph.uploadedUrl).join(';'),
         materialCode: submit.value.materialCode,
         netLevel: submit.value.netLevel,
@@ -105,7 +109,6 @@ const onSubmit = async () => {
             }
         })
     }
-    console.log(submitData)
     const res = await useEntry().add(submitData);
     loading.value = false
     if (res) {

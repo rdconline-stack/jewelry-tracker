@@ -18,7 +18,8 @@ const serverFilter = ref({
     netLevel: null,
     customerGroup: null,
     isFinished: false,
-    isLocked: false
+    isLocked: false,
+    limit: 50
 });
 const onSearch = () => {
     emit('search', serverFilter.value);
@@ -26,7 +27,7 @@ const onSearch = () => {
 </script>
 
 <template>
-    <v-sheet class="d-flex flex-row align-center ga-2 px-2 py-1">
+    <v-sheet class="d-flex flex-row align-center ga-2 pa-3">
         <v-sheet width="150">
             <v-select
                 variant="outlined"

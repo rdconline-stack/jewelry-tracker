@@ -30,7 +30,7 @@ const getSrc = computed(() => {
       </v-card>
     </template>
     <template v-slot:default="{ isActive }">
-      <v-card width="850" >
+      <v-card width="850" v-if="src">
         <v-img
 
             :aspect-ratio="1"

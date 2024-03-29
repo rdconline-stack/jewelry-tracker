@@ -41,6 +41,7 @@ const loadItems = async () => {
 }
 const entryCategoryMap = await useEntryCategory().map();
 const selectedItem = ref(null);
+const dialogGraph = ref(false);
 const dialogAccessory = ref(false);
 const dialogReturn = ref(false);
 const dialogSwipe = ref(false);
@@ -71,6 +72,16 @@ const progressColor = (percent: number) => {
     return 'green'
 };
 const actions: Action[] = [
+    {
+        title: 'ក្រាបដំណើរការ',
+        icon: 'mdi-fence',
+        disableState: 'isClosable',
+        enableState: '',
+        onChange(item: any) {
+            selectedItem.value = item;
+            dialogGraph.value = true;
+        }
+    },
     {
         title: 'តារាងចំណាំ',
         icon: 'mdi-swap-vertical-variant',
@@ -147,15 +158,15 @@ const actions: Action[] = [
 <template>
     <div>
         <v-data-table-server
-                hover
-                fixed-header
-                fixed-footer
-                :headers="headers"
-                :items="serverItems"
-                :loading="loading"
-                :height="$vuetify.display.height-190"
-                :itemsPerPage="itemsPerPage"
-                :itemsLength="serverPagination.totalRecord || 0"
+            hover
+            fixed-header
+            fixed-footer
+            :headers="headers"
+            :items="serverItems"
+            :loading="loading"
+            :height="$vuetify.display.height-190"
+            :itemsPerPage="itemsPerPage"
+            :itemsLength="serverPagination.totalRecord || 0"
         >
             <!--      @update:options="loadItems"-->
             <template v-slot:item.index="{index}">
@@ -164,43 +175,43 @@ const actions: Action[] = [
             <template v-slot:item.id="{item}">
                 <span>{{ item.entryNumber }}</span>
                 <v-chip
-                        class="font-weight-bold"
-                        :color="entryCategoryMap[item.categoryId].color"
-                        :append-icon="entryCategoryMap[item.categoryId].icon"
-                        variant="tonal"
-                        size="small"
+                    class="font-weight-bold"
+                    :color="entryCategoryMap[item.categoryId].color"
+                    :append-icon="entryCategoryMap[item.categoryId].icon"
+                    variant="tonal"
+                    size="small"
                 >{{ entryCategoryMap[item.categoryId].title }}
                 </v-chip>
             </template>
             <template v-slot:item.createdAt="{value}">
-               <UtilDateView
-                   :date="value"
-                   format="DD/MM/YYYY hh:mm a"
-               />
+                <UtilDateView
+                    :date="value"
+                    format="DD/MM/YYYY hh:mm a"
+                />
             </template>
             <template v-slot:item.createdBy="{item}">
                 <div class="d-flex align-center justify-center">
                     <UtilUser
-                            :first-name="item.createdByProfile?.firstname || ''"
-                            :last-name="item.createdByProfile?.lastname || ''"
-                            :avatar-url="item.createdByProfile?.coverbackground || ''"
+                        :first-name="item.createdByProfile?.firstname || ''"
+                        :last-name="item.createdByProfile?.lastname || ''"
+                        :avatar-url="item.createdByProfile?.coverbackground || ''"
                     />
                 </div>
             </template>
             <template v-slot:item.photoUrls="{item}">
                 <div class="d-flex justify-center pa-1">
                     <UtilPhotos
-                            :src="item.photoUrls.split(';')"
+                        :src="item.photoUrls.split(';')"
                     />
                 </div>
-
+            
             </template>
             <template v-slot:item.jewellerIds="{item}">
                 <div class="d-flex align-center justify-center" v-if="item.jewellerIds && item.jewellerIds.length">
                     <UtilUser
-                            :first-name="staffMap[item.jewellerIds[0]]?.name || $t('undefined')"
-                            :last-name="`${staffMap[item.jewellerIds[0]]?.nickname ? '('+ staffMap[item.jewellerIds[0]].nickname + ')' : ''}`"
-                            :avatar-url="staffMap[item.jewellerIds[0]]?.avatarUrl || ''"
+                        :first-name="staffMap[item.jewellerIds[0]]?.name || $t('undefined')"
+                        :last-name="`${staffMap[item.jewellerIds[0]]?.nickname ? '('+ staffMap[item.jewellerIds[0]].nickname + ')' : ''}`"
+                        :avatar-url="staffMap[item.jewellerIds[0]]?.avatarUrl || ''"
                     />
                     <span v-if="item.jewellerIds.length > 1">+{{ item.jewellerIds.length - 1 }}</span>
                 </div>
@@ -209,9 +220,9 @@ const actions: Action[] = [
                 <v-dialog width="auto">
                     <template v-slot:activator="{props}">
                         <v-btn
-                                variant="text"
-                                append-icon="mdi-information-variant"
-                                v-bind="props"
+                            variant="text"
+                            append-icon="mdi-information-variant"
+                            v-bind="props"
                         >
                             Detail
                         </v-btn>
@@ -222,19 +233,19 @@ const actions: Action[] = [
                             <v-divider></v-divider>
                             <v-card-text class="pa-1">
                                 <JewelryTableDetailByEntry
-                                        :items="item"
-                                        :height="550"
+                                    :items="item"
+                                    :height="550"
                                 />
                             </v-card-text>
                             <v-divider></v-divider>
                             <v-card-actions>
                                 <v-btn
-                                        @click="()=>{
+                                    @click="()=>{
                               isActive.value = false
                             }"
-                                        variant="text"
-                                        color="warning"
-                                        text="close"
+                                    variant="text"
+                                    color="warning"
+                                    text="close"
                                 ></v-btn>
                             </v-card-actions>
                         </v-card>
@@ -243,39 +254,39 @@ const actions: Action[] = [
             </template>
             <template v-slot:item.materialCode="{item}">
                 <UtilMaterialView
-                        v-if="entryCategoryMap[item.categoryId]?.isMaterialStrict"
-                        :code="item.materialCode"
-                        :level="item.netLevel"
+                    v-if="entryCategoryMap[item.categoryId]?.isMaterialStrict"
+                    :code="item.materialCode"
+                    :level="item.netLevel"
                 />
                 <span v-else>N/A</span>
             </template>
             <template v-slot:item.weightInit="{item}">
                 <EntryWeight
-                        :init="item.weightInit"
-                        :spare="item.weightSpare"
-                        :added="item.weightAdded"
-                        :jeweller="item.weightJeweller"
-                        :remaining="item.weightRemaining"
-                        :update="item.weightUpdate"
-                        :is-balance="false"
+                    :init="item.weightInit"
+                    :spare="item.weightSpare"
+                    :added="item.weightAdded"
+                    :jeweller="item.weightJeweller"
+                    :remaining="item.weightRemaining"
+                    :update="item.weightUpdate"
+                    :is-balance="false"
                 />
             </template>
             <template v-slot:item.totalProgress="{item}">
                 <div>
                     <v-progress-linear
-                            :color="progressColor(getTotalProgress(item.totalProgress, item.totalCount))"
-                            :model-value="getTotalProgress(item.totalProgress, item.totalCount)"
+                        :color="progressColor(getTotalProgress(item.totalProgress, item.totalCount))"
+                        :model-value="getTotalProgress(item.totalProgress, item.totalCount)"
                     ></v-progress-linear>
                     ({{ item.totalProgress }}/{{ item.totalCount }})
                 </div>
             </template>
             <template v-slot:item.action="{item}">
                 <UtilActions
-                        :item="item"
-                        :lists="actions"
+                    :item="item"
+                    :lists="actions"
                 />
             </template>
-
+            
             <template v-slot:no-data>
                 <div class="text-capitalize text-error font-weight-light">ទិន្នន័យរកមិនឃើញ!</div>
             </template>
@@ -285,93 +296,106 @@ const actions: Action[] = [
         </v-data-table-server>
         <div>
             <v-dialog
-                    v-model="dialogAccessory"
-                    width="auto"
-                    persistent
-                    no-click-animation
+                v-model="dialogGraph"
+                width="auto"
+                persistent
+                no-click-animation
+            >
+                <EntryGraph
+                    :entry="selectedItem"
+                    @close="dialogGraph=false"
+                />
+            </v-dialog>
+            <v-dialog
+                v-model="dialogAccessory"
+                width="auto"
+                persistent
+                no-click-animation
             >
                 <EntryAccessory
-                        :item="selectedItem"
-                        @close="dialogAccessory=false"
+                    :item="selectedItem"
+                    @close="dialogAccessory=false"
                 />
             </v-dialog>
             <v-dialog
-                    v-model="dialogReturn"
-                    width="auto"
-                    persistent
-                    no-click-animation
+                v-model="dialogReturn"
+                width="auto"
+                persistent
+                no-click-animation
             >
                 <EntryReturnMaterial
-                        :item="selectedItem"
-                        @close="dialogReturn=false"
+                    :item="selectedItem"
+                    @close="dialogReturn=false"
                 />
             </v-dialog>
             <v-dialog
-                    width="auto"
-                    v-model="dialogSwipe"
-                    persistent
+                width="auto"
+                v-model="dialogSwipe"
+                persistent
             >
                 <EntrySwipe/>
             </v-dialog>
             <v-dialog
-                    width="auto"
-                    v-model="dialogJeweller"
-                    persistent
+                width="auto"
+                v-model="dialogJeweller"
+                persistent
             >
-                <EntryJewellerUpsert :entry="selectedItem"/>
+                <EntryJewellerUpsert
+                    :entry="selectedItem"
+                    @close="dialogJeweller=false"
+                />
             </v-dialog>
             <v-dialog
-                    v-model="dialogRemove"
-                    width="auto"
-                    persistent
+                v-model="dialogRemove"
+                width="auto"
+                persistent
             >
                 <EntryDetailUpsert
-                        :item="selectedItem"
-                        @close="dialogRemove=false"
+                    :item="selectedItem"
+                    @close="dialogRemove=false"
                 />
             </v-dialog>
             <v-dialog
-                    v-model="dialogSpare"
-                    width="auto"
-                    persistent
+                v-model="dialogSpare"
+                width="auto"
+                persistent
             >
                 <EntrySpare
-                        :item="selectedItem"
-                        @close="dialogSpare = false"
+                    :item="selectedItem"
+                    @close="dialogSpare = false"
                 />
             </v-dialog>
             <v-dialog
-                    v-model="dialogClose"
-                    fullscreen
-                    persistent
-                    scrim="false"
+                v-model="dialogClose"
+                fullscreen
+                persistent
+                scrim="false"
             >
                 <EntryClose
-                        :item="selectedItem"
-                        @close="dialogClose=false"
+                    :item="selectedItem"
+                    @close="dialogClose=false"
                 />
             </v-dialog>
             <v-dialog
-                    v-model="dialogAddWeightItem"
-                    width="auto"
-                    persistent
+                v-model="dialogAddWeightItem"
+                width="auto"
+                persistent
             >
                 <EntryAddWeightByItem
-                        :item="selectedItem"
-                        @close="args => {
+                    :item="selectedItem"
+                    @close="args => {
               dialogAddWeightItem = false;
-
             }"
                 />
             </v-dialog>
             <v-dialog
-                    v-model="dialogNote"
-                    width="auto"
-                    persistent
+                v-model="dialogNote"
+                width="auto"
+                persistent
             >
                 <EntryNote
-                        :item="selectedItem"
-                        @close="dialogNote = false"
+                    :item="selectedItem"
+                    @close="dialogNote = false"
                 />
             </v-dialog>
         </div>
