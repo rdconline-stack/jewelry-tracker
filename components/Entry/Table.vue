@@ -3,7 +3,7 @@
 import type {Action} from "~/types/action";
 import type {Pagination} from "~/types/pagination";
 
-const staffMap = await useStaff().map();
+await useStaff().list();
 const filter = useState('entryFilter');
 const loading = useState('entryLoading', () => false);
 
@@ -174,14 +174,10 @@ const actions: Action[] = [
             </template>
             <template v-slot:item.id="{item}">
                 <span>{{ item.entryNumber }}</span>
-                <v-chip
-                    class="font-weight-bold"
-                    :color="entryCategoryMap[item.categoryId].color"
-                    :append-icon="entryCategoryMap[item.categoryId].icon"
-                    variant="tonal"
+                <LabelCategory
+                    :id="item.categoryId"
                     size="small"
-                >{{ entryCategoryMap[item.categoryId].title }}
-                </v-chip>
+                />
             </template>
             <template v-slot:item.createdAt="{value}">
                 <UtilDateView
@@ -207,13 +203,10 @@ const actions: Action[] = [
             
             </template>
             <template v-slot:item.jewellerIds="{item}">
-                <div class="d-flex align-center justify-center" v-if="item.jewellerIds && item.jewellerIds.length">
-                    <UtilUser
-                        :first-name="staffMap[item.jewellerIds[0]]?.name || $t('undefined')"
-                        :last-name="`${staffMap[item.jewellerIds[0]]?.nickname ? '('+ staffMap[item.jewellerIds[0]].nickname + ')' : ''}`"
-                        :avatar-url="staffMap[item.jewellerIds[0]]?.avatarUrl || ''"
+                <div class="d-flex justify-end" v-if="item.jewellerIds && item.jewellerIds.length">
+                    <LabelStaff
+                        :staffs="item.jewellerIds"
                     />
-                    <span v-if="item.jewellerIds.length > 1">+{{ item.jewellerIds.length - 1 }}</span>
                 </div>
             </template>
             <template v-slot:item.detail="{item}">

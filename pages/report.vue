@@ -12,9 +12,7 @@ const filter = ref<any>({
 provide('filter', filter);
 const selectType = ref<string>();
 const onFilter = () => {
-    console.log(filter.value);
     selectType.value = filter.value.type;
-    console.log(selectType.value)
 }
 </script>
 

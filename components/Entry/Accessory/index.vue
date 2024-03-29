@@ -12,7 +12,7 @@ const colors = ref({
 });
 provide('colors', colors);
 provide('item', props.item);
-const entryCategoryMap = await useEntryCategory().map();
+console.log(props.item)
 const emit = defineEmits(['close']);
 const selectSection = ref<'Material' | 'Stone'>('Material');
 const onChangeSection = (selected: 'Material' | 'Stone') => {
@@ -25,13 +25,10 @@ const onChangeSection = (selected: 'Material' | 'Stone') => {
         <v-card-title class="text-body-2 font-weight-bold">
             បន្ថែម/ទទួល គ្រឿងលើបញ្ជី(
             {{ item.entryNumber }}
-            <v-chip
+            <LabelCategory
+                :id="item.categoryId"
                 size="small"
-                class="font-weight-bold"
-                :append-icon="entryCategoryMap[item.categoryId].icon"
-                :text="entryCategoryMap[item.categoryId].title"
-                :color="entryCategoryMap[item.categoryId].color"
-            ></v-chip>
+            />
             )
         </v-card-title>
         <v-divider></v-divider>
