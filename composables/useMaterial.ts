@@ -1,15 +1,17 @@
 export const useMaterial = () => {
     const list = async (forceFetch: boolean = false) => {
         const materials = useState<any[]>('materials');
-        if(!materials.value || forceFetch){
-            const data= await useAuthFetch<any[]>('/api/material', {key: 'materials'});
+        if (!materials.value || forceFetch) {
+            const data = await useAuthFetch<any[]>('/api/material', {key: 'materials'});
             // @ts-ignore
             materials.value = (data || []).map(m => {
                 m.title = m.code + ' - ' + m.name;
                 return m;
             });
         }
-        const materialMap = useState<any>('materialMap', () => { return {}});
+        const materialMap = useState<any>('materialMap', () => {
+            return {}
+        });
         materials.value.forEach(l => {
             materialMap.value[l.id] = l;
         })
@@ -18,32 +20,82 @@ export const useMaterial = () => {
     const upsertHolder = async (body: any) => {
         return await useAuthFetch<any>('/api/inventory_holder', {body, method: 'put'});
     }
-    const listHolder= async (forceFetch: boolean = false) => {
+    const upsertHolderStock = async (body: any) => {
+        return await useAuthFetch<any>('/api/inventory_material', {body, method: 'put'});
+    }
+    const listHolder = async (forceFetch: boolean = false) => {
         const holders = useState<any[]>('holders');
-        if (!holders.value || forceFetch){
-            const data = await  useAuthFetch<any[]>('/api/inventory_holder', {key: 'holders'});
-            holders.value = (data  || []).map((m: any) => {
+        if (!holders.value || forceFetch) {
+            const data = await useAuthFetch<any[]>('/api/inventory_holder', {key: 'holders'});
+            holders.value = (data || []).map((m: any) => {
                 return m;
             })
         }
-        const holderMap = useState<any>('materialMap', () => { return {}});
+        const holderMap = useState<any>('materialMap', () => {
+            return {}
+        });
         holders.value.forEach(h => {
             holderMap.value[h.id] = h;
         })
         return holders;
-    }
+    };
+
     const map = async () => {
         const materialMap = useState<any>('materialMap');
-        if(!materialMap.value) {
+        if (!materialMap.value) {
             materialMap.value = {};
             await list();
         }
         return materialMap;
     };
+    const listCategory = async (forceFetch: boolean = true) => {
+        const materialInventories = useState<any[]>('materialCategory');
+        if (!materialInventories.value || forceFetch) {
+            const data = await useAuthFetch<any[]>('/api/inventory_material_category', {key: 'materialCategory'});
+            materialInventories.value = (data || []).map((m: any) => {
+                return m;
+            })
+        }
+        const materialInventoryMap = useState<any>('materialCategoryMap', () => {
+            return {}
+        });
+        materialInventories.value.forEach(h => {
+            materialInventoryMap.value[h.id] = h;
+        });
+        return materialInventories;
+    }
+    const categoryCategoryMap = async () => {
+        const materialCategoryMap = useState<any>('materialCategoryMap');
+        if (!materialCategoryMap.value) {
+            materialCategoryMap.value = {};
+            await listCategory();
+        }
+        return materialCategoryMap;
+    }
+    const listInventoryMaterial = async (forceFetch: true, params: any) => {
+        const materialInventories = useState<any[]>('materialInventories');
+        if (!materialInventories.value || forceFetch) {
+            const data = await useAuthFetch<any[]>('/api/material_all', {key: 'materialInventories', params: params});
+            materialInventories.value = (data || []).map((m: any) => {
+                return m;
+            })
+        }
+        const materialInventoryMap = useState<any>('materialMap', () => {
+            return {}
+        });
+        materialInventories.value.forEach(h => {
+            materialInventoryMap.value[h.id] = h;
+        });
+        return materialInventories;
+    }
     return ({
         list,
         listHolder,
         upsertHolder,
-        map
+        upsertHolderStock,
+        listInventoryMaterial,
+        listCategory,
+        map,
+        categoryCategoryMap
     });
 }

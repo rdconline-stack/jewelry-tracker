@@ -1,43 +1,62 @@
 <script setup lang="ts">
+import {netLevels} from "~/types/util";
+
 interface Props {
     type: 'EDIT' | 'ADD';
     item?: any;
 }
 
+type SubmitData = {
+    userId: number | null;
+    categoryId: string | null;
+    title: string | null;
+    materialCode: string | null;
+    netLevel: number | null
+    initialQuantity: number| null
+}
 const prop = defineProps<Props>();
 const submitData = ref<SubmitData>({
-    tag: null,
+    userId: null,
+    categoryId: null,
     title: null,
     materialCode: null,
-    netLevel: null
+    netLevel: null,
+    initialQuantity: null
 });
 if (prop.type === 'EDIT') {
-    submitData.value.tag = prop.item.tag;
+    submitData.value.categoryId = prop.item.categoryId;
     submitData.value.title = prop.item.title;
     submitData.value.materialCode = prop.item.materialCode;
     submitData.value.netLevel = prop.item.netLevel;
 } else if (prop.type === 'ADD') {
-    console.log('add mode')
+    console.warn('add mode')
 }
 const emit = defineEmits(['close']);
-const tags = ref<String[]>(['លួស', 'ទង'])
-type SubmitData = {
-    tag: string | null;
-    title: string | null;
-    materialCode: string | null;
-    netLevel: number | null;
-}
+const itemAccount = inject<any>('itemAccount');
+const tags = ref<any[]>([]);
+const netLevel = netLevels;
 const loading = ref(false);
-const materialCodeList = ref(['K', 'S', 'KW'])
+const materialCodeList = await useMaterial().list();
 const validateDisable = computed(() => {
-    return submitData.value.tag == null || submitData.value.netLevel == null || submitData.value.netLevel < 0 || submitData.value.netLevel > 100
-})
-const onSubmit = () => {
+    return submitData.value.categoryId == null
+            || submitData.value.netLevel == null
+            || submitData.value.netLevel < 0
+            || submitData.value.netLevel > 100
+});
+const getCategoryList = async () => {
+    const categoryMaterialList = await useMaterial().listCategory(true);
+    if (categoryMaterialList) {
+        tags.value = categoryMaterialList.value;
+    }
+}
+const onSubmit = async () => {
+    submitData.value.userId = itemAccount.userId;
     loading.value = true;
-    setInterval(() => {
-        emit('close', submitData);
-        loading.value = false
-    }, 700);
+    const res = await useMaterial().upsertHolderStock(submitData);
+    loading.value = false
+    if (res){
+        emit('close');
+    }
 }
 const onSubmitUpdate = () => {
     loading.value = true;
@@ -46,6 +65,12 @@ const onSubmitUpdate = () => {
         loading.value = false
     }, 700);
 }
+onMounted(() => {
+    getCategoryList()
+})
+watchEffect(() => {
+    console.log('Inject:', itemAccount)
+})
 </script>
 
 <template>
@@ -72,7 +97,8 @@ const onSubmitUpdate = () => {
                 chips
                 class="font-weight-bold"
                 :items="tags"
-                v-model="submitData.tag"
+                item-value="id"
+                v-model="submitData.categoryId"
             ></v-select>
             <v-text-field
                 variant="outlined"
@@ -81,38 +107,39 @@ const onSubmitUpdate = () => {
                 v-model="submitData.title"
             ></v-text-field>
             <div class="d-flex flex-row ga-2">
-                <v-sheet width="170">
+                <v-sheet width="180">
                     <v-select
                         variant="outlined"
                         density="comfortable"
                         clearable
                         label="ធាតុ"
+                        item-value="code"
                         :items="materialCodeList"
                         v-model="submitData.materialCode"
+                        
                     ></v-select>
                 </v-sheet>
                 <v-sheet class="flex-fill">
-                    <v-text-field
+                    <v-select
                         variant="outlined"
                         density="comfortable"
                         type="number"
                         label="កម្រិត"
-                        hide-spin-buttons
-                        reverse
+                        suffix="%"
+                        :items="netLevels"
                         :disabled="!submitData.materialCode"
-                        :rules="[
-                            v => !!v || 'មិនអាចគ្មានតួលេខ',
-                            v => v > 0 || 'មិនអាចតូចជាងសូន្យ',
-                            v => v <= 100 || 'មិនអាចធំជាង 100 %'
-                        ]"
                         v-model.number="submitData.netLevel"
                     >
-                        <template #append-inner>
-                            %
-                        </template>
-                    </v-text-field>
+                    </v-select>
                 </v-sheet>
             </div>
+            <v-text-field
+                variant="outlined"
+                density="comfortable"
+                label="ស្តុក"
+                v-model.number="submitData.initialQuantity"
+                type=number
+            ></v-text-field>
         </v-card-text>
         <v-divider></v-divider>
         <v-card-actions>
