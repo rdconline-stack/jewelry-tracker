@@ -1,17 +1,9 @@
 <script setup lang="ts">
-import type {IntRange} from "~/types/util";
 
 interface Props {
     account: any;
 }
 
-type ItemData = {
-    title: string;
-    current: number;
-    materialCode: 'K' | 'S' | 'KW' | never;
-    netLevel: IntRange<0, 101>;
-    tag: string;
-}
 type ActionButton = {
     title: string;
     icon?: string;
@@ -21,42 +13,15 @@ type ActionButton = {
 }
 const props = defineProps<Props>();
 const emits = defineEmits(['close']);
-
-const items = ref<ItemData[]>([
-    {
-        netLevel: 99,
-        title: 'ស្តុក',
-        materialCode: 'K',
-        current: 235,
-        tag: 'លួស',
-    },
-    {
-        title: 'ស្តុកលស់ 70%',
-        materialCode: 'KW',
-        netLevel: 100,
-        current: 53,
-        tag: 'លួស'
-    },
-    {
-        title: 'ក្រវិលទង',
-        materialCode: 'KW',
-        netLevel: 70,
-        current: 234,
-        tag: 'ទង'
-    },
-
-]);
-
+provide('itemAccount', props.account);
+const items = ref<any[]>([]);
+const loading = ref(false)
 const dialog = ref(false);
 const dialogAddStock = ref(false);
 const dialogTransferOut = ref(false);
 const dialogTransferAccept = ref(false);
-const selectedData = ref<ItemData>();
+const selectedData = ref<any>();
 const toggleButton = ref(0)
-const onSelectItem = (item: any) => {
-    selectedData.value = item;
-    console.log(selectedData);
-};
 const selectedTypeForm = ref<String>('');
 const actions = ref<ActionButton[]>([
     {
@@ -105,8 +70,24 @@ const actionAddButton = ref<ActionButton[]>([
             dialog.value = true;
         }
     },
-])
-
+]);
+const categoryMap = await useMaterial().categoryCategoryMap();
+const getMaterialInventory = async () => {
+    loading.value = true
+    const data = await useMaterial().listInventoryMaterial(true, {userId: props.account.userId});
+    if (data) {
+        items.value = data.value;
+    }
+}
+const onSelectItem = (item: any) => {
+    selectedData.value = item;
+};
+onMounted(() => {
+    getMaterialInventory();
+})
+watchEffect(() => {
+    console.log('Category Map', categoryMap)
+})
 </script>
 
 <template>
@@ -122,10 +103,10 @@ const actionAddButton = ref<ActionButton[]>([
                 class="font-weight-bold"
             >
                 <template #prepend>
-                    {{ account.name }}
+                    {{ `${account.firstname} ${account.lastname}` }}
                 </template>
                 <v-avatar end>
-                    <v-img :src="account.avatarUrl"></v-img>
+                    <UtilImage size="30" :src="account.coverbackground"/>
                 </v-avatar>
             </v-chip>
             <v-spacer></v-spacer>
@@ -162,15 +143,26 @@ const actionAddButton = ref<ActionButton[]>([
                 <MaterialFormStockItem
                     :type="selectedTypeForm"
                     :item="selectedData"
-                    @close="dialog = false"
+                    @close="args => {
+                        dialog= false
+                        getMaterialInventory()
+                    }"
                 />
             </v-dialog>
         </v-toolbar>
         <v-card-text class="d-flex flex-row pa-0">
             <div class="bg-indigo-lighten-5 flex-fill">
                 <v-data-iterator
+                    :items-per-page="items.length"
                     :items="items"
+                    :loading="loading"
                 >
+                    <template #no-data>
+                        <div class="pa-5  text-center">
+                            {{ $t('noData') }}
+                            <v-icon>mdi-cancel</v-icon>
+                        </div>
+                    </template>
                     <template v-slot:default="{ items }">
                         <div class="d-flex flex-wrap pa-2 ga-2">
                             <template v-for="item in items">
@@ -182,8 +174,13 @@ const actionAddButton = ref<ActionButton[]>([
                                     @click="onSelectItem(item.raw)"
                                 >
                                     <v-card-title class="text-body-1">
-                                        <v-chip label size="small" class="font-weight-bold" variant="elevated"
-                                                color="indigo-lighten-5">{{ item.raw.tag }}
+                                        <v-chip label size="small"
+                                                class="font-weight-bold"
+                                                variant="elevated"
+                                                v-if="item.raw.categoryId"
+                                                color="indigo-lighten-5"
+                                                elevation="1"
+                                        >{{ categoryMap[item.raw.categoryId].title }}
                                         </v-chip>
                                         {{ item.raw.title }}
                                     </v-card-title>
@@ -194,7 +191,7 @@ const actionAddButton = ref<ActionButton[]>([
                                             :code="item.raw.materialCode"
                                         />
                                         <v-spacer></v-spacer>
-                                        <div>ស្តុក៖ <b>{{ item.raw.current }}</b></div>
+                                        <div>ស្តុក៖ <b>{{ item.raw.quantity }}</b></div>
                                     </v-card-actions>
                                 </v-card>
                             </template>
