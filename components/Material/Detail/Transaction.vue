@@ -6,44 +6,6 @@ interface Props {
     selected?: any
 }
 
-interface ItemData {
-    type: string;
-    weightLatest: number;
-    weightExecute: number;
-    createdAt: string;
-    createdBy: number;
-}
-
-const items = ref<ItemData[]>([
-    {
-        type: 'ផ្តល់ជាង',
-        weightLatest: 200,
-        weightExecute: -20,
-        createdAt: '2023-10-04T15:58:06.326899+07:00',
-        createdBy: 34,
-    },
-    {
-        type: 'បន្ថែមស្តុក',
-        weightLatest: 180,
-        weightExecute: 200,
-        createdAt: '2023-10-04T15:58:06.326899+07:00',
-        createdBy: 16,
-    },
-    {
-        type: 'ផ្ទេរចូល',
-        weightLatest: 380,
-        weightExecute: 200,
-        createdAt: '2023-10-04T15:58:06.326899+07:00',
-        createdBy: 16,
-    },
-    {
-        type: 'ផ្ទេរចេញ',
-        weightLatest: 180,
-        weightExecute: -200,
-        createdAt: '2023-10-04T15:58:06.326899+07:00',
-        createdBy: 16,
-    },
-])
 const props = defineProps<Props>()
 const headers = ref<Header[]>([
     {
@@ -54,24 +16,24 @@ const headers = ref<Header[]>([
     },
     {
         title: 'ប្រភេទ',
-        key: 'type',
+        key: 'kind',
         sortable: false,
     },
     {
-        title: 'ស្តុកចុងក្រោយ',
-        key: 'weightLatest',
+        title: 'ស្តុកដើមគ្រា',
+        key: 'earlyQuantity',
         sortable: false,
         align: 'center'
     },
     {
         title: 'ស្តុកប្រតិបត្តិការណ៍',
-        key: 'weightExecute',
+        key: 'quantity',
         sortable: false,
         align: 'center'
     },
     {
         title: 'បង្កើតដោយ',
-        key: 'createdBy',
+        key: 'createdByProfile',
         sortable: false,
         align: 'end'
     },
@@ -82,14 +44,54 @@ const headers = ref<Header[]>([
         align: 'end'
     }
 ]);
+const serverItems = ref<any[]>()
+const loading = ref(false);
+const filter = ref<any>({
+    materialId: null
+});
+const serverPagination = ref<any>();
+const totalRecords = ref<Number>(0)
+const itemsPerPage = ref(25);
 const staffMap = await useStaff().map();
+const serverSummary = ref(null);
+const loadItems = async () => {
+    loading.value = true;
+    filter.value.materialId = props.selected.id;
+    const {records, pagination, summary} = await useMaterial().listTransactionMaterial(filter.value || {})
+    if (records) {
+        serverItems.value = records || [];
+    }
+    if (serverPagination) {
+        serverPagination.value = pagination;
+        totalRecords.value = serverPagination.value.totalRecord;
+    }
+    if (summary) {
+        serverSummary.value = summary;
+    }
+    loading.value = false;
+}
+const onPrintData = () => {
+    alert('Print Transaction!')
+}
+watchEffect(async () => {
+    if (props.selected) {
+        await loadItems();
+    }
+})
+
 </script>
 
 <template>
-    <v-data-table-virtual
+    <v-data-table-server
         :headers="headers"
         :height="$vuetify.display.height - height"
-        :items="items"
+        :items="serverItems"
+        :items-length="totalRecords"
+        :loading="loading"
+        :items-per-page="itemsPerPage"
+        show-expand
+        loading-text="loading data...."
+        fixed-header
     >
         <template #top>
             <slot name="head"></slot>
@@ -98,44 +100,87 @@ const staffMap = await useStaff().map();
         <template #item.index="{index}">
             <b>{{ index + 1 }}.</b>
         </template>
+        <template #loading>
+            <v-skeleton-loader type="table-row@1"></v-skeleton-loader>
+        </template>
         <template #no-data>
             <div>មិនមានប្រតិបត្តិការណ៍</div>
         </template>
         <template #item.type="{value}">
             <v-chip
+                v-if="value"
                 label
                 :text="value"
                 size="small"
                 class="font-weight-bold"
             ></v-chip>
         </template>
-        <template #item.weightLatest="{value}">
-            <div class="font-weight-bold text-indigo text-body-1">{{ value }}</div>
-        </template>
-        <template #item.weightExecute="{value}">
+        <template #item.quantity="{value}">
             <div
+                class="font-weight-bold"
                 :class="value > 0 ? 'text-indigo' : 'text-error'"
             >
                 <span v-if="value > 0">+</span>
                 {{ value }}
             </div>
         </template>
-        <template #item.createdBy="{value}">
-            <UtilUser
-                class="my-1"
-                :first-name="staffMap[value]?.name || $t('undefined')"
-                :last-name="`${staffMap[value]?.nickname ? '('+ staffMap[value].nickname + ')' : ''}`"
-                :avatar-url="staffMap[value]?.avatarUrl || ''"
-            />
+        <template #item.createdByProfile="{value}">
+            <div class="d-flex justify-end">
+                <UtilUser
+                    class="my-1"
+                    :first-name="value.firstname"
+                    :last-name="value.lastname"
+                    :avatar-url="value.coverbackground"
+                />
+            </div>
         </template>
         <template #item.createdAt="{value}">
-            <UtilDateView
-                :date="value"
-                format="DD/MM/YYYY hh:mm"
-                class="text-end text-caption"
-            />
+            <div class="d-flex justify-end">
+                
+                <UtilDateView
+                    :date="value"
+                    format="DD/MM/YYYY hh:mm"
+                    class="text-end text-caption"
+                />
+            </div>
         </template>
-    </v-data-table-virtual>
+        <template v-slot:expanded-row="{ columns, item }">
+            <tr>
+                <td :colspan="columns.length">
+                    <div class="d-flex justify-space-between align-center">
+                        <div>
+                            <UtilImage
+                                :height="80"
+                                :cover="true"
+                                :dialog="true"
+                                :width="120"
+                                :src="item.photoUrls"
+                            />
+                        </div>
+                        <div>
+                            <UtilNoteView
+                                :width="500"
+                                :height="80"
+                                :note="item.description"
+                            />
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </template>
+        <template #footer.prepend>
+            <v-divider></v-divider>
+            <div class="pa-1 d-flex align-center">
+                <v-btn
+                    variant="text"
+                    append-icon="mdi-printer"
+                    @click="onPrintData"
+                >Print
+                </v-btn>
+                |
+            </div>
+        </template>
+    </v-data-table-server>
 </template>
 
 <style scoped>

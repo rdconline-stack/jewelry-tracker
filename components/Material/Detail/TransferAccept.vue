@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type {Header} from "~/types/type";
+
 interface Props {
     item: any
 }
+
 type ItemDataType = {
     sender: number;
     senderAt: string;
@@ -14,9 +16,9 @@ type ItemDataType = {
     acceptedBy: number | null;
     acceptedAt: string | null;
 }
-const dialog = ref(false);
 const props = defineProps<Props>();
 const emits = defineEmits(['close']);
+const dialog = ref(false);
 const loading = ref(false);
 const headers = ref<Header[]>([
     {
@@ -27,7 +29,7 @@ const headers = ref<Header[]>([
     },
     {
         title: 'អ្នកផ្ទេរ',
-        key: 'sender',
+        key: 'createdByProfile',
         align: 'center',
         sortable: false,
         width: 180
@@ -58,36 +60,36 @@ const headers = ref<Header[]>([
         align: 'end',
     }
 ]);
-const items = ref<ItemDataType[]>([
-    {
-        sender: 11,
-        senderAt: '2024-03-04T15:58:06.326899+07:00',
-        title: 'លួសទឹក 70%',
-        tag: 'លួស',
-        materialCode: 'K',
-        netLevel: 70,
-        weightTransfer: 500,
-        acceptedAt: '2024-03-04T15:58:06.326899+08:00',
-        acceptedBy: 12
-    },
-    {
-        sender: 13,
-        senderAt: '2024-03-04T15:58:06.326899+07:00',
-        title: 'លួសទឹក 70%',
-        tag: 'លួស',
-        materialCode: 'K',
-        netLevel: 70,
-        weightTransfer: 238,
-        acceptedAt: null,
-        acceptedBy: null
+const filter = ref<any>();
+const serverItems = ref<any[]>([]);
+const items = ref<ItemDataType[]>([]);
+const serverPagination = ref<any>();
+const totalRecords = ref<Number>(0);
+const serverSummary = ref<any>();
+const loadItems = async () => {
+    loading.value = true;
+    const {records, pagination, summary} = await useMaterial().listMaterialTransfer(filter.value || {})
+    if (records) {
+        serverItems.value = records || [];
     }
-]);
+    if (serverPagination) {
+        serverPagination.value = pagination;
+        totalRecords.value = serverPagination.value.totalRecord;
+    }
+    if (summary) {
+        serverSummary.value = summary;
+    }
+    loading.value = false;
+}
 const staffMap = await useStaff().map();
 const selectedItem = ref<ItemDataType>();
-const onAccept = (item:ItemDataType) => {
+const onAccept = (item: ItemDataType) => {
     dialog.value = true
     selectedItem.value = item
 }
+onMounted(async ()=> {
+     await loadItems();
+})
 const onSubmitAccept = () => {
 
 }
@@ -108,7 +110,7 @@ const onSubmitAccept = () => {
                 height="500"
                 :loading="loading"
                 :headers="headers"
-                :items="items"
+                :items="serverItems"
                 loading-text="កំពុងដំណើរការ"
                 no-data-text="គ្មានទិន្នន័យ"
             >
@@ -131,7 +133,7 @@ const onSubmitAccept = () => {
                 </template>
                 <template #item.info="{item}">
                     <v-card class="pa-2 d-flex flex-column align-start" elevation="5" height="60" max-width="300">
-                        <div class="pl-2 pb-1"><b>{{item.tag}}-</b><span>{{item.title}}</span></div>
+                        <div class="pl-2 pb-1"><b>{{ item.tag }}-</b><span>{{ item.title }}</span></div>
                         <UtilMaterialView
                             :code="item.materialCode"
                             :level="item.netLevel"
@@ -139,7 +141,7 @@ const onSubmitAccept = () => {
                     </v-card>
                 </template>
                 <template #item.weightTransfer="{value}">
-                    <b>{{value}}</b>
+                    <b>{{ value }}</b>
                 </template>
                 <template #item.action="{item}">
                     <div v-if="item.acceptedAt" class="d-flex flex-row ga-2 align-center">
