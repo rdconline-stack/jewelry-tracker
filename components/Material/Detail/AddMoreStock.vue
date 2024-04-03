@@ -2,35 +2,59 @@
 interface Props {
     item: any
 }
+
 const props = defineProps<Props>();
 const emits = defineEmits(['close']);
 const loading = ref(false);
 const submitData = ref<any>({
-    photoUrl: null,
-    weightAdd: null,
-    description: null
+    materialId: null,
+    photoUrls: null,
+    quantity: null,
+    note: null
 });
-const onSubmit = () => {
+const categoryMap = await useMaterial().categoryCategoryMap();
+const onSubmit = async () => {
     loading.value = true;
-    setInterval(()=> {
-        loading.value = false;
-        emits('close', submitData);
-    }, 700)
+    if (props.item.id) {
+        submitData.value.materialId = props.item.id
+    }
+    const res = await useMaterial().upsertMaterialStock(submitData);
+    console.log('Upsert Stock', res);
+    if (res) {
+        emits('close', res)
+    }
+    loading.value = false
 }
+
 </script>
 
 <template>
     <v-card>
-        <v-card-title class="font-weight-bold text-body-2">
-            បន្ថែមស្តុកទៅលើ ({{item?.title}})
+        <v-card-title class="font-weight-bold text-body-2 d-flex align-center">
+            
+            បន្ថែមស្តុកទៅលើ
+            <v-chip label size="small"
+                    class="font-weight-bold"
+                    variant="elevated"
+                    v-if="item.categoryId"
+                    color="indigo-lighten-5"
+                    elevation="1"
+            >{{ categoryMap[item.categoryId].title }}
+            </v-chip>
+            <span v-if="item.title">({{ item.title }})</span>
+            <UtilMaterialView
+                :level="item.netLevel"
+                :code="item.materialCode"
+            />
         </v-card-title>
         <v-divider></v-divider>
         <v-card-text class="pa-2">
-            <div class="d-flex justify-center align-center mb-5" >
-                <UtilUploadSingleImage
+            <div class="d-flex justify-center align-center mb-5">
+                <UtilViewUpload
+                    :crop="true"
                     width="200"
-                    @selected="args => {
-                        submitData.photoUrl = args
+                    @uploaded="args => {
+                        submitData.photoUrls = args
                     }"
                 />
             </div>
@@ -38,13 +62,13 @@ const onSubmit = () => {
                 variant="outlined"
                 type="number"
                 label="ទម្ងន់"
-                v-model="submitData.weight"
+                v-model.number="submitData.quantity"
             ></v-text-field>
             <v-textarea
                 rows="2"
                 variant="outlined"
                 label="Description"
-                v-model="submitData.description"
+                v-model="submitData.note"
             ></v-textarea>
         </v-card-text>
         <v-divider></v-divider>
@@ -60,8 +84,9 @@ const onSubmit = () => {
                 variant="elevated"
                 elevation="5"
                 text="submit"
-                append-icon="mdi-plus-thick"
-                :disabled="!submitData.weight || submitData.weight <= 0"
+                append-icon="mdi-arrow-down"
+                color="success"
+                :disabled="!submitData.quantity"
                 :loading="loading"
                 @click="onSubmit"
             ></v-btn>

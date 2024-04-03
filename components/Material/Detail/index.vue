@@ -82,12 +82,11 @@ const getMaterialInventory = async () => {
 const onSelectItem = (item: any) => {
     selectedData.value = item;
 };
+
 onMounted(() => {
     getMaterialInventory();
 })
-watchEffect(() => {
-    console.log('Category Map', categoryMap)
-})
+
 </script>
 
 <template>
@@ -167,8 +166,8 @@ watchEffect(() => {
                         <div class="d-flex flex-wrap pa-2 ga-2">
                             <template v-for="item in items">
                                 <v-card
-                                    :class="item.raw.title === selectedData?.title ? 'bg-lime-lighten-5' : ''"
-                                    :elevation="item.raw.title === selectedData?.title ? 5 : 1"
+                                    :class="item.raw.id === selectedData?.id ? 'bg-lime-lighten-5' : ''"
+                                    :elevation="item.raw.id === selectedData?.id ? 5 : 1"
                                     width="210"
                                     elevation="2"
                                     @click="onSelectItem(item.raw)"
@@ -186,12 +185,20 @@ watchEffect(() => {
                                     </v-card-title>
                                     <v-divider></v-divider>
                                     <v-card-actions>
-                                        <UtilMaterialView
-                                            :level="item.raw.netLevel"
-                                            :code="item.raw.materialCode"
-                                        />
-                                        <v-spacer></v-spacer>
-                                        <div>ស្តុក៖ <b>{{ item.raw.quantity }}</b></div>
+                                        <div class="d-flex flex-column align-start justify-center align-content-center">
+                                            <UtilMaterialView
+                                                :level="item.raw.netLevel"
+                                                :code="item.raw.materialCode"
+                                            />
+                                            <v-spacer></v-spacer>
+                                            <div class="d-flex flex-row align-center justify-space-between">
+                                                <div>ស្តុក៖ {{ item.raw.quantity }}</div>
+                                                <div class="text-error text-end" v-if="item.raw.frozenQuantity > 0">
+                                                    <v-icon>mdi-snowflake</v-icon>
+                                                    ({{ item.raw.frozenQuantity }})
+                                                </div>
+                                            </div>
+                                        </div>
                                     </v-card-actions>
                                 </v-card>
                             </template>
@@ -199,20 +206,33 @@ watchEffect(() => {
                     </template>
                 </v-data-iterator>
             </div>
-            <v-sheet width="800" class="pa-0" border>
+            <v-sheet width="950" class="pa-0" border>
                 <div v-if="!selectedData" class="pa-5 font-weight-light text-indigo text-center">
                     ជ្រើសរើសស្តុកដើម្បីមើលពត៏មាន
                 </div>
                 <MaterialDetailTransaction
                     v-if="selectedData"
-                    :height="128"
+                    :height="195"
                     :selected="selectedData"
                 >
                     <template #head>
                         <div class="d-flex align-center">
-                            <div class="pa-5">
+                            <div class="pa-5 d-flex ga-2 align-center">
                                 <span>តារាងប្រតិបត្តិការណ៍</span>
-                                <strong v-if="selectedData">({{ selectedData?.title }})</strong>
+                                <v-chip
+                                    v-if="selectedData.categoryId"
+                                    label size="small"
+                                    class="font-weight-bold"
+                                    variant="elevated"
+                                    color="indigo-lighten-5"
+                                    elevation="1"
+                                >{{ categoryMap[selectedData?.categoryId].title }}
+                                </v-chip>
+                                <strong v-if="selectedData.title">({{ selectedData?.title }})</strong>
+                                <UtilMaterialView
+                                    :level="selectedData.netLevel"
+                                    :code="selectedData.materialCode"
+                                />
                             </div>
                             <div class="flex-fill text-end pt-1 pr-2">
                                 <v-btn-group
@@ -253,20 +273,23 @@ watchEffect(() => {
         >
             <MaterialDetailAddMoreStock
                 :item="selectedData"
-                @close="args => {
-                    dialogAddStock = false;
+                @close="
+                arg => {
+                  getMaterialInventory()
+                  dialogAddStock = false
                 }"
             />
         </v-dialog>
         <v-dialog
             v-model="dialogTransferOut"
             persistent
-            width="320"
+            max-width="400"
         >
             <MaterialDetailTransferOut
                 :item="selectedData"
-                @close="args => {
-                    dialogTransferOut = false
+                @close="arg => {
+                    getMaterialInventory();
+                    dialogTransferOut = false;
                 }"
             />
         </v-dialog>

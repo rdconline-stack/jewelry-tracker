@@ -1,3 +1,5 @@
+import type {PaginatedData} from "~/types/pagination";
+
 export const useMaterial = () => {
     const list = async (forceFetch: boolean = false) => {
         const materials = useState<any[]>('materials');
@@ -22,6 +24,12 @@ export const useMaterial = () => {
     }
     const upsertHolderStock = async (body: any) => {
         return await useAuthFetch<any>('/api/inventory_material', {body, method: 'put'});
+    }
+    const createTransferMaterial = async (body: any) => {
+        return await useAuthFetch<any>('/api/inventory_material_transfer', {body, method: 'post'});
+    }
+    const upsertMaterialStock = async (body: any) => {
+        return await useAuthFetch<any>('/api/inventory_material_stock', {body, method: 'put'});
     }
     const listHolder = async (forceFetch: boolean = false) => {
         const holders = useState<any[]>('holders');
@@ -64,6 +72,16 @@ export const useMaterial = () => {
         });
         return materialInventories;
     }
+    const listTransactionMaterial = async (filter: any): Promise<PaginatedData<any>> => {
+        return await useAuthFetch<PaginatedData<any>>('/api/inventory_material_transaction', {
+            params: filter
+        });
+    };
+    const listMaterialTransfer = async (filter: any): Promise<PaginatedData<any>> => {
+        return await useAuthFetch<PaginatedData<any>>('/api/inventory_material_list_transfer', {
+            params: filter
+        });
+    };
     const categoryCategoryMap = async () => {
         const materialCategoryMap = useState<any>('materialCategoryMap');
         if (!materialCategoryMap.value) {
@@ -93,8 +111,12 @@ export const useMaterial = () => {
         listHolder,
         upsertHolder,
         upsertHolderStock,
+        upsertMaterialStock,
+        createTransferMaterial,
         listInventoryMaterial,
+        listTransactionMaterial,
         listCategory,
+        listMaterialTransfer,
         map,
         categoryCategoryMap
     });
