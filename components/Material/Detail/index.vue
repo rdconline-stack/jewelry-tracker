@@ -19,6 +19,7 @@ const loading = ref(false)
 const dialog = ref(false);
 const dialogAddStock = ref(false);
 const dialogTransferOut = ref(false);
+const dialogTransferOutDetail = ref(false);
 const dialogTransferAccept = ref(false);
 const selectedData = ref<any>();
 const toggleButton = ref(0)
@@ -53,6 +54,14 @@ const actions = ref<ActionButton[]>([
 ]);
 const actionAddButton = ref<ActionButton[]>([
     {
+        title: 'តារាងផ្ទេរចេញ',
+        icon: 'mdi-transfer-up',
+        showBadge: true,
+        onClick() {
+            dialogTransferOutDetail.value = true;
+        }
+    },
+    {
         title: 'ទទួលត្រលប់',
         icon: 'mdi-transfer-down',
         showBadge: true,
@@ -82,7 +91,10 @@ const getMaterialInventory = async () => {
 const onSelectItem = (item: any) => {
     selectedData.value = item;
 };
-
+const closeTransferAccept = async () => {
+    dialogTransferAccept.value = false;
+    await getMaterialInventory();
+}
 onMounted(() => {
     getMaterialInventory();
 })
@@ -275,7 +287,7 @@ onMounted(() => {
                 :item="selectedData"
                 @close="
                 arg => {
-                  getMaterialInventory()
+                  getMaterialInventory();
                   dialogAddStock = false
                 }"
             />
@@ -294,15 +306,23 @@ onMounted(() => {
             />
         </v-dialog>
         <v-dialog
+            v-model="dialogTransferOutDetail"
+            persistent
+            width="auto"
+        >
+            <MaterialDetailTransferOutDetail
+                :item="account"
+                @close="dialogTransferOutDetail = false"
+            />
+        </v-dialog>
+        <v-dialog
             v-model="dialogTransferAccept"
             persistent
             width="auto"
         >
             <MaterialDetailTransferAccept
-                :item="selectedData"
-                @close="args => {
-                    dialogTransferAccept = false
-                }"
+                :item="account"
+                @close="closeTransferAccept"
             />
         </v-dialog>
     </div>

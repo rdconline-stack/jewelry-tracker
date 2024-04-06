@@ -5,17 +5,6 @@ interface Props {
     item: any
 }
 
-type ItemDataType = {
-    sender: number;
-    senderAt: string;
-    title: string;
-    tag: string;
-    materialCode: string;
-    netLevel: number;
-    weightTransfer: number;
-    acceptedBy: number | null;
-    acceptedAt: string | null;
-}
 const props = defineProps<Props>();
 const emits = defineEmits(['close']);
 const dialog = ref(false);
@@ -36,9 +25,15 @@ const headers = ref<Header[]>([
     },
     {
         title: 'កាលបរិច្ឆេទផ្ទេរ',
-        key: 'senderAt',
+        key: 'createdAt',
         align: 'start',
         sortable: false,
+    },
+    {
+        title: 'រូបភាព',
+        key: 'photoUrls',
+        sortable: false,
+        align: 'center',
     },
     {
         title: 'ពតិមានគ្រឿងផ្ទេរ',
@@ -49,7 +44,7 @@ const headers = ref<Header[]>([
     },
     {
         title: 'ទម្ងន់ផ្ទេរ',
-        key: 'weightTransfer',
+        key: 'quantity',
         sortable: false,
         align: 'center',
     },
@@ -60,13 +55,16 @@ const headers = ref<Header[]>([
         align: 'end',
     }
 ]);
-const filter = ref<any>();
+const categoryMap = await useMaterial().categoryCategoryMap();
+const filter = ref<any>({
+    toUserId: null
+});
 const serverItems = ref<any[]>([]);
-const items = ref<ItemDataType[]>([]);
 const serverPagination = ref<any>();
 const totalRecords = ref<Number>(0);
 const serverSummary = ref<any>();
 const loadItems = async () => {
+    filter.value.toUserId = props.item.userId;
     loading.value = true;
     const {records, pagination, summary} = await useMaterial().listMaterialTransfer(filter.value || {})
     if (records) {
@@ -81,17 +79,20 @@ const loadItems = async () => {
     }
     loading.value = false;
 }
-const staffMap = await useStaff().map();
-const selectedItem = ref<ItemDataType>();
-const onAccept = (item: ItemDataType) => {
-    dialog.value = true
-    selectedItem.value = item
+const selectedItem = ref<any>();
+const onAccept = (item: any) => {
+    selectedItem.value = item;
+    dialog.value = true;
 }
-onMounted(async ()=> {
-     await loadItems();
+onMounted(async () => {
+    await loadItems();
 })
-const onSubmitAccept = () => {
-
+const onSubmitAccept = async () => {
+    if (selectedItem.value){
+        const res = await useMaterial().updateTransfer({id: selectedItem.value.id, isAccepted: true});
+        dialog.value = false;
+       await loadItems()
+    }
 }
 </script>
 
@@ -99,7 +100,7 @@ const onSubmitAccept = () => {
     <v-card>
         <v-card-title class="font-weight-bold text-body-2 text-indigo">
             <v-icon>mdi-download-multiple</v-icon>
-            ទទួលត្រលប់ផ្ទេរ ({{ item?.title }})
+            ទទួលត្រលប់ផ្ទេរ
         </v-card-title>
         <v-divider></v-divider>
         <v-card-text
@@ -117,46 +118,67 @@ const onSubmitAccept = () => {
                 <template #item.index="{index}">
                     <b>{{ index + 1 }}.</b>
                 </template>
-                <template #item.sender="{value}">
+                <template #item.createdByProfile="{value}">
                     <UtilUser
                         class="my-1"
-                        :first-name="staffMap[value]?.name || $t('undefined')"
-                        :last-name="`${staffMap[value]?.nickname ? '('+ staffMap[value].nickname + ')' : ''}`"
-                        :avatar-url="staffMap[value]?.avatarUrl || ''"
+                        :first-name="value.firstname"
+                        :last-name="value.lastname"
+                        :avatar-url="value.coverbackground"
                     />
                 </template>
-                <template #item.senderAt="{value}">
+                <template #item.createdAt="{value}">
                     <UtilDateView
                         :date="value"
                         format="DD/MM/YYYY hh:mm"
                     />
                 </template>
+                <template #item.photoUrls="{value}">
+                    <UtilImage
+                        :src="value"
+                        :cover="true"
+                        :dialog="true"
+                        :width="120"
+                        :height="80"
+                    />
+                </template>
                 <template #item.info="{item}">
-                    <v-card class="pa-2 d-flex flex-column align-start" elevation="5" height="60" max-width="300">
-                        <div class="pl-2 pb-1"><b>{{ item.tag }}-</b><span>{{ item.title }}</span></div>
+                    <v-card class="d-flex flex-column justify-center pa-1 align-start" elevation="5" max-width="300">
+                        <div class="d-flex ga-3">
+                            <v-chip
+                                v-if="item.categoryId"
+                                label
+                                size="small"
+                                class="font-weight-bold"
+                                variant="elevated"
+                                color="indigo-lighten-5"
+                                elevation="1"
+                            >{{ categoryMap[item?.categoryId].title }}
+                            </v-chip>
+                            <span>{{ item.title }}</span>
+                        </div>
                         <UtilMaterialView
                             :code="item.materialCode"
                             :level="item.netLevel"
                         />
                     </v-card>
                 </template>
-                <template #item.weightTransfer="{value}">
-                    <b>{{ value }}</b>
+                <template #item.quantity="{value}">
+                    <div class="font-weight-bold">{{ value }}</div>
                 </template>
                 <template #item.action="{item}">
-                    <div v-if="item.acceptedAt" class="d-flex flex-row ga-2 align-center">
+                    <div v-if="item.isAccepted" class="d-flex flex-row ga-2 align-center">
                         <UtilUser
                             class="my-1"
-                            :first-name="staffMap[item.acceptedBy]?.name || $t('undefined')"
-                            :last-name="`${staffMap[item.acceptedBy]?.nickname ? '('+ staffMap[item.acceptedBy].nickname + ')' : ''}`"
-                            :avatar-url="staffMap[item.acceptedBy]?.avatarUrl || ''"
+                            :first-name="item.updatedByProfile?.firstname "
+                            :last-name="item.updatedByProfile?.lastname"
+                            :avatar-url="item.updatedByProfile?.coverbackground"
                         />
                         <UtilDateView
-                            :date="item.acceptedAt"
+                            :date="item.updatedAt"
                             format="DD/MM/YYYY hh:mm"
-                        ></UtilDateView>
+                        />
                     </div>
-                    <div v-else-if="!item.acceptedAt">
+                    <div v-else-if="!item.isAccepted">
                         <v-btn
                             variant="elevated"
                             elevation="5"
@@ -188,14 +210,12 @@ const onSubmitAccept = () => {
             width="auto"
         >
             <UtilAskToDelete
-                :text="`បញ្ជាក់ទទួលស្តុកទម្ងន់៖ ${selectedItem?.weightTransfer} ?`"
+                :text="`បញ្ជាក់ទទួលស្តុកទម្ងន់៖ ${selectedItem.quantity} ?`"
                 type="error"
                 @disprove="arg => {
                     dialog = false;
                 }"
-                @confirm="arg => {
-                    dialog = false;
-                }"
+                @confirm="onSubmitAccept"
             />
         </v-dialog>
     </div>

@@ -31,6 +31,9 @@ export const useMaterial = () => {
     const upsertMaterialStock = async (body: any) => {
         return await useAuthFetch<any>('/api/inventory_material_stock', {body, method: 'put'});
     }
+    const updateTransfer = async (body: any) => {
+        return await useAuthFetch<any>('/api/inventory_material_transfer', {body, method: 'patch'});
+    }
     const listHolder = async (forceFetch: boolean = false) => {
         const holders = useState<any[]>('holders');
         if (!holders.value || forceFetch) {
@@ -112,6 +115,7 @@ export const useMaterial = () => {
         upsertHolder,
         upsertHolderStock,
         upsertMaterialStock,
+        updateTransfer,
         createTransferMaterial,
         listInventoryMaterial,
         listTransactionMaterial,
