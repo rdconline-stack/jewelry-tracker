@@ -4,7 +4,7 @@ import type {Header} from "~/types/type";
 interface Prop {
     label?: String;
     compact?: Boolean;
-s}
+}
 const prop = defineProps<Prop>();
 const emit = defineEmits(['selected', 'clear']);
 const loading = ref(false);
@@ -51,7 +51,7 @@ const onCloseDialog = () => {
 const onPickStaff = () => {
     if (selectedUser.value) {
         viewUser.value = `${selectedUser.value[0].firstname}  ${selectedUser.value[0].lastname}`;
-        emit('selected', selectedUser.value[0].id);
+        emit('selected', selectedUser.value[0].userId);
     }
     dialog.value = false;
 }

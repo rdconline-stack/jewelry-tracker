@@ -1,5 +1,6 @@
 {
 	"en": {
+		"delete": "Delete",
 		"itemsPerPageText": "items per page",
 		"jewelryType": "Jewelry Type",
 		"jeweller": "Jeweller",
@@ -40,6 +41,7 @@
 		"undefined": "Undefined"
 	},
 	"kh": {
+		"delete": "លុប",
 		"itemsPerPageText": "ក្នុង១ទំព័រ",
 		"jewelryType": "ប្រភេទគ្រឿង",
 		"jeweller": "ជាង",
