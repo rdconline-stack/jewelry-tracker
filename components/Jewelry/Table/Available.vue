@@ -44,9 +44,14 @@ const onFetchData = async (filter: any) => {
         :items-per-page-text="$t('itemsPerPageText')"
         fixed-header
     >
+        <template #loading>
+            <v-skeleton-loader type="table-row@2"></v-skeleton-loader>
+        </template>
         <!--    filter-->
         <template #top>
-            <JewelryFilterAvailable @search="onFetchData"/>
+            <client-only>
+                <JewelryFilterAvailable @search="onFetchData"/>
+            </client-only>
             <v-divider></v-divider>
         </template>
         <!--    no data-->

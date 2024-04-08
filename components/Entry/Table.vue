@@ -168,6 +168,9 @@ const actions: Action[] = [
             :itemsPerPage="itemsPerPage"
             :itemsLength="serverPagination.totalRecord || 0"
         >
+            <template #loading>
+                <v-skeleton-loader type="table-row@2"></v-skeleton-loader>
+            </template>
             <!--      @update:options="loadItems"-->
             <template v-slot:item.index="{index}">
                 {{ index + 1 }}.

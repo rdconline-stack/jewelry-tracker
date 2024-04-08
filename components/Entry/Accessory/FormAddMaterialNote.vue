@@ -2,16 +2,17 @@
 interface Props {
     isRemaining: boolean
 }
+
 const color = inject<any>('colors');
 const item = inject<any>('item');
 const emit = defineEmits(['close']);
 const props = defineProps<Props>()
 const loading = ref(false);
+const selectedMaterialStock = ref<any>();
 const submit = ref<any>(
     {
         photoUrl: null,
-        weight: null,
-        stockSelect: null,
+        quantity: null,
         materialCode: null,
         netLevel: null,
         note: null,
@@ -19,13 +20,12 @@ const submit = ref<any>(
     }
 );
 const validateForm = computed(() => {
-    if (!props.isRemaining){
-        if (submit.value.weight === null || submit.value.weight <= 0 || submit.value.weight > submit.value.stockSelect.current) {
+    if (!props.isRemaining) {
+        if (submit.value.quantity === null || submit.value.quantity <= 0) {
             return true
         }
-    }
-    else if (props.isRemaining){
-        if (submit.value.weight === null || submit.value.weight <= 0) {
+    } else if (props.isRemaining) {
+        if (submit.value.quantity === null || submit.value.quantity <= 0) {
             return true
         }
     }
@@ -45,17 +45,12 @@ onMounted(() => {
     submit.value.isRemaining = props.isRemaining;
 })
 const selectMaterialStock = (event: any) => {
+    console.log('select material stock:', event)
     if (event) {
         submit.value.stockSelect = event;
     }
 }
 const onSubmit = () => {
-    loading.value = true;
-    console.log(submit.value)
-    setInterval(() => {
-        loading.value = false;
-        emit('close', submit);
-    }, 700);
 }
 
 </script>
@@ -124,13 +119,8 @@ const onSubmit = () => {
                     variant="outlined"
                     type="number"
                     hide-spin-buttons
-                    v-model="submit.weight"
+                    v-model="submit.quantity"
                     :disabled="validateWeight"
-                    :rules="[
-                    v => v <= submit.stockSelect.current || 'លើសស្តុក'
-                ]"
-                    :class="submit.weight < 0 ? 'text-error' :
-                            submit.weight == 0 ? '' : 'text-indigo'"
                     class="font-weight-bold"
                 ></v-text-field>
             </div>

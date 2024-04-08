@@ -12,7 +12,6 @@ const colors = ref({
 });
 provide('colors', colors);
 provide('item', props.item);
-console.log(props.item)
 const emit = defineEmits(['close']);
 const selectSection = ref<'Material' | 'Stone'>('Material');
 const onChangeSection = (selected: 'Material' | 'Stone') => {

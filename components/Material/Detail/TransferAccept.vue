@@ -63,6 +63,7 @@ const serverItems = ref<any[]>([]);
 const serverPagination = ref<any>();
 const totalRecords = ref<Number>(0);
 const serverSummary = ref<any>();
+const selectedItem = ref<any>();
 const loadItems = async () => {
     filter.value.toUserId = props.item.userId;
     loading.value = true;
@@ -79,7 +80,6 @@ const loadItems = async () => {
     }
     loading.value = false;
 }
-const selectedItem = ref<any>();
 const onAccept = (item: any) => {
     selectedItem.value = item;
     dialog.value = true;
@@ -115,6 +115,10 @@ const onSubmitAccept = async () => {
                 loading-text="កំពុងដំណើរការ"
                 no-data-text="គ្មានទិន្នន័យ"
             >
+                <template #loading>
+                    <v-skeleton-loader type="table-row@2"></v-skeleton-loader>
+                </template>
+                
                 <template #item.index="{index}">
                     <b>{{ index + 1 }}.</b>
                 </template>

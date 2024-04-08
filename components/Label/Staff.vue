@@ -6,9 +6,6 @@ interface Props {
 
 const props = defineProps<Props>();
 const staffMap = useState<any>('staffMap');
-watchEffect(() => {
-    console.log(staffMap.value);
-})
 </script>
 
 <template>

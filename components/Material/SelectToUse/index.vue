@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type {IntRange} from "~/types/util";
 import type {Header} from "~/types/type";
 
 interface Props {
@@ -8,47 +7,37 @@ interface Props {
     hideDetail?: true;
 }
 
-type DataItem = {
-    tag: 'លួស' | 'កន្ទុយក្រវិល';
-    title: string;
-    materialCode: 'K' | 'S' | 'KW';
-    netLevel: IntRange<0, 101>;
-    current: number;
-}
+
 const props = defineProps<Props>();
 const emits = defineEmits(['selected']);
 const dialog = ref(false);
-const selectItem = ref<DataItem | null>();
+const selectItem = ref<any>();
+const loading = ref<Boolean>(false);
 const headers = ref<Header[]>([
     {
         title: 'ពត៏មានគ្រឿង',
         key: 'info',
         sortable: false,
-        width: 300
+        width: 400
     },
     {
         title: 'ស្តុកបច្ចុប្បន្ន',
-        key: 'current',
+        key: 'quantity',
         sortable: false,
         align: 'end'
     }
 ]);
-const items = ref<DataItem[]>([
-    {
-        tag: 'លួស',
-        title: 'ទឹក 70%',
-        materialCode: 'K',
-        netLevel: 100,
-        current: 435
-    },
-    {
-        tag: 'កន្ទុយក្រវិល',
-        title: 'ទឹក 70',
-        materialCode: 'KW',
-        netLevel: 60,
-        current: 780
+const items = ref<any[]>();
+const categoryMap = await useMaterial().categoryCategoryMap();
+const getStockMaterial = async () => {
+    loading.value = true;
+    const res = await useMaterial().listInventoryMaterial(true, {onlyMe: true});
+    if (res) {
+        items.value = res.value
     }
-]);
+    loading.value = false
+    
+}
 const onPick = () => {
     if (selectItem.value) {
         dialog.value = false
@@ -58,6 +47,9 @@ const onPick = () => {
 const onClear = () => {
     selectItem.value = null
 }
+onMounted(async () => {
+    await getStockMaterial();
+})
 </script>
 
 <template>
@@ -69,7 +61,7 @@ const onClear = () => {
     >
         <template #append-inner>
             <div class="font-weight-bold" v-if="selectItem">
-                {{selectItem.current}}
+                {{ selectItem?.quantity }}
             </div>
         </template>
         <template #default>
@@ -78,9 +70,14 @@ const onClear = () => {
                     {{ label || 'ជ្រើសរើសស្តុកកាត់' }}
                 </div>
                 <div v-if="selectItem">
-                    <b>
-                        {{ selectItem.tag }}
-                    </b>
+                    <v-chip label size="small"
+                            class="font-weight-bold"
+                            variant="elevated"
+                            v-if="selectItem?.categoryId"
+                            color="indigo-lighten-5"
+                            elevation="1"
+                    >{{ categoryMap[selectItem?.categoryId].title }}
+                    </v-chip>
                     <span>-{{ selectItem.title }}</span>
                     <UtilMaterialView
                         :code="selectItem.materialCode"
@@ -120,9 +117,11 @@ const onClear = () => {
                     <v-divider></v-divider>
                     <v-card-text class="pa-0">
                         <v-data-table-virtual
+                            fixed-header
                             height="500"
                             :headers="headers"
                             :items="items"
+                            :loading="loading"
                             return-object
                             hover
                             select-strategy="single"
@@ -131,10 +130,20 @@ const onClear = () => {
                                 selectItem = arg[0]
                             }"
                         >
+                            <template #loading>
+                                <v-skeleton-loader type="table-row@2"></v-skeleton-loader>
+                            </template>
                             <template #item.info="{item}">
                                 <v-card height="70" elevation="5" class="my-1 pl-2 d-flex flex-column justify-center">
                                     <div class="pl-2">
-                                        <strong>{{ item.tag }}</strong>-
+                                        <v-chip label size="small"
+                                                class="font-weight-bold"
+                                                variant="elevated"
+                                                v-if="item.categoryId"
+                                                color="indigo-lighten-5"
+                                                elevation="1"
+                                        >{{ categoryMap[item.categoryId].title }}
+                                        </v-chip>
                                         <span>{{ item.title }}</span>
                                     </div>
                                     <div>
@@ -145,7 +154,7 @@ const onClear = () => {
                                     </div>
                                 </v-card>
                             </template>
-                            <template #item.current="{value}">
+                            <template #item.quantity="{value}">
                                 <strong>{{ value }}</strong>
                             </template>
                         </v-data-table-virtual>

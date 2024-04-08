@@ -93,7 +93,7 @@ export const useMaterial = () => {
         }
         return materialCategoryMap;
     }
-    const listInventoryMaterial = async (forceFetch: true, params: any) => {
+    const listInventoryMaterial = async (forceFetch:Boolean = true, params: any) => {
         const materialInventories = useState<any[]>('materialInventories');
         if (!materialInventories.value || forceFetch) {
             const data = await useAuthFetch<any[]>('/api/material_all', {key: 'materialInventories', params: params});
