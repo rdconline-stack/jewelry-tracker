@@ -12,6 +12,7 @@ const categoryMap = await useEntryCategory().map();
 <template>
     <v-chip
         variant="elevated"
+        label
         v-if="id"
         class="font-weight-bold"
         :size="size"

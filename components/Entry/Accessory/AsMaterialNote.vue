@@ -10,12 +10,12 @@ const loading = ref(false);
 const onGetMaterialList = async () => {
     loading.value = true;
     const fetchItem = await useEntry().materialNotes({entryId: item.entryId});
-    if (fetchItem){
+    if (fetchItem) {
         items.value = fetchItem
     }
     loading.value = false;
 }
-onMounted(()=> {
+onMounted(() => {
     onGetMaterialList();
 })
 const onDialog = (isRemaining: boolean) => {
@@ -56,14 +56,14 @@ const onDialog = (isRemaining: boolean) => {
     <v-list class="pa-0 overflow-y-auto" height="450">
         <v-overlay
             :model-value="loading"
-            class="align-center justify-center"
             contained
         >
-            <v-progress-circular
-                color="primary"
-                size="64"
-                indeterminate
-            ></v-progress-circular>
+            <v-skeleton-loader
+                width="850"
+                height="68"
+                type="list-item-two-line@2"
+            >
+            </v-skeleton-loader>
         </v-overlay>
         <v-divider></v-divider>
         <template v-if="items.length === 0 && !loading">
