@@ -1,6 +1,8 @@
 {
 	"en": {
+		"action": "Action",
 		"delete": "Delete",
+		"index": "Nº",
 		"itemsPerPageText": "items per page",
 		"jewelryType": "Jewelry Type",
 		"jeweller": "Jeweller",
@@ -18,7 +20,9 @@
 		"weightUpdate": "Updated Weight",
 		"close": "Close",
 		"cancel": "Cancel",
+		"remove": "Remove",
 		"weightTotal": "Total Weight",
+		"return": "Return",
 		"staff": "Staff",
 		"note": "Note",
 		"jewelryInfo": "Jewelry Info",
@@ -38,10 +42,19 @@
 		"customer": "Customer",
 		"material": "Material",
 		"netLevel": "Net Level",
-		"undefined": "Undefined"
+		"undefined": "Undefined",
+		"save": "Save",
+		"finishWeight": "Finish Weight",
+		"pick": "Pick",
+		"spareWeight": "Spare Weight",
+		"createdAt": "Created At",
+		"use": "Use"
+
 	},
 	"kh": {
+		"action": "សកម្មភាព",
 		"delete": "លុប",
+		"index": "ល.រ",
 		"itemsPerPageText": "ក្នុង១ទំព័រ",
 		"jewelryType": "ប្រភេទគ្រឿង",
 		"jeweller": "ជាង",
@@ -58,8 +71,10 @@
 		"weightJeweller": "ទម្ងន់អោយជាង",
 		"weightUpdate": "ទម្ងន់កែប្រែ",
 		"close": "បិទ",
+		"remove": "លុប",
 		"cancel": "បោះបង់",
 		"weightTotal": "ទម្ងន់សរុប",
+		"return": "ត្រលប់",
 		"staff": "បុគ្គលិក",
 		"note": "ចំណាំ",
 		"jewelryInfo": "ពត៌មានគ្រឿង",
@@ -79,6 +94,12 @@
 		"customer": "អតិថិជន",
 		"material": "វត្ថុធាតុដើម",
 		"netLevel": "ទឹក",
-		"undefined": "មិនបានកំណត់"
+		"undefined": "មិនបានកំណត់",
+		"save": "រក្សាទុក",
+		"finishWeight": "ទម្ងន់បញ្ចប់",
+		"pick": "ជ្រើសរើស",
+		"spareWeight": "ទម្ងន់សល់",
+		"createdAt": "កាលបរិច្ឆេទបង្កើត",
+		"use": "ប្រើប្រាស់"
 	}
 }
