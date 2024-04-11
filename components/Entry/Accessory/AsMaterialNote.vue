@@ -2,14 +2,15 @@
 import FormAddMaterialNote from "~/components/Entry/Accessory/FormAddMaterialNote.vue";
 
 const dialog = ref(false);
+const dialogDeleted = ref(false);
 const isRemainingSelected = ref(false);
 const color = inject('colors');
-const items = ref<any[]>([]);
 const item = inject<any>('item');
+const items = ref<any[]>([]);
 const loading = ref(false);
 const onGetMaterialList = async () => {
     loading.value = true;
-    const fetchItem = await useEntry().materialNotes({entryId: item.entryId});
+    const fetchItem = await useEntry().materialNotes({entryId: item.id});
     if (fetchItem) {
         items.value = fetchItem
     }
@@ -21,7 +22,21 @@ onMounted(() => {
 const onDialog = (isRemaining: boolean) => {
     dialog.value = true;
     isRemainingSelected.value = isRemaining;
+};
+const onCloseDialog = (event: any) => {
+    if (event) {
+        onGetMaterialList();
+    }
+    dialog.value = false
+};
+const onCancel = async (item: any) => {
+    await useEntry().upsertMaterial({
+        id: item.id, isDeleted: true
+    })
+    dialogDeleted.value = false;
+    await onGetMaterialList();
 }
+
 </script>
 
 <template>
@@ -95,7 +110,7 @@ const onDialog = (isRemaining: boolean) => {
                                 </div>
                                 <UtilDateView
                                     class="text-caption"
-                                    :date="item.createdAt"
+                                    :date="item.updatedAt"
                                     format="DD/MM/YYYY hh:mm a"
                                 />
                             </div>
@@ -109,9 +124,9 @@ const onDialog = (isRemaining: boolean) => {
                         </v-col>
                         <v-col>
                             <UtilImage
-                                :height="60"
                                 :width="80"
-                                :src="item.photoUrl"
+                                :height="60"
+                                :src="item.photoUrls"
                                 :dialog="true"
                             />
                         </v-col>
@@ -139,7 +154,7 @@ const onDialog = (isRemaining: boolean) => {
                                 </template>
                                 <template #default>
                                     <v-list class="pa-0" variant="text" density="compact">
-                                        <v-dialog width="auto" persistent>
+                                        <v-dialog width="auto" v-model="dialogDeleted" persistent>
                                             <template v-slot:activator="{props}">
                                                 <v-list-item
                                                     class="text-body-2"
@@ -154,13 +169,11 @@ const onDialog = (isRemaining: boolean) => {
                                                     </template>
                                                 </v-list-item>
                                             </template>
-                                            <template v-slot:default="{isActive}">
+                                            <template v-slot:default>
                                                 <UtilAskToDelete
                                                     :text="'ពិតជាចង់លុប?'"
-                                                    @disprove="isActive.value = false"
-                                                    @confirm="arg => {
-                                                            isActive.value = false;
-                                                        }"
+                                                    @disprove="dialogDeleted = false"
+                                                    @confirm="onCancel(item)"
                                                 />
                                             </template>
                                         </v-dialog>
@@ -183,9 +196,7 @@ const onDialog = (isRemaining: boolean) => {
         >
             <FormAddMaterialNote
                 :is-remaining="isRemainingSelected"
-                @close="args => {
-                        dialog = false
-                }"
+                @close="onCloseDialog"
             />
         </v-dialog>
     </div>

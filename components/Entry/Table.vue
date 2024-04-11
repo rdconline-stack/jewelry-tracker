@@ -358,7 +358,10 @@ const actions: Action[] = [
             >
                 <EntrySpare
                     :item="selectedItem"
-                    @close="dialogSpare = false"
+                    @close="()=> {
+                        dialogSpare = false
+                        loadItems()
+                    }"
                 />
             </v-dialog>
             <v-dialog

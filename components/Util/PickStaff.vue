@@ -1,6 +1,7 @@
 <script setup lang="ts">
 interface Prop {
     variant: 'single' | 'multi';
+    excludeIds?: Number[];
     filterRole?: String;
     label?: String;
     compact?: Boolean;
@@ -28,11 +29,11 @@ const filteredStaffs = computed(() => {
     }
     if (filter.value.search) {
         filtered = filtered
-                    .filter(fi => {
-                        return (fi.name + (fi.nickname ?? ''))
-                            .toLowerCase()
-                            .includes(filter.value.search.toLowerCase().toLocaleString().trim())
-                    });
+            .filter(fi => {
+                return (fi.name + (fi.nickname ?? ''))
+                    .toLowerCase()
+                    .includes(filter.value.search.toLowerCase().toLocaleString().trim())
+            });
     }
     return filtered;
 });
@@ -74,7 +75,12 @@ const onPickStaff = () => {
     }
     dialog.value = false;
 }
-
+const disableRow = (id: number) => {
+    if (prop.excludeIds) {
+        return prop.excludeIds.includes(id);
+    }
+    return false;
+}
 </script>
 
 <template>
@@ -152,6 +158,7 @@ const onPickStaff = () => {
                             <v-list-item
                                 :value="item"
                                 color="indigo"
+                                :disabled="disableRow(item.id)"
                             >
                                 <template v-slot:prepend>{{ i + 1 }}. &nbsp;</template>
                                 <template v-slot:title>

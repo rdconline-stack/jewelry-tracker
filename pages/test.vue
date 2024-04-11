@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {employees} from "~/types/test";
+
 definePageMeta({
     middleware: "protected"
 });
@@ -15,6 +17,7 @@ const res = ref<any>({
         ]
     },
 });
+const testEmployees = employees
 const colorize = () => {
     return (ctx: any) => {
         const v = res.value.data.labels[ctx.parsed.x];
@@ -98,13 +101,21 @@ onMounted(() => {
         document.getElementById('testChart') as HTMLCanvasElement,
         config
     )
-})
+});
+
 </script>
 
 <template>
     <div class="pa-2">
         <v-card width="700">
             <canvas id="testChart"></canvas>
+        </v-card>
+        <v-card width="700">
+            <template v-for="employee in employees">
+                <div>
+                    {{employee.id}} - {{employee.role}} -{{employee.name}} <b>{{employee.bloodType}}</b>
+                </div>
+            </template>
         </v-card>
     </div>
 </template>
