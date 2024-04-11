@@ -8,31 +8,46 @@ const emit = defineEmits(['close']);
 const entryCategoryMap = await useEntryCategory().map();
 const staffMap = await useStaff().map();
 const selectedStaff = ref<any>(null);
+const jewellers = ref<any[]>();
+const jewellerIdByEntryId = ref<Number[]>();
 const loading = ref(false);
-const jeweller = ref<any[]>([]);
-const getJeweller = () => {
-    jeweller.value = props.entry.jewellerIds;
-}
-onMounted(()=> {
-    getJeweller();
+const loadingAdd = ref(false)
+onMounted(async () => {
+    await getJeweller();
 })
-const onClearPickStaff = () => {
-    selectedStaff.value = null;
+const getJeweller = async () => {
+    loading.value = true;
+    const data = await useEntry().entryJewellers({entryId: props.entry.id});
+    if (data) {
+        jewellers.value = data;
+        jewellerIdByEntryId.value = jewellers.value.map(value => value.jewellerId);
+    }
+    loading.value = false;
+}
+const getStaffEvent = (event: any) => {
+    selectedStaff.value = event;
 }
 const upsertJeweller = async () => {
-    loading.value = true;
+    loadingAdd.value = true;
     const res = await useEntry().upsertJeweller({
         jewellerId: selectedStaff.value,
         entryId: props.entry.id
     });
     if (res){
-        getJeweller();
+        await getJeweller();
+        selectedStaff.value = null;
+        loadingAdd.value = false
     }
-    onClearPickStaff()
-    loading.value = false;
 }
-const onRemove = (item: any) => {
-
+const onRemove = async (id: Number) => {
+    const res = await useEntry().upsertJeweller({
+         entryId: props.entry.id,
+         jewellerId: id,
+         isDeleted: true,
+     });
+    if (res){
+        await getJeweller();
+    }
 }
 </script>
 
@@ -54,43 +69,69 @@ const onRemove = (item: any) => {
         </v-card-title>
         <v-divider></v-divider>
         <v-card-text class="pa-0">
-            <div class="pa-3 d-flex flex-row align-center">
+            <div class="pa-2 ga-2 d-flex align-center">
                 <UtilPickStaff
                     class="flex-fill"
                     variant="single"
                     label="បន្ថែមជាងជួសជុល"
-                    @selected="selectedStaff = $event"
-                    @clear="onClearPickStaff"
+                    :exclude-ids="jewellerIdByEntryId"
+                    @selected="getStaffEvent"
                 />
                 <v-btn
                     variant="elevated"
                     elevation="5"
                     color="success"
                     :disabled="!selectedStaff"
-                    :loading="loading"
+                    :loading="loadingAdd"
                     @click="upsertJeweller"
                 >{{ $t('add') }}
                 </v-btn>
             </div>
             <v-list class="pa-0 overflow-y-auto" height="400">
+                <v-overlay
+                    :model-value="loading"
+                    contained
+                >
+                    <v-skeleton-loader
+                        width="400"
+                        height="68"
+                        type="list-item-two-line@1"
+                    >
+                    </v-skeleton-loader>
+                </v-overlay>
+                <template v-if="!jewellers || jewellers.length === 0">
+                    <v-divider></v-divider>
+                    <v-list-item class="d-flex align-center justify-center py-5">
+                        <v-chip
+                            label
+                            color="error"
+                            class="font-weight-bold"
+                            :text="$t('noData')"
+                            prepend-icon="mdi-account-off"
+                        ></v-chip>
+                    </v-list-item>
+                </template>
                 <v-divider></v-divider>
-                <template v-for="jw in jeweller">
+                <template v-for="jw in jewellers">
                     <v-list-item class="pa-4">
                         <template #prepend>
                             <v-avatar size="40">
-                                <UtilImage :src="staffMap[jw]?.avatarUrl || ''" size="40"/>
+                                <UtilImage :src="staffMap[jw.jewellerId]?.avatarUrl || ''" size="40"/>
                             </v-avatar>
                         </template>
                         <template #title>
-                            {{ staffMap[jw]?.name || $t('undefined') }}
-                            {{ `${staffMap[jw]?.nickname ? '(' + staffMap[jw].nickname + ')' : ''}` }}
+                            {{ staffMap[jw?.jewellerId]?.name || $t('undefined') }}
+                            {{
+                                `${staffMap[jw?.jewellerId]?.nickname ? '(' + staffMap[jw?.jewellerId].nickname + ')' : ''}`
+                            }}
                         </template>
                         <template #append>
                             <v-btn
-                                append-icon="mdi-close"
+                                append-icon="mdi-account-arrow-up"
                                 variant="tonal"
                                 color="error"
                                 :text="$t('remove')"
+                                @click="onRemove(jw.jewellerId)"
                             ></v-btn>
                         </template>
                     </v-list-item>

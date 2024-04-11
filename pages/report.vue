@@ -2,6 +2,7 @@
 definePageMeta({
     middleware: "protected"
 });
+
 const filter = ref<any>({
     type: null,
     start: null,
