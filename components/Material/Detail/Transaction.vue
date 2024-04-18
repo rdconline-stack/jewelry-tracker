@@ -51,12 +51,12 @@ const filter = ref<any>({
 });
 const serverPagination = ref<any>();
 const totalRecords = ref<Number>(0)
-const itemsPerPage = ref(25);
-const staffMap = await useStaff().map();
+const itemsPerPage = ref(10);
 const serverSummary = ref(null);
 const loadItems = async () => {
     loading.value = true;
     filter.value.materialId = props.selected.id;
+    filter.value.limit = itemsPerPage.value;
     const {records, pagination, summary} = await useMaterial().listTransactionMaterial(filter.value || {})
     if (records) {
         serverItems.value = records || [];

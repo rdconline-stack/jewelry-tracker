@@ -12,6 +12,7 @@ type ActionButton = {
     onClick(): void;
 }
 // provide('itemAccount', props.account);
+const account: any = ref(null);
 const items = ref<any[]>([]);
 const loading = ref(false)
 const dialog = ref(false);
@@ -81,7 +82,7 @@ const actionAddButton = ref<ActionButton[]>([
 const categoryMap = await useMaterial().categoryCategoryMap();
 const getMaterialInventory = async () => {
     loading.value = true
-    const data = await useMaterial().listInventoryMaterial(true, {userId: props.account.userId});
+    const data = await useMaterial().listInventoryMaterial(true, {userId: account.id});
     if (data) {
         items.value = data.value;
     }
@@ -93,18 +94,31 @@ const closeTransferAccept = async () => {
     dialogTransferAccept.value = false;
     await getMaterialInventory();
 }
-onMounted(() => {
-    getMaterialInventory();
+onMounted(async () => {
+    const accountId = route.params.holder;
+    await useMaterial().listHolder();
+    if(accountId === 'me') {
+        account.value = useState('holderMap').value[useState('authProfile').value.id];
+    }else{
+        account.value = useState('holderMap').value[route.params.holder];
+    }
+    if(account.value) {
+        await getMaterialInventory();
+    }
 })
 
 </script>
 
 <template>
-    <v-card>
-        <v-toolbar elevation="2" class="text-body-1 font-weight-bold">
+    <v-card elevation="0">
+        <v-toolbar elevation="2" class="text-body-1 font-weight-bold" v-if="account">
             <v-btn
-                    icon="mdi-close"
-                    @click="emits('close')"
+                    icon="mdi-account-group"
+                    to="/material"
+                    variant="elevated"
+                    color="primary"
+                    class="mx-5"
+                    :title="$t('material')"
             ></v-btn>
             <v-chip
                     size="large"
@@ -160,7 +174,7 @@ onMounted(() => {
             </v-dialog>
         </v-toolbar>
         <v-card-text class="d-flex flex-row pa-0">
-            <div class="bg-indigo-lighten-5 flex-fill">
+            <div class="flex-fill">
                 <v-data-iterator
                         :items-per-page="items.length"
                         :items="items"
@@ -176,6 +190,8 @@ onMounted(() => {
                         <div class="d-flex flex-wrap pa-2 ga-2">
                             <template v-for="item in items">
                                 <v-card
+                                        variant="tonal"
+                                        color="primary"
                                         :class="item.raw.id === selectedData?.id ? 'bg-lime-lighten-5' : ''"
                                         :elevation="item.raw.id === selectedData?.id ? 5 : 1"
                                         width="210"
@@ -201,8 +217,8 @@ onMounted(() => {
                                                     :code="item.raw.materialCode"
                                             />
                                             <v-spacer></v-spacer>
-                                            <div class="d-flex flex-row align-center justify-space-between">
-                                                <div>ស្តុក៖ {{ item.raw.quantity }}</div>
+                                            <div class="d-flex flex-row px-2 align-center justify-space-between">
+                                                <div>ស្តុក៖ <b>{{ item.raw.quantity }}</b></div>
                                                 <div class="text-error text-end" v-if="item.raw.frozenQuantity > 0">
                                                     <v-icon>mdi-snowflake</v-icon>
                                                     ({{ item.raw.frozenQuantity }})
@@ -222,7 +238,7 @@ onMounted(() => {
                 </div>
                 <MaterialDetailTransaction
                         v-if="selectedData"
-                        :height="195"
+                        :height="250"
                         :selected="selectedData"
                 >
                     <template #head>
@@ -238,7 +254,7 @@ onMounted(() => {
                                         elevation="1"
                                 >{{ categoryMap[selectedData?.categoryId].title }}
                                 </v-chip>
-                                <strong v-if="selectedData.title">({{ selectedData?.title }})</strong>
+                                <strong v-if="selectedData.title">{{ selectedData?.title }}</strong>
                                 <UtilMaterialView
                                         :level="selectedData.netLevel"
                                         :code="selectedData.materialCode"
@@ -257,14 +273,16 @@ onMounted(() => {
                                     <v-btn
                                             class="font-weight-bold"
                                             v-for="action in actions"
-                                            :text="action.title"
+                                            :title="action.title"
                                             @click="action.onClick()"
                                     >
-                                        <template #append>
-                                            <v-badge v-if="action.showBadge" dot color="error" floating>
+                                        <template #default>
+                                            <v-badge
+                                                    :model-value="!!action.showBadge"
+                                                    dot color="error" floating
+                                            >
                                                 <v-icon>{{ action.icon }}</v-icon>
                                             </v-badge>
-                                            <v-icon v-else> {{ action.icon }}</v-icon>
                                         </template>
                                     </v-btn>
                                 </v-btn-group>

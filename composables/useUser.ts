@@ -10,7 +10,7 @@ export const useUser = () => {
             });
         }
         const userMap = useState<any>('userMap', () => { return {}});
-        users.value.forEach(l => {
+        users.value.forEach((l: any) => {
             userMap.value[l.id] = l;
         })
         return users;

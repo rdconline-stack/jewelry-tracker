@@ -24,16 +24,16 @@ const filterState = useState('materialFilter', () => {});
 
 <template>
     <div class="d-flex flex-row align-center pa-3 ga-2">
-        <v-sheet width="200">
-            <v-select
-                variant="outlined"
-                density="comfortable"
-                label="អ្នកកាន់ស្តុក"
-                prepend-inner-icon="mdi-account-star"
-                hide-details
-            >
-            </v-select>
-        </v-sheet>
+<!--        <v-sheet width="200">-->
+<!--            <v-select-->
+<!--                variant="outlined"-->
+<!--                density="comfortable"-->
+<!--                label="អ្នកកាន់ស្តុក"-->
+<!--                prepend-inner-icon="mdi-account-star"-->
+<!--                hide-details-->
+<!--            >-->
+<!--            </v-select>-->
+<!--        </v-sheet>-->
         <v-sheet width="200">
             <v-text-field
                 variant="outlined"
