@@ -107,6 +107,7 @@ onMounted(async () => {
                             <div>ទម្ងន់ដើម៖ <b>{{ item.weightInit }}</b></div>
                         </div>
                     </v-card>
+                
                 </template>
                 <template #item.action="{item}">
                     <v-btn

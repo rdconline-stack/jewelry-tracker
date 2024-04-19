@@ -8,3 +8,4 @@ export interface Header {
     align?: 'start' | 'center' | 'end';
     sortable?: boolean;
 }
+

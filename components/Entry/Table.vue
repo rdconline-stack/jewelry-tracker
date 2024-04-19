@@ -50,6 +50,7 @@ const dialogClose = ref(false);
 const dialogSpare = ref(false);
 const dialogAddWeightItem = ref(false);
 const dialogNote = ref(false);
+const dialogJewelry = ref(false);
 const dialogJeweller = ref(false);
 watchEffect(() => {
     if (filter.value) {
@@ -120,6 +121,16 @@ const actions: Action[] = [
         onChange(item: any) {
             selectedItem.value = item;
             dialogRemove.value = true;
+        }
+    },
+    {
+        title: $t('jewelryUpsert'),
+        icon: 'mdi-transit-connection-horizontal',
+        disableState: 'isClosable',
+        enableState: '',
+        onChange(item: any) {
+            selectedItem.value = item;
+            dialogJewelry.value = true;
         }
     },
     {
@@ -395,6 +406,16 @@ const actions: Action[] = [
                 <EntryNote
                     :item="selectedItem"
                     @close="dialogNote = false"
+                />
+            </v-dialog>
+            <v-dialog
+                v-model="dialogJewelry"
+                width="auto"
+                persistent
+            >
+                <EntryJewelryUpsert
+                    :item="selectedItem"
+                    @close="dialogJewelry=false"
                 />
             </v-dialog>
         </div>
