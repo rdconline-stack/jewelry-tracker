@@ -246,9 +246,9 @@ const onSubmitUnfreeze = () => {
         <template #item.createdBy={item}>
             <div class="d-flex align-center justify-center">
                 <UtilUser
-                    :first-name="userMap[item.createdBy].firstName"
-                    :last-name="userMap[item.createdBy].lastName"
-                    :avatar-url="userMap[item.createdBy].avatarUrl"
+                    :first-name="item.createdByProfile?.firstName"
+                    :last-name="item.createdByProfile?.lastName"
+                    :avatar-url="item.createdByProfile?.avatarUrl"
                 />
             </div>
         </template>
