@@ -187,7 +187,7 @@ const actions: Action[] = [
                 {{ index + 1 }}.
             </template>
             <template v-slot:item.id="{item}">
-                <span>{{ item.entryNumber }}</span>
+                <span>{{ item.entryNumber }}</span><br>
                 <LabelCategory
                     :id="item.categoryId"
                     size="small"

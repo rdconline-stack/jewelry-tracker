@@ -12,9 +12,9 @@ const menu: Ref<any[]> = ref([
         link: '/entry_detail'
     },
     {
-        title: 'ស្តុកលួស',
+        title: 'ស្តុកប្រើប្រាស់',
         icon: 'mdi-gold',
-        link: '/material'
+        link: '/material/me'
     },
     {
         title: 'បញ្ជីគ្រឿង',

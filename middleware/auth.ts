@@ -16,8 +16,11 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
         routeQuery: to.query,
         statusCode: "401",
         cookies: {
+            // @ts-ignore
             token: useCookie('token').value,
+            // @ts-ignore
             user_id: useCookie('user_id').value,
+            // @ts-ignore
             expired: useCookie('expired').value
         },
         routeName: (to.name?.toString() || null),

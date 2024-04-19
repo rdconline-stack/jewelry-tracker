@@ -15,44 +15,44 @@ const headers = ref<Header[]>([
         sortable: false
     },
     {
-        title: 'ប្រភេទ',
+        title: $t('category'),
         key: 'kind',
         sortable: false,
     },
     {
-        title: 'ស្តុកដើមគ្រា',
+        title: $t('early'),
         key: 'earlyQuantity',
         sortable: false,
         align: 'center'
     },
     {
-        title: 'ស្តុកប្រតិបត្តិការណ៍',
+        title: $t('quantity'),
         key: 'quantity',
         sortable: false,
         align: 'center'
     },
     {
-        title: 'បង្កើតដោយ',
+        title: $t('createdBy'),
         key: 'createdByProfile',
         sortable: false,
         align: 'end'
     },
     {
-        title: 'កាលបរិច្ឆេទ',
+        title: $t('createdAt'),
         key: 'createdAt',
-        sortable: false,
         align: 'end'
     }
 ]);
 const serverItems = ref<any[]>()
 const loading = ref(false);
 const filter = ref<any>({
-    materialId: null
+    materialId: null,
+    limit: 10,
+    page: 1
 });
 const serverPagination = ref<any>();
 const totalRecords = ref<Number>(0)
-const itemsPerPage = ref(25);
-const staffMap = await useStaff().map();
+const itemsPerPage = ref(10);
 const serverSummary = ref(null);
 const loadItems = async () => {
     loading.value = true;
@@ -73,6 +73,13 @@ const loadItems = async () => {
 const onPrintData = () => {
     alert('Print Transaction!')
 }
+const onPageChange = (options: any) => {
+    const pagination = useUtil().handlePageChange(options, filter.value)
+    filter.value = {
+        ...filter.value,
+        ...pagination
+    }
+}
 watchEffect(async () => {
     if (props.selected) {
         await loadItems();
@@ -89,6 +96,9 @@ watchEffect(async () => {
         :items-length="totalRecords"
         :loading="loading"
         :items-per-page="itemsPerPage"
+        @update:page="onPageChange({page: $event})"
+        @update:sortBy="onPageChange({sortBy: $event[0]})"
+        @update:itemsPerPage="onPageChange({limit: $event})"
         show-expand
         loading-text="loading data...."
         fixed-header
@@ -97,9 +107,9 @@ watchEffect(async () => {
             <slot name="head"></slot>
             <v-divider></v-divider>
         </template>
-        <template #item.index="{index}">
-            <b>{{ index + 1 }}.</b>
-        </template>
+<!--        <template #item.index="{index}">-->
+<!--            <b>{{ index + 1 }}.</b>-->
+<!--        </template>-->
         <template #loading>
             <v-skeleton-loader type="table-row@1"></v-skeleton-loader>
         </template>
@@ -128,9 +138,9 @@ watchEffect(async () => {
             <div class="d-flex justify-end">
                 <UtilUser
                     class="my-1"
-                    :first-name="value.firstname"
-                    :last-name="value.lastname"
-                    :avatar-url="value.coverbackground"
+                    :first-name="value.firstname || ''"
+                    :last-name="value.lastname || ''"
+                    :avatar-url="value.coverbackground || ''"
                 />
             </div>
         </template>

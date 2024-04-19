@@ -16,7 +16,8 @@ const getHolder = async () => {
 }
 const onDetail = (account: any) => {
     dialog.value = true
-    selectedAccount.value = account;
+    // selectedAccount.value = account;
+    useRouter().navigate(`/material/${account.id}`)
 }
 const filter = useState('materialFilter')
 if (filter){
@@ -59,7 +60,11 @@ onMounted(() => {
                 </div>
             </template>
             <template v-if="accounts && accounts.length > 0" v-for="item in accounts">
-                <v-card elevation="4" width="220" height="130" @click="onDetail(item)">
+                <v-card
+                        elevation="4"
+                        width="220" height="130"
+                        :to="`/material/${item.id}`"
+                >
                     <v-card-title class="text-body-2 font-weight-bold d-flex flex-row">
                         <div>
                             {{ item.firstname }} {{ item.lastname }}

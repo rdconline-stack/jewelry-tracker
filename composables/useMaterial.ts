@@ -14,7 +14,7 @@ export const useMaterial = () => {
         const materialMap = useState<any>('materialMap', () => {
             return {}
         });
-        materials.value.forEach(l => {
+        materials.value.forEach((l: any) => {
             materialMap.value[l.id] = l;
         })
         return materials;
@@ -42,10 +42,10 @@ export const useMaterial = () => {
                 return m;
             })
         }
-        const holderMap = useState<any>('materialMap', () => {
+        const holderMap = useState<any>('holderMap', () => {
             return {}
         });
-        holders.value.forEach(h => {
+        holders.value.forEach((h: any) => {
             holderMap.value[h.id] = h;
         })
         return holders;
@@ -70,7 +70,7 @@ export const useMaterial = () => {
         const materialInventoryMap = useState<any>('materialCategoryMap', () => {
             return {}
         });
-        materialInventories.value.forEach(h => {
+        materialInventories.value.forEach((h: any) => {
             materialInventoryMap.value[h.id] = h;
         });
         return materialInventories;
@@ -104,7 +104,7 @@ export const useMaterial = () => {
         const materialInventoryMap = useState<any>('materialMap', () => {
             return {}
         });
-        materialInventories.value.forEach(h => {
+        materialInventories.value.forEach((h: any) => {
             materialInventoryMap.value[h.id] = h;
         });
         return materialInventories;
