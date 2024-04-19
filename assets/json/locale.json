@@ -48,8 +48,9 @@
 		"pick": "Pick",
 		"spareWeight": "Spare Weight",
 		"createdAt": "Created At",
-		"use": "Use"
+		"use": "Use",
 
+		"jewelryUpsert": "Jewelry Upsert"
 	},
 	"kh": {
 		"action": "សកម្មភាព",
@@ -100,6 +101,8 @@
 		"pick": "ជ្រើសរើស",
 		"spareWeight": "ទម្ងន់សល់",
 		"createdAt": "កាលបរិច្ឆេទបង្កើត",
-		"use": "ប្រើប្រាស់"
+		"use": "ប្រើប្រាស់",
+
+		"jewelryUpsert": "បន្ថែម ដកគ្រឿង"
 	}
 }
