@@ -1,6 +1,7 @@
 {
 	"en": {
 		"action": "Action",
+		"balance": "Balance",
 		"delete": "Delete",
 		"index": "Nº",
 		"itemsPerPageText": "items per page",
@@ -14,6 +15,7 @@
 		"add": "Add",
 		"addToList": "Add To List",
 		"submit": "Submit",
+		"weightInfo": "Info Weight",
 		"weightInit": "Init Weight",
 		"weightSpare": "Spare Weight",
 		"weightJeweller": "Jeweller Weight",
@@ -43,18 +45,22 @@
 		"material": "Material",
 		"netLevel": "Net Level",
 		"undefined": "Undefined",
+		"progress": "Progressing",
 		"save": "Save",
+		"freeze": "Frozen",
+		"finished": "Finished",
 		"finishWeight": "Finish Weight",
 		"pick": "Pick",
 		"spareWeight": "Spare Weight",
 		"createdAt": "Created At",
 		"use": "Use",
-
+"title": "Jewelry Tracker",
 		"jewelryUpsert": "Jewelry Upsert"
 	},
 	"kh": {
 		"action": "សកម្មភាព",
 		"delete": "លុប",
+		"balance": "តុល្យភាព",
 		"index": "ល.រ",
 		"itemsPerPageText": "ក្នុង១ទំព័រ",
 		"jewelryType": "ប្រភេទគ្រឿង",
@@ -68,6 +74,7 @@
 		"addToList": "ដាក់ចូលបញ្ជី",
 		"submit": "បញ្ជូន",
 		"weightInit": "ទម្ងន់ដើម",
+		"weightInfo": "ពត៏មានទម្ងន់",
 		"weightSpare": "ទម្ងន់នៅសល់",
 		"weightJeweller": "ទម្ងន់អោយជាង",
 		"weightUpdate": "ទម្ងន់កែប្រែ",
@@ -96,13 +103,16 @@
 		"material": "វត្ថុធាតុដើម",
 		"netLevel": "ទឹក",
 		"undefined": "មិនបានកំណត់",
+		"progress": "កំពុងដំណើរការ",
 		"save": "រក្សាទុក",
+		"freeze": "បង្កក់",
+		"finished": "បានបញ្ចប់",
 		"finishWeight": "ទម្ងន់បញ្ចប់",
 		"pick": "ជ្រើសរើស",
 		"spareWeight": "ទម្ងន់សល់",
 		"createdAt": "កាលបរិច្ឆេទបង្កើត",
 		"use": "ប្រើប្រាស់",
-
+		"title": "តាមដានគ្រឿងជាង",
 		"jewelryUpsert": "បន្ថែម ដកគ្រឿង"
 	}
 }

@@ -13,7 +13,7 @@ useHead({
   htmlAttrs: {
     lang: 'en'
   },
-  title: 'ជួសជុល(DEV)',
+  title: $t('title'),
   titleTemplate: title => title !== '' ? `${title} . Fixing ` : title,
   link: [
     {
