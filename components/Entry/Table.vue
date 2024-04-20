@@ -159,8 +159,8 @@ const actions: Action[] = [
         disableState: '',
         enableState: 'isClosable',
         onChange(item: any) {
+            navigateTo(`/entry/close?id=${item.id}`)
             selectedItem.value = item;
-            dialogClose.value = true;
         }
     }
 ]
