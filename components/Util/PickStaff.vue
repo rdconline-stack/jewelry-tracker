@@ -68,9 +68,7 @@ const onPickStaff = () => {
         emit('selected', selectedStaff.value.id)
     }
     if (prop.variant === 'multi' && selectedStaffs.value) {
-        selectedStaffs.value?.forEach((item) => {
-            viewStaff.value += `${item.name} ,`;
-        });
+        viewStaff.value = selectedStaffs.value?.map(item => item.name).join(', ');
         emit('selected', selectedStaffs.value?.map(item => item.id));
     }
     dialog.value = false;
@@ -87,9 +85,10 @@ const disableRow = (id: number) => {
     <div>
         <v-text-field
             variant="outlined"
-            class="font-weight-bold text-caption"
+            class="font-weight-bold"
             :density="compact ? 'compact' : 'comfortable'"
             :label="label"
+            :title="viewStaff"
             v-model="viewStaff"
             hide-details
             readonly
@@ -105,6 +104,7 @@ const disableRow = (id: number) => {
                     color="success"
                     icon="mdi-account-arrow-up"
                     @click="onOpenDialog"
+                    :disabled="(selectedStaffs?.length) || selectedStaff"
                 ></v-btn>
             </template>
         </v-text-field>

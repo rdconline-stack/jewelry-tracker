@@ -6,11 +6,10 @@ import type {Header} from "~/types/type";
 import {reasons} from "~/types/reason";
 
 const filter = ref<any>({});
+const serverPagination = ref<any>({});
 const serverItems = ref<any>([]);
 const loading = ref(false);
-const totalItems = ref(0);
-const itemsPerPage = ref(15);
-const userMap = useUser();
+const itemsPerPage = ref(10);
 const dialogReturn = ref(false);
 const dialogCancelReturn = ref(false);
 const dialogFrozen = ref(false);
@@ -27,15 +26,15 @@ const headers: Header[] = [
     {
         title: 'កាលបរិច្ឆេទ📅',
         align: 'center',
-        key: 'dated',
+        key: 'createdAt',
         value: 'createdAt',
         sortable: true,
         width: 190
     },
     {
-        title: 'នៅជាង',
+        title: 'ជាង',
         align: 'center',
-        key: 'createdBy',
+        key: 'jewellerIds',
         sortable: false
     },
     {
@@ -96,11 +95,13 @@ const headers: Header[] = [
         width: 40
     },
 ];
-const categoryMapById = await useEntryCategoryMap();
+const categoryMapById = await useEntryCategory().map();
 const freezeReason = reasons;
 const otherReasonValue = ref(null);
 const submitFrozenItem = ref<any>({
     id: null,
+    entryId: null,
+    jewelryId: null,
     isFrozen: false,
     note: {
         reason: null,
@@ -133,7 +134,7 @@ const actions: Action[] = [
         }
     },
     {
-        title: 'បង្កក់',
+        title: $t('freeze'),
         icon: 'mdi-snowflake',
         showState: '',
         coverState: 'isFrozen',
@@ -141,17 +142,19 @@ const actions: Action[] = [
         disableState: 'isFrozen',
         onChange(item: any) {
             dialogFrozen.value = true;
+            submitFrozenItem.value.isFrozen = true;
             selectedItem.value = item;
         }
     },
     {
-        title: 'ដំណើរការឡើងវិញ',
+        title: $t('unfreeze'),
         icon: 'mdi-snowflake-off',
         showState: 'isFrozen',
         enableState: 'isFrozen',
         onChange(item: any) {
             dialogUnfreeze.value = true;
             selectedItem.value = item
+            submitFrozenItem.value.isFrozen = false;
         }
     }
 ]
@@ -163,26 +166,33 @@ const onFilter = (event: any) => {
 }
 const getFetchData = async () => {
     loading.value = true;
-    const {data} = await useFetch('/api/entry-detail', {
-        method: 'GET',
-    });
-    serverItems.value = data.value;
+    const {records, pagination} = await useEntry().detailList({});
+    serverItems.value = records;
+    serverPagination.value = pagination;
     loading.value = false
-    
+}
+const onPageChange = (event) => {
+    const pagination = useUtil().handlePageChange(event, filter.value);
+    filter.value = {
+        ...filter.value,
+        ...pagination
+    };
+    getFetchData();
 }
 
-const onSubmitFrozenItem = () => {
+const onSubmitFrozenItem = async () => {
     submitFrozenItem.value.id = selectedItem.value.id;
+    submitFrozenItem.value.entryId = selectedItem.value.entryId;
+    submitFrozenItem.value.jewelryId = selectedItem.value.jewelryId;
     if (submitFrozenItem.value.note.reasonIndex < freezeReason.length - 1) {
         submitFrozenItem.value.note.reason = freezeReason[submitFrozenItem.value.note.reasonIndex];
     } else {
         submitFrozenItem.value.note.reason = otherReasonValue.value;
     }
-    dialogFrozen.value = false;
-}
-const onSubmitUnfreeze = () => {
-    // selectedItem.value.id as Id to submit
-    dialogUnfreeze.value = false;
+    const res = await useEntry().toggleFreezeDetail(submitFrozenItem.value);
+    if(res) {
+        dialogFrozen.value = false;
+    }
 }
 </script>
 
@@ -193,8 +203,12 @@ const onSubmitUnfreeze = () => {
         v-model:items-per-page="itemsPerPage"
         :height="$vuetify.display.height - 185"
         :headers="headers"
-        :items-length="totalItems"
         :items="serverItems"
+        :items-per-page="itemsPerPage"
+        :items-length="serverPagination.totalRecord || 0"
+        @update:itemsPerPage="onPageChange({limit: $event})"
+        @update:page="onPageChange({page: $event})"
+        @update:sortBy="onPageChange({sortBy: $event})"
         :loading="loading"
         item-value="id"
         hover
@@ -234,21 +248,19 @@ const onSubmitUnfreeze = () => {
                 បានបង្កក
             </v-chip>
         </template>
-        <template #item.dated="{value}">
+        <template #item.createdAt="{value}">
             <div class="text-caption">
-                <strong>{{ useDateFormat(value, 'DD/MMM/YYYY | hh:mm A').value }}</strong>
+                <strong>{{ useDateFormat(value, 'DD/MM/YYYY | hh:mm A').value }}</strong>
                 <div class="text-body-2">
-                    <span class="text-indigo">{{ useDateFormat(value, 'ddd').value }}</span>
+                    <span class="text-indigo">{{ $t(useDateFormat(value, 'ddd').value) }}</span>
                     {{ useTimeAgo(value).value }}
                 </div>
             </div>
         </template>
-        <template #item.createdBy={item}>
-            <div class="d-flex align-center justify-center">
-                <UtilUser
-                    :first-name="item.createdByProfile?.firstName"
-                    :last-name="item.createdByProfile?.lastName"
-                    :avatar-url="item.createdByProfile?.avatarUrl"
+        <template #item.jewellerIds={item}>
+            <div class="d-flex justify-end" v-if="item.jewellerIds && item.jewellerIds.length">
+                <LabelStaff
+                        :staffs="item.jewellerIds"
                 />
             </div>
         </template>
@@ -268,9 +280,9 @@ const onSubmitUnfreeze = () => {
                 <div>ប្រភេទ៖
                     <v-chip
                         size="small"
-                        :prepend-icon="categoryMapById[item.categoryId].icon"
-                        :text="categoryMapById[item.categoryId].title"
-                        :color="categoryMapById[item.categoryId].color"
+                        :prepend-icon="categoryMapById[item.entryCategoryId]?.icon"
+                        :text="categoryMapById[item.entryCategoryId]?.title"
+                        :color="categoryMapById[item.entryCategoryId]?.color"
                     ></v-chip>
                 </div>
             </div>
@@ -293,9 +305,9 @@ const onSubmitUnfreeze = () => {
             <EntryWeight
                 :init="item.weightInit"
                 :jeweller="item.weightJeweller"
-                :update="item.weightUpdate"
+                :update="item.weightUpdate || item.weightInit"
                 :spare="item.weightSpare"
-                :is-balance="true"
+                :is-balance="(item.weightInit == (item.weightJeweller + item.weightSpare))"
             />
         </template>
         <template #item.photoFinished="{value}">
@@ -319,7 +331,7 @@ const onSubmitUnfreeze = () => {
         </template>
         <template #no-data>
             <div class="font-weight-bold text-error">
-                Empty data! (
+                {{ $t('noData') }} (
                 <v-icon>mdi-help</v-icon>
                 )
             </div>
@@ -349,7 +361,7 @@ const onSubmitUnfreeze = () => {
             width="auto"
         >
             <UtilAskToDelete
-                :text="`លុបទទួលគ្រឿងទម្ងន់ទទួល ០! (${selectedItem.code})`"
+                :text="`លុបទទួលគ្រឿងទម្ងន់ទទួល ០! (${selectedItem.jewelryCode})`"
                 type="warning"
                 icon="mdi-undo"
                 @disprove="()=>{
@@ -366,7 +378,7 @@ const onSubmitUnfreeze = () => {
             persistent
         >
             <UtilFreezeItem
-                :title="`បង្កក់គ្រឿងលេខកូដ ${selectedItem.code}`"
+                :title="`បង្កក់គ្រឿងលេខកូដ ${selectedItem.jewelryCode}`"
                 @confirm="onSubmitFrozenItem"
                 @disprove="()=> {
             dialogFrozen = false
@@ -413,10 +425,10 @@ const onSubmitUnfreeze = () => {
             width="auto"
         >
             <UtilAskToDelete
-                :text="`ដំណើរត្រលប់ ${selectedItem.code}`"
+                :text="`ដំណើរត្រលប់ ${selectedItem.jewelryCode}`"
                 text-color="indigo"
                 icon="mdi-snowflake-off"
-                @confirm="onSubmitUnfreeze"
+                @confirm="onSubmitFrozenItem"
                 @disprove="()=> {
             dialogUnfreeze = false;
           }"
