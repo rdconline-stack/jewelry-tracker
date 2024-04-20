@@ -28,8 +28,8 @@ const refFilter = ref<any>(null);
                     <v-list density="comfortable" class="pa-0">
                         <template v-for="type in categories">
                             <v-list-item
-                                    class="text-body-2 "
-                                    @click="onDialog(type.id)"
+                                class="text-body-2 "
+                                @click="onDialog(type.id)"
                             >
                                 <template #prepend>
                                     {{ type.title }}
