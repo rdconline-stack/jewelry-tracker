@@ -145,7 +145,7 @@ onMounted(async () => {
             v-model="dialog"
             width="auto"
         >
-            <EntryDetailUpsertForm
+            <EntryFormToggleFinishDetail
                 :entry-id="item.id"
                 :jewelry-id="selectedItem.jewelryId"
                 @close="onCloseDialog"

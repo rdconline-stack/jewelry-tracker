@@ -347,7 +347,7 @@ const actions: Action[] = [
                 v-model="dialogJeweller"
                 persistent
             >
-                <EntryJewellerUpsert
+                <EntryFormUpsertJeweller
                     :entry="selectedItem"
                     @close="dialogJeweller=false"
                 />
@@ -357,7 +357,7 @@ const actions: Action[] = [
                 width="auto"
                 persistent
             >
-                <EntryDetailUpsert
+                <EntryDetailList
                     :item="selectedItem"
                     @close="dialogRemove=false"
                 />
@@ -413,7 +413,7 @@ const actions: Action[] = [
                 width="auto"
                 persistent
             >
-                <EntryJewelryUpsert
+                <EntryFormUpsertJewelry
                     :item="selectedItem"
                     @close="dialogJewelry=false"
                 />

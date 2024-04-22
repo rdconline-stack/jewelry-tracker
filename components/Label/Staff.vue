@@ -12,7 +12,7 @@ const staffMap = useState<any>('staffMap');
     <v-card
         label
         elevation="5"
-        :variant="variant"
+        :variant="variant || 'elevated'"
     >
         <div v-if="staffs && staffs.length > 0" class="d-flex flex-row align-center ma-1 ga-2">
             <div v-if="staffs.length > 1">

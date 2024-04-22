@@ -2,14 +2,14 @@
 
 const menu: Ref<any[]> = ref([
     {
-        title: 'បញ្ជីជួសជុល',
+        title: $t('entry'),
         icon: 'mdi-note-text-outline',
-        link: '/'
+        link: '/entry'
     },
     {
-        title: 'គ្រឿងក្នុងកញ្ជប់',
+        title: $t('entryDetail'),
         icon: 'mdi-tray-full',
-        link: '/entry_detail'
+        link: '/entry/detail'
     },
     {
         title: 'ស្តុកប្រើប្រាស់',
@@ -17,12 +17,12 @@ const menu: Ref<any[]> = ref([
         link: '/material/me'
     },
     {
-        title: 'បញ្ជីគ្រឿង',
+        title: $t('jewelry'),
         icon: 'mdi-string-lights',
         link: '/jewelry'
     },
     {
-        title: 'របាយ៍ការណ',
+        title: $t('report'),
         icon: 'mdi-chart-bar-stacked',
         link: '/report'
     },

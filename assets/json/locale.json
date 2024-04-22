@@ -1,5 +1,12 @@
 {
 	"en": {
+		"Mon": "Mon",
+		"Tue": "Tue",
+		"Wed": "Wed",
+		"Thu": "Thu",
+		"Fri": "Fri",
+		"Sat": "Sat",
+		"Sun": "Sun",
 		"action": "Action",
 		"balance": "Balance",
 		"delete": "Delete",
@@ -58,6 +65,13 @@
 		"jewelryUpsert": "Jewelry Upsert"
 	},
 	"kh": {
+		"Mon": "ចន្ធ",
+		"Tue": "អង្គារ",
+		"Wed": "ពុធ",
+		"Thu": "ព្រហស្បតិ៍",
+		"Fri": "សុក្រ",
+		"Sat": "សៅរ៍",
+		"Sun": "អាទិត្យ",
 		"action": "សកម្មភាព",
 		"delete": "លុប",
 		"balance": "តុល្យភាព",

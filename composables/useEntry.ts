@@ -14,6 +14,11 @@ export const useEntry = () => {
             params: filter
         });
     };
+    const detailList = async (filter: any): Promise<any[]> => {
+        return await useAuthFetch<any[]>('/api/entry_detail_list', {
+            params: filter
+        });
+    };
     const materialNotes = async (filter: { entryId: number }): Promise<any[]> => {
         return await useAuthFetch<any[]>('/api/entry_material_note', {
             params: filter
@@ -52,8 +57,27 @@ export const useEntry = () => {
     const del = async (body: any) => {
         return await useAuthFetch<any>('/api/entry', {body, method: 'patch'});
     };
-    const toggleFinishDetail = async (body: any) => {
+    const toggleFinishDetail = async (body: Partial<{
+        jewelryId: number,
+        entryId: number,
+        isDeleted: boolean,
+        note: Partial<{
+            description: string,
+            photoUrls: string
+        }>
+    }>) => {
         return await useAuthFetch<any>('/api/entry_detail_toggle_finish', {body, method: 'patch'});
+    };
+    const toggleFreezeDetail = async (body: Partial<{
+        jewelryId: number,
+        entryId: number,
+        isFrozen: boolean,
+        note: Partial<{
+            description: string,
+            photoUrls: string
+        }>
+    }>) => {
+        return await useAuthFetch<any>('/api/entry_detail_toggle_freeze', {body, method: 'patch'});
     };
     const modifyDetailWeighSpare = async (body: any) => {
         return await useAuthFetch<any>('/api/entry_detail_modify_weight_spare', {body, method: 'patch'});
@@ -63,10 +87,12 @@ export const useEntry = () => {
         edit,
         delete: del,
         detail,
+        detailList,
         materialNotes,
         entryNotes,
         entryJewellers,
         toggleFinishDetail,
+        toggleFreezeDetail,
         modifyDetailWeighSpare,
         stoneNotes,
         upsertStone,

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import FormAddMaterialNote from "~/components/Entry/Accessory/FormAddMaterialNote.vue";
 
 const dialog = ref(false);
 const dialogDeleted = ref(false);
@@ -194,7 +193,7 @@ const onCancel = async (item: any) => {
             persistent
             v-model="dialog"
         >
-            <FormAddMaterialNote
+            <EntryFormAddMaterialNote
                 :is-remaining="isRemainingSelected"
                 @close="onCloseDialog"
             />
