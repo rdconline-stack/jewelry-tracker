@@ -55,7 +55,7 @@ const refFilter = ref<any>(null);
             transition="dialog-bottom-transition"
             persistent
         >
-            <EntryAdd
+            <EntryFormAdd
                 :type="selectedTypeValue"
                 @close="args => {
             if(args) {

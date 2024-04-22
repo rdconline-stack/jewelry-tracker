@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import {netLevels} from "~/types/util";
 
 interface Props {
     isRemaining: boolean

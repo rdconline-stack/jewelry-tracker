@@ -174,7 +174,7 @@ onMounted(() => {
             persistent
             v-model="dialog"
         >
-            <EntryAccessoryFormAddStoneNote
+            <EntryFormAddStoneNote
                 :is-remaining="isRemainingSelected"
                 @close="args => {
                      dialog=false;
