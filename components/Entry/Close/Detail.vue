@@ -10,7 +10,8 @@ interface Props {
 const props = defineProps<Props>();
 onMounted(async () => {
     await getDetail();
-})
+});
+const entryDetailState = useState('entryDetailState');
 const headers = ref<Header[]>([
     {
         title: $t('index'),
@@ -38,9 +39,10 @@ const getDetail = async () => {
     })
     if (data) {
         items.value = data;
-        loading.value = false
+        loading.value = false;
+        entryDetailState.value = items.value;
+        console.log("Share State", entryDetailState.value);
     }
-    console.log(data)
 }
 </script>
 
@@ -51,7 +53,6 @@ const getDetail = async () => {
         :items="items"
         :height="height"
         :width="width"
-        width="500"
         fixed-header
         hover
     >

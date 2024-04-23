@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type {Header} from "~/types/type";
+
 interface Props {
     id?: any;
 }
@@ -7,11 +9,11 @@ const props = defineProps<Props>();
 onMounted(async () => {
     await getStoneDetail();
 })
-const headers = ref([
-    {title: 'ប្រភេទ', align: 'start', key: 'type', sortable: false},
-    {title: 'រូបភាព', align: 'center', key: 'photoUrl', sortable: false},
-    {title: 'ទំហំ', align: 'center', key: 'length', sortable: false},
-    {title: 'ទម្ងន់', align: 'end', key: 'weight', sortable: false},
+const headers = ref<Header[]>([
+    {title: $t('type'), align: 'start', key: 'type', sortable: false},
+    {title: $t('photo'), align: 'center', key: 'photoUrl', sortable: false},
+    {title: $t('size'), align: 'center', key: 'length', sortable: false},
+    {title: $t('weight'), align: 'end', key: 'weight', sortable: false},
 ]);
 const items = ref<any[]>();
 const loading = ref(false);
@@ -21,13 +23,13 @@ const getStoneDetail = async () => {
     if (data) {
         items.value = data;
         loading.value = false;
-        console.log('Stones:', items.value)
     }
 }
 </script>
 
 <template>
     <v-data-table-virtual
+        height="600"
         :loading="loading"
         :headers="headers"
         :items="items"
@@ -62,8 +64,8 @@ const getStoneDetail = async () => {
                     :src="value"
                     :cover="true"
                     :dialog="true"
-                    :width="50"
-                    :height="50"
+                    :width="100"
+                    :height="70"
                 />
             </div>
         </template>
@@ -74,10 +76,10 @@ const getStoneDetail = async () => {
             </div>
         </template>
         <template #item.weight="{value}">
-            {{ value }}L
+            {{ value }}
         </template>
         <template #no-data>
-            <span>គ្មានទិន្នន័យ</span>
+            <span>{{ $t('noData') }}</span>
         </template>
     </v-data-table-virtual>
 </template>
