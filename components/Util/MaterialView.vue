@@ -2,7 +2,7 @@
 interface Props {
   code: string;
   level: number;
-  size?: '';
+  size?: string;
 }
 
 const props = defineProps<Props>();

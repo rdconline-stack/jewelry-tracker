@@ -1,27 +1,39 @@
 <script setup lang="ts">
+import type {Header} from "~/types/type";
 interface Props {
-  id: number;
+  id?: any;
 }
 
 const props = defineProps<Props>();
-const headers = ref([
-  {title: 'ប្រភេទ', align: 'start', key: 'type', sortable: false, width: 120},
-  {title: 'ទឹក', align: 'center', key: 'material', sortable: false},
-  {title: 'រូបភាព', align: 'center', key: 'photoUrl', sortable: false, width: 120},
-  {title: 'ទម្ងន់', align: 'end', key: 'weight', sortable: false},
+onMounted(async () => {
+  await getDetail();
+})
+const headers = ref<Header[]>([
+  {title: $t('type'), align: 'start', key: 'type', sortable: false, width: 120},
+  {title: $t('material'), align: 'center', key: 'material', sortable: false},
+  {title: $t('photo'), align: 'center', key: 'photoUrl', sortable: false, width: 120},
+  {title: $t('weight'), align: 'end', key: 'weight', sortable: false},
 ]);
-const {data: items} = await useFetch('/api/entry-material-note', {
-  method: 'GET',
-  params: {
+const items = ref<any[]>();
+const loading = ref(false)
+const getDetail = async () => {
+  loading.value = true;
+  const data = await useEntry().materialNotes({
     entryId: props.id
+  })
+  if (data) {
+    items.value = data;
+    loading.value = false;
   }
-});
+}
 </script>
 
 <template>
   <v-data-table-virtual
+      height="650"
       :headers="headers"
       :items="items"
+      :loading="loading"
       fixed-header
       hover
   >
@@ -54,13 +66,18 @@ const {data: items} = await useFetch('/api/entry-material-note', {
             :src="value"
             :cover="true"
             :dialog="true"
-            :width="50"
-            :height="50"
+            :width="100"
+            :height="70"
         />
       </div>
     </template>
     <template #no-data>
-      <span>គ្មានទិន្នន័យ</span>
+      <span>{{ $t('noData') }}</span>
+    </template>
+    <template #loading>
+      <v-skeleton-loader
+          type="list-item-two-line@2"
+      ></v-skeleton-loader>
     </template>
   </v-data-table-virtual>
 </template>
