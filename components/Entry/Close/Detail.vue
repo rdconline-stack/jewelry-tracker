@@ -41,7 +41,6 @@ const getDetail = async () => {
         items.value = data;
         loading.value = false;
         entryDetailState.value = items.value;
-        console.log("Share State", entryDetailState.value);
     }
 }
 </script>

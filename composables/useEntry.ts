@@ -24,6 +24,11 @@ export const useEntry = () => {
             params: filter
         });
     };
+    const findById = async (filter: { entryId: number }): Promise<any[]> => {
+        return await useAuthFetch<any[]>('/api/entry_find_by_id', {
+            params: filter
+        });
+    };
     const stoneNotes = async (filter: { entryId: number }): Promise<any[]> => {
         return await useAuthFetch<any[]>('/api/entry_stone_note', {
             params: filter
@@ -82,6 +87,9 @@ export const useEntry = () => {
     const modifyDetailWeighSpare = async (body: any) => {
         return await useAuthFetch<any>('/api/entry_detail_modify_weight_spare', {body, method: 'patch'});
     };
+    const toggleCloseProgress = async (body: any) => {
+        return await useAuthFetch<any>('/api/entry_toggle_close_progress', {body, method: 'patch'});
+    };
     return ({
         list,
         edit,
@@ -90,10 +98,12 @@ export const useEntry = () => {
         detailList,
         materialNotes,
         entryNotes,
+        findById,
         entryJewellers,
         toggleFinishDetail,
         toggleFreezeDetail,
         modifyDetailWeighSpare,
+        toggleCloseProgress,
         stoneNotes,
         upsertStone,
         upsertMaterial,
