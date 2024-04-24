@@ -63,6 +63,8 @@ export default async function requestAPI (event: any, path: string, component: s
             formatted.data = await setUpUserAction(formatted.data, event);
         }else if(formatted.data?.records) {
             formatted.data.records = await setUpUserAction(formatted.data.records, event);
+        }else if(formatted.data && formatted.data.createdBy) {
+            formatted.data = (await setUpUserAction([formatted.data], event))[0];
         }
         return formatted;
     }catch (e){

@@ -6,7 +6,7 @@ interface Props {
   update: number;
   added?: number;
   remaining?: number;
-  isBalance: false;
+  isBalance: boolean;
 }
 
 const props = defineProps<Props>();
