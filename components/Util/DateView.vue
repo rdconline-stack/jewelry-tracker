@@ -12,8 +12,7 @@ const props = defineProps<Props>()
 <template>
   <div class="d-flex flex-column align-start">
     <div>
-      <span>{{useDateFormat(date, format).value}}</span>
-
+      <span v-if="format">{{useDateFormat(date, format).value}}</span>
     </div>
     <div class="font-weight-bold text-uppercase">{{useTimeAgo(date).value}}  <span v-if="showDay">({{$t(useDateFormat(date, 'ddd').value)}})</span></div>
   </div>

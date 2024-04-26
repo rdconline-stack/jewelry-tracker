@@ -2,6 +2,7 @@
 import type {Header} from "~/types/type";
 
 interface Props {
+    height?: number;
     id?: any;
 }
 
@@ -29,7 +30,7 @@ const getStoneDetail = async () => {
 
 <template>
     <v-data-table-virtual
-        height="600"
+        :height="height ? $vuetify.display.height - height : 600"
         :loading="loading"
         :headers="headers"
         :items="items"
