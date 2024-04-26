@@ -14,8 +14,8 @@ export const useEntry = () => {
             params: filter
         });
     };
-    const detailList = async (filter: any): Promise<any[]> => {
-        return await useAuthFetch<any[]>('/api/entry_detail_list', {
+    const detailList = async (filter: any): Promise<PaginatedData<any>> => {
+        return await useAuthFetch<PaginatedData<any>>('/api/entry_detail_list', {
             params: filter
         });
     };
@@ -28,6 +28,9 @@ export const useEntry = () => {
         return await useAuthFetch<any[]>('/api/entry_find_by_id', {
             params: filter
         });
+    };
+    const countByJewellerId = async (): Promise<any[]> => {
+        return await useAuthFetch<any[]>('/api/entry_count_by_jeweller_id');
     };
     const stoneNotes = async (filter: { entryId: number }): Promise<any[]> => {
         return await useAuthFetch<any[]>('/api/entry_stone_note', {
@@ -99,6 +102,7 @@ export const useEntry = () => {
         materialNotes,
         entryNotes,
         findById,
+        countByJewellerId,
         entryJewellers,
         toggleFinishDetail,
         toggleFreezeDetail,

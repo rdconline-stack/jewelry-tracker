@@ -1,100 +1,20 @@
 <script setup lang="ts">
 
-import {useDateFormat, useTimeAgo} from "@vueuse/core";
 import type {Action} from "~/types/action";
 import type {Header} from "~/types/type";
 import {reasons} from "~/types/reason";
 
+const itemsPerPage = ref(25);
 const filter = ref<any>({});
 const serverPagination = ref<any>({});
-const serverItems = ref<any>([]);
+const serverItems = ref<any[]>();
+const serverSummary = ref<any>({});
 const loading = ref(false);
-const itemsPerPage = ref(10);
 const dialogReturn = ref(false);
 const dialogCancelReturn = ref(false);
 const dialogFrozen = ref(false);
 const dialogUnfreeze = ref(false);
 const selectedItem = ref<any>();
-const headers: Header[] = [
-    {
-        title: 'Nº',
-        align: 'center',
-        sortable: false,
-        key: 'index',
-        maxWidth: '20'
-    },
-    {
-        title: 'កាលបរិច្ឆេទ📅',
-        align: 'center',
-        key: 'createdAt',
-        value: 'createdAt',
-        sortable: true,
-        width: 190
-    },
-    {
-        title: 'ជាង',
-        align: 'center',
-        key: 'jewellerIds',
-        sortable: false
-    },
-    {
-        title: 'រូបភាព 4-View',
-        align: 'center',
-        key: 'photo',
-        value: 'initPhotoUrl',
-        sortable: false,
-        width: 130,
-    },
-    {
-        title: 'ពត៏មានគ្រឿង',
-        align: 'start',
-        key: 'code',
-        sortable: false,
-    },
-    {
-        title: 'Remark',
-        align: 'start',
-        key: 'remark',
-        sortable: false,
-    },
-    {
-        title: 'ទំហំ',
-        align: 'start',
-        key: 'size',
-        sortable: false,
-        width: 120,
-    },
-    {
-        title: 'ទម្ងន់',
-        align: 'start',
-        key: 'weight',
-        sortable: false,
-        width: 200,
-    },
-    {
-        title: 'រូបភាពរួច',
-        align: 'center',
-        key: 'photoFinished',
-        value: 'finishPhotoUrl',
-        sortable: false,
-        width: 130,
-    },
-    {
-        title: 'STATUS',
-        align: 'end',
-        key: 'status',
-        value: 'isFinished',
-        sortable: true,
-        width: 70
-    },
-    {
-        title: '...',
-        align: 'end',
-        key: 'action',
-        sortable: false,
-        width: 40
-    },
-];
 const categoryMapById = await useEntryCategory().map();
 const freezeReason = reasons;
 const otherReasonValue = ref(null);
@@ -158,6 +78,83 @@ const actions: Action[] = [
         }
     }
 ]
+const headers = ref<Header[]>([
+    {
+        title: $t('index'),
+        align: 'start',
+        sortable: false,
+        key: 'index',
+        width: 20
+    },
+    {
+        title: $t('createdAt'),
+        align: 'start',
+        key: 'updatedAt',
+        sortable: true,
+    },
+    {
+        title: $t('jeweller'),
+        align: 'end',
+        key: 'jewellerIds',
+        sortable: true
+    },
+    {
+        title: $t('photo'),
+        align: 'center',
+        key: 'photo',
+        value: 'initPhotoUrl',
+        sortable: false,
+        width: 130,
+    },
+    {
+        title: $t('entryInformation'),
+        align: 'start',
+        key: 'entryInfo',
+        sortable: false,
+    },
+    {
+        title: $t('remark'),
+        align: 'start',
+        key: 'remark',
+        sortable: false,
+    },
+    {
+        title: $t('jewelryInfo'),
+        align: 'start',
+        key: 'jewelryInfo',
+        sortable: false,
+    },
+    {
+        title: 'ទម្ងន់',
+        align: 'start',
+        key: 'weight',
+        sortable: false,
+        width: 200,
+    },
+    {
+        title: 'រូបភាពរួច',
+        align: 'center',
+        key: 'photoFinished',
+        value: 'finishPhotoUrl',
+        sortable: false,
+        width: 130,
+    },
+    {
+        title: 'STATUS',
+        align: 'end',
+        key: 'status',
+        value: 'isFinished',
+        sortable: true,
+        width: 70
+    },
+    {
+        title: '...',
+        align: 'end',
+        key: 'action',
+        sortable: false,
+        width: 40
+    },
+]);
 const onFilter = (event: any) => {
     if (event) {
         filter.value = event;
@@ -166,12 +163,19 @@ const onFilter = (event: any) => {
 }
 const getFetchData = async () => {
     loading.value = true;
-    const {records, pagination} = await useEntry().detailList({});
-    serverItems.value = records;
-    serverPagination.value = pagination;
+    const {records, pagination, summary} = await useEntry().detailList(filter.value || {});
+    if (records) {
+        serverItems.value = records || [];
+    }
+    if (pagination) {
+        serverPagination.value = pagination;
+    }
+    if (summary) {
+        serverSummary.value = summary;
+    }
     loading.value = false
 }
-const onPageChange = (event) => {
+const onPageChange = (event: any) => {
     const pagination = useUtil().handlePageChange(event, filter.value);
     filter.value = {
         ...filter.value,
@@ -190,7 +194,7 @@ const onSubmitFrozenItem = async () => {
         submitFrozenItem.value.note.reason = otherReasonValue.value;
     }
     const res = await useEntry().toggleFreezeDetail(submitFrozenItem.value);
-    if(res) {
+    if (res) {
         dialogFrozen.value = false;
     }
 }
@@ -200,11 +204,10 @@ const onSubmitFrozenItem = async () => {
     <v-data-table-server
         fixed-header
         fixed-footer
-        v-model:items-per-page="itemsPerPage"
         :height="$vuetify.display.height - 185"
         :headers="headers"
         :items="serverItems"
-        :items-per-page="itemsPerPage"
+        :itemsPerPage="itemsPerPage"
         :items-length="serverPagination.totalRecord || 0"
         @update:itemsPerPage="onPageChange({limit: $event})"
         @update:page="onPageChange({page: $event})"
@@ -218,6 +221,11 @@ const onSubmitFrozenItem = async () => {
                 @filter="onFilter"
             />
             <v-divider></v-divider>
+        </template>
+        <template #loading>
+            <v-skeleton-loader
+                type="table-row@3"
+            ></v-skeleton-loader>
         </template>
         
         <template #item.index="{index}">
@@ -248,19 +256,18 @@ const onSubmitFrozenItem = async () => {
                 បានបង្កក
             </v-chip>
         </template>
-        <template #item.createdAt="{value}">
-            <div class="text-caption">
-                <strong>{{ useDateFormat(value, 'DD/MM/YYYY | hh:mm A').value }}</strong>
-                <div class="text-body-2">
-                    <span class="text-indigo">{{ $t(useDateFormat(value, 'ddd').value) }}</span>
-                    {{ useTimeAgo(value).value }}
-                </div>
-            </div>
+        <template #item.updatedAt="{value}">
+            <UtilDateView
+                v-if="value"
+                :date="value"
+                format="DD/MM/YYYY hh:mm a"
+                :show-day="true"
+            />
         </template>
         <template #item.jewellerIds={item}>
             <div class="d-flex justify-end" v-if="item.jewellerIds && item.jewellerIds.length">
                 <LabelStaff
-                        :staffs="item.jewellerIds"
+                    :staffs="item.jewellerIds"
                 />
             </div>
         </template>
@@ -273,11 +280,10 @@ const onSubmitFrozenItem = async () => {
                 :dialog="true"
             />
         </template>
-        <template #item.code="{item}">
+        <template #item.entryInfo="{item}">
             <div>
-                <span class="font-weight-bold text-indigo-lighten-2">{{ item.code }}</span>
-                <div>កញ្ចប់លេខ៖ <b>{{ item.entryNumber }}</b></div>
-                <div>ប្រភេទ៖
+                <div>{{ $t('entryNumber') }}៖ <b>{{ item.entryNumber }}</b></div>
+                <div>{{ $t('entryType') }}៖
                     <v-chip
                         size="small"
                         :prepend-icon="categoryMapById[item.entryCategoryId]?.icon"
@@ -293,9 +299,8 @@ const onSubmitFrozenItem = async () => {
                 :width="120"
             />
         </template>
-        <template #item.size="{item}">
-            <strong>{{ item.grade }}-</strong>{{ item.size }}
-            <br>
+        <template #item.jewelryInfo="{item}">
+            <div class="font-weight-bold text-indigo">{{item.jewelryCode}}</div>
             <UtilMaterialView
                 :code="item.materialCode"
                 :level="item.netLevel"
@@ -350,9 +355,9 @@ const onSubmitFrozenItem = async () => {
         >
             <EntryReturn
                 :item="selectedItem"
-                @close="args => {
-            dialogReturn = false
-          }"
+                @close="() => {
+                        dialogReturn = false
+                }"
             />
         </v-dialog>
         <v-dialog

@@ -3,6 +3,9 @@ import {netLevels} from "~/types/util";
 
 const prop = defineProps(['type'])
 const emits = defineEmits(['close']);
+onMounted(async () => {
+    await getCountEntryByJewellerId();
+})
 const mapType = await useEntryCategory().map();
 const materials = await useMaterial().list();
 const levels: any[] = netLevels;
@@ -17,24 +20,35 @@ const submit = ref<any>({
 const availableRef = ref<any>(null);
 provide('submitEntry', submit);
 
+const pickDialog = ref(false);
+const sliceIndex = ref(-1);
+const inputWeightJeweller: any = ref(null);
+const validateSubmit = computed(() => {
+    if (submit.value.sendTo === null || submit.value.details.length === 0) {
+        return true;
+    }
+    if (!submit.value.jewellerIds || submit.value.jewellerIds.length === 0) {
+        return true;
+    }
+})
+const loading = ref(false);
+const pickingItem = ref<any>({
+    infoItem: {},
+    id: null,
+    weightInit: null,
+    weightSpare: 0,
+    weightJeweller: null,
+    note: {
+        description: null
+    }
+});
+const mapCountEntry = ref<any>({})
 const closeDialog = () => {
     emits('close');
     submit.value.details = [];
     submit.value.photos = [];
     submit.value.sendTo = null;
 }
-const pickDialog = ref(false);
-const sliceIndex = ref(-1);
-const inputWeightJeweller: any = ref(null);
-const validateSubmit = computed(() => {
-    if (submit.value.sendTo === null || submit.value.details.length === 0){
-        return true;
-    }
-    if (!submit.value.jewellerIds || submit.value.jewellerIds.length === 0){
-        return true;
-    }
-})
-const loading = ref(false);
 const onAdd = () => {
     if (sliceIndex.value >= 0) {
         submit.value.details.splice(sliceIndex.value, 1, {...pickingItem.value})
@@ -51,16 +65,6 @@ const isPicked = (event: any) => {
         return element.id === event.id;
     })
 };
-const pickingItem = ref<any>({
-    infoItem: {},
-    id: null,
-    weightInit: null,
-    weightSpare: 0,
-    weightJeweller: null,
-    note: {
-        description: null
-    }
-});
 const onPick = (item: any, slice: number = -1) => {
     sliceIndex.value = slice;
     pickingItem.value.infoItem = item.infoItem || item;
@@ -90,6 +94,15 @@ const packed = (item: any) => {
         );
     }
     return valid && !isPicked(item);
+}
+const getCountEntryByJewellerId = async () => {
+    const data = await useEntry().countByJewellerId();
+    if (data) {
+        data.forEach(b => {
+            mapCountEntry.value[b?.jewellerId] = b.count;
+        })
+    }
+    
 }
 const onSubmit = async () => {
     loading.value = true;
@@ -140,36 +153,36 @@ const onSubmit = async () => {
                 <template v-if="mapType[type].isMaterialStrict">
                     <v-sheet width="150" class="bg-transparent">
                         <v-select
-                                :items="materials"
-                                :label="$t('material')"
-                                item-value="code"
-                                item-title="name"
-                                v-model="submit.materialCode"
-                                density="comfortable"
-                                hide-details
-                                @update:modelValue="args => {
+                            :items="materials"
+                            :label="$t('material')"
+                            item-value="code"
+                            item-title="name"
+                            v-model="submit.materialCode"
+                            density="comfortable"
+                            hide-details
+                            @update:modelValue="args => {
                                     availableRef.modifyFilter({materialCode: args})
                                 }"
                         />
                     </v-sheet>
                     <v-sheet width="200" class="bg-transparent">
                         <v-select
-                                :items="levels"
-                                :label="$t('netLevel')"
-                                v-model="submit.netLevel"
-                                density="comfortable"
-                                hide-details
+                            :items="levels"
+                            :label="$t('netLevel')"
+                            v-model="submit.netLevel"
+                            density="comfortable"
+                            hide-details
                         >
                             <template #append-inner>
                                 %
                             </template>
                             <template #append>
-                                +/-{{mapType[type].strictTolerant}}%
+                                +/-{{ mapType[type].strictTolerant }}%
                             </template>
                         </v-select>
                     </v-sheet>
                     <v-list-item
-                            :title="$t('materialStrict')"
+                        :title="$t('materialStrict')"
                     ></v-list-item>
                 </template>
             </v-toolbar-items>
@@ -201,14 +214,22 @@ const onSubmit = async () => {
                             <v-sheet width="300">
                                 <UtilPickStaff
                                     variant="multi"
-                                    :label="$t('jeweller')"
+                                    :label="$t('jewellerPicked')"
                                     @selected="arg=> {
                                             submit.jewellerIds = arg;
                                         }"
                                     @clear="submit.jewellerIds = null"
-                                />
+                                >
+                                    <template #info="{item}">
+                                        <div v-if="mapCountEntry[item.id]>0">
+                                            <v-icon>mdi-note-alert</v-icon>
+                                            <span class="font-weight-bold"> x {{ mapCountEntry[item.id] }}</span>
+                                        </div>
+                                    
+                                    </template>
+                                </UtilPickStaff>
                             </v-sheet>
-                            <v-divider vertical="" class="mx-5"></v-divider>
+                            <v-divider vertical class="mx-5"></v-divider>
                             <v-sheet>
                                 <UtilUploadMulti
                                     @selected="args => {
@@ -285,7 +306,7 @@ const onSubmit = async () => {
                             hide-details
                             v-model="pickingItem.note.description"
                         >
-
+                        
                         </v-textarea>
                     </v-card-text>
                     <v-divider></v-divider>
@@ -303,7 +324,7 @@ const onSubmit = async () => {
                             :text="$t('addToList')"
                             color="indigo"
                             :disabled="pickingItem.weightJeweller <= 0 || pickingItem.weightJeweller > pickingItem.weightInit"
-                            @click.once="arg => {
+                            @click.once="() => {
                                     isActive.value = false;
                                     onAdd();
                                   }"
@@ -311,7 +332,7 @@ const onSubmit = async () => {
                     </v-card-actions>
                 </v-card>
             </template>
-
+        
         </v-dialog>
     </v-card>
 </template>

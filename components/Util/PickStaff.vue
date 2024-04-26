@@ -1,10 +1,10 @@
 <script setup lang="ts">
 interface Prop {
     variant: 'single' | 'multi';
-    excludeIds?: Number[];
-    filterRole?: String;
-    label?: String;
-    compact?: Boolean;
+    excludeIds?: number[];
+    filterRole?: string;
+    label?: string;
+    compact?: boolean;
 }
 
 const prop = defineProps<Prop>();
@@ -13,7 +13,7 @@ const staffGroups = await useStaff().groupList();
 const staffs = await useStaff().list();
 const selectedStaff = ref<any>(null);
 const selectedStaffs = ref<any[]>();
-const viewStaff = ref<String>('');
+const viewStaff = ref<string>('');
 const dialog = ref(false);
 const filter = ref<any>({
     search: null,
@@ -123,7 +123,7 @@ const disableRow = (id: number) => {
                         <v-select
                             variant="outlined"
                             density="comfortable"
-                            label="ក្រុមការងារ"
+                            :label="$t('groupStaff')"
                             :items="staffGroups"
                             item-value="code"
                             item-title="description"
@@ -136,7 +136,7 @@ const disableRow = (id: number) => {
                     <v-text-field
                         variant="outlined"
                         density="comfortable"
-                        label="Search"
+                        :label="$t('search')"
                         hide-details
                         clearable
                         v-model="filter.search"
@@ -171,6 +171,9 @@ const disableRow = (id: number) => {
                                     {{ item.role }}
                                 </template>
                                 <template v-slot:append>
+                                    <div class="pr-10">
+                                        <slot name="info" :item="item"></slot>
+                                    </div>
                                     <v-avatar size="50" :color="item.gender === 'M' ? 'blue':'red'">
                                         <UtilImage
                                             v-if="item.avatarUrl"
@@ -186,6 +189,24 @@ const disableRow = (id: number) => {
                         </template>
                     </v-list>
                 </v-card-text>
+                <v-sheet class="px-1" v-if="variant === 'multi'">
+                    <v-chip-group
+                        selected-class="text-primary"
+                        mandatory
+                    >
+                        <v-chip
+                            size="large"
+                            v-if="selectedStaffs"
+                            class="font-weight-bold"
+                            label
+                            v-for="(selected, index) in selectedStaffs"
+                            :text="selected.name"
+                            closable
+                            @click:close="selectedStaffs.splice(index, 1)"
+                        >
+                        </v-chip>
+                    </v-chip-group>
+                </v-sheet>
                 <v-divider></v-divider>
                 <v-card-actions>
                     <v-btn
@@ -194,10 +215,12 @@ const disableRow = (id: number) => {
                     </v-btn>
                     <v-spacer></v-spacer>
                     <v-btn
-                        variant="flat"
+                        variant="elevated"
+                        elevation="5"
                         @click="onPickStaff"
+                        :text="$t('select')"
                     >
-                        ជ្រើសរើស
+                    
                     </v-btn>
                 </v-card-actions>
             </v-card>

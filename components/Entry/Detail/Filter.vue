@@ -1,20 +1,14 @@
 <script setup lang="ts">
-
-interface Props {
-
-}
-
-const props = defineProps<Props>();
-const filter = ref({
+const filter = ref<any>({
     status: null,
     type: null,
     jewellerIds: [],
     search: null,
 })
 const statues = ref<any[]>([
-    'InProgress',
-    'Finished',
-    'Frozen'
+    'inProgress',
+    'finished',
+    'freeze'
 ]);
 const types = await useEntryCategory().list();
 const loading = ref(false);
@@ -26,20 +20,21 @@ const emit = defineEmits(['filter']);
         <v-sheet width="200">
             <v-select
                     variant="outlined"
-                    label="Status"
                     density="comfortable"
-                    clearable
-                    hide-details
+                    :label="$t('status')"
+                    :item-title="$t('value')"
                     :items="statues"
                     v-model="filter.status"
+                    clearable
+                    hide-details
             ></v-select>
         </v-sheet>
         <v-sheet width="200" class="pl-2">
             <v-select
                     variant="outlined"
-                    label="ប្រភេទ"
                     density="comfortable"
                     hide-details
+                    :label="$t('entryType')"
                     :items="types"
                     item-value="id"
                     v-model="filter.type"
@@ -54,7 +49,7 @@ const emit = defineEmits(['filter']);
                     @selected="arg => {
                         filter.jewellerIds = arg;
                     }"
-                    @clear="arg => {
+                    @clear="() => {
                         filter.jewellerIds = null;
                     }"
             />
@@ -63,7 +58,7 @@ const emit = defineEmits(['filter']);
             <v-text-field
                     variant="outlined"
                     density="comfortable"
-                    label="Search"
+                    :label="$t('search')"
                     placeholder="Anything"
                     hide-details
                     clearable
@@ -75,8 +70,8 @@ const emit = defineEmits(['filter']);
                     icon="mdi-magnify"
                     :loading="loading"
                     @click="()=>{
-            emit('filter', filter);
-          }"
+                        emit('filter', filter);
+                    }"
             ></v-btn>
         </v-sheet>
     </div>

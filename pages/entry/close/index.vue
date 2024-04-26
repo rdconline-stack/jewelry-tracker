@@ -8,6 +8,7 @@ definePageMeta({
 	}
 })
 const query: LocationQuery = useRoute().query;
+const height = ref<number>(380)
 const loading = ref(false);
 const tab = ref(2);
 const detail = ref<any>()
@@ -86,11 +87,13 @@ const onSubmit = async () => {
 						<div class="d-flex flex-row flex-wrap">
 							<v-sheet class="flex-1-0" border>
 								<EntryCloseMaterial
+                                    :height="height"
 									:id="query.id"
 								/>
 							</v-sheet>
 							<v-sheet class="flex-1-0" border>
 								<EntryCloseStone
+                                    :height="height"
 									:id="query.id"
 								/>
 							</v-sheet>
@@ -101,6 +104,7 @@ const onSubmit = async () => {
 					>
 						<v-sheet border>
 							<EntryCloseTransaction
+                                :height="height"
 								:id="query.id"
 							/>
 						</v-sheet>

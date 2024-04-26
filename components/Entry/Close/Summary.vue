@@ -16,6 +16,7 @@ const uploadedImage = (event: any) => {
 	<div class="d-flex flex-row align-center pa-2 ga-2 h-auto" v-if="detail">
 		<div>
 			<UtilPhotos
+                v-if="detail.photoUrls"
 				:width="200"
 				:height="160"
 				:src="detail.photoUrls.split(';')"
