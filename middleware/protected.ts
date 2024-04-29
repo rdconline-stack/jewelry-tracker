@@ -2,8 +2,11 @@ import {ProfileHandler} from "~/utils/auth/ProfileHandler";
 import type {AuthenticationValidator} from "~/utils/auth/AuthenticationValidator";
 
 export default defineNuxtRouteMiddleware(async (to, from) => {
+    //@ts-ignore
     const token = useCookie('token').value;
+    //@ts-ignore
     const user_id = useCookie('user_id').value;
+    //@ts-ignore
     const expired = (useCookie('expired').value || '').split(' ')[0];
     const isValidCookie =
         token &&

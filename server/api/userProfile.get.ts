@@ -1,5 +1,5 @@
 import requestAPI from "~/server/utils/api.request";
 
-export default defineEventHandler(async (event) => {
+export default defineEventHandler(async (event: any) => {
     return await requestAPI(event, 'user/profile', 'profile', 'read');
 });

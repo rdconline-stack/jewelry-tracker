@@ -141,12 +141,7 @@ const actions: Action[] = [
             selectedItem.value = item;
         }
     }
-]
-watchEffect(() => {
-    if (filter.value) {
-        loadItems();
-    }
-});
+];
 const getTotalProgress = (finished: number, total: number) => {
     return (finished / total) * 100;
 }
@@ -186,6 +181,12 @@ const cancelClosedEntry = async ()=> {
         await loadItems();
     }
 }
+
+watchEffect(() => {
+    if (filter.value) {
+        loadItems();
+    }
+});
 </script>
 
 <template>
