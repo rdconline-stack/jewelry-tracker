@@ -28,14 +28,14 @@ const onConfirm = () => {
         ></v-alert>
         <v-card-actions>
             <v-btn
-                text="cancel"
+                :text="$t('cancel')"
                 variant="text"
                 @click="emit('disprove')"
             >
             </v-btn>
             <v-spacer></v-spacer>
             <v-btn
-                text="confirm"
+                :text="$t('submit')"
                 variant="flat"
                 :color="type"
                 :class="`bg-${textColor}`"

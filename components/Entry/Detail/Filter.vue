@@ -1,14 +1,14 @@
 <script setup lang="ts">
 const filter = ref<any>({
     status: null,
-    type: null,
+    categoryId: null,
     jewellerIds: [],
     search: null,
 })
 const statues = ref<any[]>([
-    'inProgress',
-    'finished',
-    'freeze'
+    {key: 'inProgress' , title: $t('inProgress')},
+    {key: 'finished' , title: $t('finished')},
+    {key: 'froze' , title: $t('froze')},
 ]);
 const types = await useEntryCategory().list();
 const loading = ref(false);
@@ -22,8 +22,8 @@ const emit = defineEmits(['filter']);
                     variant="outlined"
                     density="comfortable"
                     :label="$t('status')"
-                    :item-title="$t('value')"
                     :items="statues"
+                    item-value="key"
                     v-model="filter.status"
                     clearable
                     hide-details
@@ -37,7 +37,8 @@ const emit = defineEmits(['filter']);
                     :label="$t('entryType')"
                     :items="types"
                     item-value="id"
-                    v-model="filter.type"
+                    
+                    v-model="filter.categoryId"
                     clearable
             ></v-select>
         </v-sheet>
