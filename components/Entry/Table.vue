@@ -442,7 +442,6 @@ watchEffect(() => {
             <v-dialog
                 v-if="dialogJewelry"
                 v-model="dialogJewelry"
-                width="auto"
                 persistent
             >
                 <EntryFormUpsertJewelry

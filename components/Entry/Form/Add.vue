@@ -54,21 +54,22 @@ const onAdd = () => {
         submit.value.details.splice(sliceIndex.value, 1, {...pickingItem.value})
     } else {
         if (submit.value.details.length === 0 && mapType.value[prop.type].isMaterialStrict) {
-            submit.value.materialCode = submit.value.materialCode || pickingItem.value.infoItem.materialCode;
-            submit.value.netLevel = submit.value.netLevel || pickingItem.value.infoItem.netLevel;
+            submit.value.materialCode = submit.value.materialCode || pickingItem.value.materialCode;
+            submit.value.netLevel = submit.value.netLevel || pickingItem.value.netLevel;
         }
         submit.value.details.push({...pickingItem.value});
     }
 }
 const isPicked = (event: any) => {
     return submit.value.details.some((element: any) => {
-        return element.id === event.id;
+        return element.jewelryId === event.id;
     })
 };
 const onPick = (item: any, slice: number = -1) => {
     sliceIndex.value = slice;
-    pickingItem.value.infoItem = item.infoItem || item;
-    pickingItem.value.id = item.id;
+    pickingItem.value = {...item};
+    pickingItem.value.jewelryId = item.jewelryId || item.id;
+    pickingItem.value.jewelryCode = item.jewelryCode || item.code;
     pickingItem.value.weightInit = item.weightInit;
     pickingItem.value.weightSpare = item.weightSpare || 0;
     pickingItem.value.weightJeweller = (item.weightJeweller || item.weightInit);
@@ -114,7 +115,7 @@ const onSubmit = async () => {
         netLevel: submit.value.netLevel,
         details: submit.value.details.map((dt: any) => {
             return {
-                jewelryId: dt.id,
+                jewelryId: dt.jewelryId,
                 weightInit: dt.weightInit,
                 weightJeweller: dt.weightJeweller,
                 weightSpare: dt.weightSpare,
@@ -261,7 +262,7 @@ const onSubmit = async () => {
             <template v-slot:default="{isActive}">
                 <v-card width="350">
                     <v-card-title
-                        v-text="pickingItem.infoItem.code"
+                        v-text="pickingItem.jewelryCode"
                         class="text-body-2"
                     ></v-card-title>
                     <v-divider></v-divider>
