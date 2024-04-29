@@ -30,6 +30,19 @@ const serverItem = ref<any[]>();
 const loading = ref(false);
 const entryCategoryMap = await useEntryCategory().map();
 const materials = await useMaterial().list();
+const sliceIndex = ref(-1);
+const inputWeightJeweller: any = ref(null);
+const pickingItem = ref<any>({
+    infoItem: {},
+    id: null,
+    weightInit: null,
+    weightSpare: 0,
+    weightJeweller: null,
+    note: {
+        description: null
+    }
+});
+const pickDialog = ref(false);
 const submit = ref<any>({
     photos: [],
     details: [],
@@ -48,6 +61,53 @@ const fetchDetail = async () => {
             return d;
         });
         loading.value = false
+    }
+}
+const isPicked = (event: any) => {
+    return submit.value.details.some((element: any) => {
+        return element.jewelryId === event.id;
+    })
+};
+const packed = (item: any) => {
+    let valid = true;
+    if (entryCategoryMap.value[prop.type]?.isMaterialStrict) {
+        valid = (
+            (
+                (!submit.value.materialCode || (submit.value.materialCode === item.materialCode)) &&
+                (!submit.value.netLevel || (
+                    (item.netLevel >= submit.value.netLevel - entryCategoryMap.value[prop.type].strictTolerant) &&
+                    (item.netLevel <= submit.value.netLevel + entryCategoryMap.value[prop.type].strictTolerant)
+                ))
+            )
+        );
+    }
+    return valid && !isPicked(item);
+}
+const onPick = (item: any, slice: number = -1) => {
+    sliceIndex.value = slice;
+    pickingItem.value = {...item};
+    pickingItem.value.jewelryId = item.jewelryId || item.id;
+    pickingItem.value.jewelryCode = item.jewelryCode || item.code;
+    pickingItem.value.weightInit = item.weightInit;
+    pickingItem.value.weightSpare = item.weightSpare || 0;
+    pickingItem.value.weightJeweller = (item.weightJeweller || item.weightInit);
+    pickingItem.value.note = {...(item.note || {})};
+    pickDialog.value = true;
+    setTimeout(() => {
+        if (inputWeightJeweller.value) {
+            inputWeightJeweller.value.focus();
+        }
+    }, 100);
+}
+const onAdd = () => {
+    if (sliceIndex.value >= 0) {
+        submit.value.details.splice(sliceIndex.value, 1, {...pickingItem.value})
+    } else {
+        if (submit.value.details.length === 0 && entryCategoryMap.value[prop.type].isMaterialStrict) {
+            submit.value.materialCode = submit.value.materialCode || pickingItem.value.materialCode;
+            submit.value.netLevel = submit.value.netLevel || pickingItem.value.netLevel;
+        }
+        submit.value.details.push({...pickingItem.value});
     }
 }
 onMounted(async () => {
@@ -123,9 +183,9 @@ onMounted(async () => {
                                 :text="$t('choose')"
                                 color="indigo"
                                 append-icon="mdi-text-box-plus-outline"
+                                @click="onPick(item)"
+                                :disabled="!packed(item)"
                         ></v-btn>
-<!--                                :disabled="!packed(item)"-->
-<!--                                @click="onPick(item)"-->
                     </template>
                 </JewelryTableAvailable>
             </div>
@@ -182,8 +242,8 @@ onMounted(async () => {
 <!--                    </template>-->
 <!--                </v-data-table-virtual>-->
                 <JewelryTablePicked
+                        @edit="onPick(submit.details[$event], $event)"
                 >
-<!--                        @edit="onPick(submit.details[$event], $event)"-->
                     <template #action="{item}">
                         <v-btn icon="mdi-delete" variant="text" v-if="item.entryId"></v-btn>
                         <template v-else>
@@ -216,6 +276,87 @@ onMounted(async () => {
             </v-btn>
             <v-spacer></v-spacer>
         </v-card-actions>
+        <v-dialog
+                persistent
+                width="auto"
+                v-model="pickDialog"
+        >
+            <template v-slot:default="{isActive}">
+                <v-card width="350">
+                    <v-card-title
+                            v-text="pickingItem.jewelryCode"
+                            class="text-body-2"
+                    ></v-card-title>
+                    <v-divider></v-divider>
+                    <v-card-text class="pa-4">
+                        <v-row dense>
+                            <v-col>
+                                <v-text-field
+                                        variant="outlined"
+                                        density="compact"
+                                        :label="$t('weightInit')"
+                                        readonly
+                                        :model-value="pickingItem.weightInit"
+                                ></v-text-field>
+                            </v-col>
+                            <v-col>
+                                <v-text-field
+                                        variant="outlined"
+                                        density="compact"
+                                        :label="$t('weightSpare')"
+                                        class="text-error font-weight-bold"
+                                        :model-value="pickingItem.weightSpare || 0"
+                                        readonly
+                                ></v-text-field>
+                            </v-col>
+                        </v-row>
+                        <v-text-field
+                                variant="outlined"
+                                density="compact"
+                                :label="$t('weightJeweller')"
+                                hide-spin-buttons
+                                ref="inputWeightJeweller"
+                                type="number"
+                                v-model.number="pickingItem.weightJeweller"
+                                @update:model-value="pickingItem.weightSpare = pickingItem.weightInit - pickingItem.weightJeweller"
+                                @focusin="$event.target.select()"
+                        ></v-text-field>
+                        <v-textarea
+                                :label="$t('note')"
+                                variant="outlined"
+                                density="compact"
+                                rows="2"
+                                hide-details
+                                v-model="pickingItem.note.description"
+                        >
+
+                        </v-textarea>
+                    </v-card-text>
+                    <v-divider></v-divider>
+                    <v-card-actions>
+                        <v-btn
+                                variant="text"
+                                :text="$t('cancel')"
+                                color="error"
+                                @click="isActive.value = false;"
+                        >
+                        </v-btn>
+                        <v-spacer></v-spacer>
+                        <v-btn
+                                variant="elevated"
+                                :text="$t('addToList')"
+                                color="indigo"
+                                :disabled="pickingItem.weightJeweller <= 0 || pickingItem.weightJeweller > pickingItem.weightInit"
+                                @click.once="() => {
+                                    isActive.value = false;
+                                    onAdd();
+                                  }"
+                        ></v-btn>
+                    </v-card-actions>
+                </v-card>
+            </template>
+
+        </v-dialog>
     </v-card>
 </template>
 
