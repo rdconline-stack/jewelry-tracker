@@ -30,6 +30,11 @@ const menu: Ref<any[]> = ref([
         title: 'Test-Lab',
         icon: 'mdi-hand-coin',
         link: '/test'
+    },
+    {
+        title: $t('setting'),
+        icon: 'mdi-cogs',
+        link: '/setting'
     }
 ])
 const profile: Ref<any> = useState('authProfile');

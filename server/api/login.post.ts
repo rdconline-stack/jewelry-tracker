@@ -1,5 +1,5 @@
 import requestAPI, {encryptAES} from "~/server/utils/api.request";
-export default defineEventHandler(async (event) => {
+export default defineEventHandler(async (event: any) => {
     const res: any = await requestAPI(event, 'user/login', 'user', 'read');
     try{
         const data = {
