@@ -50,7 +50,7 @@ const totalWeightJeweller = computed(() => {
                 no-filter
                 :headers="headers"
                 :height="$vuetify.display.height - 200"
-                :items="submit.details"
+                :items="submit.details || []"
         >
             <template #top>
                 <div class="pa-3 bg-indigo d-flex flex-row justify-space-between align-center">
@@ -83,13 +83,13 @@ const totalWeightJeweller = computed(() => {
             </template>
             <template #item.code="{item}">
                 <v-sheet width="160">
-                    <strong>{{ item.infoItem.code }}</strong>
+                    <strong>{{ item.jewelryCode }}</strong>
                     <br>
                     <span>{{
-                            customerMap[item.infoItem.customerId]?.group
-                        }} - {{ customerMap[item.infoItem.customerId]?.name }}</span>
+                            customerMap[item.customerId]?.group
+                        }} - {{ customerMap[item.customerId]?.name }}</span>
                 </v-sheet>
-                <MaterialChip v-bind="item.infoItem" density="compact"/>
+                <MaterialChip v-bind="item" density="compact"/>
 
             </template>
             <template #item.photo="{item}">
@@ -97,13 +97,13 @@ const totalWeightJeweller = computed(() => {
                     <UtilPhotos
                             :height="70"
                             :width="100"
-                            :src="(item.infoItem.photoUrls || '').split(';')"
+                            :src="(item.photoUrls || '').split(';')"
                             :cover="true"
                     />
                 </div>
             </template>
             <template #item.weight="{item}">
-                <v-sheet max-width="90" class="d-flex flex-column align-start">
+                <v-sheet width="90" >
                     <div>ដើម៖ <span class="text-indigo font-weight-bold">{{ item.weightInit }}</span></div>
                     <div>ឲ្យជាង៖ <b>{{ item.weightJeweller }}</b></div>
                     <div>*សល់៖ <b class="text-error">{{ item.weightSpare }}</b></div>
@@ -112,28 +112,30 @@ const totalWeightJeweller = computed(() => {
             <template #item.note="{item}">
                 <div class="d-flex align-center">
                     <UtilNoteView
-                            :note="item.note.description"
+                            :note="item.note?.description"
                             :width="120"
                     />
                 </div>
             </template>
             <template #item.action="{item, index}">
-                <v-btn
-                        icon="mdi-close-circle-outline"
-                        variant="text"
-                        density="comfortable"
-                        color="error"
-                        @click="onRemove(index)"
-                >
-                </v-btn>
-                <v-btn
-                        icon="mdi-pencil-outline"
-                        variant="text"
-                        density="comfortable"
-                        color="primary"
-                        @click="$emit('edit', index)"
-                >
-                </v-btn>
+                <slot name="action" :item="item">
+                    <v-btn
+                            icon="mdi-close-circle-outline"
+                            variant="text"
+                            density="comfortable"
+                            color="error"
+                            @click="onRemove(index)"
+                    >
+                    </v-btn>
+                    <v-btn
+                            icon="mdi-pencil-outline"
+                            variant="text"
+                            density="comfortable"
+                            color="primary"
+                            @click="$emit('edit', index)"
+                    >
+                    </v-btn>
+                </slot>
             </template>
             <template #no-data>
                 <span>{{ $t('noData') }}</span>

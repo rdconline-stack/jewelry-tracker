@@ -6,6 +6,7 @@ const languages = ref(
         ...lc,
         onChange(item: any) {
           useLocale().setLocale(item.value);
+          location.reload();
         }
       }
     })
