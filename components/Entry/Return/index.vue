@@ -3,31 +3,23 @@ interface Props {
     item: any
 }
 
-const submit = ref<any>({
-    id: null,
-    weightUpdate: 0,
-    finishedPhotoUrl: null,
-    note: null,
-})
 const props = defineProps<Props>();
 const emit = defineEmits(['close']);
-const loading = ref(false);
 const categoryMapById = await useEntryCategory().map();
-const onSubmit = () => {
-    loading.value = true;
-    console.log(submit.value)
-    setInterval(() => {
-        loading.value = false;
-        emit('close');
-    }, 700)
-}
-const minValue = 0;
+const form = ref<boolean>(false);
+const loading = ref(false);
+const submitData = ref<any>({
+    finishPhotoUrl: null,
+    note: null,
+    weightUpdate: null,
+    isFinished: null,
+})
 const weightRules = [
     (value: number) => !!value || 'ត្រូវការបញ្ចូលទម្ងន់!⚠',
-    (value: number) => value >= minValue || `ទម្ងន់មិនអាចតូចជាង ${minValue} ⚠`
+    (value: number) => value >= 0 || `ទម្ងន់មិនអាចតូចជាង ០ ⚠`
 ];
 const balanceWeight = computed(() => {
-    return submit.value.weightUpdate - props.item.weightJeweller;
+    return submitData.value.weightUpdate - props.item.weightJeweller;
 })
 const colorBalance = (weight: number) => {
     if (weight < 0) {
@@ -36,101 +28,106 @@ const colorBalance = (weight: number) => {
         return 'text-indigo'
     }
 }
-const validateButton = computed(() => {
-    if (submit.value.weightUpdate < 0) {
-        return true;
-    }
-})
-onMounted(() => {
-    submit.value.id = props.item.id;
-})
-
+const onSubmit = async () => {
+    loading.value = true;
+    submitData.value.entryId = props.item.entryId;
+    submitData.value.jewelryId = props.item.jewelryId;
+    submitData.value.isFinished = true
+    const res = await useEntry().toggleFinishDetail(submitData.value);
+    emit('close', res);
+    loading.value = false
+}
 </script>
 <template>
-    <v-card width="330">
-        <v-card-title
+    <v-card>
+        <v-form
+            v-model="form"
+            @submit.prevent="onSubmit"
+        >
+            <v-card-title
                 class="text-body-2"
-                :class="`text-${categoryMapById[item.entryCategoryId]?.color}`">
-            <span>ទទួលពីជាង</span>
-            <span class="font-weight-bold text-black"> ( {{ item.entryNumber }} )</span>
-            <v-chip
-                    size="small"
+            >
+                <span>{{ $t('returnJewelryFromJeweller') }}</span>
+                <span class="font-weight-bold text-black"> ( {{ item.entryNumber }} )</span>
+                <v-chip
+                    label
+                    class="font-weight-bold"
+                    :color="categoryMapById[item.entryCategoryId]?.color"
                     :append-icon="categoryMapById[item.entryCategoryId]?.icon"
                     :text="categoryMapById[item.entryCategoryId]?.title"
-            ></v-chip>
-        </v-card-title>
-        <v-divider></v-divider>
-        <v-card-text class="pa-3">
-            <v-text-field
-                    label="ទម្ងន់ផ្តល់ឲ្យជាង"
+                ></v-chip>
+            </v-card-title>
+            <v-divider></v-divider>
+            <v-card-text class="pa-3 d-flex ga-2 flex-column">
+                <v-text-field
+                    :label="$t('giveToJeweller')"
                     variant="outlined"
-                    density="compact"
                     class="font-weight-bold text-indigo"
                     readonly
                     hide-details
                     reverse
                     v-model="item.weightJeweller"
-            ></v-text-field>
-            <div class="d-flex align-center justify-center my-3">
-                <UtilUploadSingleImage
-                        :width="200"
-                        :height="120"
-                        @selected="args => {
-              submit.finishedPhotoUrl = args
-            }"
-                />
-            </div>
-            <v-text-field
-                    label="ទម្ងន់ទទួលត្រលប់"
-                    density="compact"
+                ></v-text-field>
+                <div class="d-flex align-center justify-center my-3">
+                    <UtilViewUpload
+                        :width="300"
+                        :height="250"
+                        :crop="true"
+                        @uploaded="args => {
+                            submitData.finishPhotoUrl = args
+                        }"
+                    />
+                </div>
+                <v-text-field
+                    :label="$t('weightReturnFromJeweller')"
+                    class="font-weight-bold"
                     reverse
                     variant="outlined"
                     type="number"
                     hide-spin-buttons
                     @focusin="$event.target.select()"
-                    class="font-weight-bold"
                     :rules="weightRules"
-                    v-model="submit.weightUpdate "
-            >
-                <template #prepend>
-                    <span class="text-caption">Balance</span>:
-                    <v-sheet
+                    v-model="submitData.weightUpdate "
+                >
+                    <template #prepend>
+                        <span class="text-caption">{{ $t('balance') }}</span>:
+                        <v-sheet
                             width="70"
                             :class="['text-font-weight-bold text-end', colorBalance(balanceWeight)]"
-                    >{{ balanceWeight }}
-                    </v-sheet>
-                </template>
-            </v-text-field>
-            <v-textarea
+                        >{{ balanceWeight }}
+                        </v-sheet>
+                    </template>
+                </v-text-field>
+                <v-textarea
                     variant="outlined"
                     density="compact"
-                    label="ចំណាំ"
+                    :label="$t('remark')"
                     rows="3"
                     hide-details
-                    v-model="submit.note"
-            ></v-textarea>
-        </v-card-text>
-        <v-divider></v-divider>
-        <v-card-actions>
-            <v-btn
+                    v-model="submitData.note"
+                ></v-textarea>
+            </v-card-text>
+            <v-divider></v-divider>
+            <v-card-actions>
+                <v-btn
                     variant="text"
-                    text="close"
+                    :text="$t('close')"
                     color="error"
-                    @click="()=>{
-            emit('close')
-          }"
-            ></v-btn>
-            <!--      //hey-->
-            <v-spacer></v-spacer>
-            <v-btn
+                    @click="emit('close')
+                 "
+                ></v-btn>
+                <v-spacer></v-spacer>
+                <v-btn
+                    type="submit"
                     variant="elevated"
                     color="indigo"
-                    text="submit"
-                    :disabled="validateButton"
+                    :text="$t('submit')"
+                    :disabled="!form"
                     :loading="loading"
                     @click="onSubmit"
-            ></v-btn>
-        </v-card-actions>
+                ></v-btn>
+            </v-card-actions>
+        </v-form>
     </v-card>
 </template>
 <style scoped>
