@@ -20,7 +20,7 @@ const onSubmit = async () => {
     submitData.value.jewelryId = props.jewelryId;
     submitData.value.isFinished = true
     loading.value = true;
-    const res = await useEntry().toggleFinishDetail(submitData.value)
+    const res = await useEntry().toggleFinishDetail(submitData.value);
     if (res) {
         emits('close', res);
         loading.value = false

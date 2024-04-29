@@ -1,37 +1,37 @@
 <script setup lang="ts">
 interface Props {
-  init: number;
-  spare: number;
-  jeweller: number;
-  update: number;
-  added?: number;
-  remaining?: number;
-  isBalance: boolean;
+    init: number;
+    spare: number;
+    jeweller: number;
+    update: number;
+    added?: number;
+    remaining?: number;
+    isBalance: boolean;
 }
 
 const props = defineProps<Props>();
 </script>
 
 <template>
-  <v-card width="260" height="70" elevation="3" class="text-body-2">
-    <v-row align="center" class="ma-0" dense>
-      <v-col>
-        <div>ដើម៖ <b>{{ init }}</b></div>
-        <div>សល់៖ <span class="text-error">{{ spare }}</span></div>
-        <div>នៅជាង៖ {{ jeweller }}</div>
-      </v-col>
-      <v-col class="d-flex flex-column text-left">
-        <div v-if="added != null">បន្ថែម៖ <span>{{ added}}</span></div>
-        <div v-if="remaining != null">ទទួល៖ <span>{{ remaining }}</span></div>
-        <div>ចុងក្រោយ៖ <b>{{ update || '?'}}</b></div>
-        <div v-if="isBalance && update">Balance៖
-          <b
-              :class="update-init < 0 ? 'text-error' : 'text-indigo'"
-          >{{ update - jeweller }}</b>
-        </div>
-      </v-col>
-    </v-row>
-  </v-card>
+    <v-card width="260" height="70" elevation="3" class="text-body-2">
+        <v-row align="center" class="ma-0" dense>
+            <v-col>
+                <div>{{ $t('init') }}៖ <b>{{ init }}</b></div>
+                <div>{{ $t('spare') }}៖ <span class="text-error">{{ spare }}</span></div>
+                <div>{{ $t('jeweller') }}៖ {{ jeweller }}</div>
+            </v-col>
+            <v-col class="d-flex flex-column text-left">
+                <div v-if="added != null">បន្ថែម៖ <span>{{ added }}</span></div>
+                <div v-if="remaining != null">ទទួល៖ <span>{{ remaining }}</span></div>
+                <div>{{ $t('update') }}៖ <b>{{ update || '?' }}</b></div>
+                <div v-if="isBalance && update">{{ $t('balance') }}៖
+                    <b
+                        :class="update-init < 0 ? 'text-error' : 'text-indigo'"
+                    >{{ update - jeweller }}</b>
+                </div>
+            </v-col>
+        </v-row>
+    </v-card>
 </template>
 
 <style scoped>

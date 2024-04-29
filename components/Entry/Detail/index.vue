@@ -30,7 +30,7 @@ const submitFrozenItem = ref<any>({
 })
 const actions: Action[] = [
     {
-        title: 'ទទួលគ្រឿងពីជាង',
+        title: $t('returnJewelryFromJeweller'),
         icon: 'mdi-arrow-down-box',
         coverState: 'isFinished',
         showState: '',
@@ -42,7 +42,7 @@ const actions: Action[] = [
         }
     },
     {
-        title: 'លុបទទួលវិញ',
+        title: $t('cancelReturnFromJeweller'),
         icon: 'mdi-undo',
         showState: 'isFinished',
         coverState: '',
@@ -67,7 +67,7 @@ const actions: Action[] = [
         }
     },
     {
-        title: $t('unfreeze'),
+        title: $t('unFreeze'),
         icon: 'mdi-snowflake-off',
         showState: 'isFrozen',
         enableState: 'isFrozen',
@@ -87,7 +87,7 @@ const headers = ref<Header[]>([
         width: 20
     },
     {
-        title: $t('createdAt'),
+        title: $t('updatedAt'),
         align: 'start',
         key: 'updatedAt',
         sortable: true,
@@ -125,22 +125,22 @@ const headers = ref<Header[]>([
         sortable: false,
     },
     {
-        title: 'ទម្ងន់',
+        title: $t('weight'),
         align: 'start',
         key: 'weight',
         sortable: false,
         width: 200,
     },
+    // {
+    //     title: $t('photoFinished'),
+    //     align: 'center',
+    //     key: 'photoFinished',
+    //     value: 'finishPhotoUrl',
+    //     sortable: false,
+    //     width: 140,
+    // },
     {
-        title: 'រូបភាពរួច',
-        align: 'center',
-        key: 'photoFinished',
-        value: 'finishPhotoUrl',
-        sortable: false,
-        width: 130,
-    },
-    {
-        title: 'STATUS',
+        title: $t('status'),
         align: 'end',
         key: 'status',
         value: 'isFinished',
@@ -158,6 +158,27 @@ const headers = ref<Header[]>([
 const onFilter = (event: any) => {
     if (event) {
         filter.value = event;
+        switch (filter.value.status) {
+            case "finished": {
+                filter.value.isFinished = true;
+                break;
+            }
+            case"inProgress": {
+                filter.value.isFinished = null;
+                filter.value.isFrozen = null;
+                break;
+            }
+            case"froze": {
+                filter.value.isFrozen = true;
+                filter.value.isFinished = null;
+                break;
+            }
+            default: {
+                filter.value.isFrozen = null;
+                filter.value.isFinished = null;
+            }
+        }
+        console.log('filter', filter.value);
     }
     getFetchData();
 }
@@ -196,8 +217,18 @@ const onSubmitFrozenItem = async () => {
     const res = await useEntry().toggleFreezeDetail(submitFrozenItem.value);
     if (res) {
         dialogFrozen.value = false;
+        dialogUnfreeze.value = false;
+        await getFetchData();
     }
 }
+const onCloseDialogReturn = (event: any) => {
+    if (event) {
+        getFetchData();
+    }
+    dialogReturn.value = false;
+    
+}
+
 </script>
 
 <template>
@@ -237,23 +268,23 @@ const onSubmitFrozenItem = async () => {
                     v-if="!item.isFinished"
                     append-icon="mdi-account-clock-outline"
                     color="warning"
-                    text="នៅជាង"
+                    :text="$t('progress')"
                 ></v-chip>
                 <v-chip
                     v-if="item.isFinished"
                     append-icon="mdi-check-circle-outline"
                     color="success"
-                    text="បានទទួល"
+                    :text="$t('finished')"
                 ></v-chip>
             </div>
             <v-chip
                 v-if="item.isFrozen"
                 append-icon="mdi-snowflake"
-                text="បានបង្កក"
+                :text="$t('froze')"
                 variant="flat"
                 color="indigo-lighten-4"
             >
-                បានបង្កក
+            
             </v-chip>
         </template>
         <template #item.updatedAt="{value}">
@@ -300,7 +331,7 @@ const onSubmitFrozenItem = async () => {
             />
         </template>
         <template #item.jewelryInfo="{item}">
-            <div class="font-weight-bold text-indigo">{{item.jewelryCode}}</div>
+            <div class="font-weight-bold text-indigo">{{ item.jewelryCode }}</div>
             <UtilMaterialView
                 :code="item.materialCode"
                 :level="item.netLevel"
@@ -355,9 +386,7 @@ const onSubmitFrozenItem = async () => {
         >
             <EntryReturn
                 :item="selectedItem"
-                @close="() => {
-                        dialogReturn = false
-                }"
+                @close="onCloseDialogReturn"
             />
         </v-dialog>
         <v-dialog
@@ -370,31 +399,31 @@ const onSubmitFrozenItem = async () => {
                 type="warning"
                 icon="mdi-undo"
                 @disprove="()=>{
-            dialogCancelReturn = false;
-          }"
+                    dialogCancelReturn = false;
+                }"
                 @confirm="()=> {
-            dialogCancelReturn= false
-          }"
+                    dialogCancelReturn= false
+                }"
             />
         </v-dialog>
         <v-dialog
             v-model="dialogFrozen"
-            width="300"
+            width="auto"
             persistent
         >
             <UtilFreezeItem
-                :title="`បង្កក់គ្រឿងលេខកូដ ${selectedItem.jewelryCode}`"
+                :title=" $t('freezeJewelryCode')+`${selectedItem.jewelryCode}` + ' ?'"
                 @confirm="onSubmitFrozenItem"
                 @disprove="()=> {
-            dialogFrozen = false
-          }"
+                    dialogFrozen = false
+                }"
             >
                 <template #body>
                     <v-list
                         class="ma-0 pa-0"
                         @update:selected="value => {
-                submitFrozenItem.note.reasonIndex = value[0];
-              }"
+                             submitFrozenItem.note.reasonIndex = value[0];
+                        }"
                     >
                         <template v-for="(reason, i) in freezeReason">
                             <v-list-item :value="i">
@@ -430,13 +459,13 @@ const onSubmitFrozenItem = async () => {
             width="auto"
         >
             <UtilAskToDelete
-                :text="`ដំណើរត្រលប់ ${selectedItem.jewelryCode}`"
+                :text="$t('unFreezeJewelryCode') + ` ${selectedItem.jewelryCode}` + ' ?'"
                 text-color="indigo"
                 icon="mdi-snowflake-off"
                 @confirm="onSubmitFrozenItem"
                 @disprove="()=> {
-            dialogUnfreeze = false;
-          }"
+                    dialogUnfreeze = false;
+                }"
             />
         </v-dialog>
     </div>

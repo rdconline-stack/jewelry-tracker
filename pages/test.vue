@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import {employees} from "~/types/test";
+import Chart from "chart.js/auto";
 
 definePageMeta({
     middleware: "protected"
 });
-import Chart from "chart.js/auto";
 
 const res = ref<any>({
     data: {
@@ -102,24 +102,23 @@ onMounted(() => {
         config
     )
 });
-
+const number = ref(10);
 </script>
 
 <template>
     <div class="pa-2">
-        <v-card width="700">
+        <v-sheet width="500">
             <canvas id="testChart"></canvas>
-        </v-card>
+        </v-sheet>
         <v-card width="700">
-            <template v-for="employee in employees">
-                <div>
-                    {{employee.id}} - {{employee.role}} -{{employee.name}} <b>{{employee.bloodType}}</b>
-                </div>
-            </template>
+            <v-sheet width="500">
+                <template v-for="employee in employees">
+                    <div>
+                        {{ employee.id }} - {{ employee.role }} -{{ employee.name }} <b>{{ employee.bloodType }}</b>
+                    </div>
+                </template>
+            </v-sheet>
         </v-card>
+    
     </div>
 </template>
-
-<style scoped>
-
-</style>
