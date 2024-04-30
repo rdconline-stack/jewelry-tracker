@@ -6,7 +6,6 @@
 definePageMeta({
     middleware: "protected"
 })
-useRouter().push('/entry');
 </script>
 
 <style scoped>

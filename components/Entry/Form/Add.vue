@@ -1,12 +1,9 @@
 <script setup lang="ts">
 import {netLevels} from "~/types/util";
 
-const prop = defineProps(['type'])
-const emits = defineEmits(['close']);
-onMounted(async () => {
-    await getCountEntryByJewellerId();
-})
-const mapType = await useEntryCategory().map();
+const prop = defineProps(['categoryId'])
+
+const categoryMap = await useEntryCategory().map();
 const materials = await useMaterial().list();
 const levels: any[] = netLevels;
 const submit = ref<any>({
@@ -44,7 +41,6 @@ const pickingItem = ref<any>({
 });
 const mapCountEntry = ref<any>({})
 const closeDialog = () => {
-    emits('close');
     submit.value.details = [];
     submit.value.photos = [];
     submit.value.sendTo = null;
@@ -53,7 +49,7 @@ const onAdd = () => {
     if (sliceIndex.value >= 0) {
         submit.value.details.splice(sliceIndex.value, 1, {...pickingItem.value})
     } else {
-        if (submit.value.details.length === 0 && mapType.value[prop.type].isMaterialStrict) {
+        if (submit.value.details.length === 0 && categoryMap.value[prop.type].isMaterialStrict) {
             submit.value.materialCode = submit.value.materialCode || pickingItem.value.materialCode;
             submit.value.netLevel = submit.value.netLevel || pickingItem.value.netLevel;
         }
@@ -83,13 +79,13 @@ const onPick = (item: any, slice: number = -1) => {
 }
 const packed = (item: any) => {
     let valid = true;
-    if (mapType.value[prop.type]?.isMaterialStrict) {
+    if (categoryMap.value[prop.type]?.isMaterialStrict) {
         valid = (
             (
                 (!submit.value.materialCode || (submit.value.materialCode === item.materialCode)) &&
                 (!submit.value.netLevel || (
-                    (item.netLevel >= submit.value.netLevel - mapType.value[prop.type].strictTolerant) &&
-                    (item.netLevel <= submit.value.netLevel + mapType.value[prop.type].strictTolerant)
+                    (item.netLevel >= submit.value.netLevel - categoryMap.value[prop.type].strictTolerant) &&
+                    (item.netLevel <= submit.value.netLevel + categoryMap.value[prop.type].strictTolerant)
                 ))
             )
         );
@@ -125,10 +121,13 @@ const onSubmit = async () => {
     }
     const res = await useEntry().add(submitData);
     loading.value = false
-    if (res) {
-        emits('close', res);
-    }
+    // if (res) {
+    //     emits('close', res);
+    // }
 }
+onMounted(async () => {
+    await getCountEntryByJewellerId();
+})
 </script>
 
 <template>
@@ -136,22 +135,21 @@ const onSubmit = async () => {
         <v-toolbar
             density="compact"
             elevation="2"
-            :color="mapType[type].color"
+            :color="categoryMap[prop.categoryId].color"
         >
             <v-btn
-                icon=""
+                icon="mdi-arrow-left"
                 dark
-                @click="closeDialog"
+                to="/entry"
             >
-                <v-icon>mdi-close</v-icon>
             </v-btn>
             <v-toolbar-title class="text-body-1 font-weight-bold">
-                {{ `${$t('addEntry')} ${mapType[type].title}` }}
-                <v-icon>{{ mapType[type].icon }}</v-icon>
+                {{ `${$t('addEntry')} ${categoryMap[prop.categoryId].title}` }}
+                <v-icon>{{ categoryMap[prop.categoryId].icon }}</v-icon>
             </v-toolbar-title>
             <v-spacer></v-spacer>
             <v-toolbar-items>
-                <template v-if="mapType[type].isMaterialStrict">
+                <template v-if="categoryMap[prop.categoryId].isMaterialStrict">
                     <v-sheet width="150" class="bg-transparent">
                         <v-select
                             :items="materials"
@@ -178,7 +176,7 @@ const onSubmit = async () => {
                                 %
                             </template>
                             <template #append>
-                                +/-{{ mapType[type].strictTolerant }}%
+                                +/-{{ categoryMap[prop.categoryId].strictTolerant }}%
                             </template>
                         </v-select>
                     </v-sheet>

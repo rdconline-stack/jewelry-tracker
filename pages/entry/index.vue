@@ -2,21 +2,13 @@
 definePageMeta({
     middleware: "protected"
 })
-const dialog = ref(false);
-
-
 const categories = await useEntryCategory().list();
-const selectedTypeValue = ref<string>();
-const onDialog = (type: string) => {
-    selectedTypeValue.value = type;
-    dialog.value = true;
-}
-const refFilter = ref<any>(null);
+
 </script>
 
 <template>
     <div class="d-flex flex-row justify-space-between align-center pr-2">
-        <EntryFilter ref="refFilter"/>
+        <EntryFilter/>
         <div>
             <v-menu>
                 <template v-slot:activator="{props}">
@@ -26,45 +18,25 @@ const refFilter = ref<any>(null);
                 </template>
                 <template #default>
                     <v-list density="comfortable" class="pa-0">
-                        <template v-for="type in categories">
-                            <v-list-item
+                        <v-list-item
+                                v-for="type in categories"
                                 class="text-body-2 "
-                                @click="onDialog(type.id)"
-                            >
-                                <template #prepend>
-                                    {{ type.title }}
-                                </template>
-                                <template #append>
-                                    <v-icon
+                                :to="`/entry/add?categoryId=${type.id}`"
+                        >
+                            <template #prepend>
+                                {{ type.title }}
+                            </template>
+                            <template #append>
+                                <v-icon
                                         :color="type.color"
-                                    >{{ type.icon }}</v-icon>
-                                </template>
-                            </v-list-item>
-                            <v-divider></v-divider>
-                        </template>
+                                >{{ type.icon }}
+                                </v-icon>
+                            </template>
+                        </v-list-item>
                     </v-list>
                 </template>
             </v-menu>
         </div>
-    </div>
-    <div>
-        <v-dialog
-            v-model="dialog"
-            fullscreen
-            :scrim="false"
-            transition="dialog-bottom-transition"
-            persistent
-        >
-            <EntryFormAdd
-                :type="selectedTypeValue"
-                @close="args => {
-            if(args) {
-              refFilter.onSearch();
-            }
-            dialog = false;
-          }"
-            />
-        </v-dialog>
     </div>
     <v-divider></v-divider>
     <EntryTable/>
