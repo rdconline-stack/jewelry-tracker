@@ -17,6 +17,7 @@ const onSearch = () => {
         ...filter.value
     };
 }
+
 </script>
 
 <template>
