@@ -181,12 +181,13 @@ const cancelClosedEntry = async ()=> {
         await loadItems();
     }
 }
-
-watchEffect(() => {
-    if (filter.value) {
-        loadItems();
-    }
-});
+onMounted(() => {
+    watchEffect(() => {
+        if (filter.value) {
+            loadItems();
+        }
+    });
+})
 </script>
 
 <template>
@@ -347,6 +348,8 @@ watchEffect(() => {
                     @close="dialogGraph=false"
                 />
             </v-dialog>
+        </div>
+        <div>
             <v-dialog
                 v-if="dialogAccessory"
                 v-model="dialogAccessory"
@@ -359,6 +362,8 @@ watchEffect(() => {
                     @close="dialogAccessory=false"
                 />
             </v-dialog>
+        </div>
+        <div>
             <v-dialog
                 v-if="dialogReturn"
                 v-model="dialogReturn"
@@ -371,84 +376,100 @@ watchEffect(() => {
                     @close="dialogReturn=false"
                 />
             </v-dialog>
+        </div>
+        <div>
             <v-dialog
-                v-if="dialogSwipe"
-                width="auto"
-                v-model="dialogSwipe"
-                persistent
+                    v-if="dialogSwipe"
+                    width="auto"
+                    v-model="dialogSwipe"
+                    persistent
             >
                 <EntrySwipe/>
             </v-dialog>
+        </div>
+        <div>
             <v-dialog
-                v-if="dialogJeweller"
-                width="auto"
-                v-model="dialogJeweller"
-                persistent
+                    v-if="dialogJeweller"
+                    width="auto"
+                    v-model="dialogJeweller"
+                    persistent
             >
                 <EntryFormUpsertJeweller
-                    :entry="selectedItem"
-                    @close="dialogJeweller=false"
+                        :entry="selectedItem"
+                        @close="dialogJeweller=false"
                 />
             </v-dialog>
+        </div>
+        <div>
             <v-dialog
-                v-if="dialogRemove"
-                v-model="dialogRemove"
-                width="auto"
-                persistent
+                    v-if="dialogRemove"
+                    v-model="dialogRemove"
+                    width="auto"
+                    persistent
             >
                 <EntryDetailList
-                    :item="selectedItem"
-                    @close="dialogRemove=false"
+                        :item="selectedItem"
+                        @close="dialogRemove=false"
                 />
             </v-dialog>
+        </div>
+        <div>
             <v-dialog
-                v-if="dialogSpare"
-                v-model="dialogSpare"
-                width="auto"
-                persistent
+                    v-if="dialogSpare"
+                    v-model="dialogSpare"
+                    width="auto"
+                    persistent
             >
                 <EntrySpare
-                    :item="selectedItem"
-                    @close="()=> {
-                        dialogSpare = false
-                        loadItems()
-                    }"
+                        :item="selectedItem"
+                        @close="()=> {
+                                    dialogSpare = false
+                                    loadItems()
+                                }"
                 />
             </v-dialog>
+        </div>
+        <div>
             <v-dialog
-                v-if="dialogAddWeightItem"
-                v-model="dialogAddWeightItem"
-                width="auto"
-                persistent
+                    v-if="dialogAddWeightItem"
+                    v-model="dialogAddWeightItem"
+                    width="auto"
+                    persistent
             >
                 <EntryAddWeightByItem
-                    :item="selectedItem"
-                    @close="() => {
-                             dialogAddWeightItem = false;
-                    }"
+                        :item="selectedItem"
+                        @close="() => {
+                                         dialogAddWeightItem = false;
+                                }"
                 />
             </v-dialog>
+        </div>
+        <div>
             <v-dialog
-                v-if="dialogNote"
-                v-model="dialogNote"
-                width="auto"
-                persistent
+                    v-if="dialogNote"
+                    v-model="dialogNote"
+                    width="auto"
+                    persistent
             >
                 <EntryNote
-                    :item="selectedItem"
-                    @close="dialogNote = false"
+                        :item="selectedItem"
+                        @close="dialogNote = false"
                 />
             </v-dialog>
+        </div>
+        <div>
             <v-dialog
-                v-if="dialogJewelry"
-                v-model="dialogJewelry"
-                persistent
+                    v-if="dialogJewelry"
+                    v-model="dialogJewelry"
+                    persistent
             >
                 <EntryFormUpsertJewelry
-                    :item="selectedItem"
-                    @close="dialogJewelry=false"
+                        :item="selectedItem"
+                        @close="dialogJewelry=false"
                 />
             </v-dialog>
+        </div>
+        <div>
             <v-dialog
                 v-if="dialogCancelClosed"
                 width="auto"
