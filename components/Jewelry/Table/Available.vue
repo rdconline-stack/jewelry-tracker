@@ -7,7 +7,7 @@ const jewelries = ref();
 
 const serverPagination = ref({});
 const customerMap = await useCustomer().map();
-const headers = ref([
+const headers = ref<any[]>([
     {title: 'Nº', align: 'start', key: 'index', sortable: false},
     {title: 'ប្រភេទ', align: 'start', key: 'type', sortable: true},
     {title: 'កាលបរិច្ឆេទ', align: 'start', key: 'createdAt', sortable: true},

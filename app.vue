@@ -1,8 +1,8 @@
 <template>
-  <NuxtLayout>
-    <NuxtLoadingIndicator />
-    <NuxtPage/>
-  </NuxtLayout>
+    <NuxtLoadingIndicator/>
+    <NuxtLayout>
+        <NuxtPage/>
+    </NuxtLayout>
 </template>
 <style>
 html {
@@ -11,17 +11,17 @@ html {
 </style>
 <script setup lang="ts">
 useHead({
-  htmlAttrs: {
-    lang: 'en'
-  },
-  title: $t('title'),
-  titleTemplate: title => title !== '' ? `${title} . Fixing ` : title,
-  link: [
-    {
-      rel: 'icon',
-      type: 'image/webp',
-      href: '/technician.webp',
+    htmlAttrs: {
+        lang: 'en'
     },
-  ],
+    title: $t('title'),
+    titleTemplate: title => title !== '' ? `${title} . Fixing ` : title,
+    link: [
+        {
+            rel: 'icon',
+            type: 'image/webp',
+            href: '/technician.webp',
+        },
+    ],
 })
 </script>
