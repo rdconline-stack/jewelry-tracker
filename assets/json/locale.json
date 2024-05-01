@@ -1,5 +1,12 @@
 {
   "en": {
+    "description": "Description",
+    "label": "Label",
+    "entryDetailNotes": "Entry Detail Notes",
+    "uploadPhotos": "Upload Photos",
+    "filter": "Filter",
+    "materialAndNetPick": "Material And Net Level Pick",
+    "percent": "Percent",
     "weightReturnFromJeweller": "Weight Return From Jeweller",
     "emptyPhoto": "Empty Photo",
     "upload": "Upload Image",
@@ -100,6 +107,13 @@
     "jewelryUpsert": "Jewelry Upsert"
   },
   "kh": {
+    "description":"ពពណ៏នា",
+    "label": "ស្លាកសម្គាល់",
+    "entryDetailNotes": "កំណត់ចំណាំពត៏មានគ្រឿងចេញពីកញ្ចប់",
+    "uploadPhotos":"បញ្ជូលច្រើនរូបភាព",
+    "filter": "ច្រោះ",
+    "materialAndNetPick": "រើសលោហះ និងទឹក",
+    "percent": "ភាគរយ",
     "weightReturnFromJeweller":"ទម្ងន់ទទួលត្រលប់",
     "emptyPhoto": "គ្មានរូបភាព",
     "uploadImage": "បញ្ជូលរូបភាព",

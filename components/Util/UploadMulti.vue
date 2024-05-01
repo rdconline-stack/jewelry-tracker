@@ -39,7 +39,7 @@ const onFileChanged = (e) => {
 };
 const uploadImageAsMulti = (images = []) => {
     images.forEach(img => {
-        if(!img.uploadedUrl) {
+        if (!img.uploadedUrl) {
             img.uploading = true;
             useUploader()
                 .upload(img.formData)
@@ -64,42 +64,42 @@ const onRemove = (i) => {
         <template v-slot:activator="{props}">
             <v-badge :content="uploadingImages.length">
                 <v-btn
-                        text="upload រូបភាព"
-                        append-icon="mdi-image-plus"
-                        variant="flat"
-                        v-bind="props"
+                    :text="$t('uploadImage')"
+                    append-icon="mdi-image-plus"
+                    variant="flat"
+                    v-bind="props"
                 ></v-btn>
             </v-badge>
         </template>
         <template v-slot:default="{isActive}">
             <v-card width="420">
-                <v-card-title class="text-body-1 font-weight-bold">Upload រូបភាព</v-card-title>
+                <v-card-title class="text-body-1 font-weight-bold">{{$t('uploadPhotos')}}</v-card-title>
                 <v-divider></v-divider>
                 <v-card-text class="pa-2">
                     <v-sheet height="80" border class="align-center d-flex justify-center">
                         <v-btn
-                                block
-                                class="h-100"
-                                variant="tonal"
-                                append-icon="mdi-camera"
-                                @click="handleFileImport"
+                            block
+                            class="h-100"
+                            variant="tonal"
+                            append-icon="mdi-camera"
+                            :text="$t('uploadImage')"
+                            @click="handleFileImport"
                         >
-                            upload image
                         </v-btn>
                         <input
-                                ref="filePicker"
-                                class="d-none"
-                                type="file"
-                                name="files"
-                                accept="image/*"
-                                multiple
-                                @change="onFileChanged"
+                            ref="filePicker"
+                            class="d-none"
+                            type="file"
+                            name="files"
+                            accept="image/*"
+                            multiple
+                            @change="onFileChanged"
                         >
                     </v-sheet>
                     <v-sheet height="5"></v-sheet>
                     <v-list class="overflow-y-auto pa-0" border height="300">
                         <template v-if="uploadingImages.length === 0">
-                            <div class="d-flex align-center justify-center pa-2">Empty Photo</div>
+                            <div class="d-flex align-center justify-center pa-2">{{ $t('emptyPhoto') }}</div>
                         </template>
                         <template v-if="uploadingImages" v-for="(preview, i) in uploadingImages">
                             <v-list-item>
@@ -108,14 +108,14 @@ const onRemove = (i) => {
                                         {{ i + 1 }}.
                                     </v-col>
                                     <v-col cols="3" align-self="center" align="center">
-
+                                        
                                         <v-progress-circular
-                                                :rotate="360"
-                                                :size="50"
-                                                :width="5"
-                                                :model-value="preview.uploadingValue"
-                                                :indeterminate="preview.uploading"
-                                                color="teal"
+                                            :rotate="360"
+                                            :size="50"
+                                            :width="5"
+                                            :model-value="preview.uploadingValue"
+                                            :indeterminate="preview.uploading"
+                                            color="teal"
                                         >
                                             <span class="text-caption">
                                               {{ preview.uploadingValue + '%' }}
@@ -125,13 +125,13 @@ const onRemove = (i) => {
                                     <v-col align-self="center" align="center">
                                         <v-card width="120" height="80" border variant="text">
                                             <v-img
-                                                    :src="preview.preview"
+                                                :src="preview.preview"
                                             >
                                                 <template v-slot:placeholder>
                                                     <div class="d-flex align-center justify-center fill-height">
                                                         <v-progress-circular
-                                                                color="grey-lighten-4"
-                                                                indeterminate
+                                                            color="grey-lighten-4"
+                                                            indeterminate
                                                         ></v-progress-circular>
                                                     </div>
                                                 </template>
@@ -140,10 +140,10 @@ const onRemove = (i) => {
                                     </v-col>
                                     <v-col cols="2">
                                         <v-btn
-                                                icon="mdi-close-circle"
-                                                variant="text"
-                                                color="error"
-                                                @click="onRemove(i)"
+                                            icon="mdi-close-circle"
+                                            variant="text"
+                                            color="error"
+                                            @click="onRemove(i)"
                                         ></v-btn>
                                     </v-col>
                                 </v-row>
@@ -155,16 +155,17 @@ const onRemove = (i) => {
                 <v-divider></v-divider>
                 <v-card-actions>
                     <v-btn
-                            block
-                            variant="flat"
-                            color="indigo"
-                            :disabled="uploadingImages.length === 0"
-                            @click="
+                        block
+                        variant="flat"
+                        color="indigo"
+                        :text="$t('select')"
+                        :disabled="uploadingImages.length === 0"
+                        @click="
                              () => {
                                 emit('selected', uploadingImages);
                                 isActive.value = false;
                             }"
-                    >Select
+                    >
                     </v-btn>
                 </v-card-actions>
             </v-card>

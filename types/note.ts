@@ -1,7 +1,7 @@
-interface Note {
-    id: number;
-    type: string;
-    createdAt: string;
-    createdBy: number;
-    weight: number;
+interface Notes {
+    label: string;
+    previousValue: any;
+    currentValue: any;
+    title: string;
+    description: string;
 }
