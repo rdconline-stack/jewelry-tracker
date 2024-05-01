@@ -2,8 +2,8 @@
 
 const shareFilter = useState<any>('entryFilter', () => {
 });
-const entryCategories: Ref<any[]> = await useEntryCategory().list();
-const filter = ref({
+const entryCategories = await useEntryCategory().list();
+const filter = ref<any>({
     isClosed: false,
     categoryId: null,
     jewellerIds: null,
@@ -17,22 +17,18 @@ const onSearch = () => {
         ...filter.value
     };
 }
-defineExpose({
-    onSearch
-});
 </script>
 
 <template>
-    <client-only>
-        <div class="d-flex flex-row pa-2 ga-2 align-center">
-            
-            <v-checkbox
+    <div class="d-flex flex-row pa-2 ga-2 align-center">
+
+        <v-checkbox
                 density="compact"
                 :label="$t('closeEntry')"
                 v-model="filter.isClosed"
-            ></v-checkbox>
-            <v-sheet width="250">
-                <v-select
+        ></v-checkbox>
+        <v-sheet width="250">
+            <v-select
                     variant="outlined"
                     density="comfortable"
                     hide-details
@@ -42,25 +38,25 @@ defineExpose({
                     :items="entryCategories"
                     v-model="filter.categoryId"
                     item-value="id"
-                >
-                    <template #selection="{item}">
-                        <v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
-                        <span>&nbsp;{{ item.raw.title }}</span>
-                    </template>
-                    <template #item="{item, props}">
-                        <v-list-item v-bind="props">
-                            <template #prepend>
-                                <v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
-                            </template>
-                            <template #title>
-                                {{ item.raw.title }}
-                            </template>
-                        </v-list-item>
-                    </template>
-                </v-select>
-            </v-sheet>
-            <v-sheet width="320">
-                <UtilPickStaff
+            >
+                <template #selection="{item}">
+                    <v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
+                    <span>&nbsp;{{ item.raw.title }}</span>
+                </template>
+                <template #item="{item, props}">
+                    <v-list-item v-bind="props">
+                        <template #prepend>
+                            <v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
+                        </template>
+                        <template #title>
+                            {{ item.raw.title }}
+                        </template>
+                    </v-list-item>
+                </template>
+            </v-select>
+        </v-sheet>
+        <v-sheet width="320">
+            <UtilPickStaff
                     variant="multi"
                     filter-role="OFC"
                     :label="$t('jeweller')"
@@ -70,30 +66,29 @@ defineExpose({
                     @clear="arg => {
                         filter.jewellerIds = null;
                     }"
-                />
-            </v-sheet>
-            
-            <v-sheet width="250">
-                <v-text-field
+            />
+        </v-sheet>
+
+        <v-sheet width="250">
+            <v-text-field
                     variant="outlined"
                     density="comfortable"
                     hide-details
                     :label="$t('search')"
                     v-model.trim="filter.search"
-                >
-                    <template #append>
-                        <v-btn
+            >
+                <template #append>
+                    <v-btn
                             variant="flat"
                             icon="mdi-magnify"
                             @click="onSearch"
                             :loading="entryLoading"
-                        ></v-btn>
-                    </template>
-                </v-text-field>
-            </v-sheet>
-        
-        </div>
-    </client-only>
+                    ></v-btn>
+                </template>
+            </v-text-field>
+        </v-sheet>
+
+    </div>
 </template>
 
 <style scoped>
