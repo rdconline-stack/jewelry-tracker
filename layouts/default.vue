@@ -12,7 +12,7 @@ const menu: Ref<any[]> = ref([
         link: '/entry/detail'
     },
     {
-        title: 'ស្តុកប្រើប្រាស់',
+        title: $t('material'),
         icon: 'mdi-gold',
         link: '/material/me'
     },

@@ -6,7 +6,7 @@ interface Props {
     showWeight: false;
 }
 
-const props = defineProps<Props>();
+defineProps<Props>();
 const emits = defineEmits(['filter'])
 const dialog = ref(false);
 const form = ref<boolean>(false);
@@ -15,6 +15,7 @@ const materialCode = ref(null);
 const weight = ref(null);
 const view = ref<string>();
 const percents = netLevels;
+const materialList = await useMaterial().list();
 const show = () => {
     view.value = `${materialCode.value ? `${materialCode.value}-` : ''} ${net.value ? `${net.value}%` : ''}${weight.value ? `(${weight.value}lbs)` : ''}`
 };
@@ -80,7 +81,8 @@ const clear = () => {
                                 :label="$t('material')"
                                 color="primary"
                                 variant="outlined"
-                                :items="['K','S']"
+                                item-value="code"
+                                :items="materialList"
                                 clearable
                                 v-model="materialCode"
                             >

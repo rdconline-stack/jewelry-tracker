@@ -98,7 +98,6 @@ watchEffect(() => {
     if (filter.value) {
         fetchData();
     }
-    console.log(filter.value)
 })
 defineExpose({
     fetchData

@@ -1,174 +1,106 @@
 <script setup lang="ts">
-import type {Header} from "~/types/type";
-
-interface Props {
-    width?: number
-}
-
-const props = defineProps<Props>();
-const headers: Header[] = [
-    {
-        title: 'ក្រុម',
-        key: 'group',
-        sortable: true,
-        align: 'start'
-    },
-    {
-        title: 'អតិថិជន',
-        key: 'name',
-        sortable: false,
-        align: 'end',
-    },
-]
-const customerFetch = await useCustomer().list();
-const groupFetch = await useCustomer().groupList();
-const emit = defineEmits(['selected', 'clear'])
-const selectedCustomer = ref<any[]>([]);
-const selected = ref<any>(null);
-const groupAndName = ref<string>('');
+defineProps<{
+    title?: string;
+}>();
+const emit = defineEmits(['close'])
+const customerList = await useCustomer().list();
+const groupList = await useCustomer().groupList();
 const filter = ref<any>({
-    name: null,
-    group: null
+    group: null,
+    search: null,
 })
-const onSelectCustomer = () => {
-    if (Array.isArray(selectedCustomer.value) && selectedCustomer.value.length > 0) {
-        selected.value = {...selectedCustomer.value[0]}
-        groupAndName.value = selected.value.group + '-' + selected.value.name;
-    }
-    emit('selected', selectedCustomer);
-}
-const filteredCustomer = computed(() => {
-    let customers = customerFetch.value || [];
+const filterComputed = computed(()=> {
+    let filtered = customerList.value;
     if (filter.value.group) {
-        customers = customers.filter(c => c.group === filter.value.group);
+        filtered = filtered.filter(c => c.group === filter.value.group);
     }
-    if (filter.value.name) {
-        customers = customers.filter(c => c.name.toString().toLowerCase().includes(filter.value.name.toString().trim().toLowerCase()));
+    if(filter.value.search){
+       filtered = filtered.filter(c => c.name.includes(filter.value.search));
     }
-    return customers;
+    return filtered;
 })
-
-const onClearSelectCustomer = () => {
-    selectedCustomer.value[0] = null;
-    emit('clear');
+const customerSelect = ref<any>({});
+const selectCustomer = (event:any) => {
+    customerSelect.value = event[0];
 }
-</script>
 
+</script>
 <template>
-    <v-sheet
-        :width="width"
-        min-width="200"
-    >
-        <v-dialog
-            width="500"
-            persistent
-        >
-            <template #activator="{props}">
+    <v-card width="500">
+        <v-card-title>
+            <v-icon>mdi-account-question</v-icon>
+            <span>{{ title || '' }}</span>
+        </v-card-title>
+        
+        <v-divider></v-divider>
+        <v-card-text class="pa-0">
+            <div class="pa-2 d-flex flex-row align-center ga-2">
+                <v-sheet width="200">
+                    <v-select
+                        variant="outlined"
+                        label="group"
+                        item-value="code"
+                        item-title="code"
+                        :items="groupList"
+                        v-model="filter.group"
+                        clearable
+                        hide-details
+                    ></v-select>
+                </v-sheet>
                 <v-text-field
                     variant="outlined"
-                    density="comfortable"
-                    label="ជ្រើសរើសអតិថិនជន"
-                    reverse
-                    readonly
+                    label="search"
+                    hide-details
+                    v-model="filter.search"
                     clearable
-                    v-model="groupAndName"
-                    @click:clear="onClearSelectCustomer"
+                ></v-text-field>
+            </div>
+            <v-divider></v-divider>
+            <v-list
+                select-strategy="single-independent"
+                @update:selected="selectCustomer"
+            >
+                
+                <v-virtual-scroll
+                    :height="500"
+                    :items="filterComputed"
                 >
-                    <template #prepend>
-                        <v-btn
-                            variant="elevated"
-                            color="success"
-                            elevation="5"
-                            icon="mdi-account"
-                            v-bind="props"
+                    
+                    <template #default="{item}">
+                        <v-list-item
+                            color="primary"
+                            lines="two"
+                            :title="item.group + '-' + item.name"
+                            :subtitle="item.phone"
+                            :value="item"
                         >
-                        </v-btn>
-                    </template>
-                </v-text-field>
-            </template>
-            <template #default="{isActive}">
-                <v-card>
-                    <v-card-title class="text-body-2 font-weight-bold">
-                        <span>អតិថិជន</span>
-                    </v-card-title>
-                    <v-divider></v-divider>
-                    <v-card-text class=pa-0>
-                        <v-data-table-virtual
-                            :headers="headers"
-                            :items="filteredCustomer"
-                            v-model="selectedCustomer"
-                            select-strategy="single"
-                            hover
-                            height="500"
-                            fixed-header
-                            show-select
-                            return-object
-                            :filter-keys="['group', 'name']"
-                        >
-                            <template #top>
-                                <div class="d-flex flex-row align-center justify-center ga-2 pa-2">
-                                    <pre class="font-weight-bold text-indigo">{{ customerFetch.length }}</pre>
-                                    <v-sheet width="200">
-                                        <v-select
-                                            variant="outlined"
-                                            density="comfortable"
-                                            label="ក្រុម"
-                                            hide-details
-                                            item-title="code"
-                                            item-value="code"
-                                            v-model="filter.group"
-                                            :items="groupFetch"
-                                        >
-                                            <template #selection="{item}">
-                                                <span :class="`text-${item.raw.color}`">{{ item.value }}</span>
-                                            </template>
-                                            <template #item="{item, props}">
-                                                <v-list-item v-bind="props" :class="`text-${item.raw.color}`"/>
-                                            </template>
-                                        </v-select>
-                                    </v-sheet>
-                                    <v-sheet width="200">
-                                        <v-text-field
-                                            variant="outlined"
-                                            v-model="filter.name"
-                                            density="comfortable"
-                                            label="អតិថិជន"
-                                            hide-details
-                                            @focusin="$event.target.select()"
-                                        ></v-text-field>
-                                    </v-sheet>
-                                </div>
-                                <v-divider></v-divider>
+                            <template #append="{isActive}">
+                                <v-checkbox-btn :model-value="isActive"></v-checkbox-btn>
                             </template>
-                        </v-data-table-virtual>
-                    </v-card-text>
-                    <v-divider></v-divider>
-                    <v-card-actions>
-                        <v-btn
-                            variant="text"
-                            text="close"
-                            color="error"
-                            @click="isActive.value = false"
-                        ></v-btn>
-                        <v-spacer></v-spacer>
-                        <v-btn
-                            variant="elevated"
-                            text="ជ្រើសរើស"
-                            color="success"
-                            :disabled="selectedCustomer.length === 0"
-                            append-icon="mdi-arrow-down"
-                            @click="()=> {
-                                isActive.value=false;
-                                onSelectCustomer();
-                            }"
-                        ></v-btn>
-                    </v-card-actions>
-                </v-card>
-            </template>
-        </v-dialog>
-    </v-sheet>
+                        </v-list-item>
+                        <v-divider></v-divider>
+                    </template>
+                
+                
+                </v-virtual-scroll>
+            </v-list>
+        </v-card-text>
+        <v-divider></v-divider>
+        <v-card-actions>
+            <v-btn
+                variant="tonal"
+                :text="$t('close')"
+                @click="emit('close', null)"
+            ></v-btn>
+            <v-spacer></v-spacer>
+            <v-btn
+                variant="elevated"
+                elevation="5"
+                color="primary"
+                :disabled="!customerSelect"
+                :text="$t('pick')"
+            ></v-btn>
+        </v-card-actions>
+    </v-card>
 </template>
-
-<style scoped>
-
-</style>
+<style scoped></style>
