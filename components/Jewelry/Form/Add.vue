@@ -2,6 +2,7 @@
 import {netLevels} from "~/types/util";
 
 const emit = defineEmits(['close']);
+const form = ref<boolean>();
 const submitData = ref<Jewelry>({
     categoryId: null,
     photoUrls: null,
@@ -11,23 +12,12 @@ const submitData = ref<Jewelry>({
     customerId: null,
     note: null
 });
+const dialogCustomer = ref(false);
 const levels = netLevels;
 const loading = ref(false);
-const categoryList = await useJewelry().categories();
-const materialList = await useMaterial().list();
-const validateForm = computed(() => {
-    if (submitData.value.netLevel === null
-        || submitData.value.weightInit === null
-        || submitData.value.customerId === null
-        || submitData.value.photoUrls === null
-        || submitData.value.weightInit <= 0
-    ) {
-        return true;
-    }
-});
-const onClearCategory = () => {
-    submitData.value.code = null;
-}
+const categoryList = ref<any[]>([]);
+const materialList = ref<any[]>([]);
+const customerDetail = ref<string>('');
 const onSubmit = async () => {
     loading.value = true
     const response = await useJewelry().add(submitData.value);
@@ -36,64 +26,100 @@ const onSubmit = async () => {
         loading.value = false
     }
 }
+const onCloseDialog = () => {
+    dialogCustomer.value = false;
+}
+onMounted(async () => {
+    materialList.value = (await useMaterial().list()).value
+    categoryList.value = (await useJewelry().categories()).value;
+})
+
 </script>
 
 <template>
-    <v-form ref="form">
-        <v-card width="800">
-            <v-card-title class="text-body-2 font-weight-bold text-indigo">
+    <v-card width="800">
+        <v-form
+            v-model="form"
+            @submit.prevent="onSubmit"
+        >
+            <v-card-title class="d-flex align-center ga-3 text-body-2 font-weight-bold text-indigo">
                 <v-icon>mdi-tag-plus-outline</v-icon>
-                <span>បង្កើតគ្រឿងជួសជុលថ្ងី</span>
+                <span>{{ $t('addJewelryFixType') }}</span>
             </v-card-title>
             <v-divider></v-divider>
             <v-card-text class="pa-1 d-flex flex-row justify-center">
                 <v-sheet width="250" class="text-center d-flex flex-column align-center ga-3 justify-center">
-                    <h4>រូបភាពគ្រឿង</h4>
+                    <h4>{{ $t('jewelry') + $t('photo') }}</h4>
                     <UtilViewUpload
-                        width="200" height="200"
+                        width="200"
+                        height="200"
                         :crop="true"
                         @uploaded="args => {
                              submitData.photoUrls = args
                         }"
                     />
                 </v-sheet>
-                <div class="flex-fill pa-2">
-                    <v-select
-                        label="ប្រភេទគ្រឿង"
-                        variant="outlined"
-                        density="comfortable"
-                        prepend-inner-icon="mdi-shape-outline"
-                        v-model="submitData.categoryId"
-                        @click:clear="onClearCategory"
-                        clearable
-                        :items="categoryList"
-                        item-value="id"
-                    ></v-select>
-                    <div class="d-flex flex-row align-center ga-3">
+                <div class="flex-fill d-flex flex-column ga-3 pa-3">
+                    <div class="d-flex flex-row align-center ga-2">
+                        <v-sheet width="250">
+                            <v-select
+                                :label="$t('type') + $t('jewelry')"
+                                variant="outlined"
+                                prepend-inner-icon="mdi-shape-outline"
+                                :rules="[
+                                    v=> !!v || $t('needToFill')
+                                ]"
+                                v-model="submitData.categoryId"
+                                :items="categoryList || []"
+                                item-value="id"
+                                clearable
+                            ></v-select>
+                        </v-sheet>
+                        <v-text-field
+                            readonly
+                            class="flex-fill"
+                            :label="$t('pick') + $t('customer')"
+                            variant="outlined"
+                            v-model="customerDetail"
+                        >
+                            <template #append>
+                                <v-btn
+                                    color="success"
+                                    variant="tonal"
+                                    icon="mdi-account-question"
+                                    @click="dialogCustomer = true">
+                                </v-btn>
+                            </template>
+                        </v-text-field>
+                    </div>
+                    <div class="d-flex flex-row align-center ga-2">
                         <v-sheet
                             width="250"
                         >
                             <v-select
-                                label="លោហះ"
+                                :label="$t('material')"
                                 variant="outlined"
-                                density="comfortable"
                                 prepend-inner-icon="mdi-gold"
                                 class="text-uppercase font-weight-bold"
                                 item-value="code"
+                                :rules="[
+                                    v=> !!v || $t('needToFill')
+                                ]"
                                 clearable
                                 :items="materialList"
                                 @click:clear="submitData.netLevel = null"
                                 v-model="submitData.materialCode"
                             ></v-select>
                         </v-sheet>
-                        <v-sheet width="130">
+                        <v-sheet width="150">
                             <v-select
-                                label="កម្រិត"
+                                :label="$t('percent')"
                                 variant="outlined"
-                                density="comfortable"
                                 hide-spin-buttons
+                                :rules="[
+                                    v=> !!v || $t('needToFill')
+                                ]"
                                 v-model="submitData.netLevel"
-                                :disabled="!submitData.materialCode"
                                 :items="levels"
                             >
                                 <template #append-inner>
@@ -101,49 +127,35 @@ const onSubmit = async () => {
                                 </template>
                             </v-select>
                         </v-sheet>
-                        <v-sheet>
-                            <v-text-field
-                                variant="outlined"
-                                density="comfortable"
-                                type="number"
-                                label="ទម្ងន់គ្រឿង"
-                                class="font-weight-bold"
-                                :rules="[
-                                   v => !!v || 'ត្រូវតែមាន',
-                                   v => v > 0 || 'ត្រូវតែធំជាង 0'
-                                ]"
-                                reverse
-                                hide-spin-buttons
-                                v-model="submitData.weightInit"
-                                @focusin="$event.target.select()"
-                            ></v-text-field>
-                        </v-sheet>
-                    </div>
-                    <div class="pt-2">
-                        <UtilSelectCustomer
-                            @selected="args => {
-                                 submitData.customerId = args.value[0].id;
-                            }"
-                            @clear="submitData.customerId = null"
-                        />
-                    </div>
-                    <div>
-                        <v-textarea
-                            rows="2"
-                            label="ចំណាំ"
+                        <v-text-field
                             variant="outlined"
-                            density="comfortable"
-                            hide-details
-                            v-model="submitData.note"
-                        ></v-textarea>
+                            type="number"
+                            :label="$t('weight')+$t('jewelry')"
+                            class="font-weight-bold"
+                            :rules="[
+                                    v=> !!v || $t('needToFill'),
+                                    v => v > 0 || $t('needBiggerThan') + '0'
+                                ]"
+                            reverse
+                            hide-spin-buttons
+                            v-model="submitData.weightInit"
+                            @focusin="$event.target.select()"
+                        ></v-text-field>
                     </div>
+                    <v-textarea
+                        rows="2"
+                        :label="$t('remark')"
+                        variant="outlined"
+                        hide-details
+                        v-model="submitData.note"
+                    ></v-textarea>
                 </div>
             </v-card-text>
             <v-divider></v-divider>
             <v-card-actions>
                 <v-btn
                     variant="text"
-                    text="close"
+                    :text="$t('close')"
                     @click="emit('close')"
                 ></v-btn>
                 <v-spacer></v-spacer>
@@ -151,15 +163,28 @@ const onSubmit = async () => {
                     variant="elevated"
                     elevation="5"
                     color="success"
-                    text="រក្សាទុក"
+                    :text="$t('submit')"
                     append-icon="mdi-arrow-down"
-                    :disabled="validateForm"
+                    :disabled="!(form&&submitData.customerId)"
                     :loading="loading"
-                    @click="onSubmit"
+                    type="submit"
                 ></v-btn>
             </v-card-actions>
-        </v-card>
-    </v-form>
+        </v-form>
+        <div>
+            <v-dialog
+                width="auto"
+                persistent
+                no-click-animation
+                v-model="dialogCustomer"
+            >
+                <UtilSelectCustomer
+                    @close="onCloseDialog"
+                />
+            </v-dialog>
+        </div>
+    </v-card>
+
 </template>
 
 <style scoped>

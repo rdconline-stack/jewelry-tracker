@@ -5,6 +5,7 @@ interface Prop {
     filterRole?: string;
     label?: string;
     compact?: boolean;
+    disabled?: boolean;
 }
 
 const prop = defineProps<Prop>();
@@ -79,6 +80,22 @@ const disableRow = (id: number) => {
     }
     return false;
 }
+const disableSelectedButton = computed(() => {
+   switch(prop.variant){
+       case 'single':{
+           if (selectedStaff.value) {
+               return true
+           }
+           break;
+       }
+       case "multi":{
+           if(selectedStaffs.value && selectedStaffs.value?.length > 0){
+               return true;
+           }
+           break;
+       }
+   }
+});
 </script>
 
 <template>
@@ -103,8 +120,8 @@ const disableRow = (id: number) => {
                     variant="text"
                     color="success"
                     icon="mdi-account-arrow-up"
+                    :disabled="disableSelectedButton"
                     @click="onOpenDialog"
-                    :disabled="(selectedStaffs?.length) || selectedStaff"
                 ></v-btn>
             </template>
         </v-text-field>
@@ -211,7 +228,8 @@ const disableRow = (id: number) => {
                 <v-card-actions>
                     <v-btn
                         @click="onCloseDialog"
-                    >close
+                        :text="$t('close')"
+                    >
                     </v-btn>
                     <v-spacer></v-spacer>
                     <v-btn
@@ -220,7 +238,6 @@ const disableRow = (id: number) => {
                         @click="onPickStaff"
                         :text="$t('select')"
                     >
-                    
                     </v-btn>
                 </v-card-actions>
             </v-card>

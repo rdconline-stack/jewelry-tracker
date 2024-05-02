@@ -13,6 +13,7 @@ const loading = ref(false);
 const dialogReturn = ref(false);
 const dialogCancelReturn = ref(false);
 const dialogFrozen = ref(false);
+const dialogNotes = ref(false);
 const dialogUnfreeze = ref(false);
 const selectedItem = ref<any>();
 const categoryMapById = await useEntryCategory().map();
@@ -29,6 +30,15 @@ const submitFrozenItem = ref<any>({
     }
 })
 const actions: Action[] = [
+    {
+        title: $t('entryDetailNotes'),
+        icon: 'mdi-note-search-outline',
+        enableState: 'id',
+        onChange(item: any) {
+            dialogNotes.value = true;
+            selectedItem.value = item;
+        }
+    },
     {
         title: $t('returnJewelryFromJeweller'),
         icon: 'mdi-arrow-down-box',
@@ -102,7 +112,7 @@ const headers = ref<Header[]>([
         title: $t('photo'),
         align: 'center',
         key: 'photo',
-        value: 'initPhotoUrl',
+        value: 'photoUrls',
         sortable: false,
         width: 130,
     },
@@ -131,14 +141,6 @@ const headers = ref<Header[]>([
         sortable: false,
         width: 200,
     },
-    // {
-    //     title: $t('photoFinished'),
-    //     align: 'center',
-    //     key: 'photoFinished',
-    //     value: 'finishPhotoUrl',
-    //     sortable: false,
-    //     width: 140,
-    // },
     {
         title: $t('status'),
         align: 'end',
@@ -160,6 +162,7 @@ const onFilter = (event: any) => {
         filter.value = event;
         switch (filter.value.status) {
             case "finished": {
+                filter.value.isFrozen = null
                 filter.value.isFinished = true;
                 break;
             }
@@ -265,23 +268,34 @@ const onCloseDialogReturn = (event: any) => {
         <template #item.status="{item}">
             <div v-if="!item.isFrozen">
                 <v-chip
+                    size="small"
+                    class="font-weight-bold"
                     v-if="!item.isFinished"
                     append-icon="mdi-account-clock-outline"
+                    variant="outlined"
                     color="warning"
+                    label
                     :text="$t('progress')"
                 ></v-chip>
                 <v-chip
+                    size="small"
+                    class="font-weight-bold"
                     v-if="item.isFinished"
                     append-icon="mdi-check-circle-outline"
+                    variant="outlined"
+                    label
                     color="success"
                     :text="$t('finished')"
                 ></v-chip>
             </div>
             <v-chip
+                size="small"
+                class="font-weight-bold"
                 v-if="item.isFrozen"
                 append-icon="mdi-snowflake"
                 :text="$t('froze')"
-                variant="flat"
+                label
+                variant="outlined"
                 color="indigo-lighten-4"
             >
             
@@ -331,11 +345,20 @@ const onCloseDialogReturn = (event: any) => {
             />
         </template>
         <template #item.jewelryInfo="{item}">
-            <div class="font-weight-bold text-indigo">{{ item.jewelryCode }}</div>
-            <UtilMaterialView
-                :code="item.materialCode"
-                :level="item.netLevel"
-            />
+            <div class="d-flex flex-column">
+                <v-badge
+                    icon="mdi-lock"
+                    color="error"
+                    inline
+                    v-model="item.isFrozen"
+                >
+                    <div class="font-weight-bold text-indigo">{{ item.jewelryCode }}</div>
+                </v-badge>
+                <UtilMaterialView
+                    :code="item.materialCode"
+                    :level="item.netLevel"
+                />
+            </div>
         </template>
         <template #item.weight="{item}">
             <EntryWeight
@@ -454,6 +477,7 @@ const onCloseDialogReturn = (event: any) => {
             </UtilFreezeItem>
         </v-dialog>
         <v-dialog
+            v-if="dialogUnfreeze"
             v-model="dialogUnfreeze"
             persistent
             width="auto"
@@ -466,6 +490,18 @@ const onCloseDialogReturn = (event: any) => {
                 @disprove="()=> {
                     dialogUnfreeze = false;
                 }"
+            />
+        </v-dialog>
+        <v-dialog
+            v-if="dialogNotes"
+            v-model="dialogNotes"
+            persistent
+            width="auto"
+        >
+            <EntryDetailNotes
+                :title="$t('entryDetailNotes')"
+                :item="selectedItem"
+                @close="dialogNotes=false"
             />
         </v-dialog>
     </div>

@@ -12,7 +12,7 @@ const menu: Ref<any[]> = ref([
         link: '/entry/detail'
     },
     {
-        title: 'ស្តុកប្រើប្រាស់',
+        title: $t('material'),
         icon: 'mdi-gold',
         link: '/material/me'
     },
@@ -39,7 +39,6 @@ const menu: Ref<any[]> = ref([
 ])
 const profile: Ref<any> = useState('authProfile');
 const logout = () => {
-    console.warn('log out!');
 }
 const snackbar: Ref<boolean> = ref(false);
 const snackState = useDefaultSnackbar();
@@ -58,9 +57,9 @@ watch(snackState, () => {
 <template>
     <v-layout>
         <v-app-bar
-                color="primary"
-                density="compact"
-                elevation="0"
+            color="primary"
+            density="compact"
+            elevation="1"
         >
             <template v-slot:prepend>
                 <v-btn variant="tonal" icon="mdi-home" :href="useRuntimeConfig().public.mainAppLink"></v-btn>
@@ -68,10 +67,10 @@ watch(snackState, () => {
             <template v-slot:append>
                 <template v-for="m in menu">
                     <v-btn
-                            variant="text"
-                            :prepend-icon="m.icon"
-                            :text="m.title"
-                            :to="m.link"
+                        variant="text"
+                        :prepend-icon="m.icon"
+                        :text="m.title"
+                        :to="m.link"
                     ></v-btn>&nbsp;
                 </template>
                 <v-divider vertical class="ma-3" thickness="5"></v-divider>
@@ -98,20 +97,20 @@ watch(snackState, () => {
                     <UtilLanguage/>
                 </div>
             </template>
-
+        
         </v-app-bar>
         <v-main>
             <slot></slot>
             <v-snackbar
-                    v-model="snackbar"
-                    :timeout="timeout"
-                    :color="snackState.color"
-                    variant="elevated"
+                v-model="snackbar"
+                :timeout="timeout"
+                :color="snackState.color"
+                variant="elevated"
             >
                 {{ snackState.message }}
             </v-snackbar>
         </v-main>
-
+    
     </v-layout>
 </template>
 
