@@ -7,8 +7,12 @@ const filter = ref({
     netLevel: null,
 })
 const types = useJewelry().types;
-const jewelryFilter = useState<any>('jewelryFilter', () => {
-});
+const jewelryFilter = useState<any>('jewelryFilter', () => {});
+const eventMaterialAndLevel = (event:any) => {
+    filter.value.materialCode = event.materialCode.value;
+    filter.value.netLevel = event.net.value;
+  
+}
 const onFilter = () => {
     jewelryFilter.value = {
         ...jewelryFilter.value,
@@ -34,6 +38,7 @@ const onFilter = () => {
             <UtilMaterialAndNetLevel
                 :label="$t('materialAndNetPick')"
                 :show-weight="false"
+                @filter="eventMaterialAndLevel"
             />
         </v-sheet>
         <v-sheet width="230">

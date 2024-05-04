@@ -3,81 +3,77 @@ import type {Pagination} from "~/types/pagination";
 import type {Header} from "~/types/type";
 import type {Action} from "~/types/action";
 
-const serverItems = ref<any>([])
-const serverPagination: Ref<Pagination | {}> = ref({});
+const serverItems = ref<any[]>([])
+const serverPagination = ref<Pagination | any>();
+const serverLimit = ref<number>(0);
+const serverTotalRecord = ref<number>(0);
+const serverSummary = ref<any>({});
 const filter = useState<any>('jewelryFilter');
 const customerMap = await useCustomer().map();
 const loading = ref(false);
 const dialogFinish = ref(false)
 const headers: Header[] = [
     {
-        title: 'No',
+        title: $t('index'),
         key: 'index',
         width: 20,
         sortable: false,
         align: 'start'
     },
     {
-        title: 'រូបភាព📷',
-        key: 'photo',
-        value: 'photoUrls',
-        width: 120,
-        sortable: false,
-        align: 'center'
-    },
-    {
-        title: 'កូដ',
-        key: 'code',
+        title: $t('type'),
+        key: 'type',
+        value: 'referenceManufacturingId',
         sortable: true,
         align: 'start'
     },
     {
-        title: 'អតិថិជន',
+        title: $t('jewelryInfo'),
+        key: 'jewelryInfo',
+        sortable: true,
+        align: 'start'
+    },
+    {
+        title: $t('customer'),
         key: 'customer',
         value: 'customerId',
         sortable: false,
         align: 'center'
     },
     {
-        title: 'បង្កើត',
+        title: $t('createdAt'),
         key: 'createdAt',
         sortable: false,
         align: 'center',
     },
     {
-        title: 'ទម្ងន់ដើម',
-        key: 'weightInit',
+        title: $t('createdBy'),
+        key: 'createdByProfile',
         sortable: false,
-        align: 'start'
+        align: 'center',
     },
     {
-        title: 'ទម្ងន់ចុងក្រោយ',
+        title: $t('weightUpdate'),
         key: 'weightUpdate',
         sortable: false,
         align: 'end'
     },
+    
     {
-        title: ' Lock',
-        key: 'isLocked',
-        sortable: false,
-        align: 'center',
-        width: 60
-    },
-    {
-        title: 'កំណត់ចំណាំ',
+        title: $t('remark'),
         key: 'notes',
         sortable: false,
-        align: 'center',
+        align: 'end',
     },
     {
-        title: '...',
+        title: $t('action'),
         key: 'action',
-        maxWidth: '20',
+        maxWidth: '50',
         sortable: false,
         align: 'end'
     }
 ];
-const actions: Ref<Action[]> = ref([
+const actions = ref<Action[]>([
     {
         title: 'បញ្ជប់',
         icon: 'mdi-check',
@@ -85,19 +81,33 @@ const actions: Ref<Action[]> = ref([
             dialogFinish.value = true;
         }
     }
-])
+]);
 const fetchData = async () => {
     loading.value = true;
-    const {records, pagination} = await useJewelry().list({...filter.value});
-    serverItems.value = records;
-    serverPagination.value = pagination;
+    const {records, pagination, summary} = await useJewelry().list({...filter.value});
+    if (records) {
+        serverItems.value = records || [];
+    }
+    if (pagination) {
+        serverPagination.value = pagination;
+        serverLimit.value = serverPagination.value.limit;
+        serverTotalRecord.value = serverPagination.value.totalRecord;
+    }
+    if (summary) {
+        serverSummary.value = summary;
+    }
     loading.value = false;
 }
-
-watchEffect(() => {
-    if (filter.value) {
-        fetchData();
-    }
+const handlerPagination = (event: any) => {
+  filter.value = useUtil().handlePageChange(event, filter.value);
+  fetchData();
+}
+onMounted(() => {
+    watchEffect(() => {
+        if (filter.value) {
+            fetchData();
+        }
+    })
 })
 defineExpose({
     fetchData
@@ -106,63 +116,72 @@ defineExpose({
 
 <template>
     <v-data-table-server
+        v-model:items-per-page="serverLimit"
         :headers="headers"
         :items="serverItems"
-        :height="$vuetify.display.height - 180"
+        :height="$vuetify.display.height - 185"
         :loading="loading"
+        :itemsLength="serverTotalRecord"
+        :itemPerPage="serverLimit"
+        :itemsPerPageText="$t('itemsPerPageText')"
+        @update:itemsPerPage="handlerPagination({limit: $event})"
+        @update:page="handlerPagination({page: $event})"
+        @update:sortBy="handlerPagination({sortBy: $event})"
+        hover
         fixed-header
         fixed-footer
-        :items-length="serverPagination.totalRecord || 0"
-        :items-per-page="serverPagination.limit || 25"
-        :items-per-page-text="$t('itemsPerPageText')"
     >
-        <template #footer.prepend>
-            <v-divider></v-divider>
+        <template #loading>
+            <v-skeleton-loader
+                type="table-row@2"
+            ></v-skeleton-loader>
+        </template>
+        <template #no-data>
+            <UtilEmpty
+                :title="$t('noData')"
+            />
+        </template>
+        <template #item.type="{value}">
+            <v-chip
+                variant="flat"
+                color="success"
+                append-icon="mdi-hexagram"
+                label
+                size="small"
+                v-if="!value"
+                :text="$t('fix')"
+            ></v-chip>
+            <v-chip
+                variant="flat"
+                color="primary"
+                append-icon="mdi-folder-alert"
+                label
+                size="small"
+                v-if="value"
+            >
+                {{value}}
+            </v-chip>
+        
         </template>
         
-        <template #item.index="{index}">
-            {{ index + 1 }}.
+        <template #item.index="{item}">
+            {{ item.index }}.
         </template>
         
-        <template #item.photo="{value, item}">
-            <v-tooltip
-                :disabled="!item.description"
-                :text="item.description"
+        
+        <template #item.jewelryInfo="{item}">
+            <v-badge
+                rounded
+                color="error"
+                icon="mdi-lock"
+                v-model="item.isLocked"
             >
-                <template v-slot:activator="{ props }">
-                    <div
-                        v-bind="props"
-                    >
-                        <UtilImage
-                            :src="value"
-                            :width="110"
-                            :cover="true"
-                            :dialog="true"
-                        />
-                    </div>
-                </template>
-            </v-tooltip>
-        </template>
-        <template #item.code="{item}">
-            <div
-                class="d-flex flex-column"
-            >
-                <v-badge
-                    offset-y="12"
-                    inline
-                    :content="item.referenceManufacturingId ? 'ផលិត' : 'ជួសជុល'"
-                    :color="item.referenceManufacturingId ? 'indigo' : 'orange'"
-                >
-                    <div class="font-weight-bold">{{ item.code }}</div>
-                </v-badge>
-                <div v-if="item.grade || item.size">
-                    {{ item.grade }}-{{ item.size }}
-                </div>
-                <UtilMaterialView
-                    :code="item.materialCode"
-                    :level="item.netLevel"
+                
+                <UtilJewelryInformation
+                    :item="item"
+                    :width="320"
                 />
-            </div>
+            </v-badge>
         </template>
         <template #item.customer="{value}">
             <div class="d-flex align-center justify-center">
@@ -176,11 +195,21 @@ defineExpose({
                 />
             </div>
         </template>
+        <template #item.createdByProfile="{value, item}">
+            <UtilUser
+                v-if="item.createdBy"
+                :avatar-url="value.coverbackground"
+                :first-name="value.firstname"
+                :last-name="value.lastname"
+            />
+        </template>
         <template #item.createdAt="{value}">
             <div class="d-flex justify-center">
                 <UtilDateView
+                    class="text-body-2"
                     :date="value"
                     format="DD/MM/YYYY hh:mm"
+                    :show-day="true"
                 />
             </div>
         </template>
@@ -191,13 +220,8 @@ defineExpose({
         <template #item.weightUpdate="{value}">
             <div class="font-weight-bold text-subtitle-2 text-indigo">{{ value || '?' }}</div>
         </template>
-        <template #item.isLocked="{value}">
-            <v-icon v-if="value">
-                mdi-lock
-            </v-icon>
-        </template>
         <template #item.notes="{value}">
-            <div class="d-flex justify-center" v-if="value">
+            <div class="d-flex justify-end" v-if="value">
                 <UtilNoteView
                     :width="145"
                     :note="value[0]"

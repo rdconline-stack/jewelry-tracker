@@ -1,5 +1,10 @@
 {
   "en": {
+    "stockHolder": "Stock Holder",
+    "remain": "Remain",
+    "give": "Give",
+    "createdBy": "Created By",
+    "fix": "Fix",
     "group": "Group",
     "needBiggerThan": "Have To Bigger Than",
     "needToFill": "Need To Fill",
@@ -113,6 +118,11 @@
     "jewelryUpsert": "Jewelry Upsert"
   },
   "kh": {
+    "stockHolder": "អ្នកកាន់ស្តុក",
+    "remain": "ត្រលប់",
+    "give": "ផ្តល់",
+    "createdBy": "បង្កើតដោយ",
+    "fix": "ជួសជុល",
     "group": "ក្រុម",
     "needBiggerThan": "ត្រូវការធំជាង",
     "needToFill": "ត្រុវការបំពេញ",

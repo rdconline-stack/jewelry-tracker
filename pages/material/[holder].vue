@@ -3,7 +3,6 @@ definePageMeta({
     middleware: "protected"
 });
 const route = useRoute();
-// const
 type ActionButton = {
     title: string;
     icon?: string;
@@ -11,7 +10,6 @@ type ActionButton = {
     showBadge?: boolean;
     onClick(): void;
 }
-// provide('itemAccount', props.account);
 const account: any = ref(null);
 const items = ref<any[]>([]);
 const loading = ref(false)
@@ -40,7 +38,6 @@ const actions = ref<ActionButton[]>([
             dialogTransferOut.value = true;
         }
     },
-
     {
         title: 'កែប្រែ',
         showBadge: false,
@@ -218,7 +215,7 @@ onMounted(async () => {
                                             />
                                             <v-spacer></v-spacer>
                                             <div class="d-flex flex-row px-2 align-center justify-space-between">
-                                                <div>ស្តុក៖ <b>{{ item.raw.quantity }}</b></div>
+	                                            <div>ស្តុក៖ <b>{{ item.raw.quantity }}</b></div>
                                                 <div class="text-error text-end" v-if="item.raw.frozenQuantity > 0">
                                                     <v-icon>mdi-snowflake</v-icon>
                                                     ({{ item.raw.frozenQuantity }})

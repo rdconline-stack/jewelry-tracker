@@ -9,25 +9,30 @@ const filter = ref<any>({
     group: null,
     search: null,
 })
-const filterComputed = computed(()=> {
+const filterComputed = computed(() => {
     let filtered = customerList.value;
     if (filter.value.group) {
         filtered = filtered.filter(c => c.group === filter.value.group);
     }
-    if(filter.value.search){
-       filtered = filtered.filter(c => c.name.includes(filter.value.search));
+    if (filter.value.search) {
+        filtered = filtered.filter(c => c.name.includes(filter.value.search));
     }
     return filtered;
 })
 const customerSelect = ref<any>({});
-const selectCustomer = (event:any) => {
+const selectCustomer = (event: any) => {
     customerSelect.value = event[0];
 }
-
+const onPickCustomer = () => {
+    if (customerSelect.value) {
+        emit('close', customerSelect.value);
+    }
+  
+}
 </script>
 <template>
     <v-card width="500">
-        <v-card-title>
+        <v-card-title class="d-flex align-center ga-2 text-body-1 font-weight-light">
             <v-icon>mdi-account-question</v-icon>
             <span>{{ title || '' }}</span>
         </v-card-title>
@@ -38,7 +43,7 @@ const selectCustomer = (event:any) => {
                 <v-sheet width="200">
                     <v-select
                         variant="outlined"
-                        label="group"
+                        :label="$t('group')"
                         item-value="code"
                         item-title="code"
                         :items="groupList"
@@ -49,7 +54,7 @@ const selectCustomer = (event:any) => {
                 </v-sheet>
                 <v-text-field
                     variant="outlined"
-                    label="search"
+                    :label="$t('search')"
                     hide-details
                     v-model="filter.search"
                     clearable
@@ -68,7 +73,7 @@ const selectCustomer = (event:any) => {
                     
                     <template #default="{item}">
                         <v-list-item
-                            color="primary"
+                            color="success"
                             lines="two"
                             :title="item.group + '-' + item.name"
                             :subtitle="item.phone"
@@ -96,9 +101,10 @@ const selectCustomer = (event:any) => {
             <v-btn
                 variant="elevated"
                 elevation="5"
-                color="primary"
+                color="success"
                 :disabled="!customerSelect"
                 :text="$t('pick')"
+                @click="onPickCustomer"
             ></v-btn>
         </v-card-actions>
     </v-card>

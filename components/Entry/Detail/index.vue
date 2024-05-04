@@ -181,7 +181,6 @@ const onFilter = (event: any) => {
                 filter.value.isFinished = null;
             }
         }
-        console.log('filter', filter.value);
     }
     getFetchData();
 }
@@ -258,7 +257,7 @@ const onCloseDialogReturn = (event: any) => {
         </template>
         <template #loading>
             <v-skeleton-loader
-                type="table-row@3"
+                type="table-row@2"
             ></v-skeleton-loader>
         </template>
         
@@ -389,16 +388,9 @@ const onCloseDialogReturn = (event: any) => {
             </div>
         </template>
         <template #no-data>
-            <div class="font-weight-bold text-error">
-                {{ $t('noData') }} (
-                <v-icon>mdi-help</v-icon>
-                )
-            </div>
-        </template>
-        <template #footer.prepend>
-            <v-divider></v-divider>
-            <div class="pa-2">
-            </div>
+            <UtilEmpty
+                :title="$t('noData')"
+            />
         </template>
     </v-data-table-server>
     <div>

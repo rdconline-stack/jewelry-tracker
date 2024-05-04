@@ -24,6 +24,7 @@ const closeDialog = (event: any) => {
             <v-btn
                 variant="elevated"
                 elevation="5"
+                color="success"
                 :text="$t('addJewelryFixType')"
                 @click="openDialog"
             ></v-btn>
