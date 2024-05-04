@@ -77,6 +77,7 @@ const onSearch = () => {
                     hide-details
                     :label="$t('search')"
                     v-model.trim="filter.search"
+                    @keydown.enter="onSearch"
             >
                 <template #append>
                     <v-btn

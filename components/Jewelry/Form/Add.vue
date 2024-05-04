@@ -26,8 +26,18 @@ const onSubmit = async () => {
         loading.value = false
     }
 }
-const onCloseDialog = () => {
+
+const selectCustomer = (event: any) => {
+    if(event){
+        customerDetail.value = `${event.group}-${event.name}`;
+        submitData.value.customerId = event.id;
+    }
     dialogCustomer.value = false;
+  
+}
+const clearCustomerSelected = () => {
+  customerDetail.value = '';
+  submitData.value.customerId = null
 }
 onMounted(async () => {
     materialList.value = (await useMaterial().list()).value
@@ -81,6 +91,8 @@ onMounted(async () => {
                             :label="$t('pick') + $t('customer')"
                             variant="outlined"
                             v-model="customerDetail"
+                            clearable
+                            @click:clear="clearCustomerSelected"
                         >
                             <template #append>
                                 <v-btn
@@ -179,7 +191,8 @@ onMounted(async () => {
                 v-model="dialogCustomer"
             >
                 <UtilSelectCustomer
-                    @close="onCloseDialog"
+                    :title="$t('pick')+$t('customer')"
+                    @close="selectCustomer"
                 />
             </v-dialog>
         </div>

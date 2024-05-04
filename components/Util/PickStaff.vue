@@ -13,7 +13,7 @@ const emit = defineEmits(['selected', 'clear']);
 const staffGroups = await useStaff().groupList();
 const staffs = await useStaff().list();
 const selectedStaff = ref<any>(null);
-const selectedStaffs = ref<any[]>();
+const selectedStaffs = ref<any[]>([]);
 const viewStaff = ref<string>('');
 const dialog = ref(false);
 const filter = ref<any>({
@@ -162,62 +162,61 @@ const disableSelectedButton = computed(() => {
                 </div>
                 <v-card-text class="pa-0">
                     <v-list
-                        density="comfortable"
-                        height="450"
-                        border
-                        class="pa-0 overflow-y-auto"
                         :select-strategy="variant === 'single' ? 'single-independent' : 'classic'"
                         @update:selected="onSelectList"
                     >
-                        <template
-                            v-for="(item, i) in filteredStaffs"
+                        <v-virtual-scroll
+                            height="450"
+                            :items="filteredStaffs"
                         >
-                            <v-list-item
-                                :value="item"
-                                color="indigo"
-                                :disabled="disableRow(item.id)"
+                            <template
+                                #default="{item}"
                             >
-                                <template v-slot:prepend>{{ i + 1 }}. &nbsp;</template>
-                                <template v-slot:title>
-                                    <strong>
-                                        {{ item.name }}
-                                        <span v-if="item.nickname">({{ item.nickname }})</span>
-                                    </strong>
-                                </template>
-                                <template v-slot:subtitle>
-                                    {{ item.role }}
-                                </template>
-                                <template v-slot:append>
-                                    <div class="pr-10">
-                                        <slot name="info" :item="item"></slot>
-                                    </div>
-                                    <v-avatar size="50" :color="item.gender === 'M' ? 'blue':'red'">
-                                        <UtilImage
-                                            v-if="item.avatarUrl"
-                                            cover=""
-                                            size="50"
-                                            :src="item.avatarUrl"
-                                        ></UtilImage>
-                                    </v-avatar>
-                                    <!--                                            <span v-else>{{ item?.name[0] }}</span>-->
-                                </template>
-                            </v-list-item>
-                            <v-divider></v-divider>
-                        </template>
+                                <v-list-item
+                                    color="indigo"
+                                    :value="item"
+                                    :disabled="disableRow(item.id)"
+                                >
+                                    <template v-slot:title>
+                                        <strong>
+                                            {{ item.name }}
+                                            <span v-if="item.nickname">({{ item.nickname }})</span>
+                                        </strong>
+                                    </template>
+                                    <template v-slot:subtitle>
+                                        {{ item.role }}
+                                    </template>
+                                    <template v-slot:append>
+                                        <div class="pr-10">
+                                            <slot name="info" :item="item"></slot>
+                                        </div>
+                                        <v-avatar size="50" :color="item.gender === 'M' ? 'blue':'red'">
+                                            <UtilImage
+                                                v-if="item.avatarUrl"
+                                                :cover="true"
+                                                size="50"
+                                                :src="item.avatarUrl"
+                                            ></UtilImage>
+                                        </v-avatar>
+                                        <!--                                            <span v-else>{{ item?.name[0] }}</span>-->
+                                    </template>
+                                </v-list-item>
+                                <v-divider></v-divider>
+                            </template>
+                        </v-virtual-scroll>
                     </v-list>
                 </v-card-text>
-                <v-sheet class="px-1" v-if="variant === 'multi'">
+                <v-sheet height="57" border class="px-1" v-if="variant === 'multi'">
                     <v-chip-group
-                        selected-class="text-primary"
                         mandatory
                     >
                         <v-chip
                             size="large"
-                            v-if="selectedStaffs"
                             class="font-weight-bold"
                             label
                             v-for="(selected, index) in selectedStaffs"
                             :text="selected.name"
+                            :key="selected.id"
                             closable
                             @click:close="selectedStaffs.splice(index, 1)"
                         >

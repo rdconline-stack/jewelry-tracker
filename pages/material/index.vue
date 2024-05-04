@@ -1,111 +1,92 @@
 <script setup lang="ts">
 
 definePageMeta({
-    middleware: "protected"
+	middleware: "protected"
 });
 const accounts = ref<any[] | null>();
-const dialog = ref(false);
 const loading = ref(false);
-const selectedAccount = ref<any>(null);
-
+const excludeIds = ref<any[]>();
 const getHolder = async () => {
-    loading.value = true;
-    const data: any = await useMaterial().listHolder();
-    accounts.value = data.value
-    loading.value = false;
+	loading.value = true;
+	const data: any = await useMaterial().listHolder();
+	accounts.value = data.value
+	if (accounts.value && accounts.value.length > 0) {
+		excludeIds.value = accounts?.value.map(item => item.userId)
+	}
+	console.log('holder', excludeIds.value)
+	loading.value = false;
 }
-const onDetail = (account: any) => {
-    dialog.value = true
-    // selectedAccount.value = account;
-    useRouter().navigate(`/material/${account.id}`)
+const selectUser = async (event: any) => {
+ await onCreateHolder(event)
 }
-const filter = useState('materialFilter')
-if (filter){
-    getHolder()
+const onCreateHolder = async (userId: number) => {
+	const res = await useMaterial().upsertHolder({
+		userId: userId, isActive: true
+	});
+	if (res){
+	  await getHolder()
+	}
 }
-onMounted(() => {
-    getHolder();
+onMounted(async () => {
+	await getHolder();
 })
 </script>
 
 <template>
-    <div>
-        <MaterialFilter />
-        <v-sheet
-            class="bg-indigo-lighten-5 d-flex flex-wrap ga-2 pa-2"
-            :height="$vuetify.display.height - 120"
-        >
-            <v-overlay
-                :model-value="loading"
-                class="align-center justify-center"
-                contained
-            >
-                <v-progress-circular
-                    color="primary"
-                    size="64"
-                    indeterminate
-                ></v-progress-circular>
-            </v-overlay>
-            <template v-if="accounts && accounts.length === 0 && !loading">
-                <div class="w-100 d-flex  flex-row justify-center py-2 font-weight-light  text-error">
-                    <v-chip
-                        label
-                        variant="tonal"
-                        color="error"
-                        append-icon="mdi-account-off"
-                        text="គ្មានទិន្នន័យ"
-                        size="large"
-                        class="text-body-2"
-                    ></v-chip>
-                </div>
-            </template>
-            <template v-if="accounts && accounts.length > 0" v-for="item in accounts">
-                <v-card
-                        elevation="4"
-                        width="220" height="130"
-                        :to="`/material/${item.id}`"
-                >
-                    <v-card-title class="text-body-2 font-weight-bold d-flex flex-row">
-                        <div>
-                            {{ item.firstname }} {{ item.lastname }}
-                        </div>
-                        <v-spacer></v-spacer>
-                        <div>
-                            <v-avatar size="60">
-                                <UtilImage
-                                    :src="item.coverbackground"
-                                    />
-                            </v-avatar>
-                        </div>
-                    </v-card-title>
-                    <v-divider></v-divider>
-                    <v-card-actions class="text-body-2">
-                        <div>
-                            ស្តុកបច្ចុប្បន្ន៖
-                        </div>
-                        <v-spacer></v-spacer>
-                        <div class="font-weight-bold">{{ item.currentStock || 0}}</div>
-                    </v-card-actions>
-                </v-card>
-            </template>
-        </v-sheet>
-        <div>
-            <v-dialog
-                fullscreen
-                v-model="dialog"
-                persistent
-                no-click-animation
-            >
-                <MaterialDetail
-                    :account="selectedAccount"
-                    @close="args => {
-                        dialog = false;
-                    }"
-                />
-            </v-dialog>
-        </div>
-    
-    </div>
+	<div class="ma-4 text-body-1 font-weight-bold">{{ $t('stockHolder') + ' ' + $t('material') }}</div>
+	<v-sheet
+		border
+		class="d-flex flex-wrap align-content-start align-baseline align-start ga-2 pa-2"
+		:height="$vuetify.display.height - 105"
+	>
+		<template v-if="accounts && accounts.length === 0 && !loading">
+			<UtilEmpty
+				:title="$t('noData')"
+			/>
+		</template>
+		<v-card
+			v-for="item in accounts"
+			:key="item.id"
+			:to="`/material/${item.id}`"
+			border
+			width="250"
+			max-height="80"
+		>
+			<template #prepend>
+				<div class="font-weight-bold text-body-2">
+					{{ item.firstname }} {{ item.lastname }}
+				</div>
+			</template>
+			<template #append>
+				<v-avatar
+					rounded="0"
+					size="60"
+				>
+					<v-img :src="item.coverbackground"></v-img>
+				</v-avatar>
+			</template>
+		</v-card>
+		<UtilPickUser
+			variant="single"
+			:label="$t('add') + ' ' + $t('stockHolder')"
+			:exclude-ids="excludeIds"
+			@selected="selectUser"
+		>
+			<template #default="{active}">
+				<v-card
+					border
+					elevation="0"
+					class="border-dashed bg-light-blue-lighten-5 border-success border-md d-flex ga-2 align-center justify-center cursor-grabbing"
+					width="250"
+					height="80"
+					@click="active"
+				>
+					<v-icon>mdi-account-plus-outline</v-icon>
+					<span class="text-body-2">{{ $t('add') + ' ' + $t('stockHolder') }}</span>
+				</v-card>
+			</template>
+		</UtilPickUser>
+	</v-sheet>
 </template>
 
 <style scoped>

@@ -9,7 +9,7 @@ interface Props {
     isBalance: boolean;
 }
 
-const props = defineProps<Props>();
+defineProps<Props>();
 </script>
 
 <template>
@@ -21,8 +21,8 @@ const props = defineProps<Props>();
                 <div>{{ $t('jeweller') }}៖ {{ jeweller }}</div>
             </v-col>
             <v-col class="d-flex flex-column text-left">
-                <div v-if="added != null">បន្ថែម៖ <span>{{ added }}</span></div>
-                <div v-if="remaining != null">ទទួល៖ <span>{{ remaining }}</span></div>
+                <div v-if="added != null">{{ $t('add') }}៖ <span>{{ added }}</span></div>
+                <div v-if="remaining != null">{{ $t('remain') }}៖ <span>{{ remaining }}</span></div>
                 <div>{{ $t('update') }}៖ <b>{{ update || '?' }}</b></div>
                 <div v-if="isBalance && update">{{ $t('balance') }}៖
                     <b

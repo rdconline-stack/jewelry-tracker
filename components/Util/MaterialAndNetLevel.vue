@@ -77,17 +77,22 @@ const clear = () => {
                     <v-divider></v-divider>
                     <v-card-text class="pa-2">
                         <div class="d-flex flex-row ga-2">
+                            
+                            <v-sheet width="200">
+                                <v-select
+                                    
+                                    :label="$t('material')"
+                                    color="primary"
+                                    variant="outlined"
+                                    item-value="code"
+                                    :items="materialList"
+                                    clearable
+                                    v-model="materialCode"
+                                >
+                                </v-select>
+                            </v-sheet>
                             <v-select
-                                :label="$t('material')"
-                                color="primary"
-                                variant="outlined"
-                                item-value="code"
-                                :items="materialList"
-                                clearable
-                                v-model="materialCode"
-                            >
-                            </v-select>
-                            <v-select
+                                class="flex-fill"
                                 variant="outlined"
                                 :label="$t('percent')"
                                 :items="percents"

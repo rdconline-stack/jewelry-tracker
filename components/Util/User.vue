@@ -1,10 +1,10 @@
 <script setup lang="ts">
 interface Props {
-  firstName: string;
-  lastName: string;
+  firstName?: string;
+  lastName?: string;
   avatarUrl?: string;
 }
-const props = defineProps<Props>();
+defineProps<Props>();
 
 </script>
 
@@ -18,8 +18,8 @@ const props = defineProps<Props>();
       <UtilImage size="40" cover="cover" :src="avatarUrl || ''" v-if="avatarUrl"></UtilImage>
       <v-icon icon="mdi-account-circle" v-else></v-icon>
     </v-avatar>
-    <v-sheet width="140" class="text-end text-caption font-weight-bold">
-       {{ firstName + ' ' + lastName }}
+    <v-sheet  width="140" class="text-end text-caption font-weight-bold">
+      <span v-if="firstName">{{firstName}}</span> &nbsp; <span v-if="lastName">{{lastName}}</span>
     </v-sheet>
   </v-card>
 </template>
