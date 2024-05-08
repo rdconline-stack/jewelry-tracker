@@ -1,12 +1,12 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 definePageMeta({
-  middleware: "protected"
+	middleware: "protected"
 })
 
 </script>
 
 <template>
-  <EntryDetail/>
+	<EntryDetail/>
 </template>
 
 <style scoped>
