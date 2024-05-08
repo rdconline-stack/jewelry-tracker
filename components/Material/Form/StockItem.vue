@@ -2,7 +2,7 @@
 import {netLevels} from "~/types/util";
 
 interface Props {
-    type: 'EDIT' | 'ADD';
+    type?: 'EDIT' | 'ADD';
     item?: any;
 }
 

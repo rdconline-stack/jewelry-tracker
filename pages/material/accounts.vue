@@ -1,5 +1,4 @@
 <script setup lang="ts">
-const route = useRoute();
 const accounts = ref<any[] | null>();
 const loading = ref(false);
 const excludeIds = ref<any[]>();
@@ -32,7 +31,7 @@ onMounted(async () => {
 	<v-sheet
 		border
 		class="d-flex flex-wrap align-content-start align-baseline align-start ga-2 pa-2"
-		:height="$vuetify.display.height - 105"
+		:height="$vuetify.display.height - 110"
 	>
 		<template v-if="accounts && accounts.length === 0 && !loading">
 			<UtilEmpty
@@ -42,7 +41,7 @@ onMounted(async () => {
 		<v-card
 			v-for="item in accounts"
 			:key="item.id"
-			:to="`/material/holder-s${item.id}`"
+			:to="`/material/holder-${item.id}`"
 			border
 			width="250"
 			max-height="80"
