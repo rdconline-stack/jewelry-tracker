@@ -13,18 +13,17 @@ const getHolder = async () => {
 	if (accounts.value && accounts.value.length > 0) {
 		excludeIds.value = accounts?.value.map(item => item.userId)
 	}
-	console.log('holder', excludeIds.value)
 	loading.value = false;
 }
 const selectUser = async (event: any) => {
- await onCreateHolder(event)
+	await onCreateHolder(event)
 }
 const onCreateHolder = async (userId: number) => {
 	const res = await useMaterial().upsertHolder({
 		userId: userId, isActive: true
 	});
-	if (res){
-	  await getHolder()
+	if (res) {
+		await getHolder()
 	}
 }
 onMounted(async () => {
