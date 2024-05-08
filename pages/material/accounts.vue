@@ -1,8 +1,5 @@
 <script setup lang="ts">
-
-definePageMeta({
-	middleware: "protected"
-});
+const route = useRoute();
 const accounts = ref<any[] | null>();
 const loading = ref(false);
 const excludeIds = ref<any[]>();
@@ -32,7 +29,6 @@ onMounted(async () => {
 </script>
 
 <template>
-	<div class="ma-4 text-body-1 font-weight-bold">{{ $t('stockHolder') + ' ' + $t('material') }}</div>
 	<v-sheet
 		border
 		class="d-flex flex-wrap align-content-start align-baseline align-start ga-2 pa-2"
@@ -46,7 +42,7 @@ onMounted(async () => {
 		<v-card
 			v-for="item in accounts"
 			:key="item.id"
-			:to="`/material/${item.id}`"
+			:to="`/material/holder-s${item.id}`"
 			border
 			width="250"
 			max-height="80"
