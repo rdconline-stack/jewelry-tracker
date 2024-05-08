@@ -14,7 +14,7 @@ const menu: Ref<any[]> = ref([
 	{
 		title: $t('material'),
 		icon: 'mdi-gold',
-		link: '/material/me'
+		link: '/material/accounts'
 	},
 	{
 		title: $t('jewelry'),
