@@ -41,7 +41,7 @@ onMounted(async () => {
 		<v-card
 			v-for="item in accounts"
 			:key="item.id"
-			:to="`/material/holder-${item.id}`"
+			:to="`/material/holder-${item.id}/`"
 			border
 			width="250"
 			max-height="80"

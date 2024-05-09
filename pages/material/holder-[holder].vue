@@ -1,15 +1,12 @@
 <script setup lang="ts">
+import type {ActionButton} from "~/types/type";
+
 definePageMeta({
 	middleware: "protected"
 });
+
 const route = useRoute();
-type ActionButton = {
-	title: string;
-	icon?: string;
-	color?: 'indigo' | 'error' | 'success'
-	showBadge?: boolean;
-	onClick(): void;
-}
+const id: number = parseInt(<string>route.params.holder);
 const account: any = ref(null);
 const items = ref<any[]>([]);
 const loading = ref(false)
@@ -21,7 +18,35 @@ const dialogTransferAccept = ref(false);
 const selectedData = ref<any>();
 const toggleButton = ref(0)
 const selectedTypeForm = ref<'ADD' | 'EDIT'>();
-const actions = ref<ActionButton[]>([
+const accountActionButtons = ref<ActionButton[]>([
+	{
+		title: $t('table') + ' ' + $t('transferOut'),
+		icon: 'mdi-transfer-up',
+		showBadge: false,
+		onClick() {
+			navigateTo(`transfer`)
+		}
+	},
+	{
+		title: $t('accept') + ' ' + $t('return'),
+		icon: 'mdi-transfer-down',
+		showBadge: false,
+		onClick() {
+			navigateTo(`return`)
+		}
+	},
+	{
+		title: $t('create') + ' ' + $t('stock'),
+		icon: 'mdi-view-grid-plus-outline',
+		color: 'success',
+		showBadge: false,
+		onClick() {
+			selectedTypeForm.value = 'ADD';
+			dialog.value = true;
+		}
+	},
+]);
+const actionMaterialButtons = ref<ActionButton[]>([
 	{
 		title: 'បន្ថែមស្តុក',
 		icon: 'mdi-import',
@@ -48,41 +73,14 @@ const actions = ref<ActionButton[]>([
 		}
 	}
 ]);
-const actionAddButton = ref<ActionButton[]>([
-	{
-		title: 'តារាងផ្ទេរចេញ',
-		icon: 'mdi-transfer-up',
-		showBadge: true,
-		onClick() {
-			dialogTransferOutDetail.value = true;
-		}
-	},
-	{
-		title: 'ទទួលត្រលប់',
-		icon: 'mdi-transfer-down',
-		showBadge: true,
-		onClick() {
-			dialogTransferAccept.value = true;
-		}
-	},
-	{
-		title: 'បង្កើតស្តុកថ្មី',
-		icon: 'mdi-plus',
-		color: 'success',
-		showBadge: false,
-		onClick() {
-			selectedTypeForm.value = 'ADD';
-			dialog.value = true;
-		}
-	},
-]);
 const categoryMap = await useMaterial().categoryCategoryMap();
 const getMaterialInventory = async () => {
 	loading.value = true
-	const data = await useMaterial().listInventoryMaterial(true, {userId: account.id});
+	const data = await useMaterial().listInventoryMaterial(true, {userId: id});
 	if (data) {
 		items.value = data.value;
 	}
+	loading.value = false;
 }
 const onSelectItem = (item: any) => {
 	selectedData.value = item;
@@ -97,21 +95,20 @@ onMounted(async () => {
 	if (accountId === 'me') {
 		account.value = useState<any>('holderMap').value[parseInt(<string>useState<any>('authProfile').value.id)];
 	} else {
-		account.value = useState<any>('holderMap')?.value[parseInt(<string>route.params.holder)];
+		account.value = useState<any>('holderMap')?.value[id];
 	}
-	if (account.value) {
-		await getMaterialInventory();
-	}
+	await getMaterialInventory();
 })
 
 </script>
 
 <template>
 	<v-card elevation="0">
-		<v-card-text class="d-flex flex-row pa-0" >
+		<v-card-text class="d-flex flex-row pa-0">
 			<div class="flex-fill">
 				<div v-if="account" class="d-flex bg-orange-lighten-4 flex-row align-center pa-2">
 					<v-spacer></v-spacer>
+					
 					<v-btn-group
 						variant="elevated"
 						density="comfortable"
@@ -122,7 +119,7 @@ onMounted(async () => {
 					>
 						<v-btn
 							class="font-weight-bold"
-							v-for="action in actionAddButton"
+							v-for="action in accountActionButtons"
 							:color="action.color"
 							:text="action.title"
 							@click="action.onClick()"
@@ -137,27 +134,27 @@ onMounted(async () => {
 					</v-btn-group>
 				</div>
 				<v-divider></v-divider>
+				
 				<v-data-iterator
 					:items-per-page="items.length"
 					:items="items"
 					:loading="loading"
 				>
 					<template #no-data>
-						<UtilEmpty />
+						<UtilEmpty/>
 					</template>
 					<template #loader>
-						{{loading}}
-						<v-row>
+						<v-row dense class="pa-2">
 							<v-col
-								v-for="(_, k) in [0, 1, 2, 3]"
+								v-for="(_, k) in [0, 1, 2]"
 								:key="k"
-								cols="12"
-								sm="6"
+								cols="4"
+								sm="4"
 								xl="3"
 							>
 								<v-skeleton-loader
 									class="border"
-									type="image, article"
+									type="article"
 								></v-skeleton-loader>
 							</v-col>
 						</v-row>
@@ -166,11 +163,11 @@ onMounted(async () => {
 						<div class="d-flex flex-wrap pa-2 ga-2">
 							<template v-for="item in items">
 								<v-card
-									variant="tonal"
-									color="primary"
-									:class="item.raw.id === selectedData?.id ? 'bg-lime-lighten-5' : ''"
-									:elevation="item.raw.id === selectedData?.id ? 5 : 1"
-									width="210"
+									variant="text"
+									:class="item.raw.id === selectedData?.id ? 'bg-teal-lighten-5' : ''"
+									:elevation="item.raw.id === selectedData?.id ? 3 : 0"
+									:border="item.raw.id!==selectedData?.id"
+									width="230"
 									@click="onSelectItem(item.raw)"
 								>
 									<v-card-title class="text-body-1">
@@ -182,7 +179,9 @@ onMounted(async () => {
 										        elevation="1"
 										>{{ categoryMap[item.raw.categoryId].title }}
 										</v-chip>
-										{{ item.raw.title }}
+										<span class=" text-black text-body-2">
+											{{ item.raw.title }}
+										</span>
 									</v-card-title>
 									<v-divider></v-divider>
 									<v-card-actions>
@@ -208,64 +207,71 @@ onMounted(async () => {
 				</v-data-iterator>
 			</div>
 			
-			<v-sheet width="950" class="pa-0" border>
-				<div v-if="!selectedData" class="pa-5 font-weight-light text-indigo text-center">
-					ជ្រើសរើសស្តុកដើម្បីមើលពត៏មាន
-				</div>
-				<MaterialDetailTransaction
-					v-if="selectedData"
-					:height="250"
-					:selected="selectedData"
-				>
-					<template #head>
-						<div class="d-flex align-center">
-							<div class="pa-5 d-flex ga-2 align-center">
-								<span>តារាងប្រតិបត្តិការណ៍</span>
-								<v-chip
-									v-if="selectedData.categoryId"
-									label size="small"
-									class="font-weight-bold"
-									variant="elevated"
-									color="indigo-lighten-5"
-									elevation="1"
-								>{{ categoryMap[selectedData?.categoryId].title }}
-								</v-chip>
-								<strong v-if="selectedData.title">{{ selectedData?.title }}</strong>
-								<UtilMaterialView
-									:level="selectedData.netLevel"
-									:code="selectedData.materialCode"
-								/>
-							</div>
-							<div class="flex-fill text-end pt-1 pr-2">
-								<v-btn-group
-									v-if="selectedData"
-									variant="outlined"
-									density="comfortable"
-									class="font-weight-bold"
-									divided
-									mandatory
-									v-model="toggleButton"
-								>
-									<v-btn
-										class="font-weight-bold"
-										v-for="action in actions"
-										:title="action.title"
-										@click="action.onClick()"
-									>
-										<template #default>
-											<v-badge
-												:model-value="!!action.showBadge"
-												dot color="error" floating
-											>
-												<v-icon>{{ action.icon }}</v-icon>
-											</v-badge>
-										</template>
-									</v-btn>
-								</v-btn-group>
-							</div>
-						</div>
-					</template>
-				</MaterialDetailTransaction>
+			<v-sheet
+				width="1150"
+				class="pa-0"
+				border
+			>
+				<NuxtPage
+					:id="id"
+				></NuxtPage>
+				<!--				<div v-if="!selectedData" class="pa-5 font-weight-light text-indigo text-center">-->
+				<!--					ជ្រើសរើសស្តុកដើម្បីមើលពត៏មាន-->
+				<!--				</div>-->
+				<!--				<MaterialDetailTransaction-->
+				<!--					v-if="selectedData"-->
+				<!--					:height="250"-->
+				<!--					:selected="selectedData"-->
+				<!--				>-->
+				<!--					<template #head>-->
+				<!--						<div class="d-flex align-center">-->
+				<!--							<div class="pa-5 d-flex ga-2 align-center">-->
+				<!--								<span>តារាងប្រតិបត្តិការណ៍</span>-->
+				<!--								<v-chip-->
+				<!--									v-if="selectedData.categoryId"-->
+				<!--									label size="small"-->
+				<!--									class="font-weight-bold"-->
+				<!--									variant="elevated"-->
+				<!--									color="indigo-lighten-5"-->
+				<!--									elevation="1"-->
+				<!--								>{{ categoryMap[selectedData?.categoryId].title }}-->
+				<!--								</v-chip>-->
+				<!--								<strong v-if="selectedData.title">{{ selectedData?.title }}</strong>-->
+				<!--								<UtilMaterialView-->
+				<!--									:level="selectedData.netLevel"-->
+				<!--									:code="selectedData.materialCode"-->
+				<!--								/>-->
+				<!--							</div>-->
+				<!--							<div class="flex-fill text-end pt-1 pr-2">-->
+				<!--								<v-btn-group-->
+				<!--									v-if="selectedData"-->
+				<!--									variant="outlined"-->
+				<!--									density="comfortable"-->
+				<!--									class="font-weight-bold"-->
+				<!--									divided-->
+				<!--									mandatory-->
+				<!--									v-model="toggleButton"-->
+				<!--								>-->
+				<!--									<v-btn-->
+				<!--										class="font-weight-bold"-->
+				<!--										v-for="action in actionMaterialButtons"-->
+				<!--										:title="action.title"-->
+				<!--										@click="action.onClick()"-->
+				<!--									>-->
+				<!--										<template #default>-->
+				<!--											<v-badge-->
+				<!--												:model-value="!!action.showBadge"-->
+				<!--												dot color="error" floating-->
+				<!--											>-->
+				<!--												<v-icon>{{ action.icon }}</v-icon>-->
+				<!--											</v-badge>-->
+				<!--										</template>-->
+				<!--									</v-btn>-->
+				<!--								</v-btn-group>-->
+				<!--							</div>-->
+				<!--						</div>-->
+				<!--					</template>-->
+				<!--				</MaterialDetailTransaction>-->
 			</v-sheet>
 		</v-card-text>
 	</v-card>
