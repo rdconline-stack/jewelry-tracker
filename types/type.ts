@@ -9,3 +9,10 @@ export interface Header {
     sortable?: boolean;
 }
 
+export type ActionButton = {
+    title: string;
+    icon?: string;
+    color?: 'indigo' | 'error' | 'success'
+    showBadge?: boolean;
+    onClick(): void;
+}

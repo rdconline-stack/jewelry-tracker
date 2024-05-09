@@ -15,8 +15,8 @@ const items = computed(() => {
 		id.value = parseInt(<string>route.params.holder) ;
 		return [
 			{
-				title: 'accounts',
-				to: 'accounts',
+				title: $t('accounts'),
+				to: '/material/accounts',
 			},
 			{
 				title: `${accountMap[id.value].firstname}  ${accountMap[id.value].lastname}`,
@@ -26,8 +26,8 @@ const items = computed(() => {
 	} else {
 		return [
 			{
-				title: 'accounts',
-				to: 'accounts',
+				title: $t('accounts'),
+				to: '/material/accounts',
 			},
 		]
 	}
@@ -40,7 +40,8 @@ const items = computed(() => {
 <template>
 	<v-breadcrumbs
 		class="text-capitalize"
-		:items="items"></v-breadcrumbs>
+		:items="items"
+	></v-breadcrumbs>
 	<v-divider></v-divider>
 	<NuxtPage/>
 

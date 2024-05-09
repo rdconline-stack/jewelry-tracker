@@ -1,13 +1,17 @@
 <script setup lang="ts">
 
 const showChild = ref(false);
-
+withDefaults(defineProps<{
+	id?: number,
+	news?: string
+}>(), {id: 19, news: "Hello"})
 </script>
 
 <template>
 	<v-card>
 		<v-card-item>
-			<div>Parent Component :</div>
+			<div class="text-capitalize">{{ news }}</div>
+			<div>Parent Component({{ id }}) :</div>
 			<v-btn @click="showChild = !showChild">Show Child</v-btn>
 			<TestChild v-if="showChild">
 				<template
