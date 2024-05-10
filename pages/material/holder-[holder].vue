@@ -2,7 +2,7 @@
 import type {ActionButton} from "~/types/type";
 
 definePageMeta({
-	middleware: "protected"
+	middleware: "protected",
 });
 
 const route = useRoute();
@@ -11,12 +11,8 @@ const account: any = ref(null);
 const items = ref<any[]>([]);
 const loading = ref(false)
 const dialog = ref(false);
-const dialogAddStock = ref(false);
-const dialogTransferOut = ref(false);
-const dialogTransferOutDetail = ref(false);
-const dialogTransferAccept = ref(false);
 const selectedData = ref<any>();
-const toggleButton = ref(0)
+const toggleButton = ref(null)
 const selectedTypeForm = ref<'ADD' | 'EDIT'>();
 const accountActionButtons = ref<ActionButton[]>([
 	{
@@ -24,7 +20,9 @@ const accountActionButtons = ref<ActionButton[]>([
 		icon: 'mdi-transfer-up',
 		showBadge: false,
 		onClick() {
-			navigateTo(`transfer`)
+			if(id){
+				navigateTo('transfer')
+			}
 		}
 	},
 	{
@@ -32,7 +30,9 @@ const accountActionButtons = ref<ActionButton[]>([
 		icon: 'mdi-transfer-down',
 		showBadge: false,
 		onClick() {
-			navigateTo(`return`)
+			if(id){
+			  	navigateTo('return')
+			}
 		}
 	},
 	{
@@ -46,33 +46,7 @@ const accountActionButtons = ref<ActionButton[]>([
 		}
 	},
 ]);
-const actionMaterialButtons = ref<ActionButton[]>([
-	{
-		title: 'បន្ថែមស្តុក',
-		icon: 'mdi-import',
-		showBadge: false,
-		onClick() {
-			dialogAddStock.value = true;
-		}
-	},
-	{
-		title: 'ផ្ទេរចេញ',
-		icon: 'mdi-transfer-up',
-		showBadge: false,
-		onClick() {
-			dialogTransferOut.value = true;
-		}
-	},
-	{
-		title: 'កែប្រែ',
-		showBadge: false,
-		icon: 'mdi-note-edit-outline',
-		onClick() {
-			dialog.value = true;
-			selectedTypeForm.value = 'EDIT';
-		}
-	}
-]);
+
 const categoryMap = await useMaterial().categoryCategoryMap();
 const getMaterialInventory = async () => {
 	loading.value = true
@@ -84,11 +58,14 @@ const getMaterialInventory = async () => {
 }
 const onSelectItem = (item: any) => {
 	selectedData.value = item;
+	console.log('selectedData', selectedData.value);
+	navigateTo({
+		path: 'transaction',
+		query: {
+			materialId: selectedData.value.id,
+		}
+	})
 };
-const closeTransferAccept = async () => {
-	dialogTransferAccept.value = false;
-	await getMaterialInventory();
-}
 onMounted(async () => {
 	const accountId = route.params.holder;
 	await useMaterial().listHolder();
@@ -123,6 +100,7 @@ onMounted(async () => {
 							:color="action.color"
 							:text="action.title"
 							@click="action.onClick()"
+							:value="action.icon"
 						>
 							<template #append>
 								<v-badge v-if="action.showBadge" dot color="error" floating>
@@ -215,115 +193,11 @@ onMounted(async () => {
 				<NuxtPage
 					:id="id"
 				></NuxtPage>
-				<!--				<div v-if="!selectedData" class="pa-5 font-weight-light text-indigo text-center">-->
-				<!--					ជ្រើសរើសស្តុកដើម្បីមើលពត៏មាន-->
-				<!--				</div>-->
-				<!--				<MaterialDetailTransaction-->
-				<!--					v-if="selectedData"-->
-				<!--					:height="250"-->
-				<!--					:selected="selectedData"-->
-				<!--				>-->
-				<!--					<template #head>-->
-				<!--						<div class="d-flex align-center">-->
-				<!--							<div class="pa-5 d-flex ga-2 align-center">-->
-				<!--								<span>តារាងប្រតិបត្តិការណ៍</span>-->
-				<!--								<v-chip-->
-				<!--									v-if="selectedData.categoryId"-->
-				<!--									label size="small"-->
-				<!--									class="font-weight-bold"-->
-				<!--									variant="elevated"-->
-				<!--									color="indigo-lighten-5"-->
-				<!--									elevation="1"-->
-				<!--								>{{ categoryMap[selectedData?.categoryId].title }}-->
-				<!--								</v-chip>-->
-				<!--								<strong v-if="selectedData.title">{{ selectedData?.title }}</strong>-->
-				<!--								<UtilMaterialView-->
-				<!--									:level="selectedData.netLevel"-->
-				<!--									:code="selectedData.materialCode"-->
-				<!--								/>-->
-				<!--							</div>-->
-				<!--							<div class="flex-fill text-end pt-1 pr-2">-->
-				<!--								<v-btn-group-->
-				<!--									v-if="selectedData"-->
-				<!--									variant="outlined"-->
-				<!--									density="comfortable"-->
-				<!--									class="font-weight-bold"-->
-				<!--									divided-->
-				<!--									mandatory-->
-				<!--									v-model="toggleButton"-->
-				<!--								>-->
-				<!--									<v-btn-->
-				<!--										class="font-weight-bold"-->
-				<!--										v-for="action in actionMaterialButtons"-->
-				<!--										:title="action.title"-->
-				<!--										@click="action.onClick()"-->
-				<!--									>-->
-				<!--										<template #default>-->
-				<!--											<v-badge-->
-				<!--												:model-value="!!action.showBadge"-->
-				<!--												dot color="error" floating-->
-				<!--											>-->
-				<!--												<v-icon>{{ action.icon }}</v-icon>-->
-				<!--											</v-badge>-->
-				<!--										</template>-->
-				<!--									</v-btn>-->
-				<!--								</v-btn-group>-->
-				<!--							</div>-->
-				<!--						</div>-->
-				<!--					</template>-->
-				<!--				</MaterialDetailTransaction>-->
+				
 			</v-sheet>
 		</v-card-text>
 	</v-card>
 	<div>
-		<v-dialog
-			v-model="dialogAddStock"
-			persistent
-			width="320"
-		>
-			<MaterialDetailAddMoreStock
-				:item="selectedData"
-				@close="
-                () => {
-                  getMaterialInventory();
-                  dialogAddStock = false
-                }"
-			/>
-		</v-dialog>
-		<v-dialog
-			v-model="dialogTransferOut"
-			persistent
-			max-width="400"
-		>
-			<MaterialDetailTransferOut
-				:item="selectedData"
-				@close="
-				() => {
-                    getMaterialInventory();
-                    dialogTransferOut = false;
-                }"
-			/>
-		</v-dialog>
-		<v-dialog
-			v-model="dialogTransferOutDetail"
-			persistent
-			width="auto"
-		>
-			<MaterialDetailTransferOutDetail
-				:item="account"
-				@close="dialogTransferOutDetail = false"
-			/>
-		</v-dialog>
-		<v-dialog
-			v-model="dialogTransferAccept"
-			persistent
-			width="auto"
-		>
-			<MaterialDetailTransferAccept
-				:item="account"
-				@close="closeTransferAccept"
-			/>
-		</v-dialog>
 		<v-dialog
 			width="320"
 			persistent

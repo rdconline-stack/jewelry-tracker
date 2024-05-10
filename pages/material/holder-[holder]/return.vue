@@ -55,7 +55,8 @@ const headers = ref<Header[]>([
 ]);
 const categoryMap = await useMaterial().categoryCategoryMap();
 const filter = ref<any>({
-	toUserId: null
+	toUserId: null,
+	isDeleted: false,
 });
 const itemsPerPage = ref(10);
 const serverItems = ref<any[]>([]);
@@ -105,7 +106,7 @@ onMounted(async () => {
 		<v-data-table-server
 			fixed-header
 			hover
-			:height="$vuetify.display.height - 217"
+			:height="$vuetify.display.height - 225"
 			:loading="loading"
 			:headers="headers"
 			:items="serverItems"
@@ -117,7 +118,7 @@ onMounted(async () => {
 			@update:sortBy="handlerPagination({sortBy: $event})"
 		>
 			<template #top>
-				<div class="d-flex align-center ga-2 pa-3">
+				<div class="d-flex align-center ga-2 pa-4">
 					<v-icon>mdi-transfer-down</v-icon>
 					<div>{{ $t('table')+ ' ' + $t('accept') + ' ' + $t('return') }}</div>
 				</div>
