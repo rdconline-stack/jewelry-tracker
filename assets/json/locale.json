@@ -1,5 +1,7 @@
 {
   "en": {
+    "transferTo": "Transfer To",
+    "info": "Info",
     "create": "Create",
     "stock": "Stock",
     "transferOut": "Transfer Out",
@@ -124,6 +126,8 @@
     "jewelryUpsert": "Jewelry Upsert"
   },
   "kh": {
+    "transferTo": "ផ្ទេរទៅកាន់",
+    "info": "ពត៏មាន",
     "create": "បង្កើត",
     "stock": "ស្តុក",
     "accept": "ទទួល",

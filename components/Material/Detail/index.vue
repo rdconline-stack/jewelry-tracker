@@ -181,7 +181,6 @@ onMounted(() => {
                                     :class="item.raw.id === selectedData?.id ? 'bg-lime-lighten-5' : ''"
                                     :elevation="item.raw.id === selectedData?.id ? 5 : 1"
                                     width="210"
-                                    elevation="2"
                                     @click="onSelectItem(item.raw)"
                                 >
                                     <v-card-title class="text-body-1">

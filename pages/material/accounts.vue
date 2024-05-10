@@ -22,6 +22,11 @@ const onCreateHolder = async (userId: number) => {
 		await getHolder()
 	}
 }
+const routeToAccount = async (userId: number) => {
+	navigateTo({
+		path: `/material/holder-${userId}/`
+	})
+}
 onMounted(async () => {
 	await getHolder();
 })
@@ -41,7 +46,7 @@ onMounted(async () => {
 		<v-card
 			v-for="item in accounts"
 			:key="item.id"
-			:to="`/material/holder-${item.id}/`"
+			@click="routeToAccount(item.id)"
 			border
 			width="250"
 			max-height="80"
