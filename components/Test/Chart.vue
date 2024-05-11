@@ -1,5 +1,13 @@
 <script setup lang="ts">
 import Chart from "chart.js/auto";
+
+withDefaults(defineProps<{
+		items: any,
+	}>(),
+	{
+		items: []
+	}
+)
 const res = ref<any>({
 	data: {
 		labels: [-15, -10, -5, -2, -1, 0, 3, 4, 10, 15, 20, 25, 27, 30],
@@ -14,16 +22,13 @@ const res = ref<any>({
 const colorize = () => {
 	return (ctx: any) => {
 		const v = res.value.data.labels[ctx.parsed.x];
-		const c = v < -5 ? '#D60000'
+		return v < -5 ? '#D60000'
 			: v < 0 ? '#EF9A9A'
 				: v < 5 ? '#FFE0B2'
 					: v < 12 ? '#C5E1A5'
 						: '#0358B6';
-		
-		return c;
 	};
 };
-
 
 function adjustRadiusBasedOnData(ctx: any) {
 	const v = ctx.parsed.y;

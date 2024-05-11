@@ -13,16 +13,17 @@ const loading = ref(false)
 const dialog = ref(false);
 const selectedData = ref<any>();
 const toggleButton = ref(null)
-const selectedTypeForm = ref<'ADD' | 'EDIT'>();
 const accountActionButtons = ref<ActionButton[]>([
 	{
 		title: $t('table') + ' ' + $t('transferOut'),
 		icon: 'mdi-transfer-up',
 		showBadge: false,
 		onClick() {
+			selectedData.value = null;
 			if(id){
 				navigateTo('transfer')
 			}
+			
 		}
 	},
 	{
@@ -30,6 +31,7 @@ const accountActionButtons = ref<ActionButton[]>([
 		icon: 'mdi-transfer-down',
 		showBadge: false,
 		onClick() {
+			selectedData.value = null;
 			if(id){
 			  	navigateTo('return')
 			}
@@ -41,7 +43,6 @@ const accountActionButtons = ref<ActionButton[]>([
 		color: 'success',
 		showBadge: false,
 		onClick() {
-			selectedTypeForm.value = 'ADD';
 			dialog.value = true;
 		}
 	},
@@ -58,7 +59,6 @@ const getMaterialInventory = async () => {
 }
 const onSelectItem = (item: any) => {
 	selectedData.value = item;
-	console.log('selectedData', selectedData.value);
 	navigateTo({
 		path: 'transaction',
 		query: {
@@ -66,6 +66,13 @@ const onSelectItem = (item: any) => {
 		}
 	})
 };
+const closeDialog = (event: any) => {
+	if(event){
+		getMaterialInventory();
+	}
+	dialog.value = false
+ 
+}
 onMounted(async () => {
 	const accountId = route.params.holder;
 	await useMaterial().listHolder();
@@ -82,7 +89,7 @@ onMounted(async () => {
 <template>
 	<v-card elevation="0">
 		<v-card-text class="d-flex flex-row pa-0">
-			<div class="flex-fill">
+			<v-sheet width="725">
 				<div v-if="account" class="d-flex bg-orange-lighten-4 flex-row align-center pa-2">
 					<v-spacer></v-spacer>
 					
@@ -128,7 +135,7 @@ onMounted(async () => {
 								:key="k"
 								cols="4"
 								sm="4"
-								xl="3"
+								xl="4"
 							>
 								<v-skeleton-loader
 									class="border"
@@ -183,11 +190,10 @@ onMounted(async () => {
 						</div>
 					</template>
 				</v-data-iterator>
-			</div>
+			</v-sheet>
 			
 			<v-sheet
-				width="1150"
-				class="pa-0"
+				class="pa-0 flex-fill"
 				border
 			>
 				<NuxtPage
@@ -202,15 +208,11 @@ onMounted(async () => {
 			width="320"
 			persistent
 			v-model="dialog"
-			no-click-animation
 		>
 			<MaterialFormStockItem
-				:type="selectedTypeForm"
-				:item="selectedData"
-				@close="() => {
-                        dialog= false
-                        getMaterialInventory()
-                    }"
+				type="ADD"
+				:user-id="id"
+				@close="closeDialog"
 			/>
 		</v-dialog>
 	</div>
