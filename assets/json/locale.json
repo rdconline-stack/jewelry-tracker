@@ -1,5 +1,7 @@
 {
   "en": {
+    "edit": "Edit",
+    "quantity": "Quantity",
     "transferTo": "Transfer To",
     "info": "Info",
     "create": "Create",
@@ -122,10 +124,12 @@
     "spareWeight": "Spare Weight",
     "createdAt": "Created At",
     "use": "Use",
-    "title": "Jewelry Tracker",
+    "title": "Title",
     "jewelryUpsert": "Jewelry Upsert"
   },
   "kh": {
+    "edit": "កែប្រែ",
+    "quantity": "ចំនួន",
     "transferTo": "ផ្ទេរទៅកាន់",
     "info": "ពត៏មាន",
     "create": "បង្កើត",
@@ -248,7 +252,7 @@
     "spareWeight": "ទម្ងន់សល់",
     "createdAt": "កាលបរិច្ឆេទបង្កើត",
     "use": "ប្រើប្រាស់",
-    "title": "តាមដានគ្រឿងជាង",
+    "title": "ចំណងជើង",
     "jewelryUpsert": "បន្ថែម ដកគ្រឿង"
   }
 }

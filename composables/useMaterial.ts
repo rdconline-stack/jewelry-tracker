@@ -101,7 +101,7 @@ export const useMaterial = () => {
                 return m;
             })
         }
-        const materialInventoryMap = useState<any>('materialMap', () => {
+        const materialInventoryMap = useState<any>('materialInventoryMap', () => {
             return {}
         });
         materialInventories.value.forEach((h: any) => {
@@ -109,6 +109,14 @@ export const useMaterial = () => {
         });
         return materialInventories;
     }
+    const inventoryMaterialMap = async () => {
+        const inventoryMaterialMap = useState<any>('materialInventoryMap');
+        if (!inventoryMaterialMap.value) {
+            inventoryMaterialMap.value = {};
+            await list();
+        }
+        return inventoryMaterialMap;
+    };
     return ({
         list,
         listHolder,
@@ -122,6 +130,7 @@ export const useMaterial = () => {
         listCategory,
         listMaterialTransfer,
         map,
+        inventoryMaterialMap,
         categoryCategoryMap
     });
 }

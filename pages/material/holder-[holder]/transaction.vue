@@ -3,7 +3,7 @@ import type {ActionButton, Header} from "~/types/type";
 
 defineProps<{ id?: number }>()
 const route = useRoute();
-const materialId = computed(() => route.query.materialId);
+const materialId = computed(() => parseInt(<string>route.query.materialId));
 const dialog = ref(false);
 const dialogAddStock = ref(false);
 const dialogTransferOut = ref(false);
@@ -128,6 +128,7 @@ onMounted(() => {
 			:items-length="totalRecords"
 			:loading="loading"
 			:items-per-page="itemsPerPage"
+			:itemsPerPageText="$t('itemsPerPageText')"
 			@update:page="onPageChange({page: $event})"
 			@update:sortBy="onPageChange({sortBy: $event[0]})"
 			@update:itemsPerPage="onPageChange({limit: $event})"
@@ -135,7 +136,7 @@ onMounted(() => {
 			fixed-header
 		>
 			<template #top>
-				<div class="d-flex align-center justify-lg-space-between pa-2">
+				<div class="d-flex align-center font-weight-bold justify-lg-space-between pa-2 pl-5">
 					<div>
 						<span>{{ $t('transaction') }}</span>
 					</div>
@@ -237,7 +238,7 @@ onMounted(() => {
 				</tr>
 			</template>
 			<template #footer.prepend>
-				<div class="pa-0 d-flex align-center">
+				<div class="pa-0 d-flex align-center mx-3">
 					<v-btn
 						variant="text"
 						append-icon="mdi-printer"
@@ -283,11 +284,9 @@ onMounted(() => {
 			no-click-animation
 		>
 			<MaterialFormStockItem
-				:type="selectedTypeForm"
-				:item="selectedData"
-				@close="() => {
-                        dialog= false
-                    }"
+				type="EDIT"
+				:material-id="materialId"
+				@close="dialog=false"
 			/>
 		</v-dialog>
 	</div>
