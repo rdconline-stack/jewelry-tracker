@@ -1,9 +1,8 @@
 <script setup lang="ts">
-
 </script>
 
 <template>
-  <JewelryFollowUpTable/>
+  <JewelryTableFollowUp/>
 </template>
 
 <style scoped>

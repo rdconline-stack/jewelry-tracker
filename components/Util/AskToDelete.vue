@@ -1,49 +1,50 @@
 <script setup lang="ts">
 interface Props {
-  text: string;
-  type?: string;
-  icon?: string
+    text: string;
+    type?: string;
+    icon?: string;
+    textColor?: string;
 }
+
 const props = defineProps<Props>();
 const emit = defineEmits(['confirm', 'disprove'])
 const loading = ref(false);
 const onConfirm = () => {
-  loading.value = true
-
-  setInterval(()=> {
-    loading.value = false;
+    loading.value = true
     emit('confirm');
-  }, 500)
+    loading.value = false;
 }
 </script>
 
 <template>
-<v-card max-width="500" min-width="300">
-  <v-alert
-      density="default"
-      :type="type || 'error'"
-      variant="text"
-      :text="text"
-      :icon="icon || 'mdi-trash-can'"
-  ></v-alert>
-  <v-card-actions>
-    <v-btn
-        text="cancel"
-        variant="text"
-        @click="emit('disprove')"
-    >
-    </v-btn>
-    <v-spacer></v-spacer>
-    <v-btn
-      text="confirm"
-      variant="flat"
-      :color="type || 'error'"
-      :append-icon="icon || 'mdi-delete'"
-      :loading="loading"
-      @click="onConfirm"
-    ></v-btn>
-  </v-card-actions>
-</v-card>
+    <v-card max-width="500" min-width="300">
+        <v-alert
+            density="comfortable"
+            :type="type || 'error'"
+            :class="`text-${textColor}`"
+            variant="text"
+            :text="text"
+            :icon="icon || 'mdi-trash-can'"
+        ></v-alert>
+        <v-card-actions>
+            <v-btn
+                :text="$t('cancel')"
+                variant="text"
+                @click="emit('disprove')"
+            >
+            </v-btn>
+            <v-spacer></v-spacer>
+            <v-btn
+                :text="$t('submit')"
+                variant="flat"
+                :color="type"
+                :class="`bg-${textColor}`"
+                :append-icon="icon || 'mdi-delete'"
+                :loading="loading"
+                @click="onConfirm"
+            ></v-btn>
+        </v-card-actions>
+    </v-card>
 </template>
 
 <style scoped>

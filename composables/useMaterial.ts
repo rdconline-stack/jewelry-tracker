@@ -1,0 +1,136 @@
+import type {PaginatedData} from "~/types/pagination";
+
+export const useMaterial = () => {
+    const list = async (forceFetch: boolean = false) => {
+        const materials = useState<any[]>('materials');
+        if (!materials.value || forceFetch) {
+            const data = await useAuthFetch<any[]>('/api/material', {key: 'materials'});
+            // @ts-ignore
+            materials.value = (data || []).map(m => {
+                m.title = m.code + ' - ' + m.name;
+                return m;
+            });
+        }
+        const materialMap = useState<any>('materialMap', () => {
+            return {}
+        });
+        materials.value.forEach((l: any) => {
+            materialMap.value[l.id] = l;
+        })
+        return materials;
+    };
+    const upsertHolder = async (body: any) => {
+        return await useAuthFetch<any>('/api/inventory_holder', {body, method: 'put'});
+    }
+    const upsertHolderStock = async (body: any) => {
+        return await useAuthFetch<any>('/api/inventory_material', {body, method: 'put'});
+    }
+    const createTransferMaterial = async (body: any) => {
+        return await useAuthFetch<any>('/api/inventory_material_transfer', {body, method: 'post'});
+    }
+    const upsertMaterialStock = async (body: any) => {
+        return await useAuthFetch<any>('/api/inventory_material_stock', {body, method: 'put'});
+    }
+    const updateTransfer = async (body: any) => {
+        return await useAuthFetch<any>('/api/inventory_material_transfer', {body, method: 'patch'});
+    }
+    const listHolder = async (forceFetch: boolean = false) => {
+        const holders = useState<any[]>('holders');
+        if (!holders.value || forceFetch) {
+            const data = await useAuthFetch<any[]>('/api/inventory_holder', {key: 'holders'});
+            holders.value = (data || []).map((m: any) => {
+                return m;
+            })
+        }
+        const holderMap = useState<any>('holderMap', () => {
+            return {}
+        });
+        holders.value.forEach((h: any) => {
+            holderMap.value[h.userId] = h;
+        })
+        return holders;
+    };
+
+    const map = async () => {
+        const materialMap = useState<any>('materialMap');
+        if (!materialMap.value) {
+            materialMap.value = {};
+            await list();
+        }
+        return materialMap;
+    };
+    const listCategory = async (forceFetch: boolean = true) => {
+        const materialInventories = useState<any[]>('materialCategory');
+        if (!materialInventories.value || forceFetch) {
+            const data = await useAuthFetch<any[]>('/api/inventory_material_category', {key: 'materialCategory'});
+            materialInventories.value = (data || []).map((m: any) => {
+                return m;
+            })
+        }
+        const materialInventoryMap = useState<any>('materialCategoryMap', () => {
+            return {}
+        });
+        materialInventories.value.forEach((h: any) => {
+            materialInventoryMap.value[h.id] = h;
+        });
+        return materialInventories;
+    }
+    const listTransactionMaterial = async (filter: any): Promise<PaginatedData<any>> => {
+        return await useAuthFetch<PaginatedData<any>>('/api/inventory_material_transaction', {
+            params: filter
+        });
+    };
+    const listMaterialTransfer = async (filter: any): Promise<PaginatedData<any>> => {
+        return await useAuthFetch<PaginatedData<any>>('/api/inventory_material_list_transfer', {
+            params: filter
+        });
+    };
+    const categoryCategoryMap = async () => {
+        const materialCategoryMap = useState<any>('materialCategoryMap');
+        if (!materialCategoryMap.value) {
+            materialCategoryMap.value = {};
+            await listCategory();
+        }
+        return materialCategoryMap;
+    }
+    const listInventoryMaterial = async (forceFetch:Boolean = true, params: any) => {
+        const materialInventories = useState<any[]>('materialInventories');
+        if (!materialInventories.value || forceFetch) {
+            const data = await useAuthFetch<any[]>('/api/inventory_material', {key: 'materialInventories', params: params});
+            materialInventories.value = (data || []).map((m: any) => {
+                return m;
+            })
+        }
+        const materialInventoryMap = useState<any>('materialInventoryMap', () => {
+            return {}
+        });
+        materialInventories.value.forEach((h: any) => {
+            materialInventoryMap.value[h.id] = h;
+        });
+        return materialInventories;
+    }
+    const inventoryMaterialMap = async () => {
+        const inventoryMaterialMap = useState<any>('materialInventoryMap');
+        if (!inventoryMaterialMap.value) {
+            inventoryMaterialMap.value = {};
+            await list();
+        }
+        return inventoryMaterialMap;
+    };
+    return ({
+        list,
+        listHolder,
+        upsertHolder,
+        upsertHolderStock,
+        upsertMaterialStock,
+        updateTransfer,
+        createTransferMaterial,
+        listInventoryMaterial,
+        listTransactionMaterial,
+        listCategory,
+        listMaterialTransfer,
+        map,
+        inventoryMaterialMap,
+        categoryCategoryMap
+    });
+}

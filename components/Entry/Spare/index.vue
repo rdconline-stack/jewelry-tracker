@@ -1,178 +1,131 @@
 <script setup lang="ts">
+import type {Header} from "~/types/type";
+
 interface Props {
-  item: any;
+    item: any;
 }
 
 const props = defineProps<Props>();
 const emit = defineEmits(['close']);
-const headers = ref([
-  {title: 'រូបភាព', align: 'center', key: 'photo', sortable: false, width: 110},
-  {title: 'ទម្ងន់សល់', align: 'start', key: 'weight', sortable: false},
-  {title: 'បន្ថែមឲ្យជាង', align: 'end', key: 'action', sortable: false},
+onMounted(async () => {
+    await getSpareList();
+})
+const headers = ref<Header[]>([
+    {title: $t('jewelryInfo'), align: 'start', key: 'info', sortable: false},
+    {title: $t('spareWeight'), align: 'end', key: 'weightSpare', sortable: false},
+    {title: $t('action'), align: 'end', key: 'action', sortable: false},
 ]);
-
-const {data: items} = await useFetch('/api/entry-detail', {
-  method: 'GET',
-  params: {
-    entryId: props.item.id,
-  }
-});
-if (items.value) {
-  items.value = items.value.filter(it => it.weightSpare > 0);
-}
-const submitData = ref<any>({
-  id: null,
-  code: null,
-  weight: 0,
-  date: null,
-  note: null,
-});
-const minVal = 0;
-const maxVal = ref(0);
+const spareTransaction = ref<any>(null);
+const items = ref<any[]>();
 const loading = ref(false);
-const numberRules = [
-  (v: number) => !v || v >= minVal || `លេខមិនអាចតូចជាង ${minVal}`,
-  (v: number) => !v || v <= maxVal.value || `លេខមិនអាចធំជាងដើម ${maxVal.value}`,
-];
-const addedWeight = ref<any>([]);
-const onSubmitAdd = () => {
-  submitData.value.date = new Date();
-  if (submitData.value.id){
-    addedWeight.value.push({...submitData.value});
-  }
-  console.log(addedWeight.value);
+const dialog = ref(false);
+const selectedItem = ref<any>()
+const getSpareList = async () => {
+    loading.value = true;
+    const data = await useEntry().detail({entryId: props.item.id});
+    if (data) {
+        items.value = data;
+        items.value = items.value.filter(it => it.weightSpare > 0);
+    }
+    loading.value = false;
+}
+const onSelectToPick = (item: any) => {
+    selectedItem.value = item;
+    dialog.value = true;
+}
+const onCloseDialog = async (event: any) => {
+    if (event) {
+        await getSpareList()
+        spareTransaction.value.getTransaction()
+    }
+    dialog.value = false;
 }
 </script>
 
 <template>
-  <v-card width="1000">
-    <v-card-title class="text-body-2 font-weight-bold">
-      គ្រឿងសល់តាមផ្នែក
-      {{ item.entryNumber }}
-    </v-card-title>
-    <v-divider></v-divider>
-    <v-card-text class="pa-0">
-      <v-row dense>
-        <v-col cols="5">
-          <v-data-table-virtual
-              border
-              :headers="headers"
-              height="500"
-              :items="items"
-              item-value="name"
-          >
-            <template #no-data>
-              <span class="text-error">គ្មានគ្រឿងសល់ទេ</span>
-            </template>
-            <template v-slot:item.photo="{item}">
-              <UtilImage :src="item.initPhotoUrl"/>
-            </template>
-            <template v-slot:item.weight="{item}">
-              <div class="font-weight-bold">{{ item.code }}</div>
-              <div>ទម្ងន់សល់៖ <b class="text-error">{{ item.weightSpare }}</b></div>
-            </template>
-            <template v-slot:item.action="{item}">
-              <v-dialog
-                  width="auto"
-                  persistent
-              >
-                <template v-slot:activator="{props}">
-                  <v-btn
-                      variant="text"
-                      text="បន្ថែម"
-                      append-icon="mdi-plus"
-                      color="indigo"
-                      v-bind="props"
-                      @click="() => {
-                        maxVal = item.weightSpare;
-                        submitData.id = item.id;
-                        submitData.code = item.code;
-                      }"
-                  ></v-btn>
-                </template>
-                <template #default="{isActive}">
-                  <v-card width="300">
-                    <v-card-title class="text-body-2">
-                      បន្ថែមទម្ងន់ <b>{{item.code}}</b>
-                    </v-card-title>
-                    <v-divider></v-divider>
-                    <v-card-text class="pa-3">
-                      <v-text-field
-                          variant="outlined"
-                          density="compact"
-                          label="ទម្ងន់សល់"
-                          v-model="item.weightSpare"
-                          readonly
-                      ></v-text-field>
-                      <v-text-field
-                          variant="outlined"
-                          label="ទម្ងន់ផ្តល់បន្ថែម"
-                          density="compact"
-                          class="font-weight-bold"
-                          type="number"
-                          :rules="numberRules"
-                          v-model="submitData.weight"
-                      >
-                      </v-text-field>
-                      <v-textarea
-                          variant="outlined"
-                          label="ចំណាំ"
-                          rows="2"
-                          hide-details
-                          v-model="submitData.note"
-                      ></v-textarea>
-                    </v-card-text>
-                    <v-divider></v-divider>
-                    <v-card-actions>
-                      <v-btn
-                          variant="text"
-                          color="error"
-                          text="close"
-                          @click="() => {
-                           isActive.value = false
-                           submitData.weight = 0;
-                           submitData.note = null;
-                          }"
-                      ></v-btn>
-                      <v-spacer></v-spacer>
-                      <v-btn
-                        variant="elevated"
-                        color="indigo"
-                        text="បន្ថែម"
-                        :disabled="submitData.weight > item.weightSpare || submitData.weight <= 0"
-                        append-icon="mdi-plus"
-                        :loading="loading"
-                        @click=" async ()=> {
-                          await onSubmitAdd();
-                          isActive.value = false;
-                        }"
-                      ></v-btn>
-                    </v-card-actions>
-                  </v-card>
-                </template>
-              </v-dialog>
-            </template>
-          </v-data-table-virtual>
-        </v-col>
-        <v-col>
-          <div class="pr-2">
-            <EntrySpareAddWeight
-                :items="addedWeight"
+    <v-card width="1200">
+        <v-card-title class="text-body-2 font-weight-bold">
+            គ្រឿងសល់តាមផ្នែក
+            {{ item.entryNumber }}
+        </v-card-title>
+        <v-divider></v-divider>
+        <v-card-text class="pa-0 d-flex flex-row">
+            <v-sheet width="600">
+                
+                <v-data-table-virtual
+                    fixed-header
+                    :loading="loading"
+                    :headers="headers"
+                    :items="items"
+                    height="500"
+                    :no-data-text="$t('noData')"
+                >
+                    <template #loading>
+                        <v-skeleton-loader
+                            type="table-row@2"
+                        ></v-skeleton-loader>
+                    </template>
+                  
+                    <template v-slot:item.info="{item}">
+                        <v-card elevation="5"
+                                class="text-body-2 d-flex flex-row align-start ga-2 justify-start my-2 pa-2">
+                            <div>
+                                <UtilImage
+                                    width="130"
+                                    :cover="true"
+                                    :dialog="true"
+                                    :src="item.photoUrls"
+                                />
+                            </div>
+                            <div class="d-flex flex-column align-start ga-2 flex-fill">
+                                <div class="font-weight-bold text-indigo">{{ item.jewelryCode }}</div>
+                                <div v-if="item.grade || item.size">កម្រិត &ទំហំ៖{{ item.grade }}-{{ item.size }}</div>
+                                <div>ទម្ងន់ដើម៖ <b>{{ item.weightInit }}</b></div>
+                            </div>
+                        </v-card>
+                    </template>
+                    <template v-slot:item.weightSpare="{value}">
+                        <b class="text-error">{{ value }}</b>
+                    </template>
+                    <template v-slot:item.action="{item}">
+                        <v-btn
+                            :text="$t('pick')"
+                            append-icon="mdi-plus-box"
+                            color="success"
+                            @click="onSelectToPick(item)"
+                        ></v-btn>
+                    </template>
+                </v-data-table-virtual>
+            </v-sheet>
+            <v-sheet width="600" class="pa-1">
+                <EntrySpareTransactionSpare
+                    ref="spareTransaction"
+                    :entry-id="item.id"
+                />
+            </v-sheet>
+        </v-card-text>
+        <v-divider></v-divider>
+        <v-card-actions>
+            <v-btn
+                :text="$t('close')"
+                variant="tonal"
+                color="error"
+                @click="emit('close')"
+            ></v-btn>
+        </v-card-actions>
+    </v-card>
+    <div>
+        <v-dialog
+            v-model="dialog"
+            width="auto"
+            persistent
+        >
+            <EntrySpareForm
+                :item="selectedItem"
+                @close="onCloseDialog"
             />
-          </div>
-        </v-col>
-      </v-row>
-    </v-card-text>
-    <v-divider></v-divider>
-    <v-card-actions>
-      <v-btn
-          text="close"
-          variant="text"
-          color="error"
-          @click="emit('close')"
-      ></v-btn>
-    </v-card-actions>
-  </v-card>
+        </v-dialog>
+    </div>
 </template>
 
 <style scoped>

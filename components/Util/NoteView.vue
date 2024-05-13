@@ -1,6 +1,6 @@
 <script setup lang="ts">
 interface Props {
-  note: string;
+  note: string | null | undefined;
   height?: number;
   width?: number;
 }

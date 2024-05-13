@@ -1,0 +1,50 @@
+export const useCustomer = () => {
+    const list = async (forceFetch: boolean = false) => {
+        const customers = useState<any[]>('customers');
+        if(!customers.value || forceFetch){
+            const data= await useAuthFetch<any[]>('/api/customer', {key: 'customers'});
+            // @ts-ignore
+            customers.value = (data || []);
+        }
+        const customerMap = useState<any>('customerMap', () => { return {}});
+        customers.value.forEach(l => {
+            customerMap.value[l.id] = l;
+        })
+        return customers;
+    };
+    const groupList = async (forceFetch: boolean = false) => {
+        const groups = useState<any[]>('customerGroups');
+        if(!groups.value || forceFetch){
+            const data= await useAuthFetch<any[]>('/api/customer_group', {key: 'customerGroups'});
+            // @ts-ignore
+            groups.value = (data || []);
+        }
+        const customerGroupMap = useState<any>('customerGroupMap', () => { return {}});
+        groups.value.forEach(l => {
+            customerGroupMap.value[l.code] = l;
+        })
+        return groups;
+    };
+    const map = async () => {
+        const customerMap = useState<any>('customerMap');
+        if(!customerMap.value) {
+            customerMap.value = {};
+            await list();
+        }
+        return customerMap;
+    };
+    const groupMap = async () => {
+        const customerGroupMap = useState<any>('customerGroupMap');
+        if(!customerGroupMap.value) {
+            customerGroupMap.value = {};
+            await list();
+        }
+        return customerGroupMap;
+    };
+    return ({
+        list,
+        map,
+        groupList,
+        groupMap
+    });
+}

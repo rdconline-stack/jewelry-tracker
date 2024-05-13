@@ -58,24 +58,47 @@ export default async function requestAPI (event: any, path: string, component: s
             url,
             options
         );
-        return formatResponse(res);
+        const formatted = formatResponse(res);
+        if(formatted.data && formatted.data.length){
+            formatted.data = await setUpUserAction(formatted.data, event);
+        }else if(formatted.data?.records) {
+            formatted.data.records = await setUpUserAction(formatted.data.records, event);
+        }else if(formatted.data && formatted.data.createdBy) {
+            formatted.data = (await setUpUserAction([formatted.data], event))[0];
+        }
+        return formatted;
     }catch (e){
         return formatError(e);
     }
 };
 
 export const formatResponse = (res: any) => {
-    return keysToCamel(res.response);
+    const response = keysToCamel(res.response);
+    if(response?.data?.records) {
+        response.data.records = response.data.records.map( (rc: any, index: number) => {
+            return {
+                ...rc,
+                index: index + 1 + (response.data.pagination.limit * (response.data.pagination.page - 1))
+            }
+        })
+    }
+    return response
 }
 export const formatError = (e: any) => {
     return {
         errorCode: e.statusCode,
-        message: e.message,
+        message: e.message.replace(process.env.GATEWAY_API, ''),
         error: e
     }
 }
 export const getUserActions = async (event: any, userIds: number[]) => {
     try {
+        userIds = [...new Set(userIds.filter(ui => ui))];
+        if(userIds.length === 0) {
+            return {
+                data: []
+            }
+        }
         const config = useRuntimeConfig();
         const headers = {
             ...event.node.req.headers,
@@ -83,7 +106,7 @@ export const getUserActions = async (event: any, userIds: number[]) => {
         };
         // @ts-ignore
         const url: string = config.gatewayApi + 'mg/list/user_action';
-        const joins = [...new Set(userIds.filter(ui => ui))].join(",");
+        const joins = userIds.join(",");
         const query = {user_ids: joins};
         const options = {
             method: 'get',
@@ -102,7 +125,7 @@ export const getUserActions = async (event: any, userIds: number[]) => {
 }
 export const setUpUserAction = async (records: any[], event: any) => {
     if(records && records.length) {
-        const userIds = records.map((rc: any) => rc.createdBy);
+        const userIds = records.map((rc: any) => rc.createdBy).concat(records.map((rc: any) => rc.updatedBy));
         const users = await getUserActions(event, userIds);
         const map: any = {};
         if(users.data && users.data.length) {
@@ -113,7 +136,8 @@ export const setUpUserAction = async (records: any[], event: any) => {
         return records.map((rc: any) => {
             return {
                 ...rc,
-                createdByProfile: (map[rc.createdBy] || {firstname: 'unknown'})
+                createdByProfile: (map[rc.createdBy] || {firstname: 'unknown'}),
+                updatedByProfile: (rc.updatedBy ? (map[rc.updatedBy] || {firstname: 'unknown'}): null)
             }
         });
     }

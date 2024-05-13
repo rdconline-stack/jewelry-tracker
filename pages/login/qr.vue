@@ -3,13 +3,7 @@
 </template>
 
 <script setup>
-    definePageMeta({
-        middleware: "auth"
-    })
-    const redirect = useState('redirect');
-    if(redirect.value) {
-        navigateTo(redirect.value);
-    }
+
 </script>
 
 <style scoped>

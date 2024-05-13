@@ -1,5 +1,11 @@
 <script setup lang="ts">
 const props = defineProps(['width', 'height', 'src']);
+const srcs = computed(() => {
+  if(props.src && props.src.length) {
+    return props.src.filter((s: string) => s);
+  }
+  return [];
+})
 </script>
 
 <template>
@@ -10,20 +16,21 @@ const props = defineProps(['width', 'height', 'src']);
           :height="height ?? 80"
           v-bind="props"
       >
-        <v-img
+        <UtilImage
             aspect-ratio="1"
             cover=""
-            :src="src[0] "
-        ></v-img>
+            :width="width ?? 80"
+            :height="height ?? 80"
+            :src="srcs[0]"
+        ></UtilImage>
       </v-card>
     </template>
     <template v-slot:default="{isActive}">
       <v-card width="900">
         <v-carousel>
-          <template v-for="s in src">
-
+          <template v-for="s in srcs">
             <v-carousel-item
-                :src="s"
+                :src="useImageUrl(s, 0, 0)"
             ></v-carousel-item>
           </template>
         </v-carousel>

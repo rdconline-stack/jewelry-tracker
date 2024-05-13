@@ -1,0 +1,28 @@
+export const useUtil = () => {
+    const toUnderscoreCase = (str: any) => {
+        return str.split(/(?=[A-Z])/).join('_').toLowerCase();
+    }
+    const toCamel = (str: any) => {
+        return str.replace(/([-_][a-z])/ig, ($1: any) => {
+            return $1.toUpperCase()
+                .replace('-', '')
+                .replace('_', '');
+        });
+    };
+    const handlePageChange = (
+        changeEvent: Partial<{page: number, limit: number, sortBy: {key: string, order: string}}>,
+        earlyFilter: any = {}
+    ) => {
+        return {
+            page: changeEvent.page ? changeEvent.page : 1,
+            limit: changeEvent.limit || earlyFilter.limit,
+            orderBy: toUnderscoreCase(changeEvent.sortBy?.key || earlyFilter.orderBy || ''),
+            orderDir: changeEvent.sortBy?.order || earlyFilter.orderDir
+        }
+    }
+    return {
+        handlePageChange,
+        toUnderscoreCase,
+        toCamel
+    }
+}

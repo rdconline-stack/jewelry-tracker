@@ -1,16 +1,16 @@
 <script setup>
 
-const props = defineProps(['width', 'height', 'src', 'aspectRatio', 'cover', 'border', 'dialog']);
+const props = defineProps(['width', 'height', 'size', 'src', 'aspectRatio', 'cover', 'border', 'dialog']);
 const getSrc = computed(() => {
-  return props.src;
+  return useImageUrl(props.src, props.width || props.size || 0, props.height || props.size || 0);
 });
 </script>
 <template>
   <v-dialog width="auto">
     <template v-slot:activator="{props}">
       <v-card border variant="text"
-              :width="width || 80"
-              :height="height || 80"
+              :width="width || size || 80"
+              :height="height || size || 80"
       >
         <v-img
             :cover="cover"
@@ -30,7 +30,7 @@ const getSrc = computed(() => {
       </v-card>
     </template>
     <template v-slot:default="{ isActive }">
-      <v-card width="850" >
+      <v-card width="850" v-if="src">
         <v-img
 
             :aspect-ratio="1"
