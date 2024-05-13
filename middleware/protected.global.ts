@@ -22,7 +22,7 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
         }
         case 'login-qr': {
             useCookie('token').value = to.query.token;
-            useCookie('user_id').value = to.query.token;
+            useCookie('user_id').value = to.query.user_id;
             return navigateTo('/');
         }
         // case 'material-holder-holder': {
@@ -32,7 +32,6 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
         default: {
         }
     }
-    console.log('hello', to.name, to.path, to.params)
     if (!isValidCookie) {
         return navigateTo(useRuntimeConfig().public.authAPI, {external: true});
     }

@@ -87,7 +87,7 @@ export const formatResponse = (res: any) => {
 export const formatError = (e: any) => {
     return {
         errorCode: e.statusCode,
-        message: e.message,
+        message: e.message.replace(process.env.GATEWAY_API, ''),
         error: e
     }
 }
