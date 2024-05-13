@@ -1,32 +1,35 @@
 <script setup lang="ts">
 const props = defineProps<{
-	materialId: number;
+	item: any
 }>();
 const emits = defineEmits(['close']);
 const loading = ref(false);
+const form = ref<boolean>(false);
 const submitData = ref<any>({
 	photoUrls: null,
 	materialId: null,
-	quantity: null,
+	quantity: 0,
 	toUserId: null,
 	note: null
 });
 
 const onSubmit = async () => {
 	loading.value = true;
-	submitData.value.materialId = props.materialId;
+	submitData.value.materialId = props.item.id;
 	const res = await useMaterial().createTransferMaterial(submitData);
 	if (res) {
 		emits('close', submitData);
 	}
 	loading.value = false;
 }
-
 </script>
 
 <template>
 	<v-card>
-		<v-form>
+		<v-form
+			v-model="form"
+			@submit.prevent="onSubmit"
+		>
 			<v-card-title class="font-weight-bold text-body-2 text-indigo d-flex align-center ga-2 pa-3">
 				<v-icon>mdi-upload</v-icon>
 				<span>{{ $t('transferOut') }}</span>
@@ -51,14 +54,19 @@ const onSubmit = async () => {
 		                    }"
 					/>
 				</div>
-				<div class="text-body-2 pb-5">{{ $t('current') + ' ' + $t('stock') }}៖ <b>0</b></div>
+				<div class="text-body-2 pb-5">{{ $t('current') + ' ' + $t('stock') }}៖ <b>{{ item.quantity }}</b></div>
 				<v-text-field
 					prepend-inner-icon="mdi-weight"
 					class="font-weight-bold"
 					variant="outlined"
 					type="number"
 					:label=" $t('weight')+ ' ' +$t( 'transferOut')"
+					:rules="[
+						v => v > 0 || $t('needBiggerThan') + ' 0',
+						v => v <= item.quantity || $t('cannotBiggerThan') + ` ${item.quantity}`
+					]"
 					reverse
+					@focusin="$event.target.select()"
 					hide-spin-buttons
 					v-model="submitData.quantity"
 				></v-text-field>
@@ -81,10 +89,11 @@ const onSubmit = async () => {
 				<v-spacer></v-spacer>
 				<v-btn
 					variant="elevated"
+					:disabled="!form || !submitData.toUserId"
 					elevation="5"
 					:text="$t('submit')"
 					:loading="loading"
-					@click="onSubmit"
+					type="submit"
 				></v-btn>
 			</v-card-actions>
 		</v-form>

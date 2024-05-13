@@ -4,7 +4,7 @@ import {netLevels} from "~/types/util";
 interface Props {
 	type: 'EDIT' | 'ADD';
 	userId?: number;
-	materialId?: number;
+	item?: any;
 }
 
 type SubmitData = {
@@ -26,26 +26,24 @@ const submitData = ref<SubmitData>({
 	netLevel: null,
 	initialQuantity: null
 });
-if (prop.type === 'EDIT') {
-	const lists = await useMaterial().listInventoryMaterial(true, {});
-	const map: any = {};
-	lists.value.forEach(item => {
-		map[item.id] = item;
-	})
-	if (prop.materialId) {
-		submitData.value.id = map[prop.materialId].id;
-		submitData.value.materialCode = map[prop.materialId].materialCode;
-		submitData.value.categoryId = map[prop.materialId].categoryId;
-		submitData.value.title = map[prop.materialId].title;
-		submitData.value.netLevel = map[prop.materialId].netLevel;
+onMounted(() => {
+	if (prop.type === 'EDIT') {
+		if (prop.item) {
+			submitData.value.id = prop.item.id;
+			submitData.value.categoryId = prop.item.categoryId;
+			submitData.value.title = prop.item.title;
+			submitData.value.materialCode = prop.item.materialCode;
+			submitData.value.netLevel = prop.item.netLevel;
+			submitData.value.userId = prop.item.userId;
+		}
+	} else if (prop.type === 'ADD') {
+		if (prop.userId) {
+			submitData.value.id = null;
+			submitData.value.userId = prop.userId;
+			submitData.value.initialQuantity = 0;
+		}
 	}
-} else if (prop.type === 'ADD') {
-	if (prop.userId) {
-		submitData.value.id = null;
-		submitData.value.userId = prop.userId;
-		submitData.value.initialQuantity = 0;
-	}
-}
+})
 const emit = defineEmits(['close']);
 const loading = ref(false);
 const materialCodeList = await useMaterial().list();
