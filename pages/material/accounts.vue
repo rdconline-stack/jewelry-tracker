@@ -43,28 +43,29 @@ onMounted(async () => {
 				:title="$t('noData')"
 			/>
 		</template>
-		<v-card
-			v-for="item in accounts"
-			:key="item.id"
-			@click="routeToAccount(item.id)"
-			border
-			width="250"
-			max-height="80"
-		>
-			<template #prepend>
-				<div class="font-weight-bold text-body-2">
-					{{ item.firstname }} {{ item.lastname }}
-				</div>
-			</template>
-			<template #append>
-				<v-avatar
-					rounded="0"
-					size="60"
-				>
-					<v-img :src="item.coverbackground"></v-img>
-				</v-avatar>
-			</template>
-		</v-card>
+			<v-card
+				v-for="item in accounts"
+				:key="item.id"
+				:to="`/material/holder-${item.id}`"
+				border
+				width="250"
+				max-height="80"
+			>
+				<template #prepend>
+					<div class="font-weight-bold text-body-2">
+						{{ item.firstname }} {{ item.lastname }}
+					</div>
+				</template>
+				<template #append>
+					<v-avatar
+						rounded="0"
+						size="60"
+					>
+						<v-img :src="item.coverbackground"></v-img>
+					</v-avatar>
+				</template>
+			</v-card>
+
 		<UtilPickUser
 			variant="single"
 			:label="$t('add') + ' ' + $t('stockHolder')"

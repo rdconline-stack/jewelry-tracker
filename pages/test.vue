@@ -1,7 +1,4 @@
 <script setup lang="ts">
-definePageMeta({
-	middleware: "protected"
-});
 const id = ref<number>(10);
 const news = ref<string>("this is abc new!")
 const routeToPage1 = () => {

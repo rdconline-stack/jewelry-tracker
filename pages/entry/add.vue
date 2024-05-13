@@ -9,7 +9,6 @@
 
 <script setup>
 definePageMeta({
-    middleware: "protected",
     layout: false,
     validate: async (route) => {
         return typeof route.query.categoryId === 'string' && /^\d+$/.test(route.query.categoryId)

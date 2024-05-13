@@ -1,7 +1,4 @@
 <script setup lang="ts">
-definePageMeta({
-    middleware: "protected"
-})
 const categories = await useEntryCategory().list();
 
 </script>

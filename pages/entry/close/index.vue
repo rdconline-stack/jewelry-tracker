@@ -2,7 +2,6 @@
 import type {LocationQuery} from "vue-router";
 
 definePageMeta({
-	middleware: "protected",
 	validate: async (route) => {
 		return typeof route.query.id === 'string' && /^\d+$/.test(route.query.id)
 	}

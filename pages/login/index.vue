@@ -4,7 +4,6 @@
 
 <script setup>
 definePageMeta({
-    middleware: "auth",
     layout: false
 });
 const redirect = useState('redirect');

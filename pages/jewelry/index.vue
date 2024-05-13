@@ -1,9 +1,4 @@
 <script setup lang="ts">
-
-
-definePageMeta({
-    middleware: "protected"
-});
 const tableRef = ref<any>(null);
 const dialog = ref(false);
 const openDialog = () => {

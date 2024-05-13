@@ -51,7 +51,20 @@ watch(snackState, () => {
 		}, timeout.value);
 	}
 });
-onMounted(() => {
+const logout = async () => {
+	await $fetch('/api/logout', {method: 'POST'});
+	navigateTo('/login/options');
+}
+onMounted(async () => {
+	const {data} = await $fetch('/api/userProfile');
+	if(data) {
+		const p = data.profile;
+		const config = data.roleConfig || {};
+		const views = [...(config.features || []).map((f: any) => f.id), ...(config.views || []).map((v: any) => v.id)];
+		const openAuth = data.isGlobal;
+		const authorized = true;
+		profile.value = {id: data.id, profile: p, config, views, openAuth, authorized};
+	}
 	if (profile.value) {
 		fullNameProfile.value = profile?.value.profile?.firstname + profile?.value.profile?.lastname;
 	}
