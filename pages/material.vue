@@ -1,8 +1,5 @@
 <script setup lang="ts">
 
-definePageMeta({
-	middleware: "protected"
-});
 const route = useRoute()
 const accountMap:any = {};
 const listAccount = await useMaterial().listHolder();

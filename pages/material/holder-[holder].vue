@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import type {ActionButton} from "~/types/type";
 
-definePageMeta({
-	middleware: "protected",
-});
-
 const route = useRoute();
 const id: number = parseInt(<string>route.params.holder);
 const account: any = ref(null);
@@ -13,6 +9,9 @@ const loading = ref(false)
 const dialog = ref(false);
 const selectedData = ref<any>();
 const toggleButton = ref(null)
+const currentPath = computed(() => {
+	return `/material/holder-${route.params.holder}/`
+})
 const accountActionButtons = ref<ActionButton[]>([
 	{
 		title: $t('table') + ' ' + $t('transferOut'),
@@ -21,7 +20,7 @@ const accountActionButtons = ref<ActionButton[]>([
 		onClick() {
 			selectedData.value = null;
 			if(id){
-				navigateTo('transfer')
+				navigateTo(`${currentPath.value}transfer`)
 			}
 			
 		}
@@ -33,7 +32,7 @@ const accountActionButtons = ref<ActionButton[]>([
 		onClick() {
 			selectedData.value = null;
 			if(id){
-			  	navigateTo('return')
+			  	navigateTo(`${currentPath.value}return`)
 			}
 		}
 	},
@@ -60,7 +59,7 @@ const getMaterialInventory = async () => {
 const onSelectItem = (item: any) => {
 	selectedData.value = item;
 	navigateTo({
-		path: 'transaction',
+		path: `${currentPath.value}transaction`,
 		query: {
 			materialId: selectedData.value.id,
 		}

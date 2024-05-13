@@ -1,7 +1,4 @@
 <script setup lang="ts">
-definePageMeta({
-    middleware: "protected"
-});
 
 const filter = ref<any>({
     type: null,

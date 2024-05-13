@@ -10,6 +10,7 @@ export default defineNuxtConfig({
     typescript: {
         strict: true
     },
+    crossOriginPrefetch: true,
     ssr: false,
     css: [
         'vuetify/lib/styles/main.sass',

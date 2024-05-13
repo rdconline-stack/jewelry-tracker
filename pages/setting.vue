@@ -16,9 +16,6 @@
 </template>
 
 <script setup>
-definePageMeta({
-    middleware: "protected"
-});
 const routes = ref([
     {
         title: $t('entry'),
