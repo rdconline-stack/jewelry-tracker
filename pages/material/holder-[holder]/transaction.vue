@@ -2,13 +2,13 @@
 import type {ActionButton, Header} from "~/types/type";
 
 defineProps<{ id?: number }>()
+const emit = defineEmits(['change'])
 const route = useRoute();
 const materialId = computed(() => parseInt(<string>route.query.materialId));
 const dialog = ref(false);
 const dialogAddStock = ref(false);
 const dialogTransferOut = ref(false);
 const selectedTypeForm = ref<'ADD' | 'EDIT'>();
-const selectedData = ref<any>();
 const toggleButton = ref(0)
 const actionMaterialButtons = ref<ActionButton[]>([
 	{
@@ -109,6 +109,15 @@ const onPageChange = (options: any) => {
 }
 const onPrintData = () => {
 	alert('Print Transaction!')
+}
+const closeDialog = (event: any) => {
+	if(event){
+		loadItems();
+		emit('change', event);
+	}
+	dialog.value = false;
+	dialogAddStock.value = false;
+	dialogTransferOut.value = false;
 }
 onMounted(() => {
 	watchEffect(async () => {
@@ -257,11 +266,8 @@ onMounted(() => {
 			width="320"
 		>
 			<MaterialDetailAddMoreStock
-				:item="selectedData"
-				@close="
-                () => {
-                  dialogAddStock = false
-                }"
+				:material-id="materialId"
+				@close="closeDialog"
 			/>
 		</v-dialog>
 		<v-dialog
@@ -270,11 +276,8 @@ onMounted(() => {
 			max-width="400"
 		>
 			<MaterialDetailTransferOut
-				:item="selectedData"
-				@close="
-				() => {
-                    dialogTransferOut = false;
-                }"
+				:material-id="materialId"
+				@close="closeDialog"
 			/>
 		</v-dialog>
 		<v-dialog
@@ -286,7 +289,7 @@ onMounted(() => {
 			<MaterialFormStockItem
 				type="EDIT"
 				:material-id="materialId"
-				@close="dialog=false"
+				@close="closeDialog"
 			/>
 		</v-dialog>
 	</div>
