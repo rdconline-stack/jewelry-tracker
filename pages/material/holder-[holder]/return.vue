@@ -5,7 +5,7 @@ import type {Pagination} from "~/types/pagination";
 const prop = defineProps<{
 	id: number;
 }>();
-
+const emit = defineEmits(['change'])
 const dialog = ref(false);
 const loading = ref(false);
 const headers = ref<Header[]>([
@@ -90,7 +90,10 @@ const onAccept = (item: any) => {
 }
 const onSubmitAccept = async () => {
 	if (selectedItem.value) {
-		await useMaterial().updateTransfer({id: selectedItem.value.id, isAccepted: true});
+		const res = await useMaterial().updateTransfer({id: selectedItem.value.id, isAccepted: true});
+		if (res){
+			emit('change', res);
+		}
 		dialog.value = false;
 		await loadItems()
 	}
@@ -120,7 +123,7 @@ onMounted(async () => {
 			<template #top>
 				<div class="d-flex align-center ga-2 pa-4">
 					<v-icon>mdi-transfer-down</v-icon>
-					<div>{{ $t('table')+ ' ' + $t('accept') + ' ' + $t('return') }}</div>
+					<div>{{ $t('table') + ' ' + $t('accept') + ' ' + $t('return') }}</div>
 				</div>
 				<v-divider></v-divider>
 			</template>

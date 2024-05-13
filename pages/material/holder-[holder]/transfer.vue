@@ -2,7 +2,8 @@
 import type {Header} from "~/types/type";
 import type {Pagination} from "~/types/pagination";
 
-const props = defineProps<{ id: number }>()
+const props = defineProps<{ id: number }>();
+const emit = defineEmits(['change']);
 const filter = ref<any>({
 	onlyMe: true
 });
@@ -91,8 +92,8 @@ const onSubmitCancel = async () => {
 			id: selectedItem.value.id,
 			isDeleted: true,
 		});
-		if(res)
-		await loadItem()
+		if (res)
+			await loadItem()
 		dialog.value = false;
 	}
 }

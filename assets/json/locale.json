@@ -1,5 +1,6 @@
 {
   "en": {
+    "current": "Current",
     "edit": "Edit",
     "quantity": "Quantity",
     "transferTo": "Transfer To",
@@ -128,6 +129,7 @@
     "jewelryUpsert": "Jewelry Upsert"
   },
   "kh": {
+    "current": "បច្ចុប្បន្ន",
     "edit": "កែប្រែ",
     "quantity": "ចំនួន",
     "transferTo": "ផ្ទេរទៅកាន់",

@@ -70,7 +70,11 @@ const closeDialog = (event: any) => {
 		getMaterialInventory();
 	}
 	dialog.value = false
- 
+}
+const changeDataPage = (event: any) => {
+  if(event){
+	    getMaterialInventory();
+  }
 }
 onMounted(async () => {
 	const accountId = route.params.holder;
@@ -197,6 +201,7 @@ onMounted(async () => {
 			>
 				<NuxtPage
 					:id="id"
+					@change="changeDataPage"
 				></NuxtPage>
 				
 			</v-sheet>

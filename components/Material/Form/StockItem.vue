@@ -43,6 +43,7 @@ if (prop.type === 'EDIT') {
 	if (prop.userId) {
 		submitData.value.id = null;
 		submitData.value.userId = prop.userId;
+		submitData.value.initialQuantity = 0;
 	}
 }
 const emit = defineEmits(['close']);
@@ -119,7 +120,7 @@ const onSubmit = async () => {
 			</div>
 			<v-text-field
 				variant="outlined"
-				:readonly="type=== 'EDIT'"
+				:disabled="type=== 'EDIT'"
 				:label="$t('quantity') + $t('stock')"
 				v-model.number="submitData.initialQuantity"
 				type="number"
