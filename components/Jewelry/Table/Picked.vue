@@ -2,7 +2,7 @@
 import {useSum} from '@vueuse/math'
 
 defineEmits(['edit']);
-const customerMap = await useCustomer().map();
+const customerMap = ref<any>({});
 const headers = ref<any[]>([
     {align: 'start', key: 'index', sortable: false},
     {align: 'start', key: 'code', sortable: false},
@@ -41,7 +41,9 @@ const totalWeightJeweller = computed(() => {
     return 0;
 });
 
-
+onMounted(async () => {
+    customerMap.value = (await useCustomer().map()).value;
+})
 </script>
 
 <template>

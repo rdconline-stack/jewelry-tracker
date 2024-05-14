@@ -37,12 +37,9 @@ const menu: Ref<any[]> = ref([
 		link: '/setting'
 	}
 ])
-const profile = useState<any>('authProfile');
-const fullNameProfile = ref<string>('')
 const snackbar: Ref<boolean> = ref(false);
 const snackState = useDefaultSnackbar();
 const timeout = ref(2000);
-const manu = ref(false);
 watch(snackState, () => {
 	if (snackState.value.method && snackState.value.method !== 'GET') {
 		snackbar.value = true;
@@ -51,24 +48,7 @@ watch(snackState, () => {
 		}, timeout.value);
 	}
 });
-const logout = async () => {
-	await $fetch('/api/logout', {method: 'POST'});
-	navigateTo('/login/options');
-}
-onMounted(async () => {
-	const {data} = await $fetch('/api/userProfile');
-	if(data) {
-		const p = data.profile;
-		const config = data.roleConfig || {};
-		const views = [...(config.features || []).map((f: any) => f.id), ...(config.views || []).map((v: any) => v.id)];
-		const openAuth = data.isGlobal;
-		const authorized = true;
-		profile.value = {id: data.id, profile: p, config, views, openAuth, authorized};
-	}
-	if (profile.value) {
-		fullNameProfile.value = profile?.value.profile?.firstname + profile?.value.profile?.lastname;
-	}
-})
+
 </script>
 
 
@@ -92,45 +72,7 @@ onMounted(async () => {
 					></v-btn>&nbsp;
 				</template>
 				<v-divider vertical class="mx-3"></v-divider>
-				<v-menu
-					v-model="manu"
-					:close-on-content-click="false"
-					location="bottom"
-				>
-					<template #activator="{ props }">
-						<v-btn
-							variant="tonal"
-							v-bind="props"
-						>
-							<template #prepend>
-								<v-avatar size="35">
-									<UtilImage
-										:cover="false"
-										:src="profile?.profile?.coverbackground"/>
-								</v-avatar>
-							</template>
-							<template #append>
-								{{ fullNameProfile }}
-							</template>
-						</v-btn>
-					</template>
-					<v-card min-width="200">
-						<v-list>
-							<v-list-item>
-								<template #prepend>
-									<v-avatar size="50">
-										<UtilImage
-											:cover="false"
-											:src="profile?.profile?.coverbackground"/>
-									</v-avatar>
-								</template>
-								<template #append>
-									{{ fullNameProfile }}
-								</template>
-							</v-list-item>
-						</v-list>
-					</v-card>
-				</v-menu>
+				<LayoutMyProfile />
 				<v-divider vertical class="mx-3"></v-divider>
 				<div>
 					<UtilLanguage/>
