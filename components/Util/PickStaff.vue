@@ -10,8 +10,8 @@ interface Prop {
 
 const prop = defineProps<Prop>();
 const emit = defineEmits(['selected', 'clear']);
-const staffGroups = await useStaff().groupList();
-const staffs = await useStaff().list();
+const staffGroups = ref<any[]>([]);
+const staffs = ref<any[]>([]);
 const selectedStaff = ref<any>(null);
 const selectedStaffs = ref<any[]>([]);
 const viewStaff = ref<string>('');
@@ -96,6 +96,10 @@ const disableSelectedButton = computed(() => {
        }
    }
 });
+onMounted(async () => {
+    staffGroups.value = (await useStaff().groupList()).value;
+    staffs.value = (await useStaff().list()).value;
+})
 </script>
 
 <template>

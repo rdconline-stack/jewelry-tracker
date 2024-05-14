@@ -12,17 +12,18 @@ const statues = ref<any[]>([
     {key: 'finished', title: $t('finished')},
     {key: 'froze', title: $t('froze')},
 ]);
-const types = await useEntryCategory().list();
+const types = ref<any[]>([]);
 const loading = ref(false);
 const emit = defineEmits(['filter']);
 const getMaterialEvent = (event: any) => {
     if (event) {
         filter.value.materialCode = event.materialCode.value;
         filter.value.netLevel = event.net.value;
-        console.log('event', event);
-        console.log('Filter', filter.value);
     }
 }
+onMounted(async () => {
+    types.value = (await useEntryCategory().list()).value;
+})
 </script>
 
 <template>

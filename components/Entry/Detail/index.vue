@@ -16,7 +16,7 @@ const dialogFrozen = ref(false);
 const dialogNotes = ref(false);
 const dialogUnfreeze = ref(false);
 const selectedItem = ref<any>();
-const categoryMapById = await useEntryCategory().map();
+const categoryMapById = ref<any>({});
 const freezeReason = reasons;
 const otherReasonValue = ref(null);
 const submitFrozenItem = ref<any>({
@@ -230,7 +230,9 @@ const onCloseDialogReturn = (event: any) => {
     dialogReturn.value = false;
     
 }
-
+onMounted(async () => {
+    categoryMapById.value = (await useEntryCategory().map()).value;
+})
 </script>
 
 <template>

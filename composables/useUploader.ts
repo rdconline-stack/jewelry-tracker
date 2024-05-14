@@ -2,7 +2,7 @@ export const useUploader = () => {
     const upload = async (formData: any) => {
         try {
             const {mediaApi, mediaBucket, mediaFolder, mediaAuth, mediaToken} = useRuntimeConfig().public;
-            const {data} = await useFetch(mediaApi, {
+            const data = await $fetch(mediaApi, {
                 body: formData,
                 method: 'post',
             // @ts-ignore
@@ -17,7 +17,7 @@ export const useUploader = () => {
                 }
             });
             // @ts-ignore
-            return data.value['name'];
+            return data['name'];
         } catch (e) {
             return null;
         }
