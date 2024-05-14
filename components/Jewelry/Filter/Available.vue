@@ -19,10 +19,10 @@ const serverFilter = ref({
     customerGroup: null,
     isFinished: false,
     isLocked: false,
-    limit: 50
+    limit: 10
 });
 const onSearch = () => {
-    emit('search', serverFilter.value);
+    emit('search', toRaw(serverFilter.value));
 };
 </script>
 

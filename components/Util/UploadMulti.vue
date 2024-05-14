@@ -5,6 +5,7 @@ const isSelecting = ref(false);
 const uploadingImages = ref([]);
 const emit = defineEmits(['selected']);
 
+
 const handleFileImport = () => {
     window.addEventListener("focus", () => {
         isSelecting.value = false;
@@ -16,8 +17,6 @@ const handleFileImport = () => {
 const onFileChanged = (e) => {
     const files = e.target.files;
     const fileArray = Array.from(files);
-    console.log(e.target.files)
-    console.log(fileArray)
     const images = fileArray.map((file) => {
         const blobURL = window.URL.createObjectURL(file);
         const img = {

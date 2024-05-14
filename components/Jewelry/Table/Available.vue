@@ -1,12 +1,18 @@
 <script setup lang="ts">
 
+import type {Pagination} from "~/types/pagination";
+
 defineProps({
     height: Number
 });
-const jewelries = ref();
+const jewelries = ref<any[]>([]);
+const currentFilter = ref<any>({
+    page: 1,
+    limit: 10
+});
 
-const serverPagination = ref({});
-const customerMap = await useCustomer().map();
+const serverPagination = ref<Pagination | any>({});
+const customerMap = ref<any>({});
 const headers = ref<any[]>([
     {title: 'Nº', align: 'start', key: 'index', sortable: false},
     {title: 'ប្រភេទ', align: 'start', key: 'type', sortable: true},
@@ -22,26 +28,37 @@ const loading = ref(false);
 const totalRecord = ref<Number>(0);
 const onFetchData = async (filter: any) => {
     loading.value = true;
-    const {records, pagination} = await useJewelry().list({...filter});
+    currentFilter.value = {...currentFilter.value, ...filter};
+    const {records, pagination} = await useJewelry().list({...currentFilter.value});
     jewelries.value = records;
     serverPagination.value = pagination;
     loading.value = false
     if (jewelries.value && jewelries.value.length) {
-        totalRecord.value = jewelries.value.length
+        totalRecord.value = pagination.totalRecord
     }
 }
-
+const handlePagination = (event: any) => {
+    const filter = useUtil().handlePageChange(event, currentFilter.value);
+    onFetchData(filter);
+}
+onMounted(async () => {
+    customerMap.value = (await useCustomer().map()).value;
+})
 </script>
 
 <template>
-    <v-data-table-virtual
+    <v-data-table-server
         :headers="headers"
         :height="(height || $vuetify.display.height - 180)"
         :loading="loading"
         :items="jewelries"
+        item-value="id"
         :items-length="serverPagination.totalRecord || 0"
-        :items-per-page="serverPagination.limit || 50"
+        :items-per-page="serverPagination.limit || 25"
         :items-per-page-text="$t('itemsPerPageText')"
+        @update:itemsPerPage="handlePagination({limit: $event})"
+        @update:page="handlePagination({page: $event})"
+        @update:sortBy="handlePagination({sortBy: $event})"
         fixed-header
     >
         <template #loading>
@@ -59,9 +76,6 @@ const onFetchData = async (filter: any) => {
             <span class="text-indigo">{{ $t('noData') }}</span>
         </template>
         <!--    data-->
-        <template #item.index="{index}">
-            {{ index + 1 }}.
-        </template>
         <template #item.type="{item}">
             <v-badge
                 :model-value="item.isLocked"
@@ -108,17 +122,18 @@ const onFetchData = async (filter: any) => {
         <template #item.action="{item}">
             <slot name="action" :item="item"></slot>
         </template>
-        <template #bottom>
-            <v-divider></v-divider>
-            <div class="pa-3 d-flex align-center">
-                <v-spacer></v-spacer>
-                {{ $t('totalRecord') }}:
-                <v-chip label class="font-weight-bold px-4 text-indigo">
-                    {{ totalRecord }}
-                </v-chip>
-            </div>
-        </template>
-    </v-data-table-virtual>
+<!--        <template #bottom>-->
+<!--            <v-divider></v-divider>-->
+<!--            <div class="pa-3 d-flex align-center">-->
+<!--                <v-btn variant="tonal" @click.exact="loadMore">{{$t('loadMore')}}</v-btn>-->
+<!--                <v-spacer></v-spacer>-->
+<!--                {{ $t('totalRecord') }}:-->
+<!--                <v-chip label class="font-weight-bold px-4 text-indigo">-->
+<!--                    {{jewelries.length}}/{{ totalRecord }}-->
+<!--                </v-chip>-->
+<!--            </div>-->
+<!--        </template>-->
+    </v-data-table-server>
 </template>
 
 <style scoped>

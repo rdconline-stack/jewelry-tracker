@@ -9,7 +9,7 @@ defineProps<{
 <template>
     <v-empty-state
         class="cursor-help"
-        :image="image || 'https://i.pinimg.com/564x/f8/99/78/f8997879fe9228ecf1b6e1b47ccb6370.jpg'"
+        :image="image || '/no-data-search.jpg'"
         size="200"
         text-width="250"
     >
