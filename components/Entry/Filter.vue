@@ -2,7 +2,7 @@
 
 const shareFilter = useState<any>('entryFilter', () => {
 });
-const entryCategories = await useEntryCategory().list();
+const entryCategories = ref<any[]>([]);
 const filter = ref<any>({
     isClosed: false,
     categoryId: null,
@@ -17,6 +17,9 @@ const onSearch = () => {
         ...filter.value
     };
 }
+onMounted(async () => {
+    entryCategories.value = (await useEntryCategory().list()).value;
+})
 
 </script>
 

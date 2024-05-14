@@ -9,7 +9,7 @@ interface Props {
     dialog?: boolean
 }
 const props = withDefaults(defineProps<Props>(), {
-    size: 80,
+    size: 0,
     dialog: false,
     src: ''
 });
@@ -21,8 +21,8 @@ const getSrc = computed(() => {
   <v-dialog width="auto">
     <template v-slot:activator="{props}">
       <v-card border variant="text"
-              :width="width || size"
-              :height="height || size"
+              :width="width || size || 80"
+              :height="height || size || 80"
       >
         <v-img
             :cover="cover"
@@ -44,7 +44,6 @@ const getSrc = computed(() => {
     <template #default="{ isActive }">
       <v-card width="850" v-if="src">
         <v-img
-
             :aspect-ratio="1"
             :src="getSrc || '/no-image.png'"
         ></v-img>

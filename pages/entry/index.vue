@@ -1,6 +1,8 @@
 <script setup lang="ts">
-const categories = await useEntryCategory().list();
-
+const categories = ref<any>([]);
+onMounted(async () => {
+    categories.value = (await useEntryCategory().list()).value;
+})
 </script>
 
 <template>
