@@ -12,6 +12,16 @@ const selectType = ref<string>();
 const onFilter = () => {
     selectType.value = filter.value.type;
 }
+const routes = [
+	{
+		title: $t('byStaff'),
+		path: '/staff',
+	},
+	{
+		title: $t('byEntry'),
+		path: '/entry',
+	},
+]
 </script>
 
 <template>
@@ -28,12 +38,13 @@ const onFilter = () => {
         <div
             class="flex-fill bg-indigo-lighten-5"
         >
-            <ReportTableLossByStaff
-                v-if="selectType === 'EMPLOYEE'"
-            />
-            <ReportTableLossInEntry
-                v-if="selectType === 'ENTRY'"
-            />
+	        <NuxtPage />
+<!--            <ReportTableLossByStaff-->
+<!--                v-if="selectType === 'EMPLOYEE'"-->
+<!--            />-->
+<!--            <ReportTableLossInEntry-->
+<!--                v-if="selectType === 'ENTRY'"-->
+<!--            />-->
         </div>
     </div>
 </template>

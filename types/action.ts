@@ -4,6 +4,6 @@ export interface Action {
     disableState?: string;
     enableState?: string;
     showState?: string;
-    coverState?: string;
+    coverState?: string | undefined;
     onChange(item: any): void;
 }

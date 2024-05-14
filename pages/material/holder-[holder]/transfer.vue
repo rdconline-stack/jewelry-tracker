@@ -2,7 +2,10 @@
 import type {Header} from "~/types/type";
 import type {Pagination} from "~/types/pagination";
 
-const props = defineProps<{ id: number }>();
+const props = defineProps<{
+	id: number,
+	item?: any;
+}>();
 const emit = defineEmits(['change']);
 const filter = ref<any>({
 	onlyMe: true
