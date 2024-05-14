@@ -1,10 +1,22 @@
-<script setup>
+<script setup lang="ts">
+interface Props {
+    class: string,
+    color: string,
+    hideButton: boolean,
+    crop: boolean,
+    cropRatio: number,
+}
+const props = withDefaults(defineProps<Props>(), {
+    class: '',
+    hideButton: false,
+    crop: false
+});
 
-const selectFile = ref(null);
+const selectFile = ref<any>(null);
 const isSelecting = ref(false);
-const filePicker = ref(null);
-const uploadImage = ref(null);
-const form = ref(null);
+const filePicker = ref<any>(null);
+const uploadImage = ref<any>(null);
+const form = ref<any>(null);
 const uploading = ref(false);
 const cropDialog = ref(false);
 const cropImage = ref(null);
@@ -12,9 +24,8 @@ const emit = defineEmits([
     'preview',
     'uploaded'
 ]);
-const blobURL = ref(null);
-const props = defineProps(['class', 'color', 'hideButton', 'crop', 'cropRatio']);
-const customRatio = ref(null);
+const blobURL = ref<any>();
+const customRatio = ref<number>();
 const handleFileImport = () => {
     window.addEventListener("focus", () => {
         isSelecting.value = false;
@@ -23,10 +34,10 @@ const handleFileImport = () => {
         filePicker.value.click();
     }
 }
-const onFileChanged = (e) => {
+const onFileChanged = (e: any) => {
     selectFile.value = e.target.files.item(0);
     blobURL.value = window.URL.createObjectURL(selectFile.value);
-    useImage().compress(new Image(blobURL.value), 1, 1, (compressed) => {
+    useImage().compress(new Image(blobURL.value), 1, 1, (compressed: any) => {
         uploadImage.value = compressed;
     });
     emit('preview', blobURL.value);
@@ -44,12 +55,12 @@ const doUpload = async () => {
     emit('uploaded', response);
     uploading.value = false;
 }
-const cropChange = ($event) => {
+const cropChange = ($event: any) => {
     cropImage.value = $event;
 }
 const onCrop = () => {
     cropDialog.value = false;
-    useImage().compress(cropImage.value, 1, 1, (compressed) => {
+    useImage().compress(cropImage.value, 1, 1, (compressed: any) => {
         emit("preview", URL.createObjectURL(compressed));
         uploadImage.value = compressed;
         doUpload();
@@ -82,13 +93,13 @@ onMounted(() => {
                 accept="image/*"
                 @change="onFileChanged"
         >
-        <v-dialog v-model="cropDialog" width="auto" persistent="">
+        <v-dialog v-model="cropDialog" width="auto" persistent>
             <v-card width="350" min-height="200">
                 <v-card-text class="d-flex flex-column align-center">
                     <v-card width="300">
                         <UtilCropper :img="blobURL" :aspect-ratio="customRatio" @crop="cropChange"/>
                     </v-card>
-                    <v-radio-group v-model="customRatio" inline="" hide-details>
+                    <v-radio-group v-model="customRatio" inline hide-details>
                         <v-radio
                                 label="n:n"
                                 :value="null"
