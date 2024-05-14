@@ -5,7 +5,7 @@ interface Props {
   lists: Action[];
   item: any
 }
-const props = defineProps<Props>();
+ defineProps<Props>();
 </script>
 
 <template>

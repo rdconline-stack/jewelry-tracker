@@ -1,5 +1,7 @@
 {
   "en": {
+    "set": "Set",
+    "chart": "Chart",
     "current": "Current",
     "edit": "Edit",
     "quantity": "Quantity",
@@ -130,6 +132,8 @@
     "jewelryUpsert": "Jewelry Upsert"
   },
   "kh": {
+    "set": "កំណត់",
+    "chart": "ក្រាប",
     "current": "បច្ចុប្បន្ន",
     "edit": "កែប្រែ",
     "quantity": "ចំនួន",

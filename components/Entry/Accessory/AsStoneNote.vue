@@ -50,7 +50,7 @@ onMounted(() => {
             <v-col>
                 <v-btn
                     block
-                    text="បន្ថែមត្បូង"
+                    :text="$t('add')"
                     size="large"
                     variant="elevated"
                     append-icon="mdi-arrow-up-box"
@@ -62,7 +62,7 @@ onMounted(() => {
                 <v-btn
                     block
                     size="large"
-                    text="ទទួលត្បូងត្រលប់"
+                    :text="$t('return')"
                     variant="elevated"
                     append-icon="mdi-arrow-down-box"
                     :color="color.remainStone"
@@ -71,7 +71,7 @@ onMounted(() => {
             </v-col>
         </v-row>
     </v-list-item>
-    <v-list height="450" class="pa-0 overflow-y-auto">
+    <v-list height="500" class="pa-0 overflow-y-auto">
         <v-overlay
             :model-value="loading"
             contained
@@ -85,12 +85,12 @@ onMounted(() => {
         </v-overlay>
         <v-divider></v-divider>
         <template v-if="items.length === 0 && !loading">
-            <div
-                class="d-flex align-center font-weight-bold justify-center py-5 font-weight-light text-body-2 text-error"
-            >
-                គ្មានទិន្នន័យ
-                <v-icon>mdi-pin-off-outline</v-icon>
-            </div>
+	        <div>
+		        <UtilEmpty
+			        :title="$t('noData')"
+			        :size="100"
+		        />
+	        </div>
         </template>
         <v-divider></v-divider>
         <template v-if="items && items.length > 0" v-for="(item, i) in items">
@@ -176,7 +176,7 @@ onMounted(() => {
         >
             <EntryFormAddStoneNote
                 :is-remaining="isRemainingSelected"
-                @close="args => {
+                @close="() => {
                      dialog=false;
                      getStoneEntry();
                 }"
@@ -191,7 +191,7 @@ onMounted(() => {
                 text="តើអ្នកពិតជាងចង់លុប?"
                 type="error"
                 icon="mdi-cancel"
-                @confirm="arg=> {
+                @confirm="()=> {
                     onDelete();
                     dialogDelete = false;
                 }"
