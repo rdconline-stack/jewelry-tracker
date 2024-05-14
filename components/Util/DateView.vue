@@ -6,7 +6,7 @@ interface Props {
   format?: string;
   showDay?: boolean;
 }
-const props = defineProps<Props>()
+defineProps<Props>()
 </script>
 
 <template>

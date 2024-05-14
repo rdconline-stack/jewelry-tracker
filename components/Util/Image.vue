@@ -1,6 +1,18 @@
-<script setup>
-
-const props = defineProps(['width', 'height', 'size', 'src', 'aspectRatio', 'cover', 'border', 'dialog']);
+<script setup lang="ts">
+interface Props {
+    width?: number,
+    height?: number,
+    size?: number | string,
+    src?: string,
+    aspectRatio?: number | string,
+    cover?: boolean,
+    dialog?: boolean
+}
+const props = withDefaults(defineProps<Props>(), {
+    size: 0,
+    dialog: false,
+    src: ''
+});
 const getSrc = computed(() => {
   return useImageUrl(props.src, props.width || props.size || 0, props.height || props.size || 0);
 });
@@ -29,10 +41,9 @@ const getSrc = computed(() => {
         </v-img>
       </v-card>
     </template>
-    <template v-slot:default="{ isActive }">
+    <template #default="{ isActive }">
       <v-card width="850" v-if="src">
         <v-img
-
             :aspect-ratio="1"
             :src="getSrc || '/no-image.png'"
         ></v-img>

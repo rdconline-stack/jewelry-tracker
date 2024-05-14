@@ -4,7 +4,6 @@ import type {Action} from "~/types/action";
 import type {Pagination} from "~/types/pagination";
 import type {Header} from "~/types/type";
 
-await useStaff().list();
 const filter = useState('entryFilter');
 const loading = useState('entryLoading', () => false);
 

@@ -1,15 +1,15 @@
-<script setup>
+<script setup lang="ts">
 
-import {netLevels} from "~/types/util.ts";
+import {netLevels} from "~/types/util";
 
 const emit = defineEmits(['search']);
 defineProps({
     loading: Boolean
 })
 const jewelryTypes = useJewelry().types;
-const categories = await useJewelry().categories();
-const materials = await useMaterial().list();
-const customerGroups = await useCustomer().groupList();
+const categories = ref<any[]>([]);
+const materials = ref<any[]>([]);
+const customerGroups = ref<any[]>([]);
 const levels = netLevels;
 const serverFilter = ref({
     isManufacturing: null,
@@ -24,6 +24,11 @@ const serverFilter = ref({
 const onSearch = () => {
     emit('search', toRaw(serverFilter.value));
 };
+onMounted(async () => {
+    categories.value = (await useJewelry().categories()).value;
+    materials.value = (await useMaterial().list()).value;
+    customerGroups.value = (await useCustomer().groupList()).value;
+})
 </script>
 
 <template>
