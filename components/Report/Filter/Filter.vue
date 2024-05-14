@@ -39,10 +39,8 @@ const entryCategoryList = await useEntryCategory().list();
              v-if="filter.type === 'EMPLOYEE'"
         >
             <UtilPickStaff
-                label="ជ្រើសរើសជាង"
-                @select="arg => {
-
-        }"
+                label='ជ្រើសរើសជាង'
+               
             />
         </div>
         <div

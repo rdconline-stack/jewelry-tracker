@@ -1,17 +1,22 @@
 <script setup lang="ts">
-defineProps<{
+withDefaults(defineProps<{
     image?: string;
     title?: string;
     text?: string;
-}>()
+	size?: number;
+	width?:number;
+}>() , {
+	size: 200,
+	width: 250,
+})
 </script>
 
 <template>
     <v-empty-state
-        class="cursor-help"
         :image="image || '/no-data-search.jpg'"
-        size="200"
-        text-width="250"
+        class="cursor-help ma-0 pa-0"
+        :size="size"
+        :text-width="width"
     >
         <template v-slot:media>
             <v-img class="mb-8"></v-img>

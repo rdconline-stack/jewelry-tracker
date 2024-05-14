@@ -1,13 +1,11 @@
 <script setup lang="ts">
-interface Props {
-    entry: any;
-}
-
-const prop = defineProps<Props>();
-const emit = defineEmits(['close'])
-const entryCategoryMap = await useEntryCategoryMap();
-
 import Chart from "chart.js/auto";
+interface Props {
+    item: any;
+}
+defineProps<Props>();
+
+const emit = defineEmits(['close'])
 
 const res = ref<any>({
     data: {
@@ -23,13 +21,11 @@ const res = ref<any>({
 const colorize = () => {
     return (ctx: any) => {
         const v = res.value.data.labels[ctx.parsed.x];
-        const c = v < -5 ? '#D60000'
-            : v < 0 ? '#EF9A9A'
-                : v < 5 ? '#FFE0B2'
-                    : v < 12 ? '#C5E1A5'
-                        : '#0358B6';
-        
-        return c;
+	    return v < -5 ? '#D60000'
+	        : v < 0 ? '#EF9A9A'
+		        : v < 5 ? '#FFE0B2'
+			        : v < 12 ? '#C5E1A5'
+				        : '#0358B6';
     };
 };
 
@@ -107,21 +103,14 @@ onMounted(() => {
 
 <template>
     <v-card width="auto">
-        <v-card-title class="text-body-2">
+        <v-card-title class="text-body-2 d-flex ga-2">
             <v-icon>mdi-finance</v-icon>
-            <span>
-                ក្រាបដំណើរការបញ្ជី {{ entry.entryNumber }}
-                <v-chip
-                    size="small"
-                    class="font-weight-bold"
-                    :append-icon="entryCategoryMap[entry.categoryId].icon"
-                    :text="entryCategoryMap[entry.categoryId].title"
-                    :color="entryCategoryMap[entry.categoryId].color"
-                ></v-chip>
-            </span>
+            <div>
+                {{$t('chart') + ' ' + $t('progress')+ ' ' + $t('entry')}} <b>{{ item.entryNumber }}</b>
+            </div>
         </v-card-title>
         <v-divider></v-divider>
-        <v-card-text class="pa-2">
+        <v-card-text class="px-4">
             <v-sheet width="700">
                 <canvas id="testChart"></canvas>
             </v-sheet>
@@ -129,11 +118,11 @@ onMounted(() => {
         <v-divider></v-divider>
         <v-card-actions>
             <v-btn
-                text="close"
-                variant="flat"
+                :text="$t('close')"
                 color="error"
-                @click="emit('close')"
+                @click="emit('close', null)"
             ></v-btn>
+	        <v-spacer></v-spacer>
         </v-card-actions>
     </v-card>
 </template>

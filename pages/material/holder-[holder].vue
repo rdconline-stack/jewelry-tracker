@@ -201,6 +201,7 @@ onMounted(async () => {
 			>
 				<NuxtPage
 					:id="id"
+					:item="selectedData"
 					@change="changeDataPage"
 				></NuxtPage>
 				

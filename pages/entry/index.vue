@@ -1,42 +1,42 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 const categories = await useEntryCategory().list();
 
 </script>
 
 <template>
-    <div class="d-flex flex-row justify-space-between align-center pr-2">
-        <EntryFilter/>
-        <div>
-            <v-menu>
-                <template v-slot:activator="{props}">
-                    <v-btn v-bind="props" append-icon="mdi-arrow-down">
-                        {{ $t('addEntry') }}
-                    </v-btn>
-                </template>
-                <template #default>
-                    <v-list density="comfortable" class="pa-0">
-                        <v-list-item
-                                v-for="type in categories"
-                                class="text-body-2 "
-                                :to="`/entry/add?categoryId=${type.id}`"
-                        >
-                            <template #prepend>
-                                {{ type.title }}
-                            </template>
-                            <template #append>
-                                <v-icon
-                                        :color="type.color"
-                                >{{ type.icon }}
-                                </v-icon>
-                            </template>
-                        </v-list-item>
-                    </v-list>
-                </template>
-            </v-menu>
-        </div>
-    </div>
-    <v-divider></v-divider>
-    <EntryTable/>
+	<div class="d-flex flex-row justify-space-between align-center pr-2">
+		<EntryFilter/>
+		<div>
+			<v-menu>
+				<template v-slot:activator="{props}">
+					<v-btn append-icon="mdi-arrow-down" v-bind="props">
+						{{ $t('addEntry') }}
+					</v-btn>
+				</template>
+				<template #default>
+					<v-list class="pa-0" density="comfortable">
+						<v-list-item
+							v-for="type in categories"
+							:to="`/entry/add?categoryId=${type.id}`"
+							class="text-body-2 "
+						>
+							<template #prepend>
+								{{ type.title }}
+							</template>
+							<template #append>
+								<v-icon
+									:color="type.color"
+								>{{ type.icon }}
+								</v-icon>
+							</template>
+						</v-list-item>
+					</v-list>
+				</template>
+			</v-menu>
+		</div>
+	</div>
+	<v-divider></v-divider>
+	<EntryTable/>
 </template>
 
 <style scoped>

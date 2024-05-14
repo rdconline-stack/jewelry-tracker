@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import type {ActionButton, Header} from "~/types/type";
 
-defineProps<{ id?: number }>()
-const emit = defineEmits(['change'])
+const prop = defineProps<{
+	id?: number;
+	item?: any;
+}>();
+const emit = defineEmits(['change']);
+const itemComputed = computed(() => prop.item);
 const route = useRoute();
 const materialId = computed(() => parseInt(<string>route.query.materialId));
 const dialog = ref(false);
@@ -111,7 +115,7 @@ const onPrintData = () => {
 	alert('Print Transaction!')
 }
 const closeDialog = (event: any) => {
-	if(event){
+	if (event) {
 		loadItems();
 		emit('change', event);
 	}
@@ -158,6 +162,7 @@ onMounted(() => {
 						v-model="toggleButton"
 					>
 						<v-btn
+							:disabled="!itemComputed"
 							class="font-weight-bold"
 							v-for="action in actionMaterialButtons"
 							:title="action.title"
@@ -276,7 +281,7 @@ onMounted(() => {
 			max-width="400"
 		>
 			<MaterialDetailTransferOut
-				:material-id="materialId"
+				:item="itemComputed"
 				@close="closeDialog"
 			/>
 		</v-dialog>
@@ -288,7 +293,7 @@ onMounted(() => {
 		>
 			<MaterialFormStockItem
 				type="EDIT"
-				:material-id="materialId"
+				:item="itemComputed"
 				@close="closeDialog"
 			/>
 		</v-dialog>
