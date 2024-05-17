@@ -1,10 +1,10 @@
 <script setup lang="ts">
 interface Props {
-    class: string,
-    color: string,
-    hideButton: boolean,
-    crop: boolean,
-    cropRatio: number,
+    class?: string,
+    color?: string,
+    hideButton?: boolean,
+    crop?: boolean,
+    cropRatio?: number,
 }
 const props = withDefaults(defineProps<Props>(), {
     class: '',

@@ -22,11 +22,6 @@ const onCreateHolder = async (userId: number) => {
 		await getHolder()
 	}
 }
-const routeToAccount = async (userId: number) => {
-	navigateTo({
-		path: `/material/holder-${userId}/`
-	})
-}
 onMounted(async () => {
 	await getHolder();
 })
@@ -38,15 +33,10 @@ onMounted(async () => {
 		class="d-flex flex-wrap align-content-start align-baseline align-start ga-2 pa-2"
 		:height="$vuetify.display.height - 110"
 	>
-		<template v-if="accounts && accounts.length === 0 && !loading">
-			<UtilEmpty
-				:title="$t('noData')"
-			/>
-		</template>
 			<v-card
 				v-for="item in accounts"
 				:key="item.id"
-				:to="`/material/holder-${item.id}`"
+				:to="`/material/holder-${item.userId}`"
 				border
 				width="250"
 				max-height="80"

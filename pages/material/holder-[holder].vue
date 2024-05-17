@@ -93,7 +93,7 @@ onMounted(async () => {
 	<v-card elevation="0">
 		<v-card-text class="d-flex flex-row pa-0">
 			<v-sheet width="725">
-				<div v-if="account" class="d-flex bg-orange-lighten-4 flex-row align-center pa-2">
+				<div class="d-flex bg-orange-lighten-4 flex-row align-center pa-2">
 					<v-spacer></v-spacer>
 					
 					<v-btn-group

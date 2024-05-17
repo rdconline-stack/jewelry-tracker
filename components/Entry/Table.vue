@@ -88,7 +88,6 @@ const dialog = shallowRef<any>({
 	note: false,
 	jewelry: false,
 })
-const dialogReturn = ref(false);
 const dialogSwipe = ref(false);
 const dialogRemove = ref(false);
 const dialogSpare = ref(false);
@@ -145,16 +144,16 @@ const actions: Action[] = [
 			};
 		}
 	},
-	{
-		title: 'ដកគ្រឿងចេញ',
-		icon: 'mdi-transfer',
-		disableState: 'isClosed',
-		coverState: 'isClosed',
-		onChange(item: any) {
-			selectedItem.value = item;
-			dialogRemove.value = true;
-		}
-	},
+	// {
+	// 	title: 'ដកគ្រឿងចេញ',
+	// 	icon: 'mdi-transfer',
+	// 	disableState: 'isClosed',
+	// 	coverState: 'isClosed',
+	// 	onChange(item: any) {
+	// 		selectedItem.value = item;
+	// 		dialogRemove.value = true;
+	// 	}
+	// },
 	{
 		title: $t('jewelryUpsert'),
 		icon: 'mdi-transit-connection-horizontal',
@@ -461,18 +460,15 @@ onMounted(() => {
 					@close="closeDialog"
 				/>
 			</v-dialog>
-		</div>
-		<div>
 			<v-dialog
-				v-if="dialogReturn"
-				v-model="dialogReturn"
+				v-model="dialog.return"
 				width="auto"
 				persistent
 				no-click-animation
 			>
 				<EntryReturnMaterial
 					:item="selectedItem"
-					@close="dialogReturn=false"
+					@close="closeDialog"
 				/>
 			</v-dialog>
 		</div>

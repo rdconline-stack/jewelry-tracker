@@ -51,7 +51,7 @@ const categoryMaterialList = await useMaterial().listCategory(true);
 
 const onSubmit = async () => {
 	loading.value = true;
-	const res = await useMaterial().upsertHolderStock(submitData);
+	const res = await useMaterial().upsertHolderStock(submitData.value);
 	if (res) {
 		emit('close', res);
 	}
@@ -123,6 +123,7 @@ const onSubmit = async () => {
 				v-model.number="submitData.initialQuantity"
 				type="number"
 				hide-details
+				@focusin="$event.target.select()"
 			></v-text-field>
 		</v-card-text>
 		<v-divider></v-divider>
