@@ -1,5 +1,8 @@
 {
   "en": {
+    "stone": "Stone",
+    "areYouSure": "Are you sure",
+    "selectMaterialToUse": "Select Material To Use",
     "set": "Set",
     "chart": "Chart",
     "current": "Current",
@@ -132,6 +135,9 @@
     "jewelryUpsert": "Jewelry Upsert"
   },
   "kh": {
+    "stone": "ត្បូង",
+    "areYouSure": "បញ្ជាក់",
+    "selectMaterialToUse": "ជ្រើសរើសលោហះសម្រាប់ប្រើប្រាស់",
     "set": "កំណត់",
     "chart": "ក្រាប",
     "current": "បច្ចុប្បន្ន",

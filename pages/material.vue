@@ -6,7 +6,7 @@ const listAccount = await useMaterial().listHolder();
 const items = computed(() => {
 	if (route.params.holder) {
 		listAccount.value.map(m => {
-			accountMap[m.id] = m;
+			accountMap[m.userId] = m;
 		})
 		const id = ref<number>();
 		id.value = parseInt(<string>route.params.holder) ;
@@ -40,7 +40,7 @@ const items = computed(() => {
 		:items="items"
 	></v-breadcrumbs>
 	<v-divider></v-divider>
-	<NuxtPage/>
+	<NuxtPage />
 
 </template>
 

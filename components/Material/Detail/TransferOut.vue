@@ -16,7 +16,7 @@ const submitData = ref<any>({
 const onSubmit = async () => {
 	loading.value = true;
 	submitData.value.materialId = props.item.id;
-	const res = await useMaterial().createTransferMaterial(submitData);
+	const res = await useMaterial().createTransferMaterial(submitData.value);
 	if (res) {
 		emits('close', submitData);
 	}
