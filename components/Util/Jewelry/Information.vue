@@ -15,8 +15,8 @@ defineProps<Props>()
     >
         <div>
             <UtilImage
-                width="120"
-                height="80"
+                :width="120"
+                :height="80"
                 :cover="true"
                 :dialog="true"
                 :src="item.photoUrls"
