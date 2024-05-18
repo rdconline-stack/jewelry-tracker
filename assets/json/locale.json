@@ -1,5 +1,7 @@
 {
   "en": {
+    "print": "Print",
+    "spareEntry": "Spare Entry",
     "stone": "Stone",
     "areYouSure": "Are you sure",
     "selectMaterialToUse": "Select Material To Use",
@@ -135,6 +137,8 @@
     "jewelryUpsert": "Jewelry Upsert"
   },
   "kh": {
+    "print": "ព្រីន",
+    "spareEntry": "គ្រឿងសល់ក្នុងបញ្ជី",
     "stone": "ត្បូង",
     "areYouSure": "បញ្ជាក់",
     "selectMaterialToUse": "ជ្រើសរើសលោហះសម្រាប់ប្រើប្រាស់",

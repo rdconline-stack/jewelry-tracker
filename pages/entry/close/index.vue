@@ -35,11 +35,11 @@ const onSubmit = async () => {
 	submitData.value.entryId = parseInt(<string>query.id);
 	submitData.value.isClosed = true;
 	loading.value = true;
-	const res = await useEntry().toggleCloseProgress(submitData)
+	const res = await useEntry().toggleCloseProgress(submitData.value)
 	if (res) {
-		loading.value = false;
 		navigateTo('/entry');
 	}
+	loading.value = false;
 }
 </script>
 
@@ -59,7 +59,7 @@ const onSubmit = async () => {
 			<v-btn
 				variant="elevated"
 				append-icon="mdi-arrow-up-box"
-				text="បិតបញ្ជី"
+				:text="$t('closeEntry')"
 				color="indigo"
 				:loading="loading"
 				@click="onSubmit"
