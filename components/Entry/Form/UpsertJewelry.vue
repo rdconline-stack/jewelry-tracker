@@ -2,11 +2,10 @@
 import type {Header} from "~/types/type";
 
 interface Props {
-    item: any
+    entryId: number
 }
 
 const prop = defineProps<Props>();
-const emit = defineEmits(['close']);
 const headers = ref<Header[]>([
     {
         title: $t('index'),
@@ -28,8 +27,8 @@ const headers = ref<Header[]>([
 ])
 const serverItem = ref<any[]>();
 const loading = ref(false);
-const entryCategoryMap = await useEntryCategory().map();
-const materials = await useMaterial().list();
+const entryCategoryMap = ref<any>({});
+const materials = ref<any[]>([]);
 const sliceIndex = ref(-1);
 const inputWeightJeweller: any = ref(null);
 const pickingItem = ref<any>({
@@ -45,16 +44,16 @@ const pickingItem = ref<any>({
 const pickDialog = ref(false);
 const submit = ref<any>({
     photos: [],
-    details: [],
     materialCode: null,
     netLevel: null,
     categoryId: null,
     jewellerIds: null,
 });
 provide('submitEntry', submit);
+const entryDetails = inject('entryDetails');
 const fetchDetail = async () => {
     loading.value = true;
-    const data = await useEntry().detail({entryId: prop.item.id});
+    const data = await useEntry().findById({entryId: prop.item.id});
     if (data) {
         serverItem.value = data.map(d => {
             d.note = {description: ''}
@@ -112,11 +111,13 @@ const onAdd = () => {
 }
 onMounted(async () => {
     await fetchDetail();
-    submit.value.details = serverItem.value;
-    submit.value.materialCode = prop.item.materialCode;
-    submit.value.netLevel = prop.item.netLevel;
-    submit.value.categoryId = prop.item.categoryId;
-    submit.value.jewellerIds = prop.item.jewellerIds;
+    entryCategoryMap.value = (await useEntryCategory().map()).value;
+    materials.value = (await useMaterial().list());
+    // submit.value.details = serverItem.value;
+    // submit.value.materialCode = prop.item.materialCode;
+    // submit.value.netLevel = prop.item.netLevel;
+    // submit.value.categoryId = prop.item.categoryId;
+    // submit.value.jewellerIds = prop.item.jewellerIds;
     console.log(submit.value)
 })
 </script>
