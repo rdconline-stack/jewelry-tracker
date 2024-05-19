@@ -6,7 +6,6 @@ import type {Header} from "~/types/type";
 
 const filter = useState('entryFilter');
 const loading = useState('entryLoading', () => false);
-
 const headers = ref<Header[]>(
 	[
 		{
@@ -93,13 +92,16 @@ const dialog = shallowRef<any>({
 const dialogRemove = ref(false);
 const dialogAddWeightItem = ref(false);
 const dialogJewelry = ref(false);
+
 const actions: Action[] = [
+	
 	{
-		title: $t('print') + ' ' + $t('entry'),
+		title: $t('print'),
 		icon: 'mdi-printer',
 		disableState: 'isClosed',
 		coverState: 'isClosed',
 		onChange(item: any) {
+			selectedItem.value = item;
 			dialog.value = {
 				print: true
 			}
@@ -221,6 +223,11 @@ const actions: Action[] = [
 		}
 	}
 ];
+const print = () => {
+	dialog.value = {
+		print: true
+	}
+}
 const getTotalProgress = (finished: number, total: number) => {
 	return (finished / total) * 100;
 }
@@ -231,7 +238,7 @@ const progressColor = (percent: number) => {
 	if (percent < 55) {
 		return 'warning'
 	}
-	if (percent < 80) {
+	if (percent < 90) {
 		return 'orange-lighten-2';
 	}
 	return 'green'
@@ -425,7 +432,8 @@ onMounted(() => {
 				<UtilActions
 					:item="item"
 					:lists="actions"
-				/>
+				>
+				</UtilActions>
 			</template>
 			
 			<template #no-data>
@@ -514,7 +522,12 @@ onMounted(() => {
 				width="auto"
 				persistent
 				v-model="dialog.print"
-			></v-dialog>
+			>
+				<PrintEntry
+					:item="selectedItem"
+					@close="closeDialog"
+				></PrintEntry>
+			</v-dialog>
 		</div>
 		<!--		<div>-->
 		<!--			<v-dialog-->
