@@ -3,7 +3,7 @@ interface Props {
 	detail?: any;
 }
 
-const props = defineProps<Props>();
+defineProps<Props>();
 const submitData = inject<any>('submitData');
 const uploadedImage = (event: any) => {
 	if (event) {

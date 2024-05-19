@@ -6,7 +6,6 @@ import type {Header} from "~/types/type";
 
 const filter = useState('entryFilter');
 const loading = useState('entryLoading', () => false);
-
 const headers = ref<Header[]>(
 	[
 		{
@@ -87,15 +86,27 @@ const dialog = shallowRef<any>({
 	addWeight: false,
 	note: false,
 	jewelry: false,
+	cancelClosed: false,
+	print: false,
 })
-const dialogSwipe = ref(false);
 const dialogRemove = ref(false);
-const dialogSpare = ref(false);
 const dialogAddWeightItem = ref(false);
 const dialogJewelry = ref(false);
-const dialogCancelClosed = ref(false);
 
 const actions: Action[] = [
+	
+	{
+		title: $t('print'),
+		icon: 'mdi-printer',
+		disableState: 'isClosed',
+		coverState: 'isClosed',
+		onChange(item: any) {
+			selectedItem.value = item;
+			dialog.value = {
+				print: true
+			}
+		}
+	},
 	{
 		title: $t('chart') + ' ' + $t('progress'),
 		icon: 'mdi-fence',
@@ -164,28 +175,32 @@ const actions: Action[] = [
 			dialogJewelry.value = true;
 		}
 	},
+	// {
+	// 	title: 'បន្ថែមទម្ងន់គ្រឿងលើកញ្ចប់',
+	// 	icon: 'mdi-tooltip-check-outline',
+	// 	disableState: 'isClosed',
+	// 	coverState: 'isClosed',
+	// 	onChange(item: any) {
+	// 		selectedItem.value = item;
+	// 		dialog.value = {
+	// 			addWeight: true
+	// 		};
+	// 	}
+	// },
 	{
-		title: 'បន្ថែមទម្ងន់គ្រឿងលើកញ្ចប់',
-		icon: 'mdi-tooltip-check-outline',
-		disableState: 'isClosed',
-		coverState: 'isClosed',
-		onChange(item: any) {
-			selectedItem.value = item;
-			dialogAddWeightItem.value = true;
-		}
-	},
-	{
-		title: 'គ្រឿងផ្នែកសល់',
+		title: $t('spareEntry'),
 		icon: 'mdi-text-box-minus-outline',
 		disableState: 'isClosed',
 		coverState: 'isClosed',
 		onChange(item: any) {
 			selectedItem.value = item;
-			dialogSpare.value = true;
+			dialog.value = {
+				spare: true
+			};
 		}
 	},
 	{
-		title: 'បញ្ចប់បញ្ជី',
+		title: $t('closeEntry'),
 		icon: 'mdi-tooltip-check-outline',
 		enableState: 'isClosable',
 		coverState: 'isClosed',
@@ -201,11 +216,18 @@ const actions: Action[] = [
 		showState: 'isClosed',
 		enableState: 'isClosed',
 		onChange(item: any) {
-			dialogCancelClosed.value = true;
+			dialog.value = {
+				cancelClosed: true
+			};
 			selectedItem.value = item;
 		}
 	}
 ];
+const print = () => {
+	dialog.value = {
+		print: true
+	}
+}
 const getTotalProgress = (finished: number, total: number) => {
 	return (finished / total) * 100;
 }
@@ -216,7 +238,7 @@ const progressColor = (percent: number) => {
 	if (percent < 55) {
 		return 'warning'
 	}
-	if (percent < 80) {
+	if (percent < 90) {
 		return 'orange-lighten-2';
 	}
 	return 'green'
@@ -241,7 +263,9 @@ const cancelClosedEntry = async () => {
 		isClosed: false,
 	});
 	if (data) {
-		dialogCancelClosed.value = false;
+		dialog.value = {
+			cancelClosed: false
+		};
 		await loadItems();
 	}
 }
@@ -408,7 +432,8 @@ onMounted(() => {
 				<UtilActions
 					:item="item"
 					:lists="actions"
-				/>
+				>
+				</UtilActions>
 			</template>
 			
 			<template #no-data>
@@ -471,20 +496,49 @@ onMounted(() => {
 					@close="closeDialog"
 				/>
 			</v-dialog>
-		</div>
-		<div>
 			<v-dialog
-				v-if="dialogSwipe"
+				v-model="dialog.spare"
 				width="auto"
-				v-model="dialogSwipe"
 				persistent
 			>
-				<EntrySwipe/>
+				<EntrySpare
+					:item="selectedItem"
+					@close="closeDialog"
+				/>
+			</v-dialog>
+			<v-dialog
+				width="auto"
+				persistent
+				v-model="dialog.cancelClosed"
+			>
+				<UtilAskToDelete
+					v-if="selectedItem"
+					:text="`${$t('areYouSure')} ${$t('return')} ? ${selectedItem?.entryNumber}`"
+					@disprove.prevent="closeDialog"
+					@confirm="cancelClosedEntry"
+				/>
+			</v-dialog>
+			<v-dialog
+				width="auto"
+				persistent
+				v-model="dialog.print"
+			>
+				<PrintEntry
+					:item="selectedItem"
+					@close="closeDialog"
+				></PrintEntry>
 			</v-dialog>
 		</div>
-		<div>
-		
-		</div>
+		<!--		<div>-->
+		<!--			<v-dialog-->
+		<!--				v-if="dialogSwipe"-->
+		<!--				width="auto"-->
+		<!--				v-model="dialogSwipe"-->
+		<!--				persistent-->
+		<!--			>-->
+		<!--				<EntrySwipe/>-->
+		<!--			</v-dialog>-->
+		<!--		</div>-->
 		<div>
 			<v-dialog
 				v-if="dialogRemove"
@@ -498,22 +552,7 @@ onMounted(() => {
 				/>
 			</v-dialog>
 		</div>
-		<div>
-			<v-dialog
-				v-if="dialogSpare"
-				v-model="dialogSpare"
-				width="auto"
-				persistent
-			>
-				<EntrySpare
-					:item="selectedItem"
-					@close="()=> {
-                                    dialogSpare = false
-                                    loadItems()
-                                }"
-				/>
-			</v-dialog>
-		</div>
+		
 		<div>
 			<v-dialog
 				v-if="dialogAddWeightItem"
@@ -539,21 +578,6 @@ onMounted(() => {
 				<EntryFormUpsertJewelry
 					:item="selectedItem"
 					@close="dialogJewelry=false"
-				/>
-			</v-dialog>
-		</div>
-		<div>
-			<v-dialog
-				v-if="dialogCancelClosed"
-				width="auto"
-				persistent
-				v-model="dialogCancelClosed"
-			>
-				<UtilAskToDelete
-					v-if="selectedItem"
-					:text="`ពិតជាចង់លុបត្រលប់វិញ? ${selectedItem?.entryNumber}`"
-					@disprove.prevent="dialogCancelClosed = false"
-					@confirm="cancelClosedEntry"
 				/>
 			</v-dialog>
 		</div>

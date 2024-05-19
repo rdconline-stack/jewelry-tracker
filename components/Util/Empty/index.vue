@@ -13,8 +13,8 @@ withDefaults(defineProps<{
 
 <template>
     <v-empty-state
-        :image="image || '/no-data-search.jpg'"
-        class="cursor-help ma-0 pa-0"
+	    class="cursor-help ma-0 pa-0"
+	    :image="image || '/no-data-search.jpg'"
         :size="size"
         :text-width="width"
     >
