@@ -162,7 +162,7 @@ const onPickStaff = () => {
 										{{ item.profile.username }}
 									</strong>
 								</template>
-								
+
 								<template #append>
 									<v-avatar size="60">
 										<UtilImage

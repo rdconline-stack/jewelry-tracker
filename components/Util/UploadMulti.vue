@@ -1,11 +1,9 @@
 <script setup>
-
 const filePicker = ref(null);
 const isSelecting = ref(false);
 const uploadingImages = ref([]);
-const emit = defineEmits(['selected']);
-
-
+const emit = defineEmits(['selected', 'update:uploaded', 'update:remove']);
+defineProps(['noSelect', 'width'])
 const handleFileImport = () => {
     window.addEventListener("focus", () => {
         isSelecting.value = false;
@@ -46,12 +44,14 @@ const uploadImageAsMulti = (images = []) => {
                     img.uploadedUrl = url;
                     img.uploadingValue = 100;
                     img.uploading = false;
+                    emit('update:uploaded', url)
                 });
         }
     });
 }
 
 const onRemove = (i) => {
+    emit('update:remove', uploadingImages.value[i].uploadedUrl)
     uploadingImages.value.splice(i, 1)
 }
 
@@ -59,19 +59,20 @@ const onRemove = (i) => {
 </script>
 
 <template>
-    <v-dialog width="auto">
-        <template v-slot:activator="{props}">
-            <v-badge :content="uploadingImages.length">
-                <v-btn
-                    :text="$t('uploadImage')"
-                    append-icon="mdi-image-plus"
-                    variant="flat"
-                    v-bind="props"
-                ></v-btn>
-            </v-badge>
-        </template>
-        <template v-slot:default="{isActive}">
-            <v-card width="420">
+<!--    <v-dialog width="auto">-->
+<!--        <template v-slot:activator="{props}">-->
+<!--            <v-badge :content="uploadingImages.length">-->
+<!--                <v-btn-->
+<!--                    :text="$t('uploadImage')"-->
+<!--                    append-icon="mdi-image-plus"-->
+<!--                    variant="flat"-->
+<!--                    v-bind="props"-->
+<!--                ></v-btn>-->
+<!--            </v-badge>-->
+<!--        </template>-->
+<!--        <template v-slot:default="{isActive}">-->
+<!--        </template>-->
+            <v-card :width="width || 420">
                 <v-card-title class="text-body-1 font-weight-bold">{{$t('uploadPhotos')}}</v-card-title>
                 <v-divider></v-divider>
                 <v-card-text class="pa-2">
@@ -152,7 +153,7 @@ const onRemove = (i) => {
                     </v-list>
                 </v-card-text>
                 <v-divider></v-divider>
-                <v-card-actions>
+                <v-card-actions v-if="!noSelect">
                     <v-btn
                         block
                         variant="flat"
@@ -168,8 +169,7 @@ const onRemove = (i) => {
                     </v-btn>
                 </v-card-actions>
             </v-card>
-        </template>
-    </v-dialog>
+<!--    </v-dialog>-->
 </template>
 
 <style scoped>

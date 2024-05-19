@@ -42,14 +42,14 @@ const handlePagination = (event: any) => {
     onFetchData(filter);
 }
 onMounted(async () => {
-    customerMap.value = (await useCustomer().map()).value;
+    await useCustomer().list();
 })
 </script>
 
 <template>
     <v-data-table-server
         :headers="headers"
-        :height="(height || $vuetify.display.height - 180)"
+        :height="(height || $vuetify.display.height - 200)"
         :loading="loading"
         :items="jewelries"
         item-value="id"
@@ -100,7 +100,9 @@ onMounted(async () => {
         <template #item.code="{item}">
             <strong>{{ item.code }}</strong>
             <br>
-            <span>{{ customerMap[item.customerId]?.group }} - {{ customerMap[item.customerId]?.name }}</span>
+            <LogicCustomer :id="item.customerId" v-slot="{group, customerName}">
+                    <span>{{ group }} - {{ customerName }}</span>
+            </LogicCustomer>
         </template>
         <template #item.photo="{item}">
             <div class="d-flex flex-row justify-center my-1">

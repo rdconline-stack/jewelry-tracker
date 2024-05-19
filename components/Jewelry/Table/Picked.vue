@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import {useSum} from '@vueuse/math'
+import {useSum} from "@vueuse/math";
 
 defineEmits(['edit']);
-const customerMap = ref<any>({});
 const headers = ref<any[]>([
     {align: 'start', key: 'index', sortable: false},
     {align: 'start', key: 'code', sortable: false},
@@ -14,36 +13,35 @@ const headers = ref<any[]>([
 
 ])
 const loading = ref(false);
-const submit = inject<any>('submitEntry');
+const entryDetails = inject('entryDetails')
+const entryFormData = inject('entryFormData')
+
 const onRemove = (i: number) => {
-    submit.value.details.splice(i, 1)
+    entryDetails.value.splice(i, 1)
 }
 
 const totalSum = computed(() => {
-    if (submit.value.details) {
-        const sumWeight: Ref<number> = useSum(submit.value.details.map((j: any) => parseFloat(j.weightInit)));
+    if (entryDetails.value && entryDetails.value.length) {
+        const sumWeight: Ref<number> = useSum(entryDetails.value.map((j: any) => parseFloat(j.weightInit)));
         return sumWeight;
     }
     return 0;
 });
 const totalWeightSpare = computed(() => {
-    if (submit.value.details) {
-        const sumWeight: Ref<number> = useSum(submit.value.details.map((j: any) => parseFloat(j.weightSpare)));
+    if (entryDetails.value && entryDetails.value.length) {
+        const sumWeight: Ref<number> = useSum(entryDetails.value.map((j: any) => parseFloat(j.weightSpare)));
         return sumWeight;
     }
     return 0;
 });
 const totalWeightJeweller = computed(() => {
-    if (submit.value.details) {
-        const sumWeight: Ref<number> = useSum(submit.value.details.map((j: any) => parseFloat(j.weightJeweller)));
+    if (entryDetails.value && entryDetails.value.length) {
+        const sumWeight: Ref<number> = useSum(entryDetails.value.map((j: any) => parseFloat(j.weightJeweller)));
         return sumWeight;
     }
     return 0;
 });
 
-onMounted(async () => {
-    customerMap.value = (await useCustomer().map()).value;
-})
 </script>
 
 <template>
@@ -51,21 +49,23 @@ onMounted(async () => {
         <v-data-table-virtual
                 no-filter
                 :headers="headers"
-                :height="$vuetify.display.height - 200"
-                :items="submit.details || []"
+                class="fill-height"
+                :height="$vuetify.display.height - 180"
+                :items="<any[]>entryDetails || []"
         >
             <template #top>
                 <div class="pa-3 bg-indigo d-flex flex-row justify-space-between align-center">
                     <v-badge
-                            :content="submit.details?.length"
+                            :content="entryDetails?.length"
                             color="primary"
                     >
                         <v-icon size="30">mdi-text-box-outline</v-icon>
                     </v-badge>
                     <MaterialChip
-                            v-if="submit.details?.length && submit.materialCode"
-                            v-bind="submit"
+                            v-if="entryDetails?.length && entryFormData.materialCode"
                             class="ml-5"
+                            :material-code="entryFormData.materialCode"
+                            :net-level="entryFormData.netLevel"
                     />
                     <v-spacer></v-spacer>
                     <div>{{ $t('weightTotal') }}៖
@@ -84,12 +84,12 @@ onMounted(async () => {
                 {{ index + 1 }}.
             </template>
             <template #item.code="{item}">
-                <v-sheet width="160">
+                <v-sheet width="180">
                     <strong>{{ item.jewelryCode }}</strong>
                     <br>
-                    <span>{{
-                            customerMap[item.customerId]?.group
-                        }} - {{ customerMap[item.customerId]?.name }}</span>
+                    <LogicCustomer :id="item.customerId" v-slot="{group, customerName}">
+                        <span>{{group }} - {{ customerName }}</span>
+                    </LogicCustomer>
                 </v-sheet>
                 <MaterialChip v-bind="item" density="compact"/>
 
@@ -99,7 +99,7 @@ onMounted(async () => {
                     <UtilPhotos
                             :height="70"
                             :width="100"
-                            :src="(item.photoUrls || '').split(';')"
+                            :src="item.photoUrls"
                             :cover="true"
                     />
                 </div>
@@ -145,7 +145,6 @@ onMounted(async () => {
             <template #headers></template>
             <template #bottom>
                 <slot name="bottom"></slot>
-
             </template>
         </v-data-table-virtual>
     </div>
