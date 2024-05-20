@@ -93,7 +93,7 @@ export const formatError = (e: any) => {
 }
 export const getUserActions = async (event: any, userIds: number[]) => {
     try {
-        userIds = [...new Set(userIds.filter(ui => ui))];
+        userIds = [...new Set(userIds.filter(ui => ui && Number.isInteger(ui)))];
         if(userIds.length === 0) {
             return {
                 data: []

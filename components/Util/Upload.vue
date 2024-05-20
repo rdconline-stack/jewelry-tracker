@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import imageCompression from 'browser-image-compression';
+
 interface Props {
     class?: string,
     color?: string,
@@ -34,12 +36,15 @@ const handleFileImport = () => {
         filePicker.value.click();
     }
 }
-const onFileChanged = (e: any) => {
+const onFileChanged = async (e: any) => {
     selectFile.value = e.target.files.item(0);
     blobURL.value = window.URL.createObjectURL(selectFile.value);
-    useImage().compress(new Image(blobURL.value), 1, 1, (compressed: any) => {
-        uploadImage.value = compressed;
-    });
+    const options = {
+        maxSizeMB: 0.8,
+        maxWidthOrHeight: 1920,
+        useWebWorker: true,
+    }
+    uploadImage.value = await imageCompression(selectFile.value, options);
     emit('preview', blobURL.value);
     if (props.crop) {
         cropDialog.value = true;

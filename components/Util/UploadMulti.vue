@@ -1,4 +1,5 @@
 <script setup>
+import imageCompression from 'browser-image-compression';
 const filePicker = ref(null);
 const isSelecting = ref(false);
 const uploadingImages = ref([]);
@@ -12,23 +13,33 @@ const handleFileImport = () => {
         filePicker.value.click();
     }
 };
-const onFileChanged = (e) => {
+const onFileChanged = async (e) => {
+    const options = {
+        maxSizeMB: 0.8,
+        maxWidthOrHeight: 1920,
+        useWebWorker: true,
+    }
     const files = e.target.files;
     const fileArray = Array.from(files);
-    const images = fileArray.map((file) => {
-        const blobURL = window.URL.createObjectURL(file);
-        const img = {
-            preview: blobURL,
-            uploadingValue: 0,
-            uploading: false,
-            uploadedUrl: null,
-            formData: null
-        };
-        const formData = new FormData();
-        formData.append("file", file, file.name);
-        img.formData = formData;
-        return img;
-    });
+    const images = await Promise.all(fileArray.map(async (file) => {
+        try {
+            const compressedFile = await imageCompression(file, options);
+            const blobURL = window.URL.createObjectURL(compressedFile);
+            const img = {
+                preview: blobURL,
+                uploadingValue: 0,
+                uploading: false,
+                uploadedUrl: null,
+                formData: null
+            };
+            const formData = new FormData();
+            formData.append("file", compressedFile, file.name);
+            img.formData = formData;
+            return img;
+        } catch (error) {
+            console.log(error);
+        }
+    }));
     uploadingImages.value.push(
         ...images
     );
@@ -99,7 +110,7 @@ const onRemove = (i) => {
                     <v-sheet height="5"></v-sheet>
                     <v-list class="overflow-y-auto pa-0" border height="300">
                         <template v-if="uploadingImages.length === 0">
-                            <div class="d-flex align-center justify-center pa-2">{{ $t('emptyPhoto') }}</div>
+                            <UtilEmpty :size="150" title=" " text=" "/>
                         </template>
                         <template v-if="uploadingImages" v-for="(preview, i) in uploadingImages">
                             <v-list-item>

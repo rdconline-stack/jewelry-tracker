@@ -22,6 +22,7 @@
   "dependencies": {
     "@mdi/font": "^7.4.47",
     "@vueuse/math": "^10.9.0",
+    "browser-image-compression": "^2.0.2",
     "chart.js": "^4.4.2",
     "crypto-js": "^4.2.0",
     "image-blob-reduce": "^4.1.0",

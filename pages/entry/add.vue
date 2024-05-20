@@ -15,8 +15,9 @@ const entryFormData = ref<any>({
     details: [],
     materialCode: null,
     netLevel: null,
-    categoryId: entryCategory.categoryId,
+    categoryId: entryCategory.id,
     jewellerIds: null,
+    remark: null,
     note: {
         description: ''
     }
@@ -152,23 +153,33 @@ onMounted(() => {
                     <JewelryTablePicked
                             @edit="onPickItem(entryDetails[$event], $event)"
                     >
-                        <template #bottom>
-                            <v-btn
-                                    prepend-icon="mdi-read"
-                                    block
-                            >
-                                {{$t('ready')}}
+                        <template #bottom >
+                            <div class="d-flex align-end px-5 pb-2">
+                                <v-text-field
+                                        v-model="entryFormData.remark"
+                                        :label="$t('remark')"
+                                        density="comfortable"
+                                        variant="outlined"
+                                        hide-details
+                                />
+                                <v-spacer></v-spacer>
+                                <v-btn
+                                        prepend-icon="mdi-read"
+                                        :disabled="entryDetails.length < 1"
+                                >
+                                    {{ $t('ready') }}
 
-                                <v-dialog activator="parent" persistent max-width="340">
-                                    <template v-slot:default="{ isActive }">
-                                        <EntryFormSubmission
-                                                @cancel="isActive.value = false"
-                                        >
+                                    <v-dialog activator="parent" persistent max-width="340">
+                                        <template v-slot:default="{ isActive }">
+                                            <EntryFormSubmission
+                                                    @cancel="isActive.value = false"
+                                            >
 
-                                        </EntryFormSubmission>
-                                    </template>
-                                </v-dialog>
-                            </v-btn>
+                                            </EntryFormSubmission>
+                                        </template>
+                                    </v-dialog>
+                                </v-btn>
+                            </div>
                         </template>
                     </JewelryTablePicked>
                 </v-sheet>

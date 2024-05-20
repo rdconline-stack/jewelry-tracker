@@ -33,7 +33,7 @@ const onSubmit = async () => {
     const submitData = {
         categoryId: entrySubmitData.value.categoryId,
         jewellerIds: entrySubmitData.value.jewellerIds,
-        photoUrls: entrySubmitData.value.photos.map((ph: any) => ph.uploadedUrl).join(';'),
+        photoUrls: entrySubmitData.value.photos.map((ph: any) => ph).join(';'),
         materialCode: entrySubmitData.value.materialCode,
         netLevel: entrySubmitData.value.netLevel,
         details: entryDetails.value.map((dt: any) => {
@@ -46,6 +46,7 @@ const onSubmit = async () => {
             }
         })
     }
+    console.log(submitData, entrySubmitData.value)
     const res = await useEntry().add(submitData);
     loading.value = false
     if (res) {
