@@ -6,7 +6,8 @@ const prop = defineProps<{
 	item: any;
 }>();
 const emit = defineEmits(['close']);
-const entryCategoryMap = ref<any>({});
+const categoryEntryById = ref<any>({});
+const customerById = ref<any>();
 const loading = ref(false);
 const details = ref<any>();
 const fetchEntry = async () => {
@@ -20,27 +21,29 @@ const print = () => {
 	printElement('paper')
 }
 onMounted(async () => {
-	entryCategoryMap.value = (await useEntryCategory().map()).value;
+	customerById.value = (await useCustomer().map()).value;
+	categoryEntryById.value = (await useEntryCategory().map()).value;
 	await fetchEntry();
 })
 </script>
 
 <template>
-	<v-card width="850">
+	<v-card width="750">
 		<v-sheet class="pa-2 ma-2 border-dashed" rounded border>
 			<div id="paper">
-				<div class="text-body-2">
-					<div class="d-flex flex-row align-center justify-space-between">
-						<div class="d-flex flex-column ga-1">
+				<div class="text-caption">
+					<div class="d-flex flex-row justify-space-between text-caption">
+						<div class="d-flex flex-column  align-content-start ">
 							<div><span>Nº៖</span> <b>{{ item.entryNumber }}</b></div>
 							<div>{{ useDateFormat(item.createdAt, 'DD/MM/YYYY hh:mm a').value }}</div>
+							<div>{{ useDateFormat(new Date(), 'DD/MM/YYYY hh:mm a').value }} (PRINTED)</div>
 							<div><span>បង្កើតដោយ៖</span> <b>{{ item.createdByProfile.firstname }}
 								{{ item.createdByProfile.lastname }}</b></div>
 						</div>
-						<v-sheet width="130" class="d-flex flex-column justify-start align-end">
+						<v-sheet width="150" class="d-flex flex-column justify-start align-end">
 							<div class="flex-row w-100 d-flex justify-space-between">
 								<div>កញ្ចប់៖</div>
-								<div class="font-weight-bold">{{ item.weightInit }}</div>
+								<div>{{ item.weightInit }}</div>
 							</div>
 							<div class="flex-row w-100 d-flex justify-space-between">
 								<div>នៅជាង៖</div>
@@ -50,43 +53,187 @@ onMounted(async () => {
 								<div>នៅសល់៖</div>
 								<div class="font-weight-bold">{{ item.weightSpare }}</div>
 							</div>
+							<div class="flex-row w-100 d-flex justify-space-between">
+								<div>ជាង៖</div>
+								<div class="d-flex flex-column align-end">
+									<div
+										v-for="jewellerId in item.jewellerIds"
+										:key="jewellerId"
+									>
+										<LogicStaff :id="jewellerId" #="{fullName}">
+											{{ fullName }}
+										</LogicStaff>
+									</div>
+								</div>
+							</div>
 						</v-sheet>
 					</div>
-					<h3 class="text-capitalize text-center">{{ entryCategoryMap[item?.categoryId]?.title }}</h3>
-					<div class="mt-4">
+					<h3 class="text-capitalize text-center">{{ categoryEntryById[item?.categoryId]?.title }}</h3>
+					<div class="mt-2">
 						<table class="w-100">
 							<tr>
+								<th>Nº</th>
+								<th>រូបភាព</th>
 								<th>ពត៏មានគ្រឿង</th>
-								<th>ទម្ងន់យកទៅ</th>
-								<th>Country</th>
+								<th>ទម្ងន់ផ្តល់អោយជាង</th>
+								<th>ទទួលបាន</th>
 							</tr>
 							<tr
 								v-for="(item, index) in details"
 								:key="index"
 							>
-								<td width="350">
-									<div class="d-flex flex-row align-center justify-center">
+								<td width="20" class="text-center pa-1">{{ index + 1 }}</td>
+								<td class="text-center" width="130">
+									<v-img
+										v-if="item.photoUrls"
+										:width="120"
+										:height="90"
+										:src="useImageUrl(item.photoUrls, 300, 0)"
+									/>
+									<v-sheet height="90" v-else>
+									
+									</v-sheet>
+								</td>
+								<td width="330">
+									<div class="d-flex flex-row justify-center">
 										
-										<v-sheet class="pr-2">
-											<UtilImage
-												v-if="item.photoUrls"
-												:width="80"
-												:height="80"
-												:src="item.photoUrls"
-											/>
-										</v-sheet>
-										
-										<div class="flex-fill d-flex flex-column ga-1 align-start justify-start">
-											<div><span>កូដគ្រឿង៖</span> <b>{{item.jewelryCode}}</b></div>
-											<div><span>ទឹក៖</span> <b>{{item.materialCode}}-{{item.netLevel}}% </b> <span>,ទម្ងន់៖ </span><b>{{item.weightInit}}</b></div>
+										<div class="flex-fill d-flex flex-column align-start justify-start">
+											<div>
+												<span>ប្រភេទ៖</span>
+												<b>{{ item.referenceManufacturingId ? 'ផលិត(លេខពុម្ភ)' : 'ជួសជុល' }}</b>
+											</div>
+											<div><span>អតិថិជន៖</span>
+												<b>{{
+														customerById[item?.customerId]?.group
+													}}-{{ customerById[item?.customerId]?.name }}</b>
+											</div>
+											<div><span>កូដ៖</span> <b>{{ item.jewelryCode }}</b></div>
+											<div>
+												<span>ទឹក៖</span> <b>{{ item.materialCode }}-{{ item.netLevel }}% </b>
+												<span v-if="item.grade || item.size"> ,កម្រិត៖ </span><b
+												v-if="item.grade">{{ item.grade }}</b><b
+												v-if="item.size">-{{ item.size }}</b>
+											
+											</div>
+											<div><span>ទម្ងន់៖ </span><b>{{ item.weightInit }}</b></div>
+											<div>
+												<span class="text-caption">{{ item.notes[0]?.description }}</span>
+											</div>
 										</div>
 									</div>
-									
+								
 								</td>
-								<td></td>
-								<td>Germany</td>
+								<td height="10" width="200">
+									<div class="d-flex flex-column h-100 ga-1 align-start  justify-start">
+										<div>ជាង៖ <b>{{ item.weightJeweller }}</b>
+											,<span>សល់៖ {{ item.weightSpare }}</span></div>
+										<div>1)............(....../......)</div>
+										<div>2)............(....../......)</div>
+										<div>3)............(....../......)</div>
+									</div>
+								</td>
+								<td width="80"></td>
 							</tr>
 						</table>
+					</div>
+					<div class="d-print-block d-none" id="break_page">
+						<h4 class="pt-1">កត់ត្រាបញ្ជី</h4>
+						<div class=" d-flex flex-row ga-1">
+							<div class="w-100">
+								<div class="text-center">បន្ថែម</div>
+								<table class="w-100">
+									<tr>
+										<th>Nº</th>
+										<th>ទម្ងន់</th>
+										<th>បរិយាយ</th>
+										<th>កាលបរិច្ឆេទ</th>
+									</tr>
+									<tr>
+										<td width="20" height="25" class="text-center">1</td>
+										<td width="80"></td>
+										<td width="85"></td>
+										<td class="text-center">/</td>
+									</tr>
+									<tr>
+										<td width="20" height="25" class="text-center">2</td>
+										<td></td>
+										<td></td>
+										<td class="text-center">/</td>
+									</tr>
+									<tr>
+										<td width="20" height="25" class="text-center">3</td>
+										<td></td>
+										<td></td>
+										<td class="text-center">/</td>
+									</tr>
+									<tr>
+										<td width="20" height="25" class="text-center">4</td>
+										<td></td>
+										<td></td>
+										<td class="text-center">/</td>
+									</tr>
+								</table>
+							</div>
+							<div class="w-100">
+								<div class="text-center">ទទួល</div>
+								<table class="w-100">
+									<tr>
+										<th>Nº</th>
+										<th>ទម្ងន់</th>
+										<th>បរិយាយ</th>
+										<th>កាលបរិច្ឆេទ</th>
+									</tr>
+									<tr>
+										<td width="20" height="25" class="text-center">1</td>
+										<td width="80"></td>
+										<td width="85"></td>
+										<td class="text-center">/</td>
+									</tr>
+									<tr>
+										<td width="20" height="25" class="text-center">2</td>
+										<td></td>
+										<td></td>
+										<td class="text-center">/</td>
+									</tr>
+									<tr>
+										<td width="20" height="25" class="text-center">3</td>
+										<td></td>
+										<td></td>
+										<td class="text-center">/</td>
+									</tr>
+									<tr>
+										<td width="20" height="25" class="text-center">4</td>
+										<td></td>
+										<td></td>
+										<td class="text-center">/</td>
+									</tr>
+								</table>
+							</div>
+						
+						</div>
+					</div>
+					<div class="d-print-block d-none" id="break_page">
+						<h4 class="pt-1">សរុប៖</h4>
+						<div>
+							<table class="w-100">
+								<tr>
+									<th>ទម្ងន់គ្រឿង</th>
+									<th>នៅសល់</th>
+									<th>ថែម</th>
+									<th>ទទួលដុំ</th>
+									<th>កំទេច</th>
+									<th class="text-error">បាត់</th>
+								</tr>
+								<tr>
+									<td height="25"></td>
+									<td></td>
+									<td width="80"></td>
+									<td></td>
+									<td></td>
+									<td width="80"></td>
+								</tr>
+							</table>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -104,6 +251,7 @@ onMounted(async () => {
 				append-icon="mdi-printer"
 				color="primary"
 				:text="$t('print')"
+				:loading="loading"
 				@click.prevent="print"
 			></v-btn>
 		</v-card-actions>
@@ -114,11 +262,30 @@ onMounted(async () => {
 table, th, td {
 	border: 1px solid grey;
 	border-collapse: collapse;
+	@media print {
+		font-size: 10px;
+		
+	}
 }
 
 th, td {
-	padding-left: 5px;
-	padding-top: 5px;
-	padding-bottom: 5px;
+	padding-left: 3px;
+	padding-top: 3px;
+	padding-bottom: 3px;
+	
+	
 }
+
+tr {
+	@media print {
+		page-break-inside: avoid;
+	}
+}
+
+#break_page {
+	@media print {
+		page-break-inside: avoid;
+	}
+}
+
 </style>

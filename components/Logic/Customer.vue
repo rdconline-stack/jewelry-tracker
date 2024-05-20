@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const props = defineProps(['id']);
-const customerMap = useState('customerMap');
 const groupMap = useState('customerGroupMap');
+const customerMap = useState<any>('customerMap');
 const name = computed(() => {
     return (customerMap?.value[props.id]?.name || '');
 });

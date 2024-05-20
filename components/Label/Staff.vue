@@ -4,7 +4,8 @@ interface Props {
     variant?: 'tonal' | 'elevated'
 }
 
-const props = defineProps<Props>();
+defineProps<Props>();
+const staffMap = useState<any>('staffMap');
 </script>
 
 <template>
