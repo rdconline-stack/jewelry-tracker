@@ -13,13 +13,10 @@ const srcArray = computed(() => {
     if (!props.src) {
         return [];
     }
-    let imageArray = [];
     if (Array.isArray(props.src)) {
-        imageArray = props.src.filter((s: string) => s);
-    } else {
-        imageArray = props.src.split(';').filter((s: string) => s)
+        return props.src.filter((s: string) => s);
     }
-    return imageArray;
+    return props.src.split(';').filter((s: string) => s);
 })
 </script>
 
@@ -30,6 +27,7 @@ const srcArray = computed(() => {
                     :width="<number>width"
                     :height="<number>height"
                     v-bind="props"
+                    :disabled="srcArray.length < 1"
             >
                 <UtilImage
                         aspect-ratio="1"

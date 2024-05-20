@@ -2,7 +2,6 @@
 
 const shareFilter = useState<any>('entryFilter', () => {
 });
-const entryCategories = ref<any[]>([]);
 const filter = ref<any>({
     isClosed: false,
     categoryId: null,
@@ -10,16 +9,14 @@ const filter = ref<any>({
     search: null,
 });
 const entryLoading = useState('entryLoading', () => false);
-
+const emit = defineEmits(['search']);
 const onSearch = () => {
     shareFilter.value = {
         ...shareFilter.value,
         ...filter.value
     };
+    emit('search', shareFilter.value);
 }
-onMounted(async () => {
-    entryCategories.value = (await useEntryCategory().list()).value;
-})
 
 </script>
 
@@ -32,32 +29,34 @@ onMounted(async () => {
                 v-model="filter.isClosed"
         ></v-checkbox>
         <v-sheet width="250">
-            <v-select
-                    variant="outlined"
-                    density="comfortable"
-                    hide-details
-                    clearable
-                    class="text-caption"
-                    :label="$t('entryCategory')"
-                    :items="entryCategories"
-                    v-model="filter.categoryId"
-                    item-value="id"
-            >
-                <template #selection="{item}">
-                    <v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
-                    <span>&nbsp;{{ item.raw.title }}</span>
-                </template>
-                <template #item="{item, props}">
-                    <v-list-item v-bind="props">
-                        <template #prepend>
-                            <v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
-                        </template>
-                        <template #title>
-                            {{ item.raw.title }}
-                        </template>
-                    </v-list-item>
-                </template>
-            </v-select>
+            <LogicEntryCategory v-slot="{categories}">
+                <v-select
+                        variant="outlined"
+                        density="comfortable"
+                        hide-details
+                        clearable
+                        class="text-caption"
+                        :label="$t('entryCategory')"
+                        :items="categories"
+                        v-model="filter.categoryId"
+                        item-value="id"
+                >
+                    <template #selection="{item}">
+                        <v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
+                        <span>&nbsp;{{ item.raw.title }}</span>
+                    </template>
+                    <template #item="{item, props}">
+                        <v-list-item v-bind="props">
+                            <template #prepend>
+                                <v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
+                            </template>
+                            <template #title>
+                                {{ item.raw.title }}
+                            </template>
+                        </v-list-item>
+                    </template>
+                </v-select>
+            </LogicEntryCategory>
         </v-sheet>
         <v-sheet width="320">
             <UtilPickStaff

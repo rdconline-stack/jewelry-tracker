@@ -74,7 +74,6 @@ const itemsPerPage = ref(25);
 const serverPagination = ref<Pagination | any>({});
 const serverItems = ref<any[]>([]);
 const serverSummary = ref<any>({});
-const entryCategoryMap = await useEntryCategory().map();
 const selectedItem = ref<any>(null);
 const dialog = shallowRef<any>({
 	graph: false,
@@ -272,6 +271,7 @@ const cancelClosedEntry = async () => {
 const handlerPagination = (event: any) => {
 	filter.value = useUtil().handlePageChange(event, filter.value);
 	loadItems();
+	console.log('stacked called?')
 }
 const closeDialog = (event: any) => {
 	if (event) {
@@ -289,12 +289,15 @@ const closeDialog = (event: any) => {
 		jewelry: false,
 	}
 }
-onMounted(() => {
-	watchEffect(() => {
-		if (filter.value) {
-			loadItems();
-		}
-	});
+// onMounted(() => {
+// 	watchEffect(() => {
+// 		if (filter.value) {
+// 			loadItems();
+// 		}
+// 	});
+// })
+defineExpose({
+	loadItems
 })
 </script>
 
@@ -352,57 +355,19 @@ onMounted(() => {
 				<div class="d-flex justify-center pa-1">
 					<UtilPhotos
 						v-if="value"
-						:src="value.split(';')"
+						:src="value"
 					/>
 				</div>
 			
 			</template>
-			<template #item.jewellerIds="{item}">
-				<div class="d-flex justify-end" v-if="item.jewellerIds && item.jewellerIds.length">
-					<LabelStaff
-						:staffs="item.jewellerIds"
-					/>
+			<template #item.jewellerIds="{value}">
+				<div class="d-flex justify-end" v-if="value && value.length">
+					<LabelStaff :staffs="value"/>
 				</div>
-			</template>
-			<template #item.detail="{item}">
-				<v-dialog width="auto">
-					<template #activator="{props}">
-						<v-btn
-							variant="text"
-							append-icon="mdi-information-variant"
-							v-bind="props"
-						>
-							Detail
-						</v-btn>
-					</template>
-					<template #default="{isActive}">
-						<v-card width="1000">
-							<v-card-title class="text-body-2">{{ item.entryNumber }}</v-card-title>
-							<v-divider></v-divider>
-							<v-card-text class="pa-1">
-								<JewelryTableDetailByEntry
-									:items="item"
-									:height="550"
-								/>
-							</v-card-text>
-							<v-divider></v-divider>
-							<v-card-actions>
-								<v-btn
-									@click="()=>{
-                                          isActive.value = false
-                                     }"
-									variant="text"
-									color="warning"
-									text="close"
-								></v-btn>
-							</v-card-actions>
-						</v-card>
-					</template>
-				</v-dialog>
 			</template>
 			<template #item.materialCode="{item}">
 				<UtilMaterialView
-					v-if="entryCategoryMap[item.categoryId]?.isMaterialStrict"
+					v-if="item.materialCode"
 					:code="item.materialCode"
 					:level="item.netLevel"
 				/>

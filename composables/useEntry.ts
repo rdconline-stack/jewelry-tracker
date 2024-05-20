@@ -25,7 +25,7 @@ export const useEntry = () => {
         });
     };
     const findById = async (filter: { entryId: number }): Promise<any[]> => {
-        return await useAuthFetch<any[]>('/api/entry_find_by_id', {
+        return await useAuthFetch<any>('/api/entry_find_by_id', {
             params: filter
         });
     };
