@@ -3,7 +3,9 @@
 import type {Action} from "~/types/action";
 import type {Pagination} from "~/types/pagination";
 import type {Header} from "~/types/type";
-
+import EntryGraph from "./Graph/index.vue"
+import EntryNote from "./Note/index.vue"
+import PrintEntry from "../Print/Entry.vue";
 const filter = useState('entryFilter');
 const loading = useState('entryLoading', () => false);
 const headers = ref<Header[]>(
@@ -75,6 +77,7 @@ const serverPagination = ref<Pagination | any>({});
 const serverItems = ref<any[]>([]);
 const serverSummary = ref<any>({});
 const selectedItem = ref<any>(null);
+const dialogComponent = shallowRef();
 const dialog = shallowRef<any>({
 	graph: false,
 	accessory: false,
@@ -102,8 +105,9 @@ const actions: Action[] = [
 		onChange(item: any) {
 			selectedItem.value = item;
 			dialog.value = {
-				print: true
+				graph: true
 			}
+			dialogComponent.value = PrintEntry;
 		}
 	},
 	{
@@ -116,6 +120,7 @@ const actions: Action[] = [
 			dialog.value = {
 				graph: true
 			}
+			dialogComponent.value = EntryNote;
 		}
 	},
 	{
@@ -414,10 +419,11 @@ defineExpose({
 				persistent
 				no-click-animation
 			>
-				<EntryGraph
-					:item="selectedItem"
-					@close="closeDialog"
-				/>
+<!--				<EntryGraph-->
+<!--					:item="selectedItem"-->
+<!--					@close="closeDialog"-->
+<!--				/>-->
+					<component :is="dialogComponent" :item="selectedItem" @close="closeDialog"/>
 			</v-dialog>
 			<v-dialog
 				v-model="dialog.note"
