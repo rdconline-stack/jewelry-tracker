@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {useSum} from "@vueuse/math";
-
+defineProps(['minusHeight']);
 defineEmits(['edit']);
 const headers = ref<any[]>([
     {align: 'start', key: 'index', sortable: false},
@@ -50,7 +50,7 @@ const totalWeightJeweller = computed(() => {
                 no-filter
                 :headers="headers"
                 class="fill-height"
-                :height="$vuetify.display.height - 180"
+                :height="$vuetify.display.height - (minusHeight || 180)"
                 :items="<any[]>entryDetails || []"
         >
             <template #top>

@@ -45,7 +45,11 @@ const srcArray = computed(() => {
                         <v-carousel-item
                                 :src="useImageUrl(s, 0, 0)"
                                 :lazy-src="useImageUrl(s, <number>width, <number>height)"
-                        ></v-carousel-item>
+                        >
+                            <template #default>
+                                <slot name="action" :url="s"></slot>
+                            </template>
+                        </v-carousel-item>
                     </template>
                 </v-carousel>
             </v-card>

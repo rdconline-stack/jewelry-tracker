@@ -3,13 +3,22 @@ const props = defineProps(['id']);
 const groupMap = useState('customerGroupMap');
 const customerMap = useState<any>('customerMap');
 const name = computed(() => {
-    return (customerMap?.value[props.id]?.name || '');
+    if(customerMap && customerMap.value) {
+        return (customerMap.value[props.id]?.name || '');
+    }
+    return '';
 });
 const group = computed(() => {
-    return (customerMap?.value[props.id]?.group || '');
+    if(customerMap && customerMap.value) {
+        return (customerMap.value[props.id]?.group || '');
+    }
+    return '';
 });
 const groupColor = computed(() => {
-    return (groupMap?.value[group]?.color || '');
+    if(groupMap && groupMap.value) {
+        return (groupMap.value[group]?.color || '');
+    }
+    return '';
 })
 </script>
 <template>
