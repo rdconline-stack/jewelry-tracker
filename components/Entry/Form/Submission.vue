@@ -82,15 +82,6 @@ const onSubmit = async () => {
                         @update:remove="onRemovePhoto"
                 />
             </v-sheet>
-            <v-sheet class="pt-5">
-                <v-textarea
-                    v-if="entrySubmitData && entrySubmitData.note"
-                    v-model="entrySubmitData.note.description"
-                    rows="2"
-                    variant="outlined"
-                    :label="$t('note')"
-                />
-            </v-sheet>
         </div>
         <v-card-actions>
             <v-btn variant="tonal" color="warning" @click="$emit('cancel')">

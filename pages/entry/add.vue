@@ -154,14 +154,16 @@ onMounted(() => {
                             @edit="onPickItem(entryDetails[$event], $event)"
                     >
                         <template #bottom >
-                            <div class="d-flex align-end px-5 pb-2">
-                                <v-text-field
-                                        v-model="entryFormData.remark"
-                                        :label="$t('remark')"
-                                        density="comfortable"
-                                        variant="outlined"
-                                        hide-details
-                                />
+                            <div class="d-flex align-center px-5 pb-2">
+                                <v-sheet width="500">
+                                    <v-text-field
+                                            v-model="entryFormData.remark"
+                                            :label="$t('remark')"
+                                            density="comfortable"
+                                            variant="outlined"
+                                            hide-details
+                                    />
+                                </v-sheet>
                                 <v-spacer></v-spacer>
                                 <v-btn
                                         prepend-icon="mdi-read"

@@ -9,7 +9,8 @@ const emit = defineEmits([
 const props = defineProps<{
     item: any,
     weightJeweller: number | string,
-    description: string
+    description: string,
+    loading: boolean
 }>();
 const inputWeightJeweller: any = ref(null);
 const weightSpare = computed(() => {
@@ -91,6 +92,7 @@ onMounted(() => {
                     :text="$t('addToList')"
                     color="indigo"
                     :disabled="weightSpare < 0"
+                    :loading="loading"
                     @click.once="$emit('add')"
             ></v-btn>
         </v-card-actions>
