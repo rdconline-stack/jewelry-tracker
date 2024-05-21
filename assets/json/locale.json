@@ -1,5 +1,12 @@
 {
   "en": {
+    "debris": "Debris",
+    "loss": "Loss",
+    "byEntry": "By Entry",
+    "byStaff": "By Staff",
+    "month": "Month",
+    "week": "Week",
+    "day":"Day",
     "print": "Print",
     "spareEntry": "Spare Entry",
     "stone": "Stone",
@@ -137,6 +144,13 @@
     "jewelryUpsert": "Jewelry Upsert"
   },
   "kh": {
+    "debris": "កម្ទេច",
+    "loss": "បាត់បង់",
+    "byEntry": "តាមរយះបញ្ជី",
+    "byStaff": "តាមរយះបុគ្គលិក",
+    "month": "ខែ",
+    "week": "សប្តាហ៍",
+    "day": "ថ្ងៃ",
     "print": "ព្រីន",
     "spareEntry": "គ្រឿងសល់ក្នុងបញ្ជី",
     "stone": "ត្បូង",
