@@ -3,9 +3,9 @@
 </script>
 
 <template>
-<div>
-	Entry
-</div>
+	<div>
+		Entry
+	</div>
 </template>
 
 <style scoped>
