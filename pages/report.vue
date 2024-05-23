@@ -14,9 +14,14 @@ const reports = ref<any[]>([
 		title: $t('entry'),
 		link: '/report/entry',
 		icon: 'clipboard-text-search-outline'
+	},
+	{
+		title: $t('jewelry'),
+		link: '/report/jewelry',
+		icon: 'sitemap'
 	}
 ]);
-const date = ref<string>('aDay');
+const date = ref<string>('week');
 </script>
 <template>
 	<div>
@@ -30,7 +35,7 @@ const date = ref<string>('aDay');
 			>
 				<v-btn
 					block
-					class="h-100 text-body-2"
+					class="h-100 text-body-1 font-weight-bold"
 					variant="text"
 					:append-icon="`mdi-${report.icon}`"
 					:to="report.link"
@@ -66,6 +71,9 @@ const date = ref<string>('aDay');
 			</v-btn-toggle>
 			<div>
 				<v-btn
+					color="success"
+					variant="tonal"
+					class="font-weight-bold"
 					:text="$t('filter')"
 					append-icon="mdi-filter"
 				></v-btn>
@@ -76,7 +84,7 @@ const date = ref<string>('aDay');
 			:height="$vuetify.display.height - 191"
 			class="overflow-y-auto"
 		>
-			<NuxtPage />
+			<NuxtPage keepalive />
 		</v-sheet>
 	</div>
 </template>

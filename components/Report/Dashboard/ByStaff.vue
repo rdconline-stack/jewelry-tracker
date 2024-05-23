@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import Chart from "chart.js/auto";
+import {sampleStaffs} from "~/types/report";
 
 const prop = withDefaults(defineProps<{
-		items: any,
+		items?: any,
+		border?: boolean
 	}>(),
 	{
+		border: true,
 		items: ref<any>({
 			data: {
-				labels: ['ថៃ', 'ថេង', 'គីមហាប់', 'ទេព', 'លីម', 'ណែត', 'ម៉ារ៉ាឌី', 'ហៀប', 'រុន', 'ម៉េងទាង', 'ឡុង', 'សៅវឌី', 'ហេង', 'សុវណ្ណះ', 'រ៉េត', 'លាងលី', 'ធី', 'ចន្ថា', 'សិដ្ឋ', 'ដេត', 'សុផាណាល់', 'រស្មី', 'សំណាង', 'សំណាង', 'ចក', 'ភក្តី'],
+				labels: sampleStaffs,
 				datasets: [
 					{
 						label: $t('weight'),
@@ -80,7 +83,7 @@ const config: any = {
 		
 		elements: {
 			point: {
-				// backgroundColor: colorize(),
+				
 				radius: adjustRadiusBasedOnData,
 				hoverRadius: 0
 			}
@@ -123,7 +126,7 @@ onMounted(() => {
 </script>
 
 <template>
-	<v-sheet width="947" border>
+	<v-sheet height="400" min-width="780" :border="border">
 		<canvas id="staffChart"></canvas>
 	</v-sheet>
 </template>
