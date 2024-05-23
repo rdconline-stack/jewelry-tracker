@@ -1,5 +1,8 @@
 {
   "en": {
+    "average": "Average",
+    "total": "Total",
+    "activeStaffEntry": "Active Staff Entry",
     "debris": "Debris",
     "loss": "Loss",
     "byEntry": "By Entry",
@@ -88,7 +91,7 @@
     "balance": "Balance",
     "delete": "Delete",
     "index": "Nº",
-    "itemsPerPageText": "items per page",
+    "itemsPerPageText": "Items Per Page",
     "jewelryType": "Jewelry Type",
     "jeweller": "Jeweller",
     "entry": "Entry",
@@ -144,6 +147,9 @@
     "jewelryUpsert": "Jewelry Upsert"
   },
   "kh": {
+    "average": "ជាមធ្យម",
+    "total": "សរុប",
+    "activeStaffEntry": "បុគ្គលិកសកម្មលើបញ្ជី",
     "debris": "កម្ទេច",
     "loss": "បាត់បង់",
     "byEntry": "តាមរយះបញ្ជី",
@@ -232,7 +238,7 @@
     "delete": "លុប",
     "balance": "តុល្យភាព",
     "index": "ល.រ",
-    "itemsPerPageText": "ក្នុង១ទំព័រ",
+    "itemsPerPageText": "ទិន្នន័យ ក្នុង១ទំព័រ",
     "jewelryType": "ប្រភេទគ្រឿង",
     "jeweller": "ជាង",
     "entry": "បញ្ជីការងារ",

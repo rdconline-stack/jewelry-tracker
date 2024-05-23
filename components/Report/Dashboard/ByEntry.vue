@@ -2,7 +2,7 @@
 import Chart from "chart.js/auto";
 
 const prop = withDefaults(defineProps<{
-		items: any,
+		items?: any,
 	}>(),
 	{
 		items: ref<any>({
@@ -83,7 +83,7 @@ onMounted(() => {
 </script>
 
 <template>
-	<v-sheet width="474" border>
+	<v-sheet height="400" min-width="350" border>
 		<canvas id="entryChart"></canvas>
 	</v-sheet>
 </template>

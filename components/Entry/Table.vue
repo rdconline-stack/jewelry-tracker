@@ -84,13 +84,7 @@ const serverItems = ref<any[]>([]);
 const serverSummary = ref<any>({});
 const dialogComponent = shallowRef();
 const dialog = ref(false);
-const closeDialog = (event: any) => {
-    dialog.value = false;
-    if (event) {
-        loadItems();
-    }
-}
-const dynamicPropsAndEvents = shallowRef({
+const dynamicPropsAndEvents = shallowRef<any>({
     props: {},
     events: {}
 });
@@ -217,6 +211,12 @@ const actions: Action[] = [
         }
     }
 ];
+const closeDialog = (event: any) => {
+	dialog.value = false;
+	if (event) {
+		loadItems();
+	}
+}
 const getTotalProgress = (finished: number, total: number) => {
     return (finished / total) * 100;
 }
