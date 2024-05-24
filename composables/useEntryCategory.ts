@@ -1,5 +1,5 @@
 export const useEntryCategoryMap = async () => {
-    const {data: entryCategory} = await useFetch('/api/entry-category');
+    const {data: entryCategory} = await useFetch<any>('/api/entry-category');
     const map: any = {};
     if (entryCategory.value){
         entryCategory.value.map((e: any) => {

@@ -83,9 +83,11 @@ onMounted(() => {
 </script>
 
 <template>
-	<v-sheet height="400" min-width="350" border>
-		<canvas id="entryChart"></canvas>
-	</v-sheet>
+	<div>
+		<v-sheet height="400" min-width="350" border>
+			<canvas id="entryChart"></canvas>
+		</v-sheet>
+	</div>
 </template>
 
 <style scoped>
