@@ -1,5 +1,7 @@
 {
   "en": {
+    "duration": "Duration",
+    "hour": "Hour",
     "average": "Average",
     "total": "Total",
     "activeStaffEntry": "Active Staff Entry",
@@ -147,6 +149,8 @@
     "jewelryUpsert": "Jewelry Upsert"
   },
   "kh": {
+    "duration": "រយះពេល",
+    "hour": "ម៉ោង",
     "average": "ជាមធ្យម",
     "total": "សរុប",
     "activeStaffEntry": "បុគ្គលិកសកម្មលើបញ្ជី",

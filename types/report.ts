@@ -1,11 +1,3 @@
-export const colorize = (itemValue: any) => {
-    return (ctx: any) => {
-        const v = itemValue.labels[ctx.parsed.x];
-        return v < 5 ? '#FFE0B2'
-                    : v < 12 ? '#C5E1A5'
-                        : '#0358B6';
-    };
-};
 
 export function adjustRadiusBasedOnData(ctx: any) {
     const v = ctx.parsed.y;
@@ -34,8 +26,8 @@ export type MainStaff = Omit<Staff, 'entryId' | 'materialCode' | 'netLevel'>;
 
 type Util = {
     index?: number;
-    createdBy?: number;
-    createdAt?: string;
+    createdBy: number;
+    createdAt: string;
     updatedBy?: number;
     updatedAt?: string;
 }
@@ -57,7 +49,8 @@ type Entry = {
     jewelryIds?: number[];
     jewellerIds?: number[];
     remain: number;
-    return: number;
+    add: number;
+    loss?: number;
 };
 
 export type EntryWithWeight = Entry & Weight & Util;

@@ -144,15 +144,17 @@ const colorWarn = (percent: number) => {
 	} else {
 		return 'red'
 	}
-	
 }
 const staffDetail = (event: any, body: any) => {
-	navigateTo({
-		name: 'report-jewelry',
-		query: {
-			jewelryIds: body.item.jewelryIds
-		}
-	})
+	const jewelryIds: number[] = body.item.jewelryIds;
+	if (jewelryIds && jewelryIds.length > 0) {
+		navigateTo({
+			name: 'report-jewelry',
+			query: {
+				jewelryIds: jewelryIds
+			}
+		})
+	}
 }
 const total = (fieldName: string) => useSum(items.value.map((element: any) => element[fieldName])).value;
 
