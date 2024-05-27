@@ -1,4 +1,4 @@
-export const useImageUrl = (src: string, width: number, height: number) => {
+export const useImageUrl = (src: string, width: number | string, height: number | string) => {
     if(!src || src.startsWith('http://') || src.startsWith('https://')) {
         return src;
     }

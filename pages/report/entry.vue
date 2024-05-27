@@ -4,6 +4,8 @@ import type {Header} from "~/types/type";
 import {calculateDuration} from "~/types/util";
 import {useSum} from "@vueuse/math";
 
+const dialog = ref(false);
+const summary = shallowRef<any>({})
 const headers: Header[] = [
 	{
 		title: $t('index'),
@@ -48,7 +50,7 @@ const headers: Header[] = [
 		width: 100,
 		value: (item: EntryWithWeight) => {
 			if (item.updatedAt) {
-				return `${calculateDuration(new Date(item.createdAt), new Date(item.updatedAt)).days} ${$t('day')} ${calculateDuration(new Date(item.createdAt), new Date(item.updatedAt)).hours} ${$t('hour')}`
+				return calculateDuration(new Date(item.createdAt), new Date(item.updatedAt)).displayDate.value
 			}
 			return null
 		},
@@ -98,13 +100,10 @@ const headers: Header[] = [
 	{
 		title: $t('weightUpdate'),
 		key: 'weightUpdate',
-		align: 'center',
+		align: 'end',
 		sortable: false,
 		value: (item: EntryWithWeight) => {
-			if (item.weightUpdate) {
-				return (item.weightJeweller + (item.add - item.remain)) - item.weightUpdate;
-			}
-			return 0
+			return item.weightLoss;
 		}
 	},
 
@@ -122,9 +121,11 @@ const items = ref<EntryWithWeight[]>([
 		photoUrls: [],
 		weightInit: 1000,
 		weightJeweller: 1000,
+		jewelryIds: [14,50,45,67],
 		add: 100,
 		remain: 200,
 		weightSpare: 0,
+		weightLoss: 10,
 		weightUpdate: 860,
 		createdBy: 57,
 		createdAt: `Fri May 22 2024 10:29:38 GMT+0700 (Indochina Time)`,
@@ -139,11 +140,13 @@ const items = ref<EntryWithWeight[]>([
 		netLevel: 50,
 		photoUrls: [],
 		remain: 90,
+		jewelryIds: [14,50,45,67],
 		add: 160,
 		weightInit: 2809,
 		weightJeweller: 2809,
 		weightSpare: 0,
-		weightUpdate: 2800,
+		weightLoss: 60,
+		weightUpdate: 2700,
 		createdBy: 59,
 		createdAt: `Fri May 22 2024 12:00:38 GMT+0700 (Indochina Time)`,
 	}, {
@@ -156,33 +159,48 @@ const items = ref<EntryWithWeight[]>([
 		photoUrls: [],
 		remain: 0,
 		add: 0,
+		jewelryIds: [14,50,45,67],
 		weightInit: 503,
 		weightSpare: 0,
 		weightJeweller: 503,
-		weightUpdate: 0,
+		weightLoss: 20,
+		weightUpdate: 450,
 		createdBy: 20,
 		createdAt: `Fri May 22 2024 12:00:38 GMT+0700 (Indochina Time)`,
-	},{
+	},
+	{
 		index: 4,
-		categoryId: 1,
+		categoryId: 3,
 		entryId: 16,
-		entryNumber: 'ENT00018',
+		entryNumber: 'ENT00014',
 		materialCode: 'K',
 		netLevel: 50,
 		photoUrls: [],
 		remain: 0,
 		add: 0,
-		weightInit: 503,
+		jewelryIds: [14,50,45,67],
+		weightInit: 5098,
 		weightSpare: 0,
-		weightJeweller: 503,
-		weightUpdate: 0,
+		weightJeweller: 5098,
+		weightLoss: 289,
+		weightUpdate: 4809,
 		createdBy: 20,
 		createdAt: `Fri May 22 2024 12:00:38 GMT+0700 (Indochina Time)`,
 	}
 ]);
 const loading = ref(false);
+const total = (fieldName: string) => useSum(items.value.map((element: any) => element[fieldName])).value;
 const fetchData = () => {
 	loading.value = true;
+	summary.value = {
+		init: total('weightInit'),
+		jeweller: total('weightJeweller'),
+		spare: total('weightSpare'),
+		add: total('add'),
+		remain: total('remain'),
+		loss: total('weightLoss'),
+		
+	}
 	setInterval(() => {
 		loading.value = false
 	}, 700)
@@ -198,11 +216,20 @@ const colorWarn = (percent: number) => {
 		return 'red'
 	}
 }
-const total = (fieldName: string) => useSum(items.value.map((element: any) => element[fieldName])).value;
 const detail = (event: any, body: any) => {
-
+	const jewelryIds: number[] = body.item.jewelryIds;
+	if (jewelryIds && jewelryIds.length > 0) {
+		navigateTo({
+			name: 'report-jewelry',
+			query: {
+				jewelryIds: jewelryIds
+			}
+		})
+	}
 }
-
+const chartSummary = () => {
+  dialog.value = true
+}
 onMounted(() => {
 	useStaff().list();
 	useEntryCategory().list();
@@ -224,8 +251,24 @@ onMounted(() => {
 			@click:row="detail"
 		>
 			<template #footer.prepend>
-				<div class="mx-6">
-					ទម្ងន់សរុប៖ <b>{{total('weightInit')}}</b>
+				<div class="mx-4 d-flex align-center cursor-pointer">
+					<v-btn
+						variant="tonal"
+						:text="$t('summary')"
+						append-icon="mdi-chart-pie"
+						class="mr-2"
+						:loading="loading"
+						:disabled="loading"
+						@click="chartSummary"
+					/>
+					{{$t('total') + $t('weight')}}៖
+					<span>{{$t('weightInit')}}: </span><b class="text-indigo-darken-4">{{total('weightInit')}} &nbsp;</b>
+					<span> | <v-icon color="success" icon="mdi-account-clock" />{{$t('weightJeweller')}}: </span> <b>{{total('weightJeweller')}} &nbsp;</b>
+					<span> | <v-icon color="warning" icon="mdi-text-box-minus-outline" />{{$t('weightSpare')}}: </span> <b>{{total('weightSpare')}} &nbsp;</b>
+					<span> | <v-icon color="indigo" icon="$sortAsc" />{{$t('add')}}: </span> <b>{{total('add')}} &nbsp; </b>
+					<span> | <v-icon color="indigo" icon="$sortDesc" />{{$t('remain')}}: </span> <b>{{total('remain')}} &nbsp; </b>
+					<span> | <v-icon color="error" icon="mdi-alert-box-outline" />{{$t('loss')}}: </span> <b class="text-error">{{total('weightLoss')}} </b>  &nbsp;
+					<v-chip size="small" class="font-weight-bold" :color="colorWarn(total('weightLoss') / (total('weightInit') + total('add')) * 100)">{{ (total('weightLoss') / (total('weightInit') + total('add')) * 100).toFixed(2) }} %</v-chip>
 				</div>
 			</template>
 			<template #loading>
@@ -313,6 +356,17 @@ onMounted(() => {
 				</div>
 			</template>
 		</v-data-table-server>
+	</div>
+	<div>
+		<v-dialog
+			v-model="dialog"
+			no-click-animation
+			width="auto"
+		>
+			<ReportEntrySummary
+				:summary="summary"
+			/>
+		</v-dialog>
 	</div>
 </template>
 

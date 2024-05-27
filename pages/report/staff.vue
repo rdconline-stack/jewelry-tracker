@@ -115,7 +115,7 @@ const headers: Header[] = [
 		
 	},
 	{
-		title: $t('loss'),
+		title: $t('loss') +$t('average'),
 		key: 'loss',
 		align: 'end',
 		width: 180
