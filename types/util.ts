@@ -15,10 +15,38 @@ export function calculateDuration(startDate: Date, endDate: Date) {
     remainingSeconds -= hours * minutesPerHour * secondsPerMinute;
     const minutes = Math.floor(remainingSeconds / secondsPerMinute);
     const seconds = Math.floor(remainingSeconds - minutes * secondsPerMinute);
-
-    return {days, hours, minutes, seconds};
+    const displayDate = ref<string>('');
+    if (days > 0) {
+        displayDate.value = `${days} ${$t('day')} ${hours} ${$t('hour')}`;
+    } else if (hours > 0) {
+        displayDate.value = `${hours} ${$t('hour')} ${minutes} ${$t('min')}`;
+    } else if (minutes > 0) {
+        displayDate.value = `${minutes} ${$t('min')}`;
+    }
+    return {days, hours, minutes, seconds, displayDate};
 }
 
+export const calculatePercent = (value: number, total: number, toFixed?: number) => {
+    const display = ref<string>('');
+    const calculate = ref<number>(0);
+    display.value = `${(value / total * 100).toFixed(toFixed)}%`
+    calculate.value = value / total * 100;
+    return {
+        display,
+        calculate,
+    }
+};
+export const colorWarn = (percent: number) => {
+    if (percent < 1.5) {
+        return 'success';
+    } else if (percent < 3) {
+        return 'primary';
+    } else if (percent < 5) {
+        return 'warning';
+    } else {
+        return 'red'
+    }
+}
 type Enumerate<N extends number, Acc extends number[] = []> = Acc['length'] extends N
     ? Acc[number]
     : Enumerate<N, [...Acc, Acc['length']]>
