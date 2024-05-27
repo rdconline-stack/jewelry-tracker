@@ -163,7 +163,7 @@ const actions: Action[] = [
     {
         title: $t('edit'),
         icon: 'mdi-transit-connection-horizontal',
-        disableState: 'isClosed',
+        enableState: 'isDeletable',
         coverState: 'isClosed',
         onChange(item: any) {
             navigateTo({
@@ -361,6 +361,10 @@ defineExpose({
                 <UtilEmpty
                         :title="$t('noData')"
                 />
+            </template>
+            <template #footer.prepend>
+                <div><b class="text-warning">*{{$t('note')}}:</b> {{$t('closableNote')}}</div>
+                <v-spacer></v-spacer>
             </template>
         </v-data-table-server>
         <v-dialog

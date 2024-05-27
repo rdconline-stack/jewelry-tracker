@@ -35,7 +35,11 @@ const srcArray = computed(() => {
                         :width="width"
                         :height="height"
                         :src="srcArray[0]"
-                ></UtilImage>
+                >
+                    <template #hover>
+                        <slot name="hover"/>
+                    </template>
+                </UtilImage>
             </v-card>
         </template>
         <template #default="{isActive}">

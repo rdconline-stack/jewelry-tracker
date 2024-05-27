@@ -4,5 +4,6 @@
     <div>
         accessory
         let me know
+        <v-text-field />
     </div>
 </template>
