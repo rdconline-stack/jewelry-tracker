@@ -47,7 +47,7 @@ const onPickStaff = () => {
         if (selectedStaffs.value[0].nickname) {
             viewStaff.value += `(${selectedStaffs.value[0].nickname})`;
         }
-        emit('selected', selectedStaffs[0]?.value.id)
+        emit('selected', selectedStaffs.value[0]?.id)
     }
     if (prop.variant === 'multi' && selectedStaffs.value) {
         viewStaff.value = selectedStaffs.value?.map(item => item.name).join(', ');

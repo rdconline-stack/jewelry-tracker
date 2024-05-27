@@ -27,6 +27,7 @@ const onSearch = () => {
                 density="compact"
                 :label="$t('closeEntry')"
                 v-model="filter.isClosed"
+                hide-details
         ></v-checkbox>
         <v-sheet width="250">
             <LogicEntryCategory v-slot="{categories}">

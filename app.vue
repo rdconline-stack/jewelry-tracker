@@ -14,7 +14,7 @@ useHead({
     htmlAttrs: {
         lang: 'en'
     },
-    title: $t('title'),
+    title: $t('appTitle'),
     titleTemplate: title => title !== '' ? `${title} . Fixing ` : title,
     link: [
         {
@@ -23,5 +23,16 @@ useHead({
             href: '/technician.webp',
         },
     ],
+})
+useSeoMeta({
+    description: 'សេវាកម្ម RD Jewelry',
+    ogTitle: 'RD Jewelry',
+    ogDescription: 'Jewelry Service',
+    ogImage: useImageUrl('company/RDJ-BLUE.png', 200, 200),
+    ogUrl: '[og:url]',
+    twitterTitle: 'RD Jewelry',
+    twitterDescription: 'សេវាកម្ម RD Jewelry',
+    twitterImage: useImageUrl('company/RDJ-BLUE.png', 200, 200),
+    twitterCard: 'summary'
 })
 </script>
