@@ -12,7 +12,9 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
     size: 0,
     dialog: false,
-    src: ''
+    src: '',
+	cover: false,
+	aspectRatio: 1,
 });
 const getSrc = computed(() => {
     return useImageUrl(props.src, props.width || props.size || 0, props.height || props.size || 0);

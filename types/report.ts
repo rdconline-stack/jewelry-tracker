@@ -30,6 +30,10 @@ type Util = {
     createdAt: string;
     updatedBy?: number;
     updatedAt?: string;
+};
+type Customer = {
+    customerGroup: string;
+    customerName: string;
 }
 
 type Weight = {
@@ -37,7 +41,9 @@ type Weight = {
     weightSpare: number;
     weightJeweller: number;
     weightUpdate: number | null;
+    weightLoss: number| null;
 }
+
 
 type Entry = {
     categoryId: number;
@@ -55,4 +61,21 @@ type Entry = {
 
 export type EntryWithWeight = Entry & Weight & Util;
 
+
+type Jewelry = {
+    id: number;
+    photoUrl: string;
+    jewelryCode?: string;
+    entryId: number;
+    categoryId: number;
+    entryNumber: string;
+    materialCode: string;
+    netLevel: number;
+    grade?: string;
+    size?: string;
+    jewellerIds?: number[];
+    remarks?: string;
+    referenceManufacturing: string | null,
+};
+export type JewelryDetail = Jewelry & Weight & Util & Customer;
 
