@@ -10,7 +10,7 @@
                     :to="m.link"
             ></v-btn>&nbsp;
         </v-sheet>
-        <v-sheet >
+        <v-sheet min-width="300" class="flex-grow-1 flex-shrink-0">
             <NuxtPage keepalive/>
         </v-sheet>
     </div>
@@ -19,13 +19,13 @@
 <script setup>
 const routes = ref([
     {
-        title: $t('entry'),
+        title: $t('entryCategory'),
         icon: 'mdi-note-text-outline',
         link: '/setting/entry-category'
     },
     {
-        title: $t('entryDetail'),
-        icon: 'mdi-tray-full',
+        title: $t('materialCategory'),
+        icon: 'mdi-shape',
         link: '/setting/material-category'
     },
 ]);

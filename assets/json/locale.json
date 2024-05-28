@@ -149,7 +149,9 @@
     "createdAt": "Created At",
     "use": "Use",
     "title": "Title",
-    "jewelryUpsert": "Jewelry Upsert"
+    "jewelryUpsert": "Jewelry Upsert",
+    "materialCategory": "Material Category",
+    "detail": "Detail"
   },
   "kh": {
     "summary": "សង្ខេប",
@@ -301,6 +303,8 @@
     "createdAt": "កាលបរិច្ឆេទបង្កើត",
     "use": "ប្រើប្រាស់",
     "title": "ចំណងជើង",
-    "jewelryUpsert": "បន្ថែម ដកគ្រឿង"
+    "jewelryUpsert": "បន្ថែម ដកគ្រឿង",
+    "materialCategory": "ប្រភេទគ្រឿងបន្ថែម",
+    "detail": "លម្អិត"
   }
 }

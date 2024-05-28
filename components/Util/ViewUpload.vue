@@ -27,8 +27,8 @@ const onUploaded = (imgUrl: string) => {
 	<v-hover v-slot="{ isHovering, props }">
 		<v-card
 			v-bind="props"
-			:width="width"
-			:height="height"
+			:width="<number>width"
+			:height="<number>height"
 			elevation="0"
 			border
 			:color="uploadedName ? 'success': 'primary'"
@@ -36,7 +36,7 @@ const onUploaded = (imgUrl: string) => {
 			variant="outlined"
 		>
 			<v-img :src="previewImg || initView || '/no_image.svg'">
-				<v-expand-transition v-if="isHovering">
+				<v-expand-transition :class="isHovering ? '' : 'd-none'">
 					<v-sheet
 						:width="width || 200"
 						:height="height || 150"

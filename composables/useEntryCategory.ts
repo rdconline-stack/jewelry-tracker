@@ -31,12 +31,12 @@ export const useEntryCategory = () => {
         }
         return map;
     };
-    const addNew = async (body: any) => {
+    const upsert = async (body: any) => {
         return await useAuthFetch<any>('/api/entry_category', {body, method: 'put'});
     };
     return ({
         list,
         map,
-        addNew
+        upsert
     });
 }
