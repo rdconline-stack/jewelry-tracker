@@ -18,25 +18,7 @@ const prop = withDefaults(defineProps<{
 		})
 	}
 )
-const colorize = () => {
-	return (ctx: any) => {
-		const v = prop.items.value.data.labels[ctx.parsed.x];
-		return v < -5 ? '#D60000'
-			: v < 0 ? '#EF9A9A'
-				: v < 5 ? '#FFE0B2'
-					: v < 12 ? '#C5E1A5'
-						: '#0358B6';
-	};
-};
 
-function adjustRadiusBasedOnData(ctx: any) {
-	const v = ctx.parsed.y;
-	return v < 10 ? 5
-		: v < 25 ? 7
-			: v < 50 ? 9
-				: v < 75 ? 11
-					: 15;
-}
 
 const config: any = {
 	type: 'doughnut',
@@ -62,14 +44,6 @@ const config: any = {
 			},
 			tooltip: {
 				usePointStyle: true,
-			}
-		},
-		
-		elements: {
-			point: {
-				// backgroundColor: colorize(),
-				radius: adjustRadiusBasedOnData,
-				hoverRadius: 0
 			}
 		},
 	},
