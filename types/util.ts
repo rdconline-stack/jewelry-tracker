@@ -1,3 +1,5 @@
+import {useSum} from "@vueuse/math";
+
 export function calculateDuration(startDate: Date, endDate: Date) {
     const millisecondsPerSecond = 1000;
     const secondsPerMinute = 60;
@@ -25,7 +27,11 @@ export function calculateDuration(startDate: Date, endDate: Date) {
     }
     return {days, hours, minutes, seconds, displayDate};
 }
-
+export const calculateDayFromNow = ( value: number ) => {
+    let start = new Date();
+    start.setDate(start.getDate() + value);
+    return start.toLocaleString();
+}
 export const calculatePercent = (value: number, total: number, toFixed?: number) => {
     const display = ref<string>('');
     const calculate = ref<number>(0);
@@ -47,6 +53,10 @@ export const colorWarn = (percent: number) => {
         return 'red'
     }
 }
+export const total = (values: any) => {
+    return useSum(values).value as number;
+}
+
 type Enumerate<N extends number, Acc extends number[] = []> = Acc['length'] extends N
     ? Acc[number]
     : Enumerate<N, [...Acc, Acc['length']]>
