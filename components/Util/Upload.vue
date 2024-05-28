@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import imageCompression from 'browser-image-compression';
-
 interface Props {
     class?: string,
     color?: string,
