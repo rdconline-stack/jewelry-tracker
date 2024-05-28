@@ -91,7 +91,7 @@ const dynamicPropsAndEvents = shallowRef<any>({
 const actions: Action[] = [
 
     {
-        title: $t('print'),
+        title: $t('detail'),
         icon: 'mdi-printer',
         disableState: 'isClosed',
         coverState: 'isClosed',

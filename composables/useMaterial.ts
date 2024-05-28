@@ -31,6 +31,9 @@ export const useMaterial = () => {
     const upsertMaterialStock = async (body: any) => {
         return await useAuthFetch<any>('/api/inventory_material_stock', {body, method: 'put'});
     }
+    const upsertMaterialCategory = async (body: any) => {
+        return await useAuthFetch<any>('/api/inventory_material_category', {body, method: 'put'});
+    }
     const updateTransfer = async (body: any) => {
         return await useAuthFetch<any>('/api/inventory_material_transfer', {body, method: 'patch'});
     }
@@ -131,6 +134,7 @@ export const useMaterial = () => {
         listMaterialTransfer,
         map,
         inventoryMaterialMap,
-        categoryCategoryMap
+        categoryCategoryMap,
+        upsertMaterialCategory
     });
 }
