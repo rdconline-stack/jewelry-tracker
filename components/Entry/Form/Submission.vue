@@ -36,6 +36,7 @@ const onSubmit = async () => {
         photoUrls: entrySubmitData.value.photos.map((ph: any) => ph).join(';'),
         materialCode: entrySubmitData.value.materialCode,
         netLevel: entrySubmitData.value.netLevel,
+        description: entrySubmitData.value.description,
         details: entryDetails.value.map((dt: any) => {
             return {
                 jewelryId: dt.jewelryId,
@@ -46,11 +47,13 @@ const onSubmit = async () => {
             }
         })
     }
-    console.log(submitData, entrySubmitData.value)
     const res = await useEntry().add(submitData);
     loading.value = false
     if (res) {
-        navigateTo(`detail?id=${res.id}`)
+        navigateTo({
+            name: 'entry',
+            query: {search: res.entryNumber}
+        })
     }
 }
 </script>

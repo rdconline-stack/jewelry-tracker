@@ -18,9 +18,7 @@ const entryFormData = ref<any>({
     categoryId: entryCategory.id,
     jewellerIds: null,
     remark: null,
-    note: {
-        description: ''
-    }
+    description: ''
 });
 provide('entryFormData', entryFormData);
 provide('entryDetails', entryDetails);
