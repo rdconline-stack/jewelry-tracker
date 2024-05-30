@@ -17,6 +17,20 @@ const onSearch = () => {
     };
     emit('search', shareFilter.value);
 }
+const onReset = () => {
+    filter.value = {
+        isClosed: false,
+        categoryId: null,
+        jewellerIds: null,
+        search: null,
+    };
+}
+onMounted(() => {
+    if(useRoute().query.search) {
+        filter.value.search = useRoute().query.search;
+        onSearch();
+    }
+})
 
 </script>
 
@@ -92,6 +106,7 @@ const onSearch = () => {
                 </template>
             </v-text-field>
         </v-sheet>
+        <v-btn icon="mdi-refresh" variant="text" color="warning" @click="onReset"></v-btn>
 
     </div>
 </template>

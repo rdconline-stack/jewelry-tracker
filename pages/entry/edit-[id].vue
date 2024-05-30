@@ -124,7 +124,7 @@ const saveEditingData = async () => {
     });
     loading.value = false;
     if (res) {
-        location.reload();
+        entryFormData.value = await useEntry().findById({entryId: useRoute().params.id});
     }
 }
 const onDeleteEntry = async () => {
@@ -135,7 +135,7 @@ const onDeleteEntry = async () => {
     });
     loading.value = false;
     if (res) {
-        location.reload();
+        entryFormData.value = await useEntry().findById({entryId: useRoute().params.id});
     }
 }
 onMounted(() => {

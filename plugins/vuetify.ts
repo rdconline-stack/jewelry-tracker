@@ -9,7 +9,7 @@ const defaultTheme: ThemeDefinition = {
     dark: false,
     colors: {
         primary: '#074173',
-        primaryLight: '#1679AB',
+        'primary-light': '#1679AB',
         secondary: '#5DEBD7',
         info: '#795458',
         success: '#3A9D2D',

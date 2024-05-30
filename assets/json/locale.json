@@ -305,6 +305,8 @@
     "title": "ចំណងជើង",
     "jewelryUpsert": "បន្ថែម ដកគ្រឿង",
     "materialCategory": "ប្រភេទគ្រឿងបន្ថែម",
-    "detail": "លម្អិត"
+    "detail": "លម្អិត",
+    "previousValue": "ទិន្នន័យដើម",
+    "currentValue": "ទិន្នន័យផ្លាស់ប្ដូរ"
   }
 }

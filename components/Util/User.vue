@@ -3,6 +3,7 @@ interface Props {
   firstName?: string;
   lastName?: string;
   avatarUrl?: string;
+  variant?: string
 }
 defineProps<Props>();
 
@@ -11,7 +12,7 @@ defineProps<Props>();
 <template>
   <v-card
       width="180"
-      variant="tonal"
+      :variant="variant || 'tonal'"
       class="d-flex flex-row justify-space-between align-center pa-2"
   >
     <v-avatar size="40">
