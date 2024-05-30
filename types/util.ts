@@ -30,7 +30,7 @@ export function calculateDuration(startDate: Date, endDate: Date) {
 export const calculateDayFromNow = ( value: number ) => {
     let start = new Date();
     start.setDate(start.getDate() + value);
-    return start.toLocaleString();
+    return start.toString();
 }
 export const calculatePercent = (value: number, total: number, toFixed?: number) => {
     const display = ref<string>('');
