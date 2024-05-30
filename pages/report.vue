@@ -1,57 +1,95 @@
 <script setup lang="ts">
-import {calculateDayFromNow} from "~/types/util";
 import ReportFilter from "../components/Report/Filter.vue";
 import ReportDateCustom from "../components/Report/Date/Custom.vue";
+import {calculateDayFromNow} from "~/types/util";
+import {useDateFormat} from "@vueuse/core";
+import type {ReportState} from "~/types/report";
+
 const reports = ref<any[]>([
     {
-        title: $t('report'),
-        link: '/report/dashboard',
+        title: $t('dashboard'),
         icon: 'chart-box',
+        value: 'dashboard',
+        onClicked: () => {
+            navigateTo({
+                name: 'report-dashboard'
+            })
+        }
     },
     {
         title: $t('staff'),
-        link: '/report/staff',
         icon: 'account-star',
+        value: 'staff',
+        onClicked: () => {
+
+            navigateTo({
+                name: 'report-staff'
+            })
+        }
     },
     {
         title: $t('entry'),
-        link: '/report/entry',
-        icon: 'clipboard-text-search-outline'
+        icon: 'clipboard-text-search-outline',
+        value: 'entry',
+        onClicked: () => {
+            navigateTo({
+                name: 'report-entry'
+            })
+        }
     },
     {
         title: $t('jewelry'),
-        link: '/report/jewelry',
-        icon: 'sitemap'
+        icon: 'sitemap',
+        value: 'jewelry',
+        onClicked: () => {
+            navigateTo({
+                name: 'report-jewelry'
+            })
+        }
     }
 ]);
 const dialog = ref(false);
 const date = ref<string>('aDay');
+const isCustomDate = ref<boolean>(false);
 const typeComponent = shallowRef();
+const selectedState = ref<ReportState>();
 const filter = ref<any>({
-    dateStart: Date(),
-    dateEnd: Date(),
+    startDate: Date(),
+    endDate: Date(),
 })
+const dynamicPropsAndEvents = shallowRef<any>({
+    props: {},
+    events: {}
+});
 const updateDateRange = (event: any) => {
     switch (event) {
         case 'aDay':
-            filter.value.dateStart = Date();
+            isCustomDate.value = false;
+            filter.value.startDate = Date();
             break;
         case 'threeDay':
-            filter.value.dateStart = calculateDayFromNow(-3);
+            isCustomDate.value = false;
+            filter.value.startDate = calculateDayFromNow(-3);
             break;
         case 'week':
-            filter.value.dateStart = calculateDayFromNow(-7);
+            isCustomDate.value = false;
+            filter.value.startDate = calculateDayFromNow(-7);
             break;
         case 'month':
-            filter.value.dateStart = calculateDayFromNow(-30);
+            isCustomDate.value = false;
+            filter.value.startDate = calculateDayFromNow(-30);
             break;
         case 'custom':
             typeComponent.value = ReportDateCustom;
             dynamicPropsAndEvents.value = {
                 events: {
                     close: (event: any) => {
-                        alert(event);
-                        dialog.value = false
+                        if (event) {
+                            isCustomDate.value = true
+                            filter.value.startDate = event.start;
+                            filter.value.endDate = event.end;
+                        }
+                        dialog.value = false;
                     }
                 }
             }
@@ -59,49 +97,48 @@ const updateDateRange = (event: any) => {
             break;
     }
 }
-const dynamicPropsAndEvents = shallowRef<any>({
-    props: {},
-    events: {}
-});
 const openDialog = () => {
     typeComponent.value = ReportFilter;
     dynamicPropsAndEvents.value = {
         props: {
-            name: 'Sarun'
+            state: selectedState.value,
+            filterObject: filter.value
         },
         events: {
             close: (event: any) => {
-                alert(event);
+                if (event) {
+                    filter.value = Object.assign(filter.value, event);
+                }
                 dialog.value = false
             }
         }
     }
     dialog.value = true
 }
-
 </script>
 <template>
     <div>
-        <div class="pa-2 bg-green-lighten-5 d-flex flex-row ga-2">
-            <v-sheet
-                rounded
-                width="170"
-                height="70"
-                v-for="report in reports"
-                :key="report"
+        <v-sheet height="75" class="pa-2 bg-green-lighten-5 ">
+            <v-btn-toggle
+                class="h-100"
+                variant="elevated"
+                v-model="selectedState"
+                border
+                mandatory
+                divided
             >
                 <v-btn
-                    block
-                    class="h-100 text-body-1 font-weight-bold"
-                    variant="text"
+                    v-for="report in reports"
+                    class="text-capitalize text-body-1"
                     :append-icon="`mdi-${report.icon}`"
-                    :to="report.link"
+                    :value="report.value"
+                    @click="report?.onClicked"
                 >
                     {{ report.title }}
                 </v-btn>
-            </v-sheet>
-        </div>
-        <div class="d-flex flex-row align-center justify-space-between pa-1">
+            </v-btn-toggle>
+        </v-sheet>
+        <div class="d-flex flex-row align-center justify-space-between pa-2 flex-row-reverse">
             <v-btn-toggle
                 v-model="date"
                 color="deep-purple-accent-3"
@@ -111,43 +148,32 @@ const openDialog = () => {
                 border
                 @update:model-value="updateDateRange"
             >
-                <v-btn value="month">
-                    {{ $t('month') }}
+                <v-btn prepend-icon="mdi-calendar-star" value="custom">
+                    {{
+                        isCustomDate ? useDateFormat(filter.startDate, 'DD/MM').value + '-' + useDateFormat(filter.endDate, 'DD/MM').value : $t('custom')
+                    }}
                 </v-btn>
-
-                <v-btn value="week">
-                    {{ $t('week') }}
-                </v-btn>
-
-                <v-btn value="threeDay">
-                    3 {{ $t('day') }}
-                </v-btn>
-
                 <v-btn value="aDay">
                     {{ $t('day') }}
                 </v-btn>
-                <v-btn value="custom">
-                    {{ $t('custom') }}
+                <v-btn value="threeDay">
+                    3 {{ $t('day') }}
+                </v-btn>
+                <v-btn value="week">
+                    {{ $t('week') }}
+                </v-btn>
+                <v-btn value="month">
+                    {{ $t('month') }}
                 </v-btn>
             </v-btn-toggle>
-            <div v-if="filter.dateStart">
-                <UtilDateView
-                    class="text-caption"
-                    format="DD/MM/YYYY hh:mm A"
-                    :date="filter.dateStart"
-                    :show-day="true"
-                />
-            </div>
-            <div>
-                <UtilDateView class="text-caption" :date="filter.dateEnd" format="DD/MM/YYYY hh:mm A" :show-day="true"/>
-            </div>
             <div>
                 <v-btn
-                    color="success"
-                    variant="tonal"
+                    v-if="selectedState !== 'dashboard'"
+                    color="primary"
+                    variant="elevated"
                     class="font-weight-bold"
                     :text="$t('filter')"
-                    append-icon="mdi-filter"
+                    prepend-icon="mdi-filter"
                     @click="openDialog"
                 ></v-btn>
             </div>
@@ -162,7 +188,7 @@ const openDialog = () => {
     </div>
     <div>
         <v-dialog
-            width="500"
+            width="auto"
             v-model="dialog"
             no-click-animation
             persistent

@@ -10,7 +10,7 @@ export function adjustRadiusBasedOnData(ctx: any) {
 
 export const sampleStaffs: string[] = ['ថៃ', 'ថេង', 'គីមហាប់', 'ទេព', 'លីម', 'ណែត', 'ម៉ារ៉ាឌី', 'ហៀប', 'រុន', 'ម៉េងទាង', 'ឡុង', 'សៅវឌី', 'ហេង', 'សុវណ្ណះ', 'រ៉េត', 'លាងលី', 'ធី', 'ចន្ថា', 'សិដ្ឋ', 'ដេត', 'សុផាណាល់', 'រស្មី', 'សំណាង', 'សំណាង', 'ចក', 'ភក្តី'];
 export const sampleActiveStaffs: string[] = ['ថៃ', 'ថេង', 'គីមហាប់', 'ទេព', 'លីម', 'ណែត'];
-
+export type ReportState = 'dashboard' | 'entry' | 'staff' | 'jewelry';
 export type Staff = {
     index: number;
     jewellerId: number;
