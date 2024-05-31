@@ -3,6 +3,10 @@ import {useSum} from '@vueuse/math'
 import type {Header} from "~/types/type";
 import type {MainStaff} from "~/types/report";
 
+defineProps<{
+    filter: any
+}>()
+
 const items = ref<MainStaff[]>([
 	{
 		index: 1,

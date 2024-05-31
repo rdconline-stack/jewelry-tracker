@@ -3,6 +3,8 @@ import type {JewelryDetail} from "~/types/report";
 import type {Header} from "~/types/type";
 import {calculateDuration, calculatePercent, colorWarn, total} from "~/types/util";
 
+defineProps<{filter: any}>()
+
 const queries = computed(() => useRoute().query.jewelryIds)
 const jewelryIdsComputed = computed(() => {
     if (typeof queries.value !== "string") {
@@ -12,8 +14,6 @@ const jewelryIdsComputed = computed(() => {
     }
     return []
 })
-
-
 const loading = ref(false);
 const dialog = ref(false);
 const headers: Header[] = [
@@ -204,7 +204,6 @@ onMounted(() => {
 </script>
 
 <template>
-    <div></div>
     <div>
         <v-data-table-server
             height="675"
