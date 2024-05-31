@@ -114,6 +114,15 @@ const openDialog = () => {
         }
     }
     dialog.value = true
+};
+const clearFilter = () => {
+    filter.value.search = null;
+    filter.value.createdBys = [];
+    filter.value.jewellerIds = [];
+    filter.value.entryCategoryIds = [];
+    filter.value.materialCode = null;
+    filter.value.minNetLevel = null;
+    filter.value.maxNetLevel = null;
 }
 </script>
 <template>
@@ -150,7 +159,9 @@ const openDialog = () => {
             >
                 <v-btn prepend-icon="mdi-calendar-star" value="custom">
                     {{
-                        isCustomDate ? useDateFormat(filter.startDate, 'DD/MM').value + '-' + useDateFormat(filter.endDate, 'DD/MM').value : $t('custom')
+                        isCustomDate
+                            ? useDateFormat(filter.startDate, 'DD/MM').value + '-' + useDateFormat(filter.endDate, 'DD/MM').value
+                            : $t('custom')
                     }}
                 </v-btn>
                 <v-btn value="aDay">
@@ -166,16 +177,25 @@ const openDialog = () => {
                     {{ $t('month') }}
                 </v-btn>
             </v-btn-toggle>
-            <div>
-                <v-btn
-                    v-if="selectedState !== 'dashboard'"
-                    color="primary"
-                    variant="elevated"
-                    class="font-weight-bold"
-                    :text="$t('filter')"
-                    prepend-icon="mdi-filter"
-                    @click="openDialog"
-                ></v-btn>
+            <div class="pl-1">
+                <div class="d-flex ga-2" v-if="selectedState !== 'dashboard'">
+                    <v-btn
+                        color="primary"
+                        variant="elevated"
+                        class="font-weight-bold"
+                        :text="$t('filter')"
+                        prepend-icon="mdi-filter"
+                        @click="openDialog"
+                    ></v-btn>
+                    <v-btn
+                        variant="tonal"
+                        color="error"
+                        @click="clearFilter"
+                        text="clear filter"
+                    >
+                    </v-btn>
+                </div>
+
             </div>
         </div>
         <v-divider></v-divider>
@@ -183,7 +203,9 @@ const openDialog = () => {
             :height="$vuetify.display.height - 191"
             class="overflow-y-auto"
         >
-            <NuxtPage/>
+            <NuxtPage
+                :filter="filter"
+            />
         </v-sheet>
     </div>
     <div>

@@ -88,7 +88,7 @@ const disableSelectedButton = computed(() => {
                 <v-btn
                         variant="text"
                         color="success"
-                        icon="mdi-account-arrow-up"
+                        icon="mdi-account-hard-hat"
                         :disabled="disableSelectedButton"
                         @click="onOpenDialog"
                 ></v-btn>
@@ -132,7 +132,7 @@ const disableSelectedButton = computed(() => {
                     </v-text-field>
                 </div>
                 <v-card-text class="pa-0">
-                    <LogicStaffList :group="filter.group" :search="filter.search" v-slot="{staffList}">
+                    <LogicStaffList :group="filter.group" :search="filter.search" #="{staffList}">
                         <v-list
                                 :select-strategy="variant === 'single' ? 'single-independent' : 'classic'"
                                 @update:selected="onSelectList"
