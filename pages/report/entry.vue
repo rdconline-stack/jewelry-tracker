@@ -3,7 +3,7 @@ import type {EntryWithWeight} from "~/types/report";
 import type {Header} from "~/types/type";
 import {calculateDuration} from "~/types/util";
 import {useSum} from "@vueuse/math";
-
+defineProps<{filter: any}>()
 const dialog = ref(false);
 const summary = shallowRef<any>({})
 const headers: Header[] = [
