@@ -8,7 +8,9 @@ definePageMeta({
 /*
     DATA DECLARATION
  */
-const entryCategory = (await useEntryCategory().map()).value[useRoute().query.categoryId];
+const categoryIdQuery = useRoute().query.categoryId;
+const categoryId = computed(() => parseInt(<string>useRoute().query.categoryId));
+const entryCategory = (await useEntryCategory().map()).value[categoryIdQuery];
 const entryDetails = ref<any[]>([]);
 const entryFormData = ref<any>({
     photos: [],
@@ -100,7 +102,7 @@ const onAdd = () => {
 }
 onMounted(() => {
     watchEffect(() => {
-        if(!entryDetails.value.length) {
+        if (!entryDetails.value.length) {
             entryFormData.value.materialCode = null;
             entryFormData.value.netLevel = null;
         }
@@ -112,27 +114,27 @@ onMounted(() => {
 <template>
     <suspense>
         <v-card v-if="entryCategory">
-            <EntryFormToolbar />
+            <EntryFormToolbar/>
             <div class="d-flex flex-row">
                 <div class="flex-fill px-1">
                     <JewelryTableAvailable
-                            ref="availableRef"
+                        ref="availableRef"
                     >
                         <template #action="{item}">
                             <v-btn
-                                    variant="flat"
-                                    :text="$t('choose')"
-                                    color="indigo"
-                                    append-icon="mdi-text-box-plus-outline"
-                                    :disabled="!isPickable(item)"
-                                    @click="onPickItem(item)"
+                                variant="flat"
+                                :text="$t('choose')"
+                                color="indigo"
+                                append-icon="mdi-text-box-plus-outline"
+                                :disabled="!isPickable(item)"
+                                @click="onPickItem(item)"
                             ></v-btn>
                         </template>
                     </JewelryTableAvailable>
                     <v-dialog
-                            persistent
-                            width="auto"
-                            v-model="pickDialog"
+                        persistent
+                        width="auto"
+                        v-model="pickDialog"
                     >
                         <template v-slot:default="{isActive}">
                             <EntryFormPickJewelry
@@ -149,30 +151,30 @@ onMounted(() => {
                 </div>
                 <v-sheet width="800" border class="ma-2" elevation="5">
                     <JewelryTablePicked
-                            @edit="onPickItem(entryDetails[$event], $event)"
+                        @edit="onPickItem(entryDetails[$event], $event)"
                     >
-                        <template #bottom >
+                        <template #bottom>
                             <div class="d-flex align-center px-5 pb-2">
                                 <v-sheet width="500">
                                     <v-text-field
-                                            v-model="entryFormData.remark"
-                                            :label="$t('remark')"
-                                            density="comfortable"
-                                            variant="outlined"
-                                            hide-details
+                                        v-model="entryFormData.remark"
+                                        :label="$t('remark')"
+                                        density="comfortable"
+                                        variant="outlined"
+                                        hide-details
                                     />
                                 </v-sheet>
                                 <v-spacer></v-spacer>
                                 <v-btn
-                                        prepend-icon="mdi-read"
-                                        :disabled="entryDetails.length < 1"
+                                    prepend-icon="mdi-read"
+                                    :disabled="entryDetails.length < 1"
                                 >
                                     {{ $t('ready') }}
 
                                     <v-dialog activator="parent" persistent max-width="340">
                                         <template v-slot:default="{ isActive }">
                                             <EntryFormSubmission
-                                                    @cancel="isActive.value = false"
+                                                @cancel="isActive.value = false"
                                             >
 
                                             </EntryFormSubmission>

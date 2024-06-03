@@ -5,13 +5,14 @@ const filter = ref({
     search: null,
     materialCode: null,
     netLevel: null,
+    isFinished: false,
+    isComplement: true
 })
 const types = useJewelry().types;
 const jewelryFilter = useState<any>('jewelryFilter', () => {});
 const eventMaterialAndLevel = (event:any) => {
     filter.value.materialCode = event.materialCode.value;
     filter.value.netLevel = event.net.value;
-  
 }
 const onFilter = () => {
     jewelryFilter.value = {

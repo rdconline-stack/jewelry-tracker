@@ -1,5 +1,11 @@
 {
   "en": {
+    "merged": "Merged",
+    "unmerged": "Unmerged",
+    "checked": "Checked",
+    "merge":"Merge",
+    "entryInfo": "Entry Information.",
+    "availableDamagedJewelry": "Damaged Jewelry",
     "summary": "Summary",
     "duration": "Duration",
     "hour": "Hour",
@@ -154,6 +160,12 @@
     "detail": "Detail"
   },
   "kh": {
+    "merged": "បានផ្គុំ",
+    "unmerged": "មិនទាន់បានផ្គុំ",
+    "checked": "រួចរាល់",
+    "merge": "រួមបញ្ជូល",
+    "entryInfo": "ពត៏មានបញ្ជី",
+    "availableDamagedJewelry": "គ្រឿងខូច",
     "summary": "សង្ខេប",
     "duration": "រយះពេល",
     "hour": "ម៉ោង",

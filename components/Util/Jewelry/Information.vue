@@ -11,18 +11,18 @@ defineProps<Props>()
     <v-card
         :width="width || 200"
         :elevation="elevation || 2"
-        class="text-body-2 d-flex flex-row align-start ga-2 justify-start my-2 pa-2"
+        class="text-body-2 d-flex flex-row align-start ga-2 justify-start pa-1"
     >
         <div>
             <UtilImage
-                :width="120"
-                :height="80"
+                :width="90"
+                :height="73"
                 :cover="true"
                 :dialog="true"
                 :src="item.avatarUrl"
             />
         </div>
-        <div class="d-flex flex-column align-start ga-2 flex-fill">
+        <div class="d-flex flex-column align-start ga-1 flex-fill">
             <div class="font-weight-bold text-indigo">{{ item.jewelryCode }} {{item.code}}</div>
             <div v-if="item.grade || item.size">កម្រិត &ទំហំ៖{{ item.grade }}-{{ item.size }}</div>
             <div>{{ $t('weightInit') }}៖ <b>{{ item.weightInit }}</b></div>
