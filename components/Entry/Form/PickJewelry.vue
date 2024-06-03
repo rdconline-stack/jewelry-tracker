@@ -8,9 +8,9 @@ const emit = defineEmits([
 ]);
 const props = defineProps<{
     item: any,
-    weightJeweller: number | string,
-    description: string,
-    loading: boolean
+    weightJeweller?: number | string,
+    description?: string,
+    loading?: boolean
 }>();
 const inputWeightJeweller: any = ref(null);
 const weightSpare = computed(() => {

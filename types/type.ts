@@ -17,3 +17,63 @@ export type ActionButton = {
     showBadge?: boolean;
     onClick(): void;
 }
+export type Util = {
+    index?: number;
+    createdBy: number;
+    createdAt: string;
+    updatedBy?: number | null;
+    updatedAt?: string | null;
+};
+export type Customer = {
+    customerGroup: string;
+    customerName: string;
+}
+
+export type Weight = {
+    weightInit: number;
+    weightSpare: number;
+    weightJeweller: number;
+    weightUpdate: number | null;
+    weightLoss: number| null;
+}
+
+export type Entry = {
+    categoryId: number;
+    entryId: number;
+    entryNumber: string;
+    materialCode: string | null;
+    netLevel: number | null;
+    photoUrls: string[];
+    jewelryIds?: number[];
+    jewellerIds?: number[];
+    remain: number;
+    add: number;
+    loss?: number;
+};
+
+export type Jewelry = {
+    id: number;
+    photoUrl: string;
+    jewelryCode?: string;
+    entryId: number;
+    categoryId: number;
+    entryNumber: string;
+    materialCode: string;
+    netLevel: number;
+    grade?: string;
+    size?: string;
+    jewellerIds?: number[];
+    remarks?: string;
+    referenceManufacturing: string | null,
+};
+export type Staff = {
+    index: number;
+    jewellerId: number;
+    entryId: number;
+    materialCode: string,
+    netLevel: number;
+    weight: number;
+    debris: number;
+    loss: number;
+    jewelryIds?: number[];
+}

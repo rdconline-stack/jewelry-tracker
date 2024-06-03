@@ -35,7 +35,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="d-flex flex-row pa-2 ga-2 align-center">
+    <div class="d-flex flex-row pa-2 py-3 ga-2 align-center">
 
         <v-checkbox
                 density="compact"
