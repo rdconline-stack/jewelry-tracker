@@ -19,7 +19,7 @@ defineProps<Props>()
                 :height="73"
                 :cover="true"
                 :dialog="true"
-                :src="item.photoUrls"
+                :src="item.avatarUrl"
             />
         </div>
         <div class="d-flex flex-column align-start ga-1 flex-fill">
