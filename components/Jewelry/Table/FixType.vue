@@ -23,7 +23,7 @@ const headers: Header[] = [
     {
         title: $t('type'),
         key: 'type',
-        value: 'referenceManufacturingId',
+        value: 'isManufacturing',
         sortable: true,
         align: 'start'
     },
@@ -159,7 +159,7 @@ defineExpose({
                 size="small"
                 v-if="value"
             >
-                {{value}}
+                {{$t('manufacturing')}}
             </v-chip>
         
         </template>
