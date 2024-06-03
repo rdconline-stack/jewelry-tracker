@@ -8,11 +8,11 @@ defineProps({
 const jewelries = ref<any[]>([]);
 const currentFilter = ref<any>({
     page: 1,
-    limit: 10
+    limit: 10,
+    isFinished: false
 });
 
 const serverPagination = ref<Pagination | any>({});
-const customerMap = ref<any>({});
 const headers = ref<any[]>([
     {title: 'Nº', align: 'start', key: 'index', sortable: false},
     {title: 'ប្រភេទ', align: 'start', key: 'type', sortable: true},
@@ -85,9 +85,9 @@ onMounted(async () => {
                 <v-chip
                     label
                     class="font-weight-bold"
-                    :color="item.referenceManufacturingId ? 'orange' : 'indigo'"
+                    :color="item.isManufacturing ? 'orange' : 'indigo'"
                 >
-                    {{ item.referenceManufacturingId ? $t('manufacturing') : $t('repairing') }}
+                    {{ item.isManufacturing ? $t('manufacturing') : $t('repairing') }}
                 </v-chip>
             </v-badge>
         </template>
@@ -107,7 +107,7 @@ onMounted(async () => {
         <template #item.photo="{item}">
             <div class="d-flex flex-row justify-center my-1">
                 <UtilPhotos
-                    :src="(item.photoUrls || '').split(';')"
+                    :src="item.samplePhotos"
                     :height="80"
                     :width="130"
                 />
