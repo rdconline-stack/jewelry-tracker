@@ -5,11 +5,11 @@ export const useMenu = () => {
             icon: 'mdi-note-text-outline',
             link: '/entry'
         },
-        {
-            title: $t('entryDetail'),
-            icon: 'mdi-tray-full',
-            link: '/entry/detail'
-        },
+        // {
+        //     title: $t('entryDetail'),
+        //     icon: 'mdi-tray-full',
+        //     link: '/entry/detail'
+        // },
         {
             title: $t('availableDamagedJewelry'),
             icon: 'mdi-clipboard-clock-outline',
