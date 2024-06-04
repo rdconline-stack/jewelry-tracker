@@ -1,51 +1,117 @@
 <script setup lang="ts">
+import EntryTable from '~/components/Entry/Table.vue';
+import EntryDetail from '~/components/Entry/Detail/index.vue';
+const filter = ref({
+	isClosed: false,
+	categoryId: null,
+	jewellerIds: null,
+	search: null,
+	materialCode: null,
+	netLevel: null,
+	weight: null
+});
+provide('entryFilter', filter);
+const tableComponent = shallowRef(EntryTable);
 const tableRef = ref();
+const events = shallowRef({});
 const onSearch = () => {
-	tableRef.value.loadItems();
+	tableRef.value.fetchServerItems();
+}
+const tables = [
+	{
+		title: $t('entry'),
+		value: EntryTable,
+		events: {
+			viewDetail: (entryNumber: string) => {
+				tableComponent.value = EntryDetail;
+				filter.value.search = entryNumber;
+				setTimeout(() => {
+					onSearch();
+				}, 500);
+			}
+		},
+	},
+	{
+		title: $t('entryDetail'),
+		value: EntryDetail,
+		events: {}
+	}
+];
+const onChangeComponent = (i: number) => {
+	events.value = tables[i].events;
 }
 onMounted(() => {
+	onChangeComponent(0);
 	useStaff().groupList();
 	useStaff().list();
 	useEntryCategory().list();
+	useMaterial().list();
 })
 </script>
 
 <template>
-	<div class="d-flex flex-row justify-space-between align-center pr-2">
+	<v-toolbar
+	>
 		<EntryFilter @search="onSearch"/>
-		<div>
-			<v-menu>
-				<template v-slot:activator="{props}">
-					<v-btn append-icon="mdi-arrow-down" v-bind="props">
-						{{ $t('addEntry') }}
-					</v-btn>
-				</template>
-				<template #default>
-					<LogicEntryCategory v-slot="{categories}">
-						<v-list class="pa-0" density="comfortable">
-							<v-list-item
-								v-for="type in categories"
-								:to="`/entry/add?categoryId=${type.id}`"
-								class="text-body-2 "
-							>
-								<template #prepend>
-									{{ type.title }}
-								</template>
-								<template #append>
-									<v-icon
-										:color="type.color"
-									>{{ type.icon }}
-									</v-icon>
-								</template>
-							</v-list-item>
-						</v-list>
-					</LogicEntryCategory>
-				</template>
-			</v-menu>
-		</div>
-	</div>
+		<v-spacer></v-spacer>
+		<v-sheet class="bg-transparent px-2" max-width="300">
+			<v-radio-group
+				v-model="tableComponent"
+				inline
+				hide-details
+				color="primary"
+			>
+				<v-radio
+					v-for="(rd, i) in tables"
+					:key="`rd${i}`"
+					:value="rd.value"
+					:label="rd.title"
+					@click="onChangeComponent(i)"
+				/>
+			</v-radio-group>
+		</v-sheet>
+		<v-menu>
+			<template v-slot:activator="{props}">
+				<v-btn
+					color="primary"
+					append-icon="mdi-arrow-down"
+					v-bind="props"
+					variant="flat"
+				>
+					{{ $t('addEntry') }}
+				</v-btn>
+			</template>
+			<template #default>
+				<LogicEntryCategory v-slot="{categories}">
+					<v-list class="pa-0" density="comfortable">
+						<v-list-item
+							v-for="type in categories"
+							:to="`/entry/add?categoryId=${type.id}`"
+							class="text-body-2 "
+						>
+							<template #prepend>
+								{{ type.title }}
+							</template>
+							<template #append>
+								<v-icon
+									:color="type.color"
+								>{{ type.icon }}
+								</v-icon>
+							</template>
+						</v-list-item>
+					</v-list>
+				</LogicEntryCategory>
+			</template>
+		</v-menu>
+	</v-toolbar>
 	<v-divider></v-divider>
-	<EntryTable ref="tableRef"/>
+	<KeepAlive>
+		<component
+			:is="tableComponent"
+			v-on="events"
+			ref="tableRef"
+		/>
+	</KeepAlive>
 </template>
 
 <style scoped>

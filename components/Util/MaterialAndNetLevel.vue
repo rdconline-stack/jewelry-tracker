@@ -4,44 +4,32 @@ import {netLevels} from "~/types/util";
 interface Props {
     label?: string;
     showWeight: false;
+    materialCode?: string;
+    netLevel?: number;
+    weight?: number;
 }
 
-defineProps<Props>();
-const emits = defineEmits(['filter'])
+const props = defineProps<Props>();
+const emits = defineEmits(['update:materialCode', 'update:netLevel', 'update:weight'])
 const dialog = ref(false);
 const form = ref<boolean>(false);
-const net = ref(null);
-const materialCode = ref(null);
-const weight = ref(null);
-const view = ref<string>();
 const percents = netLevels;
-const materialList = ref<any[]>([]);
-const show = () => {
-    view.value = `${materialCode.value ? `${materialCode.value}-` : ''} ${net.value ? `${net.value}%` : ''}${weight.value ? `(${weight.value}lbs)` : ''}`
-};
-const pickedDetail = () => {
+const materialList = useState('materials');
+const show = computed(() => {
+    if(!props.materialCode && !props.netLevel && !props.weight) {
+        return null;
+    }
+    return `${props.materialCode ? `${props.materialCode} -` : ''} ${props.netLevel ? `${props.netLevel}%` : ''}${props.weight ? `(${props.weight}l)` : ''}`
+});
+const confirm = () => {
     dialog.value = false;
-    emits('filter', {
-        materialCode,
-        net,
-        weight
-    });
-    show();
 }
 const clear = () => {
-    view.value = '';
-    materialCode.value = null;
-    weight.value = null;
-    net.value = null;
-    emits('filter', {
-        net,
-        weight,
-        materialCode,
-    });
+    emits('update:weight', null);
+    emits('update:materialCode', null);
+    emits('update:netLevel', null);
+    dialog.value = false;
 }
-onMounted(async () => {
-    materialList.value = (await useMaterial().list()).value;
-})
 </script>
 
 <template>
@@ -55,21 +43,31 @@ onMounted(async () => {
                 variant="outlined"
                 density="comfortable"
                 :label="label || 'សមាសភាពគ្រឿង'"
-                :model-value="view"
+                :model-value="show"
                 readonly
                 hide-details
-                clearable
-                @click:clear="clear"
             >
                 <template v-slot:append-inner>
-                    <v-btn icon="mdi-arrow-up-box" variant="text" v-bind="props"></v-btn>
+                    <v-btn
+                            icon="mdi-arrow-up-box"
+                            color="primary"
+                            variant="text"
+                            v-bind="props"
+                            v-if="!show"
+                    ></v-btn>
+                    <v-btn
+                        v-else
+                        icon="$close"
+                        @click="clear"
+                    >
+                    </v-btn>
                 </template>
             </v-text-field>
         </template>
         <template #default>
             <v-form
                 v-model="form"
-                @submit.prevent="pickedDetail()"
+                @submit.prevent="confirm()"
             >
                 <v-card
                     width="400"
@@ -88,9 +86,10 @@ onMounted(async () => {
                                     color="primary"
                                     variant="outlined"
                                     item-value="code"
-                                    :items="materialList"
+                                    :items="<any[]>materialList"
                                     clearable
-                                    v-model="materialCode"
+                                    :model-value="materialCode"
+                                    @update:modelValue="emits('update:materialCode', $event)"
                                 >
                                 </v-select>
                             </v-sheet>
@@ -98,10 +97,12 @@ onMounted(async () => {
                                 class="flex-fill"
                                 variant="outlined"
                                 :label="$t('percent')"
-                                :items="percents"
-                                v-model="net"
+                                :items="<any[]>percents"
+                                :model-value="netLevel"
+                                @update:modelValue="emits('update:netLevel', $event)"
                                 clearable
                                 type="number"
+                                hide-spin-buttons
                             >
                                 <template v-slot:append-inner>
                                     %
@@ -116,21 +117,30 @@ onMounted(async () => {
                             type="number"
                             hide-details
                             hide-spin-buttons
-                            v-model="weight"
+                            :model-value="weight"
+                            @update:modelValue="emits('update:weight', $event)"
                         >
                             <template v-slot:append-inner>
-                                lbs
+                                l
                             </template>
                         </v-text-field>
                     </v-card-text>
                     <v-divider></v-divider>
                     <v-card-actions>
                         <v-btn
+                                variant="tonal"
+                                color="accent"
+                                size="large"
+                                :text="$t('cancel')"
+                                @click="clear"
+                        >
+                        </v-btn>
+                        <v-spacer></v-spacer>
+                        <v-btn
                             variant="tonal"
-                            color="success"
+                            color="primary"
                             size="large"
                             :text="$t('filter')"
-                            block
                             type="submit"
                         >
                         </v-btn>
