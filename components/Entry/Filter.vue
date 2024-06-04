@@ -1,21 +1,11 @@
 <script setup lang="ts">
+import {useDebounceFn} from "@vueuse/core";
+const filter = inject('entryFilter');
 
-const shareFilter = useState<any>('entryFilter', () => {
-});
-const filter = ref<any>({
-    isClosed: false,
-    categoryId: null,
-    jewellerIds: null,
-    search: null,
-});
 const entryLoading = useState('entryLoading', () => false);
 const emit = defineEmits(['search']);
 const onSearch = () => {
-    shareFilter.value = {
-        ...shareFilter.value,
-        ...filter.value
-    };
-    emit('search', shareFilter.value);
+    emit('search', filter.value);
 }
 const onReset = () => {
     filter.value = {
@@ -23,8 +13,13 @@ const onReset = () => {
         categoryId: null,
         jewellerIds: null,
         search: null,
+        materialCode: null,
+        netLevel: null,
+        weight: null
     };
 }
+
+const debounceFetch = useDebounceFn(onSearch, 2000)
 onMounted(() => {
     if(useRoute().query.search) {
         filter.value.search = useRoute().query.search;
@@ -37,19 +32,45 @@ onMounted(() => {
 <template>
     <div class="d-flex flex-row pa-2 py-3 ga-2 align-center">
 
-        <v-checkbox
-                density="compact"
-                :label="$t('closeEntry')"
-                v-model="filter.isClosed"
-                hide-details
-        ></v-checkbox>
-        <v-sheet width="250">
+        <v-sheet width="200" class="bg-transparent">
+            <LogicEntryStatuses v-slot="{statuses}">
+                <v-select
+                        variant="outlined"
+                        density="comfortable"
+                        :label="$t('status')"
+                        :items="statuses"
+                        item-value="filter"
+                        hide-details
+                        @update:modelValue="(arg) => {
+                            filter = {
+                                ...filter,
+                                ...(arg || {})
+                            }
+                        }"
+                >
+                    <template #selection="{item}">
+                        <v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
+                        <span>&nbsp;{{ item.raw.title }}</span>
+                    </template>
+                    <template #item="{item, props}">
+                        <v-list-item v-bind="props">
+                            <template #prepend>
+                                <v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
+                            </template>
+                            <template #title>
+                                {{ item.raw.title }}
+                            </template>
+                        </v-list-item>
+                    </template>
+                </v-select>
+            </LogicEntryStatuses>
+        </v-sheet>
+            <v-sheet width="250" class="bg-transparent">
             <LogicEntryCategory v-slot="{categories}">
                 <v-select
                         variant="outlined"
                         density="comfortable"
                         hide-details
-                        clearable
                         class="text-caption"
                         :label="$t('entryCategory')"
                         :items="categories"
@@ -73,7 +94,7 @@ onMounted(() => {
                 </v-select>
             </LogicEntryCategory>
         </v-sheet>
-        <v-sheet width="320">
+        <v-sheet width="320" class="bg-transparent">
             <UtilPickStaff
                     variant="multi"
                     filter-role="OFC"
@@ -86,19 +107,27 @@ onMounted(() => {
                     }"
             />
         </v-sheet>
-
-        <v-sheet width="250">
+        <v-sheet width="250" class="bg-transparent">
+            <UtilMaterialAndNetLevel
+                    :show-weight="false"
+                    :label="$t('materialAndNetPick')"
+                    v-model:net-level="filter.netLevel"
+                    v-model:material-code="filter.materialCode"
+            />
+        </v-sheet>
+        <v-sheet width="300" class="bg-transparent">
             <v-text-field
                     variant="outlined"
                     density="comfortable"
                     hide-details
                     :label="$t('search')"
-                    v-model.trim="filter.search"
-                    @keydown.enter="onSearch"
+                    @update:model-value="debounceFetch"
+                    v-model="filter.search"
             >
                 <template #append>
                     <v-btn
                             variant="flat"
+                            color="primary"
                             icon="mdi-magnify"
                             @click="onSearch"
                             :loading="entryLoading"

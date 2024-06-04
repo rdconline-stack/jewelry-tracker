@@ -14,7 +14,7 @@ const defaultTheme: ThemeDefinition = {
         info: '#795458',
         success: '#3A9D2D',
         warning: '#FF9100',
-        accent: '#C5FF95'
+        accent: '#DC5F00'
     }
 }
 

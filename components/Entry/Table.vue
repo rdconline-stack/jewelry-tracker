@@ -11,8 +11,8 @@ import EntrySpare from "./Spare/index.vue";
 import UtilAskToDelete from "../Util/AskToDelete.vue";
 import PrintEntry from "../Print/Entry.vue";
 
-
-const filter = useState('entryFilter');
+defineEmits(['viewDetail']);
+const filter = inject('entryFilter');
 const loading = useState('entryLoading', () => false);
 const headers = ref<Header[]>(
     [
@@ -214,13 +214,13 @@ const actions: Action[] = [
 const closeDialog = (event: any) => {
 	dialog.value = false;
 	if (event) {
-		loadItems();
+		fetchServerItems();
 	}
 }
 const getTotalProgress = (finished: number, total: number) => {
     return (finished / total) * 100;
 }
-const loadItems = async () => {
+const fetchServerItems = async () => {
     loading.value = true;
     const {records, pagination, summary} = await useEntry().list(filter.value || {})
     if (records) {
@@ -241,16 +241,16 @@ const cancelClosedEntry = async () => {
     });
     if (data) {
         dialog.value = false
-        await loadItems();
+        await fetchServerItems();
     }
 }
 const handlerPagination = (event: any) => {
     filter.value = useUtil().handlePageChange(event, filter.value);
-    loadItems();
+    fetchServerItems();
 }
 
 defineExpose({
-    loadItems
+    fetchServerItems
 })
 </script>
 
@@ -274,7 +274,7 @@ defineExpose({
             <template #loading>
                 <v-skeleton-loader type="table-row@2"></v-skeleton-loader>
             </template>
-            <!--      @update:options="loadItems"-->
+            <!--      @update:options="fetchServerItems"-->
             <template #item.id="{item}">
                 <v-badge
                         floating
@@ -282,7 +282,7 @@ defineExpose({
                         v-model="item.isClosed"
                         icon="mdi-check-all"
                 >
-                    <div>{{ item.entryNumber }}</div>
+                    <a href="#" @click="$emit('viewDetail', item.entryNumber)">{{ item.entryNumber }}</a>
                 </v-badge>
                 <br>
                 <LabelCategory
@@ -338,7 +338,7 @@ defineExpose({
                 />
             </template>
             <template #item.totalProgress="{item}">
-                <div>
+                <v-sheet>
                     <LogicProgressColor v-slot="{color}"
                                         :percent="getTotalProgress(item.totalProgress, item.totalCount)">
                         <v-progress-linear
@@ -347,7 +347,7 @@ defineExpose({
                         ></v-progress-linear>
                     </LogicProgressColor>
                     ({{ item.totalProgress }}/{{ item.totalCount }})
-                </div>
+                </v-sheet>
             </template>
             <template #item.action="{item}">
                 <UtilActions
