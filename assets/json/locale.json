@@ -1,5 +1,7 @@
 {
   "en": {
+    "locked": "Locked",
+    "grade": "Grade",
     "merged": "Merged",
     "unmerged": "Unmerged",
     "checked": "Checked",
@@ -47,7 +49,7 @@
     "cannotBiggerThan": "Can not bigger than",
     "needBiggerThan": "Have to bigger than",
     "needToFill": "Need to fill",
-    "addJewelryFixType": "Add Jewelry Fix Type",
+    "addJewelryFixType": "Create Fix Type",
     "jewelry": "Jewelry",
     "entryDetail": "Entry Detail",
     "description": "Description",
@@ -160,6 +162,8 @@
     "detail": "Detail"
   },
   "kh": {
+    "locked": "ជាប់សោរ",
+    "grade": "កម្រិត",
     "merged": "បានផ្គុំ",
     "unmerged": "មិនទាន់បានផ្គុំ",
     "checked": "រួចរាល់",

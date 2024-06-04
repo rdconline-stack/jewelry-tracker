@@ -2,9 +2,14 @@
 interface Props {
     item: any;
     width?: number;
-    elevation?: number
+    elevation?: number;
+    showMaterial?: boolean;
+    dialogImage?: boolean
 }
-defineProps<Props>()
+withDefaults(defineProps<Props>(),{
+    showMaterial: true,
+    dialogImage: false
+})
 </script>
 
 <template>
@@ -17,21 +22,22 @@ defineProps<Props>()
             <UtilImage
                 :width="90"
                 :height="73"
-                :cover="true"
-                :dialog="true"
+                :dialog="dialogImage"
                 :src="item.avatarUrl"
             />
         </div>
         <div class="d-flex flex-column align-start ga-1 flex-fill">
             <div class="font-weight-bold text-indigo">{{ item.jewelryCode }} {{item.code}}</div>
-            <div v-if="item.grade || item.size">កម្រិត &ទំហំ៖{{ item.grade }}-{{ item.size }}</div>
-            <div>{{ $t('weightInit') }}៖ <b>{{ item.weightInit }}</b></div>
-            <UtilMaterialView
-                size="small"
-                v-if="item.materialCode"
-                :code="item.materialCode"
-                :level="item.netLevel"
-            />
+            <div v-if="item.grade || item.size">{{ $t('grade') }} &{{$t('size')}}៖<strong>{{ item.grade }}-{{ item.size }}</strong></div>
+            <div>{{ $t('weightInit') }}៖ <b>{{ item?.weightInit }}</b> <b v-if="item.initWeight">{{item.initWeight}}</b></div>
+            <div v-if="showMaterial">
+                <UtilMaterialView
+                    size="small"
+                    v-if="item.materialCode"
+                    :code="item.materialCode"
+                    :level="item.netLevel"
+                />
+            </div>
         </div>
     </v-card>
 </template>

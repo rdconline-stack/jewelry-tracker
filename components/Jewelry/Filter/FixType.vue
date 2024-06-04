@@ -1,29 +1,26 @@
 <script setup lang="ts">
-
+import {useDebounceFn} from "@vueuse/core";
+const emit = defineEmits(['filter'])
 const filter = ref({
     isManufacturing: null,
-    search: null,
     materialCode: null,
     netLevel: null,
-    isFinished: false,
-    isComplement: true
+    customerId: null,
+    search: null,
 })
 const types = useJewelry().types;
-const jewelryFilter = useState<any>('jewelryFilter', () => {});
 const eventMaterialAndLevel = (event:any) => {
     filter.value.materialCode = event.materialCode.value;
     filter.value.netLevel = event.net.value;
 }
 const onFilter = () => {
-    jewelryFilter.value = {
-        ...jewelryFilter.value,
-        ...filter.value,
-    };
+    emit('filter', filter.value);
 }
+const throttleFilter = useDebounceFn(onFilter, 1000);
 </script>
 
 <template>
-    <div class="d-flex flex-row ga-3">
+    <div class="d-flex flex-row ga-2">
         <v-sheet width="200">
             <v-select
                 :label="$t('type')"
@@ -42,6 +39,15 @@ const onFilter = () => {
                 @filter="eventMaterialAndLevel"
             />
         </v-sheet>
+        <v-sheet width="250">
+            <v-text-field
+                :label="$t('customer')"
+                variant="outlined"
+                density="comfortable"
+                prepend-inner-icon="mdi-account"
+                hide-details
+            ></v-text-field>
+        </v-sheet>
         <v-sheet width="230">
             <v-text-field
                 variant="outlined"
@@ -50,7 +56,7 @@ const onFilter = () => {
                 clearable
                 hide-details
                 v-model="filter.search"
-                @keydown.enter="onFilter"
+                @update:model-value="throttleFilter"
             ></v-text-field>
         </v-sheet>
         <v-btn
