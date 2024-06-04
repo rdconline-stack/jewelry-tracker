@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const props = defineProps(['id']);
-const groupMap = useState('customerGroupMap');
+const groupMap = useState<any>('customerGroupMap');
 const customerMap = useState<any>('customerMap');
 const name = computed(() => {
     if(customerMap && customerMap.value) {
@@ -8,6 +8,14 @@ const name = computed(() => {
     }
     return '';
 });
+const phone = computed(() => {
+    if(customerMap && customerMap.value) {
+        return (customerMap.value[props.id]?.phone || '');
+    }
+    return '';
+});
+
+
 const group = computed(() => {
     if(customerMap && customerMap.value) {
         return (customerMap.value[props.id]?.group || '');
@@ -16,13 +24,13 @@ const group = computed(() => {
 });
 const groupColor = computed(() => {
     if(groupMap && groupMap.value) {
-        return (groupMap.value[group]?.color || '');
+        return (groupMap.value[group.value]?.color || '');
     }
     return '';
 })
 </script>
 <template>
-    <slot :customerName="name" :group="group" :color="groupColor"/>
+    <slot :customerName="name" :group="group" :color="groupColor" :phone="phone"/>
 </template>
 
 <style scoped>
