@@ -329,6 +329,7 @@ defineExpose({
             <template #item.weightInit="{item}">
                 <EntryWeight
                         :init="item.weightInit"
+                        :complement="item.weightComplement"
                         :spare="item.weightSpare"
                         :added="item.weightAdded"
                         :jeweller="item.weightJeweller"
