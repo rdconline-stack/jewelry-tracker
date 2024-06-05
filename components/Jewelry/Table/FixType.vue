@@ -2,13 +2,12 @@
 import type {Pagination} from "~/types/pagination";
 import type {Header} from "~/types/type";
 import type {Action} from "~/types/action";
-const filterModel = defineModel()
 
+const filter = inject<any>('filter')
 const serverItems = ref<any[]>([])
 const serverPagination = ref<Pagination | any>();
 const serverLimit = ref<number>(0);
 const serverTotalRecord = ref<number>(0);
-const filter = ref<any>();
 const serverSummary = ref<any>({});
 const loading = ref(false);
 const dialogFinish = ref(false)
@@ -97,7 +96,7 @@ const actions = ref<Action[]>([
 ]);
 const fetchData = async () => {
     loading.value = true;
-    filter.value = filterModel.value
+    filter.value = {...filter.value};
     const {records, pagination, summary} = await useJewelry().list({...filter.value});
     if (records) {
         serverItems.value = records || [];

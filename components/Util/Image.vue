@@ -23,7 +23,7 @@ const getSrc = computed(() => {
 <template>
     <v-dialog width="auto">
         <template v-slot:activator="{props}">
-            <v-hover v-slot="{ isHovering, props }">
+            <v-hover v-slot="{ isHovering }">
                 <v-card border variant="text"
                         :width="width || size || 80"
                         :height="height || size || 80"
