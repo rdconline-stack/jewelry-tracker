@@ -3,7 +3,7 @@
 import type {Action} from "~/types/action";
 import type {Header} from "~/types/type";
 import {reasons} from "~/types/reason";
-import UtilAskToDelete from "~/components/Util/ASkToDelete.vue";
+import UtilAskToDelete from "~/components/Util/AskToDelete.vue";
 import UtilFreezeItem from "~/components/Util/FreezeItem.vue";
 import EntryReturn from "~/components/Entry/Return/index.vue";
 import EntryDetailNotes from "~/components/Entry/Detail/Notes.vue";

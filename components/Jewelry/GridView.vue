@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type {Pagination} from "~/types/pagination";
 
-const filterModel = defineModel();
+const filterModel = defineModel<any>();
 const serverItems = ref<any[]>([])
 const serverPagination = ref<Pagination | any>();
 const serverLimit = ref<number>(0);
@@ -11,7 +11,7 @@ const serverSummary = ref<any>({});
 const loading = ref(false);
 const fetchData = async () => {
     loading.value = true;
-    filter.value = filterModel.value
+    filter.value = {...filter.value, ...filterModel.value};
     const {records, pagination, summary} = await useJewelry().list({...filter.value});
     if (records) {
         serverItems.value = records || [];
