@@ -1,22 +1,16 @@
 <script setup lang="ts">
 import {useDebounceFn} from "@vueuse/core";
+
 const emit = defineEmits(['filter'])
-const filter = ref({
-    isManufacturing: null,
-    materialCode: null,
-    netLevel: null,
-    customerId: null,
-    search: null,
-})
+
+const filter = inject<any>('filter');
 const types = useJewelry().types;
-const eventMaterialAndLevel = (event:any) => {
-    filter.value.materialCode = event.materialCode.value;
-    filter.value.netLevel = event.net.value;
-}
 const onFilter = () => {
+    filter.value.page = 1;
     emit('filter', filter.value);
 }
 const throttleFilter = useDebounceFn(onFilter, 1000);
+
 </script>
 
 <template>
@@ -36,7 +30,8 @@ const throttleFilter = useDebounceFn(onFilter, 1000);
             <UtilMaterialAndNetLevel
                 :label="$t('materialAndNetPick')"
                 :show-weight="false"
-                @filter="eventMaterialAndLevel"
+                v-model:material-code="filter.materialCode"
+                v-model:net-level="filter.netLevel"
             />
         </v-sheet>
         <v-sheet width="250">

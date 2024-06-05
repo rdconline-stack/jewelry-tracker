@@ -56,6 +56,7 @@ const clear = () => {
                             v-if="!show"
                     ></v-btn>
                     <v-btn
+                        variant="text"
                         v-else
                         icon="$close"
                         @click="clear"
