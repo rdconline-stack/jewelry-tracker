@@ -61,8 +61,8 @@ onMounted(async () => {
                 <v-sheet width="250" class="text-center d-flex flex-column align-center ga-3 justify-center">
                     <h4>{{ $t('jewelry') + $t('photo') }}</h4>
                     <UtilViewUpload
-                        width="200"
-                        height="200"
+                        :width="200"
+                        :height="200"
                         :crop="true"
                         @uploaded="args => {
                              submitData.photoUrls = args

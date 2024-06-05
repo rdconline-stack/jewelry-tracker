@@ -2,6 +2,14 @@
 import JewelryGridView from "~/components/Jewelry/GridView.vue";
 import JewelryTableFixType from "~/components/Jewelry/Table/FixType.vue";
 
+const filter = ref<any>({
+    isManufacturing: null,
+    materialCode: null,
+    netLevel: null,
+    customerId: null,
+    search: null,
+});
+provide('filter', filter);
 const dialog = ref(false);
 const closeDialog = (event: any) => {
     if (event) {
@@ -12,9 +20,7 @@ const closeDialog = (event: any) => {
 const viewState = ref<'Grid' | 'Table'>('Grid');
 const componentState = shallowRef<any>();
 const childRef = ref();
-const filterData = ref<any>();
-const onFilter = (event: any) => {
-    filterData.value = event;
+const onFilter = () => {
     childRef.value.fetchData();
 }
 const updateView = (event: 'Grid' | 'Table') => {
@@ -25,25 +31,31 @@ const updateView = (event: 'Grid' | 'Table') => {
         componentState.value = JewelryTableFixType;
     }
 }
-onMounted(()=> {
-    componentState.value = JewelryGridView
+onMounted(() => {
+    componentState.value = JewelryGridView;
+    useMaterial().list()
 })
 
 </script>
 
 <template>
     <div>
-        <div class="d-flex flex-row justify-space-between align-center pa-3">
+        <div class="d-flex flex-row justify-space-between align-center ga-2 pa-3">
             <v-btn-toggle
                 v-model="viewState"
                 mandatory
+                divided
+                border
                 @update:model-value="updateView"
+                selected-class="font-weight-bold bg-indigo"
             >
                 <v-btn
+                    append-icon="mdi-grid-large"
                     :text="$t('grid')"
                     value="Grid"
                 />
                 <v-btn
+                    append-icon="mdi-format-list-numbered"
                     :text="$t('table')"
                     value="Table"
                 />
@@ -61,7 +73,6 @@ onMounted(()=> {
         </div>
         <component
             :is="componentState"
-            v-model="filterData"
             ref="childRef"
         ></component>
     </div>

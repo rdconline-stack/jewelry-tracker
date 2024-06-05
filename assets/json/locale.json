@@ -1,5 +1,6 @@
 {
   "en": {
+    "pageNumber":  "Page:",
     "locked": "Locked",
     "grade": "Grade",
     "merged": "Merged",
@@ -163,6 +164,7 @@
     "detail": "Detail"
   },
   "kh": {
+    "pageNumber": "ទំព័រទី៖",
     "locked": "ជាប់សោរ",
     "grade": "កម្រិត",
     "merged": "បានផ្គុំ",
