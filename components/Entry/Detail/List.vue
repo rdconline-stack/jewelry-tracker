@@ -7,7 +7,6 @@ type Props = {
 
 const props = defineProps<Props>();
 const emit = defineEmits(['close'])
-const entryCategoryMap = await useEntryCategory().map();
 const dialog = ref(false);
 const selectedItem = ref<any>();
 const headers = ref<Header[]>([
@@ -67,13 +66,15 @@ onMounted(async () => {
         >
             ដកគ្រឿងចេញពី (
             {{ item.entryNumber }}
-            <v-chip
-                size="small"
-                class="font-weight-bold"
-                :append-icon="entryCategoryMap[item.categoryId].icon"
-                :text="entryCategoryMap[item.categoryId].title"
-                :color="entryCategoryMap[item.categoryId].color"
-            ></v-chip>
+            <LogicEntryCategory :id="item.categoryId" v-slot="{icon, title, color}">
+                <v-chip
+                    size="small"
+                    class="font-weight-bold"
+                    :append-icon="icon"
+                    :text="title"
+                    :color="color"
+                ></v-chip>
+            </LogicEntryCategory>
             )
         </v-card-title>
         <v-divider></v-divider>
