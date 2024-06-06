@@ -12,6 +12,10 @@ watch(snackState, () => {
 		}, timeout.value);
 	}
 });
+onMounted(async () => {
+	const notify = await useNotify().list();
+	console.log(notify)
+})
 
 </script>
 

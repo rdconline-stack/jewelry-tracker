@@ -38,7 +38,7 @@ onMounted(async () => {
                 <template #prepend>
                     <v-avatar size="35">
                         <UtilImage
-                            :cover="false"
+                            size="64"
                             :src="profile?.profile?.coverbackground"/>
                     </v-avatar>
                 </template>
@@ -53,8 +53,9 @@ onMounted(async () => {
                     <template #prepend>
                         <v-avatar size="50">
                             <UtilImage
-                                :cover="false"
-                                :src="profile?.profile?.coverbackground"/>
+                                :src="profile?.profile?.coverbackground"
+                                :size="64"
+                            />
                         </v-avatar>
                     </template>
                     <template #append>
