@@ -6,7 +6,8 @@ export const useAuthFetch = async <T>(url: string, option: any = {}) => {
 
         let resData: any = null;
         const method = option.method ?? 'GET';
-        let color = 'primary';
+        let type = 'info';
+        let timeout = 2000;
         switch (parseInt(errorCode)) {
             case 200:
             case 201: {
@@ -23,20 +24,23 @@ export const useAuthFetch = async <T>(url: string, option: any = {}) => {
                 return navigateTo('/login/options');
             }
             case 500: {
-                color = 'error';
+                type = 'error';
+                timeout = 5000;
                 resData = false;
                 break;
             }
             default: {
-                color = 'warning';
+                timeout = 5000;
+                type = 'warning';
                 break;
             }
         }
         useDefaultSnackbar().value = {
             errorCode,
             message: message,
-            method: option.method || 'GET',
-            color
+            messageData: (data?.message || ''),
+            show: (method !== 'GET'),
+            type, timeout
         };
         return resData;
     }catch {

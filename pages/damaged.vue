@@ -6,6 +6,7 @@ import type {Pagination} from "~/types/pagination";
 const filter = ref<any>({
     status: null,
     isComplement: true,
+    isFinished: false,
     search: null
 })
 type WeightType = Pick<Weight, 'weightInit'>;

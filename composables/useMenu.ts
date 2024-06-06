@@ -13,7 +13,8 @@ export const useMenu = () => {
         {
             title: $t('availableDamagedJewelry'),
             icon: 'mdi-clipboard-clock-outline',
-            link: '/damaged'
+            link: '/damaged',
+            notify: 'complement'
         },
         {
             title: $t('material'),

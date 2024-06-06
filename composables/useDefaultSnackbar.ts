@@ -1,12 +1,20 @@
-
 export const useDefaultSnackbar = () => {
-    const defaultSnackbar: Ref<{errorCode: string, message: string, method: '', color: string}> = useState<any>('default-snackbar');
-    if(!defaultSnackbar.value) {
+    const defaultSnackbar = useState<{
+        errorCode: string,
+        message: string,
+        messageData: '',
+        show: false,
+        type: "error" | "success" | "warning" | "info" | undefined ,
+        timeout: number
+    }>('default-snackbar');
+    if (!defaultSnackbar.value) {
         defaultSnackbar.value = {
             errorCode: '200',
             message: '',
-            method: '',
-            color: '',
+            messageData: '',
+            show: false,
+            type: 'info',
+            timeout: 2000
         };
     }
     return defaultSnackbar;
