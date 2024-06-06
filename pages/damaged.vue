@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type {Header, Jewelry, Util, Weight} from '~/types/type'
 import {useDebounceFn} from "@vueuse/core";
+import type {Pagination} from "~/types/pagination";
 
 const filter = ref<any>({
     status: null,
+    isComplement: true,
     search: null
 })
 type WeightType = Pick<Weight, 'weightInit'>;
@@ -11,7 +13,7 @@ type ItemType = Omit<Jewelry & Util & WeightType, 'jewellerIds' | 'categoryId' |
 const loading = ref(false);
 const loadingMerge = ref(false);
 const dialog = ref(false);
-const selectedItem = ref<ItemType>();
+const selectedItem = ref<{item: ItemType, entry: any}>();
 const status = ref<any[]>([
     {
         title: $t('merged'),
@@ -76,110 +78,25 @@ const headers = ref<Header[]>([
         align: 'end'
     },
 ])
-const items = ref<ItemType[]>([
-    {
-        index: 1,
-        id: 1,
-        entryId: 1,
-        entryNumber: 'ENT001',
-        jewelryCode: 'RDHM00012',
-        materialCode: 'K',
-        netLevel: 70,
-        createdBy: 11,
-        createdAt: 'Fri May 22 2024 12:00:38 GMT+0700 (Indochina Time)',
-        updatedBy: 11,
-        updatedAt: 'Fri May 22 2024 19:00:38 GMT+0700 (Indochina Time)',
-        photoUrl: '',
-        weightInit: 300
-    },
-    {
-        index: 2,
-        id: 2,
-        entryId: 2,
-        entryNumber: 'ENT002',
-        jewelryCode: 'RDHM00012>0012',
-        materialCode: 'K',
-        netLevel: 70,
-        createdBy: 11,
-        createdAt: 'Fri May 22 2024 12:00:38 GMT+0700 (Indochina Time)',
-        updatedBy: null,
-        updatedAt: null,
-        photoUrl: '',
-        weightInit: 500
-    },
-    {
-        index: 3,
-        id: 3,
-        entryId: 2,
-        entryNumber: 'ENT002',
-        jewelryCode: 'RDHM00013>00XT',
-        materialCode: 'S',
-        netLevel: 100,
-        createdBy: 9,
-        createdAt: 'Fri Jun 02 2024 12:00:38 GMT+0700 (Indochina Time)',
-        updatedBy: null,
-        updatedAt: null,
-        photoUrl: '',
-        weightInit: 200
-    },
-    {
-        index: 4,
-        id: 4,
-        entryId: 2,
-        entryNumber: 'ENT0023',
-        jewelryCode: 'RDM013>00XT',
-        materialCode: 'S',
-        netLevel: 100,
-        createdBy: 9,
-        createdAt: 'Fri Jun 02 2024 12:00:38 GMT+0700 (Indochina Time)',
-        updatedBy: null,
-        updatedAt: null,
-        photoUrl: '',
-        weightInit: 200
-    },
-    {
-        index: 5,
-        id: 5,
-        entryId: 3,
-        entryNumber: 'ENT0025',
-        jewelryCode: 'RDM013>00XT',
-        materialCode: 'S',
-        netLevel: 100,
-        createdBy: 9,
-        createdAt: 'Fri Jun 02 2024 12:00:38 GMT+0700 (Indochina Time)',
-        updatedBy: null,
-        updatedAt: null,
-        photoUrl: '',
-        weightInit: 200
-    },
-    {
-        index: 6,
-        id: 6,
-        entryId: 1,
-        entryNumber: 'ENT0025',
-        jewelryCode: 'RDM013>00XT',
-        materialCode: 'S',
-        netLevel: 100,
-        createdBy: 9,
-        createdAt: 'Fri Jun 02 2024 12:00:38 GMT+0700 (Indochina Time)',
-        updatedBy: null,
-        updatedAt: null,
-        photoUrl: '',
-        weightInit: 200
-    }
-])
-const fetchData = () => {
+const serverItems = ref<ItemType[]>([]);
+const serverPagination = ref<Partial<Pagination>>({})
+const fetchData = async () => {
     loading.value = true;
-    setTimeout(() => {
-        loading.value = false;
-    }, 1300)
+    const res = await useJewelry().list(filter.value);
+    serverItems.value = res.records;
+    serverPagination.value = res.pagination;
+    loading.value = false;
 }
 const updatePerPage = (event: any) => {
     console.log('update per page', event);
 }
-const openMergeToEntry = (item: ItemType) => {
+const openMergeToEntry = async (item: ItemType) => {
     dialog.value = true
-    selectedItem.value = item;
+    selectedItem.value = {
+        item: item,
+        entry: await useEntry().findById({entryId: item.entryId})
+    };
+
 }
 const submitMergeToEntry = () => {
     loadingMerge.value = true;
@@ -235,10 +152,10 @@ onMounted(() => {
         <v-data-table-server
             :headers="headers"
             :loading="loading"
-            :items="items || []"
-            :items-length="items.length"
+            :items="serverItems || []"
+            :items-length="serverPagination?.totalRecord || 0"
             :height="$vuetify.display.height - 176"
-            :items-per-page="25"
+            :items-per-page="serverPagination?.limit || 25"
             :items-per-page-text="$t('itemsPerPageText')"
             hover
             @update:items-per-page="updatePerPage"
@@ -253,17 +170,17 @@ onMounted(() => {
             </template>
             <template #item.entryInfo="{value, item}">
                 <div class="d-flex flex-column align-baseline ga-1 py-2">
-                    <LogicEntryCategory :id="value" #="{icon,color,title}">
-                        <v-chip
-                            size="small"
-                            label
-                            variant="flat"
-                            :text="title"
-                            :color="color"
-                            :prepend-icon="icon"
-                        />
-                    </LogicEntryCategory>
-                    <div>{{ item.entryNumber }}</div>
+<!--                    <LogicEntryCategory :id="value" #="{icon,color,title}">-->
+<!--                        <v-chip-->
+<!--                            size="small"-->
+<!--                            label-->
+<!--                            variant="flat"-->
+<!--                            :text="title"-->
+<!--                            :color="color"-->
+<!--                            :prepend-icon="icon"-->
+<!--                        />-->
+<!--                    </LogicEntryCategory>-->
+                    <div>{{ item.entryNumber ?? $t('noData') }}</div>
                 </div>
             </template>
             <template #item.jwInfo="{item}">
@@ -340,7 +257,7 @@ onMounted(() => {
                         append-icon="mdi-checkbox-marked-circle-outline"
                     />
                 </div>
-                <div v-if="!item.updatedAt">
+<!--                <div v-if="!item.updatedAt">-->
                     <v-btn
                         @click="openMergeToEntry(item)"
                         variant="tonal"
@@ -349,7 +266,7 @@ onMounted(() => {
                         append-icon="mdi-merge"
                         class="font-weight-bold"
                     />
-                </div>
+<!--                </div>-->
             </template>
         </v-data-table-server>
     </div>
@@ -360,7 +277,6 @@ onMounted(() => {
             width="auto"
         >
             <v-card
-                v-if="selectedItem"
             >
                 <v-card-title class="text-body-2">
                     {{ $t('merge') }}?
@@ -371,7 +287,7 @@ onMounted(() => {
                         <UtilJewelryInformation
                             :elevation="1"
                             :width="320"
-                            :item="selectedItem"
+                            :item="selectedItem.item || {}"
                         />
                     </div>
                     <div class="d-flex flex-column align-center">
@@ -379,7 +295,7 @@ onMounted(() => {
                         <v-icon size="large">mdi-arrow-expand-right</v-icon>
                     </div>
                     <v-sheet border class="d-flex flex-column align-baseline ga-1 pa-2">
-                        <LogicEntryCategory :id="selectedItem.entryId" #="{icon,color,title}">
+                        <LogicEntryCategory :id="selectedItem.entry?.categoryId" #="{icon,color,title}">
                             <v-chip
                                 label
                                 variant="flat"
@@ -388,7 +304,7 @@ onMounted(() => {
                                 :prepend-icon="icon"
                             />
                         </LogicEntryCategory>
-                        <div>{{ selectedItem.entryNumber }}</div>
+                        <div>{{ selectedItem.item.entryNumber }}</div>
                     </v-sheet>
                 </div>
                 <v-divider></v-divider>

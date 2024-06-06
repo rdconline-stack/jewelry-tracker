@@ -1,6 +1,7 @@
 <script setup lang="ts">
 interface Props {
     init: number;
+    complement?: number;
     spare: number;
     jeweller: number;
     update: number;
@@ -16,7 +17,7 @@ defineProps<Props>();
     <v-card width="260" height="70" elevation="3" class="text-body-2">
         <v-row align="center" class="ma-0" dense>
             <v-col>
-                <div>{{ $t('init') }}៖ <b>{{ init }}</b></div>
+                <div>{{ $t('init') }}៖ <b>{{ init }}</b> <b v-if="complement">({{complement}})</b></div>
                 <div>{{ $t('spare') }}៖ <span class="text-error">{{ spare }}</span></div>
                 <div>{{ $t('jeweller') }}៖ {{ jeweller }}</div>
             </v-col>

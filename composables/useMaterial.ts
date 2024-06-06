@@ -4,7 +4,7 @@ export const useMaterial = () => {
     const list = async (forceFetch: boolean = false) => {
         const materials = useState<any[]>('materials');
         if (!materials.value || forceFetch) {
-            const data = await useAuthFetch<any[]>('/api/material', {key: 'materials'});
+            const data = await useAuthFetch<any[]>('/api/material/all', {key: 'materials'});
             // @ts-ignore
             materials.value = (data || []).map(m => {
                 m.title = m.code + ' - ' + m.name;
@@ -20,27 +20,27 @@ export const useMaterial = () => {
         return materials;
     };
     const upsertHolder = async (body: any) => {
-        return await useAuthFetch<any>('/api/inventory_holder', {body, method: 'put'});
+        return await useAuthFetch<any>('/api/inventory/holder', {body, method: 'put'});
     }
     const upsertHolderStock = async (body: any) => {
-        return await useAuthFetch<any>('/api/inventory_material', {body, method: 'put'});
+        return await useAuthFetch<any>('/api/inventory/material', {body, method: 'put'});
     }
     const createTransferMaterial = async (body: any) => {
-        return await useAuthFetch<any>('/api/inventory_material_transfer', {body, method: 'post'});
+        return await useAuthFetch<any>('/api/inventory/material/transfer', {body, method: 'post'});
     }
     const upsertMaterialStock = async (body: any) => {
-        return await useAuthFetch<any>('/api/inventory_material_stock', {body, method: 'put'});
+        return await useAuthFetch<any>('/api/inventory/material/stock', {body, method: 'put'});
     }
     const upsertMaterialCategory = async (body: any) => {
-        return await useAuthFetch<any>('/api/inventory_material_category', {body, method: 'put'});
+        return await useAuthFetch<any>('/api/inventory/material/category', {body, method: 'put'});
     }
     const updateTransfer = async (body: any) => {
-        return await useAuthFetch<any>('/api/inventory_material_transfer', {body, method: 'patch'});
+        return await useAuthFetch<any>('/api/inventory/material/transfer', {body, method: 'patch'});
     }
     const listHolder = async (forceFetch: boolean = false) => {
         const holders = useState<any[]>('holders');
         if (!holders.value || forceFetch) {
-            const data = await useAuthFetch<any[]>('/api/inventory_holder', {key: 'holders'});
+            const data = await useAuthFetch<any[]>('/api/inventory/holder', {key: 'holders'});
             holders.value = (data || []).map((m: any) => {
                 return m;
             })
@@ -65,7 +65,7 @@ export const useMaterial = () => {
     const listCategory = async (forceFetch: boolean = true) => {
         const materialInventories = useState<any[]>('materialCategory');
         if (!materialInventories.value || forceFetch) {
-            const data = await useAuthFetch<any[]>('/api/inventory_material_category', {key: 'materialCategory'});
+            const data = await useAuthFetch<any[]>('/api/inventory/material/category', {key: 'materialCategory'});
             materialInventories.value = (data || []).map((m: any) => {
                 return m;
             })
@@ -79,12 +79,12 @@ export const useMaterial = () => {
         return materialInventories;
     }
     const listTransactionMaterial = async (filter: any): Promise<PaginatedData<any>> => {
-        return await useAuthFetch<PaginatedData<any>>('/api/inventory_material_transaction', {
+        return await useAuthFetch<PaginatedData<any>>('/api/inventory/material/transaction', {
             params: filter
         });
     };
     const listMaterialTransfer = async (filter: any): Promise<PaginatedData<any>> => {
-        return await useAuthFetch<PaginatedData<any>>('/api/inventory_material_list_transfer', {
+        return await useAuthFetch<PaginatedData<any>>('/api/inventory/material/transfer/list', {
             params: filter
         });
     };
@@ -99,7 +99,7 @@ export const useMaterial = () => {
     const listInventoryMaterial = async (forceFetch:Boolean = true, params: any) => {
         const materialInventories = useState<any[]>('materialInventories');
         if (!materialInventories.value || forceFetch) {
-            const data = await useAuthFetch<any[]>('/api/inventory_material', {key: 'materialInventories', params: params});
+            const data = await useAuthFetch<any[]>('/api/inventory/material', {key: 'materialInventories', params: params});
             materialInventories.value = (data || []).map((m: any) => {
                 return m;
             })

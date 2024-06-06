@@ -3,6 +3,7 @@ import {useDebounceFn} from "@vueuse/core";
 const filter = inject('entryFilter');
 
 const entryLoading = useState('entryLoading', () => false);
+const filterStatus = ref();
 const emit = defineEmits(['search']);
 const onSearch = () => {
     emit('search', filter.value);
@@ -17,6 +18,7 @@ const onReset = () => {
         netLevel: null,
         weight: null
     };
+    filterStatus.value = null;
 }
 
 const debounceFetch = useDebounceFn(onSearch, 2000)
@@ -40,6 +42,7 @@ onMounted(() => {
                         :label="$t('status')"
                         :items="statuses"
                         item-value="filter"
+                        v-model="filterStatus"
                         hide-details
                         @update:modelValue="(arg) => {
                             filter = {
