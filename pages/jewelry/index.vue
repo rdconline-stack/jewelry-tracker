@@ -6,17 +6,13 @@ const filter = ref<any>({
     isManufacturing: null,
     materialCode: null,
     netLevel: null,
+    customerGroup: null,
     customerId: null,
+    categoryId: null,
     search: null,
 });
 provide('filter', filter);
 const dialog = ref(false);
-const closeDialog = (event: any) => {
-    if (event) {
-        childRef.value.fetchData();
-    }
-    dialog.value = false
-}
 const viewState = ref<'Grid' | 'Table'>('Grid');
 const componentState = shallowRef<any>();
 const childRef = ref();
@@ -35,6 +31,12 @@ onMounted(() => {
     componentState.value = JewelryGridView;
     useMaterial().list()
 })
+const closeDialog = (event: any) => {
+    if (event) {
+        childRef.value.fetchData();
+    }
+    dialog.value = false
+}
 
 </script>
 

@@ -64,3 +64,16 @@ type Enumerate<N extends number, Acc extends number[] = []> = Acc['length'] exte
 export type IntRange<F extends number, T extends number> = Exclude<Enumerate<T>, Enumerate<F>>
 
 export const netLevels: number[] = [30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100];
+export const categoryIcon: any[] = [
+    {value: 'RDR', icon: 'mdi-ring'},
+    {value: 'RDRM', icon: 'mdi-ring'},
+    {value: 'RDBA', icon: 'mdi-tire'},
+    {value: 'RDB', icon: 'mdi-tire'},
+    {value: 'RDN', icon: 'mdi-necklace'},
+    {value: 'RDWC', icon: 'mdi-watch'},
+    {value: 'RDP', icon: 'mdi-peanut'},
+    {value: 'RDE', icon: 'mdi-baseball-diamond-outline'},
+    {value: 'RDK', icon: ''},
+    {value: 'RDBT', icon: ''},
+    {value: 'ET', icon: 'mdi-ethereum'},
+]

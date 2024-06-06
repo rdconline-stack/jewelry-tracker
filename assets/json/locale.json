@@ -1,5 +1,6 @@
 {
   "en": {
+    "resource": "Resource",
     "pageNumber":  "Page:",
     "locked": "Locked",
     "grade": "Grade",
@@ -164,6 +165,7 @@
     "detail": "Detail"
   },
   "kh": {
+    "resource": "ប្រភព",
     "pageNumber": "ទំព័រទី៖",
     "locked": "ជាប់សោរ",
     "grade": "កម្រិត",
