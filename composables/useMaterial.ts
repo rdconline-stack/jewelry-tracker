@@ -4,7 +4,7 @@ export const useMaterial = () => {
     const list = async (forceFetch: boolean = false) => {
         const materials = useState<any[]>('materials');
         if (!materials.value || forceFetch) {
-            const data = await useAuthFetch<any[]>('/api/material/all', {key: 'materials'});
+            const data = await useAuthFetch<any[]>('/api/material', {key: 'materials'});
             // @ts-ignore
             materials.value = (data || []).map(m => {
                 m.title = m.code + ' - ' + m.name;
