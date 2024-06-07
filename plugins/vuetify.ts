@@ -11,7 +11,6 @@ const defaultTheme: ThemeDefinition = {
         primary: '#074173',
         'primary-light': '#1679AB',
         secondary: '#5DEBD7',
-        info: '#795458',
         success: '#3A9D2D',
         warning: '#FF9100',
         accent: '#DC5F00'
