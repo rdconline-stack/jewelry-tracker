@@ -12,7 +12,6 @@ categoryIcon.forEach(item => {
 });
 const updatedSelect = (event: any) => {
     selectCategory.value = event[0];
-    console.log('Event', selectCategory.value)
 }
 onMounted(async ()=>{
     categories.value = (await useJewelry().categories()).value;

@@ -61,7 +61,6 @@ const openCategory = () => {
 const onFilter = () => {
     filter.value.page = 1;
     emit('filter', filter.value);
-    console.log(filter.value)
 }
 const throttleFilter = useDebounceFn(onFilter, 1000);
 </script>

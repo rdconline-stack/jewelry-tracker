@@ -1,5 +1,6 @@
 {
   "en": {
+    "selected": "Selected",
     "resource": "Resource",
     "pageNumber":  "Page:",
     "locked": "Locked",
@@ -165,6 +166,7 @@
     "detail": "Detail"
   },
   "kh": {
+    "selected": "បានជ្រើសរើស",
     "resource": "ប្រភព",
     "pageNumber": "ទំព័រទី៖",
     "locked": "ជាប់សោរ",
