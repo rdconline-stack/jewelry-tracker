@@ -10,11 +10,12 @@ const filter = ref<any>({
     search: null
 })
 type WeightType = Pick<Weight, 'weightInit'>;
-type ItemType = Omit<Jewelry & Util & WeightType, 'jewellerIds' | 'categoryId' | 'referenceManufacturing'>;
+type ItemType = Omit<Jewelry & Util & WeightType, 'jewellerIds' | 'categoryId' | 'isManufacturing'>;
 const loading = ref(false);
+const overlay = ref(false);
 const loadingMerge = ref(false);
 const dialog = ref(false);
-const selectedItem = ref<{item: ItemType, entry: any}>();
+const selectedItem = ref<{item: ItemType, entry: any, parentItem: any}>();
 const status = ref<any[]>([
     {
         title: $t('merged'),
@@ -92,11 +93,17 @@ const updatePerPage = (event: any) => {
     console.log('update per page', event);
 }
 const openMergeToEntry = async (item: ItemType) => {
-    dialog.value = true
+    overlay.value = true;
+    const entry = await useEntry().findById({entryId: item.entryId});
+    const details = await useEntry().detail({entryId: item.entryId});
+    const parentItem = details.find(dt => dt.jewelryCode === item.parentCode);
+    overlay.value = false;
     selectedItem.value = {
         item: item,
-        entry: await useEntry().findById({entryId: item.entryId})
+        entry,
+        parentItem
     };
+    dialog.value = true
 
 }
 const submitMergeToEntry = () => {
@@ -171,16 +178,20 @@ onMounted(() => {
             </template>
             <template #item.entryInfo="{value, item}">
                 <div class="d-flex flex-column align-baseline ga-1 py-2">
-<!--                    <LogicEntryCategory :id="value" #="{icon,color,title}">-->
-<!--                        <v-chip-->
-<!--                            size="small"-->
-<!--                            label-->
-<!--                            variant="flat"-->
-<!--                            :text="title"-->
-<!--                            :color="color"-->
-<!--                            :prepend-icon="icon"-->
-<!--                        />-->
-<!--                    </LogicEntryCategory>-->
+                    <LogicEntryCategory
+                        v-if="item.entryCategoryId"
+                        :id="parseInt(item.entryCategoryId)"
+                        #="{icon,color,title}"
+                    >
+                        <v-chip
+                            size="small"
+                            label
+                            variant="flat"
+                            :text="title"
+                            :color="color"
+                            :prepend-icon="icon"
+                        />
+                    </LogicEntryCategory>
                     <div>{{ item.entryNumber ?? $t('noData') }}</div>
                 </div>
             </template>
@@ -250,7 +261,7 @@ onMounted(() => {
                 </div>
             </template>
             <template #item.merge="{item}">
-                <div v-if="item.updatedAt">
+                <div v-if="item.productionStep === 'MERGED'">
                     <v-btn
                         disabled
                         :text="$t('checked')"
@@ -258,7 +269,7 @@ onMounted(() => {
                         append-icon="mdi-checkbox-marked-circle-outline"
                     />
                 </div>
-<!--                <div v-if="!item.updatedAt">-->
+                <div v-else-if="item.entryId">
                     <v-btn
                         @click="openMergeToEntry(item)"
                         variant="tonal"
@@ -267,10 +278,20 @@ onMounted(() => {
                         append-icon="mdi-merge"
                         class="font-weight-bold"
                     />
-<!--                </div>-->
+                </div>
             </template>
         </v-data-table-server>
     </div>
+    <v-overlay
+        :model-value="overlay"
+        class="align-center justify-center"
+    >
+        <v-progress-circular
+            color="primary"
+            size="64"
+            indeterminate
+        ></v-progress-circular>
+    </v-overlay>
     <div>
         <v-dialog
             v-model="dialog"
@@ -281,6 +302,16 @@ onMounted(() => {
             >
                 <v-card-title class="text-body-2">
                     {{ $t('merge') }}?
+                    <LogicEntryCategory :id="selectedItem?.entry?.categoryId" #="{icon,color,title}">
+                        <v-chip
+                            label
+                            variant="flat"
+                            :text="title"
+                            :color="color"
+                            :prepend-icon="icon"
+                        />
+                    </LogicEntryCategory>
+                    <span>{{ selectedItem?.item.entryNumber }}</span>
                 </v-card-title>
                 <v-divider></v-divider>
                 <div class="d-flex flex-row pa-2 align-center ga-5">
@@ -288,7 +319,7 @@ onMounted(() => {
                         <UtilJewelryInformation
                             :elevation="1"
                             :width="320"
-                            :item="selectedItem.item || {}"
+                            :item="selectedItem?.item || {}"
                         />
                     </div>
                     <div class="d-flex flex-column align-center">
@@ -296,16 +327,29 @@ onMounted(() => {
                         <v-icon size="large">mdi-arrow-expand-right</v-icon>
                     </div>
                     <v-sheet border class="d-flex flex-column align-baseline ga-1 pa-2">
-                        <LogicEntryCategory :id="selectedItem.entry?.categoryId" #="{icon,color,title}">
-                            <v-chip
-                                label
-                                variant="flat"
-                                :text="title"
-                                :color="color"
-                                :prepend-icon="icon"
-                            />
-                        </LogicEntryCategory>
-                        <div>{{ selectedItem.item.entryNumber }}</div>
+                        <div >{{selectedItem?.parentItem?.jewelryCode}}</div>
+                    </v-sheet>
+                </div>
+                <div class="d-flex flex-row pa-2 align-center ga-5">
+                    <div class="d-flex justify-center py-1">
+                        <EntryWeight
+                            :init="selectedItem?.entry?.weightInit"
+                            :complement="selectedItem?.entry?.weightComplement || 0"
+                            :spare="selectedItem?.entry?.weightSpare"
+                            :jeweller="selectedItem?.entry?.weightJeweller"
+                        />
+                    </div>
+                    <div class="d-flex flex-column align-center">
+                        <div>{{ $t('merge') }}</div>
+                        <v-icon size="large">mdi-arrow-expand-right</v-icon>
+                    </div>
+                    <v-sheet border class="d-flex flex-column align-baseline ga-1 pa-2">
+                        <EntryWeight
+                            :init="selectedItem?.entry?.weightInit + selectedItem?.item?.initWeight"
+                            :complement="((selectedItem?.entry?.weightComplement || 0) + selectedItem?.item?.initWeight)"
+                            :spare="(selectedItem?.entry?.weightSpare + selectedItem?.item?.initWeight)"
+                            :jeweller="selectedItem?.entry?.weightJeweller"
+                        />
                     </v-sheet>
                 </div>
                 <v-divider></v-divider>
