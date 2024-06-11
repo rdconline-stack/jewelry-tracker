@@ -61,7 +61,7 @@ const onSubmit = async () => {
                     />
                 </div>
                 <UtilAccountSelection
-                    :is-grid="false"
+                    :is-grid="true"
                     :icon="icon"
                     :title="title"
                     #="{active}"
@@ -74,7 +74,7 @@ const onSubmit = async () => {
                         :label="title"
                         :append-icon="icon"
                         variant="outlined"
-                        :active="submitData.toUserId"
+                        :active="!!submitData.toUserId"
                         @click:append="active"
                     >
                         <template #default>

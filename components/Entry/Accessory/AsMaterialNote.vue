@@ -106,7 +106,7 @@ const onCancel = async (item: any) => {
 									<v-chip
 										:color="item.isRemaining ? color?.remainMaterial:color?.addMaterial"
 										:prepend-icon="item.isRemaining ? 'mdi-arrow-down':'mdi-arrow-up'"
-										:text="item.isRemaining ? $t('return')  : 'give'"
+										:text="item.isRemaining ? $t('return')  : $t('give')"
 										class="font-weight-bold"
 										size="small"
 										variant="elevated"
@@ -120,7 +120,7 @@ const onCancel = async (item: any) => {
 							</div>
 						
 						</v-col>
-						<v-col>
+						<v-col cols="2">
 							<UtilMaterialView
 								:code="item.materialCode"
 								:level="item.netLevel"

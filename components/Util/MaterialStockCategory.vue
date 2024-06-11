@@ -9,16 +9,15 @@ withDefaults(defineProps<{
     isGrid: false
 })
 const materialList = useState<any[]>('materialCategory');
-const emit = defineEmits(['selected:id']);
+const emit = defineEmits(['selected:id','selected:model']);
 const dialog = ref<boolean>(false);
-const response = ref<any>();
 const selectedItem = ref<any>();
 const activeDialog = () => dialog.value = true;
 const selectedItems = (item: any) => {
     selectedItem.value = item
 }
 const emitItem = () => {
-    response.value = selectedItem.value;
+    emit('selected:model', selectedItem.value)
     emit('selected:id', selectedItem.value.id);
     dialog.value = false
 }
@@ -28,7 +27,7 @@ const emitItem = () => {
 <template>
     <slot
         :dialog="activeDialog"
-        :response="response"></slot>
+    />
     <div>
         <v-dialog
             width="auto"

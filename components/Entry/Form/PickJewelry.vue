@@ -10,12 +10,16 @@ const props = defineProps<{
     item: any,
     weightJeweller?: number | string,
     description?: string,
-    loading?: boolean
 }>();
 const inputWeightJeweller: any = ref(null);
 const weightSpare = computed(() => {
     return ((props.item?.weightInit - props.weightJeweller) || 0);
 });
+const onKeyDown = () =>{
+    if (weightSpare.value > 0 || props.weightJeweller >= 0){
+        emit('add')
+    }
+}
 onMounted(() => {
     setTimeout(() => {
         if (inputWeightJeweller.value) {
@@ -35,44 +39,44 @@ onMounted(() => {
             <v-row dense>
                 <v-col>
                     <v-text-field
-                            variant="outlined"
-                            density="compact"
-                            :label="$t('weightInit')"
-                            readonly
-                            :model-value="item.weightInit"
+                        variant="outlined"
+                        :label="$t('weightInit')"
+                        readonly
+                        :model-value="item.weightInit"
                     ></v-text-field>
                 </v-col>
                 <v-col>
                     <v-text-field
-                            variant="outlined"
-                            density="compact"
-                            class="text-error font-weight-bold"
-                            :label="$t('weightSpare')"
-                            :model-value="weightSpare"
-                            readonly
+                        variant="outlined"
+                        class="text-error font-weight-bold"
+                        :label="$t('weightSpare')"
+                        :model-value="weightSpare"
+                        readonly
                     ></v-text-field>
                 </v-col>
             </v-row>
             <v-text-field
-                    variant="outlined"
-                    density="compact"
-                    :label="$t('weightJeweller')"
-                    hide-spin-buttons
-                    ref="inputWeightJeweller"
-                    type="number"
-                    :model-value="weightJeweller"
-                    @update:model-value="$emit('update:weightJeweller', $event)"
-                    :error-messages="weightSpare < 0 ? `${$t('cannotBeGreaterThan')} ${item?.weightInit}`: ''"
-                    @focusin="$event.target.select()"
+                variant="outlined"
+                density="default"
+                :label="$t('weightJeweller')"
+                hide-spin-buttons
+                ref="inputWeightJeweller"
+                type="number"
+                reverse
+                :model-value="weightJeweller"
+                :error-messages="weightSpare < 0 ? `${$t('cannotBiggerThan')} ${item?.initWeight}`: ''"
+                @update:model-value="$emit('update:weightJeweller', $event)"
+                @focusin="$event.target.select()"
+                @keydown.enter="onKeyDown"
             ></v-text-field>
+            <br>
             <v-textarea
-                    :label="$t('note')"
-                    variant="outlined"
-                    density="compact"
-                    rows="2"
-                    hide-details
-                    :model-value="description"
-                    @update:model-value="$emit('update:description', $event)"
+                :label="$t('note')"
+                variant="outlined"
+                rows="2"
+                hide-details
+                :model-value="description"
+                @update:model-value="$emit('update:description', $event)"
             >
 
             </v-textarea>
@@ -80,20 +84,20 @@ onMounted(() => {
         <v-divider></v-divider>
         <v-card-actions>
             <v-btn
-                    variant="text"
-                    :text="$t('cancel')"
-                    color="error"
-                    @click="$emit('cancel')"
+                variant="text"
+                :text="$t('cancel')"
+                color="error"
+                @click="$emit('cancel')"
             >
             </v-btn>
             <v-spacer></v-spacer>
             <v-btn
-                    variant="elevated"
-                    :text="$t('addToList')"
-                    color="indigo"
-                    :disabled="weightSpare < 0"
-                    :loading="loading"
-                    @click.once="$emit('add')"
+                variant="flat"
+                color="indigo"
+
+                :text="$t('addToList')"
+                :disabled="weightSpare < 0 || weightJeweller <= 0"
+                @click.once="$emit('add')"
             ></v-btn>
         </v-card-actions>
     </v-card>
