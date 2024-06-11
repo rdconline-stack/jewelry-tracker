@@ -1,11 +1,12 @@
 <script setup lang="ts">
 
 import {netLevels} from "~/types/util";
+import {useDebounceFn} from "@vueuse/core";
 
-const emit = defineEmits(['search']);
-defineProps({
-    loading: Boolean
+withDefaults(defineProps<{ loading: boolean }>(),{
+    loading: false
 })
+const emit = defineEmits(['search']);
 const jewelryTypes = useJewelry().types;
 const categories = ref<any[]>([]);
 const materials = ref<any[]>([]);
@@ -24,6 +25,7 @@ const serverFilter = ref({
 const onSearch = () => {
     emit('search', toRaw(serverFilter.value));
 };
+const debounceSearch = useDebounceFn(onSearch, 1200)
 onMounted(async () => {
     categories.value = (await useJewelry().categories()).value;
     materials.value = (await useMaterial().list()).value;
@@ -127,9 +129,9 @@ onMounted(async () => {
                 placeholder="Code,....."
                 hide-details
                 density="comfortable"
-                v-model.trim="serverFilter.search"
+                v-model.lazy="serverFilter.search"
+                @update:model-value="debounceSearch"
                 @focusin="$event.target.select()"
-                @keydown.enter="onSearch"
             >
             </v-text-field>
         </v-sheet>
