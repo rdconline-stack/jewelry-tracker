@@ -158,6 +158,7 @@ onMounted(async () => {
 			</template>
 			<template #item.toUserProfile="{value}">
 				<UtilUser
+                    v-if="value"
 					:first-name="value.firstname"
 					:last-name="value.lastname"
 					:avatar-url="value.coverbackground"

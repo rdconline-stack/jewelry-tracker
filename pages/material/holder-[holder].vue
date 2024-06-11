@@ -8,15 +8,17 @@ const items = ref<any[]>([]);
 const loading = ref(false)
 const dialog = ref(false);
 const selectedData = ref<any>();
-const toggleButton = ref(null)
+const toggleButton = ref(null);
+const toggle = ref('all');
 const currentPath = computed(() => {
     return `/material/holder-${route.params.holder}/`
 })
 const accountActionButtons = ref<ActionButton[]>([
     {
-        title: $t('table') + ' ' + $t('transferOut'),
+        title:  $t('transferOut'),
         icon: 'mdi-transfer-up',
         showBadge: false,
+        value: 'transfer',
         onClick() {
             selectedData.value = null;
             navigateTo({
@@ -28,6 +30,7 @@ const accountActionButtons = ref<ActionButton[]>([
         title: $t('accept') + ' ' + $t('return'),
         icon: 'mdi-transfer-down',
         showBadge: false,
+        value: 'return',
         onClick() {
             selectedData.value = null;
             navigateTo({
@@ -36,7 +39,7 @@ const accountActionButtons = ref<ActionButton[]>([
         }
     },
     {
-        title: $t('create') + ' ' + $t('stock'),
+        title: $t('add') + ' ' + $t('stock'),
         icon: 'mdi-view-grid-plus-outline',
         color: 'success',
         showBadge: false,
@@ -75,6 +78,7 @@ const changeDataPage = (event: any) => {
         getMaterialInventory();
     }
 }
+
 onMounted(async () => {
     const accountId = route.params.holder;
     await useMaterial().listHolder();
@@ -85,7 +89,6 @@ onMounted(async () => {
     }
     await getMaterialInventory();
 })
-
 </script>
 
 <template>
@@ -93,29 +96,43 @@ onMounted(async () => {
         <v-card-text class="d-flex flex-row pa-0">
             <v-sheet width="725">
                 <div class="d-flex bg-orange-lighten-4 flex-row align-center pa-2">
+                    <v-btn-toggle
+                        v-model="toggle"
+                        color="primary"
+                        density="comfortable"
+                        mandatory
+                    >
+                        <v-btn value="all">{{ $t('all') }}</v-btn>
+                        <v-btn value="stockOnly">{{ $t('stockOnly') }}</v-btn>
+                    </v-btn-toggle>
                     <v-spacer></v-spacer>
-                    <v-btn-group
+                    <v-btn-toggle
                         variant="elevated"
                         density="comfortable"
-                        class="font-weight-bold"
+                        selected-class="font-weight-bold"
                         divided
                         mandatory
+                        border
                         v-model="toggleButton"
                     >
                         <v-btn
-                            class="font-weight-bold"
                             v-for="action in accountActionButtons"
-                            :color="action.color"
+                            :base-color="action.color"
                             :text="action.title"
+                            :value="action.value"
                             @click="action.onClick()"
                         >
                             <template #append>
-                                <v-badge :model-value="action.showBadge" dot color="error" floating>
+                                <v-badge
+                                    :model-value="action.showBadge"
+                                    dot color="error"
+                                    floating
+                                >
                                     <v-icon>{{ action.icon }}</v-icon>
                                 </v-badge>
                             </template>
                         </v-btn>
-                    </v-btn-group>
+                    </v-btn-toggle>
                 </div>
                 <v-divider></v-divider>
 

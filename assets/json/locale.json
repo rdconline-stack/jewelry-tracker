@@ -1,5 +1,9 @@
 {
   "en": {
+    "toCreate": "To Create",
+    "notSelectYet": "Not select yet",
+    "all": "All",
+    "stockOnly": "Stock Only",
     "selected": "Selected",
     "resource": "Resource",
     "pageNumber":  "Page:",
@@ -166,6 +170,10 @@
     "detail": "Detail"
   },
   "kh": {
+    "toCreate": "បង្កើត",
+    "notSelectYet": "បញ្ជីទទេរ",
+    "all": "ទាំងអស់",
+    "stockOnly": "មានស្តុក",
     "selected": "បានជ្រើសរើស",
     "resource": "ប្រភព",
     "pageNumber": "ទំព័រទី៖",

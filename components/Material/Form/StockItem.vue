@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {netLevels} from "~/types/util";
-import {use} from "h3";
 
 interface Props {
     type: 'EDIT' | 'ADD';
@@ -8,17 +7,9 @@ interface Props {
     item?: any;
 }
 
-type SubmitData = {
-    id: number | null;
-    userId: number | null;
-    categoryId: string | null;
-    title: string | null;
-    materialCode: string | null;
-    netLevel: number | null
-    initialQuantity: number | null
-}
 const prop = defineProps<Props>();
-const submitData = ref<SubmitData>({
+const emit = defineEmits(['close']);
+const submitData = ref<any>({
     id: null,
     userId: null,
     categoryId: null,
@@ -27,9 +18,20 @@ const submitData = ref<SubmitData>({
     netLevel: null,
     initialQuantity: null
 });
-
-const emit = defineEmits(['close']);
+const cloneSubmitData = ref<any>({});
 const loading = ref(false);
+const displayCategory = shallowRef<any>({
+    avatarUrl: null,
+    title: null
+});
+const materialCategoryMap = useState<any>('materialCategoryMap');
+const updateCategory = (event: any) => {
+    displayCategory.value = {
+        title: event.title,
+        avatarUrl: event.avatarUrl
+
+    }
+}
 const materialCodeList = ref<any[]>([]);
 const validateSubmit = computed(() => {
     if (prop.type === 'ADD') {
@@ -38,7 +40,18 @@ const validateSubmit = computed(() => {
             || submitData.value.materialCode === null
             || submitData.value.initialQuantity === null
             || submitData.value.netLevel === null
-        ){return true}
+        ) {
+            return true
+        }
+    } else if (prop.type === 'EDIT' && cloneSubmitData.value) {
+        if (
+            submitData.value.categoryId === cloneSubmitData.value.categoryId
+            && submitData.value.title === cloneSubmitData.value.title
+            && submitData.value.materialCode === cloneSubmitData.value.materialCode
+            && submitData.value.netLevel === cloneSubmitData.value.netLevel
+        ) {
+            return true;
+        }
     }
     return false;
 })
@@ -55,11 +68,16 @@ onMounted(async () => {
     if (prop.type === 'EDIT') {
         if (prop.item) {
             submitData.value.id = prop.item.id;
+            submitData.value.userId = prop.item.userId;
             submitData.value.categoryId = prop.item.categoryId;
             submitData.value.title = prop.item.title;
             submitData.value.materialCode = prop.item.materialCode;
             submitData.value.netLevel = prop.item.netLevel;
-            submitData.value.userId = prop.item.userId;
+            cloneSubmitData.value = Object.assign(cloneSubmitData.value, submitData.value);
+            displayCategory.value = {
+                title: materialCategoryMap.value[prop.item.categoryId].title,
+                avatarUrl: materialCategoryMap.value[prop.item.categoryId].avatarUrl
+            }
         }
     } else if (prop.type === 'ADD') {
         if (prop.userId) {
@@ -90,29 +108,33 @@ onMounted(async () => {
         <v-card-text class="pa-3">
             <UtilMaterialStockCategory
                 :is-grid="true"
-                #default="{dialog, response}"
-                @selected:id="value=>{
+                #default="{dialog}"
+                @selected:id="value => {
                     submitData.categoryId = value;
                 }"
+                @selected:model="updateCategory"
             >
                 <v-text-field
                     density="default"
                     :label="$t('category')"
-                    :active="!!response"
+                    :active="!!submitData.categoryId"
                     variant="outlined"
                     append-inner-icon="mdi-palette-swatch"
                     @click:append-inner="dialog"
                 >
                     <template #default>
-                        <v-card variant="tonal"
-                                v-if="response"
-                                label
-                                class="font-weight-bold d-flex align-center px-2 pa-1 ga-2"
+                        <v-card
+                            variant="tonal"
+                            v-if="submitData.categoryId"
+                            label
+                            class="font-weight-bold d-flex align-center px-2 pa-1 ga-2"
                         >
                             <v-avatar size="15">
-                                <UtilImage :src="response.avatarUrl"></UtilImage>
+                                <UtilImage
+                                    :src="displayCategory.avatarUrl"
+                                />
                             </v-avatar>
-                            {{ response.title }}
+                            {{ displayCategory.title }}
                         </v-card>
                     </template>
                 </v-text-field>

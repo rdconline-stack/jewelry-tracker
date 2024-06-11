@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {useSum} from "@vueuse/math";
+import type {Ref} from "vue";
 defineProps(['minusHeight']);
 defineEmits(['edit']);
 const headers = ref<any[]>([
@@ -7,7 +8,6 @@ const headers = ref<any[]>([
     {align: 'start', key: 'code', sortable: false},
     {align: 'center', key: 'photo', sortable: false, width: 120},
     {align: 'center', key: 'weight', sortable: false},
-    // {align: 'start', key: 'size', sortable: false},
     {align: 'center', key: 'note', sortable: false},
     {align: 'end', key: 'action', sortable: false},
 
@@ -54,7 +54,7 @@ const totalWeightJeweller = computed(() => {
                 :items="<any[]>entryDetails || []"
         >
             <template #top>
-                <div class="pa-3 bg-indigo d-flex flex-row justify-space-between align-center">
+                <div class="pa-3 bg-indigo-lighten-4 d-flex flex-row justify-space-between align-center">
                     <v-badge
                             :content="entryDetails?.length"
                             color="primary"
@@ -69,13 +69,13 @@ const totalWeightJeweller = computed(() => {
                     />
                     <v-spacer></v-spacer>
                     <div>{{ $t('weightTotal') }}៖
-                        <v-chip width="120" class="font-weight-bold">{{ totalSum }}</v-chip>
+                        <v-chip label class="font-weight-bold">{{ totalSum }}</v-chip>
                     </div>
                     <div>{{ $t('weightJeweller') }}៖
-                        <v-chip width="120" class="font-weight-bold">{{ totalWeightJeweller }}</v-chip>
+                        <v-chip label class="font-weight-bold">{{ totalWeightJeweller }}</v-chip>
                     </div>
                     <div>{{ $t('weightSpare') }}៖
-                        <v-chip width="120" class="font-weight-bold">{{ totalWeightSpare }}</v-chip>
+                        <v-chip label class="font-weight-bold">{{ totalWeightSpare }}</v-chip>
                     </div>
                 </div>
                 <v-divider></v-divider>
@@ -140,10 +140,15 @@ const totalWeightJeweller = computed(() => {
                 </slot>
             </template>
             <template #no-data>
-                <span>{{ $t('noData') }}</span>
+                <UtilEmpty
+                    :opacity="70"
+                    image="/into.png"
+                    :title="`${$t('notSelectYet')}!`"
+                />
             </template>
             <template #headers></template>
             <template #bottom>
+                <v-divider></v-divider>
                 <slot name="bottom"></slot>
             </template>
         </v-data-table-virtual>

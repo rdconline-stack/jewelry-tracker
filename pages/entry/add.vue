@@ -83,11 +83,7 @@ const isPickable = (item: any) => {
     return isMaterialValid(item) && !isPicked(item);
 }
 
-// const closeDialog = () => {
-//     submit.value.details = [];
-//     submit.value.photos = [];
-//     submit.value.sendTo = null;
-// }
+
 const onAdd = () => {
     if (sliceIndex.value >= 0) {
         entryDetails.value.splice(sliceIndex.value, 1, {...pickingItem.value})
@@ -135,8 +131,9 @@ onMounted(() => {
                         persistent
                         width="auto"
                         v-model="pickDialog"
+                        no-click-animation
                     >
-                        <template v-slot:default="{isActive}">
+                        <template #default="{isActive}">
                             <EntryFormPickJewelry
                                 :item="pickingItem"
                                 v-model:weight-jeweller="pickingItem.weightJeweller"
@@ -149,12 +146,13 @@ onMounted(() => {
 
                     </v-dialog>
                 </div>
-                <v-sheet width="800" border class="ma-2" elevation="5">
+                <v-sheet width="800" border class="ma-2" rounded>
                     <JewelryTablePicked
+                        :minus-height="190"
                         @edit="onPickItem(entryDetails[$event], $event)"
                     >
                         <template #bottom>
-                            <div class="d-flex align-center px-5 pb-2">
+                            <div class="d-flex flex-row ga-2 align-center pa-2">
                                 <v-sheet width="500">
                                     <v-text-field
                                         v-model="entryFormData.remark"
@@ -164,23 +162,28 @@ onMounted(() => {
                                         hide-details
                                     />
                                 </v-sheet>
-                                <v-spacer></v-spacer>
-                                <v-btn
-                                    prepend-icon="mdi-read"
-                                    :disabled="entryDetails.length < 1"
-                                >
-                                    {{ $t('ready') }}
+                                <v-sheet rounded class="flex-fill">
+                                    <v-btn
+                                        height="45"
+                                        block
+                                        append-icon="mdi-file-check-outline"
+                                        :disabled="entryDetails.length < 1"
+                                    >
+                                        {{ $t('toCreate') }}
 
-                                    <v-dialog activator="parent" persistent max-width="340">
-                                        <template v-slot:default="{ isActive }">
-                                            <EntryFormSubmission
-                                                @cancel="isActive.value = false"
-                                            >
-
-                                            </EntryFormSubmission>
-                                        </template>
-                                    </v-dialog>
-                                </v-btn>
+                                        <v-dialog
+                                            activator="parent"
+                                            persistent
+                                            max-width="340"
+                                        >
+                                            <template v-slot:default="{ isActive }">
+                                                <EntryFormSubmission
+                                                    @cancel="isActive.value = false"
+                                                />
+                                            </template>
+                                        </v-dialog>
+                                    </v-btn>
+                                </v-sheet>
                             </div>
                         </template>
                     </JewelryTablePicked>

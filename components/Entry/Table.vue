@@ -263,7 +263,7 @@ defineExpose({
                 :headers="headers"
                 :items="serverItems"
                 :loading="loading"
-                :height="$vuetify.display.height-190"
+                :height="$vuetify.display.height-180"
                 :itemsPerPage="itemsPerPage"
                 :itemsLength="serverPagination.totalRecord || 0"
                 :itemsPerPageText="$t('itemsPerPageText')"

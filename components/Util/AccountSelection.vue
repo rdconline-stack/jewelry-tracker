@@ -10,12 +10,21 @@ withDefaults(defineProps<{
 const emits = defineEmits(['selected:id', 'selected:holder'])
 const dialog = ref(false);
 const holders = useState<any[]>('holders');
-const selectedHolder = ref<any>()
+const selectedHolder = ref<any>(null)
+const activeClass = (idCompare: number) => {
+    if (selectedHolder.value) {
+        return selectedHolder.value.id === idCompare;
+    }
+    return false;
+}
 const active = () => {
     dialog.value = true;
 }
-const updateSelect = () => {
-    emits('selected:id', selectedHolder.value.id);
+const updateSelected = (event: any) => {
+    selectedHolder.value = event;
+}
+const updateEmit = () => {
+    emits('selected:id', selectedHolder.value.userId);
     emits('selected:holder', selectedHolder.value)
     dialog.value = false
 }
@@ -35,7 +44,43 @@ const updateSelect = () => {
                 <span>{{ title }}</span>
             </v-card-title>
             <v-divider></v-divider>
+            <v-sheet v-if="isGrid" height="450" class="overflow-y-auto">
+                <v-row dense class="pa-1 ma-0">
+                    <v-col
+                        cols="4"
+                        class="pa-1"
+                        v-for="holder in holders"
+                        :key="holder.userId"
+                    >
+                        <v-card
+                            :border="!activeClass(holder.id)"
+                            :elevation="activeClass(holder.id) ? 3 : 0"
+                            height="150"
+                            class="text-body-2"
+                            @click="updateSelected(holder)"
+                        >
+                            <v-card-text class="pa-0">
+                                <v-img
+                                    height="100"
+                                    :aspect-ratio="1/2"
+                                    cover
+                                    :src="useImageUrl(holder.coverbackground, 100,100)"
+                                ></v-img>
+                            </v-card-text>
+                            <v-card-actions>
+                                <div>{{ holder.firstname }} {{ holder.lastname }}</div>
+                                <v-spacer></v-spacer>
+                                <v-icon
+                                    :icon="activeClass(holder.id) ? 'mdi-check-circle' : 'mdi-checkbox-blank-circle-outline'"
+                                    :color="activeClass(holder.id) ? 'indigo':''"
+                                ></v-icon>
+                            </v-card-actions>
+                        </v-card>
+                    </v-col>
+                </v-row>
+            </v-sheet>
             <v-list
+                v-if="!isGrid"
                 class="pa-0"
                 height="500"
                 color="indigo"
@@ -75,7 +120,7 @@ const updateSelect = () => {
                     variant="flat"
                     :text="$t('transferTo')"
                     :append-icon="icon"
-                    @click="updateSelect"
+                    @click="updateEmit"
                 />
             </v-card-actions>
         </v-card>

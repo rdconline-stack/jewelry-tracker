@@ -1,11 +1,11 @@
 <script setup lang="ts">
 
-const accounts = ref<any[] | null>();
+const accounts = ref<any[]>();
 const loading = ref(false);
 const excludeIds = ref<any[]>();
 const getHolder = async () => {
     loading.value = true;
-    const data: any = await useMaterial().listHolder();
+    const data = await useMaterial().listHolder();
     accounts.value = data.value
     if (accounts.value && accounts.value.length > 0) {
         excludeIds.value = accounts?.value.map(item => item.userId)
@@ -16,12 +16,10 @@ const selectUser = async (event: any) => {
     await onCreateHolder(event)
 }
 const onCreateHolder = async (userId: number) => {
-    const res = await useMaterial().upsertHolder({
+    await useMaterial().upsertHolder({
         userId: userId, isActive: true
     });
-    if (res) {
-        await getHolder()
-    }
+    await getHolder()
 }
 const routeAccount = (item: any) => {
     navigateTo({
@@ -36,6 +34,7 @@ onMounted(() => {
     useMaterial().listCategory()
     useMaterial().listHolder();
 })
+
 </script>
 
 <template>
@@ -46,6 +45,7 @@ onMounted(() => {
     >
         <v-card
             v-for="item in accounts"
+            v-memo="item"
             :key="item.id"
             border
             elevation="0"
