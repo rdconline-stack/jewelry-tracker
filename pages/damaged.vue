@@ -15,7 +15,7 @@ const loading = ref(false);
 const overlay = ref(false);
 const loadingMerge = ref(false);
 const dialog = ref(false);
-const selectedItem = ref<{item: ItemType, entry: any, parentItem: any}>();
+const selectedItem = ref<{complement: ItemType, entry: any, parentItem: any}>();
 const status = ref<any[]>([
     {
         title: $t('merged'),
@@ -99,21 +99,14 @@ const openMergeToEntry = async (item: ItemType) => {
     const parentItem = details.find(dt => dt.jewelryCode === item.parentCode);
     overlay.value = false;
     selectedItem.value = {
-        item: item,
+        complement: item,
         entry,
         parentItem
     };
     dialog.value = true
 
 }
-const submitMergeToEntry = () => {
-    loadingMerge.value = true;
-    setTimeout(() => {
-        loadingMerge.value = false;
-        dialog.value = false;
-        fetchData();
-    }, 1200)
-}
+
 const debounceFetch = useDebounceFn(fetchData, 1000)
 onMounted(() => {
     fetchData();
@@ -298,75 +291,7 @@ onMounted(() => {
             persistent
             width="auto"
         >
-            <v-card
-            >
-                <v-card-title class="text-body-2">
-                    {{ $t('merge') }}?
-                    <LogicEntryCategory :id="selectedItem?.entry?.categoryId" #="{icon,color,title}">
-                        <v-chip
-                            label
-                            variant="flat"
-                            :text="title"
-                            :color="color"
-                            :prepend-icon="icon"
-                        />
-                    </LogicEntryCategory>
-                    <span>{{ selectedItem?.item.entryNumber }}</span>
-                </v-card-title>
-                <v-divider></v-divider>
-                <div class="d-flex flex-row pa-2 align-center ga-5">
-                    <div class="d-flex justify-center py-1">
-                        <UtilJewelryInformation
-                            :elevation="1"
-                            :width="320"
-                            :item="selectedItem?.item || {}"
-                        />
-                    </div>
-                    <div class="d-flex flex-column align-center">
-                        <div>{{ $t('merge') }}</div>
-                        <v-icon size="large">mdi-arrow-expand-right</v-icon>
-                    </div>
-                    <v-sheet border class="d-flex flex-column align-baseline ga-1 pa-2">
-                        <div >{{selectedItem?.parentItem?.jewelryCode}}</div>
-                    </v-sheet>
-                </div>
-                <div class="d-flex flex-row pa-2 align-center ga-5">
-                    <div class="d-flex justify-center py-1">
-                        <EntryWeight
-                            :init="selectedItem?.entry?.weightInit"
-                            :complement="selectedItem?.entry?.weightComplement || 0"
-                            :spare="selectedItem?.entry?.weightSpare"
-                            :jeweller="selectedItem?.entry?.weightJeweller"
-                        />
-                    </div>
-                    <div class="d-flex flex-column align-center">
-                        <div>{{ $t('merge') }}</div>
-                        <v-icon size="large">mdi-arrow-expand-right</v-icon>
-                    </div>
-                    <v-sheet border class="d-flex flex-column align-baseline ga-1 pa-2">
-                        <EntryWeight
-                            :init="selectedItem?.entry?.weightInit + selectedItem?.item?.initWeight"
-                            :complement="((selectedItem?.entry?.weightComplement || 0) + selectedItem?.item?.initWeight)"
-                            :spare="(selectedItem?.entry?.weightSpare + selectedItem?.item?.initWeight)"
-                            :jeweller="selectedItem?.entry?.weightJeweller"
-                        />
-                    </v-sheet>
-                </div>
-                <v-divider></v-divider>
-                <v-card-actions>
-                    <v-btn
-                        :text="$t('close')"
-                        @click="dialog = false"
-                    />
-                    <v-spacer></v-spacer>
-                    <v-btn
-                        :loading="loadingMerge"
-                        variant="flat"
-                        :text="$t('submit')"
-                        @click="submitMergeToEntry"
-                    ></v-btn>
-                </v-card-actions>
-            </v-card>
+            <EntryFormAddComplement v-bind="selectedItem" />
         </v-dialog>
     </div>
 </template>
