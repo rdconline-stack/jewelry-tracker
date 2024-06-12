@@ -8,9 +8,12 @@ interface Props {
     added?: number;
     remaining?: number;
     isBalance: boolean;
+    hideBalance?: boolean;
 }
 
-defineProps<Props>();
+withDefaults(defineProps<Props>(), {
+    hideBalance: false,
+});
 </script>
 
 <template>
@@ -24,7 +27,7 @@ defineProps<Props>();
             <v-col class="d-flex flex-column text-left">
                 <div v-if="added != null">{{ $t('add') }}៖ <span>{{ added }}</span></div>
                 <div v-if="remaining != null">{{ $t('remain') }}៖ <span>{{ remaining }}</span></div>
-                <div>{{ $t('update') }}៖ <b>{{ update || '?' }}</b></div>
+                <div v-if="!hideBalance">{{ $t('update') }}៖ <b>{{ update || '?' }}</b></div>
                 <div v-if="isBalance && update">{{ $t('balance') }}៖
                     <b
                         :class="update-init < 0 ? 'text-error' : 'text-indigo'"

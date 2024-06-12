@@ -60,6 +60,8 @@ export type Jewelry = {
     categoryId: number;
     entryNumber: string;
     materialCode: string;
+    code: string;
+    parentCode: string;
     netLevel: number;
     grade?: string;
     size?: string;

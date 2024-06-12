@@ -56,6 +56,9 @@ export const useEntry = () => {
     const upsertDetail = async (body: any) => {
         return await useAuthFetch<any>('/api/entry/detail/upsert', {body, method: 'put'});
     };
+    const upsertComplement = async (body: {entryId: number, jewelryId: number, childJewelryCode: string, description: string, photoUrls: string}) => {
+        return await useAuthFetch<any>('/api/entry/detail/upsert_complement', {body, method: 'put'});
+    };
     const add = async (body: any) => {
         return await useAuthFetch<any>('/api/entry', {body, method: 'post'});
     };
@@ -116,6 +119,7 @@ export const useEntry = () => {
         upsertMaterial,
         upsertJeweller,
         upsertDetail,
+        upsertComplement,
         add
     });
 }
