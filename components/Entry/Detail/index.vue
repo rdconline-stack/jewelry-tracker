@@ -6,7 +6,7 @@ import {reasons} from "~/types/reason";
 import UtilAskToDelete from "~/components/Util/AskToDelete.vue";
 import UtilFreezeItem from "~/components/Util/FreezeItem.vue";
 import EntryReturn from "~/components/Entry/Return/index.vue";
-import EntryDetailNotes from "~/components/Entry/Detail/Notes.vue";
+import EntryNote from "~/components/Entry/Note/index.vue";
 
 const itemsPerPage = ref(25);
 const filter = inject('entryFilter');
@@ -148,7 +148,7 @@ const actions: Action[] = [
             componentEvents.value = {
                 close: onClose
             }
-            dialogComponent.value = EntryDetailNotes;
+            dialogComponent.value = EntryNote;
             dialog.value = true;
         }
     },
@@ -370,6 +370,7 @@ defineExpose({
             <EntryWeight
                     :init="item.weightInit"
                     :jeweller="item.weightJeweller"
+                    :complement="item.weightComplement"
                     :update="item.weightUpdate || item.weightInit"
                     :spare="item.weightSpare"
                     :is-balance="(item.weightInit == (item.weightJeweller + item.weightSpare))"

@@ -13,17 +13,16 @@ type WeightType = Pick<Weight, 'weightInit'>;
 type ItemType = Omit<Jewelry & Util & WeightType, 'jewellerIds' | 'categoryId' | 'isManufacturing'>;
 const loading = ref(false);
 const overlay = ref(false);
-const loadingMerge = ref(false);
 const dialog = ref(false);
 const selectedItem = ref<{complement: ItemType, entry: any, parentItem: any}>();
 const status = ref<any[]>([
     {
         title: $t('merged'),
-        value: 'merged'
+        value: true
     },
     {
         title: $t('unmerged'),
-        value: 'unmerged'
+        value: false
     },
 ])
 const headers = ref<Header[]>([
@@ -126,9 +125,8 @@ onMounted(() => {
                     density="comfortable"
                     hide-details
                     :items="status"
-                    v-model="filter.status"
+                    v-model="filter.isFinished"
                     @update:model-value="fetchData"
-                    clearable
                 >
 
                 </v-select>
@@ -291,7 +289,11 @@ onMounted(() => {
             persistent
             width="auto"
         >
-            <EntryFormAddComplement v-bind="selectedItem" />
+            <EntryFormAddComplement
+                v-bind="selectedItem"
+                @close="dialog = false"
+                @updated="fetchData"
+            />
         </v-dialog>
     </div>
 </template>
