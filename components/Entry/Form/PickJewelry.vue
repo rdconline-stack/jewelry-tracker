@@ -1,22 +1,25 @@
 <script setup lang="ts">
 const emit = defineEmits([
     'add',
-    'cancel',
+    'close',
     'update:photo',
     'update:weightJeweller',
     'update:description'
 ]);
-const props = defineProps<{
+const props = withDefaults(defineProps<{
     item: any,
     weightJeweller?: number | string,
     description?: string,
-}>();
+}>(),{
+    weightJeweller: 0
+});
 const inputWeightJeweller: any = ref(null);
 const weightSpare = computed(() => {
     return ((props.item?.weightInit - props.weightJeweller) || 0);
 });
+
 const onKeyDown = () =>{
-    if (weightSpare.value > 0 || props.weightJeweller >= 0){
+    if (props.weightJeweller > 0 && weightSpare.value >= 0){
         emit('add')
     }
 }
@@ -87,14 +90,13 @@ onMounted(() => {
                 variant="text"
                 :text="$t('cancel')"
                 color="error"
-                @click="$emit('cancel')"
+                @click="$emit('close')"
             >
             </v-btn>
             <v-spacer></v-spacer>
             <v-btn
                 variant="flat"
                 color="indigo"
-
                 :text="$t('addToList')"
                 :disabled="weightSpare < 0 || weightJeweller <= 0"
                 @click.once="$emit('add')"

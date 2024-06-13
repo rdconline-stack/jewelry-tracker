@@ -12,7 +12,7 @@ const categories = ref<any[]>([]);
 const materials = ref<any[]>([]);
 const customerGroups = ref<any[]>([]);
 const levels = netLevels;
-const serverFilter = ref({
+const serverFilter = ref<any>({
     isManufacturing: null,
     search: null,
     materialCode: null,
@@ -138,6 +138,7 @@ onMounted(async () => {
         <v-btn
             variant="flat"
             icon="mdi-magnify"
+            :disabled="loading"
             :loading="loading"
             @click.exact="onSearch"
         >

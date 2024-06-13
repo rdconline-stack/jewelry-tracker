@@ -1,13 +1,39 @@
 <script setup lang="ts">
+import EntryFormAddStoneNote from "~/components/Entry/Form/AddStoneNote.vue"
+import UtilAskToDelete from "~/components/Util/AskToDelete.vue"
 
-const isRemainingSelected = ref(false);
 const item = inject<any>('item')
 const color = inject<any>('colors');
 const dialog = ref(false);
-const stoneMap = ref<any>({});
+const stoneMap = useState<any>('stoneMap')
 const items = ref<any[]>([]);
 const loading = ref(false);
-const dialogDelete = ref(false);
+
+const activeComponent = shallowRef();
+const selectedItem = ref<any>(null);
+const eventAndProp = shallowRef<any>({
+	prop: {},
+	event: {}
+})
+const onDialog = (isRemaining: boolean) => {
+	eventAndProp.value = {
+		prop: {
+			isRemaining: isRemaining
+		},
+		event: {
+			close: closeDialog
+		}
+	}
+	activeComponent.value = EntryFormAddStoneNote
+	dialog.value = true;
+}
+const closeDialog = (event: any) => {
+	if (event) {
+		getStoneEntry();
+	}
+	dialog.value = false;
+
+}
 const getStoneEntry = async () => {
 	loading.value = true;
 	const fetchItem = await useEntry().stoneNotes({entryId: item.id});
@@ -16,36 +42,33 @@ const getStoneEntry = async () => {
 	}
 	loading.value = false;
 };
-const selectedItem = ref<any>(null);
-
-const onDialog = (isRemaining: boolean) => {
-	dialog.value = true;
-	isRemainingSelected.value = isRemaining;
-}
-const onSelectedStoneItem = (item: any) => {
-	dialogDelete.value = true;
-	if (item) {
-		selectedItem.value = item
-	}
-}
-const closeDialog = async (event: any) => {
-	if(event){
-		await getStoneEntry();
-	}
-	dialog.value = false;
+const cancelItem = (item: any) => {
+	selectedItem.value = item;
+	eventAndProp.value = {
+		prop: {
+			text: `${$t('areYouSure')} ${$t('delete')}?`,
+			icon: 'mdi-alert-octagon-outline',
+			type: 'warning'
+		},
+		event: {
+			confirm: onDelete,
+			disprove: closeDialog,
+		}
+	};
+	activeComponent.value = UtilAskToDelete;
+	dialog.value = true
 }
 const onDelete = async () => {
 	if (selectedItem.value) {
 		const res = await useEntry().upsertStone({id: selectedItem.value.id, isDeleted: true});
 		if (res) {
 			await getStoneEntry();
-		} else {
-		
 		}
+		dialog.value = false;
 	}
+
 }
 onMounted(async () => {
-	stoneMap.value = (await useStone().map()).value
 	await getStoneEntry();
 })
 </script>
@@ -102,7 +125,7 @@ onMounted(async () => {
 		<template v-if="items && items.length > 0" v-for="(item, i) in items">
 			<v-list-item class="text-body-2">
 				<template #default>
-					<div class="d-flex text-body-2 flex-row align-center justify-space-around">
+					<div class="d-flex text-body-2 flex-row align-center justify-space-between">
 						<v-sheet width="20">{{ i + 1 }}-</v-sheet>
 						<v-sheet width="100" class="text-center">
 							<v-chip
@@ -124,8 +147,8 @@ onMounted(async () => {
 							:show-day="true"
 						/>
 						<UtilImage
-							:width="80"
-							:height="60"
+							:width="70"
+							:height="70"
 							:src="item.photoUrl"
 							:dialog="true"
 							:cover="true"
@@ -145,64 +168,32 @@ onMounted(async () => {
 							:width="120"
 							:note="item.note"
 						/>
-						<v-menu location="left">
-							<template v-slot:activator="{props}">
-								<v-btn
-									icon="mdi-dots-vertical-circle-outline"
-									variant="text"
-									v-bind="props"
-								></v-btn>
-							</template>
-							<template #default>
-								<v-list density="compact" class="pa-0" variant="text">
-									<v-list-item
-										base-color="red-darken-4"
-										@click="onSelectedStoneItem(item)"
-									>
-										<template v-slot:prepend>
-											{{ $t('delete') }}
-										</template>
-										<template v-slot:append>
-											<v-icon>mdi-delete</v-icon>
-										</template>
-									</v-list-item>
-								</v-list>
-							</template>
-						</v-menu>
+						<div class="text-end">
+							<v-btn
+								color="warning"
+								icon="mdi-undo"
+								variant="text"
+								@click="cancelItem(item)"
+							></v-btn>
+						</div>
 					</div>
 				</template>
 			</v-list-item>
 			<v-divider></v-divider>
 		</template>
 	</v-list>
-	<div>
-		<v-dialog
-			width="auto"
-			persistent
-			v-model="dialog"
-		>
-			<EntryFormAddStoneNote
-				:is-remaining="isRemainingSelected"
-				@close="closeDialog"
-			/>
-		</v-dialog>
-		<v-dialog
-			width="auto"
-			persistent
-			v-model="dialogDelete"
-		>
-			<UtilAskToDelete
-				:text="`${$t('areYouSure')} ${$t('delete')}?`"
-				type="error"
-				icon="mdi-cancel"
-				@confirm="()=> {
-                    onDelete();
-                    dialogDelete = false;
-                }"
-				@disprove="dialogDelete= false"
-			/>
-		</v-dialog>
-	</div>
+	<v-dialog
+		width="auto"
+		persistent
+		v-model="dialog"
+	>
+		<component
+			:is="activeComponent"
+			v-bind="eventAndProp.prop"
+			v-on="eventAndProp.event"
+		/>
+	</v-dialog>
+
 </template>
 
 <style scoped>

@@ -12,7 +12,7 @@ import UtilAskToDelete from "../Util/AskToDelete.vue";
 import PrintEntry from "../Print/Entry.vue";
 
 defineEmits(['viewDetail']);
-const filter = inject('entryFilter');
+const filter = inject<any>('entryFilter');
 const loading = useState('entryLoading', () => false);
 const headers = ref<Header[]>(
     [
@@ -104,20 +104,20 @@ const actions: Action[] = [
             dialog.value = true;
         }
     },
-    {
-        title: $t('chart') + ' ' + $t('progress'),
-        icon: 'mdi-fence',
-        disableState: 'isClosed',
-        coverState: 'isClosed',
-        onChange(item: any) {
-            dynamicPropsAndEvents.value = {
-                props: {item},
-                events: {close: closeDialog}
-            }
-            dialogComponent.value = EntryGraph;
-            dialog.value = true;
-        }
-    },
+    // {
+    //     title: $t('chart') + ' ' + $t('progress'),
+    //     icon: 'mdi-fence',
+    //     disableState: 'isClosed',
+    //     coverState: 'isClosed',
+    //     onChange(item: any) {
+    //         dynamicPropsAndEvents.value = {
+    //             props: {item},
+    //             events: {close: closeDialog}
+    //         }
+    //         dialogComponent.value = EntryGraph;
+    //         dialog.value = true;
+    //     }
+    // },
     {
         title: $t('table') + ' ' + $t('remark'),
         icon: 'mdi-swap-vertical-variant',
@@ -248,7 +248,6 @@ const handlerPagination = (event: any) => {
     filter.value = useUtil().handlePageChange(event, filter.value);
     fetchServerItems();
 }
-
 defineExpose({
     fetchServerItems
 })
@@ -263,7 +262,7 @@ defineExpose({
                 :headers="headers"
                 :items="serverItems"
                 :loading="loading"
-                :height="$vuetify.display.height-180"
+                :height="$vuetify.display.height-185"
                 :itemsPerPage="itemsPerPage"
                 :itemsLength="serverPagination.totalRecord || 0"
                 :itemsPerPageText="$t('itemsPerPageText')"
@@ -276,19 +275,21 @@ defineExpose({
             </template>
             <!--      @update:options="fetchServerItems"-->
             <template #item.id="{item}">
-                <v-badge
+                <div class="d-flex flex-column align-start ga-2 ">
+                    <v-badge
                         floating
                         color="primary"
                         v-model="item.isClosed"
                         icon="mdi-check-all"
-                >
-                    <a href="#" @click="$emit('viewDetail', item.entryNumber)">{{ item.entryNumber }}</a>
-                </v-badge>
-                <br>
-                <LabelCategory
+                    >
+                        <a href="#" @click="$emit('viewDetail', item.entryNumber)" class="font-weight-bold">{{ item.entryNumber }}</a>
+                    </v-badge>
+
+                    <LabelCategory
                         :id="item.categoryId"
                         size="small"
-                />
+                    />
+                </div>
             </template>
             <template #item.createdAt="{value}">
                 <UtilDateView
