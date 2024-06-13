@@ -14,6 +14,7 @@ import PrintEntry from "../Print/Entry.vue";
 defineEmits(['viewDetail']);
 const filter = inject('entryFilter');
 const loading = useState('entryLoading', () => false);
+const overloading = ref(false);
 const headers = ref<Header[]>(
     [
         {
@@ -123,11 +124,16 @@ const actions: Action[] = [
         icon: 'mdi-swap-vertical-variant',
         disableState: 'isClosed',
         coverState: 'isClosed',
-        onChange(item: any) {
+        async onChange(item: any) {
+            overloading.value = true;
             dynamicPropsAndEvents.value = {
-                props: {item},
+                props: {
+                    item,
+                    notes: await useEntry().entryNotes({entryId: item.id}),
+                },
                 events: {close: closeDialog}
             }
+            overloading.value = false;
             dialogComponent.value = EntryNote;
             dialog.value = true;
         }
@@ -380,6 +386,16 @@ defineExpose({
                     v-on="dynamicPropsAndEvents.events"
             />
         </v-dialog>
+        <v-overlay
+            :model-value="overloading"
+            class="align-center justify-center"
+        >
+            <v-progress-circular
+                color="primary"
+                size="64"
+                indeterminate
+            ></v-progress-circular>
+        </v-overlay>
     </div>
 </template>
 
