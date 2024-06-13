@@ -2,7 +2,7 @@
 import EntryTable from '~/components/Entry/Table.vue';
 import EntryDetail from '~/components/Entry/Detail/index.vue';
 
-const filter = ref({
+const filter = ref<any>({
     isClosed: false,
     categoryId: null,
     jewellerIds: null,
@@ -12,7 +12,7 @@ const filter = ref({
     weight: null
 });
 provide('entryFilter', filter);
-const tableComponent = shallowRef(EntryTable);
+const tableComponent = shallowRef<any>(EntryTable);
 const tableRef = ref();
 const events = shallowRef({});
 const onSearch = () => {
@@ -51,8 +51,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <v-toolbar
-    >
+    <v-toolbar class="pa-1">
         <EntryFilter @search="onSearch"/>
         <v-spacer></v-spacer>
         <v-sheet class="bg-transparent px-2" max-width="300">
@@ -61,6 +60,7 @@ onMounted(() => {
                 inline
                 hide-details
                 color="primary"
+				@update:model-value="onSearch"
             >
                 <v-radio
                     v-for="(rd, i) in tables"

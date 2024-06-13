@@ -45,13 +45,8 @@ const uploadImage = (event: any) => {
 const onSubmit = async () => {
 	loading.value = true;
 	const res = await useEntry().upsertStone(submit.value);
-	loading.value = false
-	if (res) {
-		console.log('Success!🤣', res)
-		emit('close', res);
-	} else {
-		console.warn('false')
-	}
+    emit('close', res);
+    loading.value = false
 }
 onMounted(async () => {
 	stones.value = (await useStone().list()).value;

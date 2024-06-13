@@ -12,9 +12,8 @@ const headers = ref<any[]>([
     {align: 'end', key: 'action', sortable: false},
 
 ])
-const loading = ref(false);
-const entryDetails = inject('entryDetails')
-const entryFormData = inject('entryFormData')
+const entryDetails = inject<any>('entryDetails')
+const entryFormData = inject<any>('entryFormData')
 
 const onRemove = (i: number) => {
     entryDetails.value.splice(i, 1)
@@ -48,11 +47,13 @@ const totalWeightJeweller = computed(() => {
     <div>
         <v-data-table-virtual
                 no-filter
-                :headers="headers"
-                class="fill-height"
+				class="fill-height"
+
+				:headers="headers"
                 :height="$vuetify.display.height - (minusHeight || 180)"
                 :items="<any[]>entryDetails || []"
         >
+			<template #headers></template>
             <template #top>
                 <div class="pa-3 bg-indigo-lighten-4 d-flex flex-row justify-space-between align-center">
                     <v-badge
@@ -91,7 +92,11 @@ const totalWeightJeweller = computed(() => {
                         <span>{{group }} - {{ customerName }}</span>
                     </LogicCustomer>
                 </v-sheet>
-                <MaterialChip v-bind="item" density="compact"/>
+                <UtilMaterialView
+                    size="small"
+                    :code="item.materialCode"
+                    :level="item.netLevel"
+                    />
 
             </template>
             <template #item.photo="{item}">
@@ -99,7 +104,7 @@ const totalWeightJeweller = computed(() => {
                     <UtilPhotos
                             :height="70"
                             :width="100"
-                            :src="item.photoUrls"
+                            :src="item.samplePhotos"
                             :cover="true"
                     />
                 </div>
@@ -146,7 +151,6 @@ const totalWeightJeweller = computed(() => {
                     :title="`${$t('notSelectYet')}!`"
                 />
             </template>
-            <template #headers></template>
             <template #bottom>
                 <v-divider></v-divider>
                 <slot name="bottom"></slot>

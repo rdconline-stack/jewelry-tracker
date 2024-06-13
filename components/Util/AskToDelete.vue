@@ -23,13 +23,14 @@ const onConfirm = () => {
 <template>
     <v-card max-width="500" min-width="300">
         <v-alert
+            variant="text"
             density="comfortable"
             :type="type"
             :class="`text-${textColor}`"
-            variant="text"
             :text="text"
             :icon="icon || 'mdi-trash-can'"
         ></v-alert>
+        <v-divider></v-divider>
         <v-card-actions>
             <v-btn
                 :text="$t('cancel')"

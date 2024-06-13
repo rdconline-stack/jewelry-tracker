@@ -15,6 +15,7 @@ const fetchEntry = async () => {
 	details.value = await useEntry().detail({
 		entryId: prop.item.id
 	});
+	console.log('details', details.value)
 	loading.value = false;
 }
 const print = () => {
@@ -85,18 +86,18 @@ onMounted(async () => {
 								<td width="20" class="text-center pa-1">{{ index + 1 }}</td>
 								<td class="text-center" width="130">
 									<v-img
-										v-if="item.photoUrls"
+										v-if="item.avatarUrl"
 										:width="120"
 										:height="90"
-										:src="useImageUrl(item.photoUrls, 300, 0)"
+										:src="useImageUrl(item.avatarUrl, 300, 0)"
 									/>
 									<v-sheet height="90" v-else>
-									
+
 									</v-sheet>
 								</td>
 								<td width="330">
 									<div class="d-flex flex-row justify-center">
-										
+
 										<div class="flex-fill d-flex flex-column align-start justify-start">
 											<div>
 												<span>ប្រភេទ៖</span>
@@ -113,7 +114,7 @@ onMounted(async () => {
 												<span v-if="item.grade || item.size"> ,កម្រិត៖ </span><b
 												v-if="item.grade">{{ item.grade }}</b><b
 												v-if="item.size">-{{ item.size }}</b>
-											
+
 											</div>
 											<div><span>ទម្ងន់៖ </span><b>{{ item.weightInit }}</b></div>
 											<div>
@@ -121,7 +122,7 @@ onMounted(async () => {
 											</div>
 										</div>
 									</div>
-								
+
 								</td>
 								<td height="10" width="200">
 									<div class="d-flex flex-column h-100 ga-1 align-start  justify-start">
@@ -209,7 +210,7 @@ onMounted(async () => {
 									</tr>
 								</table>
 							</div>
-						
+
 						</div>
 					</div>
 					<div class="d-print-block d-none" id="break_page">
@@ -264,7 +265,7 @@ table, th, td {
 	border-collapse: collapse;
 	@media print {
 		font-size: 10px;
-		
+
 	}
 }
 
@@ -272,8 +273,8 @@ th, td {
 	padding-left: 3px;
 	padding-top: 3px;
 	padding-bottom: 3px;
-	
-	
+
+
 }
 
 tr {

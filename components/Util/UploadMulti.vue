@@ -83,16 +83,14 @@ const onRemove = (i) => {
 <!--        </template>-->
 <!--        <template v-slot:default="{isActive}">-->
 <!--        </template>-->
-            <v-card :width="width || 420">
-                <v-card-title class="text-body-1 font-weight-bold">{{$t('uploadPhotos')}}</v-card-title>
-                <v-divider></v-divider>
+            <v-card elevation="0">
                 <v-card-text class="pa-2">
                     <v-sheet height="80" border class="align-center d-flex justify-center">
                         <v-btn
                             block
-                            class="h-100"
+                            class="h-100 font-weight-bold text-body-1"
                             variant="tonal"
-                            append-icon="mdi-camera"
+                            append-icon="mdi-card-multiple"
                             :text="$t('uploadImage')"
                             @click="handleFileImport"
                         >
@@ -107,7 +105,6 @@ const onRemove = (i) => {
                             @change="onFileChanged"
                         >
                     </v-sheet>
-                    <v-sheet height="5"></v-sheet>
                     <v-list class="overflow-y-auto pa-0" border height="300">
                         <template v-if="uploadingImages.length === 0">
                             <UtilEmpty :size="150" title=" " text=" "/>
