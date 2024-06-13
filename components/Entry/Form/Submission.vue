@@ -1,105 +1,108 @@
 <script setup lang="ts">
 
-const entrySubmitData = inject('entryFormData');
-const entryDetails = inject('entryDetails');
-const entryCategory = inject('entryCategory');
+const emit = defineEmits(['cancel']);
+
+const entrySubmitData = inject<any>('entryFormData');
+const entryDetails = inject<any>('entryDetails');
+const entryCategory = inject<any>('entryCategory');
 const mapCountEntry = ref<any>({})
-defineEmits(['cancel']);
 const getCountEntryByJewellerId = async () => {
-    const data = await useEntry().countByJewellerId();
-    if (data) {
-        data.forEach(b => {
-            mapCountEntry.value[b?.jewellerId] = b.count;
-        })
-    }
+	const data = await useEntry().countByJewellerId();
+	if (data) {
+		data.forEach(b => {
+			mapCountEntry.value[b?.jewellerId] = b.count;
+		})
+	}
 }
-getCountEntryByJewellerId();
+
 const validateSubmit = computed(() => {
-    // if (submit.value.sendTo === null || submit.value.details.length === 0) {
-    //     return true;
-    // }
-    // if (!submit.value.jewellerIds || submit.value.jewellerIds.length === 0) {
-    //     return true;
-    // }
-    return true;
+	return true;
 })
 const loading = ref(false);
-
+const updateSelectJewellers = (event: any) => {
+	entrySubmitData.value.jewellerIds = event;
+}
 const onRemovePhoto = (event: string) => {
-    entrySubmitData.value.photos.splice(entrySubmitData.value.photos.indexOf(event), 1)
+	entrySubmitData.value.photos.splice(entrySubmitData.value.photos.indexOf(event), 1)
 }
 const onSubmit = async () => {
-    loading.value = true;
-    const submitData = {
-        categoryId: entrySubmitData.value.categoryId,
-        jewellerIds: entrySubmitData.value.jewellerIds,
-        photoUrls: entrySubmitData.value.photos.map((ph: any) => ph).join(';'),
-        materialCode: entrySubmitData.value.materialCode,
-        netLevel: entrySubmitData.value.netLevel,
-        description: entrySubmitData.value.description,
-        details: entryDetails.value.map((dt: any) => {
-            return {
-                jewelryId: dt.jewelryId,
-                weightInit: dt.weightInit,
-                weightJeweller: dt.weightJeweller,
-                weightSpare: dt.weightSpare,
-                note: dt.note
-            }
-        })
-    }
-    const res = await useEntry().add(submitData);
-    loading.value = false
-    if (res) {
-        navigateTo({
-            name: 'entry',
-            query: {search: res.entryNumber}
-        })
-    }
+	loading.value = true;
+	const submitData = {
+		categoryId: entrySubmitData.value.categoryId,
+		jewellerIds: entrySubmitData.value.jewellerIds,
+		photoUrls: entrySubmitData.value.photos.map((ph: any) => ph).join(';'),
+		materialCode: entrySubmitData.value.materialCode,
+		netLevel: entrySubmitData.value.netLevel,
+		description: entrySubmitData.value.description,
+		details: entryDetails.value.map((dt: any) => {
+			return {
+				jewelryId: dt.jewelryId,
+				weightInit: dt.weightInit,
+				weightJeweller: dt.weightJeweller,
+				weightSpare: dt.weightSpare,
+				note: dt.note
+			}
+		})
+	}
+	const res = await useEntry().add(submitData);
+	loading.value = false
+	if (res) {
+		emit('cancel')
+		navigateTo({
+			name: 'entry',
+			query: {search: res.entryNumber}
+		})
+	}
 }
+onMounted(() => {
+	getCountEntryByJewellerId();
+})
 </script>
 <template>
-    <v-card width="600">
-        <v-card-title class="bg-primary">{{$t('add')}} {{$t('entry')}} {{entryCategory.title}}</v-card-title>
-        <div class="pa-5">
-            <v-sheet>
-                <UtilPickStaff
-                        variant="multi"
-                        :label="$t('jewellerPicked')"
-                        @selected="arg=> {entrySubmitData.jewellerIds = arg;}"
-                        @clear="entrySubmitData.jewellerIds = null"
-                >
-                    <template #info="{item}">
-                        <div v-if="mapCountEntry[item.id]>0">
-                            <v-icon>mdi-note-alert</v-icon>
-                            <span class="font-weight-bold"> x {{ mapCountEntry[item.id] }}</span>
-                        </div>
-
-                    </template>
-                </UtilPickStaff>
-            </v-sheet>
-            <v-sheet>
-                <UtilUploadMulti
-                        width="100%"
-                        :no-select="true"
-                        @update:uploaded="entrySubmitData.photos.push($event)"
-                        @update:remove="onRemovePhoto"
-                />
-            </v-sheet>
-        </div>
-        <v-card-actions>
-            <v-btn variant="tonal" color="warning" @click="$emit('cancel')">
-                {{$t('cancel')}}
-            </v-btn>
-            <v-spacer></v-spacer>
-            <v-btn
-                    variant="flat"
-                    :disabled="!validateSubmit"
-                    :loading="loading"
-                    @click="onSubmit"
-            >{{ $t('submit') }}
-            </v-btn>
-        </v-card-actions>
-    </v-card>
+	<v-card width="500">
+		<v-card-title class="text-body-2 d-flex align-center ga-2 bg-indigo-darken-4 pa-3">
+			<v-icon icon="mdi-check-decagram"></v-icon>
+			<span>{{ $t('add') }} {{ $t('entry') }} {{ entryCategory.title }}</span>
+		</v-card-title>
+		<v-divider></v-divider>
+		<v-card-text class="pa-2">
+			<UtilPickStaff
+				class="mb-3 mt-2 mx-2"
+				variant="multi"
+				:label="$t('jewellerPicked')"
+				@selected="updateSelectJewellers"
+				@clear="entrySubmitData.jewellerIds = null"
+			>
+				<template #info="{item}">
+					<div v-if="mapCountEntry[item.id]>0">
+						<v-icon>mdi-note-alert</v-icon>
+						<span class="font-weight-bold"> x {{ mapCountEntry[item.id] }}</span>
+					</div>
+				</template>
+			</UtilPickStaff>
+			<v-divider></v-divider>
+			<UtilUploadMulti
+				:no-select="true"
+				@update:uploaded="entrySubmitData.photos.push($event)"
+				@update:remove="onRemovePhoto"
+			/>
+		</v-card-text>
+		<v-card-actions>
+			<v-btn
+				color="error"
+				:text="$t('cancel')"
+				@click="$emit('cancel')">
+			</v-btn>
+			<v-spacer></v-spacer>
+			<v-btn
+				variant="flat"
+				:disabled="!validateSubmit"
+				:loading="loading"
+				@click="onSubmit"
+			>{{ $t('submit') }}
+			</v-btn>
+		</v-card-actions>
+	</v-card>
 </template>
 
 

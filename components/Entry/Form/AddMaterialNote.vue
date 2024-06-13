@@ -15,6 +15,7 @@ const selectedMaterialStock = shallowRef<any>({
     netLevel: null,
     categoryId: null,
 });
+const materialTitle = ref(null)
 const submit = ref<any>(
     {
         categoryId: null,
@@ -28,15 +29,6 @@ const submit = ref<any>(
         isRemaining: null,
     }
 );
-const updatedMaterial = (ctx: any) => {
-    selectedMaterialStock.value = {
-        currentQuantity: ctx.quantity,
-        title: ctx.title,
-        materialCode: ctx.materialCode,
-        netLevel: ctx.netLevel,
-        categoryId: ctx.categoryId,
-    }
-}
 const materialCategory = ref<any[]>([]);
 const materials = ref<any[]>([]);
 const validateWeight = computed(() => {
@@ -72,6 +64,18 @@ const warnText = computed(() => {
     }
 
 });
+const updateMaterialDetail = (event) => {
+    materialTitle.value = event.title
+}
+const updatedMaterialStockUsage = (ctx: any) => {
+    selectedMaterialStock.value = {
+        currentQuantity: ctx.quantity,
+        title: ctx.title,
+        materialCode: ctx.materialCode,
+        netLevel: ctx.netLevel,
+        categoryId: ctx.categoryId,
+    }
+}
 const onSubmit = async () => {
     submit.value.isRemaining = props.isRemaining;
     loading.value = true
@@ -83,8 +87,7 @@ const onSubmit = async () => {
         const res = await useEntry().upsertMaterial(submit.value);
         loading.value = false
         emit('close', res)
-    }
-    else if(props.isRemaining) {
+    } else if (props.isRemaining) {
         const res = await useEntry().upsertMaterial(submit.value);
         if (res) {
             emit('close', res)
@@ -121,22 +124,36 @@ onMounted(async () => {
             </div>
             <br>
             <div v-if="isRemaining">
-                <v-select
-                    variant="outlined"
-                    :label="$t('category')"
-                    :items="materialCategory"
-                    item-value="id"
-                    v-model="submit.categoryId"
-                ></v-select>
+                <UtilMaterialStockCategory
+                    :is-grid="true"
+                    #default="{dialog}"
+                    @selected:id="value => {
+                        submit.categoryId = value
+                    }"
+                    @selected:model="updateMaterialDetail"
+                >
+                    <v-text-field
+                        variant="outlined"
+                        :active="!!submit.categoryId"
+                        :label="$t('category')"
+                    >
+                        <template #append>
+                            <v-btn @click="dialog" variant="tonal" append-icon="mdi-chili-medium">{{ $t('pick') }}
+                            </v-btn>
+                        </template>
+                        <template #default>
+                            <div v-if="submit.categoryId" class="text-indigo font-weight-bold">{{ materialTitle }}</div>
+                        </template>
+                    </v-text-field>
+                </UtilMaterialStockCategory>
             </div>
             <div class="pb-1" v-if="!isRemaining">
                 <MaterialSelectToUse
                     :is-grid="true"
                     @selected:id="value => {
                         submit.materialId = value;
-                        console.log('id',submit.materialId)
                     }"
-                    @selected:model="updatedMaterial"
+                    @selected:model="updatedMaterialStockUsage"
                     #default="{active}"
                 >
                     <v-text-field

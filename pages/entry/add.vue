@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import EntryFormPickJewelry from '~/components/Entry/Form/PickJewelry.vue'
+
 definePageMeta({
     layout: false,
     validate: async (route) => {
@@ -22,9 +24,11 @@ const entryFormData = ref<any>({
     remark: null,
     description: ''
 });
+
 provide('entryFormData', entryFormData);
 provide('entryDetails', entryDetails);
 provide('entryCategory', entryCategory);
+
 /*
     UTILITY ACTION DATA
  */
@@ -104,7 +108,9 @@ onMounted(() => {
         }
     })
 })
-
+onUpdated(()=> {
+    useStaff().list()
+})
 </script>
 
 <template>
@@ -119,32 +125,14 @@ onMounted(() => {
                         <template #action="{item}">
                             <v-btn
                                 variant="flat"
-                                :text="$t('choose')"
                                 color="indigo"
                                 append-icon="mdi-text-box-plus-outline"
+                                :text="$t('choose')"
                                 :disabled="!isPickable(item)"
                                 @click="onPickItem(item)"
                             ></v-btn>
                         </template>
                     </JewelryTableAvailable>
-                    <v-dialog
-                        persistent
-                        width="auto"
-                        v-model="pickDialog"
-                        no-click-animation
-                    >
-                        <template #default="{isActive}">
-                            <EntryFormPickJewelry
-                                :item="pickingItem"
-                                v-model:weight-jeweller="pickingItem.weightJeweller"
-                                v-model:description="pickingItem.note.description"
-                                @update:weight-jeweller="pickingItem.weightSpare = pickingItem.weightInit - pickingItem.weightJeweller"
-                                @cancel="pickDialog = false"
-                                @add="onAdd"
-                            />
-                        </template>
-
-                    </v-dialog>
                 </div>
                 <v-sheet width="800" border class="ma-2" rounded>
                     <JewelryTablePicked
@@ -194,6 +182,22 @@ onMounted(() => {
             Loading...
         </template>
     </suspense>
+    <v-dialog
+        persistent
+        width="auto"
+        v-model="pickDialog"
+        no-click-animation
+    >
+        <EntryFormPickJewelry
+            :item="pickingItem"
+            v-model:weight-jeweller="pickingItem.weightJeweller"
+            v-model:description="pickingItem.note.description"
+            @update:weight-jeweller="pickingItem.weightSpare = pickingItem.weightInit - pickingItem.weightJeweller"
+            @close="pickDialog = false"
+            @add="onAdd"
+        />
+    </v-dialog>
+
 </template>
 
 
