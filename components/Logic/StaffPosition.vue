@@ -1,9 +1,10 @@
 <script setup lang="ts">
-const prop = defineProps<{id: number}>();
+const prop = defineProps<{id?: number}>();
 const positionMap = useState<any>('positionMap');
 const positionObj = computed(() => {
+    const id = prop?.id || -1;
     if(positionMap && positionMap.value && prop.id) {
-        return (positionMap?.value[prop?.id] || {});
+        return (positionMap?.value[id] || {});
     }
     return {};
 });

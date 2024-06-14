@@ -50,7 +50,7 @@ const headers = ref<Header[]>([
 
     {
         title: $t('createdBy'),
-        key: 'createdBy',
+        key: 'createdByProfile',
         sortable: false,
         align: 'end'
     },
@@ -62,7 +62,7 @@ const headers = ref<Header[]>([
     },
     {
         title: $t('updatedBy'),
-        key: 'updatedBy',
+        key: 'updatedByProfile',
         sortable: false,
         align: 'end'
     },
@@ -195,21 +195,13 @@ onMounted(() => {
                     />
                 </div>
             </template>
-            <template #item.createdBy="{value}">
+            <template #item.createdByProfile="{value}">
                 <div class="d-flex justify-end">
-                    <LogicStaff :id="value" #="{fullName, avatarUrl}">
-                        <v-sheet min-width="220"
-                                 class="pa-2 rounded d-flex flex-row align-center justify-space-between flex-row-reverse"
-                                 border>
-                            <div>{{ fullName }}</div>
-                            <v-avatar size="40">
-                                <UtilImage
-                                    :aspect-ratio="1"
-                                    :src="avatarUrl"
-                                />
-                            </v-avatar>
-                        </v-sheet>
-                    </LogicStaff>
+                    <UtilUser
+                        :avatar-url="value.coverbackground"
+                        :first-name="value.firstname"
+                        :last-name="value.lastname"
+                    />
                 </div>
             </template>
             <template #item.createdAt="{value}">
@@ -221,25 +213,13 @@ onMounted(() => {
                     />
                 </div>
             </template>
-            <template #item.updatedBy="{value}">
+            <template #item.updatedByProfile="{value}">
                 <div class="d-flex justify-end">
-                    <LogicStaff
-                        :id="value"
-                        #="{fullName, avatarUrl}"
-                        v-if="value"
-                    >
-                        <v-sheet min-width="220"
-                                 class="pa-2 rounded d-flex flex-row align-center justify-space-between flex-row-reverse"
-                                 border>
-                            <div>{{ fullName }}</div>
-                            <v-avatar size="40">
-                                <UtilImage
-                                    :aspect-ratio="1"
-                                    :src="avatarUrl"
-                                />
-                            </v-avatar>
-                        </v-sheet>
-                    </LogicStaff>
+                    <UtilUser
+                        :avatar-url="value.coverbackground"
+                        :first-name="value.firstname"
+                        :last-name="value.lastname"
+                    />
                 </div>
             </template>
             <template #item.updatedAt="{value}">
