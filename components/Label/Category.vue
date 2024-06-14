@@ -5,7 +5,7 @@ interface Props {
 }
 
 const props = defineProps<Props>()
-const categoryMap = await useEntryCategory().map();
+const categoryMap = useState('entryCategoryMap');
 
 </script>
 
@@ -16,9 +16,9 @@ const categoryMap = await useEntryCategory().map();
         v-if="id"
         class="font-weight-bold"
         :size="size"
-        :text="categoryMap[id].title"
-        :append-icon="categoryMap[id].icon"
-        :color="categoryMap[id].color"
+        :text="categoryMap[id]?.title"
+        :append-icon="categoryMap[id]?.icon"
+        :color="categoryMap[id]?.color"
     ></v-chip>
 </template>
 

@@ -1,12 +1,19 @@
-<script setup lang="ts">
+<script lang="ts" setup>
+import EntryFormAddMaterialNote from '~/components/Entry/Form/AddMaterialNote.vue'
+import UtilAskToDelete from '~/components/Util/AskToDelete.vue'
 
 const dialog = ref(false);
-const dialogDeleted = ref(false);
-const isRemainingSelected = ref(false);
-const color = inject('colors');
+const color = inject<any>('colors');
 const item = inject<any>('item');
 const items = ref<any[]>([]);
 const loading = ref(false);
+const selectedItem = ref<any>();
+const iconCancel = ref<string>('mdi-undo');
+const componentType = shallowRef();
+const eventAndProp = shallowRef({
+    event: {},
+    prop: {}
+})
 const onGetMaterialList = async () => {
     loading.value = true;
     const fetchItem = await useEntry().materialNotes({entryId: item.id});
@@ -15,12 +22,17 @@ const onGetMaterialList = async () => {
     }
     loading.value = false;
 }
-onMounted(() => {
-    onGetMaterialList();
-})
 const onDialog = (isRemaining: boolean) => {
+    componentType.value = EntryFormAddMaterialNote;
+    eventAndProp.value = {
+        prop: {
+            isRemaining: isRemaining
+        },
+        event: {
+            close: onCloseDialog
+        }
+    }
     dialog.value = true;
-    isRemainingSelected.value = isRemaining;
 };
 const onCloseDialog = (event: any) => {
     if (event) {
@@ -28,94 +40,122 @@ const onCloseDialog = (event: any) => {
     }
     dialog.value = false
 };
-const onCancel = async (item: any) => {
-    await useEntry().upsertMaterial({
-        id: item.id, isDeleted: true
+const selectToCancel = (item: any) => {
+    selectedItem.value = item;
+    eventAndProp.value = {
+        prop: {
+            text: $t('areYouSure') + ' ' + $t('delete') + '?',
+            icon: iconCancel.value
+        },
+        event: {
+            confirm: onCancel,
+            disprove: onCloseDialog
+        }
+    }
+    componentType.value = UtilAskToDelete;
+    dialog.value = true
+}
+const onCancel = async () => {
+    const response = await useEntry().upsertMaterial({
+        id: selectedItem.value.id, isDeleted: true
     })
-    dialogDeleted.value = false;
-    await onGetMaterialList();
+    if (response) {
+
+        await onGetMaterialList();
+    }
+    dialog.value = false;
 }
 
+onMounted(async () => {
+    await onGetMaterialList();
+})
 </script>
 
 <template>
     <v-divider></v-divider>
+    <!--	button-->
     <v-list-item class="pa-0">
-        <v-row dense class="pa-2">
+        <v-row class="pa-2" dense>
             <v-col>
                 <v-btn
-                    block
-                    text="បញ្ជូលលើកញ្ចប់"
-                    variant="elevated"
-                    append-icon="mdi-plus-box"
-                    size="large"
                     :color="color?.addMaterial"
+                    :text="$t('add')"
+                    append-icon="mdi-arrow-up-box"
+                    block
+                    size="large"
+                    variant="elevated"
                     @click="onDialog(false)"
                 ></v-btn>
             </v-col>
             <v-col>
                 <v-btn
+                    :color="color?.remainMaterial"
+                    :text="$t('return')"
+                    append-icon="mdi-arrow-down-box"
                     block
                     size="large"
                     variant="elevated"
-                    append-icon="mdi-arrow-down-box"
-                    text="ទទួលត្រលប់"
-                    :color="color?.remainMaterial"
                     @click="onDialog(true)"
                 ></v-btn>
             </v-col>
         </v-row>
     </v-list-item>
     <v-divider></v-divider>
-    <v-list class="pa-0 overflow-y-auto" height="450">
+    <!--	list-->
+    <v-list
+        class="pa-0 overflow-y-auto"
+        height="500"
+    >
         <v-overlay
             :model-value="loading"
             contained
         >
             <v-skeleton-loader
-                width="850"
                 height="68"
                 type="list-item-two-line@2"
+                width="850"
             >
             </v-skeleton-loader>
         </v-overlay>
         <v-divider></v-divider>
         <template v-if="items.length === 0 && !loading">
-            <div class="d-flex align-center flex-row justify-center py-5 font-weight-light text-body-2 text-error">
-                គ្មានទិន្នន័យ
-                <v-icon>mdi-pin-off-outline</v-icon>
+            <div>
+                <UtilEmpty
+                    :size="100"
+                    :title="$t('noData')"
+                />
             </div>
         </template>
-        <!--      បញ្ជីរាយគ្រឿងលោហះ-->
         <template
-            v-if="items && items.length > 0"
             v-for="(item, i) in items"
+            v-if="items && items.length > 0"
         >
             <v-list-item>
                 <template #default>
-                    <v-row dense align="center">
+                    <v-row align="center" justify="space-between" dense>
                         <v-col cols="5">
-                            <div class="d-flex flex-row justify-space-around align-center">
+                            <div class="d-flex flex-row justify-space-around align-center text-capitalize">
                                 <div>{{ i + 1 }}-</div>
                                 <div>
                                     <v-chip
-                                        size="small"
-                                        class="font-weight-bold"
-                                        variant="elevated"
-                                        :text="item.isRemaining ? 'ទទួល'  : 'បញ្ជូល'"
-                                        :prepend-icon="item.isRemaining ? 'mdi-arrow-down':'mdi-arrow-up'"
                                         :color="item.isRemaining ? color?.remainMaterial:color?.addMaterial"
+                                        :prepend-icon="item.isRemaining ? 'mdi-arrow-down':'mdi-arrow-up'"
+                                        :text="item.isRemaining ? $t('return')  : $t('give')"
+                                        class="font-weight-bold"
+                                        size="small"
+                                        variant="elevated"
                                     ></v-chip>
                                 </div>
                                 <UtilDateView
-                                    class="text-caption"
                                     :date="item.updatedAt"
-                                    format="DD/MM/YYYY hh:mm a"
+                                    class="text-caption"
+                                    format="DD/MM/YYYY hh:mm A"
+                                    :show-day="true"
                                 />
                             </div>
-                        
+
                         </v-col>
-                        <v-col>
+                        <v-col cols="2">
                             <UtilMaterialView
                                 :code="item.materialCode"
                                 :level="item.netLevel"
@@ -123,63 +163,30 @@ const onCancel = async (item: any) => {
                         </v-col>
                         <v-col>
                             <UtilImage
-                                :width="80"
-                                :height="60"
+                                :cover="true"
                                 :src="item.photoUrls"
                                 :dialog="true"
+                                :height="70"
+                                :width="70"
                             />
                         </v-col>
-                        <v-col align="center">
+                        <v-col>
                             <div class="text-subtitle-1 font-weight-bold"><span
                                 v-if="item.weight > 0">+</span>{{ item.weight }}
                             </div>
                         </v-col>
                         <v-col>
                             <UtilNoteView
-                                :width="120"
                                 :note="item.note"
+                                :width="120"
                             />
                         </v-col>
-                        <v-col align="end">
-                            <v-menu
-                                location="left"
-                            >
-                                <template v-slot:activator="{props}">
-                                    <v-btn
-                                        variant="text"
-                                        icon="mdi-dots-vertical-circle-outline"
-                                        v-bind="props"
-                                    ></v-btn>
-                                </template>
-                                <template #default>
-                                    <v-list class="pa-0" variant="text" density="compact">
-                                        <v-dialog width="auto" v-model="dialogDeleted" persistent>
-                                            <template v-slot:activator="{props}">
-                                                <v-list-item
-                                                    class="text-body-2"
-                                                    base-color="error"
-                                                    v-bind="props"
-                                                >
-                                                    <template #append>
-                                                        លុបចេញ
-                                                    </template>
-                                                    <template #prepend>
-                                                        <v-icon>mdi-delete</v-icon>
-                                                    </template>
-                                                </v-list-item>
-                                            </template>
-                                            <template v-slot:default>
-                                                <UtilAskToDelete
-                                                    :text="'ពិតជាចង់លុប?'"
-                                                    @disprove="dialogDeleted = false"
-                                                    @confirm="onCancel(item)"
-                                                />
-                                            </template>
-                                        </v-dialog>
-                                        <v-divider></v-divider>
-                                    </v-list>
-                                </template>
-                            </v-menu>
+                        <v-col class="text-end">
+                            <v-btn
+                                :icon="iconCancel"
+                                variant="text"
+                                @click="selectToCancel(item)"
+                            ></v-btn>
                         </v-col>
                     </v-row>
                 </template>
@@ -187,18 +194,18 @@ const onCancel = async (item: any) => {
             <v-divider></v-divider>
         </template>
     </v-list>
-    <div>
-        <v-dialog
-            width="auto"
-            persistent
-            v-model="dialog"
-        >
-            <EntryFormAddMaterialNote
-                :is-remaining="isRemainingSelected"
-                @close="onCloseDialog"
-            />
-        </v-dialog>
-    </div>
+    <v-dialog
+        v-model="dialog"
+        persistent
+        width="auto"
+    >
+        <component
+            :is="componentType"
+            v-bind="eventAndProp.prop"
+            v-on="eventAndProp.event"
+        />
+
+    </v-dialog>
 </template>
 
 <style scoped>

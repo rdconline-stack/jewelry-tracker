@@ -63,7 +63,7 @@ export default async function requestAPI (event: any, path: string, component: s
             formatted.data = await setUpUserAction(formatted.data, event);
         }else if(formatted.data?.records) {
             formatted.data.records = await setUpUserAction(formatted.data.records, event);
-        }else if(formatted.data && formatted.data.createdBy) {
+        }else if(formatted?.data?.createdBy) {
             formatted.data = (await setUpUserAction([formatted.data], event))[0];
         }
         return formatted;
@@ -93,7 +93,7 @@ export const formatError = (e: any) => {
 }
 export const getUserActions = async (event: any, userIds: number[]) => {
     try {
-        userIds = [...new Set(userIds.filter(ui => ui))];
+        userIds = [...new Set(userIds.filter(ui => ui && Number.isInteger(ui)))];
         if(userIds.length === 0) {
             return {
                 data: []
@@ -124,8 +124,9 @@ export const getUserActions = async (event: any, userIds: number[]) => {
     }
 }
 export const setUpUserAction = async (records: any[], event: any) => {
+    records = records.filter(rc => rc);
     if(records && records.length) {
-        const userIds = records.map((rc: any) => rc.createdBy).concat(records.map((rc: any) => rc.updatedBy));
+        const userIds = records.map((rc: any) => rc?.createdBy).concat(records.map((rc: any) => rc?.updatedBy));
         const users = await getUserActions(event, userIds);
         const map: any = {};
         if(users.data && users.data.length) {

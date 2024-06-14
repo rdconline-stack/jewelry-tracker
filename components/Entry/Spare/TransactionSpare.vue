@@ -16,12 +16,7 @@ const headers = ref<Header[]>([
         key: 'updatedAt',
         sortable: false,
     },
-    // {
-    //     title: $t('jewelryInfo'),
-    //     align: 'start',
-    //     key: 'info',
-    //     sortable: false
-    // },
+
     {
         title: $t('spareWeight') + ' ' + $t('use'),
         align: 'center',
@@ -59,8 +54,12 @@ defineExpose({getTransaction})
         height="500"
         fixed-header
         :loading="loading"
-        :no-data-text="$t('noData')"
     >
+	    <template #no-data>
+		    <UtilEmpty
+			    :title="$t('noData')"
+		    />
+	    </template>
         <template #loading>
             <v-skeleton-loader
                 type="table-row@1"
@@ -71,6 +70,7 @@ defineExpose({getTransaction})
                 class="text-uppercase"
                 :date="value"
                 format="DD/MM/YYYY hh:mm aa"
+                :show-day="true"
             />
         </template>
         <template #item.title="{value}">

@@ -1,5 +1,5 @@
 interface Notes {
-    label: string;
+    actionName: string;
     previousValue: any;
     currentValue: any;
     title: string;

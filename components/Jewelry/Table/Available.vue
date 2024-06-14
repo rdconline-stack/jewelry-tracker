@@ -1,48 +1,67 @@
 <script setup lang="ts">
 
+import type {Pagination} from "~/types/pagination";
+import type {Header} from "~/types/type";
+
 defineProps({
     height: Number
 });
-const jewelries = ref();
+const jewelries = ref<any[]>([]);
+const currentFilter = ref<any>({
+    page: 1,
+    limit: 10,
+    isFinished: false
+});
 
-const serverPagination = ref({});
-const customerMap = await useCustomer().map();
-const headers = ref<any[]>([
-    {title: 'Nº', align: 'start', key: 'index', sortable: false},
-    {title: 'ប្រភេទ', align: 'start', key: 'type', sortable: true},
-    {title: 'កាលបរិច្ឆេទ', align: 'start', key: 'createdAt', sortable: true},
-    {title: 'ពត៌មានគ្រឿង', align: 'start', key: 'code'},
-    {title: 'រូបភាព', align: 'center', key: 'photo', sortable: false},
-    {title: 'ទម្ងន់ដើម', align: 'center', key: 'weight'},
-    {title: 'ទំហំ & ទឹក', align: 'start', key: 'size'},
-    {title: '', align: 'end', key: 'action', sortable: false},
-]);
+const serverPagination = ref<Pagination | any>({});
+const headers: Header[] = [
+    {title: $t('index'), align: 'center', key: 'index', sortable: false, width: 20},
+    {title: $t('type'), align: 'start', key: 'type', sortable: true},
+    {title: $t('updatedAt'), align: 'start', key: 'createdAt', sortable: true},
+    {title: $t('jewelryInfo'), align: 'start', key: 'code'},
+    {title: $t('photo'), align: 'center', key: 'photo', sortable: false},
+    {title: $t('weightInit'), align: 'center', key: 'weight', value: 'initWeight'},
+    {title: `${$t('size')} & ${$t('material')}`, align: 'start', key: 'size'},
+    {title: '', align: 'end', key: 'action', sortable: false}
+]
 
 const loading = ref(false);
 const totalRecord = ref<Number>(0);
 const onFetchData = async (filter: any) => {
     loading.value = true;
-    const {records, pagination} = await useJewelry().list({...filter});
+    currentFilter.value = {...currentFilter.value, ...filter};
+    const {records, pagination} = await useJewelry().list({...currentFilter.value});
     jewelries.value = records;
     serverPagination.value = pagination;
     loading.value = false
     if (jewelries.value && jewelries.value.length) {
-        totalRecord.value = jewelries.value.length
+        totalRecord.value = pagination.totalRecord
     }
 }
-
+const handlePagination = (event: any) => {
+    const filter = useUtil().handlePageChange(event, currentFilter.value);
+    onFetchData(filter);
+}
+onMounted(() => {
+    useCustomer().list();
+})
 </script>
 
 <template>
-    <v-data-table-virtual
+    <v-data-table-server
         :headers="headers"
-        :height="(height || $vuetify.display.height - 180)"
+        :height="(height || $vuetify.display.height - 185)"
         :loading="loading"
         :items="jewelries"
         :items-length="serverPagination.totalRecord || 0"
-        :items-per-page="serverPagination.limit || 50"
+        :items-per-page="serverPagination.limit || 25"
         :items-per-page-text="$t('itemsPerPageText')"
+        @update:itemsPerPage="handlePagination({limit: $event})"
+        @update:page="handlePagination({page: $event})"
+        @update:sortBy="handlePagination({sortBy: $event})"
         fixed-header
+        hover
+        item-value="id"
     >
         <template #loading>
             <v-skeleton-loader type="table-row@2"></v-skeleton-loader>
@@ -50,75 +69,75 @@ const onFetchData = async (filter: any) => {
         <!--    filter-->
         <template #top>
             <client-only>
-                <JewelryFilterAvailable @search="onFetchData"/>
+                <JewelryFilterAvailable :loading="loading" @search="onFetchData"/>
             </client-only>
             <v-divider></v-divider>
         </template>
         <!--    no data-->
         <template #no-data>
-            <span class="text-indigo">{{ $t('noData') }}</span>
+            <UtilEmpty
+                :title="$t('noData')"
+            />
         </template>
         <!--    data-->
-        <template #item.index="{index}">
-            {{ index + 1 }}.
-        </template>
         <template #item.type="{item}">
             <v-badge
                 :model-value="item.isLocked"
                 icon="mdi-lock"
             >
-                
+
                 <v-chip
                     label
                     class="font-weight-bold"
-                    :color="item.referenceManufacturingId ? 'orange' : 'indigo'"
+                    :color="item.isManufacturing ? 'orange' : 'indigo'"
                 >
-                    {{ item.referenceManufacturingId ? $t('manufacturing') : $t('repairing') }}
+                    {{ item.isManufacturing ? $t('manufacturing') : $t('repairing') }}
                 </v-chip>
             </v-badge>
         </template>
         <template #item.createdAt="{value}">
             <UtilDateView
                 :date="value"
-                format="DD/MMM/YYYY"
+                format="DD/MM/YYYY hh:mm A"
+                :show-day="true"
             />
         </template>
         <template #item.code="{item}">
-            <strong>{{ item.code }}</strong>
-            <br>
-            <span>{{ customerMap[item.customerId]?.group }} - {{ customerMap[item.customerId]?.name }}</span>
+            <div class="d-flex flex-column ga-1">
+                <strong>{{ item.code }}</strong>
+                <LogicCustomer
+                    :id="item.customerId"
+                    #="{group, customerName, color}"
+                >
+                    <span><strong :class="`text-${color}`">{{ group }} </strong> - {{ customerName }}</span>
+                </LogicCustomer>
+            </div>
         </template>
         <template #item.photo="{item}">
             <div class="d-flex flex-row justify-center my-1">
                 <UtilPhotos
-                    :src="(item.photoUrls || '').split(';')"
+                    :src="item.samplePhotos"
                     :height="80"
                     :width="130"
                 />
             </div>
         </template>
-        <template #item.weight="{item}">
-            <strong class="text-indigo">{{ item.weightInit }}</strong>
+        <template #item.weight="{value}">
+            <strong class="text-indigo">{{ value }}</strong>
         </template>
         <template #item.size="{item}">
-            <MaterialChip v-bind="item"/>
-            <br>
-            <strong>{{ item.grade }} {{ item.size }}</strong>
+            <div class="d-flex flex-column align-center">
+                <UtilMaterialView
+                    :code="item.materialCode"
+                    :level="item.netLevel"
+                />
+                <strong>{{ item.grade }} - {{ item.size }}</strong>
+            </div>
         </template>
         <template #item.action="{item}">
             <slot name="action" :item="item"></slot>
         </template>
-        <template #bottom>
-            <v-divider></v-divider>
-            <div class="pa-3 d-flex align-center">
-                <v-spacer></v-spacer>
-                {{ $t('totalRecord') }}:
-                <v-chip label class="font-weight-bold px-4 text-indigo">
-                    {{ totalRecord }}
-                </v-chip>
-            </div>
-        </template>
-    </v-data-table-virtual>
+    </v-data-table-server>
 </template>
 
 <style scoped>

@@ -3,13 +3,12 @@ import type {Pagination} from "~/types/pagination";
 import type {Header} from "~/types/type";
 import type {Action} from "~/types/action";
 
+const filter = inject<any>('filter')
 const serverItems = ref<any[]>([])
 const serverPagination = ref<Pagination | any>();
 const serverLimit = ref<number>(0);
 const serverTotalRecord = ref<number>(0);
 const serverSummary = ref<any>({});
-const filter = useState<any>('jewelryFilter');
-const customerMap = await useCustomer().map();
 const loading = ref(false);
 const dialogFinish = ref(false)
 const headers: Header[] = [
@@ -23,9 +22,15 @@ const headers: Header[] = [
     {
         title: $t('type'),
         key: 'type',
-        value: 'referenceManufacturingId',
+        value: 'isManufacturing',
         sortable: true,
         align: 'start'
+    },
+    {
+        title: $t('material'),
+        key: 'material',
+        sortable: false,
+        align: 'center',
     },
     {
         title: $t('jewelryInfo'),
@@ -38,7 +43,7 @@ const headers: Header[] = [
         key: 'customer',
         value: 'customerId',
         sortable: false,
-        align: 'center'
+        align: 'center',
     },
     {
         title: $t('createdAt'),
@@ -54,17 +59,23 @@ const headers: Header[] = [
     },
     {
         title: $t('weightUpdate'),
-        key: 'weightUpdate',
+        key: 'updatedWeight',
         sortable: false,
         align: 'end'
     },
-    
     {
-        title: $t('remark'),
-        key: 'notes',
+        title: $t('updatedAt'),
+        key: 'updatedAt',
         sortable: false,
-        align: 'end',
+        align: 'center',
     },
+    {
+        title: $t('updatedBy'),
+        key: 'updatedByProfile',
+        sortable: false,
+        align: 'center',
+    },
+
     {
         title: $t('action'),
         key: 'action',
@@ -75,15 +86,17 @@ const headers: Header[] = [
 ];
 const actions = ref<Action[]>([
     {
-        title: 'បញ្ជប់',
+        title: $t('finished'),
         icon: 'mdi-check',
         onChange(item: any) {
             dialogFinish.value = true;
+            console.log(item)
         }
     }
 ]);
 const fetchData = async () => {
     loading.value = true;
+    filter.value = {...filter.value};
     const {records, pagination, summary} = await useJewelry().list({...filter.value});
     if (records) {
         serverItems.value = records || [];
@@ -99,15 +112,13 @@ const fetchData = async () => {
     loading.value = false;
 }
 const handlerPagination = (event: any) => {
-  filter.value = useUtil().handlePageChange(event, filter.value);
-  fetchData();
+    filter.value = useUtil().handlePageChange(event, filter.value);
+    fetchData();
 }
 onMounted(() => {
-    watchEffect(() => {
-        if (filter.value) {
-            fetchData();
-        }
-    })
+    fetchData();
+    useCustomer().groupList();
+    useCustomer().list();
 })
 defineExpose({
     fetchData
@@ -119,7 +130,7 @@ defineExpose({
         v-model:items-per-page="serverLimit"
         :headers="headers"
         :items="serverItems"
-        :height="$vuetify.display.height - 185"
+        :height="$vuetify.display.height - 184"
         :loading="loading"
         :itemsLength="serverTotalRecord"
         :itemPerPage="serverLimit"
@@ -133,7 +144,7 @@ defineExpose({
     >
         <template #loading>
             <v-skeleton-loader
-                type="table-row@2"
+                type="list-item-two-line@2"
             ></v-skeleton-loader>
         </template>
         <template #no-data>
@@ -141,9 +152,18 @@ defineExpose({
                 :title="$t('noData')"
             />
         </template>
+        <template #item.index="{value}">
+            {{ value }}.
+        </template>
+        <template #item.material="{item}">
+            <UtilMaterialView
+                :level="item.netLevel"
+                :code="item.materialCode"
+            />
+        </template>
         <template #item.type="{value}">
             <v-chip
-                variant="flat"
+                variant="tonal"
                 color="success"
                 append-icon="mdi-hexagram"
                 label
@@ -152,63 +172,108 @@ defineExpose({
                 :text="$t('fix')"
             ></v-chip>
             <v-chip
-                variant="flat"
+                variant="tonal"
                 color="primary"
                 append-icon="mdi-folder-alert"
                 label
                 size="small"
+                class="font-weight-bold"
                 v-if="value"
             >
-                {{value}}
+                {{ $t('manufacturing') }}
             </v-chip>
-        
+
         </template>
-        
-        <template #item.index="{item}">
-            {{ item.index }}.
-        </template>
-        
-        
+
+
         <template #item.jewelryInfo="{item}">
             <v-badge
                 rounded
                 color="error"
-                icon="mdi-lock"
                 v-model="item.isLocked"
             >
-                
+                <template #badge>
+                    <div>{{ $t('locked') }}
+                        <v-icon>mdi-lock</v-icon>
+                    </div>
+                </template>
                 <UtilJewelryInformation
                     :item="item"
                     :width="320"
+                    :show-material="false"
+                    :dialog-image="true"
                 />
             </v-badge>
         </template>
         <template #item.customer="{value}">
             <div class="d-flex align-center justify-center">
-                <UtilCustomer
-                    v-if="value"
-                    :avatar-url="customerMap[value]?.avatarUrl"
-                    :group="customerMap[value]?.group"
-                    :name="customerMap[value]?.name"
-                    :phone="customerMap[value]?.phone"
-                    :width="200"
-                />
+                <LogicCustomer
+                    :id="value"
+                    #="{customerName, color, group, phone}"
+                >
+                    <v-card variant="tonal" min-width="200" class="pa-2 flex-column ">
+                        <div class="d-flex flex-row justify-space-between"><strong :class="`text-${color}`">{{
+                                group
+                            }}:</strong>
+                            <div class="text-right flex-fill">{{ customerName }}</div>
+                        </div>
+                        <div class="text-right font-weight-bold">{{ phone }}</div>
+                    </v-card>
+                </LogicCustomer>
             </div>
         </template>
-        <template #item.createdByProfile="{value, item}">
-            <UtilUser
-                v-if="item.createdBy"
-                :avatar-url="value.coverbackground"
-                :first-name="value.firstname"
-                :last-name="value.lastname"
-            />
+        <template #item.createdByProfile="{value}">
+            <v-sheet
+                min-width="120"
+                class="pa-2 rounded d-flex flex-row align-center justify-space-between"
+                border
+            >
+                <div>{{ value.firstname }} {{ value.lastname }}</div>
+                <div>
+                    <v-avatar size="35">
+                        <UtilImage
+                            :aspect-ratio="1"
+                            :src="value.coverbackground"
+                        />
+                    </v-avatar>
+                </div>
+            </v-sheet>
         </template>
         <template #item.createdAt="{value}">
             <div class="d-flex justify-center">
                 <UtilDateView
+                    v-if="value"
                     class="text-body-2"
                     :date="value"
-                    format="DD/MM/YYYY hh:mm"
+                    format="DD/MM/YYYY hh:mm A"
+                    :show-day="true"
+                />
+            </div>
+        </template>
+        <template #item.updatedByProfile="{value}">
+            <v-sheet
+                v-if="value"
+                min-width="120"
+                class="pa-2 rounded d-flex flex-row align-center justify-space-between"
+                border
+            >
+                <div>{{ value.firstname }} {{ value.lastname }}</div>
+                <div>
+                    <v-avatar size="35">
+                        <UtilImage
+                            :aspect-ratio="1"
+                            :src="value.coverbackground"
+                        />
+                    </v-avatar>
+                </div>
+            </v-sheet>
+        </template>
+        <template #item.updatedAt="{value}">
+            <div class="d-flex justify-center">
+                <UtilDateView
+                    class="text-body-2"
+                    :date="value"
+                    format="DD/MM/YYYY hh:mm A"
                     :show-day="true"
                 />
             </div>
@@ -216,7 +281,7 @@ defineExpose({
         <template #item.weightInit="{value}">
             <div class="font-weight-bold text-subtitle-2">{{ value }}</div>
         </template>
-        
+
         <template #item.weightUpdate="{value}">
             <div class="font-weight-bold text-subtitle-2 text-indigo">{{ value || '?' }}</div>
         </template>

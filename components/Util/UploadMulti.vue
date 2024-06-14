@@ -1,10 +1,10 @@
 <script setup>
-
+import imageCompression from 'browser-image-compression';
 const filePicker = ref(null);
 const isSelecting = ref(false);
 const uploadingImages = ref([]);
-const emit = defineEmits(['selected']);
-
+const emit = defineEmits(['selected', 'update:uploaded', 'update:remove']);
+defineProps(['noSelect', 'width'])
 const handleFileImport = () => {
     window.addEventListener("focus", () => {
         isSelecting.value = false;
@@ -13,25 +13,33 @@ const handleFileImport = () => {
         filePicker.value.click();
     }
 };
-const onFileChanged = (e) => {
+const onFileChanged = async (e) => {
+    const options = {
+        maxSizeMB: 0.8,
+        maxWidthOrHeight: 1920,
+        useWebWorker: true,
+    }
     const files = e.target.files;
     const fileArray = Array.from(files);
-    console.log(e.target.files)
-    console.log(fileArray)
-    const images = fileArray.map((file) => {
-        const blobURL = window.URL.createObjectURL(file);
-        const img = {
-            preview: blobURL,
-            uploadingValue: 0,
-            uploading: false,
-            uploadedUrl: null,
-            formData: null
-        };
-        const formData = new FormData();
-        formData.append("file", file, file.name);
-        img.formData = formData;
-        return img;
-    });
+    const images = await Promise.all(fileArray.map(async (file) => {
+        try {
+            const compressedFile = await imageCompression(file, options);
+            const blobURL = window.URL.createObjectURL(compressedFile);
+            const img = {
+                preview: blobURL,
+                uploadingValue: 0,
+                uploading: false,
+                uploadedUrl: null,
+                formData: null
+            };
+            const formData = new FormData();
+            formData.append("file", compressedFile, file.name);
+            img.formData = formData;
+            return img;
+        } catch (error) {
+            console.log(error);
+        }
+    }));
     uploadingImages.value.push(
         ...images
     );
@@ -47,12 +55,14 @@ const uploadImageAsMulti = (images = []) => {
                     img.uploadedUrl = url;
                     img.uploadingValue = 100;
                     img.uploading = false;
+                    emit('update:uploaded', url)
                 });
         }
     });
 }
 
 const onRemove = (i) => {
+    emit('update:remove', uploadingImages.value[i].uploadedUrl)
     uploadingImages.value.splice(i, 1)
 }
 
@@ -60,28 +70,27 @@ const onRemove = (i) => {
 </script>
 
 <template>
-    <v-dialog width="auto">
-        <template v-slot:activator="{props}">
-            <v-badge :content="uploadingImages.length">
-                <v-btn
-                    :text="$t('uploadImage')"
-                    append-icon="mdi-image-plus"
-                    variant="flat"
-                    v-bind="props"
-                ></v-btn>
-            </v-badge>
-        </template>
-        <template v-slot:default="{isActive}">
-            <v-card width="420">
-                <v-card-title class="text-body-1 font-weight-bold">{{$t('uploadPhotos')}}</v-card-title>
-                <v-divider></v-divider>
+<!--    <v-dialog width="auto">-->
+<!--        <template v-slot:activator="{props}">-->
+<!--            <v-badge :content="uploadingImages.length">-->
+<!--                <v-btn-->
+<!--                    :text="$t('uploadImage')"-->
+<!--                    append-icon="mdi-image-plus"-->
+<!--                    variant="flat"-->
+<!--                    v-bind="props"-->
+<!--                ></v-btn>-->
+<!--            </v-badge>-->
+<!--        </template>-->
+<!--        <template v-slot:default="{isActive}">-->
+<!--        </template>-->
+            <v-card elevation="0">
                 <v-card-text class="pa-2">
                     <v-sheet height="80" border class="align-center d-flex justify-center">
                         <v-btn
                             block
-                            class="h-100"
+                            class="h-100 font-weight-bold text-body-1"
                             variant="tonal"
-                            append-icon="mdi-camera"
+                            append-icon="mdi-card-multiple"
                             :text="$t('uploadImage')"
                             @click="handleFileImport"
                         >
@@ -96,10 +105,9 @@ const onRemove = (i) => {
                             @change="onFileChanged"
                         >
                     </v-sheet>
-                    <v-sheet height="5"></v-sheet>
                     <v-list class="overflow-y-auto pa-0" border height="300">
                         <template v-if="uploadingImages.length === 0">
-                            <div class="d-flex align-center justify-center pa-2">{{ $t('emptyPhoto') }}</div>
+                            <UtilEmpty :size="150" title=" " text=" "/>
                         </template>
                         <template v-if="uploadingImages" v-for="(preview, i) in uploadingImages">
                             <v-list-item>
@@ -153,7 +161,7 @@ const onRemove = (i) => {
                     </v-list>
                 </v-card-text>
                 <v-divider></v-divider>
-                <v-card-actions>
+                <v-card-actions v-if="!noSelect">
                     <v-btn
                         block
                         variant="flat"
@@ -169,8 +177,7 @@ const onRemove = (i) => {
                     </v-btn>
                 </v-card-actions>
             </v-card>
-        </template>
-    </v-dialog>
+<!--    </v-dialog>-->
 </template>
 
 <style scoped>

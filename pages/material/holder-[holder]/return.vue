@@ -4,6 +4,7 @@ import type {Pagination} from "~/types/pagination";
 
 const prop = defineProps<{
 	id: number;
+	item?: any;
 }>();
 const emit = defineEmits(['change'])
 const dialog = ref(false);

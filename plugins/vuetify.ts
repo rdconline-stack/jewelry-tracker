@@ -8,11 +8,12 @@ import {md2} from "vuetify/blueprints";
 const defaultTheme: ThemeDefinition = {
     dark: false,
     colors: {
-        primary: '#B99095',
-        secondary: '#FCB5AC',
-        info: '#B5E5CF',
+        primary: '#074173',
+        'primary-light': '#1679AB',
+        secondary: '#5DEBD7',
         success: '#3A9D2D',
-        warning: '#FF9100'
+        warning: '#FF9100',
+        accent: '#DC5F00'
     }
 }
 

@@ -1,46 +1,45 @@
 <script setup lang="ts">
-import {useSum} from '@vueuse/math'
-
+import {useSum} from "@vueuse/math";
+import type {Ref} from "vue";
+defineProps(['minusHeight']);
 defineEmits(['edit']);
-const customerMap = await useCustomer().map();
 const headers = ref<any[]>([
     {align: 'start', key: 'index', sortable: false},
     {align: 'start', key: 'code', sortable: false},
     {align: 'center', key: 'photo', sortable: false, width: 120},
     {align: 'center', key: 'weight', sortable: false},
-    // {align: 'start', key: 'size', sortable: false},
     {align: 'center', key: 'note', sortable: false},
     {align: 'end', key: 'action', sortable: false},
 
 ])
-const loading = ref(false);
-const submit = inject<any>('submitEntry');
+const entryDetails = inject<any>('entryDetails')
+const entryFormData = inject<any>('entryFormData')
+
 const onRemove = (i: number) => {
-    submit.value.details.splice(i, 1)
+    entryDetails.value.splice(i, 1)
 }
 
 const totalSum = computed(() => {
-    if (submit.value.details) {
-        const sumWeight: Ref<number> = useSum(submit.value.details.map((j: any) => parseFloat(j.weightInit)));
+    if (entryDetails.value && entryDetails.value.length) {
+        const sumWeight: Ref<number> = useSum(entryDetails.value.map((j: any) => parseFloat(j.weightInit)));
         return sumWeight;
     }
     return 0;
 });
 const totalWeightSpare = computed(() => {
-    if (submit.value.details) {
-        const sumWeight: Ref<number> = useSum(submit.value.details.map((j: any) => parseFloat(j.weightSpare)));
+    if (entryDetails.value && entryDetails.value.length) {
+        const sumWeight: Ref<number> = useSum(entryDetails.value.map((j: any) => parseFloat(j.weightSpare)));
         return sumWeight;
     }
     return 0;
 });
 const totalWeightJeweller = computed(() => {
-    if (submit.value.details) {
-        const sumWeight: Ref<number> = useSum(submit.value.details.map((j: any) => parseFloat(j.weightJeweller)));
+    if (entryDetails.value && entryDetails.value.length) {
+        const sumWeight: Ref<number> = useSum(entryDetails.value.map((j: any) => parseFloat(j.weightJeweller)));
         return sumWeight;
     }
     return 0;
 });
-
 
 </script>
 
@@ -48,32 +47,36 @@ const totalWeightJeweller = computed(() => {
     <div>
         <v-data-table-virtual
                 no-filter
-                :headers="headers"
-                :height="$vuetify.display.height - 200"
-                :items="submit.details || []"
+				class="fill-height"
+
+				:headers="headers"
+                :height="$vuetify.display.height - (minusHeight || 180)"
+                :items="<any[]>entryDetails || []"
         >
+			<template #headers></template>
             <template #top>
-                <div class="pa-3 bg-indigo d-flex flex-row justify-space-between align-center">
+                <div class="pa-3 bg-indigo-lighten-4 d-flex flex-row justify-space-between align-center">
                     <v-badge
-                            :content="submit.details?.length"
+                            :content="entryDetails?.length"
                             color="primary"
                     >
                         <v-icon size="30">mdi-text-box-outline</v-icon>
                     </v-badge>
                     <MaterialChip
-                            v-if="submit.details?.length && submit.materialCode"
-                            v-bind="submit"
+                            v-if="entryDetails?.length && entryFormData.materialCode"
                             class="ml-5"
+                            :material-code="entryFormData.materialCode"
+                            :net-level="entryFormData.netLevel"
                     />
                     <v-spacer></v-spacer>
                     <div>{{ $t('weightTotal') }}៖
-                        <v-chip width="120" class="font-weight-bold">{{ totalSum }}</v-chip>
+                        <v-chip label class="font-weight-bold">{{ totalSum }}</v-chip>
                     </div>
                     <div>{{ $t('weightJeweller') }}៖
-                        <v-chip width="120" class="font-weight-bold">{{ totalWeightJeweller }}</v-chip>
+                        <v-chip label class="font-weight-bold">{{ totalWeightJeweller }}</v-chip>
                     </div>
                     <div>{{ $t('weightSpare') }}៖
-                        <v-chip width="120" class="font-weight-bold">{{ totalWeightSpare }}</v-chip>
+                        <v-chip label class="font-weight-bold">{{ totalWeightSpare }}</v-chip>
                     </div>
                 </div>
                 <v-divider></v-divider>
@@ -82,14 +85,18 @@ const totalWeightJeweller = computed(() => {
                 {{ index + 1 }}.
             </template>
             <template #item.code="{item}">
-                <v-sheet width="160">
+                <v-sheet width="180">
                     <strong>{{ item.jewelryCode }}</strong>
                     <br>
-                    <span>{{
-                            customerMap[item.customerId]?.group
-                        }} - {{ customerMap[item.customerId]?.name }}</span>
+                    <LogicCustomer :id="item.customerId" v-slot="{group, customerName}">
+                        <span>{{group }} - {{ customerName }}</span>
+                    </LogicCustomer>
                 </v-sheet>
-                <MaterialChip v-bind="item" density="compact"/>
+                <UtilMaterialView
+                    size="small"
+                    :code="item.materialCode"
+                    :level="item.netLevel"
+                    />
 
             </template>
             <template #item.photo="{item}">
@@ -97,16 +104,16 @@ const totalWeightJeweller = computed(() => {
                     <UtilPhotos
                             :height="70"
                             :width="100"
-                            :src="(item.photoUrls || '').split(';')"
+                            :src="item.samplePhotos"
                             :cover="true"
                     />
                 </div>
             </template>
             <template #item.weight="{item}">
                 <v-sheet width="90" >
-                    <div>ដើម៖ <span class="text-indigo font-weight-bold">{{ item.weightInit }}</span></div>
-                    <div>ឲ្យជាង៖ <b>{{ item.weightJeweller }}</b></div>
-                    <div>*សល់៖ <b class="text-error">{{ item.weightSpare }}</b></div>
+                    <div class="d-flex justify-space-between">ដើម៖ <span class="text-indigo font-weight-bold">{{ item.weightInit }}</span></div>
+                    <div class="d-flex justify-space-between">ឲ្យជាង៖ <b>{{ item.weightJeweller }}</b></div>
+                    <div class="d-flex justify-space-between">*សល់៖ <b class="text-error">{{ item.weightSpare }}</b></div>
                 </v-sheet>
             </template>
             <template #item.note="{item}">
@@ -138,12 +145,15 @@ const totalWeightJeweller = computed(() => {
                 </slot>
             </template>
             <template #no-data>
-                <span>{{ $t('noData') }}</span>
+                <UtilEmpty
+                    :opacity="70"
+                    image="/into.png"
+                    :title="`${$t('notSelectYet')}!`"
+                />
             </template>
-            <template #headers></template>
             <template #bottom>
+                <v-divider></v-divider>
                 <slot name="bottom"></slot>
-
             </template>
         </v-data-table-virtual>
     </div>

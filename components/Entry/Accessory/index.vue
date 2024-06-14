@@ -5,25 +5,25 @@ interface Props {
 
 const props = defineProps<Props>();
 const colors = ref({
-    addMaterial: 'light-green-lighten-4',
-    remainMaterial: 'green-lighten-2',
-    remainStone: 'brown-lighten-3',
-    addStone: 'brown-lighten-5'
+    addMaterial: 'red-lighten-2',
+    remainMaterial: 'green-lighten-1 ',
+    addStone: 'red-accent-2',
+    remainStone: 'indigo-accent-3'
 });
 provide('colors', colors);
 provide('item', props.item);
 const emit = defineEmits(['close']);
 const selectSection = ref<'Material' | 'Stone'>('Material');
-const onChangeSection = (selected: 'Material' | 'Stone') => {
-    selectSection.value = selected;
-}
+onMounted(()=> {
+    useStone().map();
+})
 </script>
 
 <template>
     <v-card width="850">
-        <v-card-title class="text-body-2 font-weight-bold">
-            បន្ថែម/ទទួល គ្រឿងលើបញ្ជី(
-            {{ item.entryNumber }}
+        <v-card-title class="text-body-2 font-weight-bold d-flex ga-2 align-center">
+            {{ $t('add') + ' ' + $t('return') + ' ' + $t('entry') }}(
+            <b>{{ item.entryNumber }}</b>
             <LabelCategory
                 :id="item.categoryId"
                 size="small"
@@ -32,25 +32,23 @@ const onChangeSection = (selected: 'Material' | 'Stone') => {
         </v-card-title>
         <v-divider></v-divider>
         <v-card-text class="pa-0">
-            <v-btn-group
+            <v-btn-toggle
                 variant="outlined"
                 divided
                 class="ma-2"
+                v-model="selectSection"
             >
                 <v-btn
-                    :class="selectSection === 'Material' ? 'font-weight-bold text-indigo ': ''"
-                    value="Material"
                     append-icon="mdi-weather-hail"
-                    text="សាច់លោហះ"
-                    @click="onChangeSection('Material')"
+                    :text="$t('material')"
+                    value="Material"
                 ></v-btn>
                 <v-btn
-                    :class="selectSection === 'Stone' ? 'font-weight-bold text-indigo ': ''"
                     append-icon="mdi-diamond-stone"
-                    text="ត្បូង"
-                    @click="onChangeSection('Stone')"
+                    :text="$t('stone')"
+                    value="Stone"
                 ></v-btn>
-            </v-btn-group>
+            </v-btn-toggle>
             <v-sheet>
                 <EntryAccessoryAsMaterialNote
                     v-if="selectSection === 'Material'"
@@ -64,7 +62,7 @@ const onChangeSection = (selected: 'Material' | 'Stone') => {
         <v-card-actions>
             <v-btn
                 variant="tonal"
-                text="close"
+                :text="$t('close')"
                 color="error"
                 @click="emit('close')"
             ></v-btn>

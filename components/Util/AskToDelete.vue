@@ -1,12 +1,16 @@
 <script setup lang="ts">
 interface Props {
     text: string;
-    type?: string;
+    type?: "error" | "success" | "warning" | "info" | undefined;
     icon?: string;
     textColor?: string;
 }
 
-const props = defineProps<Props>();
+withDefaults(defineProps<Props>(), {
+    type: 'error',
+    icon: 'mdi-delete',
+    textColor: 'primary',
+});
 const emit = defineEmits(['confirm', 'disprove'])
 const loading = ref(false);
 const onConfirm = () => {
@@ -19,13 +23,14 @@ const onConfirm = () => {
 <template>
     <v-card max-width="500" min-width="300">
         <v-alert
-            density="comfortable"
-            :type="type || 'error'"
-            :class="`text-${textColor}`"
             variant="text"
+            density="comfortable"
+            :type="type"
+            :class="`text-${textColor}`"
             :text="text"
             :icon="icon || 'mdi-trash-can'"
         ></v-alert>
+        <v-divider></v-divider>
         <v-card-actions>
             <v-btn
                 :text="$t('cancel')"
@@ -39,7 +44,7 @@ const onConfirm = () => {
                 variant="flat"
                 :color="type"
                 :class="`bg-${textColor}`"
-                :append-icon="icon || 'mdi-delete'"
+                :append-icon="icon"
                 :loading="loading"
                 @click="onConfirm"
             ></v-btn>

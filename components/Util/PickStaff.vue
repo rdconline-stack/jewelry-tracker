@@ -1,4 +1,5 @@
 <script setup lang="ts">
+
 interface Prop {
     variant: 'single' | 'multi';
     excludeIds?: number[];
@@ -8,11 +9,11 @@ interface Prop {
     disabled?: boolean;
 }
 
-const prop = defineProps<Prop>();
+const prop = withDefaults(defineProps<Prop>(), {
+    variant: 'single',
+    label: ''
+});
 const emit = defineEmits(['selected', 'clear']);
-const staffGroups = await useStaff().groupList();
-const staffs = await useStaff().list();
-const selectedStaff = ref<any>(null);
 const selectedStaffs = ref<any[]>([]);
 const viewStaff = ref<string>('');
 const dialog = ref(false);
@@ -23,32 +24,25 @@ const filter = ref<any>({
 if (prop.filterRole) {
     filter.value.group = prop.filterRole
 }
-const filteredStaffs = computed(() => {
-    let filtered = staffs.value;
-    if (filter.value.group) {
-        filtered = filtered.filter(fi => fi.groupCode === filter.value.group);
-    }
-    if (filter.value.search) {
-        filtered = filtered
-            .filter(fi => {
-                return (fi.name + (fi.nickname ?? ''))
-                    .toLowerCase()
-                    .includes(filter.value.search.toLowerCase().toLocaleString().trim())
-            });
-    }
-    return filtered;
-});
+
+const strategy = computed<string>(() => {
+	if (prop.variant === 'single') {
+		return 'single-leaf';
+	} else if (prop.variant === 'multi') {
+		return 'classic'
+	}
+	return ''
+})
 const onSelectList = (events: any) => {
     if (prop.variant === 'single') {
-        selectedStaff.value = events[0];
+        selectedStaffs.value = events;
     }
     if (prop.variant === 'multi') {
         selectedStaffs.value = events;
     }
+    return ''
 }
-
 const onClear = () => {
-    selectedStaff.value = null;
     viewStaff.value = '';
     selectedStaffs.value = [];
 }
@@ -61,12 +55,12 @@ const onCloseDialog = () => {
     dialog.value = false;
 }
 const onPickStaff = () => {
-    if (prop.variant === 'single' && selectedStaff.value) {
-        viewStaff.value = `${selectedStaff.value.name}`;
-        if (selectedStaff.value.nickname) {
-            viewStaff.value += `(${selectedStaff.value.nickname})`;
+    if (prop.variant === 'single' && selectedStaffs.value[0]) {
+        viewStaff.value = `${selectedStaffs.value[0].name}`;
+        if (selectedStaffs.value[0]?.nickname) {
+            viewStaff.value += `(${selectedStaffs.value[0]?.nickname})`;
         }
-        emit('selected', selectedStaff.value.id)
+        emit('selected', selectedStaffs.value[0]?.id)
     }
     if (prop.variant === 'multi' && selectedStaffs.value) {
         viewStaff.value = selectedStaffs.value?.map(item => item.name).join(', ');
@@ -81,21 +75,13 @@ const disableRow = (id: number) => {
     return false;
 }
 const disableSelectedButton = computed(() => {
-   switch(prop.variant){
-       case 'single':{
-           if (selectedStaff.value) {
-               return true
-           }
-           break;
-       }
-       case "multi":{
-           if(selectedStaffs.value && selectedStaffs.value?.length > 0){
-               return true;
-           }
-           break;
-       }
-   }
+    return selectedStaffs.value && selectedStaffs.value?.length > 0;
+
 });
+
+onBeforeMount(() => {
+    filter.value.group = prop.filterRole
+})
 </script>
 
 <template>
@@ -106,7 +92,7 @@ const disableSelectedButton = computed(() => {
             :density="compact ? 'compact' : 'comfortable'"
             :label="label"
             :title="viewStaff"
-            v-model="viewStaff"
+            :model-value="viewStaff"
             hide-details
             readonly
             clearable
@@ -119,7 +105,7 @@ const disableSelectedButton = computed(() => {
                 <v-btn
                     variant="text"
                     color="success"
-                    icon="mdi-account-arrow-up"
+                    icon="mdi-account-hard-hat"
                     :disabled="disableSelectedButton"
                     @click="onOpenDialog"
                 ></v-btn>
@@ -131,24 +117,26 @@ const disableSelectedButton = computed(() => {
             persistent
         >
             <v-card width="450">
-                <v-card-title class="text-body-1">
-                    {{ label || '?' }}
+                <v-card-title class="text-body-2">
+                    {{ label }}
                 </v-card-title>
                 <v-divider></v-divider>
                 <div class="d-flex align-center pa-3 ga-2">
                     <v-sheet width="200">
-                        <v-select
-                            variant="outlined"
-                            density="comfortable"
-                            :label="$t('groupStaff')"
-                            :items="staffGroups"
-                            item-value="code"
-                            item-title="description"
-                            clearable
-                            hide-details
-                            class="text-caption"
-                            v-model="filter.group"
-                        ></v-select>
+                        <LogicStaffGroupList v-slot="{groupList}">
+                            <v-select
+                                variant="outlined"
+                                density="comfortable"
+                                :label="$t('groupStaff')"
+                                :items="groupList"
+                                item-value="code"
+                                item-title="description"
+                                clearable
+                                hide-details
+                                class="text-caption"
+                                v-model="filter.group"
+                            ></v-select>
+                        </LogicStaffGroupList>
                     </v-sheet>
                     <v-text-field
                         variant="outlined"
@@ -161,54 +149,61 @@ const disableSelectedButton = computed(() => {
                     </v-text-field>
                 </div>
                 <v-card-text class="pa-0">
-                    <v-list
-                        :select-strategy="variant === 'single' ? 'single-independent' : 'classic'"
-                        @update:selected="onSelectList"
+                    <LogicStaffList
+                        :group="filter.group"
+                        :search="filter.search"
+                        #="{staffList}"
                     >
-                        <v-virtual-scroll
-                            height="450"
-                            :items="filteredStaffs"
+                        <v-list
+                            :select-strategy="strategy"
+                            @update:selected="onSelectList"
                         >
-                            <template
-                                #default="{item}"
+                            <v-virtual-scroll
+                                height="450"
+                                :items="staffList"
                             >
-                                <v-list-item
-                                    color="indigo"
-                                    :value="item"
-                                    :disabled="disableRow(item.id)"
+                                <template
+                                    #default="{item}"
                                 >
-                                    <template v-slot:title>
-                                        <strong>
-                                            {{ item.name }}
-                                            <span v-if="item.nickname">({{ item.nickname }})</span>
-                                        </strong>
-                                    </template>
-                                    <template v-slot:subtitle>
-                                        {{ item.role }}
-                                    </template>
-                                    <template v-slot:append>
-                                        <div class="pr-10">
-                                            <slot name="info" :item="item"></slot>
-                                        </div>
-                                        <v-avatar size="50" :color="item.gender === 'M' ? 'blue':'red'">
-                                            <UtilImage
-                                                v-if="item.avatarUrl"
-                                                :cover="true"
-                                                size="50"
-                                                :src="item.avatarUrl"
-                                            ></UtilImage>
-                                        </v-avatar>
-                                        <!--                                            <span v-else>{{ item?.name[0] }}</span>-->
-                                    </template>
-                                </v-list-item>
-                                <v-divider></v-divider>
-                            </template>
-                        </v-virtual-scroll>
-                    </v-list>
+                                    <v-list-item
+                                        color="indigo"
+                                        :value="item"
+                                        :disabled="disableRow(item.id)"
+                                    >
+                                        <template v-slot:title>
+                                            <strong>
+                                                {{ item.name }}
+                                                <span v-if="item.nickname">({{ item.nickname }})</span>
+                                            </strong>
+                                        </template>
+                                        <template v-slot:subtitle>
+                                            {{ item.role }}
+                                        </template>
+                                        <template v-slot:append>
+                                            <div class="pr-10">
+                                                <slot name="info" :item="item"></slot>
+                                            </div>
+                                            <v-avatar size="50" :color="item.gender === 'M' ? 'blue':'red'">
+                                                <UtilImage
+                                                    v-if="item.avatarUrl"
+                                                    :cover="true"
+                                                    size="50"
+                                                    :src="item.avatarUrl"
+                                                ></UtilImage>
+                                            </v-avatar>
+                                            <!--                                            <span v-else>{{ item?.name[0] }}</span>-->
+                                        </template>
+                                    </v-list-item>
+                                    <v-divider></v-divider>
+                                </template>
+                            </v-virtual-scroll>
+                        </v-list>
+                    </LogicStaffList>
                 </v-card-text>
                 <v-sheet height="57" border class="px-1" v-if="variant === 'multi'">
                     <v-chip-group
                         mandatory
+						v-if="selectedStaffs && selectedStaffs.length > 0"
                     >
                         <v-chip
                             size="large"
@@ -235,7 +230,7 @@ const disableSelectedButton = computed(() => {
                         variant="elevated"
                         elevation="5"
                         @click="onPickStaff"
-                        :text="$t('select')"
+                        :text="`${$t('select')}${variant==='multi' ? ' (x' + selectedStaffs.length + ')' : ''}`"
                     >
                     </v-btn>
                 </v-card-actions>

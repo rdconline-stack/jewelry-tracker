@@ -5,53 +5,59 @@ export const useEntry = () => {
         if (filter.jewellerIds && filter.jewellerIds.length) {
             filter.jewellerIds = filter.jewellerIds.join(',');
         }
-        return await useAuthFetch<PaginatedData<any>>('/api/entry_list', {
+        return await useAuthFetch<PaginatedData<any>>('/api/entry/list', {
             params: filter
         });
     };
     const detail = async (filter: { entryId: number }): Promise<any[]> => {
-        return await useAuthFetch<any[]>('/api/entry_detail', {
+        return await useAuthFetch<any[]>('/api/entry/detail', {
             params: filter
         });
     };
     const detailList = async (filter: any): Promise<PaginatedData<any>> => {
-        return await useAuthFetch<PaginatedData<any>>('/api/entry_detail_list', {
+        return await useAuthFetch<PaginatedData<any>>('/api/entry/detail/list', {
             params: filter
         });
     };
     const materialNotes = async (filter: { entryId: number }): Promise<any[]> => {
-        return await useAuthFetch<any[]>('/api/entry_material_note', {
+        return await useAuthFetch<any[]>('/api/entry/material_note', {
             params: filter
         });
     };
     const findById = async (filter: { entryId: number }): Promise<any[]> => {
-        return await useAuthFetch<any[]>('/api/entry_find_by_id', {
+        return await useAuthFetch<any>('/api/entry/find_by_id', {
             params: filter
         });
     };
     const countByJewellerId = async (): Promise<any[]> => {
-        return await useAuthFetch<any[]>('/api/entry_count_by_jeweller_id');
+        return await useAuthFetch<any[]>('/api/entry/count_by_jeweller_id');
     };
     const stoneNotes = async (filter: { entryId: number }): Promise<any[]> => {
-        return await useAuthFetch<any[]>('/api/entry_stone_note', {
+        return await useAuthFetch<any[]>('/api/entry/stone_note', {
             params: filter
         });
     };
     const entryJewellers = async (filter: { entryId: number }): Promise<any[]> => {
-        return await useAuthFetch<any[]>('/api/entry_jeweller', {
+        return await useAuthFetch<any[]>('/api/entry/jeweller', {
             params: filter,
         });
     };
     const entryNotes = async (filter: { entryId: number }): Promise<any[]> => {
-        return await useAuthFetch<any[]>('/api/entry_notes_by_entry_id', {
+        return await useAuthFetch<any[]>('/api/entry/notes_by_entry_id', {
             params: filter,
         });
     };
     const upsertStone = async (body: any) => {
-        return await useAuthFetch<any>('/api/entry_stone_note', {body, method: 'put'});
+        return await useAuthFetch<any>('/api/entry/stone_note', {body, method: 'put'});
     };
     const upsertMaterial = async (body: any) => {
-        return await useAuthFetch<any>('/api/entry_material_note', {body, method: 'put'});
+        return await useAuthFetch<any>('/api/entry/material_note', {body, method: 'put'});
+    };
+    const upsertDetail = async (body: any) => {
+        return await useAuthFetch<any>('/api/entry/detail/upsert', {body, method: 'put'});
+    };
+    const upsertComplement = async (body: {entryId: number, jewelryId: number, childJewelryCode: string, description: string | null, photoUrls: string | null}) => {
+        return await useAuthFetch<any>('/api/entry/detail/upsert_complement', {body, method: 'put'});
     };
     const add = async (body: any) => {
         return await useAuthFetch<any>('/api/entry', {body, method: 'post'});
@@ -60,7 +66,7 @@ export const useEntry = () => {
         return await useAuthFetch<any>('/api/entry', {body, method: 'put'});
     };
     const upsertJeweller = async (body: any) => {
-        return await useAuthFetch<any>('/api/entry_jeweller', {body, method: 'put'});
+        return await useAuthFetch<any>('/api/entry/jeweller', {body, method: 'put'});
     };
     const del = async (body: any) => {
         return await useAuthFetch<any>('/api/entry', {body, method: 'patch'});
@@ -74,7 +80,7 @@ export const useEntry = () => {
             photoUrls: string
         }>
     }>) => {
-        return await useAuthFetch<any>('/api/entry_detail_toggle_finish', {body, method: 'patch'});
+        return await useAuthFetch<any>('/api/entry/detail/toggle_finish', {body, method: 'patch'});
     };
     const toggleFreezeDetail = async (body: Partial<{
         jewelryId: number,
@@ -85,13 +91,13 @@ export const useEntry = () => {
             photoUrls: string
         }>
     }>) => {
-        return await useAuthFetch<any>('/api/entry_detail_toggle_freeze', {body, method: 'patch'});
+        return await useAuthFetch<any>('/api/entry/detail/toggle_freeze', {body, method: 'patch'});
     };
     const modifyDetailWeighSpare = async (body: any) => {
-        return await useAuthFetch<any>('/api/entry_detail_modify_weight_spare', {body, method: 'patch'});
+        return await useAuthFetch<any>('/api/entry/detail/modify_weight_spare', {body, method: 'patch'});
     };
     const toggleCloseProgress = async (body: any) => {
-        return await useAuthFetch<any>('/api/entry_toggle_close_progress', {body, method: 'patch'});
+        return await useAuthFetch<any>('/api/entry/toggle_close_progress', {body, method: 'patch'});
     };
     return ({
         list,
@@ -112,6 +118,8 @@ export const useEntry = () => {
         upsertStone,
         upsertMaterial,
         upsertJeweller,
+        upsertDetail,
+        upsertComplement,
         add
     });
 }

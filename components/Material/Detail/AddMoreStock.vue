@@ -14,7 +14,7 @@ const submitData = ref<any>({
 const onSubmit = async () => {
 	loading.value = true;
 	submitData.value.materialId = props.materialId
-	const res = await useMaterial().upsertMaterialStock(submitData);
+	const res = await useMaterial().upsertMaterialStock(submitData.value);
 	if (res) {
 		emits('close', res)
 	}
@@ -24,7 +24,7 @@ const onSubmit = async () => {
 </script>
 
 <template>
-	<v-card>
+	<v-card width="350">
 		<v-card-title class="font-weight-bold text-body-2 pa-3 ga-3 d-flex align-center">
 			<v-icon>mdi-plus-box-multiple</v-icon>
 			<span>{{ $t('add')+ ' ' + $t('stock') }}</span>
@@ -34,7 +34,7 @@ const onSubmit = async () => {
 			<div class="d-flex justify-center align-center mb-5">
 				<UtilViewUpload
 					:crop="true"
-					width="200"
+					:width="200"
 					@uploaded="args => {
                         submitData.photoUrls = args
                     }"

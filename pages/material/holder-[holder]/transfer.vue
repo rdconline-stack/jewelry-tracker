@@ -2,7 +2,10 @@
 import type {Header} from "~/types/type";
 import type {Pagination} from "~/types/pagination";
 
-const props = defineProps<{ id: number }>();
+const props = defineProps<{
+	id: number,
+	item?: any;
+}>();
 const emit = defineEmits(['change']);
 const filter = ref<any>({
 	onlyMe: true
@@ -155,6 +158,7 @@ onMounted(async () => {
 			</template>
 			<template #item.toUserProfile="{value}">
 				<UtilUser
+                    v-if="value"
 					:first-name="value.firstname"
 					:last-name="value.lastname"
 					:avatar-url="value.coverbackground"

@@ -1,18 +1,82 @@
 export interface Header {
     title: string;
     key: string;
-    value?: string;
+    value?: any;
     width?: number;
     maxWidth?: string;
     minWidth?: string;
     align?: 'start' | 'center' | 'end';
     sortable?: boolean;
+    fixed?: boolean;
 }
 
 export type ActionButton = {
     title: string;
     icon?: string;
-    color?: 'indigo' | 'error' | 'success'
+    color?: 'indigo' | 'error' | 'success';
+    value?: string;
     showBadge?: boolean;
     onClick(): void;
+}
+export type Util = {
+    index?: number;
+    createdBy: number;
+    createdAt: string;
+    updatedBy?: number | null;
+    updatedAt?: string | null;
+};
+export type Customer = {
+    customerGroup: string;
+    customerName: string;
+}
+
+export type Weight = {
+    weightInit: number;
+    weightSpare: number;
+    weightJeweller: number;
+    weightUpdate: number | null;
+    weightLoss: number| null;
+}
+
+export type Entry = {
+    categoryId: number;
+    entryId: number;
+    entryNumber: string;
+    materialCode: string | null;
+    netLevel: number | null;
+    photoUrls: string[];
+    jewelryIds?: number[];
+    jewellerIds?: number[];
+    remain: number;
+    add: number;
+    loss?: number;
+};
+
+export type Jewelry = {
+    id: number;
+    photoUrl: string;
+    jewelryCode?: string;
+    entryId: number;
+    categoryId: number;
+    entryNumber: string;
+    materialCode: string;
+    code: string;
+    parentCode: string;
+    netLevel: number;
+    grade?: string;
+    size?: string;
+    jewellerIds?: number[];
+    remarks?: string;
+    referenceManufacturing: string | null,
+};
+export type Staff = {
+    index: number;
+    jewellerId: number;
+    entryId: number;
+    materialCode: string,
+    netLevel: number;
+    weight: number;
+    debris: number;
+    loss: number;
+    jewelryIds?: number[];
 }

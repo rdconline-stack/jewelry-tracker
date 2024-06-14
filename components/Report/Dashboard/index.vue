@@ -1,9 +1,9 @@
-<script lang="ts" setup>
+<script setup lang="ts">
 
 </script>
 
 <template>
-	<EntryDetail/>
+
 </template>
 
 <style scoped>

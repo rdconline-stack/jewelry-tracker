@@ -6,11 +6,11 @@ interface Props {
   format?: string;
   showDay?: boolean;
 }
-const props = defineProps<Props>()
+defineProps<Props>()
 </script>
 
 <template>
-  <div class="d-flex flex-column align-start">
+  <div class="d-flex text-caption flex-column align-start">
     <div>
       <span v-if="format">{{useDateFormat(date, format).value}}</span>
     </div>

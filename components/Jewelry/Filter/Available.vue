@@ -1,17 +1,18 @@
-<script setup>
+<script setup lang="ts">
 
-import {netLevels} from "~/types/util.ts";
+import {netLevels} from "~/types/util";
+import {useDebounceFn} from "@vueuse/core";
 
-const emit = defineEmits(['search']);
-defineProps({
-    loading: Boolean
+withDefaults(defineProps<{ loading: boolean }>(),{
+    loading: false
 })
+const emit = defineEmits(['search']);
 const jewelryTypes = useJewelry().types;
-const categories = await useJewelry().categories();
-const materials = await useMaterial().list();
-const customerGroups = await useCustomer().groupList();
+const categories = ref<any[]>([]);
+const materials = ref<any[]>([]);
+const customerGroups = ref<any[]>([]);
 const levels = netLevels;
-const serverFilter = ref({
+const serverFilter = ref<any>({
     isManufacturing: null,
     search: null,
     materialCode: null,
@@ -19,11 +20,17 @@ const serverFilter = ref({
     customerGroup: null,
     isFinished: false,
     isLocked: false,
-    limit: 50
+    limit: 10
 });
 const onSearch = () => {
-    emit('search', serverFilter.value);
+    emit('search', toRaw(serverFilter.value));
 };
+const debounceSearch = useDebounceFn(onSearch, 1200)
+onMounted(async () => {
+    categories.value = (await useJewelry().categories()).value;
+    materials.value = (await useMaterial().list()).value;
+    customerGroups.value = (await useCustomer().groupList()).value;
+})
 </script>
 
 <template>
@@ -122,15 +129,16 @@ const onSearch = () => {
                 placeholder="Code,....."
                 hide-details
                 density="comfortable"
-                v-model.trim="serverFilter.search"
+                v-model.lazy="serverFilter.search"
+                @update:model-value="debounceSearch"
                 @focusin="$event.target.select()"
-                @keydown.enter="onSearch"
             >
             </v-text-field>
         </v-sheet>
         <v-btn
             variant="flat"
             icon="mdi-magnify"
+            :disabled="loading"
             :loading="loading"
             @click.exact="onSearch"
         >
