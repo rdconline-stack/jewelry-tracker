@@ -43,7 +43,7 @@ export const useEntry = () => {
         });
     };
     const entryNotes = async (filter: { entryId: number }): Promise<any[]> => {
-        return await useAuthFetch<any[]>('/api/entry/notes_by_entry/id', {
+        return await useAuthFetch<any[]>('/api/entry/notes_by_entry_id', {
             params: filter,
         });
     };
@@ -56,7 +56,7 @@ export const useEntry = () => {
     const upsertDetail = async (body: any) => {
         return await useAuthFetch<any>('/api/entry/detail/upsert', {body, method: 'put'});
     };
-    const upsertComplement = async (body: {entryId: number, jewelryId: number, childJewelryCode: string, description: string, photoUrls: string}) => {
+    const upsertComplement = async (body: {entryId: number, jewelryId: number, childJewelryCode: string, description: string | null, photoUrls: string | null}) => {
         return await useAuthFetch<any>('/api/entry/detail/upsert_complement', {body, method: 'put'});
     };
     const add = async (body: any) => {
