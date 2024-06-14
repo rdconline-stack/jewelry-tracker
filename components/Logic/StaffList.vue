@@ -1,10 +1,10 @@
 <script setup lang="ts">
-const props = defineProps(['group', 'search', 'ids']);
+const props = defineProps(['positionId', 'search', 'ids']);
 const list = useState<any>('staffs')
 const filteredStaffs = computed(() => {
     let filtered: any[] = list.value || [];
-    if (props.group) {
-        filtered = filtered.filter((fi: any) => fi.groupCode === props.group);
+    if (props.positionId) {
+        filtered = filtered.filter((fi: any) => fi.positionId === props.positionId);
     }
     if (props.search) {
         filtered = filtered

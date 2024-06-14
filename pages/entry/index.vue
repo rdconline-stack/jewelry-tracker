@@ -43,7 +43,7 @@ const onChangeComponent = (i: number) => {
 }
 onMounted(() => {
     onChangeComponent(0);
-    useStaff().groupList();
+    useStaff().positionList();
     useStaff().list();
     useEntryCategory().list();
     useMaterial().list();

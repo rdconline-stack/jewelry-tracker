@@ -19,10 +19,10 @@ const viewStaff = ref<string>('');
 const dialog = ref(false);
 const filter = ref<any>({
     search: null,
-    group: null
+    positionId: null
 });
 if (prop.filterRole) {
-    filter.value.group = prop.filterRole
+    filter.value.positionId = prop.filterRole
 }
 
 const strategy = computed<string>(() => {
@@ -56,14 +56,14 @@ const onCloseDialog = () => {
 }
 const onPickStaff = () => {
     if (prop.variant === 'single' && selectedStaffs.value[0]) {
-        viewStaff.value = `${selectedStaffs.value[0].name}`;
+        viewStaff.value = `${selectedStaffs.value[0].fullName}`;
         if (selectedStaffs.value[0]?.nickname) {
             viewStaff.value += `(${selectedStaffs.value[0]?.nickname})`;
         }
         emit('selected', selectedStaffs.value[0]?.id)
     }
     if (prop.variant === 'multi' && selectedStaffs.value) {
-        viewStaff.value = selectedStaffs.value?.map(item => item.name).join(', ');
+        viewStaff.value = selectedStaffs.value?.map(item => item.fullName).join(', ');
         emit('selected', selectedStaffs.value?.map(item => item.id));
     }
     dialog.value = false;
@@ -123,20 +123,20 @@ onBeforeMount(() => {
                 <v-divider></v-divider>
                 <div class="d-flex align-center pa-3 ga-2">
                     <v-sheet width="200">
-                        <LogicStaffGroupList v-slot="{groupList}">
+                        <LogicStaffPositionList v-slot="{positionList}">
                             <v-select
                                 variant="outlined"
                                 density="comfortable"
                                 :label="$t('groupStaff')"
-                                :items="groupList"
-                                item-value="code"
-                                item-title="description"
+                                :items="positionList"
+                                item-value="id"
+                                item-title="title"
                                 clearable
                                 hide-details
                                 class="text-caption"
-                                v-model="filter.group"
+                                v-model="filter.positionId"
                             ></v-select>
-                        </LogicStaffGroupList>
+                        </LogicStaffPositionList>
                     </v-sheet>
                     <v-text-field
                         variant="outlined"
@@ -150,7 +150,7 @@ onBeforeMount(() => {
                 </div>
                 <v-card-text class="pa-0">
                     <LogicStaffList
-                        :group="filter.group"
+                        :positionId="filter.positionId"
                         :search="filter.search"
                         #="{staffList}"
                     >
@@ -172,7 +172,7 @@ onBeforeMount(() => {
                                     >
                                         <template v-slot:title>
                                             <strong>
-                                                {{ item.name }}
+                                                {{ item.fullName }}
                                                 <span v-if="item.nickname">({{ item.nickname }})</span>
                                             </strong>
                                         </template>
@@ -186,8 +186,7 @@ onBeforeMount(() => {
                                             <v-avatar size="50" :color="item.gender === 'M' ? 'blue':'red'">
                                                 <UtilImage
                                                     v-if="item.avatarUrl"
-                                                    :cover="true"
-                                                    size="50"
+                                                    size="72"
                                                     :src="item.avatarUrl"
                                                 ></UtilImage>
                                             </v-avatar>
@@ -210,7 +209,7 @@ onBeforeMount(() => {
                             class="font-weight-bold"
                             label
                             v-for="(selected, index) in selectedStaffs"
-                            :text="selected.name"
+                            :text="selected.fullName"
                             :key="selected.id"
                             closable
                             @click:close="selectedStaffs.splice(index, 1)"
