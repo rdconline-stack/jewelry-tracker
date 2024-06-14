@@ -86,7 +86,6 @@ const filterNotes = computed(() => {
             <v-data-table-virtual
                     :headers="headers"
                     :items="filterNotes"
-                    :loading="loading"
                     fixed-header
                     height="500"
                     hover

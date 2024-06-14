@@ -5,7 +5,6 @@ interface Props {
 }
 
 defineProps<Props>();
-const staffMap = useState<any>('staffMap');
 </script>
 
 <template>
@@ -13,6 +12,7 @@ const staffMap = useState<any>('staffMap');
         label
         elevation="5"
         :variant="variant || 'elevated'"
+        class="py-2"
     >
         <LogicStaffList :ids="staffs" v-slot="{staffList}">
             <div class="d-flex flex-row align-center ma-1 ga-2">
@@ -31,57 +31,70 @@ const staffMap = useState<any>('staffMap');
                                 <template v-for="(staff, index) in staffList">
                                     <v-divider v-if="index >=1"></v-divider>
                                     <div class="d-flex flex-row align-center ma-1 ga-2">
-                                        <v-avatar size="50">
-                                            <UtilImage
-                                                size="50"
-                                                :src="staff?.avatarUrl || ''"
-                                            >
-                                            </UtilImage>
-                                        </v-avatar>
-                                        <v-sheet width="180" class="text-end text-caption font-weight-bold">
-                                            {{ staff?.name || $t('undefined') }}
-                                            <strong>{{
-                                                    `${staff?.nickname ? '(' + staff.nickname + ')' : ''}`
-                                                }}</strong>
-                                            <div class="text-caption">
-                                                <v-chip
-                                                    size="x-small"
-                                                    variant="tonal"
-                                                >{{ staff?.flag }}
-                                                </v-chip>
-                                                {{
-                                                    `${staff?.groupCode ? '(' + staff.groupCode + ')' : ''}`
-                                                }}
-                                            </div>
-                                        </v-sheet>
+                                        <LogicStaff
+                                            :id="staff?.id"
+                                            v-slot="{fullName, nickname, gender, avatarUrl, positionId}"
+                                        >
+                                            <LogicGender :gender="gender" #="{color, icon}">
+                                                <v-badge :color="color" :icon="icon">
+                                                    <v-avatar size="38">
+                                                        <UtilImage
+                                                            size="38"
+                                                            :src="avatarUrl"
+                                                        >
+                                                        </UtilImage>
+                                                    </v-avatar>
+                                                </v-badge>
+                                            </LogicGender>
+
+                                            <v-sheet width="140" class="text-end text-caption font-weight-bold">
+                                                {{ fullName || $t('undefined') }}
+                                                <strong>{{nickname}}</strong>
+                                                <div class="text-caption">
+                                                    <LogicStaffPosition
+                                                        :id="positionId"
+                                                        #="{title}"
+                                                    >
+                                                        {{title}}
+                                                    </LogicStaffPosition>
+                                                </div>
+                                            </v-sheet>
+                                        </LogicStaff>
                                     </div>
                                 </template>
                             </v-list>
                         </template>
                     </v-menu>
                 </div>
-                <v-avatar size="38">
-                    <UtilImage
-                        size="38"
-                        :src="staffList[0]?.avatarUrl || ''"
-                    >
-                    </UtilImage>
-                </v-avatar>
+                <LogicStaff
+                    :id="staffList[0]?.id"
+                    v-slot="{fullName, nickname, gender, avatarUrl, positionId}"
+                >
+                    <LogicGender :gender="gender" #="{color, icon}">
+                        <v-badge :color="color" :icon="icon">
+                            <v-avatar size="38">
+                                <UtilImage
+                                    size="38"
+                                    :src="avatarUrl"
+                                >
+                                </UtilImage>
+                            </v-avatar>
+                        </v-badge>
+                    </LogicGender>
 
-                <v-sheet width="140" class="text-end text-caption font-weight-bold">
-                    {{ staffList[0]?.name || $t('undefined') }}
-                    <strong>{{
-                            `${staffList[0]?.nickname ? '(' + staffList[0].nickname + ')' : ''}`
-                        }}</strong>
-                    <div class="text-caption">
-                        <v-chip
-                            size="x-small"
-                            variant="tonal"
-                        >{{ staffList[0]?.flag }}
-                        </v-chip>
-                        {{ `${staffList[0]?.groupCode ? '(' + staffList[0].groupCode + ')' : ''}` }}
-                    </div>
-                </v-sheet>
+                    <v-sheet width="140" class="text-end text-caption font-weight-bold">
+                        {{ fullName || $t('undefined') }}
+                        <strong>{{nickname}}</strong>
+                        <div class="text-caption">
+                            <LogicStaffPosition
+                                :id="positionId"
+                                #="{title}"
+                            >
+                                {{title}}
+                            </LogicStaffPosition>
+                        </div>
+                    </v-sheet>
+                </LogicStaff>
 
             </div>
         </LogicStaffList>

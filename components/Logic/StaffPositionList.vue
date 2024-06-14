@@ -1,8 +1,8 @@
 <script setup lang="ts">
-const list = await useStaff().groupList();
+const list = await useStaff().positionList();
 </script>
 <template>
-    <slot :groupList="list"/>
+    <slot :positionList="list"/>
 </template>
 
 <style scoped>
