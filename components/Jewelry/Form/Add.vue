@@ -2,46 +2,48 @@
 import {netLevels} from "~/types/util";
 
 const emit = defineEmits(['close']);
+const props = defineProps<{
+    edit: Partial<Jewelry>
+}>();
 const form = ref<boolean>();
-const submitData = ref<Jewelry>({
+const submitData = ref<Partial<Jewelry>>({
+    id: null,
     categoryId: null,
-    photoUrls: null,
+    avatarUrl: null,
+    description: null,
     materialCode: null,
     netLevel: null,
-    weightInit: null,
+    initWeight: null,
     customerId: null,
-    note: null
 });
 const dialogCustomer = ref(false);
 const levels = netLevels;
 const loading = ref(false);
-const categoryList = ref<any[]>([]);
-const materialList = ref<any[]>([]);
-const customerDetail = ref<string>('');
 const onSubmit = async () => {
     loading.value = true
-    const response = await useJewelry().add(submitData.value);
+    const response = await useJewelry().upsert(submitData.value);
     if (response) {
         emit('close', submitData);
-        loading.value = false
     }
+    loading.value = false
 }
-
 const selectCustomer = (event: any) => {
     if(event){
-        customerDetail.value = `${event.group}-${event.name}`;
         submitData.value.customerId = event.id;
     }
     dialogCustomer.value = false;
   
 }
 const clearCustomerSelected = () => {
-  customerDetail.value = '';
   submitData.value.customerId = null
 }
-onMounted(async () => {
-    materialList.value = (await useMaterial().list()).value
-    categoryList.value = (await useJewelry().categories()).value;
+onMounted(() => {
+    if(props.edit && props.edit.id) {
+        submitData.value = {
+            ...submitData.value,
+            ...props.edit
+        }
+    }
 })
 
 </script>
@@ -64,64 +66,71 @@ onMounted(async () => {
                         :width="200"
                         :height="200"
                         :crop="true"
+                        :init-view="useImageUrl(submitData.avatarUrl, 200, 200)"
+                        watermarkText=" "
                         @uploaded="args => {
-                             submitData.photoUrls = args
+                             submitData.avatarUrl = args
                         }"
                     />
                 </v-sheet>
                 <div class="flex-fill d-flex flex-column ga-3 pa-3">
                     <div class="d-flex flex-row align-center ga-2">
                         <v-sheet width="250">
-                            <v-select
-                                :label="$t('type') + $t('jewelry')"
-                                variant="outlined"
-                                prepend-inner-icon="mdi-shape-outline"
-                                :rules="[
-                                    v=> !!v || $t('needToFill')
-                                ]"
-                                v-model="submitData.categoryId"
-                                :items="categoryList || []"
-                                item-value="id"
-                                clearable
-                            ></v-select>
+                            <LogicJewelryCategoryList
+                                #="{categories}"
+                            >
+                                <v-select
+                                    :label="$t('type') + $t('jewelry')"
+                                    variant="outlined"
+                                    prepend-inner-icon="mdi-shape-outline"
+                                    :rules="[
+                                        v => !!v || $t('needToFill')
+                                    ]"
+                                    v-model="submitData.categoryId"
+                                    :items="<any[]>categories"
+                                    item-value="id"
+                                ></v-select>
+                            </LogicJewelryCategoryList>
                         </v-sheet>
-                        <v-text-field
-                            readonly
-                            class="flex-fill"
-                            :label="$t('pick') + $t('customer')"
-                            variant="outlined"
-                            v-model="customerDetail"
-                            clearable
-                            @click:clear="clearCustomerSelected"
-                        >
-                            <template #append>
-                                <v-btn
-                                    color="success"
-                                    variant="tonal"
-                                    icon="mdi-account-question"
-                                    @click="dialogCustomer = true">
-                                </v-btn>
-                            </template>
-                        </v-text-field>
+                        <LogicCustomer :id="submitData.customerId" #="{customerName}">
+                            <v-text-field
+                                readonly
+                                class="flex-fill"
+                                :label="$t('pick') + $t('customer')"
+                                variant="outlined"
+                                :model-value="customerName"
+                                @click:clear="clearCustomerSelected"
+                            >
+                                <template #append>
+                                    <v-btn
+                                        color="success"
+                                        variant="tonal"
+                                        icon="mdi-account-question"
+                                        @click="dialogCustomer = true">
+                                    </v-btn>
+                                </template>
+                            </v-text-field>
+                        </LogicCustomer>
                     </div>
                     <div class="d-flex flex-row align-center ga-2">
                         <v-sheet
                             width="250"
                         >
-                            <v-select
-                                :label="$t('material')"
-                                variant="outlined"
-                                prepend-inner-icon="mdi-gold"
-                                class="text-uppercase font-weight-bold"
-                                item-value="code"
-                                :rules="[
-                                    v=> !!v || $t('needToFill')
-                                ]"
-                                clearable
-                                :items="materialList"
-                                @click:clear="submitData.netLevel = null"
-                                v-model="submitData.materialCode"
-                            ></v-select>
+                            <LogicMaterialList #="{materials}">
+                                <v-select
+                                    :label="$t('material')"
+                                    variant="outlined"
+                                    prepend-inner-icon="mdi-gold"
+                                    class="text-uppercase font-weight-bold"
+                                    item-value="code"
+                                    :rules="[
+                                        v => !!v || $t('needToFill')
+                                    ]"
+                                    :items="<any[]>materials"
+                                    @click:clear="submitData.netLevel = null"
+                                    v-model="submitData.materialCode"
+                                ></v-select>
+                            </LogicMaterialList>
                         </v-sheet>
                         <v-sheet width="150">
                             <v-select
@@ -145,12 +154,12 @@ onMounted(async () => {
                             :label="$t('weight')+$t('jewelry')"
                             class="font-weight-bold"
                             :rules="[
-                                    v=> !!v || $t('needToFill'),
+                                    v => !!v || $t('needToFill'),
                                     v => v > 0 || $t('needBiggerThan') + '0'
                                 ]"
                             reverse
                             hide-spin-buttons
-                            v-model="submitData.weightInit"
+                            v-model="submitData.initWeight"
                             @focusin="$event.target.select()"
                         ></v-text-field>
                     </div>
@@ -159,7 +168,7 @@ onMounted(async () => {
                         :label="$t('remark')"
                         variant="outlined"
                         hide-details
-                        v-model="submitData.note"
+                        v-model="submitData.description"
                     ></v-textarea>
                 </div>
             </v-card-text>

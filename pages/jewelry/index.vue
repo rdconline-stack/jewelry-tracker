@@ -16,6 +16,7 @@ const dialog = ref(false);
 const viewState = ref<'Grid' | 'Table'>('Grid');
 const componentState = shallowRef<any>();
 const childRef = ref();
+const selectedItem = ref();
 const onFilter = () => {
     childRef.value.fetchData();
 }
@@ -29,12 +30,15 @@ const updateView = (event: 'Grid' | 'Table') => {
 }
 onMounted(() => {
     componentState.value = JewelryGridView;
-    useMaterial().list()
+    useMaterial().list();
+    useJewelry().categories();
 })
 const closeDialog = (event: any) => {
     if (event) {
+        filter.value.search = event.code;
         childRef.value.fetchData();
     }
+    selectedItem.value = null;
     dialog.value = false
 }
 
@@ -75,6 +79,10 @@ const closeDialog = (event: any) => {
         </div>
         <component
             :is="componentState"
+            @edit="(arg: any) => {
+                selectedItem = arg;
+                dialog = true;
+            }"
             ref="childRef"
         ></component>
     </div>
@@ -86,6 +94,7 @@ const closeDialog = (event: any) => {
             no-click-animation
         >
             <JewelryFormAdd
+                :edit="selectedItem"
                 @close="closeDialog"
 
             />

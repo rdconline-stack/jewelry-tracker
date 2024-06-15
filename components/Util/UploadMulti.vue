@@ -32,8 +32,9 @@ const onFileChanged = async (e) => {
                 uploadedUrl: null,
                 formData: null
             };
+            const uploadFile = await useWatermark().withText(compressedFile, '');
             const formData = new FormData();
-            formData.append("file", compressedFile, file.name);
+            formData.append("file", uploadFile, file.name);
             img.formData = formData;
             return img;
         } catch (error) {

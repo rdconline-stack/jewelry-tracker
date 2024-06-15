@@ -12,9 +12,9 @@ export const useJewelry = () => {
         });
     };
     const categories = async (forceFetch: boolean = false) => {
-        const categories = useState<any[]>('categories');
+        const categories = useState<any[]>('jewelryCategories');
         if(!categories.value || forceFetch){
-            const data= await useAuthFetch<any[]>('/api/category', {key: 'categories'});
+            const data= await useAuthFetch<any[]>('/api/category', {key: 'jewelryCategories'});
             // @ts-ignore
             categories.value = (data || []).map(c => {
                 return {
@@ -23,24 +23,21 @@ export const useJewelry = () => {
                 }
             });
         }
-        const categoryMap = useState<any>('categoryMap', () => { return {}});
+        const categoryMap = useState<any>('jewelryCategoryMap', () => { return {}});
         categories.value.forEach(l => {
             categoryMap.value[l.id] = l;
             categoryMap.value[l.code] = l;
         })
         return categories;
     };
-    const add = async (body: any) => {
-        return await useAuthFetch<any>('/api/jewelry', {body, method: 'post'});
-    };
-    const edit = async (body: any) => {
+    const upsert = async (body: any) => {
         return await useAuthFetch<any>('/api/jewelry', {body, method: 'put'});
     };
     return ({
         types,
         categories,
+        categoryMap: useState<any[]>('jewelryCategories'),
         list,
-        edit,
-        add
+        upsert
     });
 }

@@ -5,7 +5,8 @@ withDefaults(defineProps<
 		width?: number,
 		height?: number,
 		initView?: string,
-		crop?: boolean
+		crop?: boolean,
+        watermarkText?: string
 	}>(), {
 	width: 200,
 	height: 150,
@@ -45,6 +46,7 @@ const onUploaded = (imgUrl: string) => {
 					>
 						<UtilUpload
 							:hide-button="!isHovering"
+                            :watermarkText="watermarkText"
 							@preview="onPreview($event)"
 							@uploaded="onUploaded($event)"
 							:crop="crop"

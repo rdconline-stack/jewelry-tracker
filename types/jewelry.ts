@@ -1,7 +1,8 @@
 interface Jewelry {
     id?: number | null;
     categoryId: number | null;
-    photoUrls: string | null;
+    samplePhotos: string[] | string | null;
+    avatarUrl?: string | null;
     code?: string | null;
     color?: string | null;
     tags?: string[];
@@ -9,7 +10,7 @@ interface Jewelry {
     grade?: string | null;
     materialCode: string | null;
     netLevel: number | null;
-    weightInit: number | null;
+    initWeight: number | null;
     customerId: number | null;
-    note: string | null;
+    description: string | null;
 }
