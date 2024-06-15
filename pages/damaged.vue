@@ -198,6 +198,7 @@ onMounted(() => {
             <template #item.createdByProfile="{value}">
                 <div class="d-flex justify-end">
                     <UtilUser
+                        v-if="value"
                         :avatar-url="value.coverbackground"
                         :first-name="value.firstname"
                         :last-name="value.lastname"
@@ -216,6 +217,7 @@ onMounted(() => {
             <template #item.updatedByProfile="{value}">
                 <div class="d-flex justify-end">
                     <UtilUser
+                        v-if="value"
                         :avatar-url="value.coverbackground"
                         :first-name="value.firstname"
                         :last-name="value.lastname"
