@@ -1,5 +1,7 @@
 {
   "en": {
+    "entryUpdate": "Entry Update",
+    "jewelryAfterUpdate":"Jewelry after update",
     "toCreate": "To Create",
     "notSelectYet": "Not select yet",
     "all": "All",
@@ -170,6 +172,8 @@
     "detail": "Detail"
   },
   "kh": {
+    "entryUpdate": "បញ្ជីកែប្រែ",
+    "jewelryAfterUpdate": "គ្រឿងបន្ទាប់ពីកែប្រែ",
     "toCreate": "បង្កើត",
     "notSelectYet": "បញ្ជីទទេរ",
     "all": "ទាំងអស់",
