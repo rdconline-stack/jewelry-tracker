@@ -3,7 +3,8 @@ export const useMenu = () => {
         {
             title: $t('entry'),
             icon: 'mdi-note-text-outline',
-            link: '/entry'
+            link: '/entry',
+            devOnly: false
         },
         // {
         //     title: $t('entryDetail'),
@@ -14,34 +15,39 @@ export const useMenu = () => {
             title: $t('availableDamagedJewelry'),
             icon: 'mdi-clipboard-clock-outline',
             link: '/damaged',
-            notify: 'complement'
+            notify: 'complement',
+            devOnly: true
         },
         {
             title: $t('material'),
             icon: 'mdi-gold',
-            link: '/material/accounts'
+            link: '/material/accounts',
+            devOnly: false
         },
         {
             title: $t('jewelry'),
             icon: 'mdi-string-lights',
-            link: '/jewelry'
+            link: '/jewelry',
+            devOnly: false
         },
         {
             title: $t('report'),
             icon: 'mdi-chart-bar-stacked',
-            link: '/report'
+            link: '/report',
+            devOnly: true
         },
         {
             title: 'Test-Lab',
             icon: 'mdi-hand-coin',
-            link: '/test'
+            link: '/test',
+            devOnly: true
         },
         {
             title: $t('setting'),
             icon: 'mdi-cogs',
             link: '/setting'
         }
-    ];
+    ].filter(m => !(m.devOnly && useRuntimeConfig().public.ENV === 'prod') );
     return {
         list
     }
