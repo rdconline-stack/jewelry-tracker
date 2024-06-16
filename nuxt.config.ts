@@ -34,7 +34,8 @@ export default defineNuxtConfig({
             mediaAuth: process.env.MEDIA_AUTH,
             mediaToken: process.env.MEDIA_TOKEN,
             imageViewUrl: process.env.IMAGE_VIEW_URL,
-            mainAppLink: process.env.MAIN_APP_LINK
+            mainAppLink: process.env.MAIN_APP_LINK,
+            ENV: process.env.ENV
         }
     }
 })

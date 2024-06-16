@@ -1,8 +1,8 @@
 <script setup lang="ts">
-const list = await useStaff().groupList();
+const materials = useState('materials');
 </script>
 <template>
-    <slot :groupList="list"/>
+    <slot :materials="materials"/>
 </template>
 
 <style scoped>

@@ -1,26 +1,28 @@
 <script setup lang="ts">
 interface Props {
-    init: number;
+    init?: number;
     complement?: number;
-    spare: number;
-    jeweller: number;
-    update: number;
+    spare?: number;
+    jeweller?: number;
+    update?: number;
     added?: number;
     remaining?: number;
-    isBalance: boolean;
+    isBalance?: boolean;
     hideBalance?: boolean;
+	width?: number;
 }
 
 withDefaults(defineProps<Props>(), {
     hideBalance: false,
+	width: 260
 });
 </script>
 
 <template>
-    <v-card width="260" height="70" elevation="3" class="text-body-2">
-        <v-row align="center" class="ma-0" dense>
+    <v-card :width="width" height="70" elevation="3" class="text-body-2">
+        <v-row align="center" class="ma-0 pa-0" dense>
             <v-col>
-                <div>{{ $t('init') }}៖ <b>{{ init }}</b> <b v-if="complement">({{complement}})</b></div>
+                <div>{{ $t('init') }}៖ <b>{{ init }}</b> <b v-if="complement">(<span v-if="complement > 0">+</span> {{complement}})</b></div>
                 <div>{{ $t('spare') }}៖ <span class="text-error">{{ spare }}</span></div>
                 <div>{{ $t('jeweller') }}៖ {{ jeweller }}</div>
             </v-col>

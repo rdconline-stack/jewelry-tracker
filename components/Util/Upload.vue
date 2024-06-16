@@ -6,6 +6,7 @@ interface Props {
     hideButton?: boolean,
     crop?: boolean,
     cropRatio?: number,
+    watermarkText?: string
 }
 const props = withDefaults(defineProps<Props>(), {
     class: '',
@@ -53,8 +54,15 @@ const onFileChanged = async (e: any) => {
 };
 const doUpload = async () => {
     uploading.value = true;
+    let wImg = uploadImage.value;
+    if(props.watermarkText) {
+        wImg = await useWatermark().withText(
+            uploadImage.value,
+            props.watermarkText
+        );
+    }
     const formData = new FormData();
-    formData.append("file", uploadImage.value, "upload.png");
+    formData.append("file", wImg, "upload.png");
     const response = await useUploader().upload(formData);
     emit('uploaded', response);
     uploading.value = false;

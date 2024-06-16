@@ -3,6 +3,7 @@ import type {Pagination} from "~/types/pagination";
 import type {Header} from "~/types/type";
 import type {Action} from "~/types/action";
 
+const emit = defineEmits(['edit']);
 const filter = inject<any>('filter')
 const serverItems = ref<any[]>([])
 const serverPagination = ref<Pagination | any>();
@@ -10,7 +11,6 @@ const serverLimit = ref<number>(0);
 const serverTotalRecord = ref<number>(0);
 const serverSummary = ref<any>({});
 const loading = ref(false);
-const dialogFinish = ref(false)
 const headers: Header[] = [
     {
         title: $t('index'),
@@ -89,8 +89,15 @@ const actions = ref<Action[]>([
         title: $t('finished'),
         icon: 'mdi-check',
         onChange(item: any) {
-            dialogFinish.value = true;
             console.log(item)
+        }
+    },
+    {
+        title: $t('edit'),
+        icon: 'mdi-edit',
+        disableState: 'isLocked',
+        onChange(item: any) {
+            emit('edit', item);
         }
     }
 ]);

@@ -2,7 +2,7 @@ export const useStaff = () => {
     const list = async (forceFetch: boolean = false) => {
         const staffs = useState<any[]>('staffs');
         if(!staffs.value || forceFetch){
-            const data= await useAuthFetch<any[]>('/api/staff', {key: 'staff'});
+            const data= await useAuthFetch<any[]>('/api/staff', {key: 'staff', params: {org: 'JW'}});
             // @ts-ignore
             staffs.value = (data ?? []);
         }
@@ -12,20 +12,6 @@ export const useStaff = () => {
         })
         return staffs;
     };
-    const groupList = async (forceFetch: boolean = false) => {
-        const groups = useState<any[]>('staffGroups');
-        if(!(groups.value && groups.value.length) || forceFetch){
-            const data= await useAuthFetch<any[]>('/api/staff_group', {key: 'staffGroup'});
-            // @ts-ignore
-            groups.value = (data ?? []);
-        }
-        const groupMap = useState<any>('staffGroupMap', () => { return {}});
-        groups.value.forEach(l => {
-            groupMap.value[l.id] = l;
-            groupMap.value[l.code] = l;
-        })
-        return groups;
-    };
     const map = async () => {
         const map = useState<any>('staffMap');
         if(!map.value) {
@@ -34,18 +20,32 @@ export const useStaff = () => {
         }
         return map;
     };
-    const groupMap = async () => {
-        const map = useState<any>('staffGroupMap');
+    const positionList = async (forceFetch: boolean = false) => {
+        const positions = useState<any[]>('staffPositions');
+        if(!(positions.value && positions.value.length) || forceFetch){
+            const data= await useAuthFetch<any[]>('/api/staff/position', {key: 'staffPosition', params: {org: 'JW'}});
+            // @ts-ignore
+            positions.value = (data ?? []);
+        }
+        const positionMap = useState<any>('staffPositionMap', () => { return {}});
+        positions.value.forEach(l => {
+            positionMap.value[l.id] = l;
+            positionMap.value[l.code] = l;
+        })
+        return positions;
+    };
+    const positionMap = () => {
+        const map = useState<any>('staffPositionMap');
         if(!map.value) {
             map.value = {};
-            await groupList();
+            positionList();
         }
         return map;
     };
     return ({
         list,
         map,
-        groupList,
-        groupMap
+        positionList,
+        positionMap
     });
 }
