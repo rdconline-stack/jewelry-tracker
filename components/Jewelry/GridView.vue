@@ -103,11 +103,13 @@ defineExpose({
                                         :border="!isHovering"
                                         min-height="200"
                                     >
-                                        <v-img
+                                        <UtilImage
                                             cover
-                                            height="190"
-                                            :src="useImageUrl(item.raw.avatarUrl, '',190)"
-                                        ></v-img>
+											:width="300"
+                                            :height="190"
+                                            :src="item.raw.avatarUrl"
+											:dialog="true"
+                                        />
                                         <v-card-actions>
                                             <div>{{ item.raw.code }}</div>
                                             <v-spacer></v-spacer>
