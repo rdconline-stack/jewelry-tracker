@@ -8,7 +8,7 @@ export const useUploader = () => {
             // @ts-ignore
                 headers: {
                     token: mediaToken,
-                    authorization: mediaAuth
+                    authorization: mediaAuth,
                 },
                 params: {
                     folder: mediaFolder,
