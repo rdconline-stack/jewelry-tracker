@@ -1,5 +1,5 @@
 import requestAPI from "~/server/utils/api.request";
 
 export default defineEventHandler(async (event) => {
-    return await requestAPI(event, 'service/entry_detail/upsert', 'service_entry', 'update');
+    return await requestAPI(event, 'service/entry_detail/upsert', 'service_entry', 'write');
 })

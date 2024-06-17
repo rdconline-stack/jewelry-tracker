@@ -1,7 +1,7 @@
 import requestAPI, {setUpUserAction} from "~/server/utils/api.request";
 
 export default defineEventHandler(async (event) => {
-    const data = await requestAPI(event, 'inventory/material/list_transfer', 'inventory_material', 'read');
+    const data = await requestAPI(event, 'inventory/material/list_transfer', 'inventory', 'read');
     if (data.data?.records) {
         const users = await getUserActions(event, data.data.records.map((d:any) => d.toUserId));
         const map: any = {};
