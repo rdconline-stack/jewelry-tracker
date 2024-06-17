@@ -61,6 +61,8 @@ const doUpload = async () => {
             props.watermarkText
         );
     }
+    blobURL.value = window.URL.createObjectURL(wImg);
+    emit('preview', blobURL.value);
     const formData = new FormData();
     formData.append("file", wImg, "upload.png");
     const response = await useUploader().upload(formData);
