@@ -55,14 +55,14 @@ const onFileChanged = async (e: any) => {
 const doUpload = async () => {
     uploading.value = true;
     let wImg = uploadImage.value;
-    if(props.watermarkText) {
-        wImg = await useWatermark().withText(
-            uploadImage.value,
-            props.watermarkText
-        );
-    }
-    blobURL.value = window.URL.createObjectURL(wImg);
-    emit('preview', blobURL.value);
+    // if(props.watermarkText) {
+    //     wImg = await useWatermark().withText(
+    //         uploadImage.value,
+    //         props.watermarkText
+    //     );
+    // }
+    // blobURL.value = window.URL.createObjectURL(wImg);
+    // emit('preview', blobURL.value);
     const formData = new FormData();
     formData.append("file", wImg, "upload.png");
     const response = await useUploader().upload(formData);
