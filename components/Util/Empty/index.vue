@@ -9,6 +9,7 @@ withDefaults(defineProps<{
 }>() , {
 	size: 200,
 	width: 250,
+	title: '',
     text: '',
     opacity: 100
 })
@@ -28,7 +29,7 @@ withDefaults(defineProps<{
             />
         </template>
         <template v-slot:title>
-            <div class="text-h6 text-high-emphasis">{{title || 'Empty in drafts'}}</div>
+            <div class="text-h6 text-high-emphasis">{{title}}</div>
         </template>
         
         <template v-slot:text>

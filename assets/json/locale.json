@@ -1,5 +1,15 @@
 {
   "en": {
+    "width": "Width",
+    "height": "Height",
+    "shape": "Shape",
+    "calculate": "Calculate",
+    "calculateStoneWeight": "Calculate Stone Weight",
+    "weightCT": "Weight CT",
+    "noTransaction": "No Records Found",
+    "length": "Length",
+    "stoneType": "Stone Type",
+    "currentValue": "Current Value",
     "appTitle": "RD Service Management",
     "entryUpdate": "Entry Update",
     "jewelryAfterUpdate":"Jewelry after update",
@@ -173,6 +183,15 @@
     "detail": "Detail"
   },
   "kh": {
+    "width": "បណ្តោយ",
+    "height": "ទទឹង",
+    "shape": "រូបរាង",
+    "calculate": "គណនា",
+    "calculateStoneWeight": "គណនាទំហំត្បូង",
+    "weightCT": "ទម្ងន់ការ៉ាត់",
+    "noTransaction": "គ្មានកំណត់ត្រា",
+    "length": "ទំហំ",
+    "stoneType": "ប្រភេទត្បូង",
     "appTitle": "គ្រប់គ្រងជាង",
     "entryUpdate": "បញ្ជីកែប្រែ",
     "jewelryAfterUpdate": "គ្រឿងបន្ទាប់ពីកែប្រែ",

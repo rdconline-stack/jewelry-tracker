@@ -13,7 +13,7 @@ const filter = ref<any>({
 });
 provide('filter', filter);
 const dialog = ref(false);
-const viewState = ref<'Grid' | 'Table'>('Grid');
+const viewState = ref<'Grid' | 'Table'>('Table');
 const componentState = shallowRef<any>();
 const childRef = ref();
 const selectedItem = ref();
@@ -29,7 +29,7 @@ const updateView = (event: 'Grid' | 'Table') => {
     }
 }
 onMounted(() => {
-    componentState.value = JewelryGridView;
+    componentState.value = JewelryTableFixType;
     useMaterial().list();
     useJewelry().categories();
 })
@@ -55,15 +55,15 @@ const closeDialog = (event: any) => {
                 @update:model-value="updateView"
                 selected-class="font-weight-bold bg-indigo"
             >
-                <v-btn
+				<v-btn
+					append-icon="mdi-format-list-numbered"
+					:text="$t('table')"
+					value="Table"
+				/>
+				<v-btn
                     append-icon="mdi-grid-large"
                     :text="$t('grid')"
                     value="Grid"
-                />
-                <v-btn
-                    append-icon="mdi-format-list-numbered"
-                    :text="$t('table')"
-                    value="Table"
                 />
             </v-btn-toggle>
             <JewelryFilterFixType @filter="onFilter"/>
