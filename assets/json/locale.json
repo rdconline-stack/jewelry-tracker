@@ -1,5 +1,6 @@
 {
   "en": {
+    "weightL": "Weight L",
     "width": "Width",
     "height": "Height",
     "shape": "Shape",
@@ -183,6 +184,7 @@
     "detail": "Detail"
   },
   "kh": {
+    "weightL": "ទម្ងន់លី",
     "width": "បណ្តោយ",
     "height": "ទទឹង",
     "shape": "រូបរាង",
