@@ -1,6 +1,21 @@
 const sizeChart = [
     {
         "typeId": 2,
+        "shapeName": "oval",
+        "length": 1,
+        "width": 1.5,
+        "weightCt": 5,
+        "weightL": 26.666
+    }, {
+        "typeId": 2,
+        "shapeName": "oval",
+        "length": 2,
+        "width": 2,
+        "weightCt": 5,
+        "weightL": 26.666
+    },
+    {
+        "typeId": 2,
         "shapeName": "CONVERSION",
         "length": 0,
         "width": 0,

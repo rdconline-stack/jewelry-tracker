@@ -13,11 +13,18 @@ const emit = defineEmits(['calculated']);
 const shapes = useState<any[]>('stoneShape');
 const types = useState<any[]>('stoneTypes');
 const sizeCharts = useState<any[]>('sizeChart');
-const found = ref<any>()
+const foundToCompare = ref<any>()
 const dialog = ref(false);
-const activeDialog = () => {
-	dialog.value = true;
-};
+const stoneData = ref<StoneItem>({
+	length: 0,
+	width: 0,
+	shape: 'round',
+	stoneTypeId: null,
+	quantity: 0,
+	weightCT: 0,
+	weightL: 0,
+	isWidthEqual: true
+});
 
 const filteredByShape = computed<any[]>((): any[] => {
 	if (stoneData.value.shape) {
@@ -29,41 +36,102 @@ const filteredByStoneType = computed<any[]>((): any[] => {
 	if (stoneData.value.stoneTypeId) {
 		return filteredByShape.value.filter((item: any) => item.typeId === stoneData.value.stoneTypeId)
 	}
-	return filteredByShape;
+	return filteredByShape.value;
 })
-const findByLength = () => {
-	debugger
+const filterAfterLength = computed<any[]>((): any[] => {
 	if (stoneData.value.length) {
-		const find = filteredByStoneType.value.find((item: any) => item.length === stoneData.value.length);
-		if (find) {
-			found.value = find;
+		return filteredByStoneType.value.filter((item: any) => item.length == stoneData.value.length)
+	}
+	return filteredByStoneType.value;
+})
+const activeDialog = () => {
+	dialog.value = true;
+};
+const updateShape = (event: any) => {
+	stoneData.value.isWidthEqual = !!shapes.value.find((sh: any) => sh.shapeName === event)?.isWidthEqual;
+	stoneData.value.shape = event;
+	stoneData.value.stoneTypeId = null
+	stoneData.value.length = 0;
+	stoneData.value.width = 0;
+	stoneData.value.quantity = 0;
+	stoneData.value.weightL = 0;
+	stoneData.value.weightCT = 0;
+	foundToCompare.value = null
+}
+const updateStoneType = () => {
+	stoneData.value.length = 0;
+	stoneData.value.width = 0;
+	stoneData.value.quantity = 0;
+	stoneData.value.weightL = 0;
+	stoneData.value.weightCT = 0;
+	foundToCompare.value = null
+}
+const findByLength = () => {
+	stoneData.value.width = 0;
+	if (stoneData.value.length && stoneData.value.isWidthEqual) {
+		const found = filteredByStoneType.value.find((item: any) => item.length == stoneData.value.length);
+		if (found) {
+			foundToCompare.value = found;
+			stoneData.value.quantity = 1;
+			stoneData.value.weightL = foundToCompare.value.weightL;
+			stoneData.value.weightCT = foundToCompare.value.weightCt;
+		} else if (!found) {
+			foundToCompare.value = null
+			stoneData.value.quantity = 0;
+			stoneData.value.weightL = 0;
+			stoneData.value.weightCT = 0
 		}
 	}
-
-	console.log('lastFound', found.value)
+	else {
+		foundToCompare.value = null
+	}
+}
+const findByWidth = () => {
+	if (stoneData.value.width) {
+		const found = filterAfterLength.value.find((item: any) => item.width == stoneData.value.width);
+		if (found) {
+			foundToCompare.value = found;
+			stoneData.value.quantity = 1;
+			stoneData.value.weightL = foundToCompare.value.weightL;
+			stoneData.value.weightCT = foundToCompare.value.weightCt;
+		} else if (!found) {
+			foundToCompare.value = null
+			stoneData.value.quantity = 0;
+			stoneData.value.weightL = 0;
+			stoneData.value.weightCT = 0
+		}
+	}
 }
 
-const stoneData = ref<StoneItem>({
-	length: 0,
-	shape: null,
-	stoneTypeId: null,
-	quantity: 0,
-	weightCT: 0,
-	weightL: 0,
-});
-const resultComputed = computed(() => {
-	const carat = 2.91;
-	const weightL = 200;
-	const quantity = 30;
-	return {
-		carat, weightL, quantity
+const updateWeightCT = () => {
+	if (foundToCompare.value) {
+		stoneData.value.quantity = Number((stoneData.value.weightCT / foundToCompare.value.weightCt).toFixed(0));
+		stoneData.value.weightL = Number((stoneData.value.weightCT * foundToCompare.value.weightL / foundToCompare.value.weightCt).toFixed(2));
+	} else {
+		stoneData.value.weightL = Number((stoneData.value.weightCT * 26.666 / 5).toFixed(2))
 	}
-})
+}
+const updateQuantity = () => {
+	if (foundToCompare.value) {
+		stoneData.value.weightCT = Number((stoneData.value.quantity * foundToCompare.value.weightCt).toFixed(2));
+		stoneData.value.weightL = Number((stoneData.value.quantity * foundToCompare.value.weightL).toFixed(2));
+	}
+}
+const updateWeightL = () => {
+	if (foundToCompare.value) {
+		stoneData.value.weightCT = Number((stoneData.value.weightL * foundToCompare.value.weightCt / foundToCompare.value.weightL).toFixed(2));
+		stoneData.value.quantity = Number((stoneData.value.weightL / foundToCompare.value.weightL).toFixed(0));
+	} else {
+		stoneData.value.weightCT = Number((stoneData.value.weightL * 5 / 26.666).toFixed(2));
+	}
+}
 
+const validateWidthInput = computed(() => {
+	return (stoneData.value.isWidthEqual || !stoneData.value.stoneTypeId);
+})
 const submitCalculated = () => {
-	// dialog.value = false;
+	dialog.value = false;
 	emit('calculated', stoneData.value)
-	console.log('sizeCharts', sizeCharts.value)
 }
 
 </script>
@@ -94,8 +162,10 @@ const submitCalculated = () => {
 									variant="outlined"
 									item-title="shapeName"
 									item-value="shapeName"
+									autofocus
 									:items="shapes"
 									v-model="stoneData.shape"
+									@update:model-value="updateShape"
 								>
 									<template #selection="{item}">
 										<UtilImage
@@ -133,6 +203,7 @@ const submitCalculated = () => {
 								item-title="name"
 								:items="types"
 								v-model="stoneData.stoneTypeId"
+								@update:model-value="updateStoneType"
 							></v-select>
 							<!--</editor-fold>-->
 						</div>
@@ -141,19 +212,23 @@ const submitCalculated = () => {
 							<div class="d-flex flex-column">
 								<v-text-field
 									active
-									:label="$t('weightCT')"
-									variant="outlined"
-									suffix="CT"
-									type="number"
-									v-model="stoneData.weightCT"
-								></v-text-field>
-								<v-text-field
-									active
 									:label="$t('quantity')"
 									variant="outlined"
 									suffix="P"
 									type="number"
 									v-model="stoneData.quantity"
+									@update:model-value="updateQuantity"
+									@focusin="$event.target.select()"
+								></v-text-field>
+								<v-text-field
+									active
+									:label="$t('weightCT')"
+									variant="outlined"
+									suffix="CT"
+									type="number"
+									v-model="stoneData.weightCT"
+									@update:model-value="updateWeightCT"
+									@focusin="$event.target.select()"
 								></v-text-field>
 								<v-text-field
 									active
@@ -163,53 +238,77 @@ const submitCalculated = () => {
 									type="number"
 									v-model="stoneData.weightL"
 									hide-details
+									@update:model-value="updateWeightL"
+									@focusin="$event.target.select()"
 								></v-text-field>
 							</div>
 							<!--</editor-fold>-->
-							<div>OR</div>
+							<div class="text-h4">≈</div>
 							<!--<editor-fold desc="Length">-->
-							<div class="d-flex flex-column">
+							<div class="d-flex flex-column ga-4 align-center">
 								<v-text-field
-									active
-									:label="$t('width')"
+									:disabled="!stoneData.stoneTypeId"
+									:label="$t('length')"
 									variant="outlined"
 									suffix="mm"
 									type="number"
-									v-model.number.lazy="stoneData.length"
+									hide-spin-buttons
+									hide-details
+									v-model="stoneData.length"
+									@focusin="$event.target.select()"
 									@update:model-value="findByLength"
 								></v-text-field>
 								<v-text-field
+									:disabled="validateWidthInput"
 									active
 									:label="$t('height')"
 									variant="outlined"
 									suffix="mm"
 									hide-details
 									type="number"
-									v-model="stoneData.weightCT"
+									v-model="stoneData.width"
+									@focusin="$event.target.select()"
+									@update:model-value="findByWidth"
 								></v-text-field>
+								<div>
+									<v-chip
+										v-if="!foundToCompare"
+										color="red"
+										label
+										:text="$t('noData')"
+										prepend-icon="mdi-close-circle-outline"
+									/>
+									<v-chip
+										v-else
+										color="success"
+										label
+										:text="$t('found')"
+										prepend-icon="mdi-check-circle-outline"
+									/>
+								</div>
 							</div>
 							<!--</editor-fold>-->
 						</div>
 					</v-col>
 					<!--<editor-fold desc="Result">-->
 					<v-col align="center" align-self="center">
-						<div class=" d-flex flex-row align-center justify-space-between">
-							<div>{{ $t('weightL') }}:</div>
+						<div class="d-flex flex-row align-center justify-space-between">
+							<div>{{ $t('quantity') }}:</div>
 							<v-chip variant="text" label tile>
 								<template #prepend>
-									{{ resultComputed.weightL }}
+									{{ stoneData.quantity }}
 								</template>
 								<template #append>
-									<v-sheet width="25" class="text-end">L</v-sheet>
+									<v-sheet width="25" class="text-end">P</v-sheet>
 								</template>
 							</v-chip>
 						</div>
-						<v-divider class="my-1"></v-divider>
+						<v-divider class="my-1" />
 						<div class="d-flex flex-row align-center justify-space-between">
 							<div>{{ $t('weightCT') }}:</div>
 							<v-chip variant="text" label tile>
 								<template #prepend>
-									{{ resultComputed.carat }}
+									{{ stoneData.weightCT }}
 								</template>
 								<template #append>
 									<v-sheet width="25" class="text-end">CT</v-sheet>
@@ -217,20 +316,18 @@ const submitCalculated = () => {
 							</v-chip>
 						</div>
 						<v-divider class="my-1"></v-divider>
-						<div class="d-flex flex-row align-center justify-space-between">
-							<div>{{ $t('quantity') }}:</div>
+						<div class=" d-flex flex-row align-center justify-space-between">
+							<div>{{ $t('weightL') }}:</div>
 							<v-chip variant="text" label tile>
 								<template #prepend>
-									{{ resultComputed.quantity }}
+									{{ stoneData.weightL }}
 								</template>
 								<template #append>
-									<v-sheet width="25" class="text-end">P</v-sheet>
+									<v-sheet width="25" class="text-end">L</v-sheet>
 								</template>
 							</v-chip>
 						</div>
-					</v-col>
-					<v-col>
-						{{ filteredByStoneType }}
+
 					</v-col>
 					<!--</editor-fold>-->
 				</v-row>
@@ -246,6 +343,7 @@ const submitCalculated = () => {
 					variant="flat"
 					color="success"
 					:text="$t('calculate')"
+					:disabled="!stoneData.shape || !stoneData.stoneTypeId"
 					@click.exact="submitCalculated"
 				/>
 			</v-card-actions>

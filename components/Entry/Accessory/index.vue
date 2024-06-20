@@ -14,11 +14,9 @@ provide('colors', colors);
 provide('item', props.item);
 const emit = defineEmits(['close']);
 const selectSection = ref<'Material' | 'Stone'>('Material');
-onMounted(() => {
-	useStone().listShape();
-	useStone().listSizeChart();
-	useStone().map();
-})
+useAsyncData('stones', ()=> useStone().list())
+useAsyncData('stoneShape', ()=> useStone().listShape())
+useAsyncData('sizeChart' ,()=>useStone().listSizeChart());
 </script>
 
 <template>

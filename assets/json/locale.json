@@ -1,5 +1,7 @@
 {
   "en": {
+    "found": "Found",
+    "notFound": "Not Found",
     "weightL": "Weight L",
     "width": "Width",
     "height": "Height",
@@ -184,6 +186,8 @@
     "detail": "Detail"
   },
   "kh": {
+    "found": "បានរកឃើញ",
+    "notFound": "មិនបានរកឃើញ",
     "weightL": "ទម្ងន់លី",
     "width": "បណ្តោយ",
     "height": "ទទឹង",
