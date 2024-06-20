@@ -22,7 +22,7 @@ const submit = ref<any>(
 		isRemaining: false
 	}
 );
-const stoneItem = ref<StoneItem>(<StoneItem>{});
+const stoneItem = ref<StoneItem>();
 const sizeNumberRule = [
 	(v: number) => !v || v >= 0 || `${$t('needBiggerThan')} 0`,
 	(v: number) => v < 20 || `${$t('cannotBiggerThan')} 20`
@@ -131,15 +131,19 @@ onMounted(async () => {
 					<v-card-title class="pa-0">
 						<LogicStoneWeightCalculate
 							#="{active}"
+							@calculated="args => {
+								add(args)
+							}"
 						>
-							<v-btn @click="active" block height="40"  ></v-btn>
+							<v-btn @click="active" block height="40">{{$t('pick') + $t('stone')}}</v-btn>
 						</LogicStoneWeightCalculate>
 					</v-card-title>
 					<v-list class="pa-0">
 						<v-list-item
 							v-for="(item, index) in items"
+							:key="item"
 						>
-							{{index + 1}}.{{item}}
+							{{ index + 1 }}.{{ item }}
 							<v-btn @click="remove(index)">remove</v-btn>
 						</v-list-item>
 					</v-list>

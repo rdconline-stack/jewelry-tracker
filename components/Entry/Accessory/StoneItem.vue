@@ -3,21 +3,14 @@ export type StoneItem = {
 	shape: string | null;
 	stoneTypeId: number | null,
 	length: number,
+	width?: number | null,
 	weightCT: number,
 	quantity: number,
 	weightL: number;
+	isWidthEqual?: boolean
 }
 
-const items = ref<StoneItem[]>([
-	{
-		shape: 'ROUND',
-		stoneTypeId: 1,
-		length: 1,
-		weightCT: 0.3,
-		quantity: 6,
-		weightL: 45.6,
-	}
-]);
+const items = ref<StoneItem[]>([]);
 const add = (item: StoneItem) => {
 	if (item) {
 		items.value.push(item);
