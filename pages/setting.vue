@@ -28,6 +28,11 @@ const routes = ref([
         icon: 'mdi-shape',
         link: '/setting/material-category'
     },
+    {
+        title: $t('stoneSizeChart'),
+        icon: 'mdi-diamond',
+        link: '/setting/stone-size-chart'
+    },
 ]);
 </script>
 
