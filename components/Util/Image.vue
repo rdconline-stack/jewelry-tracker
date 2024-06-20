@@ -27,7 +27,7 @@ const getSrc = computed(() => {
     return useImageUrl(props.src, props.width || props.size, props.height || props.size);
 });
 const fullView = () => {
-    if (props.src) {
+    if (props.dialog && props.src) {
         dialogImg.value = true
     }
 }

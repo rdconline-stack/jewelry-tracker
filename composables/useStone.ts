@@ -33,6 +33,14 @@ export const useStone =  () => {
         }
         return sizeCharts.value;
     }
+    const upsertSizeChart = async (body: {typeId: number, shapeName: string, width: number, length: number, weightCt: number}) => {
+        return await useAuthFetch<any[]>('/api/stone/size_chart',
+            {
+                key: 'size_chart',
+                body,
+                method: 'put'
+            });
+    }
     const map = async () => {
         const map = useState<any>('stoneMap');
         if (!map.value){
@@ -46,5 +54,6 @@ export const useStone =  () => {
         listShape,
         listSizeChart,
         map,
-    })
+        upsertSizeChart
+    });
 }
