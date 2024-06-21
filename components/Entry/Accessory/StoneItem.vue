@@ -13,7 +13,7 @@ export type StoneItem = {
 const items = ref<StoneItem[]>([]);
 const add = (item: StoneItem) => {
 	if (item) {
-		items.value.push(item);
+		items.value.push({...item});
 	}
 }
 const remove = (index: number) => {
