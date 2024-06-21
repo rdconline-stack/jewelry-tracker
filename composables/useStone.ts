@@ -21,7 +21,7 @@ export const useStone =  () => {
         }
         const shapeMap = useState<any>('shapeMap', () => { return {}});
         shapes.value.forEach(l => {
-            shapeMap.value[l.id] = l;
+            shapeMap.value[l.shapeName] = l;
         })
         return shapes;
     }
