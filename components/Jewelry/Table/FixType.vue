@@ -168,7 +168,7 @@ defineExpose({
                 :code="item.materialCode"
             />
         </template>
-        <template #item.type="{value}">
+        <template #item.type="{item, value}">
             <v-chip
                 variant="tonal"
                 color="success"
@@ -189,7 +189,12 @@ defineExpose({
             >
                 {{ $t('manufacturing') }}
             </v-chip>
-
+            <div>
+                {{$t(item.manufacturingStage)}}
+                <LogicStageStatus :status="item.manufacturingStageStatus" #="{color, icon}">
+                    <v-icon :icon="icon" :color="color"></v-icon>
+                </LogicStageStatus>
+            </div>
         </template>
 
 
