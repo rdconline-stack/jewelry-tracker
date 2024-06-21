@@ -93,6 +93,7 @@ onMounted(() => {
                 >
                     {{ item.isManufacturing ? $t('manufacturing') : $t('repairing') }}
                 </v-chip>
+                {{item.manufacturerData}}
             </v-badge>
         </template>
         <template #item.createdAt="{value}">
