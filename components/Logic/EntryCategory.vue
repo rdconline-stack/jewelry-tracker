@@ -20,6 +20,12 @@ const colorComputed = computed(() => {
 	}
 	return '';
 })
+const isWeightNetUpdateComputed = computed(() => {
+	if (entryCategoryMap.value && prop.id) {
+		return entryCategoryMap.value[prop.id]?.isWeightNetUpdate;
+	}
+	return '';
+})
 </script>
 <template>
     <slot
@@ -28,6 +34,7 @@ const colorComputed = computed(() => {
 	    :title="titleComputed"
 	    :icon="iconComputed"
 	    :color="colorComputed"
+        :isWeightNetUpdate="isWeightNetUpdateComputed"
     />
 </template>
 

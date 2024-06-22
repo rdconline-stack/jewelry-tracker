@@ -3,7 +3,6 @@
 import type {Action} from "~/types/action";
 import type {Pagination} from "~/types/pagination";
 import type {Header} from "~/types/type";
-import EntryGraph from "./Graph/index.vue"
 import EntryNote from "./Note/index.vue"
 import EntryAccessory from "./Accessory/index.vue";
 import EntryFormUpsertJeweller from "./Form/UpsertJeweller.vue";
@@ -94,8 +93,7 @@ const actions: Action[] = [
     {
         title: $t('detail'),
         icon: 'mdi-printer',
-        disableState: 'isClosed',
-        coverState: 'isClosed',
+        enableState: 'id',
         onChange(item: any) {
             dynamicPropsAndEvents.value = {
                 props: {item},
@@ -122,8 +120,7 @@ const actions: Action[] = [
     {
         title: $t('table') + ' ' + $t('remark'),
         icon: 'mdi-swap-vertical-variant',
-        disableState: 'isClosed',
-        coverState: 'isClosed',
+        enableState: 'id',
         async onChange(item: any) {
             overloading.value = true;
             dynamicPropsAndEvents.value = {
@@ -202,7 +199,7 @@ const actions: Action[] = [
         }
     },
     {
-        title: $t('returnClosedEntry'),
+        title: $t('reviewClosedEntry'),
         icon: 'mdi-tooltip-check-outline',
         coverState: 'isClosable',
         showState: 'isClosed',
