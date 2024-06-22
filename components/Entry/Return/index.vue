@@ -5,13 +5,13 @@ interface Props {
 
 const props = defineProps<Props>();
 const emit = defineEmits(['close']);
-const categoryMapById = await useEntryCategory().map();
 const form = ref<boolean>(false);
 const loading = ref(false);
 const submitData = ref<any>({
     finishPhotoUrl: null,
     note: null,
     weightUpdate: null,
+    weightNetUpdate: null,
     isFinished: null,
 })
 const weightRules = [
@@ -28,6 +28,11 @@ const colorBalance = (weight: number) => {
         return 'text-indigo'
     }
 }
+const onWeightUpdateChange = (weightUpdate: number, isWeightNetUpdate: boolean) => {
+    if(isWeightNetUpdate) {
+        submitData.value.weightNetUpdate = weightUpdate;
+    }
+}
 const onSubmit = async () => {
     loading.value = true;
     submitData.value.entryId = props.item.entryId;
@@ -37,6 +42,11 @@ const onSubmit = async () => {
     emit('close', res);
     loading.value = false
 }
+watchEffect(() => {
+    if(props.item?.weightInit) {
+        submitData.value.weightNetUpdate = props.item.weightInit;
+    }
+})
 </script>
 <template>
     <v-card>
@@ -49,13 +59,15 @@ const onSubmit = async () => {
             >
                 <span>{{ $t('returnJewelryFromJeweller') }}</span>
                 <span class="font-weight-bold text-black"> ( {{ item.entryNumber }} )</span>
-                <v-chip
-                    label
-                    class="font-weight-bold"
-                    :color="categoryMapById[item.entryCategoryId]?.color"
-                    :append-icon="categoryMapById[item.entryCategoryId]?.icon"
-                    :text="categoryMapById[item.entryCategoryId]?.title"
-                ></v-chip>
+                <LogicEntryCategory :id="item?.entryCategoryId" #="{color, icon, title}">
+                    <v-chip
+                        label
+                        class="font-weight-bold"
+                        :color="color"
+                        :append-icon="icon"
+                        :text="title"
+                    ></v-chip>
+                </LogicEntryCategory>
             </v-card-title>
             <v-divider></v-divider>
             <v-card-text class="pa-3 d-flex ga-2 flex-column">
@@ -78,34 +90,59 @@ const onSubmit = async () => {
                         }"
                     />
                 </div>
-                <v-text-field
-                    :label="$t('weightReturnFromJeweller')"
-                    class="font-weight-bold"
-                    reverse
-                    variant="outlined"
-                    type="number"
-                    hide-spin-buttons
-                    @focusin="$event.target.select()"
-                    :rules="weightRules"
-                    v-model="submitData.weightUpdate "
-                >
-                    <template #prepend>
-                        <span class="text-caption">{{ $t('balance') }}</span>:
-                        <v-sheet
-                            width="70"
-                            :class="['text-font-weight-bold text-end', colorBalance(balanceWeight)]"
-                        >{{ balanceWeight }}
-                        </v-sheet>
-                    </template>
-                </v-text-field>
-                <v-textarea
-                    variant="outlined"
-                    density="compact"
-                    :label="$t('remark')"
-                    rows="3"
-                    hide-details
-                    v-model="submitData.note"
-                ></v-textarea>
+                <LogicEntryCategory :id="item?.entryCategoryId" #="{isWeightNetUpdate}">
+                    <v-text-field
+                        :label="$t('weightReturnFromJeweller')"
+                        class="font-weight-bold"
+                        reverse
+                        variant="outlined"
+                        type="number"
+                        hide-spin-buttons
+                        @focusin="$event.target.select()"
+                        :rules="weightRules"
+                        v-model="submitData.weightUpdate "
+                        @update:model-value="onWeightUpdateChange($event, isWeightNetUpdate)"
+                    >
+                        <template #prepend>
+                            <span class="text-caption">{{ $t('balance') }}</span>:
+                            <v-sheet
+                                width="70"
+                                :class="['text-font-weight-bold text-end', colorBalance(balanceWeight)]"
+                            >{{ balanceWeight }}
+                            </v-sheet>
+                        </template>
+                    </v-text-field>
+                    <v-text-field
+                        :label="$t('netWeight')"
+                        class="font-weight-bold"
+                        reverse
+                        variant="outlined"
+                        type="number"
+                        hide-spin-buttons
+                        @focusin="$event.target.select()"
+                        :rules="weightRules"
+                        v-model="submitData.weightNetUpdate "
+                        :readonly="isWeightNetUpdate"
+                    >
+                        <template #prepend>
+                            <span class="text-caption">{{ $t('balance') }}</span>:
+                            <v-sheet
+                                width="70"
+                                :class="['text-font-weight-bold text-end', colorBalance(balanceWeight)]"
+                            >{{ (submitData.weightUpdate || 0) - (submitData.weightNetUpdate || 0) }}
+                            </v-sheet>
+                        </template>
+                    </v-text-field>
+                    <v-textarea
+                        variant="outlined"
+                        density="compact"
+                        :label="$t('remark')"
+                        rows="3"
+                        hide-details
+                        v-model="submitData.note"
+                    ></v-textarea>
+                </LogicEntryCategory>
+
             </v-card-text>
             <v-divider></v-divider>
             <v-card-actions>
