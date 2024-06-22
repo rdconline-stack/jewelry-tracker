@@ -103,7 +103,7 @@
     "groupStaff": "Group Staff",
     "jewellerPicked": "Select Jeweller",
     "closed": "Closed",
-    "returnClosedEntry": "Return Closed Entry",
+    "reviewClosedEntry": "Review Closed Entry",
     "closeEntry": "Closed!",
     "updatedAt": "Updated At",
     "updatedBy": "Updated By",
@@ -184,6 +184,7 @@
     "jewelryUpsert": "Jewelry Upsert",
     "materialCategory": "Material Category",
     "detail": "Detail",
+    "netWeight": "Net Weight",
     "stage.ordering": "Ordering",
     "stage.designing": "Designing",
     "stage.printing": "Printing",
@@ -296,7 +297,7 @@
     "groupStaff": "ក្រុមការងារ",
     "jewellerPicked": "ជ្រើសរើសជាង",
     "closed": "បានបិត!",
-    "returnClosedEntry": "ត្រលប់ បិទបញ្ជី",
+    "reviewClosedEntry": "សើរើបញ្ជី",
     "closeEntry": "បិទបញ្ជី",
     "updatedAt": "កាលបរិច្ឆេទកែប្រែ",
     "updatedBy": "កែប្រែដោយ",
@@ -378,6 +379,16 @@
     "materialCategory": "ប្រភេទគ្រឿងបន្ថែម",
     "detail": "លម្អិត",
     "previousValue": "ទិន្នន័យដើម",
-    "currentValue": "ទិន្នន័យផ្លាស់ប្ដូរ"
+    "currentValue": "ទិន្នន័យផ្លាស់ប្ដូរ",
+    "netWeight": "ទម្ងន់សំបក",
+    "stage.ordering": "ផ្នែកកម្មង់",
+    "stage.designing": "ផ្នែករចនា",
+    "stage.printing": "ផ្នែកព្រីន",
+    "stage.waxing": "ផ្នែកតម្លើងជ័រ",
+    "stage.casting": "ផ្នែកចាក់ពុម្ព",
+    "stage.cleaning": "ផ្នែកសំអាត",
+    "stage.assembling": "ផ្នែកតម្លើង",
+    "stage.setting": "ផ្នែកដាំ",
+    "stage.finishing": "ផ្នែកបញ្ចប់"
   }
 }

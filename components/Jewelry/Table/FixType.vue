@@ -290,12 +290,14 @@ defineExpose({
                 />
             </div>
         </template>
-        <template #item.weightInit="{value}">
-            <div class="font-weight-bold text-subtitle-2">{{ value }}</div>
-        </template>
+<!--        <template #item.weightInit="{value}">-->
+<!--            <div class="font-weight-bold text-subtitle-2">{{ value }}</div>-->
+<!--        </template>-->
 
-        <template #item.weightUpdate="{value}">
-            <div class="font-weight-bold text-subtitle-2 text-indigo">{{ value || '?' }}</div>
+        <template #item.updatedWeight="{value, item}">
+            <strong class="text-indigo">ដើម៖ {{ item.initWeight || '?' }}</strong><br>
+            <strong class="text-indigo">បច្ចុប្បន្ន៖ {{ value }}</strong><br>
+            <strong class="text-indigo">សំបក៖ {{ item.netWeight }}</strong>
         </template>
         <template #item.notes="{value}">
             <div class="d-flex justify-end" v-if="value">
