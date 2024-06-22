@@ -123,8 +123,9 @@ onMounted(() => {
                 />
             </div>
         </template>
-        <template #item.weight="{value}">
-            <strong class="text-indigo">{{ value }}</strong>
+        <template #item.weight="{item, value}">
+            <strong class="text-indigo">ដើម៖ {{ value }}</strong><br>
+            <strong class="text-indigo">បច្ចុប្បន្ន៖ {{ item.updatedWeight }}</strong>
         </template>
         <template #item.size="{item}">
             <div class="d-flex flex-column align-center">

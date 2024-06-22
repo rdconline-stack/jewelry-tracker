@@ -53,7 +53,7 @@ const onPickItem = (item: any, slice: number = -1) => {
     pickingItem.value = {...item};
     pickingItem.value.jewelryId = item.jewelryId || item.id;
     pickingItem.value.jewelryCode = item.jewelryCode || item.code;
-    pickingItem.value.weightInit = (item.weightInit || item.initWeight);
+    pickingItem.value.weightInit = (item.weightInit || item.updatedWeight || item.initWeight);
     pickingItem.value.weightSpare = item.weightSpare || 0;
     pickingItem.value.weightJeweller = (item.weightJeweller || item.weightInit);
     pickingItem.value.note = {...(item.note || {description: ''})};
