@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import {useTimeAgo} from "@vueuse/core";
 import type {Header} from "~/types/type";
 
 const props = defineProps<{
@@ -23,7 +22,8 @@ const headers = ref<Header[]>([
 	},
 	{
 		title: $t('currentValue'),
-		key: 'value',
+		key: 'currentValue',
+		align: 'center',
 		value: (item: any) => {
 			return {
 				current: item.currentValue || {},
@@ -39,7 +39,8 @@ const headers = ref<Header[]>([
 	{
 		key: 'updatedBy',
 		title: $t('updatedBy'),
-		value: 'createdByProfile',
+		value: 'updatedByProfile',
+		align: 'end'
 	},
 
 ]);
@@ -91,10 +92,20 @@ const filterNotes = computed(() => {
 				height="500"
 				hover
 			>
+				<template #no-data>
+					<UtilEmpty
+						:text="$t('noTransaction')+'!'"
+					/>
+				</template>
 				<template #item.index="{index}">
 					{{ index + 1 }}
 				</template>
-				<template #item.value="{value, index}">
+				<template #item.title="{value}">
+					<v-card height="auto" width="150" elevation="0" class="pa-1" border>
+						{{value}}
+					</v-card>
+				</template>
+				<template #item.currentValue="{value, index}">
 					<v-table density="compact">
 						<tbody>
 						<template
@@ -105,7 +116,7 @@ const filterNotes = computed(() => {
 								v-if="val"
 							>
 
-								<td>
+								<td align="left">
 									<b>{{ key.toString().includes('Url') ? $t('photo') : $t(key.toString()) }}</b>
 								</td>
 								<td>
@@ -117,7 +128,7 @@ const filterNotes = computed(() => {
 										{{ value.previous[key] ? value.previous[key] : '' }}
 									</span>
 								</td>
-								<td>
+								<td align="right">
 									<UtilPhotos
 										v-if="key.toString().includes('Url')"
 										:src="val"
@@ -131,15 +142,22 @@ const filterNotes = computed(() => {
 						</tbody>
 					</v-table>
 				</template>
-				<template #item.updatedBy="{value}">
-					<UtilUser
-						variant="elevated"
-						:first-name="value?.firstname || ''"
-						:last-name="value?.lastname || ''"
-						:avatar-url="value?.coverbackground || ''"
+				<template #item.updatedAt="{value}">
+					<UtilDateView
+						:date="value"
+						format="DD/MM/YYYY hh:mm A"
+						:show-day="true "
 					/>
 				</template>
-
+				<template #item.updatedBy="{value}">
+					<div class="d-flex justify-end">
+						<UtilUser
+							:first-name="value?.firstname || ''"
+							:last-name="value?.lastname || ''"
+							:avatar-url="value?.coverbackground || ''"
+						/>
+					</div>
+				</template>
 			</v-data-table-virtual>
 		</v-card-text>
 		<v-divider></v-divider>
