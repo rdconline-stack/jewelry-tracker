@@ -7,7 +7,7 @@ const props = defineProps<Props>();
 const colors = ref({
 	addMaterial: 'red-lighten-2',
 	remainMaterial: 'green-lighten-1 ',
-	addStone: 'red-accent-2',
+	addStone: 'deep-purple-lighten-4',
 	remainStone: 'indigo-accent-3'
 });
 provide('colors', colors);

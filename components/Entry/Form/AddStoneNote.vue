@@ -35,13 +35,24 @@ const sizeNumberRule = [
 	(v: number) => v < 20 || `${$t('cannotBiggerThan')} 20`
 ];
 const validateForm = computed(() => {
-	if (submit.value.stoneTypeId === null) {
-		return true;
+	switch (props.isRemaining) {
+		case true : {
+			if (submit.value.stoneTypeId === null
+				|| submit.value.weight === null
+				|| submit.value.weight === 0
+			) {
+				return true;
+			}
+			break;
+		}
+		case false: {
+			if (listStone.value.length === 0) {
+				return true;
+			}
+			break;
+		}
 	}
-
-	if (submit.value.weight === null || submit.value.weight == 0) {
-		return true
-	}
+	return false;
 });
 const validateInput = computed(() => {
 	if (submit.value.stoneTypeId === null) {
@@ -49,10 +60,11 @@ const validateInput = computed(() => {
 	}
 })
 const uploadImage = (event: any) => {
-	submit.value.image = event;
+	submit.value.photoUrl = event;
 }
 const onSubmit = async () => {
 	loading.value = true;
+	let res = null;
 	if (!props.isRemaining) {
 		for (let item of listStone.value) {
 			submit.value.shapeName = item.shape;
@@ -62,10 +74,12 @@ const onSubmit = async () => {
 			submit.value.weight = item.weightL;
 			submit.value.weightCt = item.weightCT;
 			submit.value.stoneTypeId = item.stoneTypeId;
-			await useEntry().upsertStone(submit.value);
+			res = await useEntry().upsertStone(submit.value);
 		}
 	} else {
-		const res = await useEntry().upsertStone(submit.value);
+		res = await useEntry().upsertStone(submit.value);
+	}
+	if (res) {
 		emit('close', res);
 	}
 	loading.value = false
@@ -140,7 +154,6 @@ onMounted(async () => {
 					hide-details
 					v-model="submit.note"
 				></v-textarea>
-				<div>{{ listStone }}</div>
 			</v-sheet>
 			<v-card
 				v-if="!isRemaining"
@@ -148,7 +161,7 @@ onMounted(async () => {
 				border
 				elevation="0"
 			>
-				<EntryAccessoryStoneItem #="{items, add , remove}">
+				<EntryAccessoryStoneItem #="{items, add , remove, totalCT, totalL, totalQuantity}">
 					<v-card-title class="pa-0">
 						<LogicStoneWeightCalculate
 							#="{active}"
@@ -166,8 +179,9 @@ onMounted(async () => {
 								variant="tonal"
 								@click="active"
 								height="50"
+								class="font-weight-bold"
 								append-icon="mdi-diamond-stone"
-							>{{ $t('pick') + $t('stone') }}
+							>{{ $t('calculate') + $t('stone') }}
 							</v-btn>
 						</LogicStoneWeightCalculate>
 					</v-card-title>
@@ -250,7 +264,9 @@ onMounted(async () => {
 						</v-list-item>
 					</v-list>
 					<div class="pa-2 border-t text-end">
-						<!--						{{ total('weightCT') }}-->
+<!--						{{$t('weightL')}}: {{ totalL.toFixed(2) || 0 }} L-->
+<!--						{{$t('weightCT')}}: {{ totalCT.toFixed(2) || 0 }} CT-->
+<!--						{{$t('quantity')}}: {{ totalQuantity.toFixed(0) || 0 }} P-->
 					</div>
 				</EntryAccessoryStoneItem>
 			</v-card>
@@ -265,6 +281,7 @@ onMounted(async () => {
 			></v-btn>
 			<v-spacer></v-spacer>
 			<v-btn
+				:disabled="validateForm"
 				variant="flat"
 				color="indigo"
 				:text="$t('submit')"
