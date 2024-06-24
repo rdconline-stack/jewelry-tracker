@@ -14,7 +14,6 @@ const shapes = useState<any[]>('stoneShape');
 const types = useState<any[]>('stoneTypes');
 const sizeCharts = useState<any[]>('sizeChart');
 const foundToCompare = ref<any>()
-const dialog = ref(false);
 const stoneData = ref<StoneItem>({
 	length: 0,
 	width: 0,
@@ -44,9 +43,6 @@ const filterAfterLength = computed<any[]>((): any[] => {
 	}
 	return filteredByStoneType.value;
 })
-const activeDialog = () => {
-	dialog.value = true;
-};
 const updateShape = (event: any) => {
 	stoneData.value.isWidthEqual = !!shapes.value.find((sh: any) => sh.shapeName === event)?.isWidthEqual;
 	stoneData.value.shape = event;
@@ -81,8 +77,7 @@ const findByLength = () => {
 			stoneData.value.weightL = 0;
 			stoneData.value.weightCT = 0
 		}
-	}
-	else {
+	} else {
 		foundToCompare.value = null
 	}
 }
@@ -130,225 +125,216 @@ const validateWidthInput = computed(() => {
 	return (stoneData.value.isWidthEqual || !stoneData.value.stoneTypeId);
 })
 const submitCalculated = () => {
-	dialog.value = false;
 	emit('calculated', stoneData.value)
 }
 
 </script>
 
 <template>
-	<slot :active="activeDialog"/>
-	<v-dialog
-		persistent
-		width="650"
-		v-model="dialog"
-	>
-		<v-card>
-			<v-card-title class="text-body-2 d-flex ga-2 align-center">
-				<v-icon :icon="icon"/>
-				<span>{{ title }}</span>
-			</v-card-title>
-			<v-divider></v-divider>
-			<v-card-text
-				class="pa-2"
-			>
-				<v-row dense>
-					<v-col cols="8">
-						<div class="d-flex ga-2">
-							<!--<editor-fold desc="Shape & StoneType">-->
-							<v-sheet width="250">
-								<v-select
-									:label="$t('shape')"
-									variant="outlined"
-									item-title="shapeName"
-									item-value="shapeName"
-									autofocus
-									:items="shapes"
-									v-model="stoneData.shape"
-									@update:model-value="updateShape"
-								>
-									<template #selection="{item}">
-										<UtilImage
-											:height="25"
-											:width="25"
-											:border="false"
-											:aspect-ratio="1"
-											:src="item.raw.avatarUrl"
-										/>
-										&nbsp;
-										<span class="text-uppercase">{{ item.raw.shapeName }}</span>
-									</template>
-									<template #item="{item, props}">
-										<v-list-item v-bind="props">
-											<template #prepend>
-												<UtilImage
-													:border="false"
-													:aspect-ratio="1"
-													:src="item.raw.avatarUrl"
-												/>
-											</template>
-											<template #title>
-												<span class="text-uppercase">{{ item.raw.shapeName }}</span>
-											</template>
-										</v-list-item>
-									</template>
-								</v-select>
-							</v-sheet>
-							<v-select
-								:disabled="!stoneData.shape"
-								class="flex-fill"
-								:label="$t('type')"
-								variant="outlined"
-								item-value="id"
-								item-title="name"
-								:items="types"
-								v-model="stoneData.stoneTypeId"
-								@update:model-value="updateStoneType"
-							></v-select>
-							<!--</editor-fold>-->
-						</div>
-						<div class="d-flex flex-row-reverse align-center ga-2">
-							<!--<editor-fold desc="Input Data">-->
-							<div class="d-flex flex-column">
-								<v-text-field
-									active
-									:label="$t('quantity')"
-									variant="outlined"
-									suffix="P"
-									type="number"
-									v-model="stoneData.quantity"
-									@update:model-value="updateQuantity"
-									@focusin="$event.target.select()"
-								></v-text-field>
-								<v-text-field
-									active
-									:label="$t('weightCT')"
-									variant="outlined"
-									suffix="CT"
-									type="number"
-									v-model="stoneData.weightCT"
-									@update:model-value="updateWeightCT"
-									@focusin="$event.target.select()"
-								></v-text-field>
-								<v-text-field
-									active
-									:label="$t('weightL')"
-									variant="outlined"
-									suffix="L"
-									type="number"
-									v-model="stoneData.weightL"
-									hide-details
-									@update:model-value="updateWeightL"
-									@focusin="$event.target.select()"
-								></v-text-field>
-							</div>
-							<!--</editor-fold>-->
-							<div class="text-h4">≈</div>
-							<!--<editor-fold desc="Length">-->
-							<div class="d-flex flex-column ga-4 align-center">
-								<v-text-field
-									:disabled="!stoneData.stoneTypeId"
-									:label="$t('length')"
-									variant="outlined"
-									suffix="mm"
-									type="number"
-									hide-spin-buttons
-									hide-details
-									v-model="stoneData.length"
-									@focusin="$event.target.select()"
-									@update:model-value="findByLength"
-								></v-text-field>
-								<v-text-field
-									:disabled="validateWidthInput"
-									active
-									:label="$t('height')"
-									variant="outlined"
-									suffix="mm"
-									hide-details
-									type="number"
-									v-model="stoneData.width"
-									@focusin="$event.target.select()"
-									@update:model-value="findByWidth"
-								></v-text-field>
-								<div>
-									<v-chip
-										v-if="!foundToCompare"
-										color="red"
-										label
-										:text="$t('noData')"
-										prepend-icon="mdi-close-circle-outline"
+	<v-card elevation="0" class="border-e border-b">
+		<v-card-title class="text-body-2 d-flex ga-2 align-center">
+			<v-icon :icon="icon"/>
+			<span>{{ title }}</span>
+		</v-card-title>
+		<v-divider></v-divider>
+		<v-card-text
+			class="pa-3"
+		>
+			<div class="d-flex ga-2">
+				<!--<editor-fold desc="Shape & StoneType">-->
+				<v-sheet width="250">
+					<v-select
+						:label="$t('shape')"
+						variant="outlined"
+						item-title="shapeName"
+						item-value="shapeName"
+						autofocus
+						:items="shapes"
+						v-model="stoneData.shape"
+						@update:model-value="updateShape"
+					>
+						<template #selection="{item}">
+							<UtilImage
+								:height="25"
+								:width="25"
+								:border="false"
+								:aspect-ratio="1"
+								:src="item.raw.avatarUrl"
+							/>
+							&nbsp;
+							<span class="text-uppercase">{{ item.raw.shapeName }}</span>
+						</template>
+						<template #item="{item, props}">
+							<v-list-item v-bind="props">
+								<template #prepend>
+									<UtilImage
+										:border="false"
+										:aspect-ratio="1"
+										:src="item.raw.avatarUrl"
 									/>
-									<v-chip
-										v-else
-										color="success"
-										label
-										:text="$t('found')"
-										prepend-icon="mdi-check-circle-outline"
-									/>
-								</div>
-							</div>
-							<!--</editor-fold>-->
-						</div>
-					</v-col>
-					<!--<editor-fold desc="Result">-->
-					<v-col align="center" align-self="center">
-						<div class="d-flex flex-row align-center justify-space-between">
-							<div>{{ $t('quantity') }}:</div>
-							<v-chip variant="text" label tile>
-								<template #prepend>
-									{{ stoneData.quantity }}
 								</template>
-								<template #append>
-									<v-sheet width="25" class="text-end">P</v-sheet>
+								<template #title>
+									<span class="text-uppercase">{{ item.raw.shapeName }}</span>
 								</template>
-							</v-chip>
-						</div>
-						<v-divider class="my-1" />
-						<div class="d-flex flex-row align-center justify-space-between">
-							<div>{{ $t('weightCT') }}:</div>
-							<v-chip variant="text" label tile>
-								<template #prepend>
-									{{ stoneData.weightCT }}
-								</template>
-								<template #append>
-									<v-sheet width="25" class="text-end">CT</v-sheet>
-								</template>
-							</v-chip>
-						</div>
-						<v-divider class="my-1"></v-divider>
-						<div class=" d-flex flex-row align-center justify-space-between">
-							<div>{{ $t('weightL') }}:</div>
-							<v-chip variant="text" label tile>
-								<template #prepend>
-									{{ stoneData.weightL }}
-								</template>
-								<template #append>
-									<v-sheet width="25" class="text-end">L</v-sheet>
-								</template>
-							</v-chip>
-						</div>
+							</v-list-item>
+						</template>
+					</v-select>
+				</v-sheet>
+				<v-sheet width="200">
+					<v-select
+						:disabled="!stoneData.shape"
+						class="flex-fill"
+						:label="$t('type')"
+						variant="outlined"
+						item-value="id"
+						item-title="name"
+						:items="types"
+						v-model="stoneData.stoneTypeId"
+						@update:model-value="updateStoneType"
+					></v-select>
+				</v-sheet>
+				<!--</editor-fold>-->
+			</div>
+			<div class="d-flex flex-row-reverse align-center ga-2">
+				<!--<editor-fold desc="Input Data">-->
+				<v-sheet width="180" class="d-flex flex-column">
+					<v-text-field
+						class="font-weight-bold text-indigo-darken-3"
+						active
+						:label="$t('quantity')"
+						variant="outlined"
+						suffix="P"
+						type="number"
+						v-model="stoneData.quantity"
+						@update:model-value="updateQuantity"
+						@focusin="$event.target.select()"
+					></v-text-field>
+					<v-text-field
+						class="font-weight-bold text-orange-darken-3"
+						active
+						:label="$t('weightCT')"
+						variant="outlined"
+						suffix="CT"
+						type="number"
+						v-model="stoneData.weightCT"
+						@update:model-value="updateWeightCT"
+						@focusin="$event.target.select()"
+					></v-text-field>
+					<v-text-field
+						class="font-weight-bold text-orange-darken-3"
+						active
+						:label="$t('weightL')"
+						variant="outlined"
+						suffix="L"
+						type="number"
+						v-model="stoneData.weightL"
+						hide-details
+						@update:model-value="updateWeightL"
+						@focusin="$event.target.select()"
+					></v-text-field>
+				</v-sheet>
+				<!--</editor-fold>-->
+				<div class="text-h4">≈</div>
+				<!--<editor-fold desc="Length">-->
+				<div class="d-flex flex-column ga-4 align-center">
+					<v-text-field
+						:disabled="!stoneData.stoneTypeId"
+						:label="$t('length')"
+						variant="outlined"
+						suffix="mm"
+						type="number"
+						hide-spin-buttons
+						hide-details
+						v-model="stoneData.length"
+						@focusin="$event.target.select()"
+						@update:model-value="findByLength"
+					></v-text-field>
+					<v-text-field
+						:disabled="validateWidthInput"
+						active
+						:label="$t('height')"
+						variant="outlined"
+						suffix="mm"
+						hide-details
+						type="number"
+						v-model="stoneData.width"
+						@focusin="$event.target.select()"
+						@update:model-value="findByWidth"
+					></v-text-field>
+					<div>
+						<v-chip
+							v-if="!foundToCompare"
+							color="red"
+							label
+							:text="$t('noData')"
+							prepend-icon="mdi-close-circle-outline"
+						/>
+						<v-chip
+							v-else
+							color="success"
+							label
+							:text="$t('found')"
+							prepend-icon="mdi-check-circle-outline"
+						/>
+					</div>
+				</div>
+				<!--</editor-fold>-->
+			</div>
+			<!--<editor-fold desc="Result">-->
+			<!--				<v-col align="center" align-self="center">-->
+			<!--					<div class="d-flex flex-row align-center justify-space-between">-->
+			<!--						<div>{{ $t('quantity') }}:</div>-->
+			<!--						<v-chip variant="text" label tile>-->
+			<!--							<template #prepend>-->
+			<!--								{{ stoneData.quantity }}-->
+			<!--							</template>-->
+			<!--							<template #append>-->
+			<!--								<v-sheet width="25" class="text-end">P</v-sheet>-->
+			<!--							</template>-->
+			<!--						</v-chip>-->
+			<!--					</div>-->
+			<!--					<v-divider class="my-1"/>-->
+			<!--					<div class="d-flex flex-row align-center justify-space-between">-->
+			<!--						<div>{{ $t('weightCT') }}:</div>-->
+			<!--						<v-chip variant="text" label tile>-->
+			<!--							<template #prepend>-->
+			<!--								{{ stoneData.weightCT }}-->
+			<!--							</template>-->
+			<!--							<template #append>-->
+			<!--								<v-sheet width="25" class="text-end">CT</v-sheet>-->
+			<!--							</template>-->
+			<!--						</v-chip>-->
+			<!--					</div>-->
+			<!--					<v-divider class="my-1"></v-divider>-->
+			<!--					<div class=" d-flex flex-row align-center justify-space-between">-->
+			<!--						<div>{{ $t('weightL') }}:</div>-->
+			<!--						<v-chip variant="text" label tile>-->
+			<!--							<template #prepend>-->
+			<!--								{{ stoneData.weightL }}-->
+			<!--							</template>-->
+			<!--							<template #append>-->
+			<!--								<v-sheet width="25" class="text-end">L</v-sheet>-->
+			<!--							</template>-->
+			<!--						</v-chip>-->
+			<!--					</div>-->
 
-					</v-col>
-					<!--</editor-fold>-->
-				</v-row>
-			</v-card-text>
-			<v-divider></v-divider>
-			<v-card-actions>
-				<v-btn
-					:text="$t('close')"
-					@click="dialog = false"
-				/>
-				<v-spacer></v-spacer>
-				<v-btn
-					variant="flat"
-					color="success"
-					:text="$t('calculate')"
-					:disabled="!stoneData.shape || !stoneData.stoneTypeId"
-					@click.exact="submitCalculated"
-				/>
-			</v-card-actions>
-		</v-card>
-	</v-dialog>
+			<!--				</v-col>-->
+			<!--</editor-fold>-->
+		</v-card-text>
+		<v-divider></v-divider>
+		<v-card-actions>
+			<v-btn
+				class="font-weight-bold"
+				height="50"
+				block
+				variant="flat"
+				color="indigo"
+				:text="$t('pick')"
+				:disabled="!stoneData.shape || !stoneData.stoneTypeId || stoneData.length === 0 || stoneData.weightL === 0"
+				@click.exact="submitCalculated"
+			/>
+		</v-card-actions>
+	</v-card>
 </template>
 
 <style scoped>

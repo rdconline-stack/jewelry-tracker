@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import {useSum} from "@vueuse/math";
 
 export type StoneItem = {
 	shape: string | null;
@@ -13,7 +12,6 @@ export type StoneItem = {
 }
 
 const items = ref<StoneItem[]>([]);
-const total = (fieldName: string) => useSum(items.value.map((element: any) => element[fieldName])).value;
 const add = (item: StoneItem) => {
 	if (item) {
 		items.value.push({...item});
@@ -31,9 +29,6 @@ const remove = (index: number) => {
 		:items="items"
 		:add="add"
 		:remove="remove"
-		:totalCT="total('weightCT')"
-		:totalL="total('weightL')"
-		:totalQuantity="total('quantity')"
 	/>
 </template>
 

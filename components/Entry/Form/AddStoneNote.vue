@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type {StoneItem} from "~/components/Entry/Accessory/StoneItem.vue";
+import {useArrayMap} from "@vueuse/core";
 
 interface Props {
 	isRemaining: boolean;
@@ -23,13 +24,15 @@ const submit = ref<any>(
 		quantity: null,
 		weight: null,
 		note: null,
-		isRemaining: false
+		isRemaining: false,
+		jewelryId: null,
 	}
 );
 const stoneItem = ref<StoneItem>();
 const listStone = ref<StoneItem[]>([]);
+const entryDetails = ref<any[]>();
 const shapeMap = useState<any>('shapeMap');
-const stoneTypeMap = useState<any>('stoneMap')
+const stoneTypeMap = useState<any>('stoneMap');
 const sizeNumberRule = [
 	(v: number) => !v || v >= 0 || `${$t('needBiggerThan')} 0`,
 	(v: number) => v < 20 || `${$t('cannotBiggerThan')} 20`
@@ -58,10 +61,35 @@ const validateInput = computed(() => {
 	if (submit.value.stoneTypeId === null) {
 		return true;
 	}
-})
+});
+const mapByField = (fieldName: string) => useArrayMap(listStone.value, (item: any) => parseFloat(item[fieldName])).value;
+const total = computed(() => {
+	const quantity = ref<number>(0);
+	const weightCT = ref<number>(0);
+	const weightL = ref<number>(0);
+	if (listStone.value && listStone.value.length > 0) {
+		quantity.value = mapByField('quantity').reduce((prev, next) => prev + next, 0);
+		weightCT.value = Number(mapByField('weightCT').reduce((prev, next) => prev + next, 0).toFixed(2));
+		weightL.value = Number(mapByField('weightL').reduce((prev, next) => prev + next, 0).toFixed(2));
+	}
+	return {
+		quantity,
+		weightCT,
+		weightL,
+	}
+});
+const detailByEntryId = async () => {
+	if (item) {
+		const res = await useEntry().detail({entryId: item.id})
+		if (res) {
+			entryDetails.value = res;
+		}
+		console.log('entryDetail', entryDetails.value);
+	}
+}
 const uploadImage = (event: any) => {
 	submit.value.photoUrl = event;
-}
+};
 const onSubmit = async () => {
 	loading.value = true;
 	let res = null;
@@ -85,6 +113,7 @@ const onSubmit = async () => {
 	loading.value = false
 }
 onMounted(async () => {
+	await detailByEntryId();
 	stones.value = (await useStone().list()).value;
 	submit.value.isRemaining = props.isRemaining;
 	submit.value.entryId = item.id;
@@ -137,6 +166,16 @@ onMounted(async () => {
 							<template #append-inner>tl</template>
 						</v-text-field>
 					</div>
+					<div>
+						<v-select
+							variant="outlined"
+							:placeholder="$t('pick')+$t('jewelry')"
+							:items="entryDetails"
+							item-value="jewelryId"
+							item-title="jewelryCode"
+							v-model="submit.jewelryId"
+						></v-select>
+					</div>
 				</template>
 				<div class="d-flex align-center justify-center">
 					<UtilViewUpload
@@ -157,14 +196,15 @@ onMounted(async () => {
 			</v-sheet>
 			<v-card
 				v-if="!isRemaining"
-				width="650"
+				min-width="650"
 				border
 				elevation="0"
 			>
-				<EntryAccessoryStoneItem #="{items, add , remove, totalCT, totalL, totalQuantity}">
-					<v-card-title class="pa-0">
+				<EntryAccessoryStoneItem
+					#="{items, add , remove}"
+				>
+					<div class="d-flex flex-row">
 						<LogicStoneWeightCalculate
-							#="{active}"
 							@calculated="args => {
 								stoneItem = args;
 								if(stoneItem){
@@ -172,101 +212,120 @@ onMounted(async () => {
 									listStone.push({...stoneItem})
 								}
 							}"
-						>
-							<v-btn
-								block
-								color="indigo"
-								variant="tonal"
-								@click="active"
-								height="50"
-								class="font-weight-bold"
-								append-icon="mdi-diamond-stone"
-							>{{ $t('calculate') + $t('stone') }}
-							</v-btn>
-						</LogicStoneWeightCalculate>
-					</v-card-title>
-					<v-list height="500" v-if="items.length == 0">
-						<UtilEmpty
-							:text="$t('noData')"
 						/>
-					</v-list>
-					<v-list height="500" class="pa-0 overflow-y-auto" v-if="items.length > 0">
-						<v-list-item
-							class="border-b px-2"
-							v-for="(item, index) in items"
-							:key="index"
-						>
-							<v-row dense align="center" justify="space-between">
-								<v-col cols="2">
-									<div class="d-flex flex-row align-center ga-2">
-										<span>{{ index + 1 }}.</span>
-										<UtilImage
-											v-if="item.shape"
-											:width="40"
-											:height="40"
-											:aspect-ratio="1"
-											:border="false"
-											:src="shapeMap[item.shape].avatarUrl"
-										/>
-									</div>
-								</v-col>
-								<v-col>
+						<div>
+							<div class="pa-2 bg-red-lighten-5">
+								<v-select
+
+									class="font-weight-bold"
+									item-color="red"
+									append-inner-icon="mdi-ring"
+									variant="outlined"
+									:placeholder="$t('pick')+$t('jewelry')"
+									:items="entryDetails"
+									item-value="jewelryId"
+									item-title="jewelryCode"
+									v-model="submit.jewelryId"
+									hide-details
+								></v-select>
+							</div>
+							<v-list width="550" height="400" v-if="items.length == 0">
+								<UtilEmpty
+									:text="$t('noData')"
+								/>
+							</v-list>
+							<v-list width="550" height="400" class="pa-0 overflow-y-auto" v-if="items.length > 0">
+								<v-list-item
+									class="border-b px-2"
+									v-for="(item, index) in items"
+									:key="index"
+								>
+									<v-row dense align="center" justify="space-between">
+										<v-col cols="2">
+											<div class="d-flex flex-row align-center ga-2">
+												<span>{{ index + 1 }}.</span>
+												<UtilImage
+													v-if="item.shape"
+													:width="40"
+													:height="40"
+													:aspect-ratio="1"
+													:border="false"
+													:src="shapeMap[item.shape].avatarUrl"
+												/>
+											</div>
+										</v-col>
+										<v-col>
 									<span class="text-caption"
 										  v-if="item.stoneTypeId">{{ stoneTypeMap[item.stoneTypeId].name }}</span>
-								</v-col>
-								<v-col
-									class="text-caption"
-									cols="2"
-									align="right"
-								>
-									<v-chip
-										size="small"
-									>
-										{{ item.length }}
-										<span v-if="!item.isWidthEqual">&nbsp;x{{ item.width }}</span>
-										mm
-									</v-chip>
-								</v-col>
-								<v-col
-									cols="2" align="right">
-									<v-chip
-										class="font-weight-bold"
-										label
-									>
-										{{ item.quantity }} P
-									</v-chip>
-								</v-col>
-								<v-col cols="2" align="right">
-									<v-chip
-										class="font-weight-bold"
-										label
-									>
-										{{ item.weightL }} L
-									</v-chip>
-								</v-col>
-								<v-col cols="2" align="right">
-									<v-chip
-										class="font-weight-bold"
-										label
-									>
-										{{ item.weightCT }} CT
-									</v-chip>
-								</v-col>
-								<v-col cols="1" align="right">
-									<v-btn
-										@click="()=> {
-											remove(index);
-											listStone.splice(index , 1);
-										}"
-										icon="mdi-close" size="small" variant="text"></v-btn>
-								</v-col>
-							</v-row>
-						</v-list-item>
-					</v-list>
-					<div class="pa-2 border-t text-end">
-<!--						{{$t('weightL')}}: {{ totalL.toFixed(2) || 0 }} L-->
-<!--						{{$t('weightCT')}}: {{ totalCT.toFixed(2) || 0 }} CT-->
-<!--						{{$t('quantity')}}: {{ totalQuantity.toFixed(0) || 0 }} P-->
+										</v-col>
+										<v-col
+											class="text-caption"
+											cols="2"
+											align="right"
+										>
+											<v-chip
+												size="small"
+											>
+												{{ item.length }}
+												<span v-if="!item.isWidthEqual">&nbsp;x{{ item.width }}</span>
+												mm
+											</v-chip>
+										</v-col>
+										<v-col cols="2" align="right">
+											≈
+											<v-chip
+												class=" text-indigo-darken-3"
+												label
+											>
+												{{ item.quantity }} P
+											</v-chip>
+										</v-col>
+										<v-col cols="2" align="right">
+											<v-chip
+												class=" text-orange-darken-3"
+												label
+											>
+												{{ item.weightCT }} CT
+											</v-chip>
+										</v-col>
+										<v-col cols="2" align="right">
+											<v-chip
+												class=" text-orange-darken-3"
+												label
+											>
+												{{ item.weightL }} L
+											</v-chip>
+										</v-col>
+										<v-col cols="1" align="right">
+											<v-btn
+												@click="()=> {
+													remove(index);
+													listStone.splice(index , 1);
+												}"
+												icon="mdi-close"
+												size="small"
+												variant="text"
+											/>
+										</v-col>
+									</v-row>
+								</v-list-item>
+							</v-list>
+							<div class="pa-4 border-t text-end d-flex flex-row justify-space-between">
+								<div class="font-weight-bold">{{ $t('total') + $t('use') }}:</div>
+								<div>{{ $t('quantity') }}:
+									<strong class="text-indigo-darken-3">
+										{{ total.quantity.value }} P</strong> ,
+									{{ $t('weightCT') }}:
+									<strong class="text-orange-darken-3">
+										{{ total.weightCT.value }} CT
+									</strong> ,
+									{{ $t('weightL') }}:
+									<strong class="text-orange-darken-3">
+										{{ total.weightL.value }} L
+									</strong>
+								</div>
+							</div>
+						</div>
 					</div>
 				</EntryAccessoryStoneItem>
 			</v-card>
