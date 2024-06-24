@@ -37,7 +37,7 @@ onMounted(() => {
 <template>
     <div class="d-flex flex-row pa-3 ga-2 align-center">
         <v-checkbox v-model="filter.onlyMe" :label="$t('myEntry')" hide-details/>
-        <v-sheet width="200" class="bg-transparent">
+        <v-sheet width="190" class="bg-transparent">
             <LogicEntryStatuses v-slot="{statuses}">
                 <v-select
                     variant="outlined"
@@ -71,7 +71,7 @@ onMounted(() => {
                 </v-select>
             </LogicEntryStatuses>
         </v-sheet>
-        <v-sheet width="250" class="bg-transparent">
+        <v-sheet width="240" class="bg-transparent">
             <LogicEntryCategory v-slot="{categories}">
                 <v-select
                     variant="outlined"
@@ -100,7 +100,7 @@ onMounted(() => {
                 </v-select>
             </LogicEntryCategory>
         </v-sheet>
-        <v-sheet width="320" class="bg-transparent">
+        <v-sheet width="310" class="bg-transparent">
             <UtilPickStaff
                 variant="multi"
                 filter-role="OFC"
@@ -113,7 +113,7 @@ onMounted(() => {
                     }"
             />
         </v-sheet>
-        <v-sheet width="250" class="bg-transparent">
+        <v-sheet width="240" class="bg-transparent">
             <UtilMaterialAndNetLevel
                 :show-weight="false"
                 :label="$t('materialAndNetPick')"
