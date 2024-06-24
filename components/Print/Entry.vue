@@ -218,9 +218,10 @@ onMounted(async () => {
 						<div>
 							<table class="w-100">
 								<tr>
-									<th>ទម្ងន់គ្រឿង</th>
+									<th>គ្រឿង + គ្រឿងថែម</th>
+									<th>ទម្ងន់យកថែម</th>
 									<th>នៅសល់</th>
-									<th>ថែម</th>
+									<th>គ្រឿងទទួលពីជាង</th>
 									<th>ទទួលដុំ</th>
 									<th>កំទេច</th>
 									<th class="text-error">បាត់</th>
@@ -229,6 +230,7 @@ onMounted(async () => {
 									<td height="25"></td>
 									<td></td>
 									<td width="80"></td>
+									<td></td>
 									<td></td>
 									<td></td>
 									<td width="80"></td>
