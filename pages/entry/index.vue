@@ -9,7 +9,8 @@ const filter = ref<any>({
     search: null,
     materialCode: null,
     netLevel: null,
-    weight: null
+    weight: null,
+    onlyMe: true
 });
 provide('entryFilter', filter);
 const tableComponent = shallowRef<any>(EntryTable);

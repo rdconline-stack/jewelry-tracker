@@ -16,7 +16,6 @@ export const useMenu = () => {
             icon: 'mdi-clipboard-clock-outline',
             link: '/damaged',
             notify: 'complement',
-            devOnly: true
         },
         {
             title: $t('material'),
