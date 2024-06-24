@@ -112,7 +112,18 @@ const onPageChange = (event: any) => {
     };
     fetchServerItems();
 }
-
+const onCancelReturn = async () => {
+    const submit = {
+        entryId: selectedItem.value.entryId,
+        jewelryId: selectedItem.value.jewelryId,
+        isFinished: false
+    }
+    const res = await useEntry().toggleFinishDetail(submit);
+    if (res) {
+        dialog.value = false;
+        await fetchServerItems();
+    }
+}
 const onSubmitFrozenItem = async () => {
     const submit = {
         id: selectedItem.value.id,
@@ -178,13 +189,14 @@ const actions: Action[] = [
         enableState: '',
         disableState: 'isFrozen',
         onChange(item: any) {
+            selectedItem.value = item;
             componentProps.value = {
                 text: `លុបទទួលគ្រឿងទម្ងន់ទទួល ០! (${item.jewelryCode})`,
                 type: 'warning',
                 icon: 'mdi-undo',
             }
             componentEvents.value = {
-                confirm: onClose,
+                confirm: onCancelReturn,
                 disprove: onClose
             }
             dialogComponent.value = UtilAskToDelete;
