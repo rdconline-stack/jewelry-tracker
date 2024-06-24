@@ -27,9 +27,9 @@ withDefaults(defineProps<Props>(), {
                 <div>{{ $t('jeweller') }}៖ {{ jeweller }}</div>
             </v-col>
             <v-col class="d-flex flex-column text-left">
-                <div v-if="added != null">{{ $t('add') }}៖ <span>{{ added }}</span></div>
-                <div v-if="remaining != null">{{ $t('remain') }}៖ <span>{{ remaining }}</span></div>
-                <div v-if="!hideBalance">{{ $t('update') }}៖ <b>{{ update || '?' }}</b></div>
+                <div v-if="added != null">{{ $t('add') }}៖ <span>{{ added.toFixed(1) }}</span></div>
+                <div v-if="remaining != null">{{ $t('remain') }}៖ <span>{{ remaining.toFixed(1) }}</span></div>
+                <div v-if="!hideBalance">{{ $t('update') }}៖ <b v-if="update">{{ update.toFixed(1)  }}</b> <b v-else>?</b></div>
                 <div v-if="isBalance && update">{{ $t('balance') }}៖
                     <b
                         :class="update-init < 0 ? 'text-error' : 'text-indigo'"
