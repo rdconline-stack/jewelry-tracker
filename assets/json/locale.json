@@ -1,5 +1,6 @@
 {
   "en": {
+    "shapeName": "Shape Name",
     "found": "Found",
     "notFound": "Not Found",
     "weightL": "Weight L",
@@ -9,6 +10,7 @@
     "calculate": "Calculate",
     "calculateStoneWeight": "Calculate Stone Weight",
     "weightCT": "Weight CT",
+    "weightCt": "Weight CT",
     "noTransaction": "No Records Found",
     "length": "Length",
     "stoneType": "Stone Type",
@@ -196,6 +198,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "shapeName": "ឈ្មោះត្បូង",
     "found": "បានរកឃើញ",
     "notFound": "មិនបានរកឃើញ",
     "weightL": "ទម្ងន់លី",
@@ -205,6 +208,7 @@
     "calculate": "គណនា",
     "calculateStoneWeight": "គណនាទំហំត្បូង",
     "weightCT": "ទម្ងន់ការ៉ាត់",
+    "weightCt": "ទម្ងន់ការ៉ាត់",
     "noTransaction": "គ្មានកំណត់ត្រា",
     "length": "ទំហំ",
     "stoneType": "ប្រភេទត្បូង",

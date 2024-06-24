@@ -3,7 +3,8 @@ import type {EntryWithWeight} from "~/types/report";
 import type {Header} from "~/types/type";
 import {calculateDuration} from "~/types/util";
 import {useSum} from "@vueuse/math";
-defineProps<{filter: any}>()
+
+defineProps<{ filter: any }>()
 const dialog = ref(false);
 const summary = shallowRef<any>({})
 const headers: Header[] = [
@@ -11,7 +12,6 @@ const headers: Header[] = [
 		title: $t('index'),
 		key: 'index',
 		width: 30,
-		value: (item: any) => `${item.index}.`,
 		sortable: false,
 		align: 'center'
 	},
@@ -140,7 +140,7 @@ const items = ref<EntryWithWeight[]>([
 		netLevel: 50,
 		photoUrls: [],
 		remain: 90,
-		jewelryIds: [5,7],
+		jewelryIds: [5, 7],
 		add: 160,
 		weightInit: 2809,
 		weightJeweller: 2809,
@@ -159,7 +159,7 @@ const items = ref<EntryWithWeight[]>([
 		photoUrls: [],
 		remain: 0,
 		add: 0,
-		jewelryIds: [14,50,45,67],
+		jewelryIds: [14, 50, 45, 67],
 		weightInit: 503,
 		weightSpare: 0,
 		weightJeweller: 503,
@@ -178,7 +178,7 @@ const items = ref<EntryWithWeight[]>([
 		photoUrls: [],
 		remain: 0,
 		add: 0,
-		jewelryIds: [14,50,45,67],
+		jewelryIds: [14, 50, 45, 67],
 		weightInit: 5098,
 		weightSpare: 0,
 		weightJeweller: 5098,
@@ -199,7 +199,7 @@ const fetchData = () => {
 		add: total('add'),
 		remain: total('remain'),
 		loss: total('weightLoss'),
-		
+
 	}
 	setInterval(() => {
 		loading.value = false
@@ -228,7 +228,7 @@ const detail = (event: any, body: any) => {
 	}
 }
 const chartSummary = () => {
-  dialog.value = true
+	dialog.value = true
 }
 onMounted(() => {
 	useStaff().list();
@@ -261,14 +261,23 @@ onMounted(() => {
 						:disabled="loading"
 						@click="chartSummary"
 					/>
-					{{$t('total') + $t('weight')}}៖
-					<span>{{$t('weightInit')}}: </span><b class="text-indigo-darken-4">{{total('weightInit')}} &nbsp;</b>
-					<span> | <v-icon color="success" icon="mdi-account-clock" />{{$t('weightJeweller')}}: </span> <b>{{total('weightJeweller')}} &nbsp;</b>
-					<span> | <v-icon color="warning" icon="mdi-text-box-minus-outline" />{{$t('weightSpare')}}: </span> <b>{{total('weightSpare')}} &nbsp;</b>
-					<span> | <v-icon color="indigo" icon="$sortAsc" />{{$t('add')}}: </span> <b>{{total('add')}} &nbsp; </b>
-					<span> | <v-icon color="indigo" icon="$sortDesc" />{{$t('remain')}}: </span> <b>{{total('remain')}} &nbsp; </b>
-					<span> | <v-icon color="error" icon="mdi-alert-box-outline" />{{$t('loss')}}: </span> <b class="text-error">{{total('weightLoss')}} </b>  &nbsp;
-					<v-chip size="small" class="font-weight-bold" :color="colorWarn(total('weightLoss') / (total('weightInit') + total('add')) * 100)">{{ (total('weightLoss') / (total('weightInit') + total('add')) * 100).toFixed(2) }} %</v-chip>
+					{{ $t('total') + $t('weight') }}៖
+					<span>{{ $t('weightInit') }}: </span><b class="text-indigo-darken-4">{{ total('weightInit') }}
+					&nbsp;</b>
+					<span> | <v-icon color="success" icon="mdi-account-clock"/>{{ $t('weightJeweller') }}: </span>
+					<b>{{ total('weightJeweller') }} &nbsp;</b>
+					<span> | <v-icon color="warning" icon="mdi-text-box-minus-outline"/>{{ $t('weightSpare') }}: </span>
+					<b>{{ total('weightSpare') }} &nbsp;</b>
+					<span> | <v-icon color="indigo" icon="$sortAsc"/>{{ $t('add') }}: </span> <b>{{ total('add') }}
+					&nbsp; </b>
+					<span> | <v-icon color="indigo" icon="$sortDesc"/>{{ $t('remain') }}: </span>
+					<b>{{ total('remain') }} &nbsp; </b>
+					<span> | <v-icon color="error" icon="mdi-alert-box-outline"/>{{ $t('loss') }}: </span> <b
+					class="text-error">{{ total('weightLoss') }} </b> &nbsp;
+					<v-chip size="small" class="font-weight-bold"
+							:color="colorWarn(total('weightLoss') / (total('weightInit') + total('add')) * 100)">
+						{{ (total('weightLoss') / (total('weightInit') + total('add')) * 100).toFixed(2) }} %
+					</v-chip>
 				</div>
 			</template>
 			<template #loading>
@@ -307,7 +316,7 @@ onMounted(() => {
 			<template #item.createdBy="{value}">
 				<LogicStaff :id="value" #="{fullName, avatarUrl}">
 					<v-card width="230" border elevation="0"
-					        class="pa-2 my-1 d-flex flex-row align-center justify-space-between">
+							class="pa-2 my-1 d-flex flex-row align-center justify-space-between">
 						<v-avatar size="40">
 							<UtilImage
 								:src="avatarUrl"
@@ -336,7 +345,7 @@ onMounted(() => {
 			</template>
 			<template #item.weightInit="{value}">
 				<span class="font-weight-bold text-indigo-darken-4">
-					{{value}}
+					{{ value }}
 				</span>
 			</template>
 			<template #item.weightUpdate="{item, value}">

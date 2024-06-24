@@ -136,6 +136,7 @@ onMounted(async () => {
 								:prepend-icon="item.isRemaining ? 'mdi-arrow-down':'mdi-arrow-up'"
 								:color="item.isRemaining ? color.remainStone:color.addStone"
 							></v-chip>
+							<div class="py-2 font-weight-bold">{{item.jewelryCode}}</div>
 						</v-sheet>
 						<v-sheet width="70">
 							{{ stoneMap[item?.stoneTypeId].name }}
