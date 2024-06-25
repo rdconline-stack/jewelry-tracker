@@ -12,9 +12,9 @@ export const useMenu = () => {
         //     link: '/entry/detail'
         // },
         {
-            title: $t('availableDamagedJewelry'),
+            title: $t('availableComplementJewelry'),
             icon: 'mdi-clipboard-clock-outline',
-            link: '/damaged',
+            link: '/jewelry/complement',
             notify: 'complement',
         },
         {

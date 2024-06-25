@@ -52,16 +52,49 @@ onMounted(() => {
 </script>
 
 <template>
-    <v-toolbar class="pa-1">
-        <EntryFilter @search="onSearch"/>
-        <v-spacer></v-spacer>
+    <v-card class="d-flex justify-space-between align-center">
+        <v-sheet
+            max-width="1000"
+            class="mx-auto d-flex justify-center"
+        >
+            <LogicEntryCategory v-slot="{categories}">
+                <v-slide-group
+                    show-arrows
+                    @update:model-value="args => {
+                    if(args >= 0) {
+                        filter.categoryId = categories[args].id;
+                    }else{
+                        filter.categoryId = null;
+                    }
+                }"
+                >
+                    <v-slide-group-item
+                        v-for="ec in categories"
+                        :key="`ec${ec.id}`"
+                        v-slot="{ isSelected, toggle }"
+                        selected-class="bg-success"
+                    >
+                        <v-btn
+                            class="ma-2"
+                            rounded
+                            @click="toggle"
+                            :value="ec.id"
+                            :color="isSelected ? 'primary' : ''"
+                        >
+                            <v-icon :color="ec.color">{{ ec.icon }}</v-icon>
+                            {{ ec.title }}
+                        </v-btn>
+                    </v-slide-group-item>
+                </v-slide-group>
+            </LogicEntryCategory>
+        </v-sheet>
         <v-sheet class="bg-transparent px-2" max-width="300">
             <v-radio-group
                 v-model="tableComponent"
                 inline
                 hide-details
                 color="primary"
-				@update:model-value="onSearch"
+                @update:model-value="onSearch"
             >
                 <v-radio
                     v-for="(rd, i) in tables"
@@ -72,6 +105,12 @@ onMounted(() => {
                 />
             </v-radio-group>
         </v-sheet>
+    </v-card>
+    <v-toolbar
+    >
+        <EntryFilter @search="onSearch"/>
+        <v-spacer></v-spacer>
+
         <v-menu>
             <template v-slot:activator="{props}">
                 <v-btn
