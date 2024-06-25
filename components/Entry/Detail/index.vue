@@ -251,7 +251,7 @@ defineExpose({
     <v-data-table-server
             fixed-header
             fixed-footer
-            :height="$vuetify.display.height - 185"
+            :height="$vuetify.display.height - 235"
             :headers="headers"
             :items="<any[]>serverItems"
             :itemsPerPage="itemsPerPage"
