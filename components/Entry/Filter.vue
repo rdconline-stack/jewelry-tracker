@@ -18,7 +18,9 @@ const onReset = () => {
         materialCode: null,
         netLevel: null,
         weight: null,
-        onlyMe: true
+        onlyMe: true,
+        startDate: null,
+        endDate: null
     };
     filterStatus.value = null;
     onSearch()
@@ -35,6 +37,9 @@ onMounted(() => {
 </script>
 
 <template>
+    <div>
+
+    </div>
     <div class="d-flex flex-row pa-3 ga-2 align-center">
         <v-checkbox v-model="filter.onlyMe" :label="$t('myEntry')" hide-details/>
         <v-sheet width="190" class="bg-transparent">
@@ -71,39 +76,18 @@ onMounted(() => {
                 </v-select>
             </LogicEntryStatuses>
         </v-sheet>
-        <v-sheet width="240" class="bg-transparent">
-            <LogicEntryCategory v-slot="{categories}">
-                <v-select
-                    variant="outlined"
-                    density="comfortable"
-                    hide-details
-                    class="text-caption"
-                    :label="$t('entryCategory')"
-                    :items="categories"
-                    v-model="filter.categoryId"
-                    item-value="id"
-                >
-                    <template #selection="{item}">
-                        <v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
-                        <span>&nbsp;{{ item.raw.title }}</span>
-                    </template>
-                    <template #item="{item, props}">
-                        <v-list-item v-bind="props">
-                            <template #prepend>
-                                <v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
-                            </template>
-                            <template #title>
-                                {{ item.raw.title }}
-                            </template>
-                        </v-list-item>
-                    </template>
-                </v-select>
-            </LogicEntryCategory>
+
+        <v-sheet class="bg-transparent">
+            <UtilDateRange
+                @select="args => {
+                    filter.startDate = args.start;
+                    filter.endDate = args.end;
+                }"
+            />
         </v-sheet>
         <v-sheet width="310" class="bg-transparent">
             <UtilPickStaff
                 variant="multi"
-                filter-role="OFC"
                 :label="$t('jeweller')"
                 @selected="arg => {
                         filter.jewellerIds = arg;
@@ -113,10 +97,10 @@ onMounted(() => {
                     }"
             />
         </v-sheet>
-        <v-sheet width="240" class="bg-transparent">
+        <v-sheet width="220" class="bg-transparent">
             <UtilMaterialAndNetLevel
                 :show-weight="false"
-                :label="$t('materialAndNetPick')"
+                :label="$t('material')"
                 v-model:net-level="filter.netLevel"
                 v-model:material-code="filter.materialCode"
             />
