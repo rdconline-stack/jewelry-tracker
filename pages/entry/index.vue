@@ -54,7 +54,7 @@ onMounted(() => {
 <template>
     <v-card class="d-flex justify-space-between align-center">
         <v-sheet
-            max-width="1000"
+            max-width="1500"
             class="mx-auto d-flex justify-center"
         >
             <LogicEntryCategory v-slot="{categories}">
