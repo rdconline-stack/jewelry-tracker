@@ -9,7 +9,7 @@ const filteredStaffs = computed(() => {
     if (props.search) {
         filtered = filtered
             .filter((fi: any) => {
-                return (fi.name + (fi.nickname ?? ''))
+                return (fi.fullName + (fi.nickname || ''))
                     .toLowerCase()
                     .includes(props.search.toLowerCase().toLocaleString().trim())
             });
