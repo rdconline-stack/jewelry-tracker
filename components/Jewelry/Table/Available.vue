@@ -42,6 +42,9 @@ const handlePagination = (event: any) => {
     const filter = useUtil().handlePageChange(event, currentFilter.value);
     onFetchData(filter);
 }
+defineExpose({
+    onFetchData
+})
 onMounted(() => {
     useCustomer().list();
 })
