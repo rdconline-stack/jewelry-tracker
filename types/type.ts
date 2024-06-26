@@ -1,3 +1,5 @@
+import type {IntRange} from "~/types/util";
+
 export interface Header {
     title: string;
     key: string;
@@ -79,4 +81,8 @@ export type Staff = {
     debris: number;
     loss: number;
     jewelryIds?: number[];
+};
+export type MaterialLevel ={
+    materialCode: string;
+    netLevel: IntRange<0, 100>
 }

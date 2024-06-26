@@ -61,7 +61,7 @@ type Enumerate<N extends number, Acc extends number[] = []> = Acc['length'] exte
     ? Acc[number]
     : Enumerate<N, [...Acc, Acc['length']]>
 
-export type IntRange<F extends number, T extends number> = Exclude<Enumerate<T>, Enumerate<F>>
+
 
 export const netLevels: number[] = [30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100];
 export const categoryIcon: any[] = [
