@@ -1,0 +1,107 @@
+<script setup lang="ts">
+import {statuesWax} from '~/types/utilities-filter';
+import {useDebounceFn} from "@vueuse/core";
+
+const filter = ref<any>({
+	status: null,
+	createdBy: null,
+	search: null,
+})
+const filterState = useState('filterCasting');
+const loading = ref<boolean>(false);
+const status = statuesWax;
+const refTable = ref<any>();
+const search = () => {
+	filterState.value = {...filter.value}
+	refTable.value.fetchItem();
+}
+const debounceSearch = useDebounceFn(search, 800);
+const createWax = () => {
+	navigateTo({
+		name: 'cast-create'
+	})
+}
+useAsyncData('staffs', ()=> useStaff().list());
+</script>
+
+<template>
+	<div class="px-3 d-flex flex-row ga-3 align-center">
+		<v-responsive max-width="200" class="py-3">
+			<v-select
+				variant="outlined"
+				:label="$t('status')"
+				:items="status"
+				v-model="filter.status"
+				hide-details
+				density="comfortable"
+				@update:model-value="search"
+			>
+				<template #selection="{item}">
+					<v-chip variant="text" :color="item.raw.color">
+						<template #prepend>
+							<v-icon
+								class="px-2"
+								:icon="item.raw.icon"
+							/>
+						</template>
+						<template #append>
+							{{ item.raw.title }}
+						</template>
+					</v-chip>
+				</template>
+				<template #item="{item, props}">
+					<v-list-item v-bind="props" variant="text" :class="`text-${item.raw.color}`">
+						<template #prepend>
+							<v-icon
+								:icon="item.raw.icon"
+							/>
+						</template>
+					</v-list-item>
+				</template>
+			</v-select>
+		</v-responsive>
+		<v-responsive max-width="250" class="py-3">
+			<UtilPickStaff
+				variant="single"
+				:label="$t('createdBy')"
+				@selected="value => {
+					filter.createdBy = value
+				}"
+				@clear="()=>{
+					filter.createdBy = null
+				}"
+			/>
+		</v-responsive>
+		<v-responsive max-width="250" class="py-3">
+			<v-text-field
+				density="comfortable"
+				:label="$t('search')"
+				variant="outlined"
+				hide-details
+				v-model="filter.search"
+				@update:model-value="debounceSearch"
+			></v-text-field>
+		</v-responsive>
+		<v-btn
+			:disabled="loading"
+			:loading="loading"
+			icon="mdi-magnify"
+			@click="search"
+		/>
+		<v-spacer></v-spacer>
+		<v-btn
+			:text="$t('setupWax')"
+			append-icon="mdi-graph"
+			@click="createWax"
+		/>
+	</div>
+	<v-divider/>
+	<Cast
+		ref="refTable"
+		v-model="loading"
+	/>
+</template>
+
+<style scoped>
+
+</style>

@@ -1,6 +1,12 @@
 export const useMenu = () => {
     const list = () => [
         {
+            title: $t('cast'),
+            icon: 'mdi-fire',
+            link: '/cast',
+            devOnly: true
+        },
+        {
             title: $t('entry'),
             icon: 'mdi-note-text-outline',
             link: '/entry',
