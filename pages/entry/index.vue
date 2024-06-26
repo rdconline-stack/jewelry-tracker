@@ -143,6 +143,20 @@ onMounted(() => {
                                 </v-icon>
                             </template>
                         </v-list-item>
+                        <v-list-item
+                            class="text-body-2 font-weight-bold border-b"
+                            to="/entry/add-fast"
+                        >
+                            <template #prepend>
+                                {{ $t('fastEntry') }}
+                            </template>
+                            <template #append>
+                                <v-icon
+                                    color="pink"
+                                >mdi-flash
+                                </v-icon>
+                            </template>
+                        </v-list-item>
                     </v-list>
                 </LogicEntryCategory>
             </template>

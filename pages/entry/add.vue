@@ -11,7 +11,6 @@ definePageMeta({
     DATA DECLARATION
  */
 const categoryIdQuery = useRoute().query.categoryId;
-const categoryId = computed(() => parseInt(<string>useRoute().query.categoryId));
 const entryCategory = (await useEntryCategory().map()).value[categoryIdQuery];
 const entryDetails = ref<any[]>([]);
 const entryFormData = ref<any>({
@@ -55,7 +54,7 @@ const onPickItem = (item: any, slice: number = -1) => {
     pickingItem.value.jewelryCode = item.jewelryCode || item.code;
     pickingItem.value.weightInit = (item.weightInit || item.updatedWeight || item.initWeight);
     pickingItem.value.weightSpare = item.weightSpare || 0;
-    pickingItem.value.weightJeweller = (item.weightJeweller || item.weightInit);
+    pickingItem.value.weightJeweller = (item.weightJeweller || item.weightInit || item.updatedWeight || item.initWeight);
     pickingItem.value.note = {...(item.note || {description: ''})};
     pickDialog.value = true;
 }
