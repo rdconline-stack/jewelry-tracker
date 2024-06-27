@@ -5,6 +5,8 @@ type Cast = {
     number: IntRange<1, 99>;
     entryNumber: string;
     status: string;
+    totalCut: IntRange<0, 50>;
+    totalCount: IntRange<0, 50>;
 }
 
 type Weight = {
