@@ -7,6 +7,7 @@ const filter = ref<any>({
     categoryId: null,
     jewellerIds: null,
     search: null,
+    searchBy: 'multi',
     materialCode: null,
     netLevel: null,
     weight: null,

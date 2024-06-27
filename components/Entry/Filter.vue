@@ -15,6 +15,7 @@ const onReset = () => {
         categoryId: null,
         jewellerIds: null,
         search: null,
+        searchBy: 'multi',
         materialCode: null,
         netLevel: null,
         weight: null,
@@ -25,6 +26,7 @@ const onReset = () => {
     filterStatus.value = null;
     onSearch()
 }
+const searchProps = [{value: 'multi', title: $t('multi')},{value: 'entry', title: $t('entry')}];
 
 const debounceFetch = useDebounceFn(onSearch, 2000)
 onMounted(() => {
@@ -79,6 +81,7 @@ onMounted(() => {
 
         <v-sheet class="bg-transparent">
             <UtilDateRange
+                :width="300"
                 @select="args => {
                     filter.startDate = args.start;
                     filter.endDate = args.end;
@@ -97,7 +100,7 @@ onMounted(() => {
                     }"
             />
         </v-sheet>
-        <v-sheet width="220" class="bg-transparent">
+        <v-sheet width="180" class="bg-transparent">
             <UtilMaterialAndNetLevel
                 :show-weight="false"
                 :label="$t('material')"
@@ -105,15 +108,25 @@ onMounted(() => {
                 v-model:material-code="filter.materialCode"
             />
         </v-sheet>
-        <v-sheet width="300" class="bg-transparent">
+        <v-sheet width="500" class="bg-transparent">
             <v-text-field
-                variant="outlined"
+                variant="filled"
                 density="comfortable"
                 hide-details
                 :label="$t('search')"
                 @update:model-value="debounceFetch"
                 v-model.lazy="filter.search"
             >
+                <template #prepend>
+                    <v-sheet width="140" class="mr-n4 elevation-0">
+                        <v-select
+                            :items="searchProps"
+                            v-model="filter.searchBy"
+                            variant="solo-filled"
+                            hide-details
+                        ></v-select>
+                    </v-sheet>
+                </template>
                 <template #append>
                     <v-btn
                         :disabled="entryLoading"
