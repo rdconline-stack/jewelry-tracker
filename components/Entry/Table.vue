@@ -345,8 +345,10 @@ defineExpose({
 			</template>
 			<template #item.totalProgress="{item}">
 				<v-sheet>
-					<LogicProgressColor v-slot="{color}"
-										:percent="getTotalProgress(item.totalProgress, item.totalCount)">
+					<LogicProgressColor
+						v-slot="{color}"
+						:percent="getTotalProgress(item.totalProgress, item.totalCount)"
+					>
 						<v-progress-linear
 							:color="color"
 							:model-value="getTotalProgress(item.totalProgress, item.totalCount)"

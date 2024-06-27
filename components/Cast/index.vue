@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import type {Header} from "~/types/type";
 import type {ListCast} from "~/types/cast";
+import {statuesWax} from "~/types/utilities-filter";
+import {getTotalProgress} from "~/types/util";
+import type {GroupAction} from "~/types/action";
 
 const filterState = useState('filterCasting');
 const loading = defineModel<boolean>();
@@ -15,7 +18,7 @@ const headers = ref<Header[]>([
 		title: $t('entryNumber'),
 		key: 'entry',
 		sortable: false,
-		width: 120
+		width: 100
 
 	},
 	{
@@ -26,7 +29,8 @@ const headers = ref<Header[]>([
 	{
 		title: $t('createdBy'),
 		key: 'createdBy',
-		width: 180
+		width: 150,
+		sortable: false
 	},
 	{
 		title: $t('createdAt'),
@@ -35,7 +39,8 @@ const headers = ref<Header[]>([
 	{
 		title: $t('updatedBy'),
 		key: 'updatedBy',
-		width: 180
+		width: 150,
+		sortable: false
 	},
 	{
 		title: $t('updatedAt'),
@@ -93,14 +98,15 @@ const headers = ref<Header[]>([
 	{
 		title: $t('jewelryInfo'),
 		key: 'detail',
-		align: 'end'
+		align: 'end',
+		sortable: false
 	},
 	{
 		title: $t('status'),
 		key: 'status',
 		align: 'center',
 		sortable: true,
-		width: 100
+		width: 80
 	},
 	{
 		title: $t('action'),
@@ -111,15 +117,32 @@ const headers = ref<Header[]>([
 	}
 ]);
 
+const actions: GroupAction<ListCast>[] = [
 
+	{
+		title: $t('print'),
+		icon: 'mdi-printer',
+		onChange(item: ListCast) {
+			console.log(item)
+		}
+	},
+]
+
+const statusMap = ref<any>({})
+statuesWax.map((item: any) => {
+	statusMap.value[item.value] = item;
+})
 const serverItems = ref<ListCast[]>([]);
 const fetchItem = async () => {
 	loading.value = true;
 	const res = await useCast().listCast();
 	if (res) {
-		serverItems.value = res.casts;
+		serverItems.value = res;
 	}
 	loading.value = false;
+}
+const detail = (item: ListCast) => {
+	console.log('Cast List:', item)
 }
 defineExpose({
 	fetchItem
@@ -136,6 +159,7 @@ defineExpose({
 		class="font-weight-bold"
 		fixed-footer
 		fixed-header
+		hover
 	>
 		<template #no-data>
 			<UtilEmpty
@@ -159,12 +183,16 @@ defineExpose({
 					border
 					rounded
 					class="font-weight-bold"
+					:class="item.status=== 'deleted'? 'text-decoration-line-through': ''"
 					variant="tonal"
 					color="indigo"
 				>
 					{{ item.number }}
 				</v-chip>
-				<div>{{item.entryNumber}}</div>
+				<div
+					:class="item.status=== 'deleted'? 'text-decoration-line-through': ''"
+				>{{ item.entryNumber }}
+				</div>
 			</div>
 		</template>
 		<template #item.material="{item}">
@@ -176,7 +204,7 @@ defineExpose({
 		</template>
 		<template #item.createdBy="{value}">
 			<LogicStaff :id="value" #="{fullName, avatarUrl}">
-				<v-card width="180" border elevation="0"
+				<v-card width="150" border elevation="0"
 						class="pa-2 my-1 d-flex flex-row align-center justify-space-between">
 					<v-avatar size="40">
 						<UtilImage
@@ -192,12 +220,12 @@ defineExpose({
 				class="text-indigo-darken-3"
 				:date="value"
 				:show-day="true"
-				format="DD/MM/YYYY hh:mm A"
+				format="DD/MM/YY hh:mm A"
 			/>
 		</template>
 		<template #item.updatedBy="{value}">
 			<LogicStaff v-if="value" :id="value" #="{fullName, avatarUrl}">
-				<v-card width="180" border elevation="0"
+				<v-card width="150" border elevation="0"
 						class="pa-2 my-1 d-flex flex-row align-center justify-space-between">
 					<v-avatar size="40">
 						<UtilImage
@@ -214,11 +242,20 @@ defineExpose({
 				class="text-orange-darken-3"
 				:date="value"
 				:show-day="true"
-				format="DD/MM/YYYY hh:mm A"
+				format="DD/MM/YY hh:mm A"
 			/>
 		</template>
-		<template #item.weightWaxt="{value}">
-			{{value}}
+		<template #item.weightWax="{value}">
+			<span class="text-orange-darken-3">{{ value }}</span>
+		</template>
+		<template #item.weightJewelry="{value}">
+			<span class="text-indigo-darken-3">{{ value }}</span>
+		</template>
+		<template #item.status="{value}">
+			<div :class="`text-${statusMap[value].color}`">
+				<div>{{ statusMap[value].title }}</div>
+				<v-icon :icon="statusMap[value].icon"></v-icon>
+			</div>
 		</template>
 		<template #item.detail="{item}">
 			<v-btn
@@ -227,8 +264,26 @@ defineExpose({
 				append-icon="mdi-playlist-star"
 				:text="$t('detail')"
 			></v-btn>
+			<v-sheet class="text-caption pt-1 d-flex flex-row align-center ga-1">
+				<LogicProgressColor
+					v-slot="{color}"
+					:percent="getTotalProgress(item.totalCut, item.totalCount)"
+				>
+					<v-progress-linear
+						rounded
+						:color="color"
+						:model-value="getTotalProgress(item.totalCut, item.totalCount)"
+					></v-progress-linear>
+				</LogicProgressColor>
+				<div>({{ item.totalCut }}/{{ item.totalCount }})</div>
+			</v-sheet>
 		</template>
-
+		<template #item.action="{item}">
+			<UtilGroupAction
+				:item="item"
+				:lists="actions"
+			/>
+		</template>
 	</v-data-table>
 </template>
 
