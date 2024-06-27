@@ -24,7 +24,7 @@ const isWeightNetUpdateComputed = computed(() => {
 	if (entryCategoryMap.value && prop.id) {
 		return entryCategoryMap.value[prop.id]?.isWeightNetUpdate;
 	}
-	return '';
+	return false;
 })
 </script>
 <template>
