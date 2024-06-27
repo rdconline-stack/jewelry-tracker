@@ -14,14 +14,8 @@ const entryFormData = ref<any>({
     remark: null,
     description: ''
 });
-const entryCategory = computed(() => {
-    const map = useState<any>('entryCategoryMap')?.value;
-    return entryFormData.value.categoryId && map? map[entryFormData.value.categoryId] : {};
-});
-
 provide('entryFormData', entryFormData);
 provide('entryDetails', entryDetails);
-provide('entryCategory', entryCategory);
 
 /*
     UTILITY ACTION DATA
@@ -45,14 +39,14 @@ const pickingItem = ref<any>({
 const onPickItem = (item: any) => {
     pickingItem.value.infoItem = item;
     pickingItem.value.jewelryId = item.id;
-    pickingItem.value.weightInit = item.initWeight;
     pickingItem.value.weightSpare = 0;
-    pickingItem.value.weightJeweller = pickingItem.value.weightInit;
-    pickingItem.value.weightUpdate = (item.updatedWeight || item.initWeight);
-    pickingItem.value.weightNetUpdate = (item.updatedWeight || item.initWeight);
+    pickingItem.value.weightInit = item.updatedWeight;
+    pickingItem.value.weightJeweller = pickingItem.value.updatedWeight;
+    pickingItem.value.weightUpdate = item.updatedWeight;
+    pickingItem.value.weightNetUpdate = item.updatedWeight;
     entryFormData.value.materialCode = pickingItem.value.materialCode;
     entryFormData.value.netLevel = pickingItem.value.netLevel;
-    entryDetails.value.push({...pickingItem.value});
+    entryDetails.value.push(pickingItem.value);
     pickDialog.value = true;
 }
 const weightRules = [
@@ -185,7 +179,7 @@ onUpdated(() => {
     >
         <v-card>
             <v-card-title>{{pickingItem?.infoItem?.code}}</v-card-title>
-            <div class="pa-5">
+            <div class="pa-5" v-if="entryFormData.categoryId">
                 <div class="d-flex justify-space-between ga-2">
                     <v-sheet width="300">
                         <v-text-field
@@ -207,7 +201,7 @@ onUpdated(() => {
                     </v-sheet>
                     <UtilImage :dialog="true" :src="pickingItem?.infoItem?.avatarUrl" :width="200" :height="150"/>
                 </div>
-                <LogicEntryCategory :id="entryFormData?.entryCategoryId" #="{isWeightNetUpdate}">
+                <LogicEntryCategory :id="entryFormData.categoryId" #="{isWeightNetUpdate}">
                     <div class="d-flex justify-space-between ga-5 pt-5">
                         <v-text-field
                             :label="$t('weightReturnFromJeweller')"
@@ -218,7 +212,7 @@ onUpdated(() => {
                             hide-spin-buttons
                             @focusin="$event.target.select()"
                             :rules="weightRules"
-                            v-model="pickingItem.weightUpdate "
+                            v-model="pickingItem.weightUpdate"
                             @update:model-value="onWeightUpdateChange($event, isWeightNetUpdate)"
                         >
                         </v-text-field>
