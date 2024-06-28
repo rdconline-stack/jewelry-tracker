@@ -42,7 +42,7 @@ const actions = computed(() => {
 				<slot name="top"></slot>
 				<template v-for="action in actions">
 					<v-list-item
-						class="text-body-2 font-weight-bold"
+						class="text-body-2 font-weight-bold border-b"
 						v-show="!action.covering"
 						:disabled="action.disabled"
 						@click="action.onChange(item)"
@@ -54,7 +54,6 @@ const actions = computed(() => {
 							<v-icon>{{ action.icon }}</v-icon>
 						</template>
 					</v-list-item>
-					<v-divider></v-divider>
 				</template>
 				<slot name="bottom"></slot>
 			</v-list>
