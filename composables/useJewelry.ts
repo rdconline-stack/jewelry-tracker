@@ -5,6 +5,14 @@ export const useJewelry = () => {
         {value: false, title: 'គ្រឿងជួសជុល'},
         {value: true, title: 'គ្រឿងផលិត'}
     ];
+    const listObtainableToCast = async (forceFetch: boolean = false) => {
+        const listObtainableList = ref<any[]>([]);
+        const data = await useAuthFetch('/api/jewelry/available_for_casting', {key: 'availableForCasting'});
+        if (data){
+            listObtainableList.value = data
+        }
+        return listObtainableList.value;
+    }
     const list = async (filter: any): Promise<PaginatedData<any>> => {
         // @ts-ignore
         return await useAuthFetch<PaginatedData<any>>('/api/jewelry_list', {
@@ -38,6 +46,7 @@ export const useJewelry = () => {
         categories,
         categoryMap: useState<any[]>('jewelryCategories'),
         list,
+        listObtainableToCast,
         upsert
     });
 }
