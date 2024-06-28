@@ -74,7 +74,7 @@ onMounted(async () => {
                         <table class="w-100">
                             <tr>
                                 <th>Nº</th>
-                                <th>រូបភាព</th>
+                                <th>រូបភាព (x{{details.length}})</th>
                                 <th>ពត៏មានគ្រឿង</th>
                                 <th>ទម្ងន់ផ្តល់អោយជាង</th>
                                 <th>ទទួលបាន</th>
@@ -117,7 +117,7 @@ onMounted(async () => {
                                             </div>
                                             <div >
                                                 <span >ទម្ងន់៖ <b class="text-body-1">{{ item.weightInit }}</b>&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                                                <span >សល់៖ </span><b class="text-body-1">{{ item.weightSpare }}</b>
+<!--                                                <span >សល់៖ </span><b class="text-body-1">{{ item.weightSpare }}</b>-->
                                             </div>
 <!--                                            <div v-if="variant === 'detail'">-->
 <!--                                                <span class="text-caption">{{ item.notes[0]?.description }}</span>-->
