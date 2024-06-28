@@ -1,5 +1,9 @@
 {
   "en": {
+    "canAddOnlyMaterial": "Can Add Only Material",
+    "orderNumber": "Order Number",
+    "deleteCasted": "Cancel Casted",
+    "acceptCast": "Accept Cast",
     "wax": "Wax",
     "estimate": "Estimate",
     "actual": "Actual",
@@ -217,6 +221,10 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "canAddOnlyMaterial": "អាចបញ្ជូលសម្រាប់តែទឹក",
+    "orderNumber": "បញ្ជីកម្ម៉ង់",
+    "deleteCasted": "លុបចាក់ពុម្ភ",
+    "acceptCast": "ទទួលចាក់ពុម្ភ",
     "weightUseCast": "សម្រាប់ចាក់",
     "weightCasted": "ចាក់រួច",
     "weightAfterCut": "បន្ទាប់កាត់",
@@ -371,6 +379,7 @@
     "weightSpare": "ទម្ងន់នៅសល់",
     "weightJeweller": "ទម្ងន់អោយជាង",
     "weightUpdate": "ទម្ងន់កែប្រែ",
+    "short": "ខ្លី",
     "close": "បិទ",
     "closableNote": "កញ្ចប់ការងារមិនអាចកែប្រែបានទេ ប្រសិនបើមានគ្រឿងណាមួយដែលមានពត៌មានដកចេញពីជាង",
     "remove": "ដកចេញ",

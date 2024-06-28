@@ -344,7 +344,7 @@ defineExpose({
 				/>
 			</template>
 			<template #item.totalProgress="{item}">
-				<v-sheet>
+				<v-sheet @click="$emit('viewDetail', item.entryNumber)">
 					<LogicProgressColor
 						v-slot="{color}"
 						:percent="getTotalProgress(item.totalProgress, item.totalCount)"
