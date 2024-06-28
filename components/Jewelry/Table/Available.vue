@@ -120,7 +120,7 @@ onMounted(() => {
         <template #item.photo="{item}">
             <div class="d-flex flex-row justify-center my-1">
                 <UtilPhotos
-                    :src="item.samplePhotos"
+                    :src="`${(item.samplePhotos || []).join(';')};${item.avatarUrl}`"
                     :height="80"
                     :width="130"
                 />
