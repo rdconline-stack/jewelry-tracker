@@ -2,12 +2,14 @@
 
 import type {Action} from "~/types/action";
 import type {Header} from "~/types/type";
+import { UseClipboard } from '@vueuse/components'
 import {reasons} from "~/types/reason";
 import UtilAskToDelete from "~/components/Util/AskToDelete.vue";
 import UtilFreezeItem from "~/components/Util/FreezeItem.vue";
 import EntryReturn from "~/components/Entry/Return/index.vue";
 import EntryNote from "~/components/Entry/Note/index.vue";
 
+defineEmits(['viewEntry']);
 const itemsPerPage = ref(25);
 const filter = inject('entryFilter');
 const serverPagination = ref<any>({});
@@ -340,7 +342,11 @@ defineExpose({
         </template>
         <template #item.entryInfo="{item}">
             <div>
-                <div>{{ $t('entryNumber') }}៖ <b>{{ item.entryNumber }}</b></div>
+                <div>
+                    {{ $t('entryNumber') }}៖
+                    <a href="#" @click="$emit('viewEntry', item.entryNumber)"
+                       class="font-weight-bold">{{ item.entryNumber }}</a>
+                </div>
                 <div>{{ $t('entryType') }}៖
                     <LogicEntryCategory
                             :id="item.entryCategoryId"
@@ -370,7 +376,18 @@ defineExpose({
                         inline
                         v-model="item.isFrozen"
                 >
-                    <div class="font-weight-bold text-indigo">{{ item.jewelryCode }}</div>
+                    <UseClipboard  v-slot="{copy, copied}" :source="item.jewelryCode">
+                        <div class="font-weight-bold text-indigo" >
+                            {{ item.jewelryCode }}
+                            <v-btn
+                                variant="text"
+                                :icon="copied ? 'mdi-clipboard-check':'mdi-clipboard-outline'"
+                               @click="copy()"
+                                size="small"
+                                density="compact"
+                            />
+                        </div>
+                    </UseClipboard>
                 </v-badge>
                 <UtilMaterialView
                         :code="item.materialCode"
