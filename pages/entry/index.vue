@@ -38,7 +38,15 @@ const tables = [
     {
         title: $t('entryDetail'),
         value: EntryDetail,
-        events: {}
+        events: {
+            viewEntry: (entryNumber: string) => {
+                tableComponent.value = EntryTable;
+                filter.value.search = entryNumber;
+                setTimeout(() => {
+                    onSearch();
+                }, 500);
+            }
+        }
     }
 ];
 const onChangeComponent = (i: number) => {
