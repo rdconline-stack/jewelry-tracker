@@ -4,11 +4,13 @@ interface Props {
     width?: number;
     elevation?: number;
     showMaterial?: boolean;
-    dialogImage?: boolean
+    dialogImage?: boolean;
+	hideWeight?: boolean;
 }
 withDefaults(defineProps<Props>(),{
     showMaterial: true,
-    dialogImage: false
+    dialogImage: false,
+	hideWeight: false
 })
 </script>
 
@@ -29,7 +31,7 @@ withDefaults(defineProps<Props>(),{
         <div class="d-flex flex-column align-start ga-1 flex-fill">
             <div class="font-weight-bold text-indigo">{{ item.jewelryCode }} {{item.code}}</div>
             <div v-if="item.grade || item.size">{{ $t('grade') }} &{{$t('size')}}៖<strong>{{ item.grade }}-{{ item.size }}</strong></div>
-            <div>{{ $t('weightInit') }}៖ <b>{{ item?.weightInit }}</b> <b v-if="item.initWeight">{{item.initWeight}}</b></div>
+            <div v-if="!hideWeight">{{ $t('weightInit') }}៖ <b>{{ item?.weightInit }}</b> <b v-if="item.initWeight">{{item.initWeight}}</b></div>
             <div v-if="showMaterial">
                 <UtilMaterialView
                     size="small"

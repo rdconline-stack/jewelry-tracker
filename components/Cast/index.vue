@@ -5,8 +5,18 @@ import {statuesWax} from "~/types/utilities-filter";
 import {getTotalProgress} from "~/types/util";
 import type {GroupAction} from "~/types/action";
 
+import {UtilAskToDelete} from "#components";
+import {CastFormAccept} from "#components";
+
+
 const filterState = useState('filterCasting');
 const loading = defineModel<boolean>();
+const dialog = ref(false);
+const componentType = shallowRef();
+const propAndEvent = shallowRef({
+	prop: {},
+	event: {}
+})
 const headers = ref<Header[]>([
 	{
 		title: $t('index'),
@@ -120,10 +130,98 @@ const headers = ref<Header[]>([
 const actions: GroupAction<ListCast>[] = [
 
 	{
+		title: $t('transaction'),
+		icon: 'mdi-transit-connection',
+		onChange(item: ListCast) {
+			console.log(item)
+		}
+	},
+	{
 		title: $t('print'),
 		icon: 'mdi-printer',
 		onChange(item: ListCast) {
 			console.log(item)
+		}
+	},
+	{
+		title: $t('delete'),
+		icon: 'mdi-delete-clock',
+		cover(item: ListCast) {
+			return (item.status === 'casted' || item.status === 'cut' || item.status === 'deleted')
+		},
+		onChange(item: ListCast) {
+			componentType.value = UtilAskToDelete;
+			propAndEvent.value = {
+				prop: {
+					type: 'error',
+					text: $t('areYouSure') + $t('delete') + '?' + ' ' + item.entryNumber
+				},
+				event: {
+					confirm: onCancel(item),
+					disprove: () => {
+						dialog.value = false
+					}
+				}
+			}
+			dialog.value = true
+		}
+	},
+	{
+		title: $t('deleteCasted'),
+		icon: 'mdi-fire-alert',
+		cover(item: ListCast) {
+			return (item.status === 'setupWax' || item.status === 'deleted')
+		},
+		disable(item: ListCast) {
+			return (item.status === 'cut')
+		},
+		onChange(item: ListCast) {
+			componentType.value = UtilAskToDelete;
+			propAndEvent.value = {
+				prop: {
+					type: 'error',
+					text: $t('areYouSure') + $t('delete') + '?' + ' ' + item.entryNumber
+				},
+				event: {
+					confirm: onCancel(item),
+					disprove: () => {
+						dialog.value = false
+					}
+				}
+			}
+			dialog.value = true
+		}
+	},
+	{
+		title: $t('edit'),
+		icon: 'mdi-pencil-box-outline',
+		cover(item: ListCast) {
+			return (item.status === 'casted' || item.status === 'cut' || item.status === 'deleted')
+		},
+		onChange(item: ListCast) {
+			console.log(item)
+		}
+	},
+	{
+		title: $t('acceptCast'),
+		icon: 'mdi-arrow-down-circle',
+		cover(item: ListCast) {
+			return (item.status === 'casted' || item.status === 'cut' || item.status === 'deleted')
+		},
+		onChange(item: ListCast) {
+			componentType.value = CastFormAccept;
+			propAndEvent.value = {
+				prop: {
+					item: item
+				},
+				event: {
+					close: (event: any) => {
+						console.log(event);
+						dialog.value  = false
+					}
+				}
+			}
+			dialog.value = true
 		}
 	},
 ]
@@ -132,7 +230,9 @@ const statusMap = ref<any>({})
 statuesWax.map((item: any) => {
 	statusMap.value[item.value] = item;
 })
+const selectedItem = ref<ListCast>()
 const serverItems = ref<ListCast[]>([]);
+
 const fetchItem = async () => {
 	loading.value = true;
 	const res = await useCast().listCast();
@@ -143,6 +243,14 @@ const fetchItem = async () => {
 }
 const detail = (item: ListCast) => {
 	console.log('Cast List:', item)
+}
+const onCancel = (item: ListCast) => {
+	console.log('Ask to deleted?', item);
+	dialog.value = false;
+	console.log(dialog.value)
+}
+const onCancelCast = (item: ListCast) => {
+	console.log('Ask to cancel cast?', item);
 }
 defineExpose({
 	fetchItem
@@ -263,6 +371,7 @@ defineExpose({
 				rounded
 				append-icon="mdi-playlist-star"
 				:text="$t('detail')"
+				@click="detail(item)"
 			></v-btn>
 			<v-sheet class="text-caption pt-1 d-flex flex-row align-center ga-1">
 				<LogicProgressColor
@@ -285,6 +394,17 @@ defineExpose({
 			/>
 		</template>
 	</v-data-table>
+	<v-dialog
+		v-model="dialog"
+		persistent
+		width="auto"
+	>
+		<component
+			:is="componentType"
+			v-bind="propAndEvent.prop"
+			v-on="propAndEvent.event"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped>

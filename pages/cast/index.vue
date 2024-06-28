@@ -22,6 +22,8 @@ const createWax = () => {
 	})
 }
 useAsyncData('staffs', async ()=> await useStaff().list());
+useAsyncData('customers', async ()=> await useCustomer().list());
+useAsyncData('groups', async ()=> await useCustomer().groupList());
 </script>
 
 <template>

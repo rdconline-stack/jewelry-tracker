@@ -15,7 +15,7 @@ export const statuesWax = [
         icon: 'mdi-content-cut',
         title: $t('haveBeenCut'),
         value: 'cut',
-        color: 'indigo-darken-4'
+        color: 'green-darken-1'
     },
     {
         icon: 'mdi-delete-outline',
