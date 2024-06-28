@@ -427,6 +427,13 @@
     "stage.cleaning": "ផ្នែកសំអាត",
     "stage.assembling": "ផ្នែកតម្លើង",
     "stage.setting": "ផ្នែកដាំ",
-    "stage.finishing": "ផ្នែកបញ្ចប់"
+    "stage.finishing": "ផ្នែកបញ្ចប់",
+    "wax": "ជ័រ",
+    "estimate": "ប្រហែល",
+    "actual": "ជាក់ស្តែង",
+    "result": "រួចរាល់",
+    "clean": "សម្អាត",
+    "shake": "ក្រឡុក",
+    "root": "ដើម"
   }
 }

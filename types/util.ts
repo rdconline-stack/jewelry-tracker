@@ -42,6 +42,7 @@ export const calculatePercent = (value: number, total: number, toFixed?: number)
         calculate,
     }
 };
+export const getTotalProgress = (finished: number, total: number) =>  (finished / total) * 100;
 export const colorWarn = (percent: number) => {
     if (percent < 1.5) {
         return 'success';
@@ -60,6 +61,8 @@ export const total = (values: any) => {
 type Enumerate<N extends number, Acc extends number[] = []> = Acc['length'] extends N
     ? Acc[number]
     : Enumerate<N, [...Acc, Acc['length']]>
+export type IntRange<F extends number, T extends number> = Exclude<Enumerate<T>, Enumerate<F>>
+
 
 
 

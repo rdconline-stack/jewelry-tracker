@@ -2,8 +2,19 @@ export interface Action {
     title: string;
     icon: string;
     disableState?: string;
+    disable?(item: any): boolean;
     enableState?: string;
+    enable?(item: any): boolean;
     showState?: string;
     coverState?: string | undefined;
-    onChange(item: any): void;
+    onChange(item: any): void
+}
+export interface GroupAction<T> {
+    title: string;
+    icon: string;
+    disable?(item: T): boolean | undefined;
+    enable?(item: T): boolean | undefined;
+    show?(item: T): boolean | undefined;
+    cover?(item:T):boolean | undefined;
+    onChange(item: T): void
 }

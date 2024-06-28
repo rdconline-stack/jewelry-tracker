@@ -21,7 +21,7 @@ const createWax = () => {
 		name: 'cast-create'
 	})
 }
-useAsyncData('staffs', ()=> useStaff().list());
+useAsyncData('staffs', async ()=> await useStaff().list());
 </script>
 
 <template>

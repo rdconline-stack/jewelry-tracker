@@ -36,6 +36,9 @@ defineProps<Props>();
 					>
 						<template #prepend>
 							{{ action.title }}
+							<div v-if="action.disable">
+								{{action.disable(item)}}
+							</div>
 						</template>
 						<template #append>
 							<v-icon>{{ action.icon }}</v-icon>

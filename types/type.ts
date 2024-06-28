@@ -84,5 +84,5 @@ export type Staff = {
 };
 export type MaterialLevel ={
     materialCode: string;
-    netLevel: IntRange<0, 100>
+    netLevel: IntRange<0, 101>
 }

@@ -225,8 +225,7 @@ onUpdated(() => {
                             hide-spin-buttons
                             @focusin="$event.target.select()"
                             :rules="weightRules"
-                            v-model="pickingItem.weightNetUpdate "
-                            :readonly="isWeightNetUpdate"
+                            v-model="pickingItem.weightNetUpdate"
                         >
                         </v-text-field>
 
