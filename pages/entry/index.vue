@@ -13,6 +13,7 @@ const filter = ref<any>({
     weight: null,
     onlyMe: true
 });
+const toggleSlide = ref(-1);
 provide('entryFilter', filter);
 const tableComponent = shallowRef<any>(EntryTable);
 const tableRef = ref();
@@ -61,6 +62,8 @@ onMounted(() => {
             <LogicEntryCategory v-slot="{categories}">
                 <v-slide-group
                     show-arrows
+                    mandatory
+                    v-model="toggleSlide"
                     @update:model-value="args => {
                     if(args >= 0) {
                         filter.categoryId = categories[args].id;
@@ -69,6 +72,20 @@ onMounted(() => {
                     }
                 }"
                 >
+                    <v-slide-group-item
+                        v-slot="{ isSelected, toggle }"
+                        selected-class="bg-success"
+                    >
+                        <v-btn
+                            class="ma-2"
+                            rounded
+                            @click="toggle"
+                            :value="-1"
+                            :color="isSelected ? 'primary' : ''"
+                        >
+                            {{ $t('all') }}
+                        </v-btn>
+                    </v-slide-group-item>
                     <v-slide-group-item
                         v-for="ec in categories"
                         :key="`ec${ec.id}`"
