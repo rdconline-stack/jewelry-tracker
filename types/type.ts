@@ -83,6 +83,6 @@ export type Staff = {
     jewelryIds?: number[];
 };
 export type MaterialLevel ={
-    materialCode: string;
-    netLevel: IntRange<0, 101>
+    materialCode: string | null;
+    netLevel: IntRange<0, 101> | null;
 }

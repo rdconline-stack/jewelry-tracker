@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type {Header} from '~/types/type';
-import {useDebounceFn} from "@vueuse/core";
+import {netLevels} from "~/types/util";
 
 const prop = defineProps<{
 	selectedItems?: any[]
@@ -55,8 +55,12 @@ const headers = ref<Header[]>([
 ])
 const loading = ref(false);
 const filter = ref<any>({
+	materialCode: null,
+	netLevel: null,
 	search: null
-})
+});
+const materials = useState<any[]>('materials');
+const levels = netLevels;
 const serverItems = ref<any[]>();
 const fetchItem = async () => {
 	loading.value = true;
@@ -66,7 +70,25 @@ const fetchItem = async () => {
 	}
 	loading.value = false
 }
-const debounceFetch = useDebounceFn(fetchItem, 800);
+
+const filterData = computed(() => {
+	let filterItems = serverItems.value || [];
+	if (filter.value.search) {
+		filterItems = filterItems
+			.filter(fi => {
+				return fi.code
+					.toLowerCase()
+					.includes(filter.value.search.toLowerCase().toLocaleString().trim())
+			});
+	}
+	if (filter.value.materialCode) {
+		filterItems = filterItems.filter(fi => fi.materialCode === filter.value.materialCode);
+	}
+	if (filter.value.netLevel) {
+		filterItems = filterItems.filter(fi => fi.netLevel === filter.value.netLevel);
+	}
+	return filterItems;
+})
 const selectToUse = (item: any) => {
 	emit('selected', item)
 }
@@ -80,35 +102,73 @@ const disabled = (selected: any) => {
 	}
 	return false
 }
+onMounted(async () => {
+	await fetchItem();
+})
+
+const clearFilter = () => {
+	filter.value.search = null;
+	filter.value.netLevel = null
+	filter.value.materialCode = null
+}
 </script>
 
 <template>
 	<v-data-table-virtual
 		fixed-header
 		width="auto"
+		hover
 		:headers="headers"
 		:height="$vuetify.display.height - 160"
-		:items="serverItems"
+		:items="filterData"
 		:loading="loading"
-		hover
 	>
 		<template #top>
 			<div class="pa-2 d-flex flex-row align-center ga-2">
+				<v-sheet width="220">
+					<v-select
+						prepend-inner-icon="mdi-water-opacity"
+						variant="outlined"
+						:label="$t('material')"
+						density="comfortable"
+						:items="materials"
+						item-value="code"
+						hide-details
+						v-model="filter.materialCode"
+						clearable
+						:readonly="loading"
+					></v-select>
+				</v-sheet>
+				<v-sheet width="150">
+					<v-select
+						suffix="%"
+						variant="outlined"
+						:label="$t('netLevel')"
+						density="comfortable"
+						:items="levels"
+						hide-details
+						v-model="filter.netLevel"
+						clearable
+						:readonly="loading"
+					></v-select>
+				</v-sheet>
 				<v-text-field
 					:placeholder="$t('search')"
 					variant="outlined"
 					density="comfortable"
 					hide-details
-					v-model="filter.search"
-					@update:model-value="debounceFetch"
+					v-model.lazy="filter.search"
+					clearable
+					:readonly="loading"
 				/>
 				<v-btn
-					variant="flat"
-					icon="mdi-magnify"
-					:loading="loading"
-					:disabled="loading"
-					@click="fetchItem"
+					:text="$t('clean')"
+					variant="tonal"
+					color="warning"
+					append-icon="mdi-restart"
+					@click="clearFilter"
 				/>
+
 			</div>
 			<v-divider></v-divider>
 		</template>
@@ -158,9 +218,10 @@ const disabled = (selected: any) => {
 		</template>
 		<template #item.action="{item}">
 			<v-btn
-				elevation="4"
+				:elevation="disabled(item) ? 0 : 3"
+				:variant="disabled(item) ? 'tonal' : 'elevated'"
 				:disabled="disabled(item)"
-				:text="$t('pick')"
+				:text="disabled(item) ? $t('picked') : $t('pick')"
 				@click="selectToUse(item)"
 			/>
 		</template>
