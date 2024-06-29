@@ -44,7 +44,10 @@ export const calculatePercent = (value: number, total: number, toFixed?: number)
 };
 export const getTotalProgress = (finished: number, total: number) =>  (finished / total) * 100;
 export const colorWarn = (percent: number) => {
-    if (percent < 1.5) {
+    if (percent < 0) {
+        return 'indigo';
+    }
+    else if (percent < 1.5) {
         return 'success';
     } else if (percent < 3) {
         return 'primary';

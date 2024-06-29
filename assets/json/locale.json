@@ -1,5 +1,12 @@
 {
   "en": {
+    "weightEstimate": "Weight Estimate",
+    "weightWax": "Weight Wax",
+    "byCast": "By Cast",
+    "byManually": "By Manually",
+    "castNumber": "Cast Nº",
+    "picked": "Picked",
+    "emptyList": "Empty List!",
     "canAddOnlyMaterial": "Can Add Only Material",
     "orderNumber": "Order Number",
     "deleteCasted": "Cancel Casted",
@@ -96,6 +103,7 @@
     "fix": "Fix",
     "group": "Group",
     "cannotBiggerThan": "Can not bigger than",
+    "cannotSmallerThan": "Can not smaller than",
     "needBiggerThan": "Have to bigger than",
     "needToFill": "Need to fill",
     "addJewelryFixType": "Create Fix Type",
@@ -224,6 +232,13 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "weightEstimate":"ទម្ងន់ប្រហែល",
+    "weightWax": "ទម្ងន់ជ័រ",
+    "byCast": "ចាក់ពុម្ភ",
+    "byManually": "ដោយដៃ",
+    "castNumber": "លេខពុម្ភ",
+    "picked": "បានរើស",
+    "emptyList": "បញ្ជីទទេរ",
     "canAddOnlyMaterial": "អាចបញ្ជូលសម្រាប់តែទឹក",
     "orderNumber": "បញ្ជីកម្ម៉ង់",
     "deleteCasted": "លុបចាក់ពុម្ភ",
@@ -314,6 +329,7 @@
     "fix": "ជួសជុល",
     "group": "ក្រុម",
     "cannotBiggerThan": "មិនអាចធំជាង",
+    "cannotSmallerThan": "មិនអាចតូចជាង",
     "needBiggerThan": "ត្រូវការធំជាង",
     "needToFill": "ត្រុវការបំពេញ",
     "addJewelryFixType": "បន្ថែមគ្រឿងជួសជុល",

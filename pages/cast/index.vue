@@ -21,6 +21,7 @@ const createWax = () => {
 		name: 'cast-create'
 	})
 }
+useAsyncData('materials', async ()=> await useMaterial().list());
 useAsyncData('staffs', async ()=> await useStaff().list());
 useAsyncData('customers', async ()=> await useCustomer().list());
 useAsyncData('groups', async ()=> await useCustomer().groupList());

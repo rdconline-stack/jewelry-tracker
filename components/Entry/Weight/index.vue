@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {colorWarn} from "~/types/util";
+
 interface Props {
     weightInit?: number;
     weightComplement?: number;
@@ -8,6 +10,8 @@ interface Props {
     weightAdded?: number;
     weightRemaining?: number;
     weightLoss?: number;
+    weightLossNet?: number;
+    weightLossEstimate?: number;
     isBalance?: boolean;
     hideBalance?: boolean;
 	width?: number;
@@ -18,7 +22,12 @@ const props = withDefaults(defineProps<Props>(), {
 	width: 350
 });
 const color = computed(() => {
-    return props.weightUpdate ? ((props.weightLoss ?? 0) > 0 ? 'error': (props.weightLoss ?? 0) < 0 ? 'warning' : 'success'): 'warning'
+    const net = props.weightLoss / props.weightInit * 100;
+    return props.weightUpdate ? colorWarn(net): 'info'
+});
+const colorEstimate = computed(() => {
+    const net = props.weightLossEstimate / props.weightInit * 100;
+    return props.weightUpdate ? colorWarn(net): 'info'
 });
 </script>
 
@@ -53,8 +62,18 @@ const color = computed(() => {
                 <div
                     class="d-flex justify-space-between"
                 >
-                    <span>{{weightUpdate ? (weightLoss ?? 0) >= 0 ? $t('loss') : $t('over') : $t('undefined')}}</span>
-                    <b v-if="weightUpdate">{{Math.abs(weightLoss ?? 0).toFixed(1)}}</b>
+                    <span>{{weightUpdate ? (weightLoss ?? 0) >= 0 ? $t('loss') : $t('over') : ''}} {{weightLossEstimate ? $t('estimate') : ''}}</span>
+                    <b v-if="weightUpdate && !weightLossEstimate">
+                        {{Math.abs(weightLoss ?? 0).toFixed(1)}}
+                        &nbsp;({{ useUtil().percentage(weightLossNet, 2, true) }})
+                    </b>
+                    <b
+                        v-else-if="weightUpdate"
+                        :class="weightLossEstimate > 0 ? 'text-error' : 'text-indigo'"
+                    >
+                        {{Math.abs(weightLossEstimate ?? 0).toFixed(1)}}
+                        &nbsp;({{ useUtil().percentage(useUtil().getNet(weightLossEstimate, weightInit)) }})
+                    </b>
                 </div>
             </v-alert>
         </div>

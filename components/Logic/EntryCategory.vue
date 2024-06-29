@@ -1,7 +1,14 @@
 <script setup lang="ts">
 const prop = defineProps<{id?: number}>()
-const entryCategories = useState<any[]>('entryCategories');
-const entryCategoryMap = useState<any>('entryCategoryMap');
+const {data:entryCategories} = await useAsyncData(
+    'entryCategories',
+    async () => (await useEntryCategory().list()).value
+);
+const {data:entryCategoryMap} = await useAsyncData(
+    'entryCategoryMap',
+    async () => (await useEntryCategory().map()).value
+);
+//useState<any>('entryCategoryMap');
 const titleComputed = computed(() => {
 	if (entryCategoryMap.value && prop.id) {
 		return entryCategoryMap.value[prop.id]?.title;

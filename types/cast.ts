@@ -15,8 +15,19 @@ type Weight = {
     weightActual: number | null;
     weightResult: number | null;
     weightClean: number | null;
-    weightShake:number | null;
+    weightShake: number | null;
     weightRoot: number | null;
     weightJewelry: number | null;
 }
+
+type Wax = {
+    type: 'byCast' | 'byManually' | null
+    waxingDetails: number[];
+    remark: IntRange<0, 100> | null;
+    photoUrls: string | null;
+    weightWax: number | null;
+    weightEstimate: number | null;
+    note?: string | null;
+}
+export type WaxSubmit = Wax & MaterialLevel;
 export type ListCast = Cast & Weight & Util & MaterialLevel;
