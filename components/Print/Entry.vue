@@ -6,7 +6,6 @@ const prop = defineProps<{
     item: any;
 }>();
 const emit = defineEmits(['close']);
-const categoryEntryById = ref<any>({});
 const customerById = ref<any>();
 const loading = ref(false);
 const details = ref<any>();
@@ -23,7 +22,6 @@ const print = () => {
 }
 onMounted(async () => {
     customerById.value = (await useCustomer().map()).value;
-    categoryEntryById.value = (await useEntryCategory().map()).value;
     await fetchEntry();
 })
 </script>
@@ -69,7 +67,11 @@ onMounted(async () => {
                             </div>
                         </v-sheet>
                     </div>
-                    <h3 class="text-capitalize text-center">{{ categoryEntryById[item?.categoryId]?.title }}</h3>
+                    <h3 class="text-capitalize text-center">
+                        <LogicEntryCategory :id="item?.categoryId" #="{title}">
+                            {{ title }}
+                        </LogicEntryCategory>
+                    </h3>
                     <div class="mt-2">
                         <table class="w-100">
                             <tr>

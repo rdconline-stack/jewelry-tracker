@@ -333,14 +333,8 @@ defineExpose({
 			</template>
 			<template #item.weightInit="{item}">
 				<EntryWeight
-					:init="item.weightInit"
-					:complement="item.weightComplement"
-					:spare="item.weightSpare"
-					:added="item.weightAdded"
-					:jeweller="item.weightJeweller"
-					:remaining="item.weightRemaining"
-					:update="item.weightUpdate"
-					:is-balance="false"
+					v-bind="item"
+                    class="my-1"
 				/>
 			</template>
 			<template #item.totalProgress="{item}">
