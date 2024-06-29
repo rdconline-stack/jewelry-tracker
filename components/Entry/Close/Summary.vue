@@ -13,16 +13,15 @@ const uploadedImage = (event: any) => {
 </script>
 
 <template>
-	<div class="d-flex flex-row align-center pa-2 ga-2 h-auto" v-if="detail">
+	<div class="d-flex flex-row align-center px-2 ga-5 h-auto" v-if="detail">
 		<div>
 			<UtilPhotos
-                v-if="detail.photoUrls"
 				:width="200"
 				:height="160"
 				:src="detail.photoUrls.split(';')"
 			/>
 		</div>
-		<div class="d-flex flex-column ">
+		<v-sheet class="d-flex flex-column " width="300">
 			<div class="text-body-2 font-weight-bold">
 				{{ detail.entryNumber }}
 				<LabelCategory
@@ -46,27 +45,20 @@ const uploadedImage = (event: any) => {
 				format="DD/MM/YYYY hh:mm"
 				:show-day="true"
 			/>
-		</div>
-		<div class="d-flex ga-2 flex-column">
-
-			<EntryWeight
-				:init="detail.weightInit"
-				:spare="detail.weightSpare"
-				:added="detail.weightAdded"
-				:jeweller="detail.weightJeweller"
-				:remaining="detail.weightRemaining"
-				:update="detail.weightUpdate"
-				:is-balance="true"
-			/>
-			<v-textarea
-				rows="2"
-				density="compact"
-				:label="$t('note')"
-				variant="outlined"
-				hide-details
-				v-model="submitData.note.description"
-			></v-textarea>
-		</div>
+		</v-sheet>
+        <EntryWeight
+            v-bind="detail"
+        />
+		<v-sheet width="300">
+            <v-textarea
+                rows="4"
+                density="compact"
+                :label="$t('note')"
+                variant="outlined"
+                hide-details
+                v-model="submitData.note.description"
+            ></v-textarea>
+		</v-sheet>
 		<UtilViewUpload
 			:width="200"
 			:height="160"

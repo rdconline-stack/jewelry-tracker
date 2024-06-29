@@ -1,42 +1,63 @@
 <script setup lang="ts">
 interface Props {
-    init?: number;
-    complement?: number;
-    spare?: number;
-    jeweller?: number;
-    update?: number;
-    added?: number;
-    remaining?: number;
+    weightInit?: number;
+    weightComplement?: number;
+    weightSpare?: number;
+    weightJeweller?: number;
+    weightUpdate?: number;
+    weightAdded?: number;
+    weightRemaining?: number;
+    weightLoss?: number;
     isBalance?: boolean;
     hideBalance?: boolean;
 	width?: number;
 }
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
     hideBalance: false,
-	width: 260
+	width: 350
+});
+const color = computed(() => {
+    return props.weightUpdate ? ((props.weightLoss ?? 0) > 0 ? 'error': (props.weightLoss ?? 0) < 0 ? 'warning' : 'success'): 'warning'
 });
 </script>
 
 <template>
-    <v-card :width="width" height="70" elevation="3" class="text-body-2">
+    <v-card :width="width" min-height="70" elevation="3" class="text-body-2">
         <v-row align="center" class="ma-0 pa-0" dense>
             <v-col>
-                <div>{{ $t('init') }}៖ <b>{{ init }}</b> <b v-if="complement">(<span v-if="complement > 0">+</span> {{complement}})</b></div>
-                <div>{{ $t('spare') }}៖ <span class="text-error">{{ spare }}</span></div>
-                <div>{{ $t('jeweller') }}៖ {{ jeweller }}</div>
+                <div>💍{{ $t('init') }}៖ <b>{{ weightInit }}</b> <b v-if="weightComplement">(<span v-if="weightComplement > 0">+</span> {{weightComplement}})</b></div>
+                <div>💍{{ $t('spare') }}៖ <span class="text-error">{{ weightSpare }}</span></div>
+                <div>👷{{ $t('jeweller') }}៖ {{ weightJeweller }}</div>
             </v-col>
             <v-col class="d-flex flex-column text-left">
-                <div v-if="added != null">{{ $t('add') }}៖ <span>{{ added.toFixed(1) }}</span></div>
-                <div v-if="remaining != null">{{ $t('remain') }}៖ <span>{{ remaining.toFixed(1) }}</span></div>
-                <div v-if="!hideBalance">{{ $t('update') }}៖ <b v-if="update">{{ update.toFixed(1)  }}</b> <b v-else>?</b></div>
-                <div v-if="isBalance && update">{{ $t('balance') }}៖
+                <div v-if="weightAdded != null">✢ {{ $t('add') }}៖ <span>{{ weightAdded.toFixed(1) }}</span></div>
+                <div v-if="weightRemaining != null">🔸{{ $t('remnant') }}៖ <span>{{ weightRemaining.toFixed(1) }}</span></div>
+                <div v-if="!hideBalance">💍{{ $t('update') }}៖ <b v-if="weightUpdate">{{ weightUpdate.toFixed(1)  }}</b> <b v-else>?</b></div>
+                <div v-if="isBalance && weightUpdate">{{ $t('balance') }}៖
                     <b
-                        :class="update-init < 0 ? 'text-error' : 'text-indigo'"
-                    >{{ update - jeweller }}</b>
+                        :class="weightLoss > 0 ? 'text-error' : 'text-indigo'"
+                    >{{ weightLoss }}</b>
                 </div>
             </v-col>
         </v-row>
+        <v-divider></v-divider>
+        <div>
+            <v-alert
+                border="start"
+                :border-color="color"
+                :color="color"
+                density="compact"
+                variant="tonal"
+            >
+                <div
+                    class="d-flex justify-space-between"
+                >
+                    <span>{{weightUpdate ? (weightLoss ?? 0) >= 0 ? $t('loss') : $t('over') : $t('undefined')}}</span>
+                    <b v-if="weightUpdate">{{Math.abs(weightLoss ?? 0).toFixed(1)}}</b>
+                </div>
+            </v-alert>
+        </div>
     </v-card>
 </template>
 
