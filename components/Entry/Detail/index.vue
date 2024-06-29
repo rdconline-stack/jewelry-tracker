@@ -397,12 +397,7 @@ defineExpose({
         </template>
         <template #item.weight="{item}">
             <EntryWeight
-                    :init="item.weightInit"
-                    :jeweller="item.weightJeweller"
-                    :complement="item.weightComplement"
-                    :update="item.weightUpdate || item.weightInit"
-                    :spare="item.weightSpare"
-                    :is-balance="(item.weightInit == (item.weightJeweller + item.weightSpare))"
+                    v-bind="item"
             />
         </template>
         <template #item.photoFinished="{value}">

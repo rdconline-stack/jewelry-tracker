@@ -13,7 +13,7 @@ const filter = ref<any>({
     weight: null,
     onlyMe: true
 });
-const toggleSlide = ref(-1);
+const toggleSlide = ref(0);
 provide('entryFilter', filter);
 const tableComponent = shallowRef<any>(EntryTable);
 const tableRef = ref();
@@ -73,12 +73,12 @@ onMounted(() => {
                     mandatory
                     v-model="toggleSlide"
                     @update:model-value="args => {
-                    if(args >= 0) {
-                        filter.categoryId = categories[args].id;
-                    }else{
-                        filter.categoryId = null;
-                    }
-                }"
+                        if(args > 0) {
+                            filter.categoryId = categories[args - 1].id;
+                        }else{
+                            filter.categoryId = null;
+                        }
+                    }"
                 >
                     <v-slide-group-item
                         v-slot="{ isSelected, toggle }"
@@ -88,7 +88,6 @@ onMounted(() => {
                             class="ma-2"
                             rounded
                             @click="toggle"
-                            :value="-1"
                             :color="isSelected ? 'primary' : ''"
                         >
                             {{ $t('all') }}
