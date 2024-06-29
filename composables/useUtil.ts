@@ -20,9 +20,18 @@ export const useUtil = () => {
             orderDir: changeEvent.sortBy?.order || earlyFilter.orderDir
         }
     }
+    const percentage = (value: number | undefined, fixed: number = 2, abs: boolean = false) => {
+        const net = (value || 0) * 100;
+        return `${(abs ? Math.abs(net) : net).toFixed(fixed)}%`;
+    }
+    const getNet = (partValue: number | undefined, mainValue: number | undefined) => {
+        return (partValue || 0) / (mainValue || 1);
+    }
     return {
         handlePageChange,
         toUnderscoreCase,
-        toCamel
+        toCamel,
+        percentage,
+        getNet
     }
 }

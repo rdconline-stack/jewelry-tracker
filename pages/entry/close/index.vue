@@ -11,6 +11,7 @@ const height = ref<number>(380)
 const loading = ref(false);
 const tab = ref(2);
 const detail = ref<any>()
+const notes = ref<any[]>([]);
 const entryFindById = async () => {
     const data = await useEntry().findById({
         entryId: parseInt(<string>query.id)
@@ -21,6 +22,7 @@ const entryFindById = async () => {
 };
 onMounted(async () => {
     await entryFindById();
+    notes.value = await useEntry().entryNotes({entryId: parseInt(<string>query.id)})
 })
 const submitData = ref<any>({
     entryId: null,
@@ -102,9 +104,9 @@ const onSubmit = async () => {
                         :value="2"
                     >
                         <v-sheet border>
-                            <EntryCloseTransaction
-                                :height="height"
-                                :id="query.id"
+                            <EntryNote
+                                :item="detail"
+                                :notes="notes"
                             />
                         </v-sheet>
                     </v-window-item>

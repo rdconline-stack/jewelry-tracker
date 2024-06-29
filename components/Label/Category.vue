@@ -1,25 +1,27 @@
 <script setup lang="ts">
 interface Props {
-    id: Number;
+    id: number;
     size?: 'small'| 'default' | 'large';
 }
-
-const props = defineProps<Props>()
-const categoryMap = useState('entryCategoryMap');
-
+defineProps<Props>();
 </script>
 
 <template>
-    <v-chip
-        variant="elevated"
-        label
-        v-if="id"
-        class="font-weight-bold"
-        :size="size"
-        :text="categoryMap[id]?.title"
-        :append-icon="categoryMap[id]?.icon"
-        :color="categoryMap[id]?.color"
-    ></v-chip>
+    <LogicEntryCategory
+        :id="id"
+        #="{title, icon, color}"
+    >
+        <v-chip
+            variant="elevated"
+            label
+            v-if="id"
+            class="font-weight-bold"
+            :size="size"
+            :text="title"
+            :append-icon="icon"
+            :color="color"
+        ></v-chip>
+    </LogicEntryCategory>
 </template>
 
 <style scoped>
