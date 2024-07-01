@@ -1,20 +1,29 @@
 <script setup lang="ts">
 import type {StoneItem} from "~/components/Entry/Accessory/StoneItem.vue";
+import {useToNumber} from "@vueuse/core";
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
 	title?: string,
-	icon?: string
+	icon?: string,
+    stock?: boolean
 
 }>(), {
 	title: $t('calculateStoneWeight'),
-	icon: 'mdi-cached'
+	icon: 'mdi-cached',
+    stock: false
 });
 const emit = defineEmits(['calculated']);
 const shapes = useState<any[]>('stoneShape');
 const types = useState<any[]>('stoneTypes');
 const sizeCharts = useState<any[]>('sizeChart');
+const stoneStocks = useState<any[]>('stoneStocks');
+const availableStock = ref<any>({
+    stoneId: null,
+    quantity: 0
+});
 const foundToCompare = ref<any>()
 const stoneData = ref<StoneItem>({
+    stoneId: 0,
 	length: 0,
 	width: 0,
 	shape: 'round',
@@ -64,6 +73,14 @@ const updateStoneType = () => {
 }
 const findByLength = () => {
 	stoneData.value.width = 0;
+    const findWidth = stoneData.value.isWidthEqual ? stoneData.value.length : stoneData.value.width;
+    if(props.stock) {
+        const foundStock = (stoneStocks.value || [])
+                .find((item: any) => item.length == stoneData.value.length && item.width == findWidth)
+            || {id: null, quantity: 0};
+        availableStock.value = {...foundStock, stoneId: foundStock.id};
+        stoneData.value.stoneId = availableStock.value.stoneId;
+    }
 	if (stoneData.value.length && stoneData.value.isWidthEqual) {
 		const found = filteredByStoneType.value.find((item: any) => item.length == stoneData.value.length);
 		if (found) {
@@ -82,6 +99,14 @@ const findByLength = () => {
 	}
 }
 const findByWidth = () => {
+    const findWidth = stoneData.value.isWidthEqual ? stoneData.value.length : stoneData.value.width;
+    if(props.stock) {
+        const foundStock = (stoneStocks.value || [])
+                .find((item: any) => item.length == stoneData.value.length && item.width == findWidth)
+            || {id: null, quantity: 0};
+        availableStock.value = {...foundStock, stoneId: foundStock.id};
+        stoneData.value.stoneId = availableStock.value.stoneId;
+    }
 	if (stoneData.value.width) {
 		const found = filterAfterLength.value.find((item: any) => item.width == stoneData.value.width);
 		if (found) {
@@ -125,9 +150,18 @@ const validateWidthInput = computed(() => {
 	return (stoneData.value.isWidthEqual || !stoneData.value.stoneTypeId);
 })
 const submitCalculated = () => {
-	emit('calculated', stoneData.value)
+	emit('calculated', {
+        ...availableStock.value,
+        ...stoneData.value
+    })
 }
-
+onMounted(() => {
+    watchEffect(() => {
+        if(props.stock) {
+            useStone().listStock();
+        }
+    })
+})
 </script>
 
 <template>
@@ -206,9 +240,20 @@ const submitCalculated = () => {
 						suffix="P"
 						type="number"
 						v-model="stoneData.quantity"
+                        :rules="[
+                            v => (!!v && v > 0) || $t('required'),
+                            v => (!stock || useToNumber(v).value <= availableStock.quantity ) || ` <= ${availableStock.quantity}`,
+                        ]"
 						@update:model-value="updateQuantity"
 						@focusin="$event.target.select()"
-					></v-text-field>
+					>
+                        <template #append v-if="stock">
+                            <v-sheet class="text-caption" width="50">
+                                {{$t('stock')}}
+                                <b>{{useUtil().numberFormat(availableStock.quantity)}}</b>
+                            </v-sheet>
+                        </template>
+                    </v-text-field>
 					<v-text-field
 						class="font-weight-bold text-orange-darken-3"
 						active
@@ -330,7 +375,13 @@ const submitCalculated = () => {
 				variant="flat"
 				color="indigo"
 				:text="$t('pick')"
-				:disabled="!stoneData.shape || !stoneData.stoneTypeId || stoneData.length === 0 || stoneData.weightL === 0"
+				:disabled="
+                    !stoneData.shape ||
+                    !stoneData.stoneTypeId ||
+                    stoneData.length === 0 ||
+                    stoneData.weightL === 0 ||
+                    (stock && stoneData.quantity > availableStock.quantity )
+                "
 				@click.exact="submitCalculated"
 			/>
 		</v-card-actions>

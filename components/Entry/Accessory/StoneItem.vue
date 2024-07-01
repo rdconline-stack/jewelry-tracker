@@ -1,6 +1,7 @@
 <script setup lang="ts">
 
 export type StoneItem = {
+    stoneId: number | null,
 	shape: string | null;
 	stoneTypeId: number | null,
 	length: number,

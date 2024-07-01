@@ -1,3 +1,5 @@
+import {useToNumber} from "@vueuse/core";
+
 export const useUtil = () => {
     const toUnderscoreCase = (str: any) => {
         return str.split(/(?=[A-Z])/).join('_').toLowerCase();
@@ -27,11 +29,15 @@ export const useUtil = () => {
     const getNet = (partValue: number | undefined, mainValue: number | undefined) => {
         return (partValue || 0) / (mainValue || 1);
     }
+    const numberFormat = (value: number) => {
+        return useToNumber(value || 0).value.toLocaleString('en-US');
+    }
     return {
         handlePageChange,
         toUnderscoreCase,
         toCamel,
         percentage,
-        getNet
+        getNet,
+        numberFormat
     }
 }
