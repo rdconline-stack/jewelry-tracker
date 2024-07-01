@@ -124,6 +124,7 @@ const onSubmit = async () => {
             const stockRes = await useStone().exportStock(exportStock);
             if(!stockRes) {
                 loading.value = false
+                useStone().listStock(true);
                 return ;
             }
         }

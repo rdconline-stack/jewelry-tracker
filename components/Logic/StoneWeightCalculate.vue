@@ -156,11 +156,9 @@ const submitCalculated = () => {
     })
 }
 onMounted(() => {
-    watchEffect(() => {
-        if(props.stock) {
-            useStone().listStock();
-        }
-    })
+    if(props.stock) {
+        useStone().listStock(true);
+    }
 })
 </script>
 
