@@ -26,6 +26,8 @@ const submit = ref<any>(
 		note: null,
 		isRemaining: false,
 		jewelryId: null,
+        stoneStatus: 'stock',
+        stoneId: null
 	}
 );
 const stoneItem = ref<StoneItem>();
@@ -33,6 +35,7 @@ const listStone = ref<StoneItem[]>([]);
 const entryDetails = ref<any[]>();
 const shapeMap = useState<any>('shapeMap');
 const stoneTypeMap = useState<any>('stoneMap');
+
 const sizeNumberRule = [
 	(v: number) => !v || v >= 0 || `${$t('needBiggerThan')} 0`,
 	(v: number) => v < 20 || `${$t('cannotBiggerThan')} 20`
@@ -84,7 +87,6 @@ const detailByEntryId = async () => {
 		if (res) {
 			entryDetails.value = res;
 		}
-		console.log('entryDetail', entryDetails.value);
 	}
 }
 const uploadImage = (event: any) => {
@@ -94,6 +96,37 @@ const onSubmit = async () => {
 	loading.value = true;
 	let res = null;
 	if (!props.isRemaining) {
+        if (submit.value.stoneStatus === 'stock') {
+            const jewelryCode = (submit.value.jewelryId ? (entryDetails.value || []).find((dt: any) => dt.jewelryId === submit.value.jewelryId).jewelryCode : null);
+            const exportStock = {
+                exportType: 'SETTING',
+                description: jewelryCode,
+                reference: item.entryNumber,
+                photoUrl: submit.value.photoUrl,
+                details: listStone.value.map((ls: any) => {
+                    return {
+                        code: ls.code,
+                        typeId: ls.typeId,
+                        shapeId: ls.shapeId,
+                        color: ls.color,
+                        colorCode: ls.colorCode,
+                        length: ls.length,
+                        width: ls.width,
+                        depth: ls.depth,
+                        stoneId: ls.stoneId,
+                        weight: ls.weightL,
+                        quantity: ls.quantity,
+                        reference: jewelryCode,
+                        description: 'SETTING'
+                    }
+                })
+            };
+            const stockRes = await useStone().exportStock(exportStock);
+            if(!stockRes) {
+                loading.value = false
+                return ;
+            }
+        }
 		for (let item of listStone.value) {
 			submit.value.shapeName = item.shape;
 			submit.value.length = item.length;
@@ -185,14 +218,23 @@ onMounted(async () => {
 						@uploaded="uploadImage"
 					/>
 				</div>
-				<br>
-				<v-textarea
-					:label="$t('remark')"
-					variant="outlined"
-					rows="2"
-					hide-details
-					v-model="submit.note"
-				></v-textarea>
+                <v-card class="my-5">
+                    <v-card-title class="bg-indigo-accent-1 text-subtitle-1">{{$t('stoneStatus')}}</v-card-title>
+                    <v-radio-group v-model="submit.stoneStatus">
+                        <v-radio value="stock" :label="$t('stockReduction')"></v-radio>
+                        <v-radio value="customer" :label="$t('stoneOfCustomer')"></v-radio>
+                        <v-radio value="other" :label="$t('others')"></v-radio>
+                    </v-radio-group>
+                </v-card>
+				<div>
+                    <v-textarea
+                        :label="$t('note')"
+                        variant="outlined"
+                        rows="2"
+                        hide-details
+                        v-model="submit.note"
+                    ></v-textarea>
+                </div>
 			</v-sheet>
 			<v-card
 				v-if="!isRemaining"
@@ -205,6 +247,7 @@ onMounted(async () => {
 				>
 					<div class="d-flex flex-row">
 						<LogicStoneWeightCalculate
+                            :stock="submit.stoneStatus === 'stock'"
 							@calculated="args => {
 								stoneItem = args;
 								if(stoneItem){
