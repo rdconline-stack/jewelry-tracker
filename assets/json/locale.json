@@ -1,5 +1,6 @@
 {
   "en": {
+    "cannotCalculate": "Can not calculate",
     "weightEstimate": "Weight Estimate",
     "weightWax": "Weight Wax",
     "byCast": "By Cast",
@@ -232,6 +233,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "cannotCalculate": "មិនអាចគណនា",
     "weightEstimate":"ទម្ងន់ប្រហែល",
     "weightWax": "ទម្ងន់ជ័រ",
     "byCast": "ចាក់ពុម្ភ",
@@ -331,7 +333,7 @@
     "cannotBiggerThan": "មិនអាចធំជាង",
     "cannotSmallerThan": "មិនអាចតូចជាង",
     "needBiggerThan": "ត្រូវការធំជាង",
-    "needToFill": "ត្រុវការបំពេញ",
+    "needToFill": "ត្រូវការបំពេញដាច់ខាត់",
     "addJewelryFixType": "បន្ថែមគ្រឿងជួសជុល",
     "jewelry": "គ្រឿងអលង្គារ",
     "entryDetail": "គ្រឿងក្នុងបញ្ជី",

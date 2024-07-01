@@ -31,3 +31,6 @@ type Wax = {
 }
 export type WaxSubmit = Wax & MaterialLevel;
 export type ListCast = Cast & Weight & Util & MaterialLevel;
+export type EstimateItem = MaterialLevel & {
+    factor: number
+}
