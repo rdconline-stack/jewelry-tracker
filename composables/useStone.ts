@@ -33,6 +33,26 @@ export const useStone =  () => {
         }
         return sizeCharts.value;
     }
+    const listStock = async (force: boolean = false) => {
+        const stoneStocks = useState<any[]>('stoneStocks');
+        if(!stoneStocks.value || force){
+            const data = await useAuthFetch<any[]>('/api/stone/stock', {key: 'stone_stock'});
+            stoneStocks.value  = (data ?? []);
+        }
+        return stoneStocks.value;
+    }
+    const exportStock = async (body: {
+        exportType: string,
+        description?: string,
+        reference?: string,
+        photoUrl?: string,
+        details: any[]
+    }) => {
+        return await useAuthFetch('/api/stone/stock_export', {
+            body,
+            method: 'post'
+        });
+    }
     const upsertSizeChart = async (body: {typeId: number, shapeName: string, width: number, length: number, weightCt: number}) => {
         return await useAuthFetch<any[]>('/api/stone/size_chart',
             {
@@ -54,6 +74,8 @@ export const useStone =  () => {
         listShape,
         listSizeChart,
         map,
-        upsertSizeChart
+        upsertSizeChart,
+        listStock,
+        exportStock
     });
 }
