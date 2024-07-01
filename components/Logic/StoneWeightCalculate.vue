@@ -76,7 +76,9 @@ const findByLength = () => {
     const findWidth = stoneData.value.isWidthEqual ? stoneData.value.length : stoneData.value.width;
     if(props.stock) {
         const foundStock = (stoneStocks.value || [])
-                .find((item: any) => item.length == stoneData.value.length && item.width == findWidth)
+                .find((item: any) => {
+                    return (item.typeId === stoneData.value.stoneTypeId) && (item.length == stoneData.value.length && item.width == findWidth)
+                })
             || {id: null, quantity: 0};
         availableStock.value = {...foundStock, stoneId: foundStock.id};
         stoneData.value.stoneId = availableStock.value.stoneId;
@@ -102,7 +104,10 @@ const findByWidth = () => {
     const findWidth = stoneData.value.isWidthEqual ? stoneData.value.length : stoneData.value.width;
     if(props.stock) {
         const foundStock = (stoneStocks.value || [])
-                .find((item: any) => item.length == stoneData.value.length && item.width == findWidth)
+                .find((item: any) => {
+                    return (item.typeId === stoneData.value.stoneTypeId) &&
+                        (item.length == stoneData.value.length && item.width == findWidth)
+                })
             || {id: null, quantity: 0};
         availableStock.value = {...foundStock, stoneId: foundStock.id};
         stoneData.value.stoneId = availableStock.value.stoneId;
