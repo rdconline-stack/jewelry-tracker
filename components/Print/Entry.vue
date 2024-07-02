@@ -8,7 +8,7 @@ const prop = defineProps<{
 const emit = defineEmits(['close']);
 const customerById = ref<any>();
 const loading = ref(false);
-const details = ref<any>();
+const details = ref<any>([]);
 const variant = ref<string>('detail');
 const fetchEntry = async () => {
     loading.value = true;

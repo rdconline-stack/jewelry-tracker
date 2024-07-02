@@ -9,11 +9,11 @@ import EntryFormUpsertJeweller from "./Form/UpsertJeweller.vue";
 import EntrySpare from "./Spare/index.vue";
 import UtilAskToDelete from "../Util/AskToDelete.vue";
 import PrintEntry from "../Print/Entry.vue";
-
-defineEmits(['viewDetail']);
 const filter = inject<any>('entryFilter');
 const loading = useState('entryLoading', () => false);
 const overloading = ref(false);
+const emit = defineEmits(['viewDetail'])
+
 const headers = ref<Header[]>(
 	[
 		{
@@ -103,20 +103,6 @@ const actions: Action[] = [
             dialog.value = true;
         }
     },
-    // {
-    //     title: $t('chart') + ' ' + $t('progress'),
-    //     icon: 'mdi-fence',
-    //     disableState: 'isClosed',
-    //     coverState: 'isClosed',
-    //     onChange(item: any) {
-    //         dynamicPropsAndEvents.value = {
-    //             props: {item},
-    //             events: {close: closeDialog}
-    //         }
-    //         dialogComponent.value = EntryGraph;
-    //         dialog.value = true;
-    //     }
-    // },
     {
         title: $t('table') + ' ' + $t('remark'),
         icon: 'mdi-swap-vertical-variant',
@@ -285,7 +271,7 @@ defineExpose({
 						v-model="item.isClosed"
 						icon="mdi-check-all"
 					>
-						<a href="#" @click="$emit('viewDetail', item.entryNumber)"
+						<a href="#" @click="emit('viewDetail', item.entryNumber)"
 						   class="font-weight-bold">{{ item.entryNumber }}</a>
 					</v-badge>
 

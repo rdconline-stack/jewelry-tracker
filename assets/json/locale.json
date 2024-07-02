@@ -376,6 +376,7 @@
     "transaction": "ដំណើរការ",
     "stoneAndMaterial": "ត្បូង និងលោហះ",
     "stoneStatus": "ស្ថានភាពត្បូង",
+    "isClosable": "អាចបិទបាន",
     "type": "ប្រភេទ",
     "photo": "រូបភាព",
     "size": "ទំហំ",

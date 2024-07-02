@@ -119,7 +119,6 @@ onMounted(() => {
                 inline
                 hide-details
                 color="primary"
-                @update:model-value="onSearch"
             >
                 <v-radio
                     v-for="(rd, i) in tables"
