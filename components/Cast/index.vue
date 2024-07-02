@@ -212,12 +212,13 @@ const actions: GroupAction<ListCast>[] = [
 			componentType.value = CastFormAccept;
 			propAndEvent.value = {
 				prop: {
-					item: item
+					item: item,
+					icon: 'mdi-arrow-down-circle'
 				},
 				event: {
 					close: (event: any) => {
 						console.log(event);
-						dialog.value  = false
+						dialog.value = false
 					}
 				}
 			}
@@ -230,7 +231,6 @@ const statusMap = ref<any>({})
 statuesWax.map((item: any) => {
 	statusMap.value[item.value] = item;
 })
-const selectedItem = ref<ListCast>()
 const serverItems = ref<ListCast[]>([]);
 
 const fetchItem = async () => {
@@ -242,12 +242,15 @@ const fetchItem = async () => {
 	loading.value = false;
 }
 const detail = (item: ListCast) => {
-	console.log('Cast List:', item)
+	navigateTo({
+		name: `cast-detail`,
+		query: {
+			id: item.id
+		}
+	})
 }
 const onCancel = (item: ListCast) => {
-	console.log('Ask to deleted?', item);
 	dialog.value = false;
-	console.log(dialog.value)
 }
 const onCancelCast = (item: ListCast) => {
 	console.log('Ask to cancel cast?', item);
@@ -307,7 +310,7 @@ defineExpose({
 			<UtilMaterialView
 				v-if="item.materialCode"
 				:code="item.materialCode"
-				:level="item.netLevel"
+				:level="<number>item.netLevel"
 			/>
 		</template>
 		<template #item.createdBy="{value}">

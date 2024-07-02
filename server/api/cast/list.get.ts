@@ -3,6 +3,7 @@ import type {ListCast} from '~/types/cast'
 const casts: ListCast[] = [
 
     {
+        id: 24,
         index: 1,
         number: 75,
         entryNumber: 'CST241419',
@@ -14,7 +15,7 @@ const casts: ListCast[] = [
         updatedAt: null,
         updatedBy: null,
         weightWax: 572,
-        weightEstimate: null,
+        weightEstimate: 7839,
         weightActual: null,
         weightResult: null,
         weightClean: null,
@@ -25,6 +26,7 @@ const casts: ListCast[] = [
         totalCount: 5
     },
     {
+        id: 30,
         index: 2,
         number: 74,
         entryNumber: 'CST241419',
@@ -47,6 +49,7 @@ const casts: ListCast[] = [
         totalCount: 10
     },
     {
+        id: 45,
         index: 3,
         number: 77,
         entryNumber: 'CST241424',
@@ -69,6 +72,7 @@ const casts: ListCast[] = [
         totalCount: 7
     },
     {
+        id: 15,
         index: 5,
         number: 80,
         entryNumber: 'CST241430',
@@ -80,7 +84,7 @@ const casts: ListCast[] = [
         updatedAt: null,
         updatedBy: null,
         weightWax: 572,
-        weightEstimate: null,
+        weightEstimate: 6354,
         weightActual: null,
         weightResult: null,
         weightClean: null,

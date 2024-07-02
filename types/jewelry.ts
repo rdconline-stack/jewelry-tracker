@@ -14,3 +14,16 @@ interface Jewelry {
     customerId: number | null;
     description: string | null;
 }
+
+export type Jewellery = {
+    id: number,
+    code: string,
+    designCode: string,
+    grade: string | null,
+    orderNumber: string,
+    parentCode: string | null,
+    avatarUrl: string,
+    customerId: number,
+    size: string | null,
+    designAvatarUrl: string,
+}

@@ -161,7 +161,6 @@ const onRemove = (i) => {
                         </template>
                     </v-list>
                 </v-card-text>
-                <v-divider></v-divider>
                 <v-card-actions v-if="!noSelect">
                     <v-btn
                         block

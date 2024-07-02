@@ -54,7 +54,9 @@ const waxForm = () => {
 	componentType.value = CastFormCreateWax;
 	eventAndProp.value = {
 		prop: {
-			items: itemsById.value
+			items: itemsById.value,
+			materialCode: selectedItems.value[0].materialCode,
+			netLevel: selectedItems.value[0].netLevel,
 		},
 		event: {
 			off: closeDialog
@@ -63,11 +65,12 @@ const waxForm = () => {
 	dialog.value = true;
 }
 const closeDialog = (item: WaxSubmit) => {
-	if (item){
-
-	}
 	dialog.value = false;
+	if (item) {
+		router.back();
+	}
 }
+useAsyncData('castEstimate', ()=> useCast().listEstimate());
 </script>
 
 <template>
