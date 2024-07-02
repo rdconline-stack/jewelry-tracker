@@ -17,7 +17,7 @@ const submitData = ref<WaxSubmit>({
 	materialCode: null,
 	netLevel: null,
 	photoUrls: null,
-	waxingDetails: [],
+	castDetails: [],
 	weightWax: 0,
 	weightEstimate: 0,
 	note: null,
@@ -70,11 +70,9 @@ const updatedWax = () => {
 	}
 }
 const uploadedPhoto = (event: any) => {
-	console.log('uploaded', event);
 	photos.value.push(event);
 }
 const removePhoto = (event: any) => {
-	console.log('remove', event);
 	if (photos.value && photos.value.length > 0) {
 		photos.value = useArrayFilter(photos.value, (value: any) => value != event).value;
 	}
@@ -83,7 +81,7 @@ const onSubmit = () => {
 	loading.value = true;
 	submitData.value.materialCode = prop.materialCode;
 	submitData.value.netLevel = prop.netLevel;
-	submitData.value.waxingDetails = prop.items;
+	submitData.value.castDetails = prop.items;
 	if (photos.value && photos.value.length > 0) {
 		submitData.value.photoUrls = '';
 		photos.value.forEach(value => {

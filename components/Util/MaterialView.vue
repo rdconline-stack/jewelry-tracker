@@ -1,11 +1,11 @@
 <script setup lang="ts">
 interface Props {
-    code: string;
-    level: number;
+    code?: string;
+    level?: number;
     size?: string;
 }
 
-const props = withDefaults(defineProps<Props>(),{code: null,level:null});
+withDefaults(defineProps<Props>(),{});
 const getColor = (code: string) => {
     if (code === 'k' || code === 'K') {
         return 'warning'

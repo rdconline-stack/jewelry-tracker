@@ -1,29 +1,236 @@
 <script setup lang="ts">
-import type {ListCast} from "~/types/cast";
+import type {ListCast, AcceptItem} from "~/types/cast";
+import {useArrayFilter} from "@vueuse/core";
 
-defineProps<{
-	item: ListCast
-}>()
+const prop = withDefaults(defineProps<{
+	item: ListCast,
+	icon: string
+}>(), {});
 const emit = defineEmits<{
-	(e: 'close', item: ListCast | null): void
+	(e: 'close', item: any | null): void
 }>();
-const submitData = ref<ListCast>()
+const submitData = ref<AcceptItem>({
+	weightEstimate: null,
+	weightResult: null,
+	weightActual: null,
+	weightClean: null,
+	weightRoot: null,
+	weightShake: null,
+	note: null,
+	photoUrls: null
+});
+const form = ref<boolean>();
+const loading = ref(false);
+const focusInput = ref();
+const photos = ref<any[]>([]);
+const rules = {
+	require: (value: any) => !!(value != undefined && value != null && value !== '') || $t('needToFill'),
+	cannotBigger: (value: any, count: number) => value <= count || $t('cannotBiggerThan') + count,
+	cannotSmaller: (value: any, count: number) => value >= count || $t('cannotSmallerThan') + count,
+}
+const uploadImage = (event: any) => {
+	photos.value.push(event);
+}
+const removeImage = (event: any) => {
+	if (photos.value && photos.value.length > 0){
+		photos.value = useArrayFilter(photos.value, (value: any) => value != event).value;
+	}
+}
+const onSubmit = () => {
+	loading.value = true;
+	if (photos.value && photos.value.length > 0) {
+		submitData.value.photoUrls = '';
+		photos.value.forEach(value => {
+			submitData.value.photoUrls += `${value};`
+		})
+	}
+	console.log('submitData', submitData.value)
+	setTimeout(() => {
+		loading.value = false;
+	}, 800);
+}
+onMounted(() => {
+	submitData.value.weightEstimate = prop.item.weightEstimate;
+	focusInput.value.focus();
+})
 </script>
 
 <template>
-	<v-card width="400">
-		<v-card-title class="text-body-2">
-			<span>{{$t('acceptCast')}}</span>
-		</v-card-title>
-		<v-divider />
-		<v-divider />
-		<v-card-actions>
-			<v-btn
-				:text="$t('close')"
-				@click="emit('close', null)"
-			/>
-		</v-card-actions>
-	</v-card>
+	<v-form
+		v-model="form"
+		@submit.prevent="onSubmit"
+	>
+		<v-card>
+			<v-card-title class="text-body-2 d-flex flex-row align-center ga-2 font-weight-bold">
+				<v-icon :icon="icon"/>
+				<span>{{ $t('acceptCast') }}</span>
+				<v-spacer/>
+				<UtilMaterialView
+					:code="<string>item.materialCode"
+					:level="<number>item.netLevel"
+				/>
+			</v-card-title>
+			<v-divider/>
+			<v-card-text class="pa-3 d-flex flex-row ga-2">
+				<v-sheet width="220" class="d-flex flex-column ga-2">
+					<v-text-field
+						:label="$t('weightEstimate')+ `(${$t('takeToCasted')})`"
+						variant="outlined"
+						type="number"
+						readonly
+						hide-spin-buttons
+						append-inner-icon="mdi-barley"
+						class="text-orange-darken-4"
+						v-model="submitData.weightEstimate"
+					/>
+					<v-text-field
+						:label="$t('weight') + $t('actual')"
+						variant="outlined"
+						type="number"
+						hide-spin-buttons
+						ref="focusInput"
+						:readonly="loading"
+						append-inner-icon="mdi-download"
+						:rules="[
+						rules.require,
+						rules.cannotSmaller(submitData.weightActual, 1)
+					]"
+						v-model="submitData.weightActual"
+						@focusin="$event.target.select()"
+					>
+						<template #append>
+							<v-sheet
+								width="60"
+								class="text-body-2 text-end"
+								v-if="submitData.weightEstimate && submitData.weightActual"
+							>{{ submitData.weightActual - submitData.weightEstimate }}
+							</v-sheet>
+						</template>
+					</v-text-field>
+					<v-text-field
+						:label="$t('weight') + $t('result')"
+						variant="outlined"
+						type="number"
+						hide-spin-buttons
+						:readonly="loading"
+						append-inner-icon="mdi-download-multiple"
+						:rules="[
+						rules.require,
+						rules.cannotSmaller(submitData.weightResult, 1)
+					]"
+						v-model="submitData.weightResult"
+						@focusin="$event.target.select()"
+					>
+						<template #append>
+							<v-sheet width="60"
+									 class="text-body-2 text-end"
+									 v-if="submitData.weightActual && submitData.weightResult"
+							>{{ submitData.weightResult - submitData.weightActual }}
+							</v-sheet>
+						</template>
+					</v-text-field>
+					<v-text-field
+						:label="$t('weight') + $t('clean')"
+						variant="outlined"
+						type="number"
+						hide-spin-buttons
+						append-inner-icon="mdi-broom"
+						:readonly="loading"
+						:rules="[
+						rules.require,
+						rules.cannotSmaller(submitData.weightClean, 1)
+					]"
+						v-model="submitData.weightClean"
+						@focusin="$event.target.select()"
+					>
+						<template #append>
+							<v-sheet
+								width="60"
+								class="text-body-2 text-end"
+								v-if=" submitData.weightResult && submitData.weightClean"
+							>{{ submitData.weightClean - submitData.weightResult }}
+							</v-sheet>
+						</template>
+					</v-text-field>
+					<v-text-field
+						:label="$t('weight') + $t('shake')"
+						variant="outlined"
+						type="number"
+						hide-spin-buttons
+						append-inner-icon="mdi-radiator"
+						:readonly="loading"
+						:rules="[
+						rules.require,
+						rules.cannotSmaller(submitData.weightShake, 1)
+					]"
+						v-model="submitData.weightShake"
+						@focusin="$event.target.select()"
+					>
+						<template #append>
+						<v-sheet
+							width="60"
+							class="text-body-2 text-end"
+							v-if="  submitData.weightClean && submitData.weightShake"
+						>{{ submitData.weightShake - submitData.weightClean }}</v-sheet>
+						</template>
+					</v-text-field>
+					<v-text-field
+						:label="$t('weight') + $t('root')"
+						variant="outlined"
+						type="number"
+						hide-spin-buttons
+						append-inner-icon="mdi-screw-machine-flat-top"
+						:readonly="loading"
+						:rules="[
+						rules.require,
+						rules.cannotSmaller(submitData.weightRoot, 1)
+					]"
+						v-model="submitData.weightRoot"
+						@focusin="$event.target.select()"
+					>
+						<template #append>
+						<v-sheet
+							width="60"
+							class="text-body-2 text-indigo-darken-3 font-weight-bold text-end"
+							v-if="submitData.weightShake && submitData.weightRoot"
+						>{{ submitData.weightShake - submitData.weightRoot }}</v-sheet>
+						</template>
+					</v-text-field>
+				</v-sheet>
+				<v-sheet width="400">
+					<UtilUploadMulti
+						:no-select="true"
+						@update:uploaded="uploadImage"
+						@update:remove="removeImage"
+					/>
+					<div class="pa-2">
+						<v-textarea
+							:label="$t('remark')"
+							variant="outlined"
+							rows="2"
+							v-model="submitData.note"
+						/>
+					</div>
+				</v-sheet>
+			</v-card-text>
+			<v-divider/>
+			<v-card-actions>
+				<v-btn
+					:text="$t('close')"
+					@click="emit('close', null)"
+				/>
+				<v-spacer/>
+				<v-btn
+					variant="flat"
+					:disabled="!form"
+					:loading="loading"
+					type="submit"
+					:text="$t('submit')"
+					append-icon="mdi-arrow-down-bold-box-outline"
+				/>
+			</v-card-actions>
+		</v-card>
+	</v-form>
 </template>
 
 <style scoped>

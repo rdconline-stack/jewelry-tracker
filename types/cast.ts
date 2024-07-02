@@ -1,5 +1,6 @@
 import type {IntRange} from "~/types/util";
 import type {MaterialLevel, Util} from "~/types/type";
+import type {Jewellery} from "~/types/jewelry";
 
 type Cast = {
     number: IntRange<1, 99>;
@@ -22,15 +23,22 @@ type Weight = {
 
 type Wax = {
     type: 'byCast' | 'byManually' | null
-    waxingDetails: number[];
+    castDetails: number[];
     remark: IntRange<0, 100> | null;
     photoUrls: string | null;
     weightWax: number | null;
     weightEstimate: number | null;
     note?: string | null;
 }
+export type CastDetail = Jewellery & Util & MaterialLevel & {
+    castId: number;
+}
 export type WaxSubmit = Wax & MaterialLevel;
-export type ListCast = Cast & Weight & Util & MaterialLevel;
+export type ListCast = Cast & Weight & Util & MaterialLevel & { id: number };
+export type AcceptItem = Omit<Weight & {
+    photoUrls?: string | null;
+    note?: string | null;
+}, 'weightWax' | 'weightJewelry'>
 export type EstimateItem = MaterialLevel & {
     factor: number
 }

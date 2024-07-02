@@ -1,5 +1,6 @@
 {
   "en": {
+    "takeToCasted": "Cast Taken",
     "cannotCalculate": "Can not calculate",
     "weightEstimate": "Weight Estimate",
     "weightWax": "Weight Wax",
@@ -233,6 +234,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "takeToCasted": "យកទៅចាក់",
     "cannotCalculate": "មិនអាចគណនា",
     "weightEstimate":"ទម្ងន់ប្រហែល",
     "weightWax": "ទម្ងន់ជ័រ",
