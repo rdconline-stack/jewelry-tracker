@@ -21,10 +21,19 @@ const createWax = () => {
 		name: 'cast-create'
 	})
 }
-useAsyncData('materials', async ()=> await useMaterial().list());
-useAsyncData('staffs', async ()=> await useStaff().list());
-useAsyncData('customers', async ()=> await useCustomer().list());
-useAsyncData('groups', async ()=> await useCustomer().groupList());
+const routeToDetail = () => {
+	navigateTo({
+		name: `cast-detail`,
+		query: {
+			id: null
+		}
+
+	})
+}
+useAsyncData('materials', async () => await useMaterial().list());
+useAsyncData('staffs', async () => await useStaff().list());
+useAsyncData('customers', async () => await useCustomer().list());
+useAsyncData('groups', async () => await useCustomer().groupList());
 </script>
 
 <template>
@@ -92,6 +101,10 @@ useAsyncData('groups', async ()=> await useCustomer().groupList());
 			@click="search"
 		/>
 		<v-spacer></v-spacer>
+		<v-btn
+			:text="$t('detail')"
+			@click="routeToDetail"
+		/>
 		<v-btn
 			:text="$t('setupWax')"
 			append-icon="mdi-graph"
