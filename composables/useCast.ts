@@ -1,3 +1,5 @@
+import type {CastDetail} from "~/types/cast";
+
 export const useCast = () => {
     const listCast = async (forceFetch: boolean = false) => {
         const casts = useState<any[]>('castList');
@@ -15,9 +17,15 @@ export const useCast = () => {
         }
         return estimates.value;
     }
-
+    const listDetailById = async (forceFetch: boolean = true) => {
+        const lists = ref<CastDetail[]>([]);
+        const data  = await useAuthFetch<any[]>('/api/cast/detail_by_cast_id', {key: 'cast_detail_by_cast_id'});
+        lists.value = data;
+        return lists.value;
+    }
     return ({
         listEstimate,
-        listCast
+        listCast,
+        listDetailById
     })
 }
