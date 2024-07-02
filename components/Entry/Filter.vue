@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import {useDebounceFn} from "@vueuse/core";
+import {entryStatuses} from '~/types/utilities-filter';
 
 const filter = inject<any>('entryFilter');
 
 const entryLoading = useState('entryLoading', () => false);
-const filterStatus = ref();
+const filterStatus = ref(entryStatuses[0].filter);
 const emit = defineEmits(['search']);
 const onSearch = () => {
     emit('search', filter.value);
@@ -23,7 +24,7 @@ const onReset = () => {
         startDate: null,
         endDate: null
     };
-    filterStatus.value = null;
+    filterStatus.value = entryStatuses[0].filter;
     onSearch()
 }
 const searchProps = [{value: 'multi', title: $t('multi')},{value: 'entry', title: $t('entry')}];
@@ -45,38 +46,36 @@ onMounted(() => {
     <div class="d-flex flex-row pa-3 ga-2 align-center">
         <v-checkbox v-model="filter.onlyMe" :label="$t('myEntry')" hide-details/>
         <v-sheet width="190" class="bg-transparent">
-            <LogicEntryStatuses v-slot="{statuses}">
-                <v-select
-                    variant="outlined"
-                    density="comfortable"
-                    :label="$t('status')"
-                    :items="statuses"
-                    item-value="filter"
-                    v-model="filterStatus"
-                    hide-details
-                    @update:modelValue="(arg) => {
-                            filter = {
-                                ...filter,
-                                ...(arg || {})
-                            }
-                        }"
-                >
-                    <template #selection="{item}">
-                        <v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
-                        <span>&nbsp;{{ item.raw.title }}</span>
-                    </template>
-                    <template #item="{item, props}">
-                        <v-list-item v-bind="props">
-                            <template #prepend>
-                                <v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
-                            </template>
-                            <template #title>
-                                {{ item.raw.title }}
-                            </template>
-                        </v-list-item>
-                    </template>
-                </v-select>
-            </LogicEntryStatuses>
+            <v-select
+                variant="outlined"
+                density="comfortable"
+                :label="$t('status')"
+                :items="entryStatuses"
+                item-value="filter"
+                v-model="filterStatus"
+                hide-details
+                @update:modelValue="(arg) => {
+                        filter = {
+                            ...filter,
+                            ...(arg || {})
+                        }
+                    }"
+            >
+                <template #selection="{item}">
+                    <v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
+                    <span>&nbsp;{{ item.raw.title }}</span>
+                </template>
+                <template #item="{item, props}">
+                    <v-list-item v-bind="props">
+                        <template #prepend>
+                            <v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
+                        </template>
+                        <template #title>
+                            {{ item.raw.title }}
+                        </template>
+                    </v-list-item>
+                </template>
+            </v-select>
         </v-sheet>
 
         <v-sheet class="bg-transparent">
