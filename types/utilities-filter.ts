@@ -24,6 +24,7 @@ export const statuesWax = [
         color: 'red-darken-1'
     }
 ];
+
 export const entryStatuses = [
     {title: $t('all'), icon: '$menu', filter: {isFrozen: null, isFinished: null, isClosed: null, isClosable: null}},
     {title: $t('inProgress'), icon: '$loading', color: 'primary', filter: {isFrozen: null, isFinished: false, isClosed: false, isClosable: false}},
