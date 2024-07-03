@@ -23,7 +23,7 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
         case 'login-qr': {
             useCookie('token').value = to.query.token;
             useCookie('user_id').value = to.query.user_id;
-            return navigateTo('/');
+            return navigateTo('/entry');
         }
         // case 'material-holder-holder': {
         //     const newRoute = `/material/holder-${to.params.holder}`;
