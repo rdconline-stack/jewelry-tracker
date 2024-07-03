@@ -24,10 +24,6 @@ const createWax = () => {
 const routeToDetail = () => {
 	navigateTo({
 		name: `cast-detail`,
-		query: {
-			id: null
-		}
-
 	})
 }
 useAsyncData('materials', async () => await useMaterial().list());
@@ -101,15 +97,26 @@ useAsyncData('groups', async () => await useCustomer().groupList());
 			@click="search"
 		/>
 		<v-spacer></v-spacer>
-		<v-btn
-			:text="$t('detail')"
-			@click="routeToDetail"
-		/>
-		<v-btn
-			:text="$t('setupWax')"
-			append-icon="mdi-graph"
-			@click="createWax"
-		/>
+		<v-btn-group
+			divided
+			border
+
+		>
+			<v-btn
+				color="success"
+				class="font-weight-bold"
+				variant="tonal"
+				append-icon="mdi-unfold-more-horizontal"
+				:text="$t('detail')"
+				@click="routeToDetail"
+			/>
+			<v-btn
+				color="indigo"
+				:text="$t('setupCast')"
+				append-icon="mdi-barley"
+				@click="createWax"
+			/>
+		</v-btn-group>
 	</div>
 	<v-divider/>
 	<Cast
