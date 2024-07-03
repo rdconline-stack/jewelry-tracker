@@ -1,5 +1,9 @@
 {
   "en": {
+    "cut": "Cut",
+    "waitToCast": "Wait to cast",
+    "cutAction": "Cut Progressing",
+    "setupCast": "Setup Cast",
     "takeToCasted": "Cast Taken",
     "cannotCalculate": "Can not calculate",
     "weightEstimate": "Weight Estimate",
@@ -234,6 +238,10 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "cut": "កាត់",
+    "waitToCast": "រង់ចាំចាក់ពុម្ភ",
+    "cutAction": "ប្រតិបត្តិការណ៍កាត់",
+    "setupCast": "តម្លើងពុម្ភ",
     "takeToCasted": "យកទៅចាក់",
     "cannotCalculate": "មិនអាចគណនា",
     "weightEstimate":"ទម្ងន់ប្រហែល",

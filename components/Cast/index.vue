@@ -5,8 +5,7 @@ import {statuesWax} from "~/types/utilities-filter";
 import {getTotalProgress} from "~/types/util";
 import type {GroupAction} from "~/types/action";
 
-import {UtilAskToDelete} from "#components";
-import {CastFormAccept} from "#components";
+import {CastActionPrint, UtilAskToDelete, CastFormAccept} from "#components";
 
 
 const filterState = useState('filterCasting');
@@ -140,7 +139,14 @@ const actions: GroupAction<ListCast>[] = [
 		title: $t('print'),
 		icon: 'mdi-printer',
 		onChange(item: ListCast) {
-			console.log(item)
+			componentType.value = CastActionPrint;
+			propAndEvent.value = {
+				prop: {},
+				event: {
+					close: closeDialog
+				}
+			}
+			dialog.value = true
 		}
 	},
 	{
@@ -245,7 +251,9 @@ const detail = (item: ListCast) => {
 	navigateTo({
 		name: `cast-detail`,
 		query: {
-			id: item.id
+			id: item.id,
+			number: item.number,
+			entry: item.entryNumber
 		}
 	})
 }
@@ -254,6 +262,13 @@ const onCancel = (item: ListCast) => {
 }
 const onCancelCast = (item: ListCast) => {
 	console.log('Ask to cancel cast?', item);
+}
+const closeDialog = (event: any) => {
+	console.log('event')
+	if (event){
+
+	}
+	dialog.value = false;
 }
 defineExpose({
 	fetchItem
@@ -363,10 +378,10 @@ defineExpose({
 			<span class="text-indigo-darken-3">{{ value }}</span>
 		</template>
 		<template #item.status="{value}">
-			<div :class="`text-${statusMap[value].color}`">
-				<div>{{ statusMap[value].title }}</div>
-				<v-icon :icon="statusMap[value].icon"></v-icon>
-			</div>
+			<CastUtilStatus
+				v-if="value"
+				:value
+			/>
 		</template>
 		<template #item.detail="{item}">
 			<v-btn

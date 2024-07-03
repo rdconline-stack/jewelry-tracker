@@ -32,6 +32,8 @@ type Wax = {
 }
 export type CastDetail = Jewellery & Util & MaterialLevel & {
     castId: number;
+    status: string;
+    weightInit: number | null
 }
 export type WaxSubmit = Wax & MaterialLevel;
 export type ListCast = Cast & Weight & Util & MaterialLevel & { id: number };
