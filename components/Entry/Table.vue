@@ -310,12 +310,13 @@ defineExpose({
 				</div>
 			</template>
 			<template #item.materialCode="{item}">
-				<UtilMaterialView
-					v-if="item.materialCode"
-					:code="item.materialCode"
-					:level="item.netLevel"
-				/>
-				<span v-else>N/A</span>
+                <v-sheet width="150" class="d-flex flex-wrap" >
+                    <UtilMaterialView
+                        v-for="mt in item.materials"
+                        :code="mt.materialCode"
+                        :level="mt.netLevel"
+                    />
+                </v-sheet>
 			</template>
 			<template #item.weightInit="{item}">
 				<EntryWeight
