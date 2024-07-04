@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type {CastDetail} from "~/types/cast";
-import {useArrayFilter, useToNumber} from "@vueuse/core";
+import {useToNumber} from "@vueuse/core";
 import type {Header} from "~/types/type";
 import {statuesWax} from "~/types/utilities-filter";
 
 const route = useRoute();
 const router = useRouter();
 const routeCompute = computed(() => {
-	const id = route.query.id;
+	const id: number = useToNumber(<string>route.query.id).value;
 	const number = route.query.number;
 	const entryNumber = route.query.entry;
 	return {
@@ -25,9 +25,8 @@ const headers = ref<Header[]>([
 	{
 		title: $t('index'),
 		key: 'index',
-		value: (element: CastDetail) => `${element.index}.`,
 		sortable: false,
-		width: 20
+		width: 20,
 	},
 	{
 		title: $t('status'),
@@ -42,18 +41,18 @@ const headers = ref<Header[]>([
 		sortable: false,
 		width: 300
 	},
-	{
-		title: $t('createdBy'),
-		key: 'createdBy',
-		sortable: false,
-		width: 170
-	},
-	{
-		title: $t('createdAt'),
-		key: 'createdAt',
-		sortable: false,
-		width: 170
-	},
+	// {
+	// 	title: $t('createdBy'),
+	// 	key: 'createdBy',
+	// 	sortable: false,
+	// 	width: 170
+	// },
+	// {
+	// 	title: $t('createdAt'),
+	// 	key: 'createdAt',
+	// 	sortable: false,
+	// 	width: 170
+	// },
 	{
 		title: $t('updatedBy'),
 		key: 'updatedBy',
@@ -64,7 +63,7 @@ const headers = ref<Header[]>([
 		title: $t('updatedAt'),
 		key: 'updatedAt',
 		sortable: false,
-		width: 170
+		width: 185
 	},
 	{
 		title: $t('weight'),
@@ -87,22 +86,13 @@ const headers = ref<Header[]>([
 	}
 ])
 const loading = ref(false);
-const filtered = computed(() => {
-	if (routeCompute.value.id) {
-		return useArrayFilter(
-			serverItems.value,
-			(element: CastDetail) => element.castId === useToNumber(<string>routeCompute.value.id).value
-		).value
-	}
-	return serverItems.value
-});
 const filter = ref<any>({
 	status: null
 })
 const status = statuesWax;
 const getItem = async () => {
 	loading.value = true
-	const data = await useCast().listDetailById();
+	const data = await useCast().listDetailById(routeCompute.value.id);
 	if (data) {
 		serverItems.value = data;
 	}
@@ -115,7 +105,7 @@ onMounted(async () => {
 
 <template>
 	<v-data-table-virtual
-		:items="filtered"
+		:items="serverItems"
 		:height="$vuetify.display.height - 115"
 		:headers="headers"
 		:loading="loading"
@@ -195,9 +185,11 @@ onMounted(async () => {
 				type="list-item-three-line"
 			/>
 		</template>
+		<template #item.index="{index}">
+			<b>{{index + 1}}.</b>
+		</template>
 		<template #item.status="{value}">
 			<CastUtilStatus
-				v-if="value"
 				:value
 			/>
 		</template>
@@ -205,7 +197,7 @@ onMounted(async () => {
 			<UtilJewelryInformation
 				:hide-weight="true"
 				:dialog-image="true"
-				:show-material="false"
+				:show-material="true"
 				:item
 				:width="300"
 			/>
