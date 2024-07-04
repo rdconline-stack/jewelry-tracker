@@ -57,14 +57,15 @@ const loading = ref(false);
 const filter = ref<any>({
 	materialCode: null,
 	netLevel: null,
-	search: null
+	search: null,
+	isLocked: false
 });
 const materials = useState<any[]>('materials');
 const levels = netLevels;
 const serverItems = ref<any[]>();
 const fetchItem = async () => {
 	loading.value = true;
-	const data = await useJewelry().listObtainableToCast();
+	const data = await useJewelry().listObtainableToCast(filter.value);
 	if (data) {
 		serverItems.value = data
 	}

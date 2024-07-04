@@ -5,13 +5,8 @@ export const useJewelry = () => {
         {value: false, title: 'គ្រឿងជួសជុល'},
         {value: true, title: 'គ្រឿងផលិត'}
     ];
-    const listObtainableToCast = async (forceFetch: boolean = false) => {
-        const listObtainableList = ref<any[]>([]);
-        const data = await useAuthFetch('/api/jewelry/available_for_casting', {key: 'availableForCasting'});
-        if (data){
-            listObtainableList.value = data
-        }
-        return listObtainableList.value;
+    const listObtainableToCast = async (filter: any) => {
+        return  await useAuthFetch('/api/jewelry/available_for_casting', {key: 'availableForCasting', params: filter});
     }
     const list = async (filter: any): Promise<PaginatedData<any>> => {
         // @ts-ignore

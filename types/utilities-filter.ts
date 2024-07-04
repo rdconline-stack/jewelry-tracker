@@ -2,13 +2,13 @@ export const statuesWax = [
     {
         icon: 'mdi-tree-outline',
         title: $t('setupWax'),
-        value: 'setupWax',
+        value: 'wax',
         color: 'orange-darken-4'
     },
     {
         icon: 'mdi-fire',
         title: $t('casted'),
-        value: 'casted',
+        value: 'cast',
         color: 'blue-grey-darken-4'
     },
     {

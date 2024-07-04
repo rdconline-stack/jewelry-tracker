@@ -12,12 +12,12 @@ const emit = defineEmits<{
 	(e: 'off', item: any): void;
 }>()
 const submitData = ref<WaxSubmit>({
-	type: 'byCast',
+	type: 'cast',
 	remark: null,
 	materialCode: null,
 	netLevel: null,
 	photoUrls: null,
-	castDetails: [],
+	details: [],
 	weightWax: 0,
 	weightEstimate: 0,
 	note: null,
@@ -30,10 +30,10 @@ const loading = ref(false);
 const refRemark = ref();
 const estimateItems = useState<EstimateItem[]>('castEstimate');
 const updatedType = (event: any) => {
-	if (event === 'byCast') {
+	if (event === 'cast') {
 		submitData.value.remark = null;
 		refRemark.value.focus();
-	} else if (event === 'byManually') {
+	} else if (event === 'manually') {
 		submitData.value.remark = 0;
 		submitData.value.weightEstimate = 0;
 		submitData.value.weightWax = 0
@@ -42,9 +42,9 @@ const updatedType = (event: any) => {
 const rules = {
 	smallest: (value: any) => {
 		switch (submitData.value.type) {
-			case 'byCast':
+			case 'cast':
 				return value > 0 || $t('cannotSmallerThan') + '1'
-			case 'byManually':
+			case 'manually':
 				return value >= 0 || $t('cannotSmallerThan') + '0'
 			default:
 				return true;
@@ -77,21 +77,23 @@ const removePhoto = (event: any) => {
 		photos.value = useArrayFilter(photos.value, (value: any) => value != event).value;
 	}
 }
-const onSubmit = () => {
+const onSubmit = async () => {
 	loading.value = true;
 	submitData.value.materialCode = prop.materialCode;
 	submitData.value.netLevel = prop.netLevel;
-	submitData.value.castDetails = prop.items;
+	submitData.value.details = prop.items;
 	if (photos.value && photos.value.length > 0) {
 		submitData.value.photoUrls = '';
 		photos.value.forEach(value => {
 			submitData.value.photoUrls += `${value};`
 		})
 	}
-	setTimeout(() => {
-		loading.value = false;
-		emit('off', submitData.value);
-	}, 800)
+	const res = await useCast().create(submitData.value);
+	if (res) {
+		emit('off', res);
+	}
+
+	loading.value = false;
 }
 onMounted(() => {
 	estimateComputed();
@@ -130,19 +132,19 @@ onMounted(() => {
 							<v-btn
 								prepend-icon="mdi-fire"
 								:text="$t('byCast')"
-								value="byCast"
+								value="cast"
 							/>
 							<v-btn
 								prepend-icon="mdi-account-star-outline"
 								:text="$t('byManually')"
-								value="byManually"
+								value="manually"
 							/>
 						</v-btn-toggle>
 					</div>
 					<v-text-field
 						:label="$t('castNumber')"
 						variant="outlined"
-						:readonly="submitData.type === 'byManually'"
+						:readonly="submitData.type === 'manually'"
 						type="number"
 						v-model="submitData.remark"
 						append-inner-icon="mdi-counter"
@@ -160,7 +162,7 @@ onMounted(() => {
 							:label="$t('weightWax')"
 							variant="outlined"
 							type="number"
-							:readonly="submitData.type === 'byManually'"
+							:readonly="submitData.type === 'manually'"
 							v-model="submitData.weightWax"
 							prepend-inner-icon="mdi-barley"
 							hide-spin-buttons

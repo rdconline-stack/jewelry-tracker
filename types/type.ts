@@ -86,3 +86,12 @@ export type MaterialLevel ={
     materialCode: string | null;
     netLevel: IntRange<0, 101> | null;
 }
+export type Profile = {
+    coverbackground: string | null;
+    dob: string | null;
+    firstname: string| null
+    lastname: string | null
+    nid: string | null;
+    phones:string[] | null
+    sex: string | null
+}

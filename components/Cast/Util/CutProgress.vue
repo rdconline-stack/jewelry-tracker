@@ -20,7 +20,7 @@ const weightInit = ref<number>();
 <template>
 	<div class="d-flex flex-column align-end">
 		<v-alert
-			v-if="item.status === 'setupWax'"
+			v-if="item.status === 'wax'"
 			size="small"
 			icon="mdi-account-clock-outline"
 			rounded
@@ -32,7 +32,7 @@ const weightInit = ref<number>();
 			:text="$t('waitToCast')"
 			border
 		></v-alert>
-		<div v-if="item.status === 'casted'">
+		<div v-if="item.status === 'cast'">
 			<v-sheet width="200">
 				<v-text-field
 					:label="$t('weight')+$t('cut')"

@@ -1,13 +1,14 @@
 import type {IntRange} from "~/types/util";
-import type {MaterialLevel, Util} from "~/types/type";
+import type {MaterialLevel, Profile, Util} from "~/types/type";
 import type {Jewellery} from "~/types/jewelry";
 
 type Cast = {
-    number: IntRange<1, 99>;
+    remark: IntRange<0, 100>;
     entryNumber: string;
     status: string;
     totalCut: IntRange<0, 50>;
     totalCount: IntRange<0, 50>;
+    createdByProfile: Profile | null
 }
 
 type Weight = {
@@ -22,8 +23,8 @@ type Weight = {
 }
 
 type Wax = {
-    type: 'byCast' | 'byManually' | null
-    castDetails: number[];
+    type: 'cast' | 'manually' | null
+    details: number[];
     remark: IntRange<0, 100> | null;
     photoUrls: string | null;
     weightWax: number | null;
