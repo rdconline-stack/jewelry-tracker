@@ -10,12 +10,15 @@ const emit = defineEmits<{
 	(e: 'close', item: any | null): void
 }>();
 const submitData = ref<AcceptItem>({
+	id: null,
+	status: 'cast',
 	weightEstimate: null,
 	weightResult: null,
 	weightActual: null,
 	weightClean: null,
 	weightRoot: null,
 	weightShake: null,
+	weightJewelry: null,
 	note: null,
 	photoUrls: null
 });
@@ -28,26 +31,33 @@ const rules = {
 	cannotBigger: (value: any, count: number) => value <= count || $t('cannotBiggerThan') + count,
 	cannotSmaller: (value: any, count: number) => value >= count || $t('cannotSmallerThan') + count,
 }
+const focusOut = () => {
+	submitData.value.weightResult = submitData.value.weightActual;
+}
 const uploadImage = (event: any) => {
 	photos.value.push(event);
 }
 const removeImage = (event: any) => {
-	if (photos.value && photos.value.length > 0){
+	if (photos.value && photos.value.length > 0) {
 		photos.value = useArrayFilter(photos.value, (value: any) => value != event).value;
 	}
 }
-const onSubmit = () => {
+const onSubmit = async () => {
 	loading.value = true;
+	submitData.value.id  = prop.item.id;
 	if (photos.value && photos.value.length > 0) {
 		submitData.value.photoUrls = '';
 		photos.value.forEach(value => {
 			submitData.value.photoUrls += `${value};`
 		})
 	}
-	console.log('submitData', submitData.value)
-	setTimeout(() => {
+	const res = await useCast().acceptCast(submitData.value);
+	if (res){
+		emit('close', res);
 		loading.value = false;
-	}, 800);
+	}
+
+
 }
 onMounted(() => {
 	submitData.value.weightEstimate = prop.item.weightEstimate;
@@ -92,11 +102,12 @@ onMounted(() => {
 						:readonly="loading"
 						append-inner-icon="mdi-download"
 						:rules="[
-						rules.require,
-						rules.cannotSmaller(submitData.weightActual, 1)
-					]"
+							rules.require,
+							rules.cannotSmaller(submitData.weightActual, 1)
+						]"
 						v-model="submitData.weightActual"
 						@focusin="$event.target.select()"
+						@focusout="focusOut"
 					>
 						<template #append>
 							<v-sheet
@@ -167,11 +178,12 @@ onMounted(() => {
 						@focusin="$event.target.select()"
 					>
 						<template #append>
-						<v-sheet
-							width="60"
-							class="text-body-2 text-end"
-							v-if="  submitData.weightClean && submitData.weightShake"
-						>{{ submitData.weightShake - submitData.weightClean }}</v-sheet>
+							<v-sheet
+								width="60"
+								class="text-body-2 text-end"
+								v-if="  submitData.weightClean && submitData.weightShake"
+							>{{ submitData.weightShake - submitData.weightClean }}
+							</v-sheet>
 						</template>
 					</v-text-field>
 					<v-text-field
@@ -188,13 +200,37 @@ onMounted(() => {
 						v-model="submitData.weightRoot"
 						@focusin="$event.target.select()"
 					>
-						<template #append>
-						<v-sheet
-							width="60"
-							class="text-body-2 text-indigo-darken-3 font-weight-bold text-end"
-							v-if="submitData.weightShake && submitData.weightRoot"
-						>{{ submitData.weightShake - submitData.weightRoot }}</v-sheet>
-						</template>
+<!--						<template #append>-->
+<!--							<v-sheet-->
+<!--								width="60"-->
+<!--								class="text-body-2 text-indigo-darken-3 font-weight-bold text-end"-->
+<!--								v-if="submitData.weightShake && submitData.weightRoot"-->
+<!--							>{{ submitData.weightShake - submitData.weightRoot }}-->
+<!--							</v-sheet>-->
+<!--						</template>-->
+					</v-text-field>
+					<v-text-field
+						:label="$t('weight') + $t('jewelry')"
+						variant="outlined"
+						type="number"
+						hide-spin-buttons
+						append-inner-icon="mdi-screw-machine-flat-top"
+						:readonly="loading"
+						:rules="[
+						rules.require,
+						rules.cannotSmaller(submitData.weightJewelry, 1)
+					]"
+						v-model="submitData.weightJewelry"
+						@focusin="$event.target.select()"
+					>
+<!--						<template #append>-->
+<!--							<v-sheet-->
+<!--								width="60"-->
+<!--								class="text-body-2 text-indigo-darken-3 font-weight-bold text-end"-->
+<!--								v-if="submitData.weightShake && submitData.weightRoot"-->
+<!--							>{{ submitData.weightShake - submitData.weightRoot }}-->
+<!--							</v-sheet>-->
+<!--						</template>-->
 					</v-text-field>
 				</v-sheet>
 				<v-sheet width="400">

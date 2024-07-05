@@ -4,7 +4,6 @@ import type {ListCast} from "~/types/cast";
 import {statuesWax} from "~/types/utilities-filter";
 import {getTotalProgress} from "~/types/util";
 import type {GroupAction} from "~/types/action";
-
 import {CastActionPrint, UtilAskToDelete, CastFormAccept} from "#components";
 
 
@@ -15,7 +14,8 @@ const componentType = shallowRef();
 const propAndEvent = shallowRef({
 	prop: {},
 	event: {}
-})
+});
+const selectedItem = ref<ListCast>()
 const headers = ref<Header[]>([
 	{
 		title: $t('index'),
@@ -138,10 +138,15 @@ const actions: GroupAction<ListCast>[] = [
 	{
 		title: $t('print'),
 		icon: 'mdi-printer',
+		cover(item: ListCast): boolean | undefined {
+			return (item.status === 'deleted' )
+		},
 		onChange(item: ListCast) {
 			componentType.value = CastActionPrint;
 			propAndEvent.value = {
-				prop: {},
+				prop: {
+					item: item
+				},
 				event: {
 					close: closeDialog
 				}
@@ -153,35 +158,35 @@ const actions: GroupAction<ListCast>[] = [
 		title: $t('delete'),
 		icon: 'mdi-delete-clock',
 		cover(item: ListCast) {
-			return (item.status === 'casted' || item.status === 'cut' || item.status === 'deleted')
+			return (item.status === 'cast' || item.status === 'cut' || item.status === 'deleted')
 		},
 		onChange(item: ListCast) {
 			componentType.value = UtilAskToDelete;
+			selectedItem.value = item;
 			propAndEvent.value = {
 				prop: {
 					type: 'error',
 					text: $t('areYouSure') + $t('delete') + '?' + ' ' + item.entryNumber
 				},
 				event: {
-					confirm: onCancel(item),
-					disprove: () => {
-						dialog.value = false
-					}
+					confirm: onCancel,
+					disprove: closeDialog
 				}
 			}
 			dialog.value = true
 		}
 	},
 	{
-		title: $t('deleteCasted'),
+		title: $t('return') + $t('toWax'),
 		icon: 'mdi-fire-alert',
 		cover(item: ListCast) {
-			return (item.status === 'setupWax' || item.status === 'deleted')
+			return (item.status === 'wax' || item.status === 'deleted')
 		},
 		disable(item: ListCast) {
 			return (item.status === 'cut')
 		},
 		onChange(item: ListCast) {
+			selectedItem.value = item
 			componentType.value = UtilAskToDelete;
 			propAndEvent.value = {
 				prop: {
@@ -189,10 +194,8 @@ const actions: GroupAction<ListCast>[] = [
 					text: $t('areYouSure') + $t('delete') + '?' + ' ' + item.entryNumber
 				},
 				event: {
-					confirm: onCancel(item),
-					disprove: () => {
-						dialog.value = false
-					}
+					confirm: backward,
+					disprove: closeDialog
 				}
 			}
 			dialog.value = true
@@ -202,7 +205,7 @@ const actions: GroupAction<ListCast>[] = [
 		title: $t('edit'),
 		icon: 'mdi-pencil-box-outline',
 		cover(item: ListCast) {
-			return (item.status === 'casted' || item.status === 'cut' || item.status === 'deleted')
+			return (item.status === 'cast' || item.status === 'cut' || item.status === 'deleted')
 		},
 		onChange(item: ListCast) {
 			console.log(item)
@@ -212,7 +215,7 @@ const actions: GroupAction<ListCast>[] = [
 		title: $t('acceptCast'),
 		icon: 'mdi-arrow-down-circle',
 		cover(item: ListCast) {
-			return (item.status === 'casted' || item.status === 'cut' || item.status === 'deleted')
+			return (item.status === 'cast' || item.status === 'cut' || item.status === 'deleted')
 		},
 		onChange(item: ListCast) {
 			componentType.value = CastFormAccept;
@@ -222,10 +225,7 @@ const actions: GroupAction<ListCast>[] = [
 					icon: 'mdi-arrow-down-circle'
 				},
 				event: {
-					close: (event: any) => {
-						console.log(event);
-						dialog.value = false
-					}
+					close: closeDialog
 				}
 			}
 			dialog.value = true
@@ -241,32 +241,37 @@ const serverItems = ref<ListCast[]>([]);
 
 const fetchItem = async () => {
 	loading.value = true;
-	const res = await useCast().listCast();
-	if (res) {
-		serverItems.value = res;
+	const {records, pagination, summary} = await useCast().listCast(filterState.value);
+	if (records) {
+		serverItems.value = records
 	}
 	loading.value = false;
 }
 const detail = (item: ListCast) => {
 	navigateTo({
-		name: `cast-detail`,
-		query: {
+		name: `cast-detail-id`,
+		params: {
 			id: item.id,
-			number: item.number,
-			entry: item.entryNumber
 		}
 	})
 }
-const onCancel = (item: ListCast) => {
-	dialog.value = false;
+const onCancel = async () => {
+	const res = await useCast().deleteCast(selectedItem.value.id);
+	if (res){
+		fetchItem();
+	}
+	dialog.value= false
 }
-const onCancelCast = (item: ListCast) => {
-	console.log('Ask to cancel cast?', item);
+const backward = async () =>{
+	const res = await useCast().backward(selectedItem.value.id)
+	if (res) {
+		fetchItem();
+	}
+	dialog.value = false
 }
 const closeDialog = (event: any) => {
-	console.log('event')
-	if (event){
-
+	if (event) {
+		fetchItem();
 	}
 	dialog.value = false;
 }
@@ -276,13 +281,15 @@ defineExpose({
 </script>
 
 <template>
-	<v-data-table
+	<v-data-table-server
 		:headers="headers"
 		:height="$vuetify.display.height - 185"
 		:items-per-page-text="$t('itemsPerPageText')"
 		:items="serverItems"
 		:loading="loading"
+		:items-per-page="25"
 		class="font-weight-bold"
+		:items-length="serverItems.length"
 		fixed-footer
 		fixed-header
 		hover
@@ -313,7 +320,7 @@ defineExpose({
 					variant="tonal"
 					color="indigo"
 				>
-					{{ item.number }}
+					{{ item.remark }}
 				</v-chip>
 				<div
 					:class="item.status=== 'deleted'? 'text-decoration-line-through': ''"
@@ -328,18 +335,13 @@ defineExpose({
 				:level="<number>item.netLevel"
 			/>
 		</template>
-		<template #item.createdBy="{value}">
-			<LogicStaff :id="value" #="{fullName, avatarUrl}">
-				<v-card width="150" border elevation="0"
-						class="pa-2 my-1 d-flex flex-row align-center justify-space-between">
-					<v-avatar size="40">
-						<UtilImage
-							:src="avatarUrl"
-						/>
-					</v-avatar>
-					<div class="text-right flex-fill">{{ fullName }}</div>
-				</v-card>
-			</LogicStaff>
+		<template #item.createdBy="{item}">
+			<UtilUser
+				:width="150"
+				:first-name="item.createdByProfile?.firstname || ''"
+				:last-name="item.createdByProfile?.lastname || ''"
+				:avatar-url="item.createdByProfile?.coverbackground || ''"
+			/>
 		</template>
 		<template #item.createdAt="{value}">
 			<UtilDateView
@@ -349,18 +351,13 @@ defineExpose({
 				format="DD/MM/YY hh:mm A"
 			/>
 		</template>
-		<template #item.updatedBy="{value}">
-			<LogicStaff v-if="value" :id="value" #="{fullName, avatarUrl}">
-				<v-card width="150" border elevation="0"
-						class="pa-2 my-1 d-flex flex-row align-center justify-space-between">
-					<v-avatar size="40">
-						<UtilImage
-							:src="avatarUrl"
-						/>
-					</v-avatar>
-					<div class="text-right flex-fill">{{ fullName }}</div>
-				</v-card>
-			</LogicStaff>
+		<template #item.updatedBy="{item}">
+			<UtilUser
+				:width="150"
+				:first-name="item.createdByProfile?.firstname || ''"
+				:last-name="item.createdByProfile?.lastname || ''"
+				:avatar-url="item.createdByProfile?.coverbackground || ''"
+			/>
 		</template>
 		<template #item.updatedAt="{value}">
 			<UtilDateView
@@ -411,7 +408,7 @@ defineExpose({
 				:lists="actions"
 			/>
 		</template>
-	</v-data-table>
+	</v-data-table-server>
 	<v-dialog
 		v-model="dialog"
 		persistent

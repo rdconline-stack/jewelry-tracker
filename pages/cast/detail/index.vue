@@ -1,21 +1,9 @@
 <script setup lang="ts">
 import type {CastDetail} from "~/types/cast";
-import {useArrayFilter, useToNumber} from "@vueuse/core";
 import type {Header} from "~/types/type";
 import {statuesWax} from "~/types/utilities-filter";
 
-const route = useRoute();
 const router = useRouter();
-const routeCompute = computed(() => {
-	const id = route.query.id;
-	const number = route.query.number;
-	const entryNumber = route.query.entry;
-	return {
-		id,
-		number,
-		entryNumber
-	}
-});
 const serverItems = ref<CastDetail[]>([]);
 const statusMap = ref<any>({})
 statuesWax.map((item: any) => {
@@ -25,9 +13,8 @@ const headers = ref<Header[]>([
 	{
 		title: $t('index'),
 		key: 'index',
-		value: (element: CastDetail) => `${element.index}.`,
 		sortable: false,
-		width: 20
+		width: 20,
 	},
 	{
 		title: $t('status'),
@@ -42,21 +29,21 @@ const headers = ref<Header[]>([
 		sortable: false,
 		width: 300
 	},
-	{
-		title: $t('createdBy'),
-		key: 'createdBy',
-		sortable: false,
-		width: 170
-	},
-	{
-		title: $t('createdAt'),
-		key: 'createdAt',
-		sortable: false,
-		width: 170
-	},
+	// {
+	// 	title: $t('createdBy'),
+	// 	key: 'createdBy',
+	// 	sortable: false,
+	// 	width: 170
+	// },
+	// {
+	// 	title: $t('createdAt'),
+	// 	key: 'createdAt',
+	// 	sortable: false,
+	// 	width: 170
+	// },
 	{
 		title: $t('updatedBy'),
-		key: 'updatedBy',
+		key: 'updatedByProfile',
 		sortable: false,
 		width: 170
 	},
@@ -64,7 +51,7 @@ const headers = ref<Header[]>([
 		title: $t('updatedAt'),
 		key: 'updatedAt',
 		sortable: false,
-		width: 170
+		width: 185
 	},
 	{
 		title: $t('weight'),
@@ -87,41 +74,31 @@ const headers = ref<Header[]>([
 	}
 ])
 const loading = ref(false);
-const filtered = computed(() => {
-	if (routeCompute.value.id) {
-		return useArrayFilter(
-			serverItems.value,
-			(element: CastDetail) => element.castId === useToNumber(<string>routeCompute.value.id).value
-		).value
-	}
-	return serverItems.value
-});
 const filter = ref<any>({
 	status: null
 })
 const status = statuesWax;
 const getItem = async () => {
 	loading.value = true
-	const data = await useCast().listDetailById();
-	if (data) {
-		serverItems.value = data;
-	}
 	loading.value = false;
 }
 onMounted(async () => {
-	await getItem();
+	// await getItem();
+
 })
 </script>
 
 <template>
-	<v-data-table-virtual
-		:items="filtered"
-		:height="$vuetify.display.height - 115"
+	<v-data-table-server
+		:items="serverItems"
+		:height="$vuetify.display.height - 176"
 		:headers="headers"
 		:loading="loading"
+		:items-length="serverItems.length"
 		fixed-header
 		hover
 		class="text-body-2"
+		:items-per-page-text="$t('itemsPerPageText')"
 	>
 		<template #top>
 			<div class="px-3 d-flex flex-row justify-space-between align-center">
@@ -132,19 +109,6 @@ onMounted(async () => {
 					:text="$t('back')"
 					@click="router.back()"
 				/>
-				<div v-if="routeCompute.id">
-					<v-chip
-						border
-						rounded
-						class="font-weight-bold"
-						variant="flat"
-						color="indigo"
-					>
-						{{ routeCompute.number }}
-					</v-chip>
-					&nbsp;
-					<strong>( {{ routeCompute.entryNumber }} )</strong>
-				</div>
 				<div>
 					<v-responsive min-width="200" max-width="200" class="py-2">
 						<v-select
@@ -195,9 +159,11 @@ onMounted(async () => {
 				type="list-item-three-line"
 			/>
 		</template>
+		<template #item.index="{index}">
+			<b>{{ index + 1 }}.</b>
+		</template>
 		<template #item.status="{value}">
 			<CastUtilStatus
-				v-if="value"
 				:value
 			/>
 		</template>
@@ -205,30 +171,12 @@ onMounted(async () => {
 			<UtilJewelryInformation
 				:hide-weight="true"
 				:dialog-image="true"
-				:show-material="false"
+				:show-material="true"
 				:item
 				:width="300"
 			/>
 		</template>
 		<template #item.createdBy="{value}">
-			<LogicStaff
-				:id="value"
-				#="{avatarUrl, fullName}"
-			>
-				<v-card
-					width="170"
-					border
-					elevation="0"
-					class="pa-1 d-flex flex-row align-center justify-space-between text-body-2 font-weight-bold rounded-lg"
-				>
-					<v-avatar size="40">
-						<UtilImage
-							:src="avatarUrl"
-						/>
-					</v-avatar>
-					<div class="text-right flex-fill">{{ fullName }}</div>
-				</v-card>
-			</LogicStaff>
 		</template>
 		<template #item.createdAt="{value}">
 			<UtilDateView
@@ -238,26 +186,10 @@ onMounted(async () => {
 				:show-day="true"
 			/>
 		</template>
-		<template #item.updatedBy="{value}">
-			<LogicStaff
-				v-if="value"
-				:id="value"
-				#="{avatarUrl, fullName}"
-			>
-				<v-card
-					width="170"
-					border
-					elevation="0"
-					class="pa-1 d-flex flex-row align-center justify-space-between text-body-2 font-weight-bold rounded-lg"
-				>
-					<v-avatar size="40">
-						<UtilImage
-							:src="avatarUrl"
-						/>
-					</v-avatar>
-					<div class="text-right flex-fill">{{ fullName }}</div>
-				</v-card>
-			</LogicStaff>
+		<template #item.updatedByProfile="{value}">
+			<UtilUserCreatedByProfile
+				:item="value"
+			/>
 		</template>
 		<template #item.updatedAt="{value}">
 			<div class="d-flex justify-end">
@@ -282,7 +214,7 @@ onMounted(async () => {
 				:item
 			/>
 		</template>
-	</v-data-table-virtual>
+	</v-data-table-server>
 </template>
 
 <style scoped>

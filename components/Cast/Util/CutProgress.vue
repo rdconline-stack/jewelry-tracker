@@ -1,26 +1,32 @@
 <script setup lang="ts">
 import type {CastDetail} from "~/types/cast";
 
-defineProps<{
+const prop = defineProps<{
 	item: CastDetail
 }>();
 const emit = defineEmits<{
 	(e: 'change', item: any | null): void
 }>()
 const loading = ref(false);
-const submitCut = () => {
-	loading.value = true;
-	setTimeout(() => {
-		loading.value = false
-	}, 800)
-};
 const weightInit = ref<number>();
+const submitCut = async () => {
+	loading.value = true;
+	const res = await useCast().submitDetail({
+		id: prop.item.id,
+		status: 'cut',
+		weightResult: weightInit.value
+	});
+	if (res){
+		emit('change', res)
+		loading.value = false;
+	}
+};
 </script>
 
 <template>
 	<div class="d-flex flex-column align-end">
 		<v-alert
-			v-if="item.status === 'setupWax'"
+			v-if="item.status === 'wax'"
 			size="small"
 			icon="mdi-account-clock-outline"
 			rounded
@@ -32,7 +38,7 @@ const weightInit = ref<number>();
 			:text="$t('waitToCast')"
 			border
 		></v-alert>
-		<div v-if="item.status === 'casted'">
+		<div v-if="item.status === 'cast'">
 			<v-sheet width="200">
 				<v-text-field
 					:label="$t('weight')+$t('cut')"
@@ -41,7 +47,6 @@ const weightInit = ref<number>();
 					hide-spin-buttons
 					hide-details
 					type="number"
-					@focusin="$event.target.select()"
 					v-model="weightInit"
 					:rules="[
 						v => !!v  || $t('needToFill'),

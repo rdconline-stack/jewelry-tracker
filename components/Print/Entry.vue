@@ -36,8 +36,9 @@ onMounted(async () => {
                             <div><span>Nº៖</span> <b>{{ item.entryNumber }}</b></div>
                             <div>{{ useDateFormat(item.createdAt, 'DD/MM/YYYY hh:mm a').value }}</div>
                             <div>{{ useDateFormat(new Date(), 'DD/MM/YYYY hh:mm a').value }} (PRINTED)</div>
-                            <div><span>បង្កើតដោយ៖</span> <b>{{ item.createdByProfile.firstname }}
-                                {{ item.createdByProfile.lastname }}</b></div>
+                            <div>
+								<span>បង្កើតដោយ៖</span> <b>{{ item.createdByProfile.firstname }} {{ item.createdByProfile.lastname }}</b>
+							</div>
                         </div>
                         <v-sheet width="150" class="d-flex flex-column justify-start align-end">
                             <div class="flex-row w-100 d-flex justify-space-between">
