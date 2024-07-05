@@ -1,21 +1,9 @@
 <script setup lang="ts">
 import type {CastDetail} from "~/types/cast";
-import {useToNumber} from "@vueuse/core";
 import type {Header} from "~/types/type";
 import {statuesWax} from "~/types/utilities-filter";
 
-const route = useRoute();
 const router = useRouter();
-const routeCompute = computed(() => {
-	const id: number = useToNumber(<string>route.query.id).value;
-	const number = route.query.number;
-	const entryNumber = route.query.entry;
-	return {
-		id,
-		number,
-		entryNumber
-	}
-});
 const serverItems = ref<CastDetail[]>([]);
 const statusMap = ref<any>({})
 statuesWax.map((item: any) => {
@@ -55,7 +43,7 @@ const headers = ref<Header[]>([
 	// },
 	{
 		title: $t('updatedBy'),
-		key: 'updatedBy',
+		key: 'updatedByProfile',
 		sortable: false,
 		width: 170
 	},
@@ -92,26 +80,25 @@ const filter = ref<any>({
 const status = statuesWax;
 const getItem = async () => {
 	loading.value = true
-	const data = await useCast().listDetailById(routeCompute.value.id);
-	if (data) {
-		serverItems.value = data;
-	}
 	loading.value = false;
 }
 onMounted(async () => {
-	await getItem();
+	// await getItem();
+
 })
 </script>
 
 <template>
-	<v-data-table-virtual
+	<v-data-table-server
 		:items="serverItems"
-		:height="$vuetify.display.height - 115"
+		:height="$vuetify.display.height - 176"
 		:headers="headers"
 		:loading="loading"
+		:items-length="serverItems.length"
 		fixed-header
 		hover
 		class="text-body-2"
+		:items-per-page-text="$t('itemsPerPageText')"
 	>
 		<template #top>
 			<div class="px-3 d-flex flex-row justify-space-between align-center">
@@ -122,19 +109,6 @@ onMounted(async () => {
 					:text="$t('back')"
 					@click="router.back()"
 				/>
-				<div v-if="routeCompute.id">
-					<v-chip
-						border
-						rounded
-						class="font-weight-bold"
-						variant="flat"
-						color="indigo"
-					>
-						{{ routeCompute.number }}
-					</v-chip>
-					&nbsp;
-					<strong>( {{ routeCompute.entryNumber }} )</strong>
-				</div>
 				<div>
 					<v-responsive min-width="200" max-width="200" class="py-2">
 						<v-select
@@ -186,7 +160,7 @@ onMounted(async () => {
 			/>
 		</template>
 		<template #item.index="{index}">
-			<b>{{index + 1}}.</b>
+			<b>{{ index + 1 }}.</b>
 		</template>
 		<template #item.status="{value}">
 			<CastUtilStatus
@@ -203,24 +177,6 @@ onMounted(async () => {
 			/>
 		</template>
 		<template #item.createdBy="{value}">
-			<LogicStaff
-				:id="value"
-				#="{avatarUrl, fullName}"
-			>
-				<v-card
-					width="170"
-					border
-					elevation="0"
-					class="pa-1 d-flex flex-row align-center justify-space-between text-body-2 font-weight-bold rounded-lg"
-				>
-					<v-avatar size="40">
-						<UtilImage
-							:src="avatarUrl"
-						/>
-					</v-avatar>
-					<div class="text-right flex-fill">{{ fullName }}</div>
-				</v-card>
-			</LogicStaff>
 		</template>
 		<template #item.createdAt="{value}">
 			<UtilDateView
@@ -230,26 +186,10 @@ onMounted(async () => {
 				:show-day="true"
 			/>
 		</template>
-		<template #item.updatedBy="{value}">
-			<LogicStaff
-				v-if="value"
-				:id="value"
-				#="{avatarUrl, fullName}"
-			>
-				<v-card
-					width="170"
-					border
-					elevation="0"
-					class="pa-1 d-flex flex-row align-center justify-space-between text-body-2 font-weight-bold rounded-lg"
-				>
-					<v-avatar size="40">
-						<UtilImage
-							:src="avatarUrl"
-						/>
-					</v-avatar>
-					<div class="text-right flex-fill">{{ fullName }}</div>
-				</v-card>
-			</LogicStaff>
+		<template #item.updatedByProfile="{value}">
+			<UtilUserCreatedByProfile
+				:item="value"
+			/>
 		</template>
 		<template #item.updatedAt="{value}">
 			<div class="d-flex justify-end">
@@ -274,7 +214,7 @@ onMounted(async () => {
 				:item
 			/>
 		</template>
-	</v-data-table-virtual>
+	</v-data-table-server>
 </template>
 
 <style scoped>

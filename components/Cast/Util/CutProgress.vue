@@ -1,20 +1,26 @@
 <script setup lang="ts">
 import type {CastDetail} from "~/types/cast";
 
-defineProps<{
+const prop = defineProps<{
 	item: CastDetail
 }>();
 const emit = defineEmits<{
 	(e: 'change', item: any | null): void
 }>()
 const loading = ref(false);
-const submitCut = () => {
-	loading.value = true;
-	setTimeout(() => {
-		loading.value = false
-	}, 800)
-};
 const weightInit = ref<number>();
+const submitCut = async () => {
+	loading.value = true;
+	const res = await useCast().submitDetail({
+		id: prop.item.id,
+		status: 'cut',
+		weightResult: weightInit.value
+	});
+	if (res){
+		emit('change', res)
+		loading.value = false;
+	}
+};
 </script>
 
 <template>
@@ -41,7 +47,6 @@ const weightInit = ref<number>();
 					hide-spin-buttons
 					hide-details
 					type="number"
-					@focusin="$event.target.select()"
 					v-model="weightInit"
 					:rules="[
 						v => !!v  || $t('needToFill'),

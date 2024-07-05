@@ -1,15 +1,19 @@
 <script setup lang="ts">
 interface Props {
-    code?: string;
-    level?: number;
+    code?: string | null;
+    level?: number | null;
     size?: string;
 }
 
-withDefaults(defineProps<Props>(),{});
-const getColor = (code: string) => {
-    if (code === 'k' || code === 'K') {
+const prop = withDefaults(defineProps<Props>(),{
+	code: null,
+	level: null
+
+});
+const getColor = () => {
+    if (prop.code === 'k' || prop.code === 'K') {
         return 'warning'
-    } else if (code === 's' || code === 'S') {
+    } else if (prop.code === 's' || prop.code === 'S') {
         return 'grey'
     } else {
         return ''
@@ -22,7 +26,7 @@ const getColor = (code: string) => {
         variant="text"
         class="text-uppercase font-weight-bold text-uppercase"
         :text="`${code}-${level}%`"
-        :color="getColor(code)"
+        :color="getColor()"
         :size="size"
     ></v-chip>
 </template>
