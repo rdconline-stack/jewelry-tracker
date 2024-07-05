@@ -2,7 +2,7 @@
 import type {ListCast, CastDetail} from "~/types/cast";
 import {useDateFormat} from "@vueuse/core";
 
-defineProps<{
+const prop = defineProps<{
 	item: ListCast;
 }>()
 const emit = defineEmits<{
@@ -12,7 +12,7 @@ const loading = ref(false);
 const details = ref<CastDetail[]>();
 const fetchDetail = async () => {
 	loading.value = true;
-	const data = await useCast().listDetailById();
+	const data = await useCast().listDetailById(prop.item.id);
 	if (data) {
 		details.value = data
 		loading.value = false;
@@ -22,7 +22,7 @@ const fetchDetail = async () => {
 const print = () => {
 	printElement('castPaper')
 }
-onMounted(async () => {
+onBeforeMount(async () => {
 	await fetchDetail();
 })
 </script>
@@ -40,21 +40,11 @@ onMounted(async () => {
 						<div class="d-flex flex-column ga-1">
 							<div>Nº៖ &nbsp;<b>{{ item.entryNumber }}</b>
 								<span>({{ useDateFormat(item.createdAt, 'DD/MM/YY hh:mm A').value }})</span></div>
-							<div>បង្កើ់តដោយ៖
-								<LogicStaff
-									:id="item.createdBy"
-									#="{
-									fullName
-								}"
-								>
-									<b>{{ fullName }}</b>
-
-								</LogicStaff>
-							</div>
+							<div>បង្កើ់តដោយ៖ <span>{{item.createdByProfile.firstname}} {{item.createdByProfile.lastname}}</span></div>
 						</div>
 						<div class="text-center">
 							លេខពុម្ភ៖ &nbsp;
-							<b class="text-indigo-darken-4">{{ item.number }}</b>
+							<b class="text-indigo-darken-4">{{ item.remark }}</b>
 							&nbsp;({{ item.materialCode }}-{{ item.netLevel }}%)
 						</div>
 					</div>
@@ -122,7 +112,7 @@ onMounted(async () => {
 									id="break_page"
 								>
 									<div class="flex-fill">
-										<div class="font-weight-bold font-12">{{ detail.code }}</div>
+										<div class="font-weight-bold font-12">{{ detail.jewelryCode }}</div>
 										<div>ទំហំ៖ {{ detail.grade }} - {{ detail.size }}</div>
 										<LogicCustomer :id="detail.customerId" #="{group, customerName}">
 											<div>{{ group }} - {{ customerName }}</div>

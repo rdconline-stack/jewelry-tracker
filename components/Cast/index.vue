@@ -14,7 +14,8 @@ const componentType = shallowRef();
 const propAndEvent = shallowRef({
 	prop: {},
 	event: {}
-})
+});
+const selectedItem = ref<ListCast>()
 const headers = ref<Header[]>([
 	{
 		title: $t('index'),
@@ -137,6 +138,9 @@ const actions: GroupAction<ListCast>[] = [
 	{
 		title: $t('print'),
 		icon: 'mdi-printer',
+		cover(item: ListCast): boolean | undefined {
+			return (item.status === 'deleted' )
+		},
 		onChange(item: ListCast) {
 			componentType.value = CastActionPrint;
 			propAndEvent.value = {
@@ -158,23 +162,22 @@ const actions: GroupAction<ListCast>[] = [
 		},
 		onChange(item: ListCast) {
 			componentType.value = UtilAskToDelete;
+			selectedItem.value = item;
 			propAndEvent.value = {
 				prop: {
 					type: 'error',
 					text: $t('areYouSure') + $t('delete') + '?' + ' ' + item.entryNumber
 				},
 				event: {
-					confirm: onCancel(item),
-					disprove: () => {
-						dialog.value = false
-					}
+					confirm: onCancel,
+					disprove: closeDialog
 				}
 			}
 			dialog.value = true
 		}
 	},
 	{
-		title: $t('deleteCasted'),
+		title: $t('return') + $t('toWax'),
 		icon: 'mdi-fire-alert',
 		cover(item: ListCast) {
 			return (item.status === 'wax' || item.status === 'deleted')
@@ -183,6 +186,7 @@ const actions: GroupAction<ListCast>[] = [
 			return (item.status === 'cut')
 		},
 		onChange(item: ListCast) {
+			selectedItem.value = item
 			componentType.value = UtilAskToDelete;
 			propAndEvent.value = {
 				prop: {
@@ -190,10 +194,8 @@ const actions: GroupAction<ListCast>[] = [
 					text: $t('areYouSure') + $t('delete') + '?' + ' ' + item.entryNumber
 				},
 				event: {
-					confirm: onCancel(item),
-					disprove: () => {
-						dialog.value = false
-					}
+					confirm: backward,
+					disprove: closeDialog
 				}
 			}
 			dialog.value = true
@@ -223,10 +225,7 @@ const actions: GroupAction<ListCast>[] = [
 					icon: 'mdi-arrow-down-circle'
 				},
 				event: {
-					close: (event: any) => {
-						console.log(event);
-						dialog.value = false
-					}
+					close: closeDialog
 				}
 			}
 			dialog.value = true
@@ -250,23 +249,29 @@ const fetchItem = async () => {
 }
 const detail = (item: ListCast) => {
 	navigateTo({
-		name: `cast-detail`,
-		query: {
+		name: `cast-detail-id`,
+		params: {
 			id: item.id,
-			number: item.remark,
-			entry: item.entryNumber
 		}
 	})
 }
-const onCancel = (item: ListCast) => {
-	dialog.value = false;
+const onCancel = async () => {
+	const res = await useCast().deleteCast(selectedItem.value.id);
+	if (res){
+		fetchItem();
+	}
+	dialog.value= false
 }
-const onCancelCast = (item: ListCast) => {
-	console.log('Ask to cancel cast?', item);
+const backward = async () =>{
+	const res = await useCast().backward(selectedItem.value.id)
+	if (res) {
+		fetchItem();
+	}
+	dialog.value = false
 }
 const closeDialog = (event: any) => {
 	if (event) {
-
+		fetchItem();
 	}
 	dialog.value = false;
 }
