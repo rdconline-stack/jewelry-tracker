@@ -259,19 +259,10 @@ onMounted(async () => {
 						/>
 						<div>
 							<div class="pa-2 bg-red-lighten-5">
-								<v-select
-
-									class="font-weight-bold"
-									item-color="red"
-									append-inner-icon="mdi-ring"
-									variant="outlined"
-									:placeholder="$t('pick')+$t('jewelry')"
-									:items="entryDetails"
-									item-value="jewelryId"
-									item-title="jewelryCode"
-									v-model="submit.jewelryId"
-									hide-details
-								></v-select>
+								<EntryFormSelectJewelry
+                                    :items="(entryDetails || [])"
+                                    v-model="submit.jewelryId"
+                                />
 							</div>
 							<v-list width="550" height="400" v-if="items.length == 0">
 								<UtilEmpty

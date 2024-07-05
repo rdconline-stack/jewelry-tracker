@@ -8,13 +8,24 @@ const emit = defineEmits(['close']);
 const entryCategoryMap = await useEntryCategory().map();
 const staffMap = await useStaff().map();
 const selectedStaff = ref<any>(null);
+const selectedJewelry = ref<number | null>(null);
 const jewellers = ref<any[]>();
 const jewellerIdByEntryId = ref<number[]>();
 const loading = ref(false);
 const loadingAdd = ref(false);
 const title = ref<string>(`${$t('set')} ${$t('jeweller')}`)
+const entryDetails = ref<any[]>();
+const detailByEntryId = async () => {
+    if (props.entry) {
+        const res = await useEntry().detail({entryId: props.entry.id})
+        if (res) {
+            entryDetails.value = res;
+        }
+    }
+}
 onMounted(async () => {
 	await getJeweller();
+    await detailByEntryId();
 })
 const getJeweller = async () => {
 	loading.value = true;
@@ -32,6 +43,7 @@ const upsertJeweller = async () => {
 	loadingAdd.value = true;
 	const res = await useEntry().upsertJeweller({
 		jewellerId: selectedStaff.value,
+		jewelryId: selectedJewelry.value,
 		entryId: props.entry.id
 	});
 	if (res) {
@@ -43,10 +55,11 @@ const upsertJeweller = async () => {
 const clear = () => {
 	selectedStaff.value = null;
 }
-const onRemove = async (id: Number) => {
+const onRemove = async (id: Number, jewelryId) => {
 	const res = await useEntry().upsertJeweller({
 		entryId: props.entry.id,
 		jewellerId: id,
+		jewelryId: jewelryId,
 		isDeleted: true,
 	});
 	if (res) {
@@ -73,15 +86,19 @@ const onRemove = async (id: Number) => {
 		</v-card-title>
 		<v-divider></v-divider>
 		<v-card-text class="pa-0">
+            <UtilPickStaff
+                class="flex-fill pa-2"
+                variant="single"
+                :label="$t('add') + ' ' +$t('jeweller')"
+                :exclude-ids="jewellerIdByEntryId"
+                @selected="getStaffEvent"
+                @clear="clear"
+            />
 			<div class="pa-2 ga-2 d-flex align-center">
-				<UtilPickStaff
-					class="flex-fill"
-					variant="single"
-					:label="$t('add') + ' ' +$t('jeweller')"
-					:exclude-ids="jewellerIdByEntryId"
-					@selected="getStaffEvent"
-					@clear="clear"
-				/>
+                <EntryFormSelectJewelry
+                    :items="(entryDetails || [])"
+                    v-model="selectedJewelry"
+                />
 				<v-btn
 					variant="elevated"
 					elevation="5"
@@ -129,7 +146,7 @@ const onRemove = async (id: Number) => {
 								variant="tonal"
 								color="error"
 								:text="$t('remove')"
-								@click="onRemove(jw.jewellerId)"
+								@click="onRemove(jw.jewellerId, jw.jewelryId)"
 							></v-btn>
 						</template>
 					</v-list-item>
