@@ -17,7 +17,7 @@ interface Jewelry {
 
 export type Jewellery = {
     id: number,
-    code: string,
+    jewelryCode: string,
     designCode: string,
     grade: string | null,
     orderNumber: string,

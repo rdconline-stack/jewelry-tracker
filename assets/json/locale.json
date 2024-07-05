@@ -1,5 +1,7 @@
 {
   "en": {
+    "toWax": "To Wax",
+    "damaged": "Broken",
     "cut": "Cut",
     "waitToCast": "Wait to cast",
     "cutAction": "Cut Progressing",
@@ -238,6 +240,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "toWax": "តម្លើងជ័រ",
+    "damaged": "ខូច",
     "cut": "កាត់",
     "waitToCast": "រង់ចាំចាក់ពុម្ភ",
     "cutAction": "ប្រតិបត្តិការណ៍កាត់",
