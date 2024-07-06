@@ -43,6 +43,7 @@ const actions = computed(() => {
 				<template v-for="action in actions">
 					<v-list-item
 						class="text-body-2 font-weight-bold border-b"
+						:class="`text-${action?.color}`"
 						v-show="!action.covering"
 						:disabled="action.disabled"
 						@click="action.onChange(item)"

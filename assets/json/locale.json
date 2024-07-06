@@ -1,5 +1,7 @@
 {
   "en": {
+    "canUse": "Can Use",
+    "weightWillBeReset": "Weight will be reset",
     "toWax": "To Wax",
     "damaged": "Broken",
     "cut": "Cut",
@@ -240,6 +242,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "canUse": "អាចប្រើប្រាស់",
+    "weightWillBeReset": "ទម្ងន់គ្រឿងនឹងដូចដើម",
     "toWax": "តម្លើងជ័រ",
     "damaged": "ខូច",
     "cut": "កាត់",
