@@ -41,7 +41,7 @@ export type ListCast = Cast & Weight & Util & MaterialLevel & { id: number };
 export type AcceptItem = Omit<Weight & {
     photoUrls?: string | null;
     note?: string | null;
-    id: number;
+    id: number | null;
     status: string;
 }, 'weightWax'>
 export type EstimateItem = MaterialLevel & {

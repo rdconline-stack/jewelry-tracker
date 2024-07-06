@@ -42,6 +42,7 @@ useAsyncData('groups', async () => await useCustomer().groupList());
 				v-model="filter.status"
 				hide-details
 				density="comfortable"
+				clearable
 				@update:model-value="search"
 			>
 				<template #selection="{item}">

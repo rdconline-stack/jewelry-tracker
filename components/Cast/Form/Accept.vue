@@ -26,6 +26,7 @@ const form = ref<boolean>();
 const loading = ref(false);
 const focusInput = ref();
 const photos = ref<any[]>([]);
+const notes = ref<string[]>(['ពុកគ្រឿង', 'ខុសទឹក'])
 const rules = {
 	require: (value: any) => !!(value != undefined && value != null && value !== '') || $t('needToFill'),
 	cannotBigger: (value: any, count: number) => value <= count || $t('cannotBiggerThan') + count,
@@ -44,7 +45,7 @@ const removeImage = (event: any) => {
 }
 const onSubmit = async () => {
 	loading.value = true;
-	submitData.value.id  = prop.item.id;
+	submitData.value.id = prop.item.id;
 	if (photos.value && photos.value.length > 0) {
 		submitData.value.photoUrls = '';
 		photos.value.forEach(value => {
@@ -52,17 +53,27 @@ const onSubmit = async () => {
 		})
 	}
 	const res = await useCast().acceptCast(submitData.value);
-	if (res){
+	if (res) {
 		emit('close', res);
 		loading.value = false;
 	}
-
-
+}
+const updateWeightAtBroken = () => {
+	submitData.value.weightClean = submitData.value.weightResult;
+	submitData.value.weightShake = submitData.value.weightResult;
+	submitData.value.weightRoot = submitData.value.weightResult;
+	submitData.value.weightJewelry = 0;
 }
 onMounted(() => {
 	submitData.value.weightEstimate = prop.item.weightEstimate;
 	focusInput.value.focus();
+});
+watchEffect(() => {
+	if (submitData.value.status === 'broken' && submitData.value.weightResult) {
+		updateWeightAtBroken();
+	}
 })
+
 </script>
 
 <template>
@@ -89,10 +100,17 @@ onMounted(() => {
 						type="number"
 						readonly
 						hide-spin-buttons
+						hide-details
 						append-inner-icon="mdi-barley"
 						class="text-orange-darken-4"
 						v-model="submitData.weightEstimate"
 					/>
+					<div class="text-center my-1">
+						<v-btn-toggle variant="elevated" border divided mandatory v-model="submitData.status">
+							<v-btn value="cast" color="success" :text="$t('canUse')"/>
+							<v-btn value="broken" color="error" :text="$t('damaged')"/>
+						</v-btn-toggle>
+					</div>
 					<v-text-field
 						:label="$t('weight') + $t('actual')"
 						variant="outlined"
@@ -146,11 +164,12 @@ onMounted(() => {
 						type="number"
 						hide-spin-buttons
 						append-inner-icon="mdi-broom"
+						:disabled="submitData.status ===  'broken'"
 						:readonly="loading"
 						:rules="[
-						rules.require,
-						rules.cannotSmaller(submitData.weightClean, 1)
-					]"
+							rules.require,
+							rules.cannotSmaller(submitData.weightClean, 1)
+						]"
 						v-model="submitData.weightClean"
 						@focusin="$event.target.select()"
 					>
@@ -169,6 +188,7 @@ onMounted(() => {
 						type="number"
 						hide-spin-buttons
 						append-inner-icon="mdi-radiator"
+						:disabled="submitData.status ===  'broken'"
 						:readonly="loading"
 						:rules="[
 						rules.require,
@@ -192,6 +212,7 @@ onMounted(() => {
 						type="number"
 						hide-spin-buttons
 						append-inner-icon="mdi-screw-machine-flat-top"
+						:disabled="submitData.status ===  'broken'"
 						:readonly="loading"
 						:rules="[
 						rules.require,
@@ -200,14 +221,14 @@ onMounted(() => {
 						v-model="submitData.weightRoot"
 						@focusin="$event.target.select()"
 					>
-<!--						<template #append>-->
-<!--							<v-sheet-->
-<!--								width="60"-->
-<!--								class="text-body-2 text-indigo-darken-3 font-weight-bold text-end"-->
-<!--								v-if="submitData.weightShake && submitData.weightRoot"-->
-<!--							>{{ submitData.weightShake - submitData.weightRoot }}-->
-<!--							</v-sheet>-->
-<!--						</template>-->
+						<!--						<template #append>-->
+						<!--							<v-sheet-->
+						<!--								width="60"-->
+						<!--								class="text-body-2 text-indigo-darken-3 font-weight-bold text-end"-->
+						<!--								v-if="submitData.weightShake && submitData.weightRoot"-->
+						<!--							>{{ submitData.weightShake - submitData.weightRoot }}-->
+						<!--							</v-sheet>-->
+						<!--						</template>-->
 					</v-text-field>
 					<v-text-field
 						:label="$t('weight') + $t('jewelry')"
@@ -215,22 +236,23 @@ onMounted(() => {
 						type="number"
 						hide-spin-buttons
 						append-inner-icon="mdi-screw-machine-flat-top"
+						:disabled="submitData.status ===  'broken'"
 						:readonly="loading"
 						:rules="[
 						rules.require,
-						rules.cannotSmaller(submitData.weightJewelry, 1)
+						rules.cannotSmaller(submitData.weightJewelry, 0)
 					]"
 						v-model="submitData.weightJewelry"
 						@focusin="$event.target.select()"
 					>
-<!--						<template #append>-->
-<!--							<v-sheet-->
-<!--								width="60"-->
-<!--								class="text-body-2 text-indigo-darken-3 font-weight-bold text-end"-->
-<!--								v-if="submitData.weightShake && submitData.weightRoot"-->
-<!--							>{{ submitData.weightShake - submitData.weightRoot }}-->
-<!--							</v-sheet>-->
-<!--						</template>-->
+						<!--						<template #append>-->
+						<!--							<v-sheet-->
+						<!--								width="60"-->
+						<!--								class="text-body-2 text-indigo-darken-3 font-weight-bold text-end"-->
+						<!--								v-if="submitData.weightShake && submitData.weightRoot"-->
+						<!--							>{{ submitData.weightShake - submitData.weightRoot }}-->
+						<!--							</v-sheet>-->
+						<!--						</template>-->
 					</v-text-field>
 				</v-sheet>
 				<v-sheet width="400">
@@ -240,11 +262,11 @@ onMounted(() => {
 						@update:remove="removeImage"
 					/>
 					<div class="pa-2">
-						<v-textarea
-							:label="$t('remark')"
-							variant="outlined"
-							rows="2"
-							v-model="submitData.note"
+						<CastUtilNote
+							:notes
+							@change="note => {
+								submitData.note = note
+							}"
 						/>
 					</div>
 				</v-sheet>

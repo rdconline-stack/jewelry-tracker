@@ -15,7 +15,7 @@ const propAndEvent = shallowRef({
 	prop: {},
 	event: {}
 });
-const selectedItem = ref<ListCast>()
+const selectedItem = ref<ListCast | null>()
 const headers = ref<Header[]>([
 	{
 		title: $t('index'),
@@ -139,7 +139,7 @@ const actions: GroupAction<ListCast>[] = [
 		title: $t('print'),
 		icon: 'mdi-printer',
 		cover(item: ListCast): boolean | undefined {
-			return (item.status === 'deleted' )
+			return (item.status === 'deleted')
 		},
 		onChange(item: ListCast) {
 			componentType.value = CastActionPrint;
@@ -256,16 +256,20 @@ const detail = (item: ListCast) => {
 	})
 }
 const onCancel = async () => {
-	const res = await useCast().deleteCast(selectedItem.value.id);
-	if (res){
-		fetchItem();
+	if (selectedItem.value) {
+		const res = await useCast().deleteCast(selectedItem.value.id);
+		if (res) {
+			fetchItem();
+		}
 	}
-	dialog.value= false
+	dialog.value = false
 }
-const backward = async () =>{
-	const res = await useCast().backward(selectedItem.value.id)
-	if (res) {
-		fetchItem();
+const backward = async () => {
+	if (selectedItem.value) {
+		const res = await useCast().backward(selectedItem.value.id)
+		if (res) {
+			fetchItem();
+		}
 	}
 	dialog.value = false
 }
@@ -305,7 +309,6 @@ defineExpose({
 			/>
 		</template>
 		<template #footer.prepend>
-			{{ filterState }}
 			<v-spacer/>
 		</template>
 
