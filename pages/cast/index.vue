@@ -12,7 +12,7 @@ const loading = ref<boolean>(false);
 const status = statuesWax;
 const refTable = ref<any>();
 const search = () => {
-	filterState.value = {...filter.value}
+	filterState.value = {...filter.value, page: 1}
 	refTable.value.fetchItem();
 }
 const debounceSearch = useDebounceFn(search, 800);

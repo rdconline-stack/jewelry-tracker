@@ -1,5 +1,8 @@
 {
   "en": {
+    "addRemnant": "Add Remnant",
+    "remnantFromCast": "Remnant debris form cast",
+    "castDetail": "Cast Detail",
     "canUse": "Can Use",
     "weightWillBeReset": "Weight will be reset",
     "toWax": "To Wax",
@@ -242,6 +245,9 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "addRemnant": "បន្ថែមកំទេច",
+    "remnantFromCast": "ទទួលកំទេចពីពុម្ភ",
+    "castDetail": "ពត៏មានចាក់ពុម្ភ",
     "canUse": "អាចប្រើប្រាស់",
     "weightWillBeReset": "ទម្ងន់គ្រឿងនឹងដូចដើម",
     "toWax": "តម្លើងជ័រ",
