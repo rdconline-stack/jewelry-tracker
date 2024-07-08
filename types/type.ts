@@ -15,7 +15,7 @@ export interface Header {
 export type ActionButton = {
     title: string;
     icon?: string;
-    color?: 'indigo' | 'error' | 'success';
+    color?: 'indigo' | 'error' | 'success' | 'warning';
     value?: string;
     showBadge?: boolean;
     onClick(): void;

@@ -1,14 +1,15 @@
 <script setup lang="ts">
 
-import {useDateFormat} from "@vueuse/core";
+import {useDateFormat, useTimeAgo} from "@vueuse/core";
 
 const prop = defineProps<{
     item: any;
 }>();
 const emit = defineEmits(['close']);
-const customerById = ref<any>();
 const loading = ref(false);
-const details = ref<any>([]);
+const details = ref<any[]>([]);
+const materialNotes = ref<any[]>([]);
+const stoneNotes = ref<any[]>([]);
 const variant = ref<string>('detail');
 const fetchEntry = async () => {
     loading.value = true;
@@ -17,12 +18,25 @@ const fetchEntry = async () => {
     });
     loading.value = false;
 }
+const fetchMaterialNotes = async () => {
+    materialNotes.value = await useEntry().materialNotes({
+        entryId: prop.item.id
+    });
+}
+const fetchStoneNotes = async () => {
+    stoneNotes.value = await useEntry().stoneNotes({
+        entryId: prop.item.id
+    });
+}
 const print = () => {
     printElement('paper')
 }
 onMounted(async () => {
-    customerById.value = (await useCustomer().map()).value;
     await fetchEntry();
+    if(prop.item?.isClosed) {
+        fetchStoneNotes();
+        fetchMaterialNotes();
+    }
 })
 </script>
 
@@ -106,10 +120,11 @@ onMounted(async () => {
                                                 <span>ប្រភេទ៖</span>
                                                 <b>{{ item.isManufacturing ? 'ផលិត' : 'ជួសជុល' }}</b>
                                             </div>
-                                            <div><span>អតិថិជន៖</span>
-                                                <b>{{
-                                                        customerById[item?.customerId]?.group
-                                                    }}-{{ customerById[item?.customerId]?.name }}</b>
+                                            <div>
+                                                <span>អតិថិជន៖</span>
+                                                <LogicCustomer :id="item?.customerId" #="{group, customerName}">
+                                                    <b>{{ group }}-{{ customerName }}</b>
+                                                </LogicCustomer>
                                             </div>
                                             <div><span>កូដ៖</span> <b>{{ item.jewelryCode }}</b></div>
                                             <div>
@@ -221,6 +236,80 @@ onMounted(async () => {
 
                         </div>
                     </div>
+
+                    <div class="d-print-block " id="break_page" v-if="item?.isClosed">
+                        <h4 class="pt-1">ត្បូង៖</h4>
+                        <div>
+                            <table class="w-100">
+                                <tr>
+                                    <th>{{$t('stone')}}</th>
+                                    <th>{{$t('note')}}</th>
+                                    <th>{{$t('length')}}</th>
+                                    <th>{{$t('weight')}}</th>
+                                    <th>{{$t('date')}}</th>
+                                    <th class="text-error">{{$t('type')}}</th>
+                                </tr>
+                                <tr v-for="st in stoneNotes">
+                                    <td height="25" align="center" class="text-body-2">
+                                        <LogicStoneType :id="st.stoneTypeId" #="{typeName}">
+                                            {{ typeName }}
+                                        </LogicStoneType>
+                                        {{st.shapeName}}
+                                    </td>
+                                    <td align="center" class="text-body-2">
+                                        {{st.stoneStatus}} {{st.note}}
+                                    </td>
+                                    <td align="center" class="text-body-2" width="80">
+                                        {{st.length}} x {{st.width}}
+                                    </td>
+                                    <td align="center" class="text-body-2">
+                                        {{st.weight}}
+                                    </td>
+                                    <td align="center" class="text-body-2">
+                                        {{useDateFormat(st.updatedAt, 'DD/MM/YY hh:mm a').value}}
+                                    </td>
+                                    <td align="center" class="text-body-2" width="80">
+                                        {{st.isRemaining ? $t('remain') : $t('give')}}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="d-print-block " id="break_page" v-if="item?.isClosed">
+                        <h4 class="pt-1">វត្ថុធាតុដើម៖</h4>
+                        <div>
+                            <table class="w-100">
+                                <tr>
+                                    <th>{{$t('material')}}</th>
+                                    <th>{{$t('note')}}</th>
+                                    <th>{{$t('weight')}}</th>
+                                    <th>{{$t('date')}}</th>
+                                    <th class="text-error">{{$t('type')}}</th>
+                                </tr>
+                                <tr v-for="mt in materialNotes">
+                                    <td height="25" align="center" class="text-body-2">
+                                        <LogicMaterialCategory :id="mt.categoryId" #="{title}" >
+                                            {{title}}
+                                        </LogicMaterialCategory>
+                                        {{mt.materialCode}} - {{mt.netLevel}}
+                                    </td>
+                                    <td align="center" class="text-body-2">
+                                        {{mt.note}}
+                                    </td>
+                                    <td align="center" class="text-body-2">
+                                        {{mt.weight}}
+                                    </td>
+                                    <td align="center" class="text-body-2">
+                                        {{useDateFormat(mt.updatedAt, 'DD/MM/YY hh:mm a').value}}
+                                    </td>
+                                    <td align="center" class="text-body-2" width="80">
+                                        {{mt.isRemaining ? $t('remain') : $t('give')}}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
                     <div class="d-print-block " id="break_page">
                         <h4 class="pt-1">សរុប៖</h4>
                         <div>
@@ -244,6 +333,7 @@ onMounted(async () => {
                             </table>
                         </div>
                     </div>
+
                 </div>
             </div>
         </v-sheet>

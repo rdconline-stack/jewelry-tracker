@@ -3,11 +3,14 @@ import type {CastDetail, ListCast} from "~/types/cast";
 import {useToNumber} from "@vueuse/core";
 import type {Header} from "~/types/type";
 import {statuesWax} from "~/types/utilities-filter";
+import type {GroupAction} from "~/types/action";
+import {CastActionBrokenDetail, CastUtilBackwardDetail} from "#components";
 
 const route = useRoute();
 const router = useRouter();
 const castId = computed(() => useToNumber(<string>route.params.id).value)
 const serverItems = ref<CastDetail[]>([]);
+const selectedItem = ref<CastDetail>()
 const statusMap = ref<any>({})
 statuesWax.map((item: any) => {
 	statusMap.value[item.value] = item;
@@ -54,7 +57,7 @@ const headers = ref<Header[]>([
 		title: $t('updatedAt'),
 		key: 'updatedAt',
 		sortable: false,
-		align:'end',
+		align: 'end',
 		width: 185
 	},
 	{
@@ -82,7 +85,65 @@ const filter = ref<any>({
 	status: null
 })
 const status = statuesWax;
-const detail = ref<ListCast>()
+const detail = ref<ListCast>();
+const dialog = ref(false);
+const componentType = shallowRef();
+const eventAndProp = shallowRef({
+	event: {},
+	prop: {}
+})
+const actions = ref<GroupAction<CastDetail>[]>([
+	{
+		title: $t('return'),
+		icon: 'mdi-step-backward',
+		color: 'error',
+		cover(item: CastDetail) {
+			return (item.status === 'cast' || item.status === 'wax');
+		},
+		onChange(item: CastDetail) {
+			componentType.value = CastUtilBackwardDetail;
+			selectedItem.value = item;
+			eventAndProp.value = {
+				prop: {
+					icon: 'mdi-alert-octagon-outline',
+					title: $t('areYouSure') + '?',
+					type: 'warning',
+					note: $t('weightWillBeReset'),
+				},
+				event: {
+					cancel: () => {
+						dialog.value = false
+					},
+					confirm: backwardDetail
+				}
+			}
+			dialog.value = true
+		},
+	},
+	{
+		title: $t('damaged'),
+		icon: 'mdi-alert-octagram-outline',
+		onChange(item: CastDetail) {
+			selectedItem.value = item;
+			componentType.value = CastActionBrokenDetail;
+			eventAndProp.value= {
+				prop: {
+					item: item
+				},
+				event: {
+					close: closeEvent
+				},
+			}
+			dialog.value = true
+		}
+	}
+]);
+const closeEvent = (event: any)=>{
+	if(event){
+		getItem()
+	}
+	dialog.value = false;
+}
 const getItem = async () => {
 	loading.value = true
 	const data = await useCast().listDetailById(castId.value);
@@ -91,16 +152,24 @@ const getItem = async () => {
 	}
 	loading.value = false;
 }
-const change = (event: any)=> {
-	if (event){
+const change = (event: any) => {
+	if (event) {
 		getItem()
 	}
 }
 const getDetail = async () => {
-	const data = await useCast().findById(castId.value);
-	detail.value = data
+	detail.value = await useCast().findById(castId.value)
 }
-onBeforeMount(async ()=>{
+const backwardDetail = async () => {
+	if (selectedItem.value) {
+		const res = await useCast().backwardDetail(selectedItem.value.id)
+		dialog.value = false
+		if (res) {
+			await getItem()
+		}
+	}
+}
+onBeforeMount(async () => {
 	await getDetail();
 })
 onMounted(async () => {
@@ -142,7 +211,7 @@ onMounted(async () => {
 						{{ detail.remark }}
 					</v-chip>
 					&nbsp;
-					<strong>( {{detail.entryNumber}} )</strong>
+					<strong>( {{ detail.entryNumber }} )</strong>
 				</div>
 				<div>
 					<v-responsive min-width="200" max-width="200" class="py-2">
@@ -208,7 +277,7 @@ onMounted(async () => {
 				:dialog-image="true"
 				:show-material="true"
 				:item
-				:width="300"
+				:width="350"
 			/>
 		</template>
 		<template #item.createdBy="{value}">
@@ -247,10 +316,23 @@ onMounted(async () => {
 		</template>
 		<template #item.action="{item}">
 			<UtilGroupAction
+				:lists="actions"
 				:item
 			/>
 		</template>
 	</v-data-table-virtual>
+	<v-dialog
+		v-model="dialog"
+		width="auto"
+		persistent
+	>
+		<component
+			:is="componentType"
+			v-bind="eventAndProp.prop"
+			v-on="eventAndProp.event"
+		/>
+
+	</v-dialog>
 </template>
 
 <style scoped>

@@ -80,6 +80,19 @@ const submitCut = async () => {
 			:text="$t('cut')+$t('checked')"
 			border="end"
 		></v-alert>
+		<v-alert
+			v-if="item.status === 'broken'"
+			size="small"
+			icon="mdi-alert-octagram"
+			rounded
+			width="200"
+			density="comfortable"
+			class="text-right"
+			type="error"
+			variant="text"
+			:text="$t('damaged') + $t('jewelry')"
+			border="end"
+		></v-alert>
 	</div>
 </template>
 
