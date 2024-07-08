@@ -21,6 +21,20 @@ export const useCast = () => {
             }
         });
     }
+    const listRemnantById = async (castId: number) => {
+        return await useAuthFetch<any[]>('/api/cast/remnant_by_cast_id', {
+            key: 'cast_detail_by_cast_id',
+            params: {
+                castId
+            }
+        });
+    }
+    const upsertRemnant = async (body: any) => {
+        return await useAuthFetch<any>('/api/cast/remnant_upsert', {body, method: 'put'});
+    }
+    const listDetail = async (filter: any):Promise<PaginatedData<any>> => {
+        return await useAuthFetch<PaginatedData<any>>('/api/cast/detail', {key: 'cast', params: filter});
+    }
     const findById = async (castId: number) => {
         return await useAuthFetch<any[]>('/api/cast/find_by_cast_id', {
             key: 'cast_detail_by_cast_id',
@@ -52,11 +66,14 @@ export const useCast = () => {
         listEstimate,
         listCast,
         listDetailById,
+        listRemnantById,
+        listDetail,
         findById,
         acceptCast,
         deleteCast,
         backward,
         submitDetail,
-        backwardDetail
+        backwardDetail,
+        upsertRemnant,
     })
 }

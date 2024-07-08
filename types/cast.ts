@@ -32,6 +32,8 @@ type Wax = {
     note?: string | null;
 }
 export type CastDetail = Jewellery & Util & MaterialLevel & {
+    remark?: number;
+    entryNumber?: string;
     castId: number;
     status: string;
     weightResult: number | null

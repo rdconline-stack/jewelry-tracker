@@ -4,10 +4,10 @@ import type {ListCast} from "~/types/cast";
 import {statuesWax} from "~/types/utilities-filter";
 import {getTotalProgress} from "~/types/util";
 import type {GroupAction} from "~/types/action";
-import {CastActionPrint, UtilAskToDelete, CastFormAccept} from "#components";
+import {CastActionPrint, UtilAskToDelete, CastFormAccept, CastActionRemnant} from "#components";
+import type {Pagination} from "~/types/pagination";
 
-
-const filterState = useState('filterCasting');
+const filterState = useState<any>('filterCasting');
 const loading = defineModel<boolean>();
 const dialog = ref(false);
 const componentType = shallowRef();
@@ -127,7 +127,6 @@ const headers = ref<Header[]>([
 ]);
 
 const actions: GroupAction<ListCast>[] = [
-
 	{
 		title: $t('transaction'),
 		icon: 'mdi-transit-connection',
@@ -212,6 +211,26 @@ const actions: GroupAction<ListCast>[] = [
 		}
 	},
 	{
+		title: $t('remnantFromCast'),
+		icon: 'mdi-tray-arrow-down',
+		color: 'primary',
+		cover(item: ListCast) {
+		    return (item.status === 'wax' || item.status === 'deleted')
+		},
+		onChange(item: ListCast) {
+			componentType.value = CastActionRemnant;
+			propAndEvent.value = {
+				prop: {
+					item: item
+				},
+				event: {
+					close: closeDialog
+				}
+			}
+			dialog.value = true;
+		}
+	},
+	{
 		title: $t('acceptCast'),
 		icon: 'mdi-arrow-down-circle',
 		cover(item: ListCast) {
@@ -238,14 +257,28 @@ statuesWax.map((item: any) => {
 	statusMap.value[item.value] = item;
 })
 const serverItems = ref<ListCast[]>([]);
-
+const paginationData = ref<Pagination>();
+const summaryData = ref<any>();
+const serverLimit = ref<number>(15);
 const fetchItem = async () => {
 	loading.value = true;
+	filterState.value = {...filterState.value, limit: serverLimit.value}
 	const {records, pagination, summary} = await useCast().listCast(filterState.value);
 	if (records) {
 		serverItems.value = records
 	}
+	if (pagination) {
+		paginationData.value = pagination;
+	}
+	if (summary) {
+		summaryData.value = summary;
+	}
 	loading.value = false;
+}
+const paginationHandler = (event: any) => {
+	const pageFilter = useUtil().handlePageChange(event, filterState.value);
+	filterState.value = {...filterState.value, ...pageFilter}
+	fetchItem();
 }
 const detail = (item: ListCast) => {
 	navigateTo({
@@ -281,19 +314,23 @@ const closeDialog = (event: any) => {
 }
 defineExpose({
 	fetchItem
-})
+});
+
 </script>
 
 <template>
 	<v-data-table-server
+		v-model:items-per-page="serverLimit"
 		:headers="headers"
 		:height="$vuetify.display.height - 185"
 		:items-per-page-text="$t('itemsPerPageText')"
 		:items="serverItems"
 		:loading="loading"
-		:items-per-page="25"
+		:items-length="paginationData?.totalRecord || 0"
+		:page="paginationData?.page || 1"
+		@update:page="paginationHandler({page: $event})"
+		@update:itemsPerPage="paginationHandler({limit: $event})"
 		class="font-weight-bold"
-		:items-length="serverItems.length"
 		fixed-footer
 		fixed-header
 		hover
@@ -311,8 +348,6 @@ defineExpose({
 		<template #footer.prepend>
 			<v-spacer/>
 		</template>
-
-
 		<template #item.entry="{item}">
 			<div class="d-flex flex-column align-start my-2 ga-1">
 				<v-chip

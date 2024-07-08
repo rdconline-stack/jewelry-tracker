@@ -34,7 +34,8 @@ const movePage = (isForward: boolean) => {
     if (isForward){
         handlerPagination({page: currentPage.value + 1});
         currentPage.value = currentPage.value + 1;
-    }else {
+    }
+	else {
         handlerPagination({page: currentPage.value - 1});
         currentPage.value = currentPage.value - 1;
     }
