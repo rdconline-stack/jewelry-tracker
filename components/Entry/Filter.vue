@@ -13,14 +13,14 @@ const onSearch = () => {
 const onReset = () => {
     filter.value = {
         isClosed: false,
-        categoryId: null,
+        categoryId: filter.value.categoryId,
         jewellerIds: null,
         search: null,
         searchBy: 'multi',
         materialCode: null,
         netLevel: null,
         weight: null,
-        onlyMe: true,
+        onlyMe: filter.value.onlyMe,
         startDate: null,
         endDate: null
     };

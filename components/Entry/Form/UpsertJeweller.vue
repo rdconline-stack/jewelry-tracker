@@ -70,7 +70,10 @@ const getJewelryCode = (jewelryId: number) => {
     return '';
 }
 const isValidJeweller = computed(() => {
-    return (jewellers.value || []).some((jw: any) => {
+    if(!jewellers.value?.length) {
+        return !!submitData.value.staffId;
+    }
+    return jewellers.value.some((jw: any) => {
         return (
             jw.staffId !== submitData.value.staffId &&
             jw.jewelryId != submitData.value.jewelryId
