@@ -74,10 +74,11 @@ onMounted(() => {
                     v-model="toggleSlide"
                     @update:model-value="args => {
                         if(args > 0) {
-                            filter.categoryId = categories[args - 1].id;
+                            filter.categoryId = (categories || [])[args - 1].id;
                         }else{
                             filter.categoryId = null;
                         }
+                        onSearch();
                     }"
                 >
                     <v-slide-group-item
