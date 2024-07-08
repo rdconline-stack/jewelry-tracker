@@ -211,12 +211,13 @@ const getTotalProgress = (finished: number, total: number) => {
 }
 const fetchServerItems = async () => {
 	loading.value = true;
-	const {records, pagination, summary} = await useEntry().list(filter.value || {})
+	const {records, pagination, summary} = await useEntry().list({...(filter.value || {})})
 	if (records) {
 		serverItems.value = records || [];
 	}
 	if (serverPagination) {
 		serverPagination.value = pagination;
+        itemsPerPage.value = serverPagination.value?.limit || itemsPerPage.value;
 	}
 	if (summary) {
 		serverSummary.value = summary;
@@ -234,7 +235,7 @@ const cancelClosedEntry = async () => {
 	}
 }
 const handlerPagination = (event: any) => {
-	filter.value = useUtil().handlePageChange(event, filter.value);
+	filter.value = {...filter.value, ...useUtil().handlePageChange(event, filter.value)};
 	fetchServerItems();
 }
 defineExpose({

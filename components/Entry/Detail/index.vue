@@ -325,8 +325,13 @@ defineExpose({
             />
         </template>
         <template #item.jewellerIds={item}>
-            <div class="d-flex justify-end" v-if="item.jewellerIds && item.jewellerIds.length">
+            <div class="d-flex justify-end" >
                 <LabelStaff
+                    v-if="item.jewellerId"
+                        :staffs="[item.jewellerId]"
+                />
+                <LabelStaff
+                    v-else-if="item.jewellerIds && item.jewellerIds.length"
                         :staffs="item.jewellerIds"
                 />
             </div>
