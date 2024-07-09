@@ -7,6 +7,7 @@ type Cast = {
     entryNumber: string;
     status: string;
     totalCut: IntRange<0, 50>;
+    totalBroken: IntRange<0, 50>;
     totalCount: IntRange<0, 50>;
     createdByProfile: Profile | null
 }
