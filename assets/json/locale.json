@@ -1,5 +1,7 @@
 {
   "en": {
+    "equally": "Equally",
+    "closeCast": "Close Cast",
     "addRemnant": "Add Remnant",
     "remnantFromCast": "Remnant debris form cast",
     "castDetail": "Cast Detail",
@@ -245,6 +247,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "equally": "សមតុល្យ",
+    "closeCast": "បិទពុម្ភ",
     "addRemnant": "បន្ថែមកំទេច",
     "remnantFromCast": "ទទួលកំទេចពីពុម្ភ",
     "castDetail": "ពត៏មានចាក់ពុម្ភ",

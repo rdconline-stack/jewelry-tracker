@@ -2,9 +2,8 @@
 import type {Header} from "~/types/type";
 import type {ListCast} from "~/types/cast";
 import {statuesWax} from "~/types/utilities-filter";
-import {getTotalProgress} from "~/types/util";
 import type {GroupAction} from "~/types/action";
-import {CastActionPrint, UtilAskToDelete, CastFormAccept, CastActionRemnant} from "#components";
+import {CastActionPrint, UtilAskToDelete, CastFormAccept, CastActionRemnant, CastActionClose} from "#components";
 import type {Pagination} from "~/types/pagination";
 
 const filterState = useState<any>('filterCasting');
@@ -93,7 +92,7 @@ const headers = ref<Header[]>([
 		align: 'center'
 	},
 	{
-		title: $t('root'),
+		title: $t('root') + '🥖',
 		key: 'weightRoot',
 		sortable: false,
 		align: 'center'
@@ -182,7 +181,7 @@ const actions: GroupAction<ListCast>[] = [
 			return (item.status === 'wax' || item.status === 'deleted')
 		},
 		disable(item: ListCast) {
-			return (item.status === 'cut')
+			return (item.status === 'cut' || item.totalCut > 0 || item.totalBroken > 0)
 		},
 		onChange(item: ListCast) {
 			selectedItem.value = item
@@ -200,22 +199,22 @@ const actions: GroupAction<ListCast>[] = [
 			dialog.value = true
 		}
 	},
-	{
-		title: $t('edit'),
-		icon: 'mdi-pencil-box-outline',
-		cover(item: ListCast) {
-			return (item.status === 'cast' || item.status === 'cut' || item.status === 'deleted')
-		},
-		onChange(item: ListCast) {
-			console.log(item)
-		}
-	},
+	// {
+	// 	title: $t('edit'),
+	// 	icon: 'mdi-pencil-box-outline',
+	// 	cover(item: ListCast) {
+	// 		return (item.status === 'cast' || item.status === 'cut' || item.status === 'deleted')
+	// 	},
+	// 	onChange(item: ListCast) {
+	// 		console.log(item)
+	// 	}
+	// },
 	{
 		title: $t('remnantFromCast'),
 		icon: 'mdi-tray-arrow-down',
 		color: 'primary',
 		cover(item: ListCast) {
-		    return (item.status === 'wax' || item.status === 'deleted')
+			return (item.status === 'wax' || item.status === 'deleted')
 		},
 		onChange(item: ListCast) {
 			componentType.value = CastActionRemnant;
@@ -234,7 +233,7 @@ const actions: GroupAction<ListCast>[] = [
 		title: $t('acceptCast'),
 		icon: 'mdi-arrow-down-circle',
 		cover(item: ListCast) {
-			return (item.status === 'cast' || item.status === 'cut' || item.status === 'deleted')
+			return (item.status === 'cast' || item.status === 'cut' || item.status === 'deleted' || item.status === 'broken')
 		},
 		onChange(item: ListCast) {
 			componentType.value = CastFormAccept;
@@ -250,6 +249,28 @@ const actions: GroupAction<ListCast>[] = [
 			dialog.value = true
 		}
 	},
+	{
+		icon: 'mdi-check-decagram',
+		title: $t('closeCast'),
+		cover(item: ListCast) {
+			return (item.status === 'wax')
+		},
+		disable(item: ListCast) {
+			return (((item.totalBroken + item.totalCut) !== item.totalCount) && item.status === 'cast')
+		},
+		color: 'success',
+		onChange(item: ListCast) {
+			componentType.value = CastActionClose;
+			propAndEvent.value = {
+				prop: {
+					item:item
+				},
+				event:{
+
+				}
+			}
+		}
+	}
 ]
 
 const statusMap = ref<any>({})
@@ -260,6 +281,7 @@ const serverItems = ref<ListCast[]>([]);
 const paginationData = ref<Pagination>();
 const summaryData = ref<any>();
 const serverLimit = ref<number>(15);
+const lostEstimate = (a: number, b: number) => (b - a);
 const fetchItem = async () => {
 	loading.value = true;
 	filterState.value = {...filterState.value, limit: serverLimit.value}
@@ -328,12 +350,12 @@ defineExpose({
 		:loading="loading"
 		:items-length="paginationData?.totalRecord || 0"
 		:page="paginationData?.page || 1"
-		@update:page="paginationHandler({page: $event})"
-		@update:itemsPerPage="paginationHandler({limit: $event})"
 		class="font-weight-bold"
 		fixed-footer
 		fixed-header
 		hover
+		@update:page="paginationHandler({page: $event})"
+		@update:itemsPerPage="paginationHandler({limit: $event})"
 	>
 		<template #no-data>
 			<UtilEmpty
@@ -409,6 +431,45 @@ defineExpose({
 		<template #item.weightWax="{value}">
 			<span class="text-orange-darken-3">{{ value }}</span>
 		</template>
+		<template #item.weightResult="{item}">
+			<div class="d-flex flex-column">
+				<div>{{ item.weightResult }}</div>
+				<v-chip
+					variant="text"
+					size="small"
+					v-if="item.weightActual && item.weightResult"
+					color="error"
+				>
+					{{ lostEstimate(item.weightActual, item.weightResult) }}
+				</v-chip>
+			</div>
+		</template>
+		<template #item.weightClean="{item}">
+			<div class="d-flex flex-column">
+				<div>{{ item.weightClean }}</div>
+				<v-chip
+					variant="text"
+					size="small"
+					v-if="item.weightResult && item.weightClean"
+					color="error"
+				>
+					{{ lostEstimate(item.weightResult, item.weightClean) }}
+				</v-chip>
+			</div>
+		</template>
+		<template #item.weightShake="{item}">
+			<div class="d-flex flex-column">
+				<div>{{ item.weightShake }}</div>
+				<v-chip
+					variant="text"
+					size="small"
+					v-if="item.weightClean && item.weightShake"
+					color="error"
+				>
+					{{ lostEstimate(item.weightClean, item.weightShake) }}
+				</v-chip>
+			</div>
+		</template>
 		<template #item.weightJewelry="{value}">
 			<span class="text-indigo-darken-3">{{ value }}</span>
 		</template>
@@ -427,17 +488,15 @@ defineExpose({
 				@click="detail(item)"
 			></v-btn>
 			<v-sheet class="text-caption pt-1 d-flex flex-row align-center ga-1">
-				<LogicProgressColor
-					v-slot="{color}"
-					:percent="getTotalProgress(item.totalCut, item.totalCount)"
-				>
-					<v-progress-linear
-						rounded
-						:color="color"
-						:model-value="getTotalProgress(item.totalCut, item.totalCount)"
-					></v-progress-linear>
-				</LogicProgressColor>
-				<div>({{ item.totalCut }}/{{ item.totalCount }})</div>
+				<LogicProgressCast
+					:broken="item.totalBroken"
+					:cut="item.totalCut"
+					:total="item.totalCount"
+				/>
+				<div>(<b class="text-error">{{ item.totalBroken }}</b>/<b class="text-success">{{ item.totalCut }}</b>/{{
+						item.totalCount
+					}})
+				</div>
 			</v-sheet>
 		</template>
 		<template #item.action="{item}">

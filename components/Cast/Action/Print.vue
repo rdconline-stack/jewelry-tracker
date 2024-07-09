@@ -40,7 +40,7 @@ onBeforeMount(async () => {
 						<div class="d-flex flex-column ga-1">
 							<div>Nº៖ &nbsp;<b>{{ item.entryNumber }}</b>
 								<span>({{ useDateFormat(item.createdAt, 'DD/MM/YY hh:mm A').value }})</span></div>
-							<div>បង្កើ់តដោយ៖ <span>{{item.createdByProfile.firstname}} {{item.createdByProfile.lastname}}</span></div>
+							<div>បង្កើ់តដោយ៖ <span>{{item?.createdByProfile.firstname}} {{item?.createdByProfile.lastname}}</span></div>
 						</div>
 						<div class="text-center">
 							លេខពុម្ភ៖ &nbsp;
@@ -58,15 +58,17 @@ onBeforeMount(async () => {
 								<th>សម្អាត</th>
 								<th>ក្រឡុក</th>
 								<th>ដើម</th>
+								<th>កំទេច</th>
 							</tr>
 							<tr>
 								<td height="38" class="text-center font-12">{{ item.weightWax }}</td>
 								<td class="text-center font-weight-bold font-12">{{ item.weightEstimate }}</td>
-								<td width="70" class="text-center font-12">{{ item.weightActual || '' }}</td>
-								<td width="70" class="text-center font-12">{{ item.weightResult || '' }}</td>
-								<td width="70" class="text-center font-12">{{ item.weightClean || '' }}</td>
-								<td width="70" class="text-center font-12">{{ item.weightShake || '' }}</td>
+								<td width="50" class="text-center font-12">{{ item.weightActual || '' }}</td>
+								<td width="50" class="text-center font-12">{{ item.weightResult || '' }}</td>
+								<td width="50" class="text-center font-12">{{ item.weightClean || '' }}</td>
+								<td width="50" class="text-center font-12">{{ item.weightShake || '' }}</td>
 								<td width="100" class="text-center font-12">{{ item.weightRoot || '' }}</td>
+								<td width="60"></td>
 							</tr>
 							<tr>
 								<td height="40" class="text-center" colspan="3">បាត់</td>

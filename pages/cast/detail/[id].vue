@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type {CastDetail, ListCast} from "~/types/cast";
-import {useToNumber} from "@vueuse/core";
+import {useArrayFilter, useArrayReduce, useToNumber} from "@vueuse/core";
 import type {Header} from "~/types/type";
 import {statuesWax} from "~/types/utilities-filter";
 import type {GroupAction} from "~/types/action";
@@ -9,7 +9,7 @@ import {CastActionBrokenDetail, CastUtilBackwardDetail} from "#components";
 const route = useRoute();
 const router = useRouter();
 const castId = computed(() => useToNumber(<string>route.params.id).value)
-const serverItems = ref<CastDetail[]>([]);
+const serverItems = ref<CastDetail[]>();
 const selectedItem = ref<CastDetail>()
 const statusMap = ref<any>({})
 statuesWax.map((item: any) => {
@@ -95,7 +95,7 @@ const eventAndProp = shallowRef({
 const actions = ref<GroupAction<CastDetail>[]>([
 	{
 		title: $t('return'),
-		icon: 'mdi-step-backward',
+		icon: 'mdi-undo-variant',
 		color: 'error',
 		cover(item: CastDetail) {
 			return (item.status === 'cast' || item.status === 'wax');
@@ -123,10 +123,13 @@ const actions = ref<GroupAction<CastDetail>[]>([
 	{
 		title: $t('damaged'),
 		icon: 'mdi-alert-octagram-outline',
+		cover(item: CastDetail) {
+		    return (item.status === 'wax' || item.status === 'broken' || item.status ==='cut');
+		},
 		onChange(item: CastDetail) {
 			selectedItem.value = item;
 			componentType.value = CastActionBrokenDetail;
-			eventAndProp.value= {
+			eventAndProp.value = {
 				prop: {
 					item: item
 				},
@@ -138,8 +141,32 @@ const actions = ref<GroupAction<CastDetail>[]>([
 		}
 	}
 ]);
-const closeEvent = (event: any)=>{
-	if(event){
+const total = computed(() => {
+	let cut: number = 0;
+	let broken: number = 0;
+	const filterBroken = ref<CastDetail[]>();
+	const filterCut = ref<CastDetail[]>();
+	if (serverItems.value) {
+		filterBroken.value = useArrayFilter(serverItems.value, (item: CastDetail) => item.status === 'broken').value
+		filterCut.value = useArrayFilter(serverItems.value, (item: CastDetail) => item.status === 'cut').value
+	}
+	if (filterBroken.value) {
+		broken = useArrayReduce(filterBroken.value, (sum, item) => sum + item.weightResult, 0).value
+	}
+	if (filterCut.value) {
+		cut = useArrayReduce(filterCut.value, (sum, item) => sum + item.weightResult, 0).value
+	}
+	return {cut, broken}
+})
+const colorEqually = (quantity: number) => {
+	if (quantity === 0) {
+		return 'indigo'
+	} else {
+		return 'error'
+	}
+}
+const closeEvent = (event: any) => {
+	if (event) {
 		getItem()
 	}
 	dialog.value = false;
@@ -152,6 +179,7 @@ const getItem = async () => {
 	}
 	loading.value = false;
 }
+
 const change = (event: any) => {
 	if (event) {
 		getItem()
@@ -169,21 +197,24 @@ const backwardDetail = async () => {
 		}
 	}
 }
+
 onBeforeMount(async () => {
 	await getDetail();
 })
 onMounted(async () => {
 	await getItem();
 })
+
 </script>
 
 <template>
 	<v-data-table-virtual
 		:items="serverItems"
-		:height="$vuetify.display.height - 115"
+		:height="$vuetify.display.height - 162"
 		:headers="headers"
 		:loading="loading"
 		fixed-header
+		fixed-footer
 		hover
 		class="text-body-2"
 	>
@@ -250,6 +281,19 @@ onMounted(async () => {
 				</div>
 			</div>
 			<v-divider/>
+		</template>
+		<template #bottom>
+			<v-divider/>
+			<div class="pa-2 d-flex flex-row justify-space-between ga-1 align-center">
+				<v-spacer/>
+				{{ $t('total') }}:
+				<v-chip color="error">{{ $t('damaged') }}: <b>{{ total.broken }}</b></v-chip>
+				<v-chip color="indigo">{{ $t('cut') }}: <b>{{ total.cut }}</b></v-chip>
+				({{ total.broken + total.cut }} / {{ detail?.weightJewelry }})
+				<v-chip :color="colorEqually((total.broken + total.cut) - detail?.weightJewelry )"
+						v-if="detail?.weightJewelry">{{ $t('equally') }}:
+					<b>{{ (total.broken + total.cut) - detail?.weightJewelry }}</b></v-chip>
+			</div>
 		</template>
 		<template #no-data>
 			<UtilEmpty

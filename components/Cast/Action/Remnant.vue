@@ -63,7 +63,7 @@ const onCancel = (item: any) => {
 					isDeleted: true,
 				})
 				dialog.value = false
-				if (res){
+				if (res) {
 					await fetchRemnant();
 				}
 			}
