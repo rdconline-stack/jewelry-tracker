@@ -61,6 +61,9 @@ export const useCast = () => {
     const backwardDetail = async (id: number) => {
         return await useAuthFetch<any>('/api/cast/detail_backward', {body:{id}, method: 'patch'});
     }
+    const closableCast = async (body: any) => {
+        return await useAuthFetch<any>('/api/cast/close_cast', {body, method: 'patch'});
+    }
     return ({
         create,
         listEstimate,
@@ -75,5 +78,6 @@ export const useCast = () => {
         submitDetail,
         backwardDetail,
         upsertRemnant,
+        closableCast
     })
 }

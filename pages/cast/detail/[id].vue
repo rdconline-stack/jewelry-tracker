@@ -141,23 +141,7 @@ const actions = ref<GroupAction<CastDetail>[]>([
 		}
 	}
 ]);
-const total = computed(() => {
-	let cut: number = 0;
-	let broken: number = 0;
-	const filterBroken = ref<CastDetail[]>();
-	const filterCut = ref<CastDetail[]>();
-	if (serverItems.value) {
-		filterBroken.value = useArrayFilter(serverItems.value, (item: CastDetail) => item.status === 'broken').value
-		filterCut.value = useArrayFilter(serverItems.value, (item: CastDetail) => item.status === 'cut').value
-	}
-	if (filterBroken.value) {
-		broken = useArrayReduce(filterBroken.value, (sum, item) => sum + item.weightResult, 0).value
-	}
-	if (filterCut.value) {
-		cut = useArrayReduce(filterCut.value, (sum, item) => sum + item.weightResult, 0).value
-	}
-	return {cut, broken}
-})
+
 const colorEqually = (quantity: number) => {
 	if (quantity === 0) {
 		return 'indigo'
@@ -167,7 +151,8 @@ const colorEqually = (quantity: number) => {
 }
 const closeEvent = (event: any) => {
 	if (event) {
-		getItem()
+		getItem();
+		getDetail();
 	}
 	dialog.value = false;
 }
@@ -182,7 +167,8 @@ const getItem = async () => {
 
 const change = (event: any) => {
 	if (event) {
-		getItem()
+		getItem();
+		getDetail();
 	}
 }
 const getDetail = async () => {
@@ -194,6 +180,7 @@ const backwardDetail = async () => {
 		dialog.value = false
 		if (res) {
 			await getItem()
+			await getDetail();
 		}
 	}
 }
@@ -287,12 +274,12 @@ onMounted(async () => {
 			<div class="pa-2 d-flex flex-row justify-space-between ga-1 align-center">
 				<v-spacer/>
 				{{ $t('total') }}:
-				<v-chip color="error">{{ $t('damaged') }}: <b>{{ total.broken }}</b></v-chip>
-				<v-chip color="indigo">{{ $t('cut') }}: <b>{{ total.cut }}</b></v-chip>
-				({{ total.broken + total.cut }} / {{ detail?.weightJewelry }})
-				<v-chip :color="colorEqually((total.broken + total.cut) - detail?.weightJewelry )"
+<!--				<v-chip color="error">{{ $t('damaged') }}: <b>{{ // total.broken }}</b></v-chip>-->
+<!--				<v-chip color="indigo">{{ $t('cut') }}: <b>{{ total.cut }}</b></v-chip>-->
+				({{ detail?.weightJewelryCut}} + {{detail?.weightRemnant}} / {{ detail?.weightJewelry }})
+				<v-chip :color="colorEqually(detail?.weightCutBalance  || 0)"
 						v-if="detail?.weightJewelry">{{ $t('equally') }}:
-					<b>{{ (total.broken + total.cut) - detail?.weightJewelry }}</b></v-chip>
+					<b>{{ detail.weightCutBalance}}</b></v-chip>
 			</div>
 		</template>
 		<template #no-data>

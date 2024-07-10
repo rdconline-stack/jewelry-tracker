@@ -3,8 +3,10 @@ import {statuesWax} from '~/types/utilities-filter';
 import {useDebounceFn} from "@vueuse/core";
 
 const filter = ref<any>({
+	isClosed: false,
 	status: null,
 	createdBy: null,
+	remark: null,
 	search: null,
 })
 const filterState = useState('filterCasting');
@@ -34,8 +36,23 @@ useAsyncData('groups', async () => await useCustomer().groupList());
 
 <template>
 	<div class="px-3 d-flex flex-row ga-3 align-center">
-		<v-responsive max-width="200" class="py-3">
+		<v-responsive min-width="80" max-width="120">
+			<v-checkbox
+				hide-details
+				v-model="filter.isClosed"
+				color="success"
+				class="text-center"
+				@update:model-value="search"
+			>
+				<template #append>
+					{{ $t('checked') }}
+					<v-icon icon="mdi-check-decagram"/>
+				</template>
+			</v-checkbox>
+		</v-responsive>
+		<v-responsive max-width="220" class="py-3">
 			<v-select
+				prepend-inner-icon="mdi-file-tree"
 				variant="outlined"
 				:label="$t('status')"
 				:items="status"
@@ -69,17 +86,29 @@ useAsyncData('groups', async () => await useCustomer().groupList());
 				</template>
 			</v-select>
 		</v-responsive>
-		<v-responsive max-width="250" class="py-3">
-			<UtilPickStaff
-				variant="single"
-				:label="$t('createdBy')"
-				@selected="value => {
-					filter.createdBy = value
-				}"
-				@clear="()=>{
-					filter.createdBy = null
-				}"
-			/>
+<!--		<v-responsive max-width="250" class="py-3">-->
+<!--			<UtilPickStaff-->
+<!--				variant="single"-->
+<!--				:label="$t('createdBy')"-->
+<!--				@selected="value => {-->
+<!--					filter.createdBy = value-->
+<!--				}"-->
+<!--				@clear="()=>{-->
+<!--					filter.createdBy = null-->
+<!--				}"-->
+<!--			/>-->
+<!--		</v-responsive>-->
+		<v-responsive max-width="120" class="py-3">
+			<v-text-field
+
+				density="comfortable"
+				:label="$t('castNumber')"
+				type="number"
+				variant="outlined"
+				hide-details
+				v-model="filter.remark"
+				@update:model-value="debounceSearch"
+			></v-text-field>
 		</v-responsive>
 		<v-responsive max-width="250" class="py-3">
 			<v-text-field
