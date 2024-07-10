@@ -1,9 +1,11 @@
 {
   "en": {
+    "checkBeforeClose": "Check Before Close",
+    "toClose": "To Close",
     "equally": "Equally",
     "closeCast": "Close Cast",
     "addRemnant": "Add Remnant",
-    "remnantFromCast": "Remnant debris form cast",
+    "remnantFromCut": "Remnant form cut",
     "castDetail": "Cast Detail",
     "canUse": "Can Use",
     "weightWillBeReset": "Weight will be reset",
@@ -247,10 +249,12 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "checkBeforeClose": "សូមត្រួតពិនិត្យឲ្យបានច្បាស់លាស់មុនបិទ",
+    "toClose": "ក្នុងការបិទ",
     "equally": "សមតុល្យ",
     "closeCast": "បិទពុម្ភ",
     "addRemnant": "បន្ថែមកំទេច",
-    "remnantFromCast": "ទទួលកំទេចពីពុម្ភ",
+    "remnantFromCut": "ទទួលគ្រឿងពីកាត់",
     "castDetail": "ពត៏មានចាក់ពុម្ភ",
     "canUse": "អាចប្រើប្រាស់",
     "weightWillBeReset": "ទម្ងន់គ្រឿងនឹងដូចដើម",

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type {Header} from "~/types/type";
 import type {ListCast} from "~/types/cast";
-import {statuesWax} from "~/types/utilities-filter";
 import type {GroupAction} from "~/types/action";
-import {CastActionPrint, UtilAskToDelete, CastFormAccept, CastActionRemnant, CastActionClose} from "#components";
 import type {Pagination} from "~/types/pagination";
+import {statuesWax} from "~/types/utilities-filter";
+import {CastActionPrint, UtilAskToDelete, CastFormAccept, CastActionRemnant, CastActionClose, CastUtilBackwardDetail} from "#components";
 
 const filterState = useState<any>('filterCasting');
 const loading = defineModel<boolean>();
@@ -26,7 +26,6 @@ const headers = ref<Header[]>([
 		title: $t('entryNumber'),
 		key: 'entry',
 		sortable: false,
-		width: 100
 
 	},
 	{
@@ -37,24 +36,24 @@ const headers = ref<Header[]>([
 	{
 		title: $t('createdBy'),
 		key: 'createdBy',
-		width: 150,
+		width: 140,
 		sortable: false
 	},
 	{
 		title: $t('createdAt'),
 		key: 'createdAt',
 	},
-	{
-		title: $t('updatedBy'),
-		key: 'updatedBy',
-		width: 150,
-		sortable: false
-	},
-	{
-		title: $t('updatedAt'),
-		key: 'updatedAt',
-		fixed: true
-	},
+	// {
+	// 	title: $t('updatedBy'),
+	// 	key: 'updatedBy',
+	// 	width: 140,
+	// 	sortable: false
+	// },
+	// {
+	// 	title: $t('updatedAt'),
+	// 	key: 'updatedAt',
+	// 	fixed: true
+	// },
 	{
 		title: $t('wax'),
 		key: 'weightWax',
@@ -101,13 +100,20 @@ const headers = ref<Header[]>([
 		title: $t('jewelry'),
 		key: 'weightJewelry',
 		sortable: false,
+		align: 'start'
+	},
+	{
+		title: $t('remnant'),
+		key: 'weightRemnant',
+		sortable: false,
 		align: 'center'
 	},
 	{
 		title: $t('jewelryInfo'),
 		key: 'detail',
-		align: 'end',
-		sortable: false
+		align: 'center',
+		sortable: false,
+		width: 120
 	},
 	{
 		title: $t('status'),
@@ -156,7 +162,7 @@ const actions: GroupAction<ListCast>[] = [
 		title: $t('delete'),
 		icon: 'mdi-delete-clock',
 		cover(item: ListCast) {
-			return (item.status === 'cast' || item.status === 'cut' || item.status === 'deleted')
+			return (item.status === 'cast' || item.status === 'cut' || item.status === 'deleted' || item.isClosed === true)
 		},
 		onChange(item: ListCast) {
 			componentType.value = UtilAskToDelete;
@@ -178,7 +184,7 @@ const actions: GroupAction<ListCast>[] = [
 		title: $t('return') + $t('toWax'),
 		icon: 'mdi-fire-alert',
 		cover(item: ListCast) {
-			return (item.status === 'wax' || item.status === 'deleted')
+			return (item.status === 'wax' || item.status === 'deleted'  || item.isClosed === true)
 		},
 		disable(item: ListCast) {
 			return (item.status === 'cut' || item.totalCut > 0 || item.totalBroken > 0)
@@ -210,11 +216,11 @@ const actions: GroupAction<ListCast>[] = [
 	// 	}
 	// },
 	{
-		title: $t('remnantFromCast'),
+		title: $t('remnantFromCut'),
 		icon: 'mdi-tray-arrow-down',
 		color: 'primary',
 		cover(item: ListCast) {
-			return (item.status === 'wax' || item.status === 'deleted')
+			return (item.status === 'wax' || item.status === 'deleted'  || item.isClosed === true)
 		},
 		onChange(item: ListCast) {
 			componentType.value = CastActionRemnant;
@@ -253,22 +259,43 @@ const actions: GroupAction<ListCast>[] = [
 		icon: 'mdi-check-decagram',
 		title: $t('closeCast'),
 		cover(item: ListCast) {
-			return (item.status === 'wax')
-		},
-		disable(item: ListCast) {
-			return (((item.totalBroken + item.totalCut) !== item.totalCount) && item.status === 'cast')
+			return (item.isClosable === false)
 		},
 		color: 'success',
 		onChange(item: ListCast) {
 			componentType.value = CastActionClose;
 			propAndEvent.value = {
 				prop: {
-					item:item
+					item: item
 				},
-				event:{
-
+				event: {
+					close: closeDialog
 				}
 			}
+			dialog.value = true
+		}
+	},
+	{
+		icon: 'mdi-reload-alert',
+		title: $t('cleanCloseCast'),
+		cover(item: ListCast) {
+			return (item.isClosed === false)
+		},
+		color: 'error',
+		onChange(item: ListCast) {
+			componentType.value = CastUtilBackwardDetail;
+			propAndEvent.value = {
+				prop: {
+					icon: 'mdi-reload-alert',
+					title: 'title',
+					note: 'note',
+					type: 'warning'
+				},
+				event: {
+					cancel: closeDialog
+				}
+			}
+			dialog.value = true
 		}
 	}
 ]
@@ -372,16 +399,28 @@ defineExpose({
 		</template>
 		<template #item.entry="{item}">
 			<div class="d-flex flex-column align-start my-2 ga-1">
-				<v-chip
-					border
-					rounded
-					class="font-weight-bold"
-					:class="item.status=== 'deleted'? 'text-decoration-line-through': ''"
-					variant="tonal"
-					color="indigo"
+				<v-badge
+					v-model="item.isClosed"
+					inline
+					color="success"
 				>
-					{{ item.remark }}
-				</v-chip>
+					<template #badge>
+						<div class="text-caption">
+							{{ $t('checked') }}
+							<v-icon icon="mdi-check-decagram"/>
+						</div>
+					</template>
+					<v-chip
+						border
+						rounded
+						class="font-weight-bold"
+						:class="item.status=== 'deleted'? 'text-decoration-line-through': ''"
+						variant="tonal"
+						color="indigo"
+					>
+						{{ item.remark }}
+					</v-chip>
+				</v-badge>
 				<div
 					:class="item.status=== 'deleted'? 'text-decoration-line-through': ''"
 				>{{ item.entryNumber }}
@@ -470,8 +509,34 @@ defineExpose({
 				</v-chip>
 			</div>
 		</template>
-		<template #item.weightJewelry="{value}">
-			<span class="text-indigo-darken-3">{{ value }}</span>
+		<template #item.weightRoot="{item}">
+			<div class="d-flex flex-column">
+				<div>{{ item.weightRoot }}</div>
+				<v-chip
+					variant="text"
+					size="small"
+					v-if="item.weightShake && item.weightRoot &&item.weightJewelry"
+					color="error"
+				>
+					{{ lostEstimate(item.weightShake, (item.weightRoot + item.weightJewelry)) }}
+				</v-chip>
+			</div>
+		</template>
+		<template #item.weightJewelry="{item}">
+			<div>
+				<v-chip class="text-indigo-darken-3 mb-1">{{ item.weightJewelry ||0}}</v-chip>
+				<div class="text-caption">
+					{{ lostEstimate(item.weightJewelry || 0 , item.weightJewelryCut ||  0) > 0 ? 'លើស' : 'បាត់' }}៖
+					{{ Math.abs(lostEstimate(item.weightJewelry || 0 , item.weightJewelryCut ||  0)) }}
+				</div>
+			</div>
+		</template>
+		<template #item.weightRemnant="{item}">
+			<v-chip class="text-red-darken-3 mb-1">{{ item.weightRemnant }}</v-chip>
+			<div class="text-caption">
+				{{ (item?.weightCutBalance ||  0) > 0 ? 'លើស' : 'បាត់' }}៖
+				{{ Math.abs(item?.weightCutBalance || 0) }}
+			</div>
 		</template>
 		<template #item.status="{value}">
 			<CastUtilStatus

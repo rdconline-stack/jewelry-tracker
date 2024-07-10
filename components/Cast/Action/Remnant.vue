@@ -9,7 +9,7 @@ const emit = defineEmits<{
 	(e: 'close', res: any | null): void;
 }>()
 const icon = ref('mdi-tray-arrow-down');
-const title = ref($t('remnantFromCast'))
+const title = ref($t('remnantFromCut'))
 const res = ref(null);
 const loading = ref(false);
 const dialog = ref(false);
