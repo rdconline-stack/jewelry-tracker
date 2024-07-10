@@ -7,7 +7,10 @@ type Cast = {
     entryNumber: string;
     status: string;
     totalCut: IntRange<0, 50>;
+    totalBroken: IntRange<0, 50>;
     totalCount: IntRange<0, 50>;
+    isClosed: boolean;
+    isClosable: boolean;
     createdByProfile: Profile | null
 }
 
@@ -20,6 +23,9 @@ type Weight = {
     weightShake: number | null;
     weightRoot: number | null;
     weightJewelry: number | null;
+    weightRemnant: number | null;
+    weightJewelryCut: number | null;
+    weightCutBalance: number | null;
 }
 
 type Wax = {
@@ -32,6 +38,8 @@ type Wax = {
     note?: string | null;
 }
 export type CastDetail = Jewellery & Util & MaterialLevel & {
+    remark?: number;
+    entryNumber?: string;
     castId: number;
     status: string;
     weightResult: number | null

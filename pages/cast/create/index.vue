@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import type {Header} from '~/types/type';
 import {CastFormCreateWax} from "#components";
-import type {WaxSubmit} from "~/types/cast";
 import {useArrayMap} from "@vueuse/core";
 
-const router = useRouter();
 const selectedItems = ref<any[]>([]);
 const headers = ref<Header[]>([
 	{
@@ -64,11 +62,16 @@ const waxForm = () => {
 	}
 	dialog.value = true;
 }
-const closeDialog = (item: WaxSubmit) => {
-	dialog.value = false;
-	if (item) {
-		router.back();
+const closeDialog = (event: any) => {
+	if (event) {
+		routeBack();
 	}
+	dialog.value = false;
+}
+const routeBack = () => {
+	navigateTo({
+		name: 'cast'
+	})
 }
 useAsyncData('castEstimate', ()=> useCast().listEstimate());
 </script>
@@ -81,7 +84,7 @@ useAsyncData('castEstimate', ()=> useCast().listEstimate());
 			prepend-icon="mdi-arrow-left"
 			rounded
 			:text="$t('back') + $t('table')"
-			@click="router.back()"
+			@click="routeBack"
 		/>
 		<div class="font-weight-bold text-indigo-darken-3">
 			{{ $t('create') + $t('setupWax') }}
