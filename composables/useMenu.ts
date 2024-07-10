@@ -4,7 +4,7 @@ export const useMenu = () => {
             title: $t('cast'),
             icon: 'mdi-fire',
             link: '/cast',
-            devOnly: true
+            devOnly: false
         },
         {
             title: $t('entry'),
