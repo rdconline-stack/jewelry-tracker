@@ -34,73 +34,59 @@ const headers = ref<Header[]>([
 		width: 120
 	},
 	{
-		title: $t('createdBy'),
-		key: 'createdBy',
-		width: 140,
-		sortable: false
+		title: $t('updateDate'),
+		key: 'updatedAt',
+		sortable: false,
+		fixed: true,
+		maxWidth: '200'
 	},
-	{
-		title: $t('createdAt'),
-		key: 'createdAt',
-	},
-	// {
-	// 	title: $t('updatedBy'),
-	// 	key: 'updatedBy',
-	// 	width: 140,
-	// 	sortable: false
-	// },
-	// {
-	// 	title: $t('updatedAt'),
-	// 	key: 'updatedAt',
-	// 	fixed: true
-	// },
 	{
 		title: $t('wax'),
 		key: 'weightWax',
 		sortable: false,
-		align: 'center'
+		align: 'start'
 	},
 	{
 		title: $t('estimate'),
 		key: 'weightEstimate',
 		sortable: false,
-		align: 'center'
+		align: 'start'
 	},
 	{
 		title: $t('actual'),
 		key: 'weightActual',
 		sortable: false,
-		align: 'center'
+		align: 'end'
 	},
 	{
 		title: $t('result'),
 		key: 'weightResult',
 		sortable: false,
-		align: 'center'
+		align: 'end'
 	},
 	{
 		title: $t('clean'),
 		key: 'weightClean',
 		sortable: false,
-		align: 'center'
+		align: 'end'
 	},
 	{
 		title: $t('shake'),
 		key: 'weightShake',
 		sortable: false,
-		align: 'center'
+		align: 'end'
 	},
 	{
 		title: $t('root') + '🥖',
 		key: 'weightRoot',
 		sortable: false,
-		align: 'center'
+		align: 'end'
 	},
 	{
 		title: $t('jewelry'),
 		key: 'weightJewelry',
 		sortable: false,
-		align: 'start'
+		align: 'center'
 	},
 	{
 		title: $t('remnant'),
@@ -458,20 +444,22 @@ defineExpose({
 				:avatar-url="item.createdByProfile?.coverbackground || ''"
 			/>
 		</template>
-		<template #item.updatedAt="{value}">
-			<UtilDateView
-				v-if="value"
-				class="text-orange-darken-3"
-				:date="value"
-				:show-day="true"
-				format="DD/MM/YY hh:mm A"
+		<template #item.updatedAt="{item}">
+			<UtilCreateUpdateMerge
+				:created-at="item.createdAt"
+				:created-by-profile="item.createdByProfile"
+				:updated-at="item.updatedAt || ''"
+				:updated-by-profile="item.updatedByProfile"
 			/>
 		</template>
-		<template #item.weightWax="{value}">
-			<span class="text-orange-darken-3">{{ value }}</span>
+		<template #item.weightWax="{value,item}">
+			<span class="text-orange-darken-3" v-if="item.status !== 'deleted'">{{ value }}</span>
+		</template>
+		<template #item.weightEstimate="{value,item}">
+			<span class="text-purple-darken-3" v-if="item.status !== 'deleted'">{{ value }}</span>
 		</template>
 		<template #item.weightResult="{item}">
-			<div class="d-flex flex-column">
+			<div class="d-flex flex-column align-end">
 				<div>{{ item.weightResult }}</div>
 				<v-chip
 					variant="text"
@@ -484,7 +472,7 @@ defineExpose({
 			</div>
 		</template>
 		<template #item.weightClean="{item}">
-			<div class="d-flex flex-column">
+			<div class="d-flex flex-column align-end">
 				<div>{{ item.weightClean }}</div>
 				<v-chip
 					variant="text"
@@ -497,7 +485,7 @@ defineExpose({
 			</div>
 		</template>
 		<template #item.weightShake="{item}">
-			<div class="d-flex flex-column">
+			<div class="d-flex flex-column align-end">
 				<div>{{ item.weightShake }}</div>
 				<v-chip
 					variant="text"
@@ -510,7 +498,7 @@ defineExpose({
 			</div>
 		</template>
 		<template #item.weightRoot="{item}">
-			<div class="d-flex flex-column">
+			<div class="d-flex flex-column align-end">
 				<div>{{ item.weightRoot }}</div>
 				<v-chip
 					variant="text"
