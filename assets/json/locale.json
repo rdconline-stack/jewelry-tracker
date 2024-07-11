@@ -1,5 +1,8 @@
 {
   "en": {
+    "updateDate": "Date",
+    "clickToViewCreateInfo": "Click to view create info.",
+    "clickToViewUpdateInfo": "Click to view update info",
     "checkBeforeClose": "Check Before Close",
     "toClose": "To Close",
     "equally": "Equally",
@@ -249,6 +252,9 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "updateDate": "កាលបរិច្ឆេទ",
+    "clickToViewCreateInfo": "ចុចដើម្បីមើលពត៏មានបង្កើត.",
+    "clickToViewUpdateInfo": "ចុចដើម្បីមើលពត៏មានកែប្រែចុងក្រោយ",
     "checkBeforeClose": "សូមត្រួតពិនិត្យឲ្យបានច្បាស់លាស់មុនបិទ",
     "toClose": "ក្នុងការបិទ",
     "equally": "សមតុល្យ",

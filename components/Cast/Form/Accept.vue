@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type {ListCast, AcceptItem} from "~/types/cast";
-import {useArrayFilter} from "@vueuse/core";
+import {useArrayFilter, useToNumber} from "@vueuse/core";
 
 const prop = withDefaults(defineProps<{
 	item: ListCast,
@@ -19,6 +19,7 @@ const submitData = ref<AcceptItem>({
 	weightRoot: null,
 	weightShake: null,
 	weightJewelry: null,
+
 	note: null,
 	photoUrls: null
 });
@@ -64,6 +65,9 @@ const updateWeightAtBroken = () => {
 	submitData.value.weightRoot = submitData.value.weightResult;
 	submitData.value.weightJewelry = 0;
 }
+const balanceWeight = computed(()=>{
+	return useToNumber(submitData.value.weightJewelry || 0).value + useToNumber(submitData.value.weightRoot || 0).value - useToNumber(submitData.value.weightShake || 0).value;
+});
 onMounted(() => {
 	submitData.value.weightEstimate = prop.item.weightEstimate;
 	focusInput.value.focus();
@@ -221,14 +225,7 @@ watchEffect(() => {
 						v-model="submitData.weightRoot"
 						@focusin="$event.target.select()"
 					>
-						<!--						<template #append>-->
-						<!--							<v-sheet-->
-						<!--								width="60"-->
-						<!--								class="text-body-2 text-indigo-darken-3 font-weight-bold text-end"-->
-						<!--								v-if="submitData.weightShake && submitData.weightRoot"-->
-						<!--							>{{ submitData.weightShake - submitData.weightRoot }}-->
-						<!--							</v-sheet>-->
-						<!--						</template>-->
+
 					</v-text-field>
 					<v-text-field
 						:label="$t('weight') + $t('jewelry')"
@@ -245,14 +242,14 @@ watchEffect(() => {
 						v-model="submitData.weightJewelry"
 						@focusin="$event.target.select()"
 					>
-						<!--						<template #append>-->
-						<!--							<v-sheet-->
-						<!--								width="60"-->
-						<!--								class="text-body-2 text-indigo-darken-3 font-weight-bold text-end"-->
-						<!--								v-if="submitData.weightShake && submitData.weightRoot"-->
-						<!--							>{{ submitData.weightShake - submitData.weightRoot }}-->
-						<!--							</v-sheet>-->
-						<!--						</template>-->
+						<template #append>
+							<v-sheet
+								width="60"
+								class="text-body-2 text-indigo-darken-3 font-weight-bold text-end"
+								v-if="submitData.weightShake && submitData.weightRoot && submitData.weightJewelry"
+							>{{ balanceWeight}}
+							</v-sheet>
+						</template>
 					</v-text-field>
 				</v-sheet>
 				<v-sheet width="400">
