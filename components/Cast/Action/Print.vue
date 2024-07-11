@@ -125,6 +125,8 @@ onBeforeMount(async () => {
 										<div class="mt-1"><b>កាត់រួច</b>៖.................<span
 											class="text-error">សល់៖</span>...........
 										</div>
+										<div class="my-2"><b>ទទួល</b>៖
+										</div>
 									</div>
 									<v-img
 										:src="useImageUrl(detail.avatarUrl, 200, '')"
