@@ -23,9 +23,9 @@ type Weight = {
     weightShake: number | null;
     weightRoot: number | null;
     weightJewelry: number | null;
-    weightRemnant: number | null;
-    weightJewelryCut: number | null;
-    weightCutBalance: number | null;
+    weightRemnant?: number | null;
+    weightJewelryCut?: number | null;
+    weightCutBalance?: number | null;
 }
 
 type Wax = {

@@ -70,7 +70,7 @@ onBeforeMount(async () => {
 								<td width="50" class="text-center font-12">{{ item.weightClean || '' }}</td>
 								<td width="50" class="text-center font-12">{{ item.weightShake || '' }}</td>
 								<td width="100" class="text-center font-12">{{ item.weightRoot || '' }}</td>
-								<td width="60" class="text-center font-12"> {{ item.weightRemnant }}</td>
+								<td width="60" class="text-center font-12"> {{ item.weightRemnant || ''}}</td>
 							</tr>
 							<tr>
 								<td height="40" class="text-center" colspan="3">បាត់</td>
@@ -98,7 +98,7 @@ onBeforeMount(async () => {
 										&nbsp;{{ item.weightJewelry }}
 									</b>
 								</td>
-								<td class="text-center text-red-darken-4">{{ item.weightCutBalance }}</td>
+								<td class="text-center text-red-darken-4">{{ item.weightCutBalance || '' }}</td>
 							</tr>
 						</table>
 					</div>
