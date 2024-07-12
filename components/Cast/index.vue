@@ -65,6 +65,12 @@ const headers = ref<Header[]>([
 		align: 'end'
 	},
 	{
+		title: $t('debris'),
+		key: 'weightDebris',
+		sortable: false,
+		align: 'end'
+	},
+	{
 		title: $t('clean'),
 		key: 'weightClean',
 		sortable: false,
@@ -465,53 +471,53 @@ defineExpose({
 		<template #item.weightResult="{item}">
 			<div class="d-flex flex-column align-end">
 				<div>{{ item.weightResult }}</div>
-				<v-chip
-					variant="text"
-					size="small"
+				<div
 					v-if="item.weightActual && item.weightResult"
-					color="error"
+					class="font-weight-regular"
+					:class="lostEstimate(item.weightActual, item.weightResult) >= 0 ? 'text-indigo-darken-4' : 'text-error'"
 				>
+					<span>{{lostEstimate(item.weightActual, item.weightResult) > 0 ? 'លើស ៖ ' : ''}}</span>
 					{{ lostEstimate(item.weightActual, item.weightResult) }}
-				</v-chip>
+				</div>
 			</div>
 		</template>
 		<template #item.weightClean="{item}">
 			<div class="d-flex flex-column align-end">
 				<div>{{ item.weightClean }}</div>
-				<v-chip
-					variant="text"
-					size="small"
-					v-if="item.weightResult && item.weightClean"
-					color="error"
+				<div
+					class="font-weight-regular"
+					:class="lostEstimate(item.weightResult, (item.weightClean + item.weightDebris)) >= 0 ? 'text-indigo-darken-4' : 'text-error'"
+					v-if="item.weightResult && item.weightClean && item.weightDebris"
 				>
-					{{ lostEstimate(item.weightResult, item.weightClean) }}
-				</v-chip>
+					<span>{{lostEstimate(item.weightResult, (item.weightClean + item.weightDebris)) > 0 ? 'លើស ៖ ' : ''}}</span>
+					{{ lostEstimate(item.weightResult, (item.weightClean + item.weightDebris)) }}
+				</div>
 			</div>
 		</template>
 		<template #item.weightShake="{item}">
 			<div class="d-flex flex-column align-end">
 				<div>{{ item.weightShake }}</div>
-				<v-chip
-					variant="text"
-					size="small"
+				<div
 					v-if="item.weightClean && item.weightShake"
-					color="error"
+					class="font-weight-regular"
+					:class="lostEstimate(item.weightClean, item.weightShake) >= 0 ? 'text-indigo-darken-4' : 'text-error'"
 				>
+					<span>{{lostEstimate(item.weightClean, item.weightShake) > 0 ? 'លើស ៖ ' : ''}}</span>
 					{{ lostEstimate(item.weightClean, item.weightShake) }}
-				</v-chip>
+				</div>
 			</div>
 		</template>
 		<template #item.weightRoot="{item}">
 			<div class="d-flex flex-column align-end">
 				<div>{{ item.weightRoot }}</div>
-				<v-chip
-					variant="text"
-					size="small"
+				<div
 					v-if="item.weightShake && item.weightRoot &&item.weightJewelry"
-					color="error"
+					class="font-weight-regular"
+					:class=" lostEstimate(item.weightShake, (item.weightRoot + item.weightJewelry)) >= 0 ? 'text-indigo-darken-4' : 'text-error'"
 				>
+					<span>{{ lostEstimate(item.weightShake, (item.weightRoot + item.weightJewelry)) > 0 ? 'លើស ៖ ' : ''}}</span>
 					{{ lostEstimate(item.weightShake, (item.weightRoot + item.weightJewelry)) }}
-				</v-chip>
+				</div>
 			</div>
 		</template>
 		<template #item.weightJewelry="{item}">
