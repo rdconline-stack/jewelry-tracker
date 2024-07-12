@@ -14,9 +14,9 @@ const srcArray = computed(() => {
         return [];
     }
     if (Array.isArray(props.src)) {
-        return props.src.filter((s: string) => s);
+        return props.src.filter((s: string) => !!s);
     }
-    return props.src.split(';').filter((s: string) => s);
+    return props.src.split(';').filter((s: string) => !!s);
 })
 </script>
 
