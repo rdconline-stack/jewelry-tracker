@@ -55,6 +55,7 @@ const headers = ref<Header[]>([
 ])
 const loading = ref(false);
 const filter = ref<any>({
+	isParentCode: null,
 	materialCode: null,
 	netLevel: null,
 	search: null,
@@ -87,6 +88,9 @@ const filterData = computed(() => {
 	}
 	if (filter.value.netLevel) {
 		filterItems = filterItems.filter(fi => fi.netLevel === filter.value.netLevel);
+	}
+	if (filter.value.isParentCode) {
+		filterItems = filterItems.filter(fi => !!(fi.parentCode));
 	}
 	return filterItems;
 })
@@ -126,6 +130,15 @@ const clearFilter = () => {
 	>
 		<template #top>
 			<div class="pa-2 d-flex flex-row align-center ga-2">
+				<v-sheet width="110" class="d-flex flex-row align-center text-error">
+					<v-checkbox
+						v-model="filter.isParentCode"
+						color="error"
+						density="compact"
+						hide-details
+					/>
+					គ្រឿងខ្វះ <v-icon icon="mdi-alert-decagram-outline"/>
+				</v-sheet>
 				<v-sheet width="220">
 					<v-select
 						prepend-inner-icon="mdi-water-opacity"
@@ -191,6 +204,10 @@ const clearFilter = () => {
 				format="DD/MM/YY hh:mm A"
 				:show-day="true"
 			/>
+		</template>
+		<template #item.orderNumber="{item}">
+			<div>{{ item.orderNumber }}</div>
+			<div class="font-weight-bold text-error mt-2" v-if="item.parentCode "><v-icon icon="mdi-alert-decagram-outline"/>&nbsp; គ្រឿងខ្វះ</div>
 		</template>
 		<template #item.info="{item}">
 			<UtilJewelryInformation
