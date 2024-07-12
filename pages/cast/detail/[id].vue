@@ -35,6 +35,13 @@ const headers = ref<Header[]>([
 		sortable: false,
 		width: 300
 	},
+	{
+		title: $t('type'),
+		key: 'parentCode',
+		width: 120,
+		sortable: false,
+		align: 'center'
+	},
 	// {
 	// 	title: $t('createdBy'),
 	// 	key: 'createdBy',
@@ -71,6 +78,13 @@ const headers = ref<Header[]>([
 		key: 'cutAction',
 		sortable: false,
 		align: 'end'
+	},
+	{
+		title: $t('status'),
+		key: 'status',
+		width: 120,
+		sortable: false,
+		align: 'center'
 	},
 	{
 		title: $t('action'),
@@ -274,8 +288,6 @@ onMounted(async () => {
 			<div class="pa-2 d-flex flex-row justify-space-between ga-1 align-center">
 				<v-spacer/>
 				{{ $t('total') }}:
-<!--				<v-chip color="error">{{ $t('damaged') }}: <b>{{ // total.broken }}</b></v-chip>-->
-<!--				<v-chip color="indigo">{{ $t('cut') }}: <b>{{ total.cut }}</b></v-chip>-->
 				({{ detail?.weightJewelryCut}} + {{detail?.weightRemnant}} / {{ detail?.weightJewelry }})
 				<v-chip :color="colorEqually(detail?.weightCutBalance  || 0)"
 						v-if="detail?.weightJewelry">{{ $t('equally') }}:
@@ -301,6 +313,9 @@ onMounted(async () => {
 			<CastUtilStatus
 				:value
 			/>
+		</template>
+		<template #item.parentCode="{value}">
+			<div class="font-weight-bold text-error mt-2" v-if="value"><v-icon icon="mdi-alert-decagram-outline"/>&nbsp; គ្រឿងខ្វះ</div>
 		</template>
 		<template #item.info="{item}">
 			<UtilJewelryInformation
@@ -336,8 +351,8 @@ onMounted(async () => {
 				/>
 			</div>
 		</template>
-		<template #item.weightInit="{value}">
-			<strong>{{ value }}</strong>
+		<template #item.weightResult="{value}">
+			<strong class="text-indigo-darken-4">{{ value }}</strong>
 		</template>
 		<template #item.cutAction="{item}">
 			<CastUtilCutProgress

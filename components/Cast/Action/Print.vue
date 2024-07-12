@@ -106,7 +106,7 @@ onBeforeMount(async () => {
 						<v-row dense no-gutters>
 							<v-col
 								cols="6"
-								v-for="detail in details"
+								v-for="(detail, index) in details"
 								:key="detail.id"
 								class="pr-1"
 							>
@@ -117,13 +117,13 @@ onBeforeMount(async () => {
 									id="break_page"
 								>
 									<div class="flex-fill">
-										<div class="font-weight-bold font-12">{{ detail.jewelryCode }}</div>
-										<div>ទំហំ៖ {{ detail.grade }} - {{ detail.size }}</div>
+										<div class="font-weight-bold font-11">{{index+1}}. {{ detail.jewelryCode }}</div>
+										<div class="d-flex flex-row justify-space-between align-center">ទំហំ៖ {{ detail.grade }} - {{ detail.size }} <v-spacer/><span class="text-error ml-2" v-if="detail.parentCode">(គ្រឿងខ្វះ)</span></div>
 										<LogicCustomer :id="detail.customerId" #="{group, customerName}">
 											<div>{{ group }} - {{ customerName }}</div>
 										</LogicCustomer>
 										<div class="mt-1"><b>កាត់រួច</b>៖.................<span
-											class="text-error">សល់៖</span>...........
+											class="text-indigo">សល់៖</span>...........
 										</div>
 										<div class="my-2"><b>ទទួល</b>៖
 										</div>
@@ -178,6 +178,11 @@ div {
 .font-12 {
 	@media print {
 		font-size: 12px;
+	}
+}
+.font-11 {
+	@media print {
+		font-size: 11px;
 	}
 }
 

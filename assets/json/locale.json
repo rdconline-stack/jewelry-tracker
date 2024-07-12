@@ -1,5 +1,6 @@
 {
   "en": {
+    "cancelCloseCast": "Cancel close cast",
     "updateDate": "Date",
     "clickToViewCreateInfo": "Click to view create info.",
     "clickToViewUpdateInfo": "Click to view update info",
@@ -252,6 +253,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "cancelCloseCast": "លុបបិទពុម្ភ",
     "updateDate": "កាលបរិច្ឆេទ",
     "clickToViewCreateInfo": "ចុចដើម្បីមើលពត៏មានបង្កើត.",
     "clickToViewUpdateInfo": "ចុចដើម្បីមើលពត៏មានកែប្រែចុងក្រោយ",
