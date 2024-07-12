@@ -4,7 +4,7 @@ import type {ListCast} from "~/types/cast";
 import type {GroupAction} from "~/types/action";
 import type {Pagination} from "~/types/pagination";
 import {statuesWax} from "~/types/utilities-filter";
-import {CastActionPrint, UtilAskToDelete, CastFormAccept, CastActionRemnant, CastActionClose, CastUtilBackwardDetail} from "#components";
+import {CastActionPrint, UtilAskToDelete, CastFormAccept, CastActionRemnant, CastActionClose, CastActionCancelClose} from "#components";
 
 const filterState = useState<any>('filterCasting');
 const loading = defineModel<boolean>();
@@ -94,6 +94,13 @@ const headers = ref<Header[]>([
 		sortable: false,
 		align: 'center'
 	},
+	// {
+	// 	title: $t('weightEntry'),
+	// 	key: 'entryWeight',
+	// 	align: 'center',
+	// 	sortable: false,
+	// 	width: 120
+	// },
 	{
 		title: $t('jewelryInfo'),
 		key: 'detail',
@@ -263,22 +270,19 @@ const actions: GroupAction<ListCast>[] = [
 	},
 	{
 		icon: 'mdi-reload-alert',
-		title: $t('cleanCloseCast'),
+		title: $t('cancelCloseCast'),
 		cover(item: ListCast) {
 			return (item.isClosed === false)
 		},
 		color: 'error',
 		onChange(item: ListCast) {
-			componentType.value = CastUtilBackwardDetail;
+			componentType.value = CastActionCancelClose;
 			propAndEvent.value = {
 				prop: {
-					icon: 'mdi-reload-alert',
-					title: 'title',
-					note: 'note',
-					type: 'warning'
+					item: item
 				},
 				event: {
-					cancel: closeDialog
+					close: closeDialog
 				}
 			}
 			dialog.value = true
