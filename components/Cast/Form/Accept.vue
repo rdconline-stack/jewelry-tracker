@@ -19,7 +19,7 @@ const submitData = ref<AcceptItem>({
 	weightRoot: null,
 	weightShake: null,
 	weightJewelry: null,
-
+	weightDebris: null,
 	note: null,
 	photoUrls: null
 });
@@ -67,6 +67,9 @@ const updateWeightAtBroken = () => {
 }
 const balanceWeight = computed(()=>{
 	return useToNumber(submitData.value.weightJewelry || 0).value + useToNumber(submitData.value.weightRoot || 0).value - useToNumber(submitData.value.weightShake || 0).value;
+});
+const balanceAfterDebris = computed(()=>{
+	return useToNumber(submitData.value.weightClean || 0).value + useToNumber(submitData.value.weightDebris || 0).value - useToNumber(submitData.value.weightResult || 0).value;
 });
 onMounted(() => {
 	submitData.value.weightEstimate = prop.item.weightEstimate;
@@ -148,19 +151,41 @@ watchEffect(() => {
 						:readonly="loading"
 						append-inner-icon="mdi-download-multiple"
 						:rules="[
-						rules.require,
-						rules.cannotSmaller(submitData.weightResult, 1)
-					]"
+							rules.require,
+							rules.cannotSmaller(submitData.weightResult, 1)
+						]"
 						v-model="submitData.weightResult"
 						@focusin="$event.target.select()"
 					>
-						<template #append>
-							<v-sheet width="60"
-									 class="text-body-2 text-end"
-									 v-if="submitData.weightActual && submitData.weightResult"
-							>{{ submitData.weightResult - submitData.weightActual }}
-							</v-sheet>
-						</template>
+<!--						<template #append>-->
+<!--							<v-sheet width="60"-->
+<!--									 class="text-body-2 text-end"-->
+<!--									 v-if="submitData.weightActual && submitData.weightResult"-->
+<!--							>{{ submitData.weightResult - submitData.weightActual }}-->
+<!--							</v-sheet>-->
+<!--						</template>-->
+					</v-text-field>
+					<v-text-field
+						:label="$t('weight') + $t('debris')"
+						append-inner-icon="mdi-dots-hexagon"
+						variant="outlined"
+						type="number"
+						hide-spin-buttons
+						:readonly="loading"
+						:rules="[
+							rules.require,
+							rules.cannotSmaller(submitData.weightDebris, 0)
+						]"
+						v-model="submitData.weightDebris"
+						@focusin="$event.target.select()"
+					>
+<!--						<template #append>-->
+<!--							<v-sheet width="60"-->
+<!--									 class="text-body-2 text-end"-->
+<!--									 v-if="submitData.weightActual && submitData.weightResult"-->
+<!--							>{{ submitData.weightResult - submitData.weightActual }}-->
+<!--							</v-sheet>-->
+<!--						</template>-->
 					</v-text-field>
 					<v-text-field
 						:label="$t('weight') + $t('clean')"
@@ -181,8 +206,9 @@ watchEffect(() => {
 							<v-sheet
 								width="60"
 								class="text-body-2 text-end"
-								v-if=" submitData.weightResult && submitData.weightClean"
-							>{{ submitData.weightClean - submitData.weightResult }}
+								v-if="submitData.weightClean"
+							>
+								{{balanceAfterDebris}}
 							</v-sheet>
 						</template>
 					</v-text-field>
@@ -232,7 +258,7 @@ watchEffect(() => {
 						variant="outlined"
 						type="number"
 						hide-spin-buttons
-						append-inner-icon="mdi-screw-machine-flat-top"
+						append-inner-icon="mdi-necklace"
 						:disabled="submitData.status ===  'broken'"
 						:readonly="loading"
 						:rules="[

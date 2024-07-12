@@ -17,7 +17,7 @@ const width = ref<number>(200);
 const height = ref<number>(180);
 const submitData = ref<any>({
 	id: null,
-	photoUrl: null,
+	photoUrls: null,
 	weightResult: null,
 	note: null,
 	status: 'broken'

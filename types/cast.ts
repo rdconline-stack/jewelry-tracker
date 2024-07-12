@@ -18,6 +18,7 @@ type Weight = {
     weightWax: number | null;
     weightEstimate: number | null;
     weightActual: number | null;
+    weightDebris: number | null;
     weightResult: number | null;
     weightClean: number | null;
     weightShake: number | null;

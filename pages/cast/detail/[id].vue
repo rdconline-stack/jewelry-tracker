@@ -23,13 +23,6 @@ const headers = ref<Header[]>([
 		width: 20,
 	},
 	{
-		title: $t('status'),
-		key: 'status',
-		width: 120,
-		sortable: false,
-		align: 'center'
-	},
-	{
 		title: $t('jewelryInfo'),
 		key: 'info',
 		sortable: false,
@@ -70,6 +63,18 @@ const headers = ref<Header[]>([
 	{
 		title: $t('weight'),
 		key: 'weightResult',
+		sortable: false,
+		align: 'start'
+	},
+	{
+		title: $t('photo'),
+		key: 'photoUrls',
+		sortable: false,
+		align: 'center'
+	},
+	{
+		title: $t('remark'),
+		key: 'note',
 		sortable: false,
 		align: 'start'
 	},
@@ -326,21 +331,21 @@ onMounted(async () => {
 				:width="350"
 			/>
 		</template>
-		<template #item.createdBy="{value}">
-		</template>
-		<template #item.createdAt="{value}">
-			<UtilDateView
-				v-if="value"
-				:date="value"
-				format="DD/MM/YY hh:mm A"
-				:show-day="true"
-			/>
-		</template>
+<!--		<template #item.createdAt="{value}">-->
+<!--			<UtilDateView-->
+<!--				v-if="value"-->
+<!--				:date="value"-->
+<!--				format="DD/MM/YY hh:mm A"-->
+<!--				:show-day="true"-->
+<!--			/>-->
+<!--		</template>-->
 		<template #item.updatedByProfile="{value}">
 			<UtilUserCreatedByProfile
+				v-if="value"
 				:item="value"
 			/>
 		</template>
+
 		<template #item.updatedAt="{value}">
 			<div class="d-flex justify-end">
 				<UtilDateView
@@ -353,6 +358,21 @@ onMounted(async () => {
 		</template>
 		<template #item.weightResult="{value}">
 			<strong class="text-indigo-darken-4">{{ value }}</strong>
+		</template>
+		<template #item.photoUrls="{value}">
+			<UtilPhotos
+				v-if="value"
+				:src="value"
+				:width="80"
+				:height="80"
+			/>
+		</template>
+		<template #item.note="{value}">
+			<UtilNoteView
+				:width="200"
+				:height="70"
+				:note="value"
+			/>
 		</template>
 		<template #item.cutAction="{item}">
 			<CastUtilCutProgress
