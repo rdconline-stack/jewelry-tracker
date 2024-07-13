@@ -35,18 +35,6 @@ const headers = ref<Header[]>([
 		sortable: false,
 		align: 'center'
 	},
-	// {
-	// 	title: $t('createdBy'),
-	// 	key: 'createdBy',
-	// 	sortable: false,
-	// 	width: 170
-	// },
-	// {
-	// 	title: $t('createdAt'),
-	// 	key: 'createdAt',
-	// 	sortable: false,
-	// 	width: 170
-	// },
 	{
 		title: $t('updatedBy'),
 		key: 'updatedByProfile',
@@ -331,14 +319,6 @@ onMounted(async () => {
 				:width="350"
 			/>
 		</template>
-<!--		<template #item.createdAt="{value}">-->
-<!--			<UtilDateView-->
-<!--				v-if="value"-->
-<!--				:date="value"-->
-<!--				format="DD/MM/YY hh:mm A"-->
-<!--				:show-day="true"-->
-<!--			/>-->
-<!--		</template>-->
 		<template #item.updatedByProfile="{value}">
 			<UtilUserCreatedByProfile
 				v-if="value"

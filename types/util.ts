@@ -25,6 +25,9 @@ export function calculateDuration(startDate: Date, endDate: Date) {
     } else if (minutes > 0) {
         displayDate.value = `${minutes} ${$t('min')}`;
     }
+    else if (seconds > 0) {
+        displayDate.value = 'Now';
+    }
     return {days, hours, minutes, seconds, displayDate};
 }
 export const calculateDayFromNow = ( value: number ) => {
