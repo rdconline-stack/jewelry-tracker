@@ -4,7 +4,16 @@ import type {ListCast} from "~/types/cast";
 import type {GroupAction} from "~/types/action";
 import type {Pagination} from "~/types/pagination";
 import {statuesWax} from "~/types/utilities-filter";
-import {CastActionPrint, UtilAskToDelete, CastFormAccept, CastActionRemnant, CastActionClose, CastActionCancelClose} from "#components";
+import {
+	CastActionPrint,
+	UtilAskToDelete,
+	CastFormAccept,
+	CastActionRemnant,
+	CastActionClose,
+	CastActionCancelClose
+} from "#components";
+import {useDateFormat, useToString} from "@vueuse/core";
+import {calculateDuration} from "../../types/util";
 
 const filterState = useState<any>('filterCasting');
 const loading = defineModel<boolean>();
@@ -31,7 +40,9 @@ const headers = ref<Header[]>([
 	{
 		title: $t('material'),
 		key: 'material',
-		width: 120
+		sortable: false,
+		align: 'start',
+		width: 180
 	},
 	{
 		title: $t('updateDate'),
@@ -40,7 +51,7 @@ const headers = ref<Header[]>([
 		maxWidth: '240'
 	},
 	{
-		title: $t('photo')+ '📷',
+		title: $t('photo') + '📷',
 		key: 'photoUrls',
 		sortable: false,
 		fixed: true,
@@ -129,6 +140,7 @@ const headers = ref<Header[]>([
 		width: 50
 	}
 ]);
+const now = ref<string>()
 
 const actions: GroupAction<ListCast>[] = [
 	{
@@ -183,7 +195,7 @@ const actions: GroupAction<ListCast>[] = [
 		title: $t('return') + $t('toWax'),
 		icon: 'mdi-fire-alert',
 		cover(item: ListCast) {
-			return (item.status === 'wax' || item.status === 'deleted'  || item.isClosed === true)
+			return (item.status === 'wax' || item.status === 'deleted' || item.isClosed === true)
 		},
 		disable(item: ListCast) {
 			return (item.status === 'cut' || item.totalCut > 0 || item.totalBroken > 0)
@@ -204,22 +216,12 @@ const actions: GroupAction<ListCast>[] = [
 			dialog.value = true
 		}
 	},
-	// {
-	// 	title: $t('edit'),
-	// 	icon: 'mdi-pencil-box-outline',
-	// 	cover(item: ListCast) {
-	// 		return (item.status === 'cast' || item.status === 'cut' || item.status === 'deleted')
-	// 	},
-	// 	onChange(item: ListCast) {
-	// 		console.log(item)
-	// 	}
-	// },
 	{
 		title: $t('remnantFromCut'),
 		icon: 'mdi-tray-arrow-down',
 		color: 'primary',
 		cover(item: ListCast) {
-			return (item.status === 'wax' || item.status === 'deleted'  || item.isClosed === true)
+			return (item.status === 'wax' || item.status === 'deleted' || item.isClosed === true)
 		},
 		onChange(item: ListCast) {
 			componentType.value = CastActionRemnant;
@@ -306,6 +308,7 @@ const summaryData = ref<any>();
 const serverLimit = ref<number>(15);
 const lostEstimate = (a: number, b: number) => (b - a);
 const fetchItem = async () => {
+	now.value = new Date();
 	loading.value = true;
 	filterState.value = {...filterState.value, limit: serverLimit.value}
 	const {records, pagination, summary} = await useCast().listCast(filterState.value);
@@ -360,7 +363,6 @@ const closeDialog = (event: any) => {
 defineExpose({
 	fetchItem
 });
-
 </script>
 
 <template>
@@ -410,7 +412,7 @@ defineExpose({
 						border
 						rounded
 						class="font-weight-bold"
-						:class="item.status=== 'deleted'? 'text-decoration-line-through': ''"
+						:class="item.status=== 'deleted'? 'text-error': ''"
 						variant="tonal"
 						color="indigo"
 					>
@@ -418,7 +420,7 @@ defineExpose({
 					</v-chip>
 				</v-badge>
 				<div
-					:class="item.status=== 'deleted'? 'text-decoration-line-through': ''"
+					:class="item.status=== 'deleted'? 'text-decoration-line-through text-error': ''"
 				>{{ item.entryNumber }}
 				</div>
 			</div>
@@ -429,6 +431,17 @@ defineExpose({
 				:code="item.materialCode"
 				:level="<number>item.netLevel"
 			/>
+			<div
+				class="text-caption "
+				:class="item.completedAt ?  'text-success': 'text-indigo'"
+			>
+				<v-icon
+					:icon="item.completedAt ? 'mdi-clock-check-outline': 'mdi-update'"
+				/>
+				:
+				<span v-if="item.completedAt">{{ calculateDuration(new Date(item.createdAt), new Date(item.completedAt)).displayDate.value }}</span>
+				<span v-if="!item.completedAt">{{ calculateDuration(new Date(item.createdAt),new Date(now)).displayDate.value }} </span>
+			</div>
 		</template>
 		<template #item.photoUrls="{value}">
 			<UtilPhotos
@@ -436,6 +449,7 @@ defineExpose({
 				:dialog="true"
 				:height="70"
 				:width="70"
+				:is-up-to-date="true"
 			/>
 		</template>
 		<template #item.updatedAt="{item}">
@@ -460,7 +474,7 @@ defineExpose({
 					class="font-weight-regular"
 					:class="lostEstimate(item.weightActual, item.weightResult) >= 0 ? 'text-indigo-darken-4' : 'text-error'"
 				>
-					<span>{{lostEstimate(item.weightActual, item.weightResult) > 0 ? 'លើស ៖ ' : ''}}</span>
+					<span>{{ lostEstimate(item.weightActual, item.weightResult) > 0 ? 'លើស ៖ ' : '' }}</span>
 					{{ lostEstimate(item.weightActual, item.weightResult) }}
 				</div>
 			</div>
@@ -473,7 +487,7 @@ defineExpose({
 					:class="lostEstimate(item.weightResult, (item.weightClean + item.weightDebris)) >= 0 ? 'text-indigo-darken-4' : 'text-error'"
 					v-if="item.weightResult && item.weightClean && item.weightDebris"
 				>
-					<span>{{lostEstimate(item.weightResult, (item.weightClean + item.weightDebris)) > 0 ? 'លើស ៖ ' : ''}}</span>
+					<span>{{ lostEstimate(item.weightResult, (item.weightClean + item.weightDebris)) > 0 ? 'លើស ៖ ' : '' }}</span>
 					{{ lostEstimate(item.weightResult, (item.weightClean + item.weightDebris)) }}
 				</div>
 			</div>
@@ -486,7 +500,7 @@ defineExpose({
 					class="font-weight-regular"
 					:class="lostEstimate(item.weightClean, item.weightShake) >= 0 ? 'text-indigo-darken-4' : 'text-error'"
 				>
-					<span>{{lostEstimate(item.weightClean, item.weightShake) > 0 ? 'លើស ៖ ' : ''}}</span>
+					<span>{{ lostEstimate(item.weightClean, item.weightShake) > 0 ? 'លើស ៖ ' : '' }}</span>
 					{{ lostEstimate(item.weightClean, item.weightShake) }}
 				</div>
 			</div>
@@ -499,24 +513,24 @@ defineExpose({
 					class="font-weight-regular"
 					:class=" lostEstimate(item.weightShake, (item.weightRoot + item.weightJewelry)) >= 0 ? 'text-indigo-darken-4' : 'text-error'"
 				>
-					<span>{{ lostEstimate(item.weightShake, (item.weightRoot + item.weightJewelry)) > 0 ? 'លើស ៖ ' : ''}}</span>
+					<span>{{ lostEstimate(item.weightShake, (item.weightRoot + item.weightJewelry)) > 0 ? 'លើស ៖ ' : '' }}</span>
 					{{ lostEstimate(item.weightShake, (item.weightRoot + item.weightJewelry)) }}
 				</div>
 			</div>
 		</template>
 		<template #item.weightJewelry="{item}">
 			<div>
-				<v-chip class="text-indigo-darken-3 mb-1">{{ item.weightJewelry ||0}}</v-chip>
+				<v-chip class="text-indigo-darken-3 mb-1">{{ item.weightJewelry || 0 }}</v-chip>
 				<div class="text-caption">
-					{{ lostEstimate(item.weightJewelry || 0 , item.weightJewelryCut ||  0) > 0 ? 'លើស' : 'បាត់' }}៖
-					{{ Math.abs(lostEstimate(item.weightJewelry || 0 , item.weightJewelryCut ||  0)) }}
+					{{ lostEstimate(item.weightJewelry || 0, item.weightJewelryCut || 0) > 0 ? 'លើស' : 'បាត់' }}៖
+					{{ Math.abs(lostEstimate(item.weightJewelry || 0, item.weightJewelryCut || 0)) }}
 				</div>
 			</div>
 		</template>
 		<template #item.weightRemnant="{item}">
 			<v-chip class="text-red-darken-3 mb-1">{{ item.weightRemnant }}</v-chip>
 			<div class="text-caption">
-				{{ (item?.weightCutBalance ||  0) > 0 ? 'លើស' : 'បាត់' }}៖
+				{{ (item?.weightCutBalance || 0) > 0 ? 'លើស' : 'បាត់' }}៖
 				{{ Math.abs(item?.weightCutBalance || 0) }}
 			</div>
 		</template>

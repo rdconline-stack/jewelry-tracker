@@ -46,7 +46,7 @@ export type CastDetail = Jewellery & Util & MaterialLevel & {
     weightResult: number | null
 }
 export type WaxSubmit = Wax & MaterialLevel;
-export type ListCast = Cast & Weight & Util & MaterialLevel & { id: number };
+export type ListCast = Cast & Weight & Util & MaterialLevel & { id: number , completedAt?: string};
 export type AcceptItem = Omit<Weight & {
     photoUrls?: string | null;
     note?: string | null;
