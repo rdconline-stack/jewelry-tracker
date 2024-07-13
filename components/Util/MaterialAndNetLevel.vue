@@ -3,7 +3,7 @@ import {netLevels} from "~/types/util";
 
 interface Props {
     label?: string;
-    showWeight: false;
+    showWeight?: false;
     materialCode?: string;
     netLevel?: number;
     weight?: number;
@@ -37,6 +37,7 @@ const clear = () => {
         width="auto"
         v-model="dialog"
         persistent
+		no-click-animation
     >
         <template #activator="{props}">
             <v-text-field
@@ -129,7 +130,6 @@ const clear = () => {
                     <v-divider></v-divider>
                     <v-card-actions>
                         <v-btn
-                                variant="tonal"
                                 color="accent"
                                 size="large"
                                 :text="$t('cancel')"

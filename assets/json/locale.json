@@ -1,5 +1,9 @@
 {
   "en": {
+    "completedAt": "Completed Date",
+    "completed_at": "Completed Date",
+    "created_at": "Created At",
+    "dateRange": "Date range",
     "cancelCloseCast": "Cancel close cast",
     "updateDate": "Date",
     "clickToViewCreateInfo": "Click to view create info.",
@@ -253,6 +257,10 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "completed_at": "បញ្ចប់",
+    "created_at": "បង្កើត",
+    "completedAt": "កាលបរិច្ឆេទបញ្ចប់",
+    "dateRange": "កាលបរិច្ឆេទ",
     "cancelCloseCast": "លុបបិទពុម្ភ",
     "updateDate": "កាលបរិច្ឆេទ",
     "clickToViewCreateInfo": "ចុចដើម្បីមើលពត៏មានបង្កើត.",
