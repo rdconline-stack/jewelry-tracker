@@ -19,6 +19,13 @@ const headers = ref<Header[]>([
 		width: 20,
 	},
 	{
+		title: $t('resource'),
+		key: 'parentCode',
+		width: 200,
+		sortable: false,
+		align: 'start'
+	},
+	{
 		title: $t('status'),
 		key: 'status',
 		width: 120,
@@ -37,18 +44,6 @@ const headers = ref<Header[]>([
 		sortable: false,
 		width: 400
 	},
-	// {
-	// 	title: $t('createdBy'),
-	// 	key: 'createdBy',
-	// 	sortable: false,
-	// 	width: 170
-	// },
-	// {
-	// 	title: $t('createdAt'),
-	// 	key: 'createdAt',
-	// 	sortable: false,
-	// 	width: 170
-	// },
 	{
 		title: $t('updatedBy'),
 		key: 'updatedByProfile',
@@ -66,21 +61,8 @@ const headers = ref<Header[]>([
 		title: $t('weight'),
 		key: 'weightResult',
 		sortable: false,
-		align: 'center'
+		align: 'end'
 	},
-	// {
-	// 	title: $t('cutAction'),
-	// 	key: 'cutAction',
-	// 	sortable: false,
-	// 	align: 'end'
-	// },
-	// {
-	// 	title: $t('action'),
-	// 	key: 'action',
-	// 	align: 'end',
-	// 	sortable: false,
-	// 	width: 80
-	// }
 ])
 const loading = ref(false);
 const filter = ref<any>({
@@ -135,7 +117,7 @@ onMounted(async () => {
 	<v-data-table-server
 		v-model:items-per-page="limitData"
 		:items="serverItems"
-		:height="$vuetify.display.height - 176"
+		:height="$vuetify.display.height - 185"
 		:headers="headers"
 		:loading="loading"
 		:items-length="paginationData?.totalRecord || 0"
@@ -146,7 +128,7 @@ onMounted(async () => {
 		@update:page="paginationHandler({page: $event})"
 	>
 		<template #top>
-			<div class="px-3 d-flex flex-row justify-space-between align-center">
+			<div class="px-3 d-flex flex-row justify-space-between align-center pa-1">
 				<v-btn
 					variant="tonal"
 					rounded
@@ -221,6 +203,15 @@ onMounted(async () => {
 		<template #item.index="{index}">
 			<b>{{ index + 1 }}.</b>
 		</template>
+		<template #item.parentCode="{value}">
+			<div>{{value}}</div>
+			<div
+				class="font-weight-bold text-error mt-2"
+				v-if="value"
+			>
+				<v-icon icon="mdi-alert-decagram-outline"/>&nbsp; គ្រឿងខ្វះ
+			</div>
+		</template>
 		<template #item.status="{value}">
 			<CastUtilStatus
 				:value
@@ -268,17 +259,7 @@ onMounted(async () => {
 			</div>
 		</template>
 		<template #item.weightResult="{value}">
-			<strong>{{ value }}</strong>
-		</template>
-		<template #item.cutAction="{item}">
-			<CastUtilCutProgress
-				:item
-			/>
-		</template>
-		<template #item.action="{item}">
-			<UtilGroupAction
-				:item
-			/>
+			<v-chip v-if="value" class="font-weight-bold text-indigo-darken-4">{{ value }}</v-chip>
 		</template>
 	</v-data-table-server>
 </template>

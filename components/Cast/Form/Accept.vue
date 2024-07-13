@@ -56,8 +56,8 @@ const onSubmit = async () => {
 	const res = await useCast().acceptCast(submitData.value);
 	if (res) {
 		emit('close', res);
-		loading.value = false;
 	}
+	loading.value = false;
 }
 const updateWeightAtBroken = () => {
 	submitData.value.weightClean = submitData.value.weightResult;
@@ -157,13 +157,6 @@ watchEffect(() => {
 						v-model="submitData.weightResult"
 						@focusin="$event.target.select()"
 					>
-<!--						<template #append>-->
-<!--							<v-sheet width="60"-->
-<!--									 class="text-body-2 text-end"-->
-<!--									 v-if="submitData.weightActual && submitData.weightResult"-->
-<!--							>{{ submitData.weightResult - submitData.weightActual }}-->
-<!--							</v-sheet>-->
-<!--						</template>-->
 					</v-text-field>
 					<v-text-field
 						:label="$t('weight') + $t('debris')"
@@ -179,13 +172,6 @@ watchEffect(() => {
 						v-model="submitData.weightDebris"
 						@focusin="$event.target.select()"
 					>
-<!--						<template #append>-->
-<!--							<v-sheet width="60"-->
-<!--									 class="text-body-2 text-end"-->
-<!--									 v-if="submitData.weightActual && submitData.weightResult"-->
-<!--							>{{ submitData.weightResult - submitData.weightActual }}-->
-<!--							</v-sheet>-->
-<!--						</template>-->
 					</v-text-field>
 					<v-text-field
 						:label="$t('weight') + $t('clean')"
