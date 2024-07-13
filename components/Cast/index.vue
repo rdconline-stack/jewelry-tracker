@@ -37,8 +37,15 @@ const headers = ref<Header[]>([
 		title: $t('updateDate'),
 		key: 'updatedAt',
 		sortable: false,
+		maxWidth: '240'
+	},
+	{
+		title: $t('photo')+ '📷',
+		key: 'photoUrls',
+		sortable: false,
 		fixed: true,
-		maxWidth: '200'
+		maxWidth: '100',
+		align: 'center'
 	},
 	{
 		title: $t('wax'),
@@ -100,13 +107,6 @@ const headers = ref<Header[]>([
 		sortable: false,
 		align: 'center'
 	},
-	// {
-	// 	title: $t('weightEntry'),
-	// 	key: 'entryWeight',
-	// 	align: 'center',
-	// 	sortable: false,
-	// 	width: 120
-	// },
 	{
 		title: $t('jewelryInfo'),
 		key: 'detail',
@@ -430,28 +430,12 @@ defineExpose({
 				:level="<number>item.netLevel"
 			/>
 		</template>
-		<template #item.createdBy="{item}">
-			<UtilUser
-				:width="150"
-				:first-name="item.createdByProfile?.firstname || ''"
-				:last-name="item.createdByProfile?.lastname || ''"
-				:avatar-url="item.createdByProfile?.coverbackground || ''"
-			/>
-		</template>
-		<template #item.createdAt="{value}">
-			<UtilDateView
-				class="text-indigo-darken-3"
-				:date="value"
-				:show-day="true"
-				format="DD/MM/YY hh:mm A"
-			/>
-		</template>
-		<template #item.updatedBy="{item}">
-			<UtilUser
-				:width="150"
-				:first-name="item.createdByProfile?.firstname || ''"
-				:last-name="item.createdByProfile?.lastname || ''"
-				:avatar-url="item.createdByProfile?.coverbackground || ''"
+		<template #item.photoUrls="{value}">
+			<UtilPhotos
+				:src="value"
+				:dialog="true"
+				:height="70"
+				:width="70"
 			/>
 		</template>
 		<template #item.updatedAt="{item}">

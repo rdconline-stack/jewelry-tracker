@@ -3,10 +3,15 @@ import {statuesWax} from '~/types/utilities-filter';
 import {useDebounceFn} from "@vueuse/core";
 
 const filter = ref<any>({
+	startDate: null,
+	endDate: null,
+	dateFilter: null,
 	isClosed: false,
 	status: null,
 	createdBy: null,
 	remark: null,
+	materialCode: null,
+	netLevel: null,
 	search: null,
 })
 const filterState = useState('filterCasting');
@@ -16,6 +21,7 @@ const refTable = ref<any>();
 const search = () => {
 	filterState.value = {...filter.value, page: 1}
 	refTable.value.fetchItem();
+	console.log('filter', filter.value)
 }
 const debounceSearch = useDebounceFn(search, 800);
 const createWax = () => {
@@ -86,18 +92,20 @@ useAsyncData('groups', async () => await useCustomer().groupList());
 				</template>
 			</v-select>
 		</v-responsive>
-<!--		<v-responsive max-width="250" class="py-3">-->
-<!--			<UtilPickStaff-->
-<!--				variant="single"-->
-<!--				:label="$t('createdBy')"-->
-<!--				@selected="value => {-->
-<!--					filter.createdBy = value-->
-<!--				}"-->
-<!--				@clear="()=>{-->
-<!--					filter.createdBy = null-->
-<!--				}"-->
-<!--			/>-->
-<!--		</v-responsive>-->
+		<v-responsive max-width="325" class="py-3">
+			<CastUtilRangeDateType
+				@selected="(startDate, endDate, filterDate) => {
+					filter.startDate = startDate;
+					filter.endDate = endDate;
+					filter.dateFilter = filterDate
+				}"
+				@clear="() => {
+					filter.startDate = null;
+					filter.endDate = null;
+					filter.dateFilter = null;
+				}"
+			/>
+		</v-responsive>
 		<v-responsive max-width="120" class="py-3">
 			<v-text-field
 
@@ -109,6 +117,12 @@ useAsyncData('groups', async () => await useCustomer().groupList());
 				v-model="filter.remark"
 				@update:model-value="debounceSearch"
 			></v-text-field>
+		</v-responsive>
+		<v-responsive max-width="180" class="py-3">
+			<UtilMaterialAndNetLevel
+				v-model:material-code="filter.materialCode"
+				v-model:net-level="filter.netLevel"
+			/>
 		</v-responsive>
 		<v-responsive max-width="250" class="py-3">
 			<v-text-field
