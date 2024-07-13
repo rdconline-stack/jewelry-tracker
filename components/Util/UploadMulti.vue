@@ -133,18 +133,30 @@ const onRemove = (i) => {
                                     </v-col>
                                     <v-col align-self="center" align="center">
                                         <v-card width="120" height="80" border variant="text">
-                                            <v-img
-                                                :src="preview.preview"
-                                            >
-                                                <template v-slot:placeholder>
-                                                    <div class="d-flex align-center justify-center fill-height">
-                                                        <v-progress-circular
-                                                            color="grey-lighten-4"
-                                                            indeterminate
-                                                        ></v-progress-circular>
-                                                    </div>
+                                            <v-dialog max-width="500">
+                                                <template v-slot:activator="{ props: activatorProps }">
+                                                    <v-img
+                                                        :src="preview.preview"
+                                                        v-bind="activatorProps"
+                                                    >
+                                                        <template v-slot:placeholder>
+                                                            <div class="d-flex align-center justify-center fill-height">
+                                                                <v-progress-circular
+                                                                    color="grey-lighten-4"
+                                                                    indeterminate
+                                                                ></v-progress-circular>
+                                                            </div>
+                                                        </template>
+                                                    </v-img>
                                                 </template>
-                                            </v-img>
+
+                                                <template v-slot:default="{ isActive }">
+                                                    <v-img
+                                                        :src="preview.preview"
+                                                    />
+                                                </template>
+                                            </v-dialog>
+
                                         </v-card>
                                     </v-col>
                                     <v-col cols="2">
