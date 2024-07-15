@@ -1,5 +1,6 @@
 {
   "en": {
+    "deadline": "Deadline",
     "completedAt": "Completed Date",
     "completed_at": "Completed Date",
     "created_at": "Created At",
@@ -257,6 +258,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "deadline": "ថ្ងៃយក",
     "completed_at": "បញ្ចប់",
     "created_at": "បង្កើត",
     "completedAt": "កាលបរិច្ឆេទបញ្ចប់",

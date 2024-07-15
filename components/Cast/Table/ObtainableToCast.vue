@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type {Header} from '~/types/type';
-import {netLevels} from "~/types/util";
+import {calculateDuration, netLevels} from "~/types/util";
 
 const prop = defineProps<{
 	selectedItems?: any[]
@@ -16,11 +16,11 @@ const headers = ref<Header[]>([
 		sortable: false
 	},
 	{
-		title: $t('updatedAt'),
-		key: 'updatedAt',
-		sortable: false,
+		title: $t('deadline') + '⚠',
+		key: 'deadline',
+		sortable: true,
 		align: 'start',
-		width: 150
+		width: 200
 	},
 	{
 		title: $t('orderNumber'),
@@ -64,15 +64,6 @@ const filter = ref<any>({
 const materials = useState<any[]>('materials');
 const levels = netLevels;
 const serverItems = ref<any[]>();
-const fetchItem = async () => {
-	loading.value = true;
-	const data = await useJewelry().listObtainableToCast(filter.value);
-	if (data) {
-		serverItems.value = data
-	}
-	loading.value = false
-}
-
 const filterData = computed(() => {
 	let filterItems = serverItems.value || [];
 	if (filter.value.search) {
@@ -94,6 +85,29 @@ const filterData = computed(() => {
 	}
 	return filterItems;
 })
+const fetchItem = async () => {
+	loading.value = true;
+	const data = await useJewelry().listObtainableToCast(filter.value);
+	if (data) {
+		serverItems.value = data
+	}
+	loading.value = false
+
+}
+const warnDeadlineColor = (count: number) => {
+	if (count > 5) {
+		return 'text-red-darken-4'
+	} else if (count > 3) {
+		return 'text-warning'
+	}
+	else if (count > 2) {
+		return 'text-amber-darken-3'
+	}
+	else if (count > -1) {
+		return 'text-amber-darken-1'
+	}
+	return 'text-indigo'
+}
 const selectToUse = (item: any) => {
 	emit('selected', item)
 }
@@ -137,7 +151,8 @@ const clearFilter = () => {
 						density="compact"
 						hide-details
 					/>
-					គ្រឿងខ្វះ <v-icon icon="mdi-alert-decagram-outline"/>
+					គ្រឿងខ្វះ
+					<v-icon icon="mdi-alert-decagram-outline"/>
 				</v-sheet>
 				<v-sheet width="220">
 					<v-select
@@ -197,17 +212,21 @@ const clearFilter = () => {
 		<template #item.index="{index}">
 			{{ index + 1 }}.
 		</template>
-		<template #item.createdAt="{value}">
+		<template #item.deadline="{value}">
+
 			<UtilDateView
+				:class="warnDeadlineColor(calculateDuration(new Date(value),new Date()).days)"
 				v-if="value"
 				:date="value"
-				format="DD/MM/YY hh:mm A"
+				format="DD/MM/YY"
 				:show-day="true"
 			/>
 		</template>
 		<template #item.orderNumber="{item}">
 			<div>{{ item.orderNumber }}</div>
-			<div class="font-weight-bold text-error mt-2" v-if="item.parentCode "><v-icon icon="mdi-alert-decagram-outline"/>&nbsp; គ្រឿងខ្វះ</div>
+			<div class="font-weight-bold text-error mt-2" v-if="item.parentCode ">
+				<v-icon icon="mdi-alert-decagram-outline"/>&nbsp; គ្រឿងខ្វះ
+			</div>
 		</template>
 		<template #item.info="{item}">
 			<UtilJewelryInformation

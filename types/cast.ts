@@ -43,7 +43,8 @@ export type CastDetail = Jewellery & Util & MaterialLevel & {
     entryNumber?: string;
     castId: number;
     status: string;
-    weightResult: number | null
+    weightResult: number | null;
+    deadline?: string;
 }
 export type WaxSubmit = Wax & MaterialLevel;
 export type ListCast = Cast & Weight & Util & MaterialLevel & { id: number , completedAt?: string};

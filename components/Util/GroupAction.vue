@@ -10,15 +10,20 @@ const prop = defineProps<Props>();
 
 const actions = computed(() => {
 	if (prop?.lists) {
-		return prop?.lists.map((l: GroupAction<T | undefined>) => {
-			return {
-				...l,
-				disabled: (l.disable ? l.disable(prop.item) : false),
-				showing: (l.show ? l.show(prop.item) : false),
-				covering: (l.cover ? l.cover(prop.item) : false),
-				onChange: (l.onChange ? l.onChange : (item: any) => {}),
+		let lists: GroupAction<T>[] = prop.lists;
+		lists = lists.filter(m => !(m.devOnly && useRuntimeConfig().public.ENV === 'prod'))
+		lists = lists.map((l: GroupAction<T | undefined>) => {
+				return {
+					...l,
+					disabled: (l.disable ? l.disable(prop.item) : false),
+					showing: (l.show ? l.show(prop.item) : false),
+					covering: (l.cover ? l.cover(prop.item) : false),
+					onChange: (l.onChange ? l.onChange : (item: any) => {
+					}),
+				}
 			}
-		})
+		)
+		return lists;
 	}
 })
 </script>

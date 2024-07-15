@@ -21,7 +21,6 @@ const refTable = ref<any>();
 const search = () => {
 	filterState.value = {...filter.value, page: 1}
 	refTable.value.fetchItem();
-	console.log('filter', filter.value)
 }
 const debounceSearch = useDebounceFn(search, 800);
 const createWax = () => {
