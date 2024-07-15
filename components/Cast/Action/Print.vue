@@ -128,11 +128,14 @@ onBeforeMount(async () => {
 										<div class="my-2"><b>ទទួល</b>៖
 										</div>
 									</div>
-									<v-img
-										:src="useImageUrl(detail.avatarUrl, 200, '')"
-										:width="80"
-										:height="65"
-									/>
+									<div>
+										<v-img
+											:src="useImageUrl(detail.avatarUrl, 200, '')"
+											:width="80"
+											:height="65"
+										/>
+										<div class="text-end font-weight-normal text-error font-11">{{ useDateFormat(detail.deadline, 'DD/MM/YYYY').value }}</div>
+									</div>
 								</v-sheet>
 							</v-col>
 						</v-row>
