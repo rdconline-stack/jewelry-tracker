@@ -48,7 +48,7 @@ const headers = ref<Header[]>([
 		title: $t('updateDate'),
 		key: 'updatedAt',
 		sortable: false,
-		maxWidth: '240'
+		maxWidth: '260'
 	},
 	{
 		title: $t('photo') + '📷',
@@ -133,6 +133,13 @@ const headers = ref<Header[]>([
 		width: 80
 	},
 	{
+		title: $t('deadline'),
+		key: 'deadline',
+		align: 'end',
+		sortable: true,
+		width: 80,
+	},
+	{
 		title: $t('action'),
 		key: 'action',
 		align: 'end',
@@ -140,10 +147,10 @@ const headers = ref<Header[]>([
 		width: 50
 	}
 ]);
-const now = ref<string>()
 
 const actions: GroupAction<ListCast>[] = [
 	{
+		devOnly: true,
 		title: $t('transaction'),
 		icon: 'mdi-transit-connection',
 		onChange(item: ListCast) {
@@ -151,6 +158,7 @@ const actions: GroupAction<ListCast>[] = [
 		}
 	},
 	{
+		devOnly: false,
 		title: $t('print'),
 		icon: 'mdi-printer',
 		cover(item: ListCast): boolean | undefined {
@@ -170,6 +178,7 @@ const actions: GroupAction<ListCast>[] = [
 		}
 	},
 	{
+		devOnly: false,
 		title: $t('delete'),
 		icon: 'mdi-delete-clock',
 		cover(item: ListCast) {
@@ -192,6 +201,7 @@ const actions: GroupAction<ListCast>[] = [
 		}
 	},
 	{
+		devOnly: false,
 		title: $t('return') + $t('toWax'),
 		icon: 'mdi-fire-alert',
 		cover(item: ListCast) {
@@ -217,6 +227,7 @@ const actions: GroupAction<ListCast>[] = [
 		}
 	},
 	{
+		devOnly: false,
 		title: $t('remnantFromCut'),
 		icon: 'mdi-tray-arrow-down',
 		color: 'primary',
@@ -237,6 +248,7 @@ const actions: GroupAction<ListCast>[] = [
 		}
 	},
 	{
+		devOnly: false,
 		title: $t('acceptCast'),
 		icon: 'mdi-arrow-down-circle',
 		cover(item: ListCast) {
@@ -257,6 +269,7 @@ const actions: GroupAction<ListCast>[] = [
 		}
 	},
 	{
+		devOnly: false,
 		icon: 'mdi-check-decagram',
 		title: $t('closeCast'),
 		cover(item: ListCast) {
@@ -277,6 +290,7 @@ const actions: GroupAction<ListCast>[] = [
 		}
 	},
 	{
+		devOnly: false,
 		icon: 'mdi-reload-alert',
 		title: $t('cancelCloseCast'),
 		cover(item: ListCast) {
@@ -308,7 +322,6 @@ const summaryData = ref<any>();
 const serverLimit = ref<number>(15);
 const lostEstimate = (a: number, b: number) => (b - a);
 const fetchItem = async () => {
-	now.value = new Date();
 	loading.value = true;
 	filterState.value = {...filterState.value, limit: serverLimit.value}
 	const {records, pagination, summary} = await useCast().listCast(filterState.value);
@@ -359,6 +372,18 @@ const closeDialog = (event: any) => {
 		fetchItem();
 	}
 	dialog.value = false;
+}
+const warnDeadlineColor = (count: number) => {
+	if (count < 0) {
+		return 'text-red-darken-4'
+	} else if (count < 2) {
+		return 'text-warning'
+	} else if (count < 3) {
+		return 'text-amber-darken-3'
+	} else if (count < 5) {
+		return 'text-amber-darken-1'
+	}
+	return 'text-indigo'
 }
 defineExpose({
 	fetchItem
@@ -439,8 +464,12 @@ defineExpose({
 					:icon="item.completedAt ? 'mdi-clock-check-outline': 'mdi-update'"
 				/>
 				:
-				<span v-if="item.completedAt">{{ calculateDuration(new Date(item.createdAt), new Date(item.completedAt)).displayDate.value }}</span>
-				<span v-if="!item.completedAt">{{ calculateDuration(new Date(item.createdAt),new Date(now)).displayDate.value }} </span>
+				<span v-if="item.completedAt">{{
+						calculateDuration(new Date(item.createdAt), new Date(item.completedAt)).displayDate.value
+					}}</span>
+				<span v-if="!item.completedAt">{{
+						calculateDuration(new Date(item.createdAt), new Date()).displayDate.value
+					}} </span>
 			</div>
 		</template>
 		<template #item.photoUrls="{value}">
@@ -487,7 +516,9 @@ defineExpose({
 					:class="lostEstimate(item.weightResult, (item.weightClean + item.weightDebris)) >= 0 ? 'text-indigo-darken-4' : 'text-error'"
 					v-if="item.weightResult && item.weightClean && item.weightDebris"
 				>
-					<span>{{ lostEstimate(item.weightResult, (item.weightClean + item.weightDebris)) > 0 ? 'លើស ៖ ' : '' }}</span>
+					<span>{{
+							lostEstimate(item.weightResult, (item.weightClean + item.weightDebris)) > 0 ? 'លើស ៖ ' : ''
+						}}</span>
 					{{ lostEstimate(item.weightResult, (item.weightClean + item.weightDebris)) }}
 				</div>
 			</div>
@@ -513,7 +544,9 @@ defineExpose({
 					class="font-weight-regular"
 					:class=" lostEstimate(item.weightShake, (item.weightRoot + item.weightJewelry)) >= 0 ? 'text-indigo-darken-4' : 'text-error'"
 				>
-					<span>{{ lostEstimate(item.weightShake, (item.weightRoot + item.weightJewelry)) > 0 ? 'លើស ៖ ' : '' }}</span>
+					<span>{{
+							lostEstimate(item.weightShake, (item.weightRoot + item.weightJewelry)) > 0 ? 'លើស ៖ ' : ''
+						}}</span>
 					{{ lostEstimate(item.weightShake, (item.weightRoot + item.weightJewelry)) }}
 				</div>
 			</div>
@@ -539,6 +572,25 @@ defineExpose({
 				v-if="value"
 				:value
 			/>
+		</template>
+		<template #item.deadline="{value, item}">
+			<v-chip
+				v-if="item.status === 'wax'"
+				variant="text"
+				label
+				:class="[
+					'font-weight-regular pr-0',
+					 warnDeadlineColor(calculateDuration(new Date(), new Date(value)).days)
+				]"
+			>
+				<div>{{ calculateDuration(new Date(), new Date(value)).days > 0 ? 'សល់' : 'ហួស' }}: </div>
+
+				<div
+				>
+					<b>{{ Math.abs(calculateDuration(new Date(), new Date(value)).days) }}</b> {{ $t('day') }}
+				</div>
+			</v-chip>
+
 		</template>
 		<template #item.detail="{item}">
 			<v-btn

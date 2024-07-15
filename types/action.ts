@@ -12,7 +12,8 @@ export interface Action {
 export interface GroupAction<T> {
     title: string;
     icon: string;
-    color?: 'primary' | 'success' | 'warning' | 'error',
+    color?: 'primary' | 'success' | 'warning' | 'error';
+    devOnly?: boolean;
     disable?(item: T): boolean | undefined;
     enable?(item: T): boolean | undefined;
     show?(item: T): boolean | undefined;
