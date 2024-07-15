@@ -10,7 +10,7 @@ const prop = defineProps<{
 }>();
 const emit = defineEmits<{
 	(e: 'off', item: any): void;
-}>()
+}>();
 const submitData = ref<WaxSubmit>({
 	type: 'cast',
 	remark: null,
@@ -29,16 +29,7 @@ const title = ref($t('setupWax'));
 const loading = ref(false);
 const refRemark = ref();
 const estimateItems = useState<EstimateItem[]>('castEstimate');
-const updatedType = (event: any) => {
-	if (event === 'cast') {
-		submitData.value.remark = null;
-		refRemark.value.focus();
-	} else if (event === 'manually') {
-		submitData.value.remark = 0;
-		submitData.value.weightEstimate = 0;
-		submitData.value.weightWax = 0
-	}
-}
+const dialog = ref(false)
 const rules = {
 	smallest: (value: any) => {
 		switch (submitData.value.type) {
@@ -53,6 +44,16 @@ const rules = {
 	require: (value: any) => !!(value != undefined && value != null && value !== '') || $t('needToFill'),
 	cannotBigger: (value: any, count: number) => value <= count || $t('cannotBiggerThan') + count,
 	cannotSmaller: (value: any, count: number) => value >= count || $t('cannotSmallerThan') + count,
+}
+const updatedType = (event: any) => {
+	if (event === 'cast') {
+		submitData.value.remark = null;
+		refRemark.value.focus();
+	} else if (event === 'manually') {
+		submitData.value.remark = 0;
+		submitData.value.weightEstimate = 0;
+		submitData.value.weightWax = 0
+	}
 }
 const estimateComputed = () => {
 	let filtered: any = {};
@@ -90,10 +91,12 @@ const onSubmit = async () => {
 	}
 	const res = await useCast().create(submitData.value);
 	if (res) {
-		emit('off', res);
+		loading.value = false;
+		dialog.value = false;
+		if (!dialog.value){
+			emit('off', res);
+		}
 	}
-
-	loading.value = false;
 }
 onMounted(() => {
 	estimateComputed();
@@ -105,7 +108,6 @@ onMounted(() => {
 	<v-card>
 		<v-form
 			v-model="form"
-			@submit.prevent="onSubmit"
 		>
 			<v-card-title
 				class="text-body-2 d-flex flex-row align-center ga-2"
@@ -214,15 +216,44 @@ onMounted(() => {
 				/>
 				<v-spacer/>
 				<v-btn
-					:loading="loading"
 					:disabled="loading || !form"
 					:text="$t('submit')"
 					variant="flat"
-					type="submit"
+					@click="dialog=true"
 				/>
 			</v-card-actions>
 		</v-form>
 	</v-card>
+	<v-dialog
+		persistent
+		width="auto"
+		v-model="dialog"
+	>
+		<v-card
+			class="mx-auto"
+			:subtitle="$t('checkBeforeClose')"
+			:title="$t('areYouSure') + '?'"
+		>
+			<template #append>
+				<v-chip rounded color="indigo" class="font-weight-bold">{{ submitData.remark }}</v-chip>
+			</template>
+			<v-divider/>
+			<v-card-actions>
+				<v-btn
+					:text="$t('close')"
+					@click="dialog=false"
+				/>
+				<v-spacer/>
+				<v-btn
+					:loading="loading"
+					:disabled="loading"
+					variant="flat"
+					:text="$t('submit')"
+					@click="onSubmit"
+				/>
+			</v-card-actions>
+		</v-card>
+	</v-dialog>
 </template>
 
 <style scoped>

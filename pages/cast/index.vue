@@ -41,17 +41,19 @@ useAsyncData('groups', async () => await useCustomer().groupList());
 
 <template>
 	<div class="px-3 d-flex flex-row ga-3 align-center">
-		<v-responsive min-width="80" max-width="120">
+		<v-responsive min-width="80" max-width="105">
 			<v-checkbox
 				hide-details
 				v-model="filter.isClosed"
 				color="success"
-				class="text-center"
+				:class="filter.isClosed ? 'text-success':''"
 				@update:model-value="search"
 			>
 				<template #append>
-					{{ $t('checked') }}
-					<v-icon icon="mdi-check-decagram"/>
+					<div >
+						<span>{{ $t('checked') }}</span>
+						<v-icon icon="mdi-check-decagram"/>
+					</div>
 				</template>
 			</v-checkbox>
 		</v-responsive>
