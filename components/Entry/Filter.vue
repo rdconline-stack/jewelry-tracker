@@ -29,7 +29,7 @@ const onReset = () => {
 }
 const searchProps = [{value: 'multi', title: $t('multi')},{value: 'entry', title: $t('entry')}];
 
-const debounceFetch = useDebounceFn(onSearch, 2000)
+const debounceFetch = useDebounceFn(onSearch, 700)
 onMounted(() => {
     if (useRoute().query.search) {
         filter.value.search = useRoute().query.search;

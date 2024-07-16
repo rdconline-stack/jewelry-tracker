@@ -1,5 +1,7 @@
 {
   "en": {
+    "haveComplements": "Have complements",
+    "complement": "Complement",
     "usedMaterial": "Used Material",
     "deadline": "Deadline",
     "completedAt": "Completed Date",
@@ -259,6 +261,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "haveComplements": "មានគ្រឿងថែម🙄",
+    "complement": "គ្រឿងថែម",
     "usedMaterial": "ប្រើប្រាស់វត្ថុធាតុ",
     "deadline": "ថ្ងៃយក",
     "completed_at": "បញ្ចប់",
