@@ -238,7 +238,8 @@ onMounted(async () => {
 					&nbsp;
 					<strong>( {{ detail.entryNumber }} )</strong>
 				</div>
-				<div>
+				<v-sheet width="250" class="d-flex align-center">
+                    <v-btn icon="mdi-refresh" variant="text" @click="getItem"></v-btn>
 					<v-responsive min-width="200" max-width="200" class="py-2">
 						<v-select
 							variant="outlined"
@@ -272,7 +273,7 @@ onMounted(async () => {
 							</template>
 						</v-select>
 					</v-responsive>
-				</div>
+				</v-sheet>
 			</div>
 			<v-divider/>
 		</template>
