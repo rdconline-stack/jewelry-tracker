@@ -28,6 +28,7 @@ const form = ref(false);
 const title = ref($t('setupWax'));
 const loading = ref(false);
 const refRemark = ref();
+const estimateRef = ref();
 const estimateItems = useState<EstimateItem[]>('castEstimate');
 const dialog = ref(false)
 const rules = {
@@ -41,6 +42,15 @@ const rules = {
 				return true;
 		}
 	},
+	wax:(value: any) => {
+		if (submitData.value.type === 'cast') {
+			return value > 0 || $t('cannotSmallerThan') + '1'
+		}
+		if (submitData.value.type === 'manually') {
+			return value > 0 || $t('cannotSmallerThan') + '0'
+		}
+		return false
+	},
 	require: (value: any) => !!(value != undefined && value != null && value !== '') || $t('needToFill'),
 	cannotBigger: (value: any, count: number) => value <= count || $t('cannotBiggerThan') + count,
 	cannotSmaller: (value: any, count: number) => value >= count || $t('cannotSmallerThan') + count,
@@ -48,11 +58,13 @@ const rules = {
 const updatedType = (event: any) => {
 	if (event === 'cast') {
 		submitData.value.remark = null;
+		submitData.value.weightEstimate = 0
 		refRemark.value.focus();
 	} else if (event === 'manually') {
 		submitData.value.remark = 0;
-		submitData.value.weightEstimate = 0;
+		submitData.value.weightEstimate = null;
 		submitData.value.weightWax = 0
+		estimateRef.value.focus();
 	}
 }
 const estimateComputed = () => {
@@ -93,7 +105,7 @@ const onSubmit = async () => {
 	if (res) {
 		loading.value = false;
 		dialog.value = false;
-		if (!dialog.value){
+		if (!dialog.value) {
 			emit('off', res);
 		}
 	}
@@ -121,7 +133,7 @@ onMounted(() => {
 			</v-card-title>
 			<v-divider/>
 			<div class="d-flex flex-row">
-				<v-sheet width="350" class=" ga-2 pa-2">
+				<v-sheet width="400" class=" ga-2 pa-2">
 					<div class="d-flex flex-row justify-center pb-4">
 						<v-btn-toggle
 							v-model="submitData.type"
@@ -161,16 +173,15 @@ onMounted(() => {
 					<div class="my-4"></div>
 					<div class="d-flex flex-row ga-1">
 						<v-text-field
+							v-if="submitData.type === 'cast'"
 							:label="$t('weightWax')"
 							variant="outlined"
 							type="number"
-							:readonly="submitData.type === 'manually'"
 							v-model="submitData.weightWax"
 							prepend-inner-icon="mdi-barley"
 							hide-spin-buttons
 							:rules="[
-								rules.require,
-								rules.cannotSmaller(submitData.weightWax, 0)
+								rules.wax(submitData.weightWax)
 							]"
 							@update:model-value="updatedWax"
 						>
@@ -179,14 +190,19 @@ onMounted(() => {
 							</template>
 						</v-text-field>
 						<v-text-field
-							:label="$t('weightEstimate')"
+							:label="$t('weightEstimate') + `(${$t('usedMaterial')})`"
 							variant="outlined"
 							type="number"
 							class="font-weight-bold"
-							readonly
-							:model-value="submitData.weightEstimate"
+							ref="estimateRef"
+							:readonly="submitData.type === 'cast'"
+							v-model="submitData.weightEstimate"
 							append-inner-icon="mdi-gold"
 							hide-spin-buttons
+							:rules="[
+								rules.require,
+								rules.cannotSmaller(submitData.weightEstimate, 1)
+							]"
 							prefix="≈"
 						/>
 					</div>
