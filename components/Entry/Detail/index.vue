@@ -37,6 +37,12 @@ const headers = ref<Header[]>([
         key: 'updatedAt',
         sortable: true,
     },
+	{
+		title: $t('complement') + ' ⚠',
+		align: 'start',
+		key: 'complements',
+		sortable: false,
+	},
     {
         title: $t('jeweller'),
         align: 'end',
@@ -49,7 +55,7 @@ const headers = ref<Header[]>([
         key: 'photo',
         value: 'avatarUrl',
         sortable: false,
-        width: 130,
+        width: 120,
     },
     {
         title: $t('entryInformation'),
@@ -82,7 +88,7 @@ const headers = ref<Header[]>([
         key: 'status',
         value: 'isFinished',
         sortable: true,
-        width: 70
+        width: 60
     },
     {
         title: '...',
@@ -318,12 +324,20 @@ defineExpose({
         </template>
         <template #item.updatedAt="{value}">
             <UtilDateView
+				class="text-caption"
                     v-if="value"
                     :date="value"
                     format="DD/MM/YYYY hh:mm a"
                     :show-day="true"
             />
         </template>
+		<template #item.complements="{value}">
+			<div class="d-flex flex-column ga-1 ">
+				<v-chip size="small" label color="error" v-for="complement in value">
+					{{complement}}
+				</v-chip>
+			</div>
+		</template>
         <template #item.jewellerIds={item}>
             <div class="d-flex justify-end" >
                 <LabelStaff
