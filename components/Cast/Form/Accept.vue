@@ -232,7 +232,7 @@ watchEffect(() => {
 						:readonly="loading"
 						:rules="[
 						rules.require,
-						rules.cannotSmaller(submitData.weightRoot, 1)
+						rules.cannotSmaller(submitData.weightRoot, 0)
 					]"
 						v-model="submitData.weightRoot"
 						@focusin="$event.target.select()"
