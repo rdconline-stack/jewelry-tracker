@@ -1,7 +1,7 @@
 <template>
 	<NuxtLoadingIndicator/>
 	<NuxtLayout>
-		<NuxtPage :keepalive="{ include: 'entry-close' }"/>
+		<NuxtPage keepalive/>
 	</NuxtLayout>
 	<v-snackbar
 		v-model="snackState.show"
