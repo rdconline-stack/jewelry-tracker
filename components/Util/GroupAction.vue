@@ -28,7 +28,6 @@ const actions = computed(() => {
 })
 </script>
 
-} )
 
 <template>
 	<v-menu location="left">
