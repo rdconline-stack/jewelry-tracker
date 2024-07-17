@@ -9,6 +9,8 @@ const emit = defineEmits<{
 }>()
 const loading = ref(false);
 const weightInit = ref<number>();
+const currentStatus = ref<string>('');
+const currentWeight = ref<number | null>();
 const submitCut = async () => {
 	loading.value = true;
 	const res = await useCast().submitDetail({
@@ -16,17 +18,23 @@ const submitCut = async () => {
 		status: 'cut',
 		weightResult: weightInit.value
 	});
-	if (res){
+	if (res) {
+		currentStatus.value = 'cut';
+		currentWeight.value = weightInit.value
 		emit('change', res)
-		loading.value = false;
 	}
+	loading.value = false;
 };
+onMounted(() => {
+	currentStatus.value = prop.item.status;
+	currentWeight.value = prop.item.weightResult;
+})
 </script>
 
 <template>
 	<div class="d-flex flex-column align-end">
 		<v-alert
-			v-if="item.status === 'wax'"
+			v-if="currentStatus === 'wax'"
 			size="small"
 			icon="mdi-account-clock-outline"
 			rounded
@@ -38,7 +46,7 @@ const submitCut = async () => {
 			:text="$t('waitToCast')"
 			border
 		></v-alert>
-		<div v-if="item.status === 'cast'">
+		<div v-if="currentStatus === 'cast'">
 			<v-sheet width="200">
 				<v-text-field
 					:label="$t('weight')+$t('cut')"
@@ -67,32 +75,41 @@ const submitCut = async () => {
 				</v-text-field>
 			</v-sheet>
 		</div>
-		<v-alert
-			v-if="item.status === 'cut'"
-			size="small"
-			icon="mdi-checkbox-marked-circle-outline"
-			rounded
-			width="200"
-			density="comfortable"
-			class="text-right"
-			type="success"
-			variant="text"
-			:text="$t('cut')+$t('checked')"
-			border="end"
-		></v-alert>
-		<v-alert
-			v-if="item.status === 'broken'"
-			size="small"
-			icon="mdi-alert-octagram"
-			rounded
-			width="200"
-			density="comfortable"
-			class="text-right"
-			type="error"
-			variant="text"
-			:text="$t('damaged') + $t('jewelry')"
-			border="end"
-		></v-alert>
+		<div v-if="currentStatus === 'cut'">
+			<v-sheet width="200">
+				<v-text-field
+					:label="$t('cut')+$t('checked')"
+					variant="outlined"
+					hide-spin-buttons
+					hide-details
+					type="number"
+					readonly
+					v-model="currentWeight"
+				>
+					<template #append>
+						<v-icon  color="success" icon="mdi-checkbox-multiple-marked-circle-outline"></v-icon>
+					</template>
+				</v-text-field>
+			</v-sheet>
+		</div>
+		<div v-if="currentStatus === 'broken'">
+			<v-sheet width="200">
+				<v-text-field
+					color="error"
+					:label="$t('cut')+$t('checked')"
+					variant="outlined"
+					hide-spin-buttons
+					hide-details
+					type="number"
+					readonly
+					v-model="currentWeight"
+				>
+					<template #append>
+						<v-icon  color="error" icon="mdi-close-octagon-outline"></v-icon>
+					</template>
+				</v-text-field>
+			</v-sheet>
+		</div>
 	</div>
 </template>
 
