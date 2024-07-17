@@ -18,12 +18,16 @@ const submitData = ref<{
 	id: number;
 	photoUrls: string | null;
 	weightDebris: number | null;
+	weightRoot: number | null;
+	weightJewelry: number | null;
 	note: string | null;
 }>({
 	id: prop.item.id,
 	photoUrls: null,
 	weightDebris: null,
-	note: null
+	weightJewelry: null,
+	weightRoot: null,
+	note: null,
 });
 const Ref = ref();
 const submit = async () => {
@@ -37,11 +41,14 @@ const submit = async () => {
 }
 onMounted(() => {
 	Ref.value.focus();
+	submitData.value.weightJewelry = prop.item.weightJewelry
+	submitData.value.weightDebris = prop.item.weightDebris
+	submitData.value.weightRoot = prop.item.weightRoot
 })
 </script>
 
 <template>
-	<v-card>
+	<v-card width="400">
 		<v-form
 			v-model="form"
 			@submit.prevent="submit"
@@ -49,8 +56,8 @@ onMounted(() => {
 			<v-card-title class="text-body-2 d-flex flex-row align-center ga-2 font-weight-bold">
 				<v-icon :icon/>
 				<span>{{ title }}</span>
-				<v-chip color="indigo" class="font-weight-bold">{{item.remark}}</v-chip>
-				<span>{{item.entryNumber}}</span>
+				<v-chip color="indigo" class="font-weight-bold">{{ item.remark }}</v-chip>
+				<span>{{ item.entryNumber }}</span>
 				<v-spacer/>
 				<UtilMaterialView
 					:code="<string>item.materialCode"
@@ -73,13 +80,39 @@ onMounted(() => {
 					type="number"
 					hide-spin-buttons
 					ref="Ref"
+					@focusin="$event.target.select()"
 					:rules="[
 						v => !!v || $t('needToFill'),
 						v => v >= 0 || $t('cannotSmallerThan') + '1'
 					]"
 					v-model="submitData.weightDebris"
 				/>
-
+				<div class="d-flex flex-row ga-2 align-center">
+					<v-text-field
+						variant="outlined"
+						:label="$t('weight') + $t('root')"
+						type="number"
+						hide-spin-buttons
+						@focusin="$event.target.select()"
+						:rules="[
+							v => !!v || $t('needToFill'),
+							v => v >= 0 || $t('cannotSmallerThan') + '1'
+						]"
+						v-model="submitData.weightRoot"
+					/>
+					<v-text-field
+						variant="outlined"
+						:label="$t('weight') + $t('jewelry')"
+						type="number"
+						hide-spin-buttons
+						@focusin="$event.target.select()"
+						:rules="[
+							v => !!v || $t('needToFill'),
+							v => v >= 0 || $t('cannotSmallerThan') + '1'
+						]"
+						v-model="submitData.weightJewelry"
+					/>
+				</div>
 				<v-textarea
 					class="mt-2"
 					:label="$t('remark')"
