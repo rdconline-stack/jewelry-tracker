@@ -181,7 +181,12 @@ const actions: Action[] = [
         enableState: 'isClosable',
         coverState: 'isClosed',
         onChange(item: any) {
-            navigateTo(`/entry/close?id=${item.id}`)
+            navigateTo({
+                name: 'entry-close-id',
+                params: {
+                    id: item.id
+                }
+            })
         }
     },
     {

@@ -3,10 +3,10 @@ import type {LocationQuery} from "vue-router";
 
 definePageMeta({
     validate: async (route) => {
-        return typeof route.query.id === 'string' && /^\d+$/.test(route.query.id)
+        return typeof route.params.id === 'string' && /^\d+$/.test(route.params.id)
     }
 })
-const query: LocationQuery = useRoute().query;
+const params: LocationQuery = useRoute().params;
 const height = ref<number>(380)
 const loading = ref(false);
 const tab = ref(2);
@@ -14,7 +14,7 @@ const detail = ref<any>()
 const notes = ref<any[]>([]);
 const entryFindById = async () => {
     const data = await useEntry().findById({
-        entryId: parseInt(<string>query.id)
+        entryId: parseInt(<string>params.id)
     });
     if (data) {
         detail.value = data;
@@ -22,7 +22,7 @@ const entryFindById = async () => {
 };
 onMounted(async () => {
     await entryFindById();
-    notes.value = await useEntry().entryNotes({entryId: parseInt(<string>query.id)})
+    notes.value = await useEntry().entryNotes({entryId: parseInt(<string>params.id)})
 })
 const submitData = ref<any>({
     entryId: null,
@@ -34,7 +34,7 @@ const submitData = ref<any>({
 })
 provide('submitData', submitData);
 const onSubmit = async () => {
-    submitData.value.entryId = parseInt(<string>query.id);
+    submitData.value.entryId = parseInt(<string>params.id);
     submitData.value.isClosed = true;
     loading.value = true;
     const res = await useEntry().toggleCloseProgress(submitData.value)
@@ -72,7 +72,7 @@ const onSubmit = async () => {
             <v-sheet width="900" border>
                 <EntryCloseDetail
                     :height="$vuetify.display.height-330"
-                    :id="query.id"
+                    :id="params.id"
                 />
             </v-sheet>
             <div class="d-flex flex-fill flex-column">
@@ -89,13 +89,13 @@ const onSubmit = async () => {
                             <v-sheet class="flex-1-0" border>
                                 <EntryCloseMaterial
                                     :height="height"
-                                    :id="query.id"
+                                    :id="params.id"
                                 />
                             </v-sheet>
                             <v-sheet class="flex-1-0" border>
                                 <EntryCloseStone
                                     :height="height"
-                                    :id="query.id"
+                                    :id="params.id"
                                 />
                             </v-sheet>
                         </div>
