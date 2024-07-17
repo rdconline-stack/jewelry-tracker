@@ -1,6 +1,12 @@
 export const useMenu = () => {
     const list = () => [
         {
+            title: $t('print') + '&' + $t('wax'),
+            icon: 'mdi-printer-3d',
+            link: '/wax',
+            devOnly: true
+        },
+        {
             title: $t('cast'),
             icon: 'mdi-fire',
             link: '/cast',
@@ -12,11 +18,6 @@ export const useMenu = () => {
             link: '/entry',
             devOnly: false
         },
-        // {
-        //     title: $t('entryDetail'),
-        //     icon: 'mdi-tray-full',
-        //     link: '/entry/detail'
-        // },
         {
             title: $t('availableComplementJewelry'),
             icon: 'mdi-clipboard-clock-outline',
