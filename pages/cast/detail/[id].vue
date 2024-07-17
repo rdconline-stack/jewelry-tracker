@@ -48,12 +48,12 @@ const headers = ref<Header[]>([
 		align: 'end',
 		width: 185
 	},
-	{
-		title: $t('weight'),
-		key: 'weightResult',
-		sortable: false,
-		align: 'start'
-	},
+	// {
+	// 	title: $t('weight'),
+	// 	key: 'weightResult',
+	// 	sortable: false,
+	// 	align: 'start'
+	// },
 	{
 		title: $t('photo'),
 		key: 'photoUrls',
@@ -168,13 +168,13 @@ const getItem = async () => {
 	const data = await useCast().listDetailById(castId.value);
 	if (data) {
 		serverItems.value = data;
+		await getDetail();
 	}
 	loading.value = false;
 }
 
 const change = (event: any) => {
 	if (event) {
-		getItem();
 		getDetail();
 	}
 }
@@ -238,8 +238,8 @@ onMounted(async () => {
 					&nbsp;
 					<strong>( {{ detail.entryNumber }} )</strong>
 				</div>
-				<v-sheet width="250" class="d-flex align-center">
-                    <v-btn icon="mdi-refresh" variant="text" @click="getItem"></v-btn>
+				<v-sheet min-width="250" class="d-flex align-center ga-2">
+                    <v-btn append-icon="mdi-refresh" variant="tonal" text="refresh" color="error"  @click="getItem"></v-btn>
 					<v-responsive min-width="200" max-width="200" class="py-2">
 						<v-select
 							variant="outlined"
