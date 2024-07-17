@@ -1,5 +1,9 @@
 {
   "en": {
+    "returnDebris": "Return debris",
+    "factor": "Factor",
+    "addEstimate": "Add estimate",
+    "estimateWax": "Estimate cast",
     "haveComplements": "Have complements",
     "complement": "Complement",
     "usedMaterial": "Used Material",
@@ -261,6 +265,10 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "returnDebris": "ទទួលកំទេចសល់",
+    "factor": "មេគុណ",
+    "addEstimate": "បន្ថែមទម្ងន់",
+    "estimateWax": "ប្រហែលទម្ងន់ចាក់",
     "haveComplements": "មានគ្រឿងថែម🙄",
     "complement": "គ្រឿងថែម",
     "usedMaterial": "ប្រើប្រាស់វត្ថុធាតុ",

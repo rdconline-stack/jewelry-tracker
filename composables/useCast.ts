@@ -61,6 +61,9 @@ export const useCast = () => {
     const backwardDetail = async (id: number) => {
         return await useAuthFetch<any>('/api/cast/detail_backward', {body:{id}, method: 'patch'});
     }
+    const modifyWeightDebris = async (body: any) => {
+        return await useAuthFetch<any>('/api/cast/modify_weight_debris', {body, method: 'patch'});
+    }
     const closableCast = async (body: any) => {
         return await useAuthFetch<any>('/api/cast/close_cast', {body, method: 'patch'});
     }
@@ -78,6 +81,7 @@ export const useCast = () => {
         submitDetail,
         backwardDetail,
         upsertRemnant,
-        closableCast
+        closableCast,
+        modifyWeightDebris,
     })
 }

@@ -10,9 +10,8 @@ import {
 	CastFormAccept,
 	CastActionRemnant,
 	CastActionClose,
-	CastActionCancelClose
+	CastActionCancelClose, CastFormDebris
 } from "#components";
-import {useDateFormat, useToString} from "@vueuse/core";
 import {calculateDuration} from "../../types/util";
 
 const filterState = useState<any>('filterCasting');
@@ -232,7 +231,7 @@ const actions: GroupAction<ListCast>[] = [
 		icon: 'mdi-tray-arrow-down',
 		color: 'primary',
 		cover(item: ListCast) {
-			return (item.status === 'wax' || item.status === 'deleted' || item.isClosed === true)
+			return (item.status === 'wax' || item.status === 'deleted' || item.status === 'broken' || item.isClosed === true)
 		},
 		onChange(item: ListCast) {
 			componentType.value = CastActionRemnant;
@@ -246,6 +245,29 @@ const actions: GroupAction<ListCast>[] = [
 			}
 			dialog.value = true;
 		}
+	},
+	{
+		color: 'warning',
+		devOnly: false,
+		icon: 'mdi-arrow-left-thin-circle-outline',
+		title:$t('returnDebris'),
+		onChange(item: ListCast) {
+			componentType.value = CastFormDebris;
+			propAndEvent.value = {
+				prop: {
+					icon: 'mdi-arrow-left-thin-circle-outline',
+					title: $t('returnDebris'),
+					item: item
+				},
+				event: {
+					close: closeDialog
+				}
+			}
+			dialog.value = true
+		},
+		cover(item: ListCast) {
+		    return !!(item.status === 'wax' || item.status === 'deleted' || item.isClosed)
+		},
 	},
 	{
 		devOnly: false,
@@ -583,7 +605,7 @@ defineExpose({
 					 warnDeadlineColor(calculateDuration(new Date(), new Date(value)).days)
 				]"
 			>
-				<div>{{ calculateDuration(new Date(), new Date(value)).days > 0 ? 'សល់' : 'ហួស' }}: </div>
+				<div>{{ calculateDuration(new Date(), new Date(value)).days > 0 ? 'សល់' : 'ហួស' }}:</div>
 
 				<div
 				>

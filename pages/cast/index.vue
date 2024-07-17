@@ -2,6 +2,7 @@
 import {statuesWax} from '~/types/utilities-filter';
 import {useDebounceFn} from "@vueuse/core";
 
+
 const filter = ref<any>({
 	startDate: null,
 	endDate: null,
@@ -50,7 +51,7 @@ useAsyncData('groups', async () => await useCustomer().groupList());
 				@update:model-value="search"
 			>
 				<template #append>
-					<div >
+					<div>
 						<span>{{ $t('checked') }}</span>
 						<v-icon icon="mdi-check-decagram"/>
 					</div>
