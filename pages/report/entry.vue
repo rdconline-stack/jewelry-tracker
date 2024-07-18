@@ -238,134 +238,132 @@ onMounted(() => {
 </script>
 
 <template>
-	<div>
-		<v-data-table-server
-			hover
-			height="670"
-			:headers="headers"
-			:items="<EntryWithWeight[]>items"
-			:items-length="items.length"
-			:loading="loading"
-			:items-per-page-text="$t('itemsPerPageText')"
-			sticky
-			@click:row="detail"
-		>
-			<template #footer.prepend>
-				<div class="mx-4 d-flex align-center cursor-pointer">
-					<v-btn
-						variant="tonal"
-						:text="$t('summary')"
-						append-icon="mdi-chart-pie"
-						class="mr-2"
-						:loading="loading"
-						:disabled="loading"
-						@click="chartSummary"
-					/>
-					{{ $t('total') + $t('weight') }}៖
-					<span>{{ $t('weightInit') }}: </span><b class="text-indigo-darken-4">{{ total('weightInit') }}
-					&nbsp;</b>
-					<span> | <v-icon color="success" icon="mdi-account-clock"/>{{ $t('weightJeweller') }}: </span>
-					<b>{{ total('weightJeweller') }} &nbsp;</b>
-					<span> | <v-icon color="warning" icon="mdi-text-box-minus-outline"/>{{ $t('weightSpare') }}: </span>
-					<b>{{ total('weightSpare') }} &nbsp;</b>
-					<span> | <v-icon color="indigo" icon="$sortAsc"/>{{ $t('add') }}: </span> <b>{{ total('add') }}
-					&nbsp; </b>
-					<span> | <v-icon color="indigo" icon="$sortDesc"/>{{ $t('remain') }}: </span>
-					<b>{{ total('remain') }} &nbsp; </b>
-					<span> | <v-icon color="error" icon="mdi-alert-box-outline"/>{{ $t('loss') }}: </span> <b
-					class="text-error">{{ total('weightLoss') }} </b> &nbsp;
-					<v-chip size="small" class="font-weight-bold"
-							:color="colorWarn(total('weightLoss') / (total('weightInit') + total('add')) * 100)">
-						{{ (total('weightLoss') / (total('weightInit') + total('add')) * 100).toFixed(2) }} %
-					</v-chip>
+	<v-data-table-server
+		hover
+		:height="$vuetify.display.height - 255"
+		:headers="headers"
+		:items="<EntryWithWeight[]>items"
+		:items-length="items.length"
+		:loading="loading"
+		:items-per-page-text="$t('itemsPerPageText')"
+		sticky
+		@click:row="detail"
+	>
+		<template #footer.prepend>
+			<div class="mx-4 d-flex align-center cursor-pointer">
+				<v-btn
+					variant="tonal"
+					:text="$t('summary')"
+					append-icon="mdi-chart-pie"
+					class="mr-2"
+					:loading="loading"
+					:disabled="loading"
+					@click="chartSummary"
+				/>
+				{{ $t('total') + $t('weight') }}៖
+				<span>{{ $t('weightInit') }}: </span><b class="text-indigo-darken-4">{{ total('weightInit') }}
+				&nbsp;</b>
+				<span> | <v-icon color="success" icon="mdi-account-clock"/>{{ $t('weightJeweller') }}: </span>
+				<b>{{ total('weightJeweller') }} &nbsp;</b>
+				<span> | <v-icon color="warning" icon="mdi-text-box-minus-outline"/>{{ $t('weightSpare') }}: </span>
+				<b>{{ total('weightSpare') }} &nbsp;</b>
+				<span> | <v-icon color="indigo" icon="$sortAsc"/>{{ $t('add') }}: </span> <b>{{ total('add') }}
+				&nbsp; </b>
+				<span> | <v-icon color="indigo" icon="$sortDesc"/>{{ $t('remain') }}: </span>
+				<b>{{ total('remain') }} &nbsp; </b>
+				<span> | <v-icon color="error" icon="mdi-alert-box-outline"/>{{ $t('loss') }}: </span> <b
+				class="text-error">{{ total('weightLoss') }} </b> &nbsp;
+				<v-chip size="small" class="font-weight-bold"
+						:color="colorWarn(total('weightLoss') / (total('weightInit') + total('add')) * 100)">
+					{{ (total('weightLoss') / (total('weightInit') + total('add')) * 100).toFixed(2) }} %
+				</v-chip>
+			</div>
+		</template>
+		<template #loading>
+			<v-skeleton-loader
+				type="list-item@2"
+			></v-skeleton-loader>
+		</template>
+		<template #no-data>
+			<UtilEmpty
+				:title="$t('noData')"
+			/>
+		</template>
+		<template #item.categoryId="{value}">
+			<LogicEntryCategory :id="value" #="{title, icon, color}">
+				<v-chip
+					size="small"
+					class="font-weight-bold"
+					variant="elevated"
+					label
+					:text="title"
+					:append-icon="icon"
+					:color="color"
+				/>
+			</LogicEntryCategory>
+		</template>
+		<template #item.entryNumber="{value, item}">
+			<div class="d-flex flex-column pa-1">
+				<div class="font-weight-bold">{{ value }}</div>
+				<div v-if="item.materialCode">
+					{{ item.materialCode }}
+					-
+					{{ item.netLevel }}%
 				</div>
-			</template>
-			<template #loading>
-				<v-skeleton-loader
-					type="list-item@2"
-				></v-skeleton-loader>
-			</template>
-			<template #no-data>
-				<UtilEmpty
-					:title="$t('noData')"
-				/>
-			</template>
-			<template #item.categoryId="{value}">
-				<LogicEntryCategory :id="value" #="{title, icon, color}">
-					<v-chip
-						size="small"
-						class="font-weight-bold"
-						variant="elevated"
-						label
-						:text="title"
-						:append-icon="icon"
-						:color="color"
-					/>
-				</LogicEntryCategory>
-			</template>
-			<template #item.entryNumber="{value, item}">
-				<div class="d-flex flex-column pa-1">
-					<div class="font-weight-bold">{{ value }}</div>
-					<div v-if="item.materialCode">
-						{{ item.materialCode }}
-						-
-						{{ item.netLevel }}%
-					</div>
-				</div>
-			</template>
-			<template #item.createdBy="{value}">
-				<LogicStaff :id="value" #="{fullName, avatarUrl}">
-					<v-card width="230" border elevation="0"
-							class="pa-2 my-1 d-flex flex-row align-center justify-space-between">
-						<v-avatar size="40">
-							<UtilImage
-								:src="avatarUrl"
-							/>
-						</v-avatar>
-						<div class="text-right flex-fill">{{ fullName }}</div>
-					</v-card>
-				</LogicStaff>
-			</template>
-			<template #item.createdAt="{value}">
-				<UtilDateView
-					class="text-caption"
-					:date="value"
-					:show-day="true"
-					format="DD/MM/YYYY hh:mm a"
-				/>
-			</template>
-			<template #item.updatedAt="{value}">
-				<UtilDateView
-					v-if="value"
-					class="text-caption"
-					:date="value"
-					:show-day="true"
-					format="DD/MM/YYYY hh:mm a"
-				/>
-			</template>
-			<template #item.weightInit="{value}">
+			</div>
+		</template>
+		<template #item.createdBy="{value}">
+			<LogicStaff :id="value" #="{fullName, avatarUrl}">
+				<v-card width="230" border elevation="0"
+						class="pa-2 my-1 d-flex flex-row align-center justify-space-between">
+					<v-avatar size="40">
+						<UtilImage
+							:src="avatarUrl"
+						/>
+					</v-avatar>
+					<div class="text-right flex-fill">{{ fullName }}</div>
+				</v-card>
+			</LogicStaff>
+		</template>
+		<template #item.createdAt="{value}">
+			<UtilDateView
+				class="text-caption"
+				:date="value"
+				:show-day="true"
+				format="DD/MM/YYYY hh:mm a"
+			/>
+		</template>
+		<template #item.updatedAt="{value}">
+			<UtilDateView
+				v-if="value"
+				class="text-caption"
+				:date="value"
+				:show-day="true"
+				format="DD/MM/YYYY hh:mm a"
+			/>
+		</template>
+		<template #item.weightInit="{value}">
 				<span class="font-weight-bold text-indigo-darken-4">
 					{{ value }}
 				</span>
-			</template>
-			<template #item.weightUpdate="{item, value}">
-				<div class="d-flex flex-column align-end ga-1 py-1">
-					<div class="font-weight-bold text-success">{{ item.weightUpdate }}</div>
-					<div v-if="value" class="d-flex flex-row">{{ $t('loss') }}:
-						<v-sheet min-width="35" class="text-error text-right">{{ value }}</v-sheet>
-					</div>
-					<div v-if="value" class="d-flex flex-row">{{ $t('percent') }}:
-						<v-sheet
-							min-width="35"
-							:class="[`text-${colorWarn(value / (item.weightJeweller + item.add )  * 100)}`, 'font-weight-bold text-right text-caption']"
-						>
-							{{ ((value / (item.weightJeweller + item.add)) * 100).toFixed(1) }}%
-						</v-sheet>
-					</div>
+		</template>
+		<template #item.weightUpdate="{item, value}">
+			<div class="d-flex flex-column align-end ga-1 py-1">
+				<div class="font-weight-bold text-success">{{ item.weightUpdate }}</div>
+				<div v-if="value" class="d-flex flex-row">{{ $t('loss') }}:
+					<v-sheet min-width="35" class="text-error text-right">{{ value }}</v-sheet>
 				</div>
-			</template>
-		</v-data-table-server>
-	</div>
+				<div v-if="value" class="d-flex flex-row">{{ $t('percent') }}:
+					<v-sheet
+						min-width="35"
+						:class="[`text-${colorWarn(value / (item.weightJeweller + item.add )  * 100)}`, 'font-weight-bold text-right text-caption']"
+					>
+						{{ ((value / (item.weightJeweller + item.add)) * 100).toFixed(1) }}%
+					</v-sheet>
+				</div>
+			</div>
+		</template>
+	</v-data-table-server>
 	<div>
 		<v-dialog
 			v-model="dialog"
