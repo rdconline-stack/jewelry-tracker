@@ -1,42 +1,33 @@
 <script setup lang="ts">
 import Chart from "chart.js/auto";
-import {adjustRadiusBasedOnData, sampleActiveStaffs} from "~/types/report";
+import {adjustRadiusBasedOnData} from "~/types/report";
+import {useMax} from "@vueuse/math";
 
-const prop = withDefaults(defineProps<{
-		items?: any,
-	}>(),
-	{
-		items: ref<any>({
-			data: {
-				labels: sampleActiveStaffs,
-				datasets: [
-					{
-						label: $t('entry'),
-						data: [4,10,16,4,11],
-						backgroundColor: '#4527A0'
-					},
-				]
-			},
-		})
-	}
-)
-const colorize = () => {
-	return (ctx: any) => {
-		const v = prop.items.value.data.labels[ctx.parsed.x];
-		return v < -5 ? '#D60000'
-			: v < 0 ? '#EF9A9A'
-				: v < 5 ? '#FFE0B2'
-					: v < 12 ? '#C5E1A5'
-						: '#0358B6';
-	};
-};
+// const colorize = () => {
+// 	return (ctx: any) => {
+// 		const v = prop.items.value.data.labels[ctx.parsed.x];
+// 		return v < -5 ? '#D60000'
+// 			: v < 0 ? '#EF9A9A'
+// 				: v < 5 ? '#FFE0B2'
+// 					: v < 12 ? '#C5E1A5'
+// 						: '#0358B6';
+// 	};
+// };
 
 
-
-
+const max = ref()
 const config: any = {
 	type: 'line',
-	data: prop.items.value.data,
+	data: {
+		labels: [],
+		datasets: [
+			{
+				label: $t('quantity') + $t('jewelry'),
+				data: [],
+				backgroundColor: '#4527A0'
+			},
+		]
+	},
 	options: {
 		responsive: true,
 		interaction: {
@@ -57,13 +48,13 @@ const config: any = {
 				}
 			},
 			tooltip: {
-				usePointStyle: true,
+				usePointStyle: false,
 			}
 		},
-		
+
 		elements: {
 			point: {
-				backgroundColor: colorize(),
+				// backgroundColor: colorize(),
 				radius: adjustRadiusBasedOnData,
 				hoverRadius: 0
 			}
@@ -81,7 +72,7 @@ const config: any = {
 					},
 				},
 				suggestedMin: 0,
-				suggestedMax: 25
+				suggestedMax: max.value
 			},
 			x: {
 				stacked: true,
@@ -97,11 +88,28 @@ const config: any = {
 		}
 	},
 }
-onMounted(() => {
+
+const generatedChart = () => {
 	new Chart(
 		document.getElementById('staffEntryActiveChart') as HTMLCanvasElement,
 		config
 	)
+}
+const fetchData = async () => {
+	const data = await useReport().entryActive();
+	if (data) {
+		max.value = useMax(data.map((a: any) => a.active)).value;
+		max.value +=  3;
+		config.options.scales.y.suggestedMax = max.value
+		data.forEach((d: any) => {
+			config.data.labels.push(d.staff)
+			config.data.datasets[0].data.push(d.active)
+		})
+	}
+	generatedChart();
+}
+onMounted(async () => {
+	await fetchData()
 })
 </script>
 
