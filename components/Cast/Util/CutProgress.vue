@@ -56,6 +56,7 @@ onMounted(() => {
 					hide-details
 					type="number"
 					v-model="weightInit"
+					@keydown.enter="submitCut"
 					:rules="[
 						v => !!v  || $t('needToFill'),
 						v => v >= 0

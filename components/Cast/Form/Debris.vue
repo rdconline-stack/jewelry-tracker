@@ -87,7 +87,7 @@ onMounted(() => {
 					]"
 					v-model="submitData.weightDebris"
 				/>
-				<div class="d-flex flex-row ga-2 align-center">
+				<div class="d-flex flex-row ga-2 align-center pb-4">
 					<v-text-field
 						variant="outlined"
 						:label="$t('weight') + $t('root')"

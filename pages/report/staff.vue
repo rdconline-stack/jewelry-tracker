@@ -179,7 +179,7 @@ onMounted(() => {
 			/>
 		</v-sheet>
 		<v-data-table-virtual
-			height="680"
+			:height="$vuetify.display.height - 247"
 			fixed-header
 			fixed-footer
 			class="font-weight-bold flex-fill"

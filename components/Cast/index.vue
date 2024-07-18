@@ -10,7 +10,8 @@ import {
 	CastFormAccept,
 	CastActionRemnant,
 	CastActionClose,
-	CastActionCancelClose, CastFormDebris
+	CastActionCancelClose, CastFormDebris,
+	UtilTransactionNote
 } from "#components";
 import {calculateDuration} from "../../types/util";
 
@@ -149,11 +150,22 @@ const headers = ref<Header[]>([
 
 const actions: GroupAction<ListCast>[] = [
 	{
-		devOnly: true,
+		devOnly: false,
 		title: $t('transaction'),
 		icon: 'mdi-transit-connection',
 		onChange(item: ListCast) {
-			console.log(item)
+			selectedItem.value = item;
+			componentType.value = UtilTransactionNote;
+			propAndEvent.value = {
+				prop: {
+					serviceType: 'cast',
+					serviceId: item.id
+				},
+				event: {
+					close: closeDialog
+				}
+			}
+			dialog.value=true
 		}
 	},
 	{
@@ -650,7 +662,14 @@ defineExpose({
 			:is="componentType"
 			v-bind="propAndEvent.prop"
 			v-on="propAndEvent.event"
-		/>
+		>
+			<template #cast>
+				<div v-if="selectedItem" class="pl-3 d-flex ga-2 flex-row align-center">
+					{{$t('castNumber')}}: <v-chip color="indigo" class="font-weight-bold">{{selectedItem.remark}} </v-chip>
+					<b>{{selectedItem.entryNumber}}</b>
+				</div>
+			</template>
+		</component>
 	</v-dialog>
 </template>
 
