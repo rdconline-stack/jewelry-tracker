@@ -1,5 +1,6 @@
 {
   "en": {
+    "afterReturnFromJewelry": "After return from jewelry",
     "weightNetUpdate": "Weight net update",
     "returnDebris": "Return debris",
     "factor": "Factor",
@@ -266,6 +267,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "afterReturnFromJewelry": "បន្ទាប់ពីទទួលពីជាង",
     "weightNetUpdate": "ទម្ងន់សំបកកែប្រែ",
     "returnDebris": "ទទួលទម្ងន់ដើមឫកំទេច",
     "factor": "មេគុណ",
