@@ -200,7 +200,6 @@ const clearFilter = () => {
 		</div>
 		<v-divider></v-divider>
 		<v-sheet
-			:height="$vuetify.display.height - 191"
 			class="overflow-y-auto"
 		>
 			<NuxtPage

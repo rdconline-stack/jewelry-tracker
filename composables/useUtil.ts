@@ -32,12 +32,22 @@ export const useUtil = () => {
     const numberFormat = (value: number) => {
         return useToNumber(value || 0).value.toLocaleString('en-US');
     }
+    const serviceNote = async (serviceId: number, serviceType: string) => {
+        return await useAuthFetch<any[]>('/api/service_note', {
+            key: 'service_note',
+            params: {
+                serviceId: serviceId,
+                serviceType: serviceType
+            }
+        });
+    }
     return {
         handlePageChange,
         toUnderscoreCase,
         toCamel,
         percentage,
         getNet,
-        numberFormat
+        numberFormat,
+        serviceNote
     }
 }

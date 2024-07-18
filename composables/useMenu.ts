@@ -39,15 +39,15 @@ export const useMenu = () => {
         {
             title: $t('report'),
             icon: 'mdi-chart-bar-stacked',
-            link: '/report',
+            link: '/report/dashboard',
             devOnly: true
         },
-        {
-            title: 'Test-Lab',
-            icon: 'mdi-hand-coin',
-            link: '/test',
-            devOnly: true
-        },
+        // {
+        //     title: 'Test-Lab',
+        //     icon: 'mdi-hand-coin',
+        //     link: '/test',
+        //     devOnly: true
+        // },
         {
             title: $t('setting'),
             icon: 'mdi-cogs',
