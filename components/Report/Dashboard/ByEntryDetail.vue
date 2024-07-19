@@ -1,28 +1,18 @@
 <script setup lang="ts">
 import Chart from "chart.js/auto";
 
-const prop = withDefaults(defineProps<{
-		items?: any,
-	}>(),
-	{
-		items: ref<any>({
-			data: {
-				labels: [$t('weight') + $t('jewelry'), $t('debris'), $t('loss')],
-				datasets: [
-					{
-						label: $t('weight'),
-						data: [22103, 29369, 3093,],
-					},
-				]
-			},
-		})
-	}
-)
-
-
 const config: any = {
 	type: 'doughnut',
-	data: prop.items.value.data,
+	data: {
+		labels: [],
+		datasets: [
+			{
+				label: $t('weight'),
+				data: [],
+				backgroundColor: ['#00796B', '#546E7A', '#D32F2F']
+			},
+		]
+	},
 	options: {
 		responsive: true,
 		interaction: {
@@ -32,7 +22,7 @@ const config: any = {
 			legend: true,
 			title: {
 				display: true,
-				text: $t('byEntry'),
+				text: $t('afterReturnFromJewelry'),
 				font: {
 					size: 16,
 				},
@@ -48,12 +38,26 @@ const config: any = {
 		},
 	},
 }
-onMounted(() => {
+const fetchData = async () => {
+	const data = await useReport().byJewelry();
+	if (data) {
+		config.data.labels = Object.keys(data).map(k=> $t(k));
+		config.data.datasets[0].data = Object.keys(data).map(k => data[k]);
+	}
+	generateChart();
+}
+
+
+const generateChart = () => {
 	new Chart(
 		document.getElementById('entryChart') as HTMLCanvasElement,
 		config
 	)
+}
+onMounted(async () => {
+	await fetchData();
 })
+
 </script>
 
 <template>

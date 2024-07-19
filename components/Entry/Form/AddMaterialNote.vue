@@ -149,7 +149,6 @@ onMounted(async () => {
             </div>
             <div class="pb-1" v-if="!isRemaining">
                 <MaterialSelectToUse
-                    :is-grid="true"
                     @selected:id="value => {
                         submit.materialId = value;
                     }"
