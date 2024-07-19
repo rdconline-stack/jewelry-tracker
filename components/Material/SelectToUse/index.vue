@@ -13,6 +13,21 @@ const dialog = ref(false);
 const categoryMap = useState<any>('materialCategoryMap');
 const selectedItem = ref<any>(null);
 const items = useState<any[]>('materialInventories');
+const filter = ref({
+    netLevel: null
+});
+const levels = computed(() => {
+    if(items.value){
+        return new Set(items.value.map(item => item.netLevel));
+    }
+    return [];
+})
+const filterItems = computed(() => {
+    if(filter.value.netLevel && items.value) {
+        return items.value.filter(item => item.netLevel = filter.value.netLevel);
+    }
+    return items.value || [];
+});
 const active = () => {
     dialog.value = true
 }
@@ -52,6 +67,19 @@ const updateEmit = () => {
                 {{ title }}
             </v-card-title>
             <v-divider></v-divider>
+            <v-sheet>
+                <v-btn-toggle
+                    color="orange"
+                    density="compact"
+                    v-model="filter.netLevel"
+                >
+                    <v-btn
+                        v-for="level in levels"
+                        :value="level"
+                    >{{level}}</v-btn>
+                </v-btn-toggle>
+            </v-sheet>
+            <v-divider></v-divider>
             <v-card-text class="pa-0">
                 <v-list
                     height="450"
@@ -65,7 +93,7 @@ const updateEmit = () => {
                     }"
                 >
                     <v-list-item
-                        v-for="item in items"
+                        v-for="item in filterItems"
                         :key="item.id"
                         :value="item"
                         class="border-b"
@@ -93,7 +121,7 @@ const updateEmit = () => {
                 <v-sheet v-if="isGrid" height="450" class="overflow-y-auto">
                     <v-row  dense class="pa-1 ma-0">
                         <v-col
-                            v-for="item in items"
+                            v-for="item in filterItems"
                             :key="item.id"
                             cols="4"
                             class="pa-1"
