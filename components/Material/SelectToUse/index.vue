@@ -1,6 +1,6 @@
 <script setup lang="ts">
 withDefaults(defineProps<{
-    isGrid: boolean;
+    isGrid?: boolean;
     title?: string;
     icon?: string;
 }>(), {
@@ -23,10 +23,11 @@ const levels = computed(() => {
     return [];
 })
 const filterItems = computed(() => {
-    if(filter.value.netLevel && items.value) {
-        return items.value.filter(item => item.netLevel = filter.value.netLevel);
+    let filters = (items.value || []);
+    if(filter.value.netLevel) {
+        filters = filters.filter(item => item.netLevel === filter.value.netLevel);
     }
-    return items.value || [];
+    return filters;
 });
 const active = () => {
     dialog.value = true
@@ -69,14 +70,15 @@ const updateEmit = () => {
             <v-divider></v-divider>
             <v-sheet>
                 <v-btn-toggle
-                    color="orange"
+                    color="secondary"
                     density="compact"
                     v-model="filter.netLevel"
+                    mandatory
                 >
                     <v-btn
                         v-for="level in levels"
                         :value="level"
-                    >{{level}}</v-btn>
+                    >{{level}}%</v-btn>
                 </v-btn-toggle>
             </v-sheet>
             <v-divider></v-divider>
@@ -161,7 +163,7 @@ const updateEmit = () => {
             <v-card-actions>
                 <v-btn
                     variant="text"
-                    text="close"
+                    :text="$t('close')"
                     @click="dialog = false"
                 ></v-btn>
                 <v-spacer></v-spacer>
