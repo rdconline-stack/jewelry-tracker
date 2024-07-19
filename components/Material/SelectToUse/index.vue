@@ -72,27 +72,26 @@ const updateEmit = () => {
                     >
 
                         <template #default="{isSelected}">
-                            <v-row class="pa-0" align="center">
-                                <v-col>
+                            <div class="d-flex justify-space-between align-center">
+                                <UtilImage :src="categoryMap[item.categoryId].avatarUrl" :size="64"/>
+                                <v-sheet width="200">
                                     <strong>{{ item.title }}</strong>
                                     <div class="text-caption">{{ categoryMap[item.categoryId].title }}
                                         <UtilMaterialView :code="item.materialCode" :level="item.netLevel"/>
                                     </div>
-                                </v-col>
-                                <v-col><span class="font-weight-bold text-indigo">{{ item.quantity }}</span></v-col>
-                                <v-col>
-                                    <div class="text-right">
-                                        <v-icon
-                                            :icon="isSelected ? 'mdi-check-circle-outline':'mdi-checkbox-blank-circle-outline'"
-                                        />
-                                    </div>
-                                </v-col>
-                            </v-row>
+                                </v-sheet>
+                                <v-sheet width="100" class="font-weight-bold text-indigo">{{ item.quantity }}</v-sheet>
+                                <div class="text-right">
+                                    <v-icon
+                                        :icon="isSelected ? 'mdi-check-circle-outline':'mdi-checkbox-blank-circle-outline'"
+                                    />
+                                </div>
+                            </div>
                         </template>
                     </v-list-item>
                 </v-list>
-                <v-sheet height="450" class="overflow-y-auto">
-                    <v-row v-if="isGrid" dense class="pa-1 ma-0">
+                <v-sheet v-if="isGrid" height="450" class="overflow-y-auto">
+                    <v-row  dense class="pa-1 ma-0">
                         <v-col
                             v-for="item in items"
                             :key="item.id"

@@ -38,8 +38,8 @@ const dialogImg = ref(false);
         <v-card
             variant="text"
             :border="border"
-            :width="width || size "
-            :height="height || size"
+            :width="size || width"
+            :height="size || height"
             v-bind="props"
             @click="fullView"
         >
