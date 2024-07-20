@@ -2,7 +2,7 @@
 import Chart from "chart.js/auto";
 
 const config: any = {
-	type: 'doughnut',
+	type: 'pie',
 	data: {
 		labels: [],
 		datasets: [

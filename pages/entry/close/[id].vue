@@ -108,6 +108,7 @@ const onSubmit = async () => {
 								:service-id="parseInt(<string>params.id)"
 								service-type="entry"
 								:hide-footer="true"
+								:minus-height="395"
 							/>
 						</v-sheet>
 					</v-window-item>

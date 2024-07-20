@@ -5,10 +5,11 @@ import EntryDetail from '~/components/Entry/Detail/index.vue';
 const filter = ref<any>({
     isClosed: false,
     categoryId: null,
-    jewellerIds: null,
-    search: null,
-    searchBy: 'multi',
-    materialCode: null,
+	entryNumber: null,
+	jewellerIds: null,
+	search: null,
+	searchBy: 'multi',
+	materialCode: null,
     netLevel: null,
     weight: null,
     onlyMe: true
@@ -25,10 +26,12 @@ const tables = [
     {
         title: $t('entry'),
         value: EntryTable,
+		icon: 'mdi-note-multiple-outline',
+		color: 'success',
         events: {
             viewDetail: (entryNumber: string) => {
                 tableComponent.value = EntryDetail;
-                filter.value.search = entryNumber;
+                filter.value.entryNumber = entryNumber;
                 setTimeout(() => {
                     onSearch();
                 }, 500);
@@ -38,10 +41,12 @@ const tables = [
     {
         title: $t('entryDetail'),
         value: EntryDetail,
+		icon: 'mdi-inbox-full',
+		color: 'amber-darken-4',
         events: {
             viewEntry: (entryNumber: string) => {
                 tableComponent.value = EntryTable;
-                filter.value.search = entryNumber;
+                filter.value.entryNumber = entryNumber;
                 setTimeout(() => {
                     onSearch();
                 }, 500);
@@ -62,7 +67,26 @@ onMounted(() => {
 </script>
 
 <template>
-    <v-card class="d-flex justify-space-between align-center">
+    <v-card class="d-flex justify-space-between align-center pr-2">
+		<v-sheet class="bg-transparent pa-2" max-width="300">
+			<v-btn-toggle
+				border
+				mandatory
+				v-model="tableComponent"
+				hide-details
+				color="success"
+			>
+				<v-btn
+					v-for="(rd, i) in tables"
+					:append-icon="rd.icon"
+					:key="`rd${i}`"
+					:value="rd.value"
+					:text="rd.title"
+					:color="rd.color"
+					@click="onChangeComponent(i)"
+				/>
+			</v-btn-toggle>
+		</v-sheet>
         <v-sheet
             max-width="1500"
             class="mx-auto d-flex justify-center"
@@ -114,78 +138,63 @@ onMounted(() => {
                 </v-slide-group>
             </LogicEntryCategory>
         </v-sheet>
-        <v-sheet class="bg-transparent px-2" max-width="300">
-            <v-radio-group
-                v-model="tableComponent"
-                inline
-                hide-details
-                color="primary"
-            >
-                <v-radio
-                    v-for="(rd, i) in tables"
-                    :key="`rd${i}`"
-                    :value="rd.value"
-                    :label="rd.title"
-                    @click="onChangeComponent(i)"
-                />
-            </v-radio-group>
-        </v-sheet>
+		<v-menu>
+			<template v-slot:activator="{props}">
+				<v-btn
+					color="primary"
+					append-icon="mdi-account-arrow-right-outline"
+					v-bind="props"
+					variant="flat"
+				>
+					{{ $t('addEntry') }}
+				</v-btn>
+			</template>
+			<template #default>
+				<LogicEntryCategory v-slot="{categories}">
+					<v-list
+						class="pa-0"
+						density="default"
+					>
+						<v-list-item
+							v-for="type in categories"
+							:to="`/entry/add?categoryId=${type.id}`"
+							class="text-body-2 font-weight-bold border-b"
+						>
+							<template #prepend>
+								{{ type.title }}
+							</template>
+							<template #append>
+								<v-icon
+									:color="type.color"
+								>{{ type.icon }}
+								</v-icon>
+							</template>
+						</v-list-item>
+						<v-list-item
+							class="text-body-2 font-weight-bold border-b"
+							to="/entry/add-fast"
+						>
+							<template #prepend>
+								{{ $t('fastEntry') }}
+							</template>
+							<template #append>
+								<v-icon
+									color="pink"
+								>mdi-flash
+								</v-icon>
+							</template>
+						</v-list-item>
+					</v-list>
+				</LogicEntryCategory>
+			</template>
+		</v-menu>
     </v-card>
     <v-toolbar
     >
         <EntryFilter @search="onSearch"/>
         <v-spacer></v-spacer>
 
-        <v-menu>
-            <template v-slot:activator="{props}">
-                <v-btn
-                    color="primary"
-                    append-icon="mdi-note-plus-outline"
-                    v-bind="props"
-                    variant="flat"
-                >
-                    {{ $t('addEntry') }}
-                </v-btn>
-            </template>
-            <template #default>
-                <LogicEntryCategory v-slot="{categories}">
-                    <v-list
-                        class="pa-0"
-                        density="default"
-                    >
-                        <v-list-item
-                            v-for="type in categories"
-                            :to="`/entry/add?categoryId=${type.id}`"
-                            class="text-body-2 font-weight-bold border-b"
-                        >
-                            <template #prepend>
-                                {{ type.title }}
-                            </template>
-                            <template #append>
-                                <v-icon
-                                    :color="type.color"
-                                >{{ type.icon }}
-                                </v-icon>
-                            </template>
-                        </v-list-item>
-                        <v-list-item
-                            class="text-body-2 font-weight-bold border-b"
-                            to="/entry/add-fast"
-                        >
-                            <template #prepend>
-                                {{ $t('fastEntry') }}
-                            </template>
-                            <template #append>
-                                <v-icon
-                                    color="pink"
-                                >mdi-flash
-                                </v-icon>
-                            </template>
-                        </v-list-item>
-                    </v-list>
-                </LogicEntryCategory>
-            </template>
-        </v-menu>
+
     </v-toolbar>
     <v-divider></v-divider>
     <KeepAlive>

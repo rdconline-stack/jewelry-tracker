@@ -117,7 +117,7 @@ onUpdated(()=> {
         <v-card v-if="entryCategory">
             <EntryFormToolbar/>
             <div class="d-flex flex-row">
-                <div class="flex-fill px-1">
+                <div class="flex-fill pl-1 pr-0">
                     <JewelryTableAvailable
                         ref="availableRef"
                     >
@@ -133,7 +133,7 @@ onUpdated(()=> {
                         </template>
                     </JewelryTableAvailable>
                 </div>
-                <v-sheet width="800" border class="ma-2" rounded>
+                <v-sheet width="800" border class="ml-0 ma-2" rounded>
                     <JewelryTablePicked
                         :minus-height="190"
                         @edit="onPickItem(entryDetails[$event], $event)"

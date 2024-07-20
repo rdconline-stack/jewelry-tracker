@@ -8,7 +8,7 @@ const emit = defineEmits([
 ]);
 const props = withDefaults(defineProps<{
     item: any,
-    weightJeweller?: number | string,
+    weightJeweller?: number,
     description?: string,
 }>(),{
     weightJeweller: 0
@@ -45,7 +45,7 @@ onMounted(() => {
                         variant="outlined"
                         :label="$t('weightInit')"
                         readonly
-                        :model-value="item.weightInit"
+                        :model-value="(item.weightInit).toFixed(0)"
                     ></v-text-field>
                 </v-col>
                 <v-col>
@@ -66,7 +66,7 @@ onMounted(() => {
                 ref="inputWeightJeweller"
                 type="number"
                 reverse
-                :model-value="weightJeweller"
+                :model-value="(weightJeweller).toFixed(0)"
                 :error-messages="weightSpare < 0 ? `${$t('cannotBiggerThan')} ${item?.initWeight}`: ''"
                 @update:model-value="$emit('update:weightJeweller', $event)"
                 @focusin="$event.target.select()"
