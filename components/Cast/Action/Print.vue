@@ -41,7 +41,9 @@ onBeforeMount(async () => {
 							<div>Nº៖ &nbsp;<b>{{ item.entryNumber }}</b>
 								<span>({{ useDateFormat(item.createdAt, 'DD/MM/YY hh:mm A').value }})</span></div>
 							<div>បង្កើ់តដោយ៖
-								<span>{{ item?.createdByProfile.firstname }} {{ item?.createdByProfile.lastname }}</span>
+								<span>{{ item?.createdByProfile.firstname }} {{
+										item?.createdByProfile.lastname
+									}}</span>
 							</div>
 						</div>
 						<div class="text-center">
@@ -70,7 +72,7 @@ onBeforeMount(async () => {
 								<td width="50" class="text-center font-12">{{ item.weightClean || '' }}</td>
 								<td width="50" class="text-center font-12">{{ item.weightShake || '' }}</td>
 								<td width="100" class="text-center font-12">{{ item.weightRoot || '' }}</td>
-								<td width="60" class="text-center font-12"> {{ item.weightRemnant || ''}}</td>
+								<td width="60" class="text-center font-12"> {{ item.weightRemnant || '' }}</td>
 							</tr>
 							<tr>
 								<td height="40" class="text-center" colspan="3">បាត់</td>
@@ -117,8 +119,15 @@ onBeforeMount(async () => {
 									id="break_page"
 								>
 									<div class="flex-fill">
-										<div class="font-weight-bold font-11">{{index+1}}. {{ detail.jewelryCode }}</div>
-										<div class="d-flex flex-row justify-space-between align-center">ទំហំ៖ {{ detail.grade }} - {{ detail.size }} <v-spacer/><span class="text-error ml-2" v-if="detail.parentCode">(គ្រឿងខ្វះ)</span></div>
+										<div class="font-weight-bold font-11">{{ index + 1 }}. {{
+												detail.jewelryCode
+											}}
+										</div>
+										<div class="d-flex flex-row justify-space-between align-center">ទំហំ៖
+											{{ detail.grade }} - {{ detail.size }}
+											<v-spacer/>
+											<span class="text-error ml-2" v-if="detail.parentCode">(គ្រឿងខ្វះ)</span>
+										</div>
 										<LogicCustomer :id="detail.customerId" #="{group, customerName}">
 											<div>{{ group }} - {{ customerName }}</div>
 										</LogicCustomer>
@@ -134,12 +143,24 @@ onBeforeMount(async () => {
 											:width="80"
 											:height="65"
 										/>
-										<div class="text-end font-weight-normal text-error font-11">{{ useDateFormat(detail.deadline, 'DD/MM/YYYY').value }}</div>
+										<div class="text-end font-weight-normal text-error font-11">
+											{{ useDateFormat(detail.deadline, 'DD/MM/YYYY').value }}
+										</div>
 									</div>
 								</v-sheet>
 							</v-col>
 						</v-row>
 					</div>
+
+					<div class="d-none d-print-block" style="position: fixed; bottom: 0; left: 0; padding-top: 5px">
+						X {{ details?.length }} គ្រឿង
+					</div>
+					<div class="text-center d-none d-print-block" style="position: fixed; bottom: 0; right: 0">
+						លេខពុម្ភ៖ &nbsp;
+						<b class="text-indigo-darken-4">{{ item.remark }}</b>
+						&nbsp;({{ item.materialCode }}-{{ item.netLevel }}%)
+					</div>
+					<!--					<div v-if="details">{{details.length}}</div>-->
 				</div>
 			</v-sheet>
 		</div>
@@ -183,6 +204,7 @@ div {
 		font-size: 12px;
 	}
 }
+
 .font-11 {
 	@media print {
 		font-size: 11px;

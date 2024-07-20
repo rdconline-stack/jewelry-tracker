@@ -117,7 +117,8 @@ const actions: Action[] = [
 			dynamicPropsAndEvents.value = {
 				props: {
 					serviceId: item.id,
-					serviceType: 'entry'
+					serviceType: 'entry',
+					minusHeight: 350
 				},
 				events: {close: closeDialog}
 			}
@@ -261,7 +262,7 @@ defineExpose({
 			:headers="headers"
 			:items="serverItems"
 			:loading="loading"
-			:height="$vuetify.display.height-235"
+			:height="$vuetify.display.height-240"
 			:itemsPerPage="itemsPerPage"
 			:itemsLength="serverPagination.totalRecord || 0"
 			:itemsPerPageText="$t('itemsPerPageText')"

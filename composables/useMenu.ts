@@ -39,7 +39,7 @@ export const useMenu = () => {
         {
             title: $t('report'),
             icon: 'mdi-chart-bar-stacked',
-            link: '/report/dashboard',
+            link: '/report',
             devOnly: true
         },
         // {
