@@ -4,8 +4,9 @@ import type {Header} from "~/types/type";
 const props = withDefaults(defineProps<{
 	serviceType: 'cast' | 'entry'
 	serviceId: number,
-	hideFooter: boolean
-}>(), {hideFooter: false});
+	hideFooter: boolean;
+	minusHeight?: number;
+}>(), {hideFooter: false,minusHeight: 200});
 const emit = defineEmits<{
 	(e: 'close', item: null): void
 }>()
@@ -58,7 +59,7 @@ const fetchData = async () => {
 	}
 	loading.value = false
 }
-onMounted(async ()=>{
+onMounted(async () => {
 	await fetchData();
 })
 </script>
@@ -72,7 +73,7 @@ onMounted(async ()=>{
 			:loading
 			:items
 			fixed-header
-			height="550"
+			:height="$vuetify.display.height - minusHeight"
 			hover
 		>
 			<template #top>
@@ -108,7 +109,7 @@ onMounted(async ()=>{
 				{{ index + 1 }}
 			</template>
 			<template #item.title="{value}">
-				<v-card height="auto" min-width="150" elevation="0" class="pa-1" >
+				<v-card height="auto" min-width="150" elevation="0" class="pa-1">
 					{{ value }}
 				</v-card>
 			</template>

@@ -159,7 +159,8 @@ const actions: GroupAction<ListCast>[] = [
 			propAndEvent.value = {
 				prop: {
 					serviceType: 'cast',
-					serviceId: item.id
+					serviceId: item.id,
+					minusHeight: 350
 				},
 				event: {
 					close: closeDialog
