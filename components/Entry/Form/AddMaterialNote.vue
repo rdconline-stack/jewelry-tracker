@@ -124,32 +124,56 @@ onMounted(async () => {
             </div>
             <br>
             <div v-if="isRemaining">
-                <UtilMaterialStockCategory
-                    :is-grid="true"
-                    #default="{dialog}"
-                    @selected:id="value => {
-                        submit.categoryId = value
-                    }"
-                    @selected:model="updateMaterialDetail"
-                >
-                    <v-text-field
+                <LogicMaterialCategory #="{categories}">
+                    <v-select
+                        :items="<any[]>categories"
+                        item-title="title"
+                        item-value="id"
                         variant="outlined"
-                        :active="!!submit.categoryId"
                         :label="$t('category')"
+                        v-model="submit.categoryId"
                     >
-                        <template #append>
-                            <v-btn @click="dialog" variant="tonal" append-icon="mdi-chili-medium">{{ $t('pick') }}
-                            </v-btn>
+                        <template #selection="{item}">
+                            <UtilImage :src="item.raw.avatarUrl" :size="24"/>
+                            <span class="px-5">{{ item.title }}</span>
                         </template>
-                        <template #default>
-                            <div v-if="submit.categoryId" class="text-indigo font-weight-bold">{{ materialTitle }}</div>
+                        <template #item="{item, props}">
+                            <v-list-item  v-bind="props">
+                                <template #prepend>
+                                    <UtilImage :src="item.raw.avatarUrl" :size="24"/>
+                                </template>
+                                <template #title>
+                                    {{ item.raw.title }}
+                                </template>
+                            </v-list-item>
                         </template>
-                    </v-text-field>
-                </UtilMaterialStockCategory>
+                    </v-select>
+                </LogicMaterialCategory>
+<!--                <UtilMaterialStockCategory-->
+<!--                    :is-grid="true"-->
+<!--                    #default="{dialog}"-->
+<!--                    @selected:id="value => {-->
+<!--                        submit.categoryId = value-->
+<!--                    }"-->
+<!--                    @selected:model="updateMaterialDetail"-->
+<!--                >-->
+<!--                    <v-text-field-->
+<!--                        variant="outlined"-->
+<!--                        :active="!!submit.categoryId"-->
+<!--                        :label="$t('category')"-->
+<!--                    >-->
+<!--                        <template #append>-->
+<!--                            <v-btn @click="dialog" variant="tonal" append-icon="mdi-chili-medium">{{ $t('pick') }}-->
+<!--                            </v-btn>-->
+<!--                        </template>-->
+<!--                        <template #default>-->
+<!--                            <div v-if="submit.categoryId" class="text-indigo font-weight-bold">{{ materialTitle }}</div>-->
+<!--                        </template>-->
+<!--                    </v-text-field>-->
+<!--                </UtilMaterialStockCategory>-->
             </div>
             <div class="pb-1" v-if="!isRemaining">
                 <MaterialSelectToUse
-                    :is-grid="true"
                     @selected:id="value => {
                         submit.materialId = value;
                     }"
@@ -162,6 +186,7 @@ onMounted(async () => {
                         :label="$t('selectMaterialToUse')"
                         append-icon="mdi-database-arrow-left-outline"
                         @click:append="active"
+                        @click:control="active"
                     >
                         <template #default>
                             <div v-if="submit.materialId">
@@ -191,7 +216,6 @@ onMounted(async () => {
                         :items="materials"
                         item-value="code"
                         v-model="submit.materialCode"
-                        clearable
                         @click:clear="()=> {
                             submit.netLevel = 0
                         }"

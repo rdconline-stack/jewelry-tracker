@@ -1,6 +1,6 @@
 <script setup lang="ts">
 withDefaults(defineProps<{
-    isGrid: boolean;
+    isGrid?: boolean;
     title?: string;
     icon?: string;
 }>(), {
@@ -13,6 +13,22 @@ const dialog = ref(false);
 const categoryMap = useState<any>('materialCategoryMap');
 const selectedItem = ref<any>(null);
 const items = useState<any[]>('materialInventories');
+const filter = ref({
+    netLevel: null
+});
+const levels = computed(() => {
+    if(items.value){
+        return new Set(items.value.map(item => item.netLevel));
+    }
+    return [];
+})
+const filterItems = computed(() => {
+    let filters = (items.value || []);
+    if(filter.value.netLevel) {
+        filters = filters.filter(item => item.netLevel === filter.value.netLevel);
+    }
+    return filters;
+});
 const active = () => {
     dialog.value = true
 }
@@ -52,6 +68,20 @@ const updateEmit = () => {
                 {{ title }}
             </v-card-title>
             <v-divider></v-divider>
+            <v-sheet>
+                <v-btn-toggle
+                    color="secondary"
+                    density="compact"
+                    v-model="filter.netLevel"
+                    mandatory
+                >
+                    <v-btn
+                        v-for="level in levels"
+                        :value="level"
+                    >{{level}}%</v-btn>
+                </v-btn-toggle>
+            </v-sheet>
+            <v-divider></v-divider>
             <v-card-text class="pa-0">
                 <v-list
                     height="450"
@@ -65,36 +95,35 @@ const updateEmit = () => {
                     }"
                 >
                     <v-list-item
-                        v-for="item in items"
+                        v-for="item in filterItems"
                         :key="item.id"
                         :value="item"
                         class="border-b"
                     >
 
                         <template #default="{isSelected}">
-                            <v-row class="pa-0" align="center">
-                                <v-col>
+                            <div class="d-flex justify-space-between align-center">
+                                <UtilImage :src="categoryMap[item.categoryId].avatarUrl" :size="64"/>
+                                <v-sheet width="200">
                                     <strong>{{ item.title }}</strong>
                                     <div class="text-caption">{{ categoryMap[item.categoryId].title }}
                                         <UtilMaterialView :code="item.materialCode" :level="item.netLevel"/>
                                     </div>
-                                </v-col>
-                                <v-col><span class="font-weight-bold text-indigo">{{ item.quantity }}</span></v-col>
-                                <v-col>
-                                    <div class="text-right">
-                                        <v-icon
-                                            :icon="isSelected ? 'mdi-check-circle-outline':'mdi-checkbox-blank-circle-outline'"
-                                        />
-                                    </div>
-                                </v-col>
-                            </v-row>
+                                </v-sheet>
+                                <v-sheet width="100" class="font-weight-bold text-indigo">{{ item.quantity }}</v-sheet>
+                                <div class="text-right">
+                                    <v-icon
+                                        :icon="isSelected ? 'mdi-check-circle-outline':'mdi-checkbox-blank-circle-outline'"
+                                    />
+                                </div>
+                            </div>
                         </template>
                     </v-list-item>
                 </v-list>
-                <v-sheet height="450" class="overflow-y-auto">
-                    <v-row v-if="isGrid" dense class="pa-1 ma-0">
+                <v-sheet v-if="isGrid" height="450" class="overflow-y-auto">
+                    <v-row  dense class="pa-1 ma-0">
                         <v-col
-                            v-for="item in items"
+                            v-for="item in filterItems"
                             :key="item.id"
                             cols="4"
                             class="pa-1"
@@ -134,7 +163,7 @@ const updateEmit = () => {
             <v-card-actions>
                 <v-btn
                     variant="text"
-                    text="close"
+                    :text="$t('close')"
                     @click="dialog = false"
                 ></v-btn>
                 <v-spacer></v-spacer>
