@@ -8,11 +8,11 @@ const entryLoading = useState('entryLoading', () => false);
 const filterStatus = ref(entryStatuses[0].filter);
 const emit = defineEmits(['search']);
 const keyEnter = ref<boolean>(false);
-const onSearch = (event: 'keyEnter' | 'button' | 'debounce' = 'debounce') => {
-	if(keyEnter.value === true) {
+const onSearch = (event: string | 'keyEnter' | 'button' | 'debounce' = 'debounce') => {
+	if (keyEnter.value === true) {
 		return;
 	}
-	if(event === 'keyEnter'){
+	if (event === 'keyEnter') {
 		keyEnter.value = true;
 		emit('search', filter.value);
 		setTimeout(() => keyEnter.value = false, 1600);

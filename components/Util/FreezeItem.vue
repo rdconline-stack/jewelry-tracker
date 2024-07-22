@@ -3,7 +3,7 @@ interface Props {
     title: string;
 }
 
-const props = defineProps<Props>();
+defineProps<Props>();
 const emits = defineEmits(['confirm', 'disprove']);
 </script>
 
