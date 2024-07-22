@@ -20,7 +20,20 @@ const headers: Header[] = [
 	{title: $t('updatedAt'), align: 'start', key: 'updatedAt', sortable: false},
 	{title: $t('jewelryInfo'), align: 'start', key: 'code'},
 	{title: $t('photo'), align: 'center', key: 'photo', sortable: false},
-	{title: $t('weightInit'), align: 'start', key: 'weight', value: 'initWeight', sortable: false, minWidth: '120'},
+	{
+		title: $t('weightInit'),
+		align: 'start',
+		key: 'weight',
+		sortable: false,
+		minWidth: '120',
+		value: (e:any) => {
+			const initWeight: number = e.initWeight;
+			const updatedWeight: number = e.updatedWeight;
+			return {
+				initWeight,updatedWeight
+			}
+		}
+	},
 	{title: `${$t('size')} & ${$t('material')}`, align: 'end', key: 'size', sortable: false},
 	{title: '', align: 'end', key: 'action', sortable: false}
 ]
@@ -129,14 +142,14 @@ onMounted(() => {
 		</template>
 		<template #item.weight="{item, value}">
 			<div class="d-flex flex-column ga-1">
-				<div>ដើម៖ <b class="text-indigo-darken-4">{{ value.toFixed(0) }}</b></div>
-				<div>បច្ចុប្បន្ន៖ <b class="text-indigo-accent-4">{{ item.updatedWeight }}</b></div>
+				<div>ដើម៖ <b class="text-indigo-darken-4">{{ value.initWeight }}</b></div>
+				<div>បច្ចុប្បន្ន៖ <b class="text-indigo-accent-4">{{ value.updatedWeight }}</b></div>
 				<div v-if="item.manufacturingStage === 'ASSEMBLY'">
 					<v-icon icon="mdi-history"/>
 					៖
 					<b class="text-body-2">
 						<LogicEntryCategory :id="item.entryCategoryId" #default="{title, color}">
-							<span :class="[`text-${color}`, 'text-caption']" >{{ title }}</span>
+							<span :class="[`text-${color}`, 'text-caption']">{{ title }}</span>
 						</LogicEntryCategory>
 					</b>
 				</div>

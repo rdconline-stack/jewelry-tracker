@@ -22,9 +22,19 @@ const serverFilter = ref<any>({
     isLocked: false,
     limit: 10
 });
-const onSearch = () => {
-    emit('search', toRaw(serverFilter.value));
-};
+const keyEnter = ref<boolean>(false);
+const onSearch = (event: string | 'keyEnter' | 'button' | 'debounce' = 'debounce') => {
+	if (keyEnter.value === true) {
+		return;
+	}
+	if (event === 'keyEnter') {
+		keyEnter.value = true;
+		emit('search', toRaw(serverFilter.value));
+		setTimeout(() => keyEnter.value = false, 1600);
+		return;
+	}
+	emit('search', toRaw(serverFilter.value));
+}
 const debounceSearch = useDebounceFn(onSearch, 1200)
 onMounted(async () => {
     categories.value = (await useJewelry().categories()).value;
@@ -35,7 +45,7 @@ onMounted(async () => {
 
 <template>
     <v-sheet class="d-flex flex-row align-center ga-2 pa-3">
-        <v-sheet width="150">
+        <v-sheet width="170">
             <v-select
                 variant="outlined"
                 :label="$t('jewelryType')"
@@ -45,6 +55,7 @@ onMounted(async () => {
                 :items="jewelryTypes"
                 item-title="title"
                 item-value="value"
+				clearable
                 v-model="serverFilter.isManufacturing"
                 class="text-caption font-weight-bold"
             >
@@ -130,6 +141,7 @@ onMounted(async () => {
                 hide-details
                 density="comfortable"
                 v-model.lazy="serverFilter.search"
+				@keydown.enter="onSearch('keyEnter')"
                 @update:model-value="debounceSearch"
                 @focusin="$event.target.select()"
             >

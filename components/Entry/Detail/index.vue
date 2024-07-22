@@ -11,7 +11,7 @@ import EntryNote from "~/components/Entry/Note/index.vue";
 
 defineEmits(['viewEntry']);
 const itemsPerPage = ref(25);
-const filter = inject('entryFilter');
+const filter = inject<any>('entryFilter');
 const serverPagination = ref<any>({});
 const serverItems = ref<any[]>();
 const serverSummary = ref<any>({});
@@ -45,9 +45,10 @@ const headers = ref<Header[]>([
 	},
     {
         title: $t('jeweller'),
-        align: 'end',
+        align: 'center',
         key: 'jewellerIds',
-        sortable: true
+        sortable: false,
+		minWidth: '120'
     },
     {
         title: $t('photo'),
@@ -142,6 +143,7 @@ const onSubmitFrozenItem = async () => {
             photoUrls: ''
         }
     }
+	console.log(submit)
     const res = await useEntry().toggleFreezeDetail(submit);
     if (res) {
         dialog.value = false;
@@ -219,6 +221,7 @@ const actions: Action[] = [
         enableState: '',
         disableState: 'isFrozen',
         onChange(item: any) {
+			selectedItem.value = item
             componentProps.value = {
                 title: ($t('freezeJewelryCode') + item.jewelryCode + ' ?')
             }
@@ -236,6 +239,7 @@ const actions: Action[] = [
         showState: 'isFrozen',
         enableState: 'isFrozen',
         onChange(item: any) {
+			selectedItem.value = item;
             componentProps.value = {
                 text: `${$t('unFreezeJewelryCode')} ${item.jewelryCode} ?`,
                 'text-color': "indigo",
@@ -339,16 +343,19 @@ defineExpose({
 			</div>
 		</template>
         <template #item.jewellerIds={item}>
-            <div class="d-flex justify-end" >
-                <LabelStaff
-                    v-if="item.jewellerId"
-                        :staffs="[item.jewellerId]"
-                />
-                <LabelStaff
-                    v-else-if="item.jewellerIds && item.jewellerIds.length"
-                        :staffs="item.jewellerIds"
-                />
-            </div>
+<!--            <div class="d-flex justify-end" >-->
+<!--                <LabelStaff-->
+<!--                    v-if="item.jewellerId"-->
+<!--                        :staffs="[item.jewellerId]"-->
+<!--                />-->
+<!--                <LabelStaff-->
+<!--                    v-else-if="item.jewellerIds && item.jewellerIds.length"-->
+<!--                        :staffs="item.jewellerIds"-->
+<!--                />-->
+<!--            </div>-->
+<!--			<EntryJewellerUpdate-->
+<!--				:width="200"-->
+<!--			/>-->
         </template>
         <template #item.photo="{value}">
             <UtilImage
