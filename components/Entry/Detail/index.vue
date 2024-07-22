@@ -275,12 +275,6 @@ defineExpose({
             item-value="id"
             hover
     >
-<!--        <template #top>-->
-<!--            <EntryDetailFilter-->
-<!--                    @filter="onFilter"-->
-<!--            />-->
-<!--            <v-divider></v-divider>-->
-<!--        </template>-->
         <template #loading>
             <v-skeleton-loader
                     type="table-row@2"
@@ -343,16 +337,16 @@ defineExpose({
 			</div>
 		</template>
         <template #item.jewellerIds={item}>
-<!--            <div class="d-flex justify-end" >-->
-<!--                <LabelStaff-->
-<!--                    v-if="item.jewellerId"-->
-<!--                        :staffs="[item.jewellerId]"-->
-<!--                />-->
-<!--                <LabelStaff-->
-<!--                    v-else-if="item.jewellerIds && item.jewellerIds.length"-->
-<!--                        :staffs="item.jewellerIds"-->
-<!--                />-->
-<!--            </div>-->
+            <div class="d-flex justify-end" >
+                <LabelStaff
+                    v-if="item.jewellerId"
+                        :staffs="[item.jewellerId]"
+                />
+                <LabelStaff
+                    v-else-if="item.jewellerIds && item.jewellerIds.length"
+                        :staffs="item.jewellerIds"
+                />
+            </div>
 <!--			<EntryJewellerUpdate-->
 <!--				:width="200"-->
 <!--			/>-->
