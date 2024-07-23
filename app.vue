@@ -20,6 +20,23 @@
 			</v-alert>
 		</v-card>
 	</v-snackbar>
+    <v-dialog persistent v-model="snackState.versionUpdate" width="auto">
+        <v-banner
+            color="warning"
+            icon="mdi-update"
+            lines="one"
+        >
+            <template v-slot:text>
+                {{$t('availableUpdate')}}
+            </template>
+
+            <template v-slot:actions>
+                <v-btn @click="onRefresh">
+                    Refresh
+                </v-btn>
+            </template>
+        </v-banner>
+    </v-dialog>
 </template>
 <style>
 html {
@@ -58,4 +75,7 @@ useSeoMeta({
 	twitterCard: 'summary'
 })
 const snackState = useDefaultSnackbar();
+const onRefresh = () => {
+    window.location.reload()
+}
 </script>
