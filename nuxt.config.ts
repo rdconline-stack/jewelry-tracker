@@ -27,6 +27,7 @@ export default defineNuxtConfig({
         gatewayToken: process.env.TOKEN,
         gatewayEncKey: process.env.ENC_KEY,
         public: {
+            appVersion: process.env.npm_package_version,
             authAPI: process.env.AUTH_API,
             mediaApi: process.env.MEDIA_API_URL,
             mediaBucket: process.env.MEDIA_BUCKET,

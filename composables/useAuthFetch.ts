@@ -2,8 +2,24 @@ import type {ResponseData} from "~/types/response.data";
 
 export const useAuthFetch = async <T>(url: string, option: any = {}) => {
     try{
-        const {data, errorCode, message} = await $fetch<ResponseData<T>, any>(url, option);
+        const response = await $fetch.raw<ResponseData<T>, any>(url, option);
+        // console.log(response.headers.get('x-app-version'))
+        const {data, errorCode, message} = (response._data || {errorCode: '500', message: $t('error'), data: {}} )
+        if(process.client) {
+            const serverVersion = response.headers.get('x-app-version');
+            const clientVersion = localStorage.getItem('appVersion');
 
+            if (clientVersion !== serverVersion) {
+                useDefaultSnackbar().value = {
+                    errorCode: '200',
+                    message: 'refresh',
+                    messageData: '',
+                    show: false,
+                    versionUpdate: true
+                };
+                return data || true;
+            }
+        }
         let resData: any = null;
         const method = option.method ?? 'GET';
         let type = 'info';
