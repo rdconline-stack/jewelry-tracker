@@ -16,27 +16,24 @@
 				variant="outlined"
 				prominent
 			>
-				<b>{{ snackState.errorCode }}: </b>{{ snackState.messageData }}
-			</v-alert>
-		</v-card>
-	</v-snackbar>
-    <v-dialog persistent v-model="snackState.versionUpdate" width="auto">
-        <v-banner
-            color="warning"
-            icon="mdi-update"
-            lines="one"
-        >
-            <template v-slot:text>
-                {{$t('availableUpdate')}}
-            </template>
-
-            <template v-slot:actions>
-                <v-btn @click="onRefresh">
+                <template
+                v-if="!snackState.versionUpdate"
+                >
+				    <b>{{ snackState.errorCode }}: </b>{{ snackState.messageData }}
+                </template>
+                <v-btn
+                    v-else
+                    @click="onRefresh"
+                    class="my-5"
+                    variant="tonal"
+                    prepend-icon="mdi-refresh"
+                >
                     Refresh
                 </v-btn>
-            </template>
-        </v-banner>
-    </v-dialog>
+			</v-alert>
+
+		</v-card>
+	</v-snackbar>
 </template>
 <style>
 html {

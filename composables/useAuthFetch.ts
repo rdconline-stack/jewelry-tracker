@@ -12,10 +12,11 @@ export const useAuthFetch = async <T>(url: string, option: any = {}) => {
             if (clientVersion !== serverVersion) {
                 useDefaultSnackbar().value = {
                     errorCode: '200',
-                    message: 'refresh',
-                    messageData: '',
-                    show: false,
-                    versionUpdate: true
+                    type: 'success',
+                    message: $t('availableUpdate'),
+                    show: true,
+                    versionUpdate: true,
+                    timeout: -1
                 };
                 return data || true;
             }
