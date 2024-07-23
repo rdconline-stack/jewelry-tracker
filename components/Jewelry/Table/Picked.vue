@@ -112,10 +112,10 @@ const totalWeightJeweller = computed(() => {
 		<template #item.weight="{item}">
 			<v-sheet width="90">
 				<div class="d-flex justify-space-between">ដើម៖ <span
-					class="text-indigo font-weight-bold">{{ (item.weightInit).toFixed(0) }}</span></div>
-				<div class="d-flex justify-space-between">ឲ្យជាង៖ <b>{{ (item.weightJeweller).toFixed(0) }}</b></div>
+					class="text-indigo font-weight-bold">{{ parseFloat(item.weightInit).toFixed(0) }}</span></div>
+				<div class="d-flex justify-space-between">ឲ្យជាង៖ <b>{{ parseFloat(item.weightJeweller).toFixed(0) }}</b></div>
 				<div class="d-flex justify-space-between">*សល់៖ <b class="text-error">{{
-						(item.weightSpare).toFixed(0)
+                        parseFloat(item.weightSpare).toFixed(0)
 					}}</b></div>
 			</v-sheet>
 		</template>
