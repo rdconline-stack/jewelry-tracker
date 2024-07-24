@@ -39,10 +39,10 @@ export const useAuthFetch = async <T>(url: string, option: any = {}) => {
             }
         }
         if(process.client) {
-            const serverVersion = response.headers.get('x-app-version');
-            const clientVersion = localStorage.getItem('appVersion');
+            const serverVersion: string | null = response.headers.get('x-app-version');
+            const clientVersion: string | null = localStorage.getItem('appVersion');
 
-            if (clientVersion !== serverVersion) {
+            if (clientVersion != serverVersion) {
                 timeout = -1;
                 errorMessage = $t('availableUpdate');
                 versionUpdate = true;
