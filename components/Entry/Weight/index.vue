@@ -65,14 +65,14 @@ const colorEstimate = computed(() => {
                     <span>{{weightUpdate ? (weightLoss ?? 0) >= 0 ? $t('loss') : $t('over') : ''}} {{weightLossEstimate ? $t('estimate') : ''}}</span>
                     <b v-if="weightUpdate && !weightLossEstimate">
                         {{Math.abs(weightLoss ?? 0).toFixed(1)}}
-                        &nbsp;({{ useUtil().percentage(weightLossNet, 2, true) }})
+                        &nbsp;≈&nbsp;{{ useUtil().percentage(weightLossNet, 2, true) }}
                     </b>
                     <b
-                        v-else-if="weightUpdate"
+                        v-else-if="weightUpdate && weightLossEstimate"
                         :class="weightLossEstimate > 0 ? 'text-error' : 'text-indigo'"
                     >
                         {{Math.abs(weightLossEstimate ?? 0).toFixed(1)}}
-                        &nbsp;({{ useUtil().percentage(useUtil().getNet(weightLossEstimate, weightInit)) }})
+                        &nbsp;≈&nbsp;{{ useUtil().percentage(useUtil().getNet(weightLossEstimate, weightInit)) }}
                     </b>
                 </div>
             </v-alert>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import {useDateFormat, useTimeAgo} from "@vueuse/core";
+import {useDateFormat} from "@vueuse/core";
 
 const prop = defineProps<{
     item: any;
@@ -119,6 +119,12 @@ onMounted(async () => {
                                             <div>
                                                 <span>ប្រភេទ៖</span>
                                                 <b>{{ item.isManufacturing ? 'ផលិត' : 'ជួសជុល' }}</b>
+                                                <b
+                                                    :class="[
+                                                        useUtil().calculateDuration(new Date(), new Date(item.deadline)).days <= 0 ?
+                                                        'text-decoration-underline':''
+                                                        ]"
+                                                >-{{$t('deadline')}}: {{useDateFormat(new Date(item.deadline), 'DD/MM/YYYY').value}}</b>
                                             </div>
                                             <div>
                                                 <span>អតិថិជន៖</span>
@@ -246,6 +252,7 @@ onMounted(async () => {
                                     <th>{{$t('note')}}</th>
                                     <th>{{$t('length')}}</th>
                                     <th>{{$t('weight')}}</th>
+                                    <th>{{$t('quantity')}}</th>
                                     <th>{{$t('date')}}</th>
                                     <th class="text-error">{{$t('type')}}</th>
                                 </tr>
@@ -263,7 +270,10 @@ onMounted(async () => {
                                         {{st.length}} x {{st.width}}
                                     </td>
                                     <td align="center" class="text-body-2">
-                                        {{st.weight}}
+                                        {{st.weight.toFixed(2)}}
+                                    </td>
+                                    <td align="center" class="text-body-2">
+                                        {{st.quantity}}
                                     </td>
                                     <td align="center" class="text-body-2">
                                         {{useDateFormat(st.updatedAt, 'DD/MM/YY hh:mm a').value}}
@@ -297,7 +307,7 @@ onMounted(async () => {
                                         {{mt.note}}
                                     </td>
                                     <td align="center" class="text-body-2">
-                                        {{mt.weight}}
+                                        {{mt.weight.toFixed(2)}}
                                     </td>
                                     <td align="center" class="text-body-2">
                                         {{useDateFormat(mt.updatedAt, 'DD/MM/YY hh:mm a').value}}
@@ -324,11 +334,11 @@ onMounted(async () => {
                                 </tr>
                                 <tr>
                                     <td height="25" align="center" class="text-body-2">{{prop.item?.isClosed ? prop.item?.weightJeweller : ''}}</td>
-                                    <td align="center" class="text-body-2">{{prop.item?.isClosed ? prop.item?.weightAdded : ''}}</td>
-                                    <td align="center" class="text-body-2" width="80">{{prop.item?.isClosed ? prop.item?.weightSpare : ''}}</td>
-                                    <td align="center" class="text-body-2">{{prop.item?.isClosed ? prop.item?.weightUpdate : ''}}</td>
-                                    <td align="center" class="text-body-2">{{prop.item?.isClosed ? prop.item?.weightRemaining : ''}}</td>
-                                    <td align="center" class="text-body-2" width="80">{{prop.item?.isClosed ? prop.item?.weightLoss : ''}}</td>
+                                    <td align="center" class="text-body-2">{{prop.item?.isClosed ? prop.item?.weightAdded.toFixed(2) : ''}}</td>
+                                    <td align="center" class="text-body-2" width="80">{{prop.item?.isClosed ? prop.item?.weightSpare.toFixed(2) : ''}}</td>
+                                    <td align="center" class="text-body-2">{{prop.item?.isClosed ? prop.item?.weightUpdate.toFixed(2) : ''}}</td>
+                                    <td align="center" class="text-body-2">{{prop.item?.isClosed ? prop.item?.weightRemaining.toFixed(2) : ''}}</td>
+                                    <td align="center" class="text-body-2" width="80">{{prop.item?.isClosed ? prop.item?.weightLoss.toFixed(2) : ''}}</td>
                                 </tr>
                             </table>
                         </div>

@@ -2,14 +2,16 @@
 const emit = defineEmits([
     'add',
     'cancel',
-    'update:photo',
+    'update:photoUrl',
     'update:weightJeweller',
-    'update:description'
+    'update:note'
 ]);
 const props = defineProps<{
     item: any,
     weightJeweller: number | string,
-    description: string
+    isPhotoRequired?: boolean,
+    photoUrl: string,
+    note: string
 }>();
 const inputWeightJeweller: any = ref(null);
 const weightSpare = computed(() => {
@@ -31,6 +33,13 @@ onMounted(() => {
         ></v-card-title>
         <v-divider></v-divider>
         <v-card-text class="pa-4">
+            <div class="pb-4 d-flex flex-column align-center">
+                <UtilViewUpload
+                    :init-view="photoUrl ? useImageUrl(photoUrl, 200, 0): null"
+                    @uploaded="$emit('update:photoUrl', $event)"
+                />
+                <b v-if="isPhotoRequired" class="text-caption font-weight-bold text-deep-orange">{{$t('photoRequired')}}</b>
+            </div>
             <v-row dense>
                 <v-col>
                     <v-text-field
@@ -70,8 +79,8 @@ onMounted(() => {
                 density="compact"
                 rows="2"
                 hide-details
-                :model-value="description"
-                @update:model-value="$emit('update:description', $event)"
+                :model-value="note"
+                @update:model-value="$emit('update:note', $event)"
             >
 
             </v-textarea>
@@ -90,7 +99,7 @@ onMounted(() => {
                 variant="elevated"
                 :text="$t('addToList')"
                 color="indigo"
-                :disabled="weightSpare < 0"
+                :disabled="weightSpare < 0 || (isPhotoRequired && !photoUrl)"
                 @click.once="$emit('add')"
             ></v-btn>
         </v-card-actions>
