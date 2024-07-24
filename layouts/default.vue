@@ -4,6 +4,7 @@ const menu: Ref<any[]> = ref(useMenu().list())
 const notify = useState('notify');
 onMounted(() => {
 	useNotify().list();
+    useCustomer().list();
 })
 
 </script>

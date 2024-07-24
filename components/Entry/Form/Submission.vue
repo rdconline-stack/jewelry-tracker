@@ -40,7 +40,8 @@ const onSubmit = async () => {
 				weightInit: dt.weightInit,
 				weightJeweller: dt.weightJeweller,
 				weightSpare: dt.weightSpare,
-				note: dt.note
+				note: dt.note,
+				photoUrl: dt.photoUrl
 			}
 		})
 	}

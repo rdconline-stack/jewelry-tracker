@@ -16,8 +16,22 @@
 				variant="outlined"
 				prominent
 			>
-				<b>{{ snackState.errorCode }}: </b>{{ snackState.messageData }}
+                <template
+                v-if="!snackState.versionUpdate"
+                >
+				    <b>{{ snackState.errorCode }}: </b>{{ snackState.messageData }}
+                </template>
+                <v-btn
+                    v-else
+                    @click="onRefresh"
+                    class="my-5"
+                    variant="tonal"
+                    prepend-icon="mdi-refresh"
+                >
+                    Refresh
+                </v-btn>
 			</v-alert>
+
 		</v-card>
 	</v-snackbar>
 </template>
@@ -58,4 +72,7 @@ useSeoMeta({
 	twitterCard: 'summary'
 })
 const snackState = useDefaultSnackbar();
+const onRefresh = () => {
+    window.location.reload()
+}
 </script>

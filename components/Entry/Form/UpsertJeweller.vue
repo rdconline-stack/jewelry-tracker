@@ -7,8 +7,7 @@ interface Props {
 const props = defineProps<Props>();
 const emit = defineEmits(['close']);
 const submitData = ref<any>({
-    staffId: null,
-    jewelryId: null
+	staffId: null,
 });
 const jewellers = ref<any[]>();
 const loading = ref(false);
@@ -16,12 +15,12 @@ const loadingAdd = ref(false);
 const title = ref<string>(`${$t('set')} ${$t('jeweller')}`)
 const entryDetails = ref<any[]>();
 const detailByEntryId = async () => {
-    if (props.entry) {
-        const res = await useEntry().detail({entryId: props.entry.id})
-        if (res) {
-            entryDetails.value = res;
-        }
-    }
+	if (props.entry) {
+		const res = await useEntry().detail({entryId: props.entry.id})
+		if (res) {
+			entryDetails.value = res;
+		}
+	}
 }
 const getJeweller = async () => {
 	loading.value = true;
@@ -49,7 +48,6 @@ const upsertJeweller = async () => {
 }
 const clear = () => {
 	submitData.value.staffId = null;
-	submitData.value.jewelryId = null;
 }
 const onRemove = async (id: number, jewelryId: number | undefined | null) => {
 	const res = await useEntry().upsertJeweller({
@@ -63,72 +61,67 @@ const onRemove = async (id: number, jewelryId: number | undefined | null) => {
 	}
 }
 const getJewelryCode = (jewelryId: number) => {
-    if(entryDetails.value?.length) {
-        const find = entryDetails.value.find((dt: any) => dt.jewelryId === jewelryId);
-        return find?.jewelryCode;
-    }
-    return '';
+	if (entryDetails.value?.length) {
+		const find = entryDetails.value.find((dt: any) => dt.jewelryId === jewelryId);
+		return find?.jewelryCode;
+	}
+	return '';
 }
 const isValidJeweller = computed(() => {
-    if(!jewellers.value?.length) {
-        return !!submitData.value.staffId;
-    }
-    return jewellers.value.some((jw: any) => {
-        return (
-            jw.staffId !== submitData.value.staffId &&
-            jw.jewelryId != submitData.value.jewelryId
-        )
-    });
+	if (!jewellers.value?.length) {
+		return !!submitData.value.staffId;
+	}
+	return jewellers.value.some((jw: any) => {
+		return (
+			jw.staffId !== submitData.value.staffId
+		)
+	});
 });
 onMounted(async () => {
-    await getJeweller();
-    await detailByEntryId();
+	await getJeweller();
+	await detailByEntryId();
 })
 </script>
 
 <template>
-	<v-card width="500">
+	<v-card width="450">
 		<v-card-title
 			class="text-body-2 font-weight-bold"
 		>
 			{{ title }} (
 			{{ entry.entryNumber }}
-            <LogicEntryCategory :id="entry.categoryId" #="{icon, title, color}">
-                <v-chip
-                    size="small"
-                    class="font-weight-bold"
-                    :append-icon="icon"
-                    :text="title"
-                    :color="color"
-                ></v-chip>
-            </LogicEntryCategory>
+			<LogicEntryCategory :id="entry.categoryId" #="{icon, title, color}">
+				<v-chip
+					size="small"
+					class="font-weight-bold"
+					:append-icon="icon"
+					:text="title"
+					:color="color"
+				></v-chip>
+			</LogicEntryCategory>
 			)
 		</v-card-title>
 		<v-divider></v-divider>
 		<v-card-text class="pa-0">
-            <UtilPickStaff
-                class="flex-fill pa-2"
-                variant="single"
-                :label="$t('add') + ' ' +$t('jeweller')"
-                @selected="getStaffEvent"
-                @clear="clear"
-            />
-			<div class="pa-2 ga-2 d-flex align-center">
-                <EntryFormSelectJewelry
-                    :items="(entryDetails || [])"
-                    v-model="submitData.jewelryId"
-                />
+			<div class="pa-2 ga-2 d-flex flex-row align-center">
+				<UtilPickStaff
+					class="flex-fill"
+					variant="single"
+					:label="$t('add') + ' ' +$t('jeweller')"
+					@selected="getStaffEvent"
+					@clear="clear"
+				/>
 				<v-btn
 					variant="elevated"
 					elevation="5"
 					color="primary"
-					:disabled="!isValidJeweller"
+					:disabled="!submitData.staffId"
 					:loading="loadingAdd"
 					@click="upsertJeweller"
 				>{{ $t('add') }}
 				</v-btn>
 			</div>
-			<v-list class="pa-0 overflow-y-auto" height="400">
+			<v-list class="pa-0 overflow-y-auto" height="500">
 				<v-overlay
 					:model-value="loading"
 					contained
@@ -147,31 +140,31 @@ onMounted(async () => {
 					</v-list-item>
 				</template>
 				<template v-for="jw in jewellers">
-                    <LogicStaff :id="jw.jewellerId" #="{avatarUrl, nickname, fullName}" >
-                        <v-list-item class="pa-4">
-                            <template #prepend>
-                                <v-avatar size="45">
-                                    <UtilImage :src="avatarUrl || ''" size="45"/>
-                                </v-avatar>
-                            </template>
-                            <template #title>
-                                {{ fullName || $t('undefined') }}
-                                {{ `${nickname ? '(' + nickname + ')' : ''}` }}
-                            </template>
-                            <template #subtitle>
-                                {{getJewelryCode(jw.jewelryId)}}
-                            </template>
-                            <template #append>
-                                <v-btn
-                                    append-icon="mdi-account-arrow-up"
-                                    variant="tonal"
-                                    color="error"
-                                    :text="$t('remove')"
-                                    @click="onRemove(jw.jewellerId, jw.jewelryId)"
-                                ></v-btn>
-                            </template>
-                        </v-list-item>
-                    </LogicStaff>
+					<LogicStaff :id="jw.jewellerId" #="{avatarUrl, nickname, fullName}">
+						<v-list-item class="pa-4">
+							<template #prepend>
+								<v-avatar size="45">
+									<UtilImage :src="avatarUrl || ''" size="45"/>
+								</v-avatar>
+							</template>
+							<template #title>
+								{{ fullName || $t('undefined') }}
+								{{ `${nickname ? '(' + nickname + ')' : ''}` }}
+							</template>
+							<template #subtitle>
+								{{ getJewelryCode(jw.jewelryId) }}
+							</template>
+							<template #append>
+								<v-btn
+									append-icon="mdi-account-arrow-up"
+									variant="tonal"
+									color="error"
+									:text="$t('remove')"
+									@click="onRemove(jw.jewellerId, jw.jewelryId)"
+								></v-btn>
+							</template>
+						</v-list-item>
+					</LogicStaff>
 					<v-divider></v-divider>
 				</template>
 			</v-list>

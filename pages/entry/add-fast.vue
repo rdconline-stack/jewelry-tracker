@@ -32,9 +32,7 @@ const pickingItem = ref<any>({
     weightJeweller: null,
     weightUpdate: null,
     weightNetUpdate: null,
-    note: {
-        description: null
-    }
+    note: null
 });
 const onPickItem = (item: any) => {
     pickingItem.value.infoItem = item;
@@ -76,7 +74,8 @@ const onSubmit = async () => {
                 weightSpare: pickingItem.value.weightSpare,
                 weightUpdate: pickingItem.value.weightUpdate,
                 weightNetUpdate: pickingItem.value.weightNetUpdate,
-                note: pickingItem.value.note
+                note: pickingItem.value.note,
+                photoUrl: pickingItem.value.photoUrl
             }
         ]};
     const res = await useEntry().add(submitData);
