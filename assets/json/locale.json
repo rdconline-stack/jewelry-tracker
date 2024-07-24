@@ -1,5 +1,11 @@
 {
   "en": {
+    "notSetYet": "Not set yet",
+    "jeweler": "Jeweler",
+    "requireAskToAdd": "Require ask to add",
+    "requireAskToRemove": "Require ask to add",
+    "position": "Position",
+    "setJeweler": "Set Jeweler",
     "afterReturnFromJewelry": "After return from jewelry",
     "weightNetUpdate": "Weight net update",
     "returnDebris": "Return debris",
@@ -267,6 +273,12 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "notSetYet": "មិនទាន់កំណត់",
+    "jeweler": "ជាង",
+    "requireAskToAdd": "បញ្ជាក់សម្រាប់ការបន្ថែម",
+    "requireAskToRemove": "បញ្ជាក់សម្រាប់ការដកចេញ",
+    "position": "តួនាទី",
+    "setJeweler": "កំណត់ជាង",
     "afterReturnFromJewelry": "បន្ទាប់ពីទទួលពីជាង",
     "weightNetUpdate": "ទម្ងន់សំបកកែប្រែ",
     "returnDebris": "ទទួលទម្ងន់ដើមឫកំទេច",
