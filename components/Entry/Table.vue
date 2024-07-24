@@ -3,7 +3,6 @@
 import type {Action} from "~/types/action";
 import type {Pagination} from "~/types/pagination";
 import type {Header} from "~/types/type";
-import EntryNote from "./Note/index.vue"
 import EntryAccessory from "./Accessory/index.vue";
 import EntryFormUpsertJeweller from "./Form/UpsertJeweller.vue";
 import EntrySpare from "./Spare/index.vue";
@@ -92,7 +91,7 @@ const dynamicPropsAndEvents = shallowRef<any>({
 	events: {}
 });
 const actions: Action[] = [
-
+	
 	{
 		title: $t('detail'),
 		icon: 'mdi-printer',
@@ -285,12 +284,43 @@ defineExpose({
 						<a href="#" @click="emit('viewDetail', item.entryNumber)"
 						   class="font-weight-bold">{{ item.entryNumber }}</a>
 					</v-badge>
-
+					
 					<LabelCategory
 						:id="item.categoryId"
 						size="small"
 					/>
 				</div>
+			</template>
+			<template #item.jewellerIds="{value}">
+					<v-sheet
+						rounded
+						border="dashed thin"
+						min-width="120"
+						max-width="300"
+						:class="['pa-2']"
+					>
+						<div class="d-flex flex-row align-center " v-if="value?.length > 0">
+							<template v-for="jewelerId in value" :key="jewelerId">
+								<LogicStaff v-if="value.length > 0" :id="jewelerId" #default="{avatarUrl, fullName}">
+									<v-avatar
+										class="border"
+										v-tooltip="fullName"
+										style="margin-right: -10px"
+										:image="avatarUrl"
+									>
+										<UtilImage v-if="avatarUrl" :src="avatarUrl"/>
+										<v-icon icon="mdi-account" v-if="!avatarUrl"/>
+									</v-avatar>
+								</LogicStaff>
+							</template>
+						</div>
+						<div v-else class="py-2 text-start text-error">
+							{{$t('notSetYet')+ $t('jeweler')}}
+						</div>
+					</v-sheet>
+				<!--				<div class="d-flex justify-end" v-if="value && value.length">-->
+				<!--					<LabelStaff :staffs="value"/>-->
+				<!--				</div>-->
 			</template>
 			<template #item.createdAt="{value}">
 				<UtilDateView
@@ -313,12 +343,7 @@ defineExpose({
 						:src="value"
 					/>
 				</div>
-
-			</template>
-			<template #item.jewellerIds="{value}">
-				<div class="d-flex justify-end" v-if="value && value.length">
-					<LabelStaff :staffs="value"/>
-				</div>
+			
 			</template>
 			<template #item.materialCode="{item}">
 				<v-sheet width="150" class="d-flex flex-wrap">
@@ -356,7 +381,7 @@ defineExpose({
 				>
 				</UtilActions>
 			</template>
-
+			
 			<template #no-data>
 				<UtilEmpty
 					:title="$t('noData')"
@@ -381,7 +406,7 @@ defineExpose({
 				<template #entry>
 					<div class="pl-5 text-error" v-if="selectedItem">
 						<v-icon icon="mdi-timetable"/>
-						{{selectedItem.entryNumber}}
+						{{ selectedItem.entryNumber }}
 					</div>
 				</template>
 			</component>
