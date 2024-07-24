@@ -2,6 +2,7 @@
 type Prop = {
     entryId: number;
     jewelryId: number;
+    entryCategoryId: number;
 }
 const props = defineProps<Prop>();
 const emits = defineEmits(['close'])
@@ -9,7 +10,7 @@ const form = ref(false);
 const loading = ref(false);
 const submitData = ref<any & Prop>(
     {
-        finishPhotoUrl: null,
+        photoUrl: null,
         note: null,
         weightUpdate: null,
         isFinished: null,
@@ -47,9 +48,12 @@ const onSubmit = async () => {
                         :height="150"
                         :crop="true"
                         @uploaded="args => {
-                        submitData.finishPhotoUrl = args;
+                        submitData.photoUrl = args;
                     }"
                     />
+                    <LogicEntryCategory :id="entryCategoryId" #="{isPhotoRequired}">
+                        <b v-if="isPhotoRequired" class="text-caption font-weight-bold text-deep-orange">{{$t('photoRequired')}}</b>
+                    </LogicEntryCategory>
                 </div>
                 <v-text-field
                     :label="$t('finishWeight')"

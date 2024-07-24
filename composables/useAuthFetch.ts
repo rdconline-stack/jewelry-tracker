@@ -5,26 +5,12 @@ export const useAuthFetch = async <T>(url: string, option: any = {}) => {
         const response = await $fetch.raw<ResponseData<T>, any>(url, option);
         // console.log(response.headers.get('x-app-version'))
         const {data, errorCode, message} = (response._data || {errorCode: '500', message: $t('error'), data: {}} )
-        if(process.client) {
-            const serverVersion = response.headers.get('x-app-version');
-            const clientVersion = localStorage.getItem('appVersion');
-
-            if (clientVersion !== serverVersion) {
-                useDefaultSnackbar().value = {
-                    errorCode: '200',
-                    type: 'success',
-                    message: $t('availableUpdate'),
-                    show: true,
-                    versionUpdate: true,
-                    timeout: -1
-                };
-                return data || true;
-            }
-        }
         let resData: any = null;
         const method = option.method ?? 'GET';
         let type = 'info';
         let timeout = 2000;
+        let versionUpdate = false;
+        let errorMessage = message;
         switch (parseInt(errorCode)) {
             case 200:
             case 201: {
@@ -52,11 +38,22 @@ export const useAuthFetch = async <T>(url: string, option: any = {}) => {
                 break;
             }
         }
+        if(process.client) {
+            const serverVersion = response.headers.get('x-app-version');
+            const clientVersion = localStorage.getItem('appVersion');
+
+            if (clientVersion !== serverVersion) {
+                timeout = -1;
+                errorMessage = $t('availableUpdate');
+                versionUpdate = true;
+            }
+        }
         useDefaultSnackbar().value = {
             errorCode,
-            message: message,
+            message: errorMessage,
             messageData: (data?.message || ''),
             show: (method !== 'GET'),
+            versionUpdate,
             type, timeout
         };
         return resData;

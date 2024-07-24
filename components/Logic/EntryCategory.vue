@@ -33,6 +33,12 @@ const isWeightNetUpdateComputed = computed(() => {
 	}
 	return false;
 })
+const isPhotoRequired = computed(() => {
+	if (entryCategoryMap.value && prop.id) {
+		return entryCategoryMap.value[prop.id]?.isPhotoRequired;
+	}
+	return false;
+})
 </script>
 <template>
     <slot
@@ -42,6 +48,7 @@ const isWeightNetUpdateComputed = computed(() => {
 	    :icon="iconComputed"
 	    :color="colorComputed"
         :isWeightNetUpdate="isWeightNetUpdateComputed"
+        :isPhotoRequired="isPhotoRequired"
     />
 </template>
 

@@ -8,7 +8,7 @@ const emit = defineEmits(['close']);
 const form = ref<boolean>(false);
 const loading = ref(false);
 const submitData = ref<any>({
-    finishPhotoUrl: null,
+    photoUrl: null,
     note: null,
     weightUpdate: null,
     weightNetUpdate: null,
@@ -71,6 +71,19 @@ watchEffect(() => {
             </v-card-title>
             <v-divider></v-divider>
             <v-card-text class="pa-3 d-flex ga-2 flex-column">
+                <div class="d-flex flex-column align-center justify-center my-3">
+                    <UtilViewUpload
+                        :width="300"
+                        :height="250"
+                        :crop="true"
+                        @uploaded="args => {
+                            submitData.photoUrl = args
+                        }"
+                    />
+                    <LogicEntryCategory :id="item?.entryCategoryId" #="{isPhotoRequired}">
+                        <b v-if="isPhotoRequired" class="text-caption font-weight-bold text-deep-orange">{{$t('photoRequired')}}</b>
+                    </LogicEntryCategory>
+                </div>
                 <v-text-field
                     :label="$t('giveToJeweller')"
                     variant="outlined"
@@ -80,16 +93,6 @@ watchEffect(() => {
                     reverse
                     v-model="item.weightJeweller"
                 ></v-text-field>
-                <div class="d-flex align-center justify-center my-3">
-                    <UtilViewUpload
-                        :width="300"
-                        :height="250"
-                        :crop="true"
-                        @uploaded="args => {
-                            submitData.finishPhotoUrl = args
-                        }"
-                    />
-                </div>
 				<v-alert
 					v-if="item.complements.length > 0"
 					border="end"
@@ -162,15 +165,17 @@ watchEffect(() => {
                  "
                 ></v-btn>
                 <v-spacer></v-spacer>
-                <v-btn
-                    type="submit"
-                    variant="elevated"
-                    color="indigo"
-                    :text="$t('submit')"
-                    :disabled="!form"
-                    :loading="loading"
-                    @click="onSubmit"
-                ></v-btn>
+                <LogicEntryCategory :id="item?.entryCategoryId" #="{isPhotoRequired}">
+                    <v-btn
+                        type="submit"
+                        variant="elevated"
+                        color="indigo"
+                        :text="$t('submit')"
+                        :disabled="!form || (isPhotoRequired && !submitData.photoUrl)"
+                        :loading="loading"
+                        @click="onSubmit"
+                    ></v-btn>
+                </LogicEntryCategory>
             </v-card-actions>
         </v-form>
     </v-card>

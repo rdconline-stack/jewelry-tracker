@@ -43,9 +43,8 @@ const pickingItem = ref<any>({
     weightInit: null,
     weightSpare: 0,
     weightJeweller: null,
-    note: {
-        description: null
-    }
+    note: null,
+    photoUrl: null
 });
 const onPickItem = (item: any, slice: number = -1) => {
     sliceIndex.value = slice;
@@ -55,7 +54,7 @@ const onPickItem = (item: any, slice: number = -1) => {
     pickingItem.value.weightInit = (item.weightInit || item.updatedWeight || item.initWeight);
     pickingItem.value.weightSpare = item.weightSpare || 0;
     pickingItem.value.weightJeweller = (item.weightJeweller || item.weightInit || item.updatedWeight || item.initWeight);
-    pickingItem.value.note = {...(item.note || {description: ''})};
+    pickingItem.value.note = item.note;
     pickDialog.value = true;
 }
 
@@ -190,9 +189,11 @@ onUpdated(()=> {
         <EntryFormPickJewelry
             :item="pickingItem"
             v-model:weight-jeweller="pickingItem.weightJeweller"
-            v-model:description="pickingItem.note.description"
+            v-model:note="pickingItem.note"
+            v-model:photoUrl="pickingItem.photoUrl"
+            :isPhotoRequired="entryCategory.isPhotoRequired"
             @update:weight-jeweller="pickingItem.weightSpare = pickingItem.weightInit - pickingItem.weightJeweller"
-            @close="pickDialog = false"
+            @cancel="pickDialog = false"
             @add="onAdd"
         />
     </v-dialog>
