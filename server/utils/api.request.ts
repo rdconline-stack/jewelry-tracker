@@ -66,6 +66,8 @@ export default async function requestAPI (event: any, path: string, component: s
         }else if(formatted?.data?.createdBy) {
             formatted.data = (await setUpUserAction([formatted.data], event))[0];
         }
+        setResponseHeader(event, 'x-app-version', useRuntimeConfig().public.appVersion);
+        // setResponseHeader(event, 'x-app-version', '1.0.3');
         return formatted;
     }catch (e){
         return formatError(e);
