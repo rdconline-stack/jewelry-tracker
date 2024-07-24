@@ -120,6 +120,7 @@ onMounted(async () => {
                                                 <span>ប្រភេទ៖</span>
                                                 <b>{{ item.isManufacturing ? 'ផលិត' : 'ជួសជុល' }}</b>
                                                 <b
+                                                    v-if="item.deadline"
                                                     :class="[
                                                         useUtil().calculateDuration(new Date(), new Date(item.deadline)).days <= 0 ?
                                                         'text-decoration-underline':''
