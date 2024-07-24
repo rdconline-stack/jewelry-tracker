@@ -52,7 +52,7 @@ export const useAuthFetch = async <T>(url: string, option: any = {}) => {
             errorCode,
             message: errorMessage,
             messageData: (data?.message || ''),
-            show: (method !== 'GET'),
+            show: (method !== 'GET') || versionUpdate,
             versionUpdate,
             type, timeout
         };
