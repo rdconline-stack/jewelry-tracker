@@ -128,7 +128,7 @@ const saveEditingData = async () => {
 }
 const onDeleteEntry = async () => {
     loading.value = true;
-    const res = await useEntry().edit({
+    const res = await useEntry().delete({
         id: entryFormData.value.id,
         isDeleted: true
     });
