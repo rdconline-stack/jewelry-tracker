@@ -75,7 +75,7 @@ watchEffect(() => {
                     <UtilViewUpload
                         :width="300"
                         :height="250"
-                        :crop="true"
+                        :crop="false"
                         @uploaded="args => {
                             submitData.photoUrl = args
                         }"
