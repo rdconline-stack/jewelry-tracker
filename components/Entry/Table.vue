@@ -200,6 +200,7 @@ const actions: Action[] = [
 		showState: 'isClosed',
 		enableState: 'isClosed',
 		onChange(item: any) {
+			selectedItem.value = item
 			dynamicPropsAndEvents.value = {
 				props: {text: `${$t('areYouSure')} ${$t('return')} ? ${item.entryNumber}`},
 				events: {disprove: closeDialog, confirm: cancelClosedEntry}
@@ -235,7 +236,7 @@ const fetchServerItems = async () => {
 }
 const cancelClosedEntry = async () => {
 	const data = await useEntry().toggleCloseProgress({
-		entryId: dynamicPropsAndEvents.value.props.item?.id,
+		entryId: selectedItem.value.id,
 		isClosed: false,
 	});
 	if (data) {

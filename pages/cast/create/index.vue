@@ -4,6 +4,7 @@ import {CastFormCreateWax} from "#components";
 import {useArrayMap} from "@vueuse/core";
 
 const selectedItems = ref<any[]>([]);
+
 const headers = ref<Header[]>([
 	{
 		title: '',

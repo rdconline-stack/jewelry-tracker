@@ -304,6 +304,23 @@ const actions: GroupAction<ListCast>[] = [
 		}
 	},
 	{
+		devOnly: true,
+		color: 'warning',
+		icon: '$edit',
+		title: $t('edit') + $t('entry'),
+		cover(item: ListCast) {
+		    return !!(item.status !== 'wax')
+		},
+		onChange(item: ListCast) {
+			navigateTo({
+				name: 'cast-create',
+				query: {
+					id: item.id
+				}
+			})
+		}
+	},
+	{
 		devOnly: false,
 		icon: 'mdi-check-decagram',
 		title: $t('closeCast'),
