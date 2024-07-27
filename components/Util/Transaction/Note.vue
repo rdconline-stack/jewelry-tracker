@@ -4,7 +4,7 @@ import type {Header} from "~/types/type";
 const props = withDefaults(defineProps<{
 	serviceType: 'cast' | 'entry'
 	serviceId: number,
-	hideFooter: boolean;
+	hideFooter?: boolean;
 	minusHeight?: number;
 }>(), {hideFooter: false,minusHeight: 200});
 const emit = defineEmits<{

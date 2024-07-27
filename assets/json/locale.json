@@ -1,5 +1,7 @@
 {
   "en": {
+    "askRemoveFromCast": "Ask remove from cast",
+    "askAddIntoCast": "Ask add into cast",
     "notSetYet": "Not set yet",
     "jeweler": "Jeweler",
     "requireAskToAdd": "Require ask to add",
@@ -274,6 +276,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "askRemoveFromCast": "បញ្ជាក់ដកចេញពីពុម្ភ",
+    "askAddIntoCast": "បញ្ជាក់បន្ថែមទៅលើពុម្ភ",
     "notSetYet": "មិនទាន់កំណត់",
     "jeweler": "ជាង",
     "requireAskToAdd": "បញ្ជាក់សម្រាប់ការបន្ថែម",

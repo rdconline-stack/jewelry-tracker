@@ -52,6 +52,12 @@ export const useCast = () => {
     const submitDetail = async (body: any) => {
         return await useAuthFetch<any>('/api/cast/detail_submit', {body, method: 'put'});
     }
+    const edit = async (body: any) => {
+        return await useAuthFetch<any>('/api/cast/edit', {body, method: 'put'});
+    }
+    const upsertDetail = async (body: any) => {
+        return await useAuthFetch<any>('/api/cast/upsert_detail', {body, method: 'put'});
+    }
     const deleteCast = async (id: number) => {
         return await useAuthFetch<any>('/api/cast/delete', {body:{id}, method: 'patch'});
     }
@@ -83,5 +89,7 @@ export const useCast = () => {
         upsertRemnant,
         closableCast,
         modifyWeightDebris,
+        upsertDetail,
+        edit
     })
 }
