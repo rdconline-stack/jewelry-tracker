@@ -82,6 +82,7 @@ onMounted(() => {
 				</template>
 			</UtilPickStaff>
 			<v-divider></v-divider>
+            <b v-if="entryCategory.isPhotoRequired" class="text-caption font-weight-bold text-deep-orange">{{$t('photoRequired')}}</b>
 			<UtilUploadMulti
 				:no-select="true"
 				@update:uploaded="entrySubmitData.photos.push($event)"
@@ -97,7 +98,7 @@ onMounted(() => {
 			<v-spacer></v-spacer>
 			<v-btn
 				variant="flat"
-				:disabled="!validateSubmit"
+				:disabled="!validateSubmit || (entryCategory.isPhotoRequired && !entrySubmitData.photos.length)"
 				:loading="loading"
 				@click="onSubmit"
 			>{{ $t('submit') }}
