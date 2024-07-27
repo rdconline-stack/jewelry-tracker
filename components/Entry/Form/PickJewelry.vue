@@ -39,7 +39,7 @@ onMounted(() => {
                     :crop="false"
                     @uploaded="$emit('update:photoUrl', $event)"
                 />
-                <b v-if="isPhotoRequired" class="text-caption font-weight-bold text-deep-orange">{{$t('photoRequired')}}</b>
+<!--                <b v-if="isPhotoRequired" class="text-caption font-weight-bold text-deep-orange">{{$t('photoRequired')}}</b>-->
             </div>
             <v-row dense>
                 <v-col>
@@ -100,7 +100,7 @@ onMounted(() => {
                 variant="elevated"
                 :text="$t('addToList')"
                 color="indigo"
-                :disabled="weightSpare < 0 || (isPhotoRequired && !photoUrl)"
+                :disabled="weightSpare < 0"
                 @click.once="$emit('add')"
             ></v-btn>
         </v-card-actions>
