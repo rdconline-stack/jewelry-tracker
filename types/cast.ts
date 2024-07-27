@@ -32,14 +32,14 @@ type Weight = {
 type Wax = {
     type: 'cast' | 'manually' | null
     details: number[];
-    remark: IntRange<0, 100> | null;
+    remark?: IntRange<0, 100> | null;
     photoUrls: string | null;
     weightWax: number | null;
     weightEstimate: number | null;
     note?: string | null;
 }
 export type CastDetail = Jewellery & Util & MaterialLevel & {
-    remark?: number;
+    remark?: IntRange<0, 100> | null;
     entryNumber?: string;
     castId: number;
     status: string;

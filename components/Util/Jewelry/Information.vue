@@ -6,6 +6,7 @@ interface Props {
     showMaterial?: boolean;
     dialogImage?: boolean;
 	hideWeight?: boolean;
+	
 }
 withDefaults(defineProps<Props>(),{
     showMaterial: true,
@@ -29,7 +30,7 @@ withDefaults(defineProps<Props>(),{
             />
         </div>
         <div class="d-flex flex-column align-start ga-1 flex-fill">
-            <div class="font-weight-bold text-indigo">{{ item.jewelryCode }} {{item.code}}</div>
+            <div class="font-weight-bold text-indigo">{{ item.jewelryCode || item.code }} </div>
             <div v-if="item.grade || item.size">{{ $t('grade') }} &{{$t('size')}}៖<strong>{{ item.grade }}-{{ item.size }}</strong></div>
             <div v-if="!hideWeight">{{ $t('weightInit') }}៖ <b>{{ item?.weightInit }}</b> <b v-if="item.initWeight">{{item.initWeight}}</b></div>
             <div v-if="showMaterial">
