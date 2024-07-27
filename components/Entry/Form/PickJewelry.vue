@@ -36,6 +36,7 @@ onMounted(() => {
             <div class="pb-4 d-flex flex-column align-center">
                 <UtilViewUpload
                     :init-view="photoUrl ? useImageUrl(photoUrl, 200, 0): null"
+                    :crop="false"
                     @uploaded="$emit('update:photoUrl', $event)"
                 />
                 <b v-if="isPhotoRequired" class="text-caption font-weight-bold text-deep-orange">{{$t('photoRequired')}}</b>
