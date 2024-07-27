@@ -304,7 +304,7 @@ const actions: GroupAction<ListCast>[] = [
 		}
 	},
 	{
-		devOnly: true,
+		devOnly: false,
 		color: 'warning',
 		icon: '$edit',
 		title: $t('edit') + $t('entry'),
