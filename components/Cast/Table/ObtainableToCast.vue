@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type {Header} from '~/types/type';
-import {calculateDuration, netLevels} from "~/types/util";
+import {calculateDuration, type IntRange, netLevels} from "~/types/util";
+
 
 const prop = defineProps<{
-	selectedItems?: any[]
+	selectedItems?: any[],
+	isEdited?: boolean
 }>();
 const emit = defineEmits<{
 	(e: 'selected', item: any): void
@@ -85,25 +87,42 @@ const filterData = computed(() => {
 	}
 	return filterItems;
 })
+const totalMaterials = ref<{
+	material: string,
+	netLevel: IntRange<0, 100>,
+	quantity: number;
+}[]>([]);
 const fetchItem = async () => {
 	loading.value = true;
 	const data = await useJewelry().listObtainableToCast(filter.value);
 	if (data) {
-		serverItems.value = data
+		serverItems.value = data;
+		const materialObj = serverItems.value?.reduce((obj, currentItem) => {
+			const key = `${currentItem.materialCode}-${currentItem.netLevel}`;
+			if(!obj[key]) {
+				obj[key] = {
+					material: currentItem.materialCode,
+					netLevel: currentItem.netLevel,
+					quantity: 0
+				}
+			}
+			obj[key].quantity += 1;
+			return obj;
+		}, {});
+		totalMaterials.value = Object.keys(materialObj).map(k => materialObj[k]);
 	}
 	loading.value = false
-
+	
 }
+
 const warnDeadlineColor = (count: number) => {
 	if (count > 5) {
 		return 'text-red-darken-4'
 	} else if (count > 3) {
 		return 'text-warning'
-	}
-	else if (count > 2) {
+	} else if (count > 2) {
 		return 'text-amber-darken-3'
-	}
-	else if (count > -1) {
+	} else if (count > -1) {
 		return 'text-amber-darken-1'
 	}
 	return 'text-indigo'
@@ -121,15 +140,19 @@ const disabled = (selected: any) => {
 	}
 	return false
 }
-onMounted(async () => {
-	await fetchItem();
-})
-
 const clearFilter = () => {
 	filter.value.search = null;
 	filter.value.netLevel = null
 	filter.value.materialCode = null
 }
+
+defineExpose({
+	fetchItem
+})
+
+onMounted(async () => {
+	await fetchItem();
+})
 </script>
 
 <template>
@@ -138,7 +161,7 @@ const clearFilter = () => {
 		width="auto"
 		hover
 		:headers="headers"
-		:height="$vuetify.display.height - 160"
+		:height="$vuetify.display.height - 208"
 		:items="filterData"
 		:loading="loading"
 	>
@@ -197,7 +220,7 @@ const clearFilter = () => {
 					append-icon="mdi-restart"
 					@click="clearFilter"
 				/>
-
+			
 			</div>
 			<v-divider></v-divider>
 		</template>
@@ -213,7 +236,7 @@ const clearFilter = () => {
 			{{ index + 1 }}.
 		</template>
 		<template #item.deadline="{value}">
-
+			
 			<UtilDateView
 				:class="warnDeadlineColor(calculateDuration(new Date(value),new Date()).days)"
 				v-if="value"
@@ -261,6 +284,18 @@ const clearFilter = () => {
 				:text="disabled(item) ? $t('picked') : $t('pick')"
 				@click="selectToUse(item)"
 			/>
+		</template>
+		<template #bottom>
+			<div class="pa-3 d-flex flex-row align-center bg-indigo-lighten-5">
+				<div v-for="total in totalMaterials" class="d-flex flex-row align-center overflow-x-hidden">
+					<UtilMaterialView
+						size="small"
+						:code="total.material"
+						:level="total.netLevel"
+					/>
+					<b>x{{ total.quantity }}</b> &nbsp;|&nbsp;
+				</div>
+			</div>
 		</template>
 	</v-data-table-virtual>
 </template>

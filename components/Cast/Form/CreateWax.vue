@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type {EstimateItem, WaxSubmit} from "~/types/cast";
+import type { EstimateItem, WaxSubmit} from "~/types/cast";
 import {useArrayFilter, useArrayFind, useToNumber} from "@vueuse/core";
 import type {IntRange} from "~/types/util";
 
@@ -8,6 +8,7 @@ const prop = defineProps<{
 	materialCode: string;
 	netLevel: IntRange<0, 100>;
 }>();
+const detail = defineModel<any>('detail')
 const emit = defineEmits<{
 	(e: 'off', item: any): void;
 }>();
@@ -110,9 +111,41 @@ const onSubmit = async () => {
 		}
 	}
 }
+const onEdit = async () => {
+	loading.value = true;
+	if (photos.value && photos.value.length > 0) {
+		submitData.value.photoUrls = '';
+		photos.value.forEach(value => {
+			submitData.value.photoUrls += `${value};`
+		})
+	}
+	const res = await useCast().edit({
+		id: detail.value.id,
+		note: submitData.value.note,
+		photoUrls: submitData.value.photoUrls,
+		remark: submitData.value.remark,
+		weightWax: submitData.value.weightWax,
+		weightEstimate: submitData.value.weightEstimate
+	});
+	if (res) {
+		loading.value = false;
+		dialog.value = false;
+		if (!dialog.value) {
+			emit('off', res);
+		}
+	}
+}
 onMounted(() => {
 	estimateComputed();
 	refRemark.value.focus();
+	watchEffect(()=>{
+		if (detail.value){
+			submitData.value.remark = detail.value?.remark;
+			submitData.value.weightWax = detail.value?.weightWax;
+			submitData.value.weightEstimate = detail.value?.weightEstimate;
+			submitData.value.note = detail.value?.note;
+		}
+	})
 })
 </script>
 
@@ -261,11 +294,21 @@ onMounted(() => {
 				/>
 				<v-spacer/>
 				<v-btn
+					v-if="!detail"
 					:loading="loading"
 					:disabled="loading"
 					variant="flat"
 					:text="$t('submit')"
 					@click="onSubmit"
+				/>
+				<v-btn
+					v-if="detail"
+					:loading="loading"
+					:disabled="loading"
+					variant="flat"
+					color="warning"
+					:text="$t('edit')"
+					@click="onEdit"
 				/>
 			</v-card-actions>
 		</v-card>
