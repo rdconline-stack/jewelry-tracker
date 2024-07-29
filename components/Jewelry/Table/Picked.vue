@@ -48,14 +48,14 @@ const totalWeightJeweller = computed(() => {
 	<v-data-table-virtual
 		no-filter
 		class="fill-height"
-
+		hover
 		:headers="headers"
 		:height="$vuetify.display.height - (minusHeight || 180)"
 		:items="<any[]>entryDetails || []"
 	>
 		<template #headers></template>
 		<template #top>
-			<div class="pa-3 bg-indigo-lighten-4 d-flex flex-row justify-space-between align-center">
+			<div class="pa-3 bg-indigo-lighten-4 d-flex flex-row justify-space-between align-center pr-5">
 				<v-badge
 					:content="entryDetails?.length"
 					color="primary"
@@ -82,7 +82,7 @@ const totalWeightJeweller = computed(() => {
 			<v-divider></v-divider>
 		</template>
 		<template #item.index="{index}">
-			{{ index + 1 }}.
+			<b>{{ index + 1 }}.</b>
 		</template>
 		<template #item.code="{item}">
 			<v-sheet width="180">

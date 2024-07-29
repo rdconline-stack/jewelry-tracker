@@ -6,13 +6,16 @@ const emit = defineEmits([
     'update:weightJeweller',
     'update:note'
 ]);
-const props = defineProps<{
-    item: any,
-    weightJeweller: number | string,
-    isPhotoRequired?: boolean,
-    photoUrl: string,
-    note: string
-}>();
+const props = withDefaults(defineProps<{
+	title?: string,
+	item: any,
+	weightJeweller: number | string,
+	isPhotoRequired?: boolean,
+	photoUrl: string,
+	note: string
+}>(), {
+	title: ''
+});
 const inputWeightJeweller: any = ref(null);
 const weightSpare = computed(() => {
     return ((props.item?.weightInit - props.weightJeweller) || 0);
@@ -28,9 +31,12 @@ onMounted(() => {
 <template>
     <v-card width="350">
         <v-card-title
-            v-text="item.jewelryCode"
             class="text-body-2"
-        ></v-card-title>
+        >
+	        <span>{{title}}</span>
+	        &nbsp;
+	        <b>{{item.jewelryCode}}</b> ?
+        </v-card-title>
         <v-divider></v-divider>
         <v-card-text class="pa-4">
             <div class="pb-4 d-flex flex-column align-center">
