@@ -1,5 +1,7 @@
 {
   "en": {
+    "inventory": "Inventory",
+    "clearImage": "Clear image",
     "editEntry": "Edit entry",
     "addMoreJewelry": "Add more jewelry",
     "addMorePhoto": "Add more photo",
@@ -279,6 +281,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "inventory": "ស្តុក",
+    "clearImage": "សម្អាតរូប",
     "editEntry": "កែប្រែកញ្ចប់",
     "addMoreJewelry": "បន្ថែមគ្រឿង",
     "addMorePhoto": "បន្ថែមរូប",

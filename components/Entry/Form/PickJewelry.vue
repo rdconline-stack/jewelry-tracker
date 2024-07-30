@@ -79,6 +79,7 @@ onMounted(() => {
                 @update:model-value="$emit('update:weightJeweller', $event)"
                 :error-messages="weightSpare < 0 ? `${$t('cannotBeGreaterThan')} ${item?.weightInit}`: ''"
                 @focusin="$event.target.select()"
+                @keydown.enter="emit('add')"
             ></v-text-field>
             <v-textarea
                 :label="$t('note')"

@@ -260,7 +260,8 @@ onMounted(() => {
 									/>
 								</v-responsive>
 								<v-sheet border="border" rounded
-								         class="border-dashed flex-fill d-flex flex-row align-center ga-1 pa-1">
+								         class="border-dashed flex-fill d-flex flex-row align-center ga-1 pa-1 justify-space-between"
+								>
 									<UtilPhotos :src="editData.photos">
 										<template #action="{url}" v-if="entryFormData.isDeletable">
 											<div>
@@ -276,41 +277,52 @@ onMounted(() => {
 										</template>
 										<template #hover v-if="entryFormData.isDeletable">
 											<div class="d-flex justify-center align-center fill-height">
-												<v-btn color="info" variant="tonal" icon="$edit"
-												       density="comfortable"></v-btn>
+												<v-btn
+													color="info"
+													variant="tonal"
+													icon="$edit"
+													density="comfortable"
+												></v-btn>
 											</div>
 										</template>
 									</UtilPhotos>
 									<template v-if="entryFormData.isDeletable">
-										<v-btn variant="tonal" append-icon="mdi-plus">
-											{{ $t('addMorePhoto') }}
-											<v-dialog activator="parent" max-width="340">
-												<template v-slot:default>
-													<UtilUploadMulti
-														:no-select="true"
-														@update:uploaded="(arg: any) => {
+										<v-btn-group>
+											<v-btn
+												variant="tonal"
+												append-icon="mdi-image-edit-outline"
+											>
+												<b>{{ $t('addMorePhoto') }}</b>
+												<v-dialog activator="parent" max-width="340">
+													<template v-slot:default>
+														<UtilUploadMulti
+															:no-select="true"
+															@update:uploaded="(arg: any) => {
                                                                     editData.photos.push(arg);
                                                                     editData.inputChanged = true;
                                                                 }"
-														@update:remove="onRemovePhoto"
-													/>
-												</template>
-											</v-dialog>
-										</v-btn>
-										<v-btn
-											icon="$loading"
-											color="secondary"
-											variant="text"
-											@click="setEditData"
-											:disabled="!editData.inputChanged"
-										></v-btn>
+															@update:remove="onRemovePhoto"
+														/>
+													</template>
+												</v-dialog>
+											</v-btn>
+											<v-btn
+												append-icon="mdi-image-remove"
+												color="info"
+												variant="tonal"
+												@click="setEditData"
+												:disabled="!editData.inputChanged"
+											>
+												<b class="text-caption">{{ $t('clearImage') }}</b>
+											</v-btn>
+										</v-btn-group>
 									</template>
 								</v-sheet>
 								<v-sheet class="pr-2">
-									<v-btn-group  divided border>
+									<v-btn-group divided border>
 										<v-btn
 											prepend-icon="mdi-delete-empty"
-											variant="elevated"
+											variant="tonal"
 											color="error"
 											v-if="entryFormData.isDeletable"
 										>
@@ -327,7 +339,8 @@ onMounted(() => {
 											</v-dialog>
 										</v-btn>
 										<v-btn
-											color="warning"
+											variant="flat"
+											color="indigo"
 											prepend-icon="mdi-note-edit-outline"
 											:disabled="!editData.inputChanged"
 											v-if="entryFormData.isDeletable"
@@ -338,7 +351,7 @@ onMounted(() => {
 									</v-btn-group>
 								</v-sheet>
 							</div>
-							
+						
 						</template>
 					</JewelryTablePicked>
 					<v-overlay
