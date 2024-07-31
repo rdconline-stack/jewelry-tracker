@@ -29,7 +29,7 @@ export default defineNuxtPlugin((nuxtApp) => {
             }
         },
         icons: {
-            defaultSet: 'mdi'
+            defaultSet: 'mdi',
         },
         blueprint: md2,
     })

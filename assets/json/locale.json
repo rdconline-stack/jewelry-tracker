@@ -1,5 +1,11 @@
 {
   "en": {
+    "createNewStock": "Create new stock",
+    "inventory": "Inventory",
+    "clearImage": "Clear image",
+    "editEntry": "Edit entry",
+    "addMoreJewelry": "Add more jewelry",
+    "addMorePhoto": "Add more photo",
     "askRemoveFromCast": "Ask remove from cast",
     "askAddIntoCast": "Ask add into cast",
     "notSetYet": "Not set yet",
@@ -276,6 +282,12 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "createNewStock": "បង្កើតស្តុកថ្មី",
+    "inventory": "ស្តុក",
+    "clearImage": "សម្អាតរូប",
+    "editEntry": "កែប្រែកញ្ចប់",
+    "addMoreJewelry": "បន្ថែមគ្រឿង",
+    "addMorePhoto": "បន្ថែមរូប",
     "askRemoveFromCast": "បញ្ជាក់ដកចេញពីពុម្ភ",
     "askAddIntoCast": "បញ្ជាក់បន្ថែមទៅលើពុម្ភ",
     "notSetYet": "មិនទាន់កំណត់",

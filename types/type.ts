@@ -26,8 +26,8 @@ export type Util = {
     createdAt: string;
     updatedBy?: number | null;
     updatedAt?: string | null;
-    createdByProfile?: Profile;
-    updatedByProfile?: Profile;
+    createdByProfile?: Profile | null;
+    updatedByProfile?: Profile | null;
 };
 export type Customer = {
     customerGroup: string;
