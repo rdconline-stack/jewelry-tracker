@@ -285,7 +285,17 @@ defineExpose({
 			{{ index + 1 }}.
 		</template>
 		<template #item.status="{item}">
-			<div v-if="!item.isFrozen">
+            <v-chip
+                size="small"
+                class="font-weight-bold"
+                v-if="item.isDeleted"
+                append-icon="mdi-account-clock-outline"
+                variant="outlined"
+                color="error"
+                label
+                :text="$t('removed')"
+            ></v-chip>
+			<div v-else-if="!item.isFrozen">
 				<v-chip
 					size="small"
 					class="font-weight-bold"
