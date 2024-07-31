@@ -1,7 +1,7 @@
 import type {Util} from "~/types/type";
 import type {IntRange} from "~/types/util";
 
-type InventoryType = {
+export type InventoryType = {
     id: number,
     title: string,
     color: string,
@@ -9,9 +9,10 @@ type InventoryType = {
     weightStrict?: boolean;
     quantityStrict?: boolean;
 }
-type InventoryCategory = {
+export type InventoryCategory = {
+    id: number;
     title: string,
-    color: string,
+    color?: string,
     description?: string;
     typeId?: number;
 }

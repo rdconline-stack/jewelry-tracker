@@ -1,5 +1,6 @@
 {
   "en": {
+    "createNewStock": "Create new stock",
     "inventory": "Inventory",
     "clearImage": "Clear image",
     "editEntry": "Edit entry",
@@ -281,6 +282,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "createNewStock": "បង្កើតស្តុកថ្មី",
     "inventory": "ស្តុក",
     "clearImage": "សម្អាតរូប",
     "editEntry": "កែប្រែកញ្ចប់",
