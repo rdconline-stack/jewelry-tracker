@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type {Pagination} from "~/types/pagination";
-import {JewelryRecords} from "#components";
 
 const filter = inject<any>('filter');
 const serverItems = ref<any[]>([])
@@ -10,11 +9,16 @@ const serverLimit = ref<number>(30);
 const serverTotalRecord = ref<number>(0);
 const serverSummary = ref<any>({});
 const loading = ref(false);
-const dialog = ref(false)
-const componentType = shallowRef();
-const timeline = () => {
-	componentType.value = JewelryRecords;
-	dialog.value = true
+const routeDocument = (selectedId: number) => {
+	debugger
+	if (selectedId) {
+		navigateTo({
+			name: 'jewelry-document-id',
+			params: {
+				id: selectedId
+			}
+		})
+	}
 }
 const fetchData = async () => {
 	loading.value = true;
@@ -58,7 +62,6 @@ defineExpose({
 </script>
 
 <template>
-
 	<v-sheet>
 		<v-data-iterator
 			:items="serverItems"
@@ -119,11 +122,13 @@ defineExpose({
 											:dialog="true"
 										/>
 										<v-card-actions>
-											<div @click="timeline" class="cursor-pointer">{{ item.raw.code }}</div>
+											<div @click="routeDocument(item.raw.id)" class="cursor-pointer">
+												{{ item.raw.code }}
+											</div>
 											<v-spacer></v-spacer>
 											<div>
 												<UtilMaterialView :code="item.raw.materialCode"
-																  :level="item.raw.netLevel"/>
+												                  :level="item.raw.netLevel"/>
 											</div>
 										</v-card-actions>
 									</v-card>
@@ -155,12 +160,12 @@ defineExpose({
 						rounded
 						@click="movePage(false)"
 					></v-btn>
-
+					
 					<div class="mx-2 text-caption">
 						{{ $t('pageNumber') }} {{ serverPagination?.page }} - {{ serverPagination?.totalPage }} of
 						{{ serverTotalRecord }}
 					</div>
-
+					
 					<v-btn
 						:disabled="serverPagination?.page === serverPagination?.totalPage"
 						density="comfortable"
@@ -173,13 +178,6 @@ defineExpose({
 			</template>
 		</v-data-iterator>
 	</v-sheet>
-	<v-dialog
-		width="auto"
-		v-model="dialog"
-
-	>
-		<component :is="componentType"/>
-	</v-dialog>
 
 </template>
 
