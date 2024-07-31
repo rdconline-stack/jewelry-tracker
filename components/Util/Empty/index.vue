@@ -6,9 +6,11 @@ withDefaults(defineProps<{
 	size?: number;
 	width?:number;
     opacity?: number;
+	height?: number
 }>() , {
 	size: 200,
 	width: 250,
+	height: 250,
 	title: '',
     text: '',
     opacity: 100
@@ -17,6 +19,7 @@ withDefaults(defineProps<{
 
 <template>
     <v-empty-state
+	    :height
 	    class="primary cursor-help ma-0 pa-0 pb-3 indigo"
         :class="`opacity-${opacity}`"
         :size="size"

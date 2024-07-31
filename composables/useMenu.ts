@@ -37,6 +37,12 @@ export const useMenu = () => {
             devOnly: false
         },
         {
+            title: $t('inventory'),
+            icon: 'mdi-storefront',
+            link: '/inventory',
+            devOnly: true
+        },
+        {
             title: $t('report'),
             icon: 'mdi-chart-bar-stacked',
             link: '/report',
