@@ -37,7 +37,7 @@ type InventoryItem = {
     quantity: number;
     weight: number;
     materialCode?: string | null;
-    netLevel?: IntRange<1, 100> | null,
+    netLevel?: IntRange<1, 101> | null,
     description?: string | null;
 }
 export type Product = InventoryItem & Util;
