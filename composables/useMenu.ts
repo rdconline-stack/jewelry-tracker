@@ -43,17 +43,18 @@ export const useMenu = () => {
             devOnly: true
         },
         {
+            title: $t('POS'),
+            icon: 'mdi-ticket-percent-outline',
+            link: '/pos',
+            devOnly: true
+        },
+        {
             title: $t('report'),
             icon: 'mdi-chart-bar-stacked',
             link: '/report',
             devOnly: true
         },
-        // {
-        //     title: 'Test-Lab',
-        //     icon: 'mdi-hand-coin',
-        //     link: '/test',
-        //     devOnly: true
-        // },
+
         {
             title: $t('setting'),
             icon: 'mdi-cogs',

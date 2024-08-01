@@ -15,6 +15,8 @@ const submitData = ref({
 	title: null,
 	materialCode: null,
 	netLevel: null,
+	quantity: 0,
+	weight: 0,
 	description: null
 });
 const submit = async () => {
@@ -101,6 +103,30 @@ const submit = async () => {
 								v => v > 0 || $t('cannotSmallerThan') + '1',
 								v => v <= 100 || $t('cannotBiggerThan') + '100'
 							]"
+						/>
+					</v-col>
+				</v-row>
+				<v-row dense>
+					<v-col cols="6">
+						<v-text-field
+							suffix="pcs"
+							variant="outlined"
+							:label="$t('quantity')"
+							type="number"
+							hide-spin-buttons
+							v-model="submitData.quantity"
+							@focusin="$event.target.select()"
+						/>
+					</v-col>
+					<v-col cols="6">
+						<v-text-field
+							suffix="Tl"
+							variant="outlined"
+							:label="$t('weight')"
+							type="number"
+							hide-spin-buttons
+							v-model="submitData.weight"
+							@focusin="$event.target.select()"
 						/>
 					</v-col>
 				</v-row>

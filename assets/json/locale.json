@@ -1,5 +1,10 @@
 {
   "en": {
+    "invoiceNumber": "Invoice Number",
+    "importIntoStock": "Import into stock",
+    "editStock": "Edit stock",
+    "editStockInfo": "Edit stock information",
+    "stockInformation": "Stock Information",
     "createNewStock": "Create new stock",
     "inventory": "Inventory",
     "clearImage": "Clear image",
@@ -282,6 +287,10 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "invoiceNumber": "លេខវិក្កយបត្រ",
+    "importIntoStock": "ទិញស្តុកចូល",
+    "editStock": "កែប្រែស្តុក",
+    "stockInformation": "ពត៏មានស្តុក",
     "createNewStock": "បង្កើតស្តុកថ្មី",
     "inventory": "ស្តុក",
     "clearImage": "សម្អាតរូប",

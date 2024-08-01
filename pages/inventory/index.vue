@@ -37,18 +37,18 @@ const activeFormStock = () => {
 	dialog.value = true;
 }
 const closeDialog = (event: any) => {
-	if (event){
+	if (event) {
 		fetchItem();
 	}
 	dialog.value = false
 }
 const detail = (selectedId: number) => {
-  navigateTo({
-	  name: 'inventory-info-id',
-	  params:{
-		  id: selectedId
-	  }
-  })
+	navigateTo({
+		name: 'inventory-info-id',
+		params: {
+			id: selectedId
+		}
+	})
 }
 onMounted(async () => {
 	await useInventory().category();
@@ -133,7 +133,7 @@ onMounted(async () => {
 											</v-chip>
 										</InventoryUtilType>
 									</div>
-									<v-row  dense>
+									<v-row dense>
 										<v-col
 											@click="detail(item.raw.id)"
 											class="cursor-pointer"
@@ -172,9 +172,10 @@ onMounted(async () => {
 								<v-card-actions>
 									<div>{{ $t('weight') }}:<b class="text-deep-orange-darken-3">{{
 											item.raw.weight
-										}}</b></div>
+										}} Tl</b></div>
 									<v-spacer/>
-									<div>{{ $t('quantity') }}:<b class="text-indigo">x{{ item.raw.quantity }}</b></div>
+									<div> {{ $t('quantity') }}:<b class="text-indigo"> x{{ item.raw.quantity }} pcs</b>
+									</div>
 								</v-card-actions>
 							</v-card>
 						</v-hover>
