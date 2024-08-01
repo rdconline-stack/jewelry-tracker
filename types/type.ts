@@ -90,10 +90,10 @@ export type MaterialLevel ={
 }
 export type Profile = {
     coverbackground: string | null;
-    dob: string | null;
+    dob?: string | null;
     firstname: string| null
     lastname: string | null
-    nid: string | null;
-    phones:string[] | null
-    sex: string | null
+    nid?: string | null;
+    phones?:string[] | null
+    sex?: string | null
 }

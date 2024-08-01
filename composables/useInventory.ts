@@ -3,7 +3,7 @@ import type {InventoryCategory, InventoryType, Product} from "~/types/inventory"
 export const useInventory = () => {
     const category = async () => {
         const categories = useState<any>('inventoryCategories');
-        const categoryMap = useState<any>('categoryMapInventoryProduct', ()=> {
+        const categoryMap = useState<any>('categoryMapInventoryProduct', () => {
             return {}
         });
         categories.value = await useAuthFetch<InventoryCategory[]>(
@@ -17,7 +17,7 @@ export const useInventory = () => {
     }
     const type = async () => {
         const types = useState<any>('inventoryTypes');
-        const typeMap = useState<any>('typeMapInventoryProduct',()=>{
+        const typeMap = useState<any>('typeMapInventoryProduct', () => {
             return {}
         });
         types.value = await useAuthFetch<InventoryType[]>(
@@ -36,12 +36,47 @@ export const useInventory = () => {
         );
     }
     const add = async (body: any) => {
-        return await useAuthFetch<any>('/api/inventory/item/create', {body, method: 'post'});
+        return await useAuthFetch<any>(
+            '/api/inventory/item/create',
+            {body, method: 'post'}
+        );
+    };
+    const findById = async (filter: { id: number }): Promise<any> => {
+        return await useAuthFetch<any>(
+            '/api/inventory/item/find_by_id',
+            {
+                params: filter
+            }
+        );
+    };
+    const movementById = async (filter: { id: number }): Promise<any> => {
+        return await useAuthFetch<any>(
+            '/api/inventory/item/movement_by_id',
+            {
+                params: filter
+            }
+        );
+    };
+    const edit = async (body: any) => {
+        return await useAuthFetch<any>(
+            '/api/inventory/item/edit',
+            {body, method: 'put'}
+        );
+    }
+    const importStock = async (body: any) => {
+        return await useAuthFetch<any>(
+            '/api/inventory/item/import',
+            {body, method: 'put'}
+        );
     };
     return {
         add,
         category,
         type,
-        list
+        list,
+        findById,
+        edit,
+        importStock,
+        movementById
     }
 }
