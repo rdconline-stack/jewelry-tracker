@@ -1,5 +1,8 @@
 {
   "en": {
+    "unitDetail": "Unit detail",
+    "laborCost": "Labor cost",
+    "noCustomer": "No customer",
     "invoiceNumber": "Invoice Number",
     "importIntoStock": "Import into stock",
     "editStock": "Edit stock",
@@ -287,6 +290,9 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "unitDetail": "លំអិតខ្នាត",
+    "laborCost": "តម្លៃឈ្នួល",
+    "noCustomer": "មិនទាន់មានអតិថិជន",
     "invoiceNumber": "លេខវិក្កយបត្រ",
     "importIntoStock": "ទិញស្តុកចូល",
     "editStock": "កែប្រែស្តុក",

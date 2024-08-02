@@ -14,10 +14,9 @@ const eventAndProp = shallowRef({
 })
 const fetchItem = async () => {
 	loading.value = true;
-	const data = await useInventory().list(filter.value);
-	if (data) {
-		items.value = data;
-		itemPerPage.value = items.value?.length
+	const {records, pagination} = await useInventory().list(filter.value);
+	if (records) {
+		items.value = records;
 	}
 	loading.value = false;
 }
@@ -135,14 +134,14 @@ onMounted(async () => {
 									</div>
 									<v-row dense>
 										<v-col
-											@click="detail(item.raw.id)"
+											@click="detail(item.raw.itemId)"
 											class="cursor-pointer"
 										>
 											<InventoryUtilCategory
 												:id="<number>item.raw.categoryId"
 												#default="{title,color}"
 											>
-												<span :class="`text-${color}`" class="font-weight-bold">
+												<span >
 													{{ title }}
 												</span>
 											</InventoryUtilCategory>
@@ -160,7 +159,7 @@ onMounted(async () => {
 										</v-col>
 										<v-col cols="4">
 											<UtilImage
-												:src="item.raw.avatarUrl"
+												:src="item.raw.avatarUrl || ''"
 												:border="false"
 												:width="95"
 												:height="95"
