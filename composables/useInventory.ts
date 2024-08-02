@@ -1,4 +1,5 @@
-import type {InventoryCategory, InventoryType, Product} from "~/types/inventory";
+import type {InventoryCategory, InventoryType} from "~/types/inventory";
+import type {PaginatedData} from "~/types/pagination";
 
 export const useInventory = () => {
     const category = async () => {
@@ -30,15 +31,15 @@ export const useInventory = () => {
         return types.value;
     }
     const list = async (filter: any) => {
-        return await useAuthFetch<Product[]>(
+        return await useAuthFetch<PaginatedData<any>[]>(
             '/api/inventory/item/list',
             {key: 'inventory', params: filter}
         );
     }
-    const add = async (body: any) => {
+    const upsert = async (body: any) => {
         return await useAuthFetch<any>(
-            '/api/inventory/item/create',
-            {body, method: 'post'}
+            '/api/inventory/item/upsert',
+            {body, method: 'put'}
         );
     };
     const findById = async (filter: { id: number }): Promise<any> => {
@@ -49,7 +50,7 @@ export const useInventory = () => {
             }
         );
     };
-    const movementById = async (filter: { id: number }): Promise<any> => {
+    const movementById = async (filter: any): Promise<any> => {
         return await useAuthFetch<any>(
             '/api/inventory/item/movement_by_id',
             {
@@ -70,7 +71,7 @@ export const useInventory = () => {
         );
     };
     return {
-        add,
+        upsert,
         category,
         type,
         list,

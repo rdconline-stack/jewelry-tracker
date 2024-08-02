@@ -18,15 +18,15 @@ export type InventoryCategory = {
 }
 export type InventoryMovement = {
     id: number,
-    status: 'Imported' | 'Exported' | 'POS',
+    movementType: string,
     invoiceNumber: string | null,
-    photoUrls: string | null,
+    avatarUrl: string | null,
     quantity: number,
     weight: number,
-    description?: string | null
+    movementDescription?: string | null
 } & Util;
 type InventoryItem = {
-    id: number;
+    itemId: number;
     typeId: number | null;
     categoryId: number | null;
     title: string;

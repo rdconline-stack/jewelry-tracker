@@ -18,13 +18,11 @@ const submitData = ref({
 	title: null,
 	materialCode: null,
 	netLevel: null,
-	quantity: 0,
-	weight: 0,
 	description: null
 });
 const submit = async () => {
 	loading.value = true;
-	await useInventory().edit(submitData.value);
+	await useInventory().upsert(submitData.value);
 	isEdit.value = !isEdit.value
 	loading.value = false;
 }
@@ -40,8 +38,6 @@ const fetchInfo = async () => {
 		submitData.value.categoryId = data.categoryId;
 		submitData.value.materialCode = data.materialCode;
 		submitData.value.netLevel = data.netLevel;
-		submitData.value.quantity = data.quantity;
-		submitData.value.weight = data.weight;
 		submitData.value.description = data.description;
 	}
 	loading.value = false
@@ -94,7 +90,7 @@ onMounted(async () => {
 			<v-card-text class="pa-2">
 				<div class="d-flex flex-row justify-center align-center pb-4">
 					<UtilViewUpload
-						:init-view="submitData.avatarUrl"
+						:init-view="useImageUrl(submitData.avatarUrl || '', 200, 0)"
 						@uploaded="args => {
 						submitData.avatarUrl= args;
 					}"
@@ -166,32 +162,32 @@ onMounted(async () => {
 						/>
 					</v-col>
 				</v-row>
-				<v-row dense>
-					<v-col cols="6">
-						<v-text-field
-							readonly
-							suffix="pcs"
-							variant="outlined"
-							:label="$t('quantity')"
-							type="number"
-							hide-spin-buttons
-							v-model="submitData.quantity"
-							@focusin="$event.target.select()"
-						/>
-					</v-col>
-					<v-col cols="6">
-						<v-text-field
-							readonly
-							suffix="Tl"
-							variant="outlined"
-							:label="$t('weight')"
-							type="number"
-							hide-spin-buttons
-							v-model="submitData.weight"
-							@focusin="$event.target.select()"
-						/>
-					</v-col>
-				</v-row>
+<!--				<v-row dense>-->
+<!--					<v-col cols="6">-->
+<!--						<v-text-field-->
+<!--							readonly-->
+<!--							suffix="pcs"-->
+<!--							variant="outlined"-->
+<!--							:label="$t('quantity')"-->
+<!--							type="number"-->
+<!--							hide-spin-buttons-->
+<!--							v-model="submitData.quantity"-->
+<!--							@focusin="$event.target.select()"-->
+<!--						/>-->
+<!--					</v-col>-->
+<!--					<v-col cols="6">-->
+<!--						<v-text-field-->
+<!--							readonly-->
+<!--							suffix="Tl"-->
+<!--							variant="outlined"-->
+<!--							:label="$t('weight')"-->
+<!--							type="number"-->
+<!--							hide-spin-buttons-->
+<!--							v-model="submitData.weight"-->
+<!--							@focusin="$event.target.select()"-->
+<!--						/>-->
+<!--					</v-col>-->
+<!--				</v-row>-->
 				<v-sheet height="10"></v-sheet>
 				<v-textarea
 					:readonly="!isEdit"

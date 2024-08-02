@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type {Header} from "~/types/type";
 import type {InventoryMovement} from "~/types/inventory";
+import type {Pagination} from "~/types/pagination";
 
 const prop = withDefaults(defineProps<{
 	id: number;
@@ -9,7 +10,8 @@ const prop = withDefaults(defineProps<{
 	minusHeight: 170
 });
 const loading = ref(false);
-const serverItems = ref<InventoryMovement[]>()
+const serverItems = ref<InventoryMovement[]>();
+const serverPagination = ref<Pagination>()
 const headers = ref<Header[]>([
 	{
 		title: $t('index'),
@@ -19,14 +21,14 @@ const headers = ref<Header[]>([
 	},
 	{
 		title: $t('status'),
-		key: 'status',
+		key: 'movementType',
 		sortable: false,
 	},
-	{
-		title: $t('invoiceNumber'),
-		key: 'invoiceNumber',
-		sortable: false
-	},
+	// {
+	// 	title: $t('invoiceNumber'),
+	// 	key: 'invoiceNumber',
+	// 	sortable: false
+	// },
 	{
 		title: $t('weight') + '(Tl)',
 		key: 'weight',
@@ -39,7 +41,7 @@ const headers = ref<Header[]>([
 	},
 	{
 		title: $t('remark'),
-		key: 'description',
+		key: 'movementDescription',
 		sortable: false,
 		width: 250
 	},
@@ -60,21 +62,30 @@ const headers = ref<Header[]>([
 ])
 const fetchItem = async () => {
 	loading.value = true;
-	const data = await useInventory().movementById({
-		id: prop.id
+	const {records, pagination} = await useInventory().movementById({
+		itemId: prop.id,
+		branchId: 'H18'
 	})
-	if (data) {
-		serverItems.value = data;
+	if (records) {
+		serverItems.value = records;
+	}
+	if (pagination) {
+		serverPagination.value = pagination;
 	}
 	loading.value = false
 };
-const colorStatus = (status: 'Imported' | 'POS' | 'Exported') => {
-	if (status === 'POS'){
-		return 'success'
-	}else if(status === 'Imported'){
-		return 'primary'
+const colorStatus = (status: 'import' | 'point_of_sale' | 'export') => {
+	if (status === 'import') {
+		return {color:'warning', icon: 'mdi-arrow-down'}
+	} else if (status === 'point_of_sale') {
+		return {color: 'primary', icon: 'mdi-ticket-percent-outline'}
+	}else if (status === 'export') {
+		return {color:'error', icon: 'mdi-arrow'}
 	}
-	return ''
+	return {
+		color: '',
+		icon: ''
+	}
 }
 defineExpose({
 	fetchItem
@@ -113,8 +124,14 @@ onMounted(() => {
 		<template #loading>
 			<v-skeleton-loader type="list-item-two-line@2"/>
 		</template>
-		<template #item.status="{value}">
-			<v-chip size="small" class="font-weight-bold" :color="colorStatus(value)">
+		<template #item.movementType="{value}">
+			<v-chip
+				size="small"
+				variant="tonal"
+				class="font-weight-bold text-capitalize"
+				:color="colorStatus(value).color"
+				:prepend-icon="colorStatus(value).icon"
+			>
 				{{ value }}
 			</v-chip>
 		</template>
@@ -124,7 +141,7 @@ onMounted(() => {
 				class="my-1"
 				:width="200"
 				:height="60"
-				:note="value"
+				:note="value || ''"
 			/>
 		</template>
 		<template #item.createdByProfile="{value}">

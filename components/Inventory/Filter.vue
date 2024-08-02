@@ -3,7 +3,8 @@ const emit =  defineEmits<{
 	(e: 'filter', filter: any): void;
 }>();
 const filter = ref<any>({
-	search: null
+	search: null,
+	branchId: 'H18'
 })
 </script>
 

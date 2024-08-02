@@ -9,10 +9,12 @@ const title = ref('importIntoStock');
 const icon = ref('mdi-arrow-down');
 const loading = ref(false);
 const form = ref(false);
+
 const submitData = ref({
-	id: prop.id,
+	itemId: prop.id,
+	branchId: 'H18',
 	photoUrls: null,
-	invoiceNumber: null,
+	movementType: 'import',
 	quantity: null,
 	weight: null,
 	description: null
@@ -45,11 +47,6 @@ const submit = async () => {
 					}"
 					/>
 				</div>
-				<v-text-field
-					:label="$t('invoiceNumber')"
-					variant="outlined"
-					v-model="submitData.invoiceNumber"
-				/>
 				<v-row class="pb-5" dense no-gutters>
 					<v-col>
 						<v-text-field

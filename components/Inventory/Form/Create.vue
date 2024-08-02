@@ -11,17 +11,16 @@ const materials = useState<any>('materials');
 const submitData = ref({
 	categoryId: null,
 	avatarUrl: null,
+	color: null,
 	code: null,
 	title: null,
 	materialCode: null,
 	netLevel: null,
-	quantity: 0,
-	weight: 0,
 	description: null
 });
 const submit = async () => {
 	loading.value = true;
-	const res = await useInventory().add(submitData.value);
+	const res = await useInventory().upsert(submitData.value);
 	if (res){
 		emit('close', res);
 	}
@@ -106,30 +105,30 @@ const submit = async () => {
 						/>
 					</v-col>
 				</v-row>
-				<v-row dense>
-					<v-col cols="6">
-						<v-text-field
-							suffix="pcs"
-							variant="outlined"
-							:label="$t('quantity')"
-							type="number"
-							hide-spin-buttons
-							v-model="submitData.quantity"
-							@focusin="$event.target.select()"
-						/>
-					</v-col>
-					<v-col cols="6">
-						<v-text-field
-							suffix="Tl"
-							variant="outlined"
-							:label="$t('weight')"
-							type="number"
-							hide-spin-buttons
-							v-model="submitData.weight"
-							@focusin="$event.target.select()"
-						/>
-					</v-col>
-				</v-row>
+<!--				<v-row dense>-->
+<!--					<v-col cols="6">-->
+<!--						<v-text-field-->
+<!--							suffix="pcs"-->
+<!--							variant="outlined"-->
+<!--							:label="$t('quantity')"-->
+<!--							type="number"-->
+<!--							hide-spin-buttons-->
+<!--							v-model="submitData.quantity"-->
+<!--							@focusin="$event.target.select()"-->
+<!--						/>-->
+<!--					</v-col>-->
+<!--					<v-col cols="6">-->
+<!--						<v-text-field-->
+<!--							suffix="Tl"-->
+<!--							variant="outlined"-->
+<!--							:label="$t('weight')"-->
+<!--							type="number"-->
+<!--							hide-spin-buttons-->
+<!--							v-model="submitData.weight"-->
+<!--							@focusin="$event.target.select()"-->
+<!--						/>-->
+<!--					</v-col>-->
+<!--				</v-row>-->
 				<v-sheet height="10"></v-sheet>
 				<v-textarea
 					variant="outlined"
