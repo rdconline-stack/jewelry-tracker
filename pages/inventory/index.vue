@@ -104,7 +104,7 @@ onMounted(async () => {
 			</v-sheet>
 		</template>
 		<template #default="{items}">
-			<v-sheet :height="$vuetify.display.height - 129" class="bg-grey-lighten-5">
+			<v-sheet :height="$vuetify.display.height - 121" class="bg-grey-lighten-4">
 				<v-row no-gutters class="pa-1">
 					<v-col cols="2" v-for="item in items" class="pr-1 pb-1">
 						<v-hover #default="{props, isHovering}">
@@ -139,11 +139,11 @@ onMounted(async () => {
 										>
 											<InventoryUtilCategory
 												:id="<number>item.raw.categoryId"
-												#default="{title,color}"
+												#default="{title}"
 											>
-												<span >
+												<b>
 													{{ title }}
-												</span>
+												</b>
 											</InventoryUtilCategory>
 											<span> - {{ item.raw.title }}</span>
 											<div>

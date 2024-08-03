@@ -1,20 +1,25 @@
 <script setup lang="ts">
-import type {ObtainableItem} from "~/types/pos";
 import {POSFormSetItem} from "#components";
+import type {Product} from "~/types/inventory";
+import type {CartItem, MaterialRate} from "~/types/pos";
 
 const items = ref<any[]>([]);
 const dialog = ref(false);
+const materialRates = ref<MaterialRate[]>();
+const currentMaterialRateFound = ref<number>(2450)
 const componentType = shallowRef();
-const cartedItems = ref<ObtainableItem[]>([])
+const cartedItems = ref<CartItem[]>([])
+
 const eventProp = shallowRef({
 	event: {},
 	prop: {}
-})
-const activeSelectedItem = (item: ObtainableItem) => {
+});
+const activeSelectedItem = (item: Product) => {
 	componentType.value = POSFormSetItem;
 	eventProp.value ={
 		prop: {
-			item: item
+			item: item,
+			currentMaterialRate: currentMaterialRateFound.value
 		},
 		event: {
 			close: closeDialog,
@@ -22,12 +27,11 @@ const activeSelectedItem = (item: ObtainableItem) => {
 		}
 	}
 	dialog.value = true
-}
+};
 const closeDialog = () => {
 	dialog.value = false
 }
-const addItem = (selectedItem: ObtainableItem) => {
-	console.log(selectedItem);
+const addItem = (cartItem: CartItem) => {
 	dialog.value = false
 }
 
@@ -39,6 +43,8 @@ const addItem = (selectedItem: ObtainableItem) => {
 			<POSTableObtainable>
 				<template #action="{item}">
 					<v-btn
+						rounded
+						append-icon="mdi-note-plus-outline"
 						:text="$t('pick')"
 						@click="activeSelectedItem(item)"
 					/>

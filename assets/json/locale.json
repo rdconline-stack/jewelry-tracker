@@ -1,5 +1,9 @@
 {
   "en": {
+    "weightSell": "WTSell",
+    "quantitySell": "QTSell",
+    "currentQuantity": "Current quantity",
+    "currentWeight": "Current weight",
     "unitDetail": "Unit detail",
     "laborCost": "Labor cost",
     "noCustomer": "No customer",
@@ -290,6 +294,11 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+
+    "weightSell": "ទម្ងន់លក់",
+    "quantitySell": "ចំនួនលក់",
+    "currentWeight": "ស្តុកទម្ងន់",
+    "currentQuantity": "ស្តុកចំនួន",
     "unitDetail": "លំអិតខ្នាត",
     "laborCost": "តម្លៃឈ្នួល",
     "noCustomer": "មិនទាន់មានអតិថិជន",
@@ -483,7 +492,7 @@
     "updatedAt": "កាលបរិច្ឆេទកែប្រែ",
     "updatedBy": "កែប្រែដោយ",
     "change": "បំរែបំរួល",
-    "early": "មុនប្រតិបត្តិការណ៍",
+    "early": "ដើម",
     "transaction": "ដំណើរការ",
     "stoneAndMaterial": "ត្បូង និងលោហះ",
     "stoneStatus": "ស្ថានភាពត្បូង",

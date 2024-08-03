@@ -23,6 +23,8 @@ export type InventoryMovement = {
     avatarUrl: string | null,
     quantity: number,
     weight: number,
+    earlyQuantity: number,
+    earlyWeight: number,
     movementDescription?: string | null
 } & Util;
 type InventoryItem = {
