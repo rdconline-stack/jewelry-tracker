@@ -15,6 +15,7 @@ const filter = ref<any>({
 			class="pa-3 pr-0"
 		>
 			<v-select
+				density="comfortable"
 				:label="$t('category')"
 				variant="outlined"
 				hide-details
@@ -25,6 +26,7 @@ const filter = ref<any>({
 			class="pa-3"
 		>
 			<v-text-field
+				density="comfortable"
 				:label="$t('search')"
 				hide-details
 				variant="outlined"
