@@ -1,5 +1,13 @@
 {
   "en": {
+    "unitDetail": "Unit detail",
+    "laborCost": "Labor cost",
+    "noCustomer": "No customer",
+    "invoiceNumber": "Invoice Number",
+    "importIntoStock": "Import into stock",
+    "editStock": "Edit stock",
+    "editStockInfo": "Edit stock information",
+    "stockInformation": "Stock Information",
     "createNewStock": "Create new stock",
     "inventory": "Inventory",
     "clearImage": "Clear image",
@@ -282,6 +290,13 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "unitDetail": "លំអិតខ្នាត",
+    "laborCost": "តម្លៃឈ្នួល",
+    "noCustomer": "មិនទាន់មានអតិថិជន",
+    "invoiceNumber": "លេខវិក្កយបត្រ",
+    "importIntoStock": "ទិញស្តុកចូល",
+    "editStock": "កែប្រែស្តុក",
+    "stockInformation": "ពត៏មានស្តុក",
     "createNewStock": "បង្កើតស្តុកថ្មី",
     "inventory": "ស្តុក",
     "clearImage": "សម្អាតរូប",
@@ -533,6 +548,8 @@
     "undefined": "មិនបានកំណត់",
     "progress": "កំពុងដំណើរការ",
     "save": "រក្សាទុក",
+    "backHome": "ត្រលប់ទៅទំព័រដើម",
+    "backToMainSystem": "ទៅ system ដើម",
     "isFrozen": "បានបង្កក",
     "isFinished": "បានបញ្ចប់",
     "freeze": "បង្កក់",

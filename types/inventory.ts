@@ -16,9 +16,17 @@ export type InventoryCategory = {
     description?: string;
     typeId?: number;
 }
-
+export type InventoryMovement = {
+    id: number,
+    movementType: string,
+    invoiceNumber: string | null,
+    avatarUrl: string | null,
+    quantity: number,
+    weight: number,
+    movementDescription?: string | null
+} & Util;
 type InventoryItem = {
-    id: number;
+    itemId: number;
     typeId: number | null;
     categoryId: number | null;
     title: string;
@@ -29,7 +37,7 @@ type InventoryItem = {
     quantity: number;
     weight: number;
     materialCode?: string | null;
-    netLevel?: IntRange<1, 100> | null,
+    netLevel?: IntRange<1, 101> | null,
     description?: string | null;
 }
 export type Product = InventoryItem & Util;

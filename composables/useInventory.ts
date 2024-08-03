@@ -1,9 +1,10 @@
-import type {InventoryCategory, InventoryType, Product} from "~/types/inventory";
+import type {InventoryCategory, InventoryType} from "~/types/inventory";
+import type {PaginatedData} from "~/types/pagination";
 
 export const useInventory = () => {
     const category = async () => {
         const categories = useState<any>('inventoryCategories');
-        const categoryMap = useState<any>('categoryMapInventoryProduct', ()=> {
+        const categoryMap = useState<any>('categoryMapInventoryProduct', () => {
             return {}
         });
         categories.value = await useAuthFetch<InventoryCategory[]>(
@@ -17,7 +18,7 @@ export const useInventory = () => {
     }
     const type = async () => {
         const types = useState<any>('inventoryTypes');
-        const typeMap = useState<any>('typeMapInventoryProduct',()=>{
+        const typeMap = useState<any>('typeMapInventoryProduct', () => {
             return {}
         });
         types.value = await useAuthFetch<InventoryType[]>(
@@ -30,18 +31,53 @@ export const useInventory = () => {
         return types.value;
     }
     const list = async (filter: any) => {
-        return await useAuthFetch<Product[]>(
+        return await useAuthFetch<PaginatedData<any>[]>(
             '/api/inventory/item/list',
             {key: 'inventory', params: filter}
         );
     }
-    const add = async (body: any) => {
-        return await useAuthFetch<any>('/api/inventory/item/create', {body, method: 'post'});
+    const upsert = async (body: any) => {
+        return await useAuthFetch<any>(
+            '/api/inventory/item/upsert',
+            {body, method: 'put'}
+        );
+    };
+    const findById = async (filter: { id: number }): Promise<any> => {
+        return await useAuthFetch<any>(
+            '/api/inventory/item/find_by_id',
+            {
+                params: filter
+            }
+        );
+    };
+    const movementById = async (filter: any): Promise<any> => {
+        return await useAuthFetch<any>(
+            '/api/inventory/item/movement_by_id',
+            {
+                params: filter
+            }
+        );
+    };
+    const edit = async (body: any) => {
+        return await useAuthFetch<any>(
+            '/api/inventory/item/edit',
+            {body, method: 'put'}
+        );
+    }
+    const importStock = async (body: any) => {
+        return await useAuthFetch<any>(
+            '/api/inventory/item/import',
+            {body, method: 'put'}
+        );
     };
     return {
-        add,
+        upsert,
         category,
         type,
-        list
+        list,
+        findById,
+        edit,
+        importStock,
+        movementById
     }
 }

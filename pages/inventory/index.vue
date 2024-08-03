@@ -14,10 +14,9 @@ const eventAndProp = shallowRef({
 })
 const fetchItem = async () => {
 	loading.value = true;
-	const data = await useInventory().list(filter.value);
-	if (data) {
-		items.value = data;
-		itemPerPage.value = items.value?.length
+	const {records, pagination} = await useInventory().list(filter.value);
+	if (records) {
+		items.value = records;
 	}
 	loading.value = false;
 }
@@ -37,18 +36,18 @@ const activeFormStock = () => {
 	dialog.value = true;
 }
 const closeDialog = (event: any) => {
-	if (event){
+	if (event) {
 		fetchItem();
 	}
 	dialog.value = false
 }
 const detail = (selectedId: number) => {
-  navigateTo({
-	  name: 'inventory-info-id',
-	  params:{
-		  id: selectedId
-	  }
-  })
+	navigateTo({
+		name: 'inventory-info-id',
+		params: {
+			id: selectedId
+		}
+	})
 }
 onMounted(async () => {
 	await useInventory().category();
@@ -133,16 +132,16 @@ onMounted(async () => {
 											</v-chip>
 										</InventoryUtilType>
 									</div>
-									<v-row  dense>
+									<v-row dense>
 										<v-col
-											@click="detail(item.raw.id)"
+											@click="detail(item.raw.itemId)"
 											class="cursor-pointer"
 										>
 											<InventoryUtilCategory
 												:id="<number>item.raw.categoryId"
 												#default="{title,color}"
 											>
-												<span :class="`text-${color}`" class="font-weight-bold">
+												<span >
 													{{ title }}
 												</span>
 											</InventoryUtilCategory>
@@ -160,7 +159,7 @@ onMounted(async () => {
 										</v-col>
 										<v-col cols="4">
 											<UtilImage
-												:src="item.raw.avatarUrl"
+												:src="item.raw.avatarUrl || ''"
 												:border="false"
 												:width="95"
 												:height="95"
@@ -172,9 +171,10 @@ onMounted(async () => {
 								<v-card-actions>
 									<div>{{ $t('weight') }}:<b class="text-deep-orange-darken-3">{{
 											item.raw.weight
-										}}</b></div>
+										}} Tl</b></div>
 									<v-spacer/>
-									<div>{{ $t('quantity') }}:<b class="text-indigo">x{{ item.raw.quantity }}</b></div>
+									<div> {{ $t('quantity') }}:<b class="text-indigo"> x{{ item.raw.quantity }} pcs</b>
+									</div>
 								</v-card-actions>
 							</v-card>
 						</v-hover>

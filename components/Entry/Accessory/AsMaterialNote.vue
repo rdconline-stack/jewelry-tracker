@@ -80,10 +80,10 @@ onMounted(async () => {
 				<v-btn
 					:color="color?.addMaterial"
 					:text="$t('add')"
-					append-icon="mdi-arrow-up-box"
+					append-icon="mdi-arrow-right-box"
 					block
 					size="large"
-					variant="elevated"
+					variant="tonal"
 					@click="onDialog(false)"
 				></v-btn>
 			</v-col>
@@ -91,10 +91,10 @@ onMounted(async () => {
 				<v-btn
 					:color="color?.remainMaterial"
 					:text="$t('return')"
-					append-icon="mdi-arrow-down-box"
+					append-icon="mdi-arrow-left-box"
 					block
 					size="large"
-					variant="elevated"
+					variant="tonal"
 					@click="onDialog(true)"
 				></v-btn>
 			</v-col>

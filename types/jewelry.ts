@@ -16,14 +16,15 @@ interface Jewelry {
 }
 
 export type Jewellery = {
-    id: number,
+    jewelryId: number,
+    id?: number | null,
     jewelryCode: string,
     designCode: string,
     grade: string | null,
     orderNumber: string,
     parentCode: string | null,
     avatarUrl: string,
-    customerId: number,
+    customerId: number | null,
     size: string | null,
     designAvatarUrl: string,
 }
