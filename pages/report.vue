@@ -124,6 +124,7 @@ const clearFilter = () => {
 	filter.value.minNetLevel = null;
 	filter.value.maxNetLevel = null;
 }
+await useStaff().list();
 </script>
 <template>
 	<div>
