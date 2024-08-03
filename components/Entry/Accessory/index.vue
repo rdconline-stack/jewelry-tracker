@@ -5,9 +5,9 @@ interface Props {
 
 const props = defineProps<Props>();
 const colors = ref({
-	addMaterial: 'red-lighten-2',
-	remainMaterial: 'green-lighten-1 ',
-	addStone: 'deep-purple-lighten-4',
+	addMaterial: 'purple',
+	remainMaterial: 'indigo-accent-3',
+	addStone: 'purple',
 	remainStone: 'indigo-accent-3'
 });
 provide('colors', colors);
@@ -37,6 +37,7 @@ useAsyncData('sizeChart' ,()=>useStone().listSizeChart());
 				divided
 				class="ma-2"
 				v-model="selectSection"
+                mandatory
 			>
 				<v-btn
 					append-icon="mdi-weather-hail"

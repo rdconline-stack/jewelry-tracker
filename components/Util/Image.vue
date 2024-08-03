@@ -11,8 +11,8 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-    width: 45,
-    height: 45,
+    width: 64,
+    height: 64,
     size: 0,
     dialog: false,
     src: '',
