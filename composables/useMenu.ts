@@ -4,16 +4,19 @@ export const useMenu = () => {
             title: $t('print') + '&' + $t('wax'),
             icon: 'mdi-printer-3d',
             link: '/wax',
+            notify: 'printingRequest',
             devOnly: true
         },
         {
             title: $t('cast'),
             icon: 'mdi-fire',
             link: '/cast',
+            notify: 'castingRequest',
             devOnly: false
         },
         {
             title: $t('entry'),
+            notify: 'assemblyRequest',
             icon: 'mdi-note-text-outline',
             link: '/entry',
             devOnly: false

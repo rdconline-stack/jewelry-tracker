@@ -19,8 +19,10 @@ onMounted(() => {
 		>
 			<template v-slot:prepend>
 				<v-btn variant="tonal" icon="mdi-home" :href="useRuntimeConfig().public.mainAppLink"></v-btn>
+
 			</template>
 			<template v-slot:append>
+                <v-btn icon="mdi-home" to="/"></v-btn>
 				<template v-for="m in menu">
 					<v-btn
 						variant="text"
