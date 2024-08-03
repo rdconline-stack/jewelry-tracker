@@ -1,19 +1,11 @@
 <script setup lang="ts">
 import Chart from "chart.js/auto";
-import {sampleStaffs} from "~/types/report";
-
+import {useMax} from "@vueuse/math";
+const reports = inject<any[]>('reportJewellers');
+let chart = null;
 const config: any = {
-	type: 'bar',
-	data: {
-		labels: [],
-		datasets: [
-			{
-				label: '',
-				data: [],
-				backgroundColor: '#4527A0'
-			},
-		]
-	},
+	type: 'line',
+	data: {},
 	options: {
 		responsive: true,
 		interaction: {
@@ -45,7 +37,6 @@ const config: any = {
 		},
 		scales: {
 			y: {
-				stacked: true,
 				display: true,
 				title: {
 					display: true,
@@ -72,32 +63,60 @@ const config: any = {
 		}
 	},
 }
-const loading = ref(false);
-const fetchData = async () => {
-	loading.value = true;
-	const data = await useReport().weightStaff();
-	if (data) {
-		config.data.labels = Object.keys(data).map(k => $t(k));
-
-		generateVisual();
-	}
-	loading.value = false
-}
+const datasets = [
+    {
+        label: 'weightTotal',
+        key: 'totalWeightInit',
+        color: 'blue',
+    },
+    {
+        label: 'weightUpdate',
+        key: 'totalWeightUpdate',
+        color: 'lightblue',
+    },
+    {
+        label: 'remnant',
+        key: 'totalWeightRemaining',
+        color: 'grey',
+    },
+    {
+        label: 'loss',
+        key: 'totalWeightLoss',
+        color: 'red',
+    },
+]
 const generateVisual = () => {
-	new Chart(
+    const jewellers = (reports?.value || []);
+    const staffMap = useState('staffMap');
+    config.data.labels = jewellers.map((jw: any) => (staffMap.value || {})[jw.jewellerId]?.fullName);
+    config.data.datasets = datasets.map(dt => {
+        return {
+            label: $t(dt.label),
+            data: jewellers.map((jw: any) => jw[dt.key]),
+            borderColor: dt.color,
+            backgroundColor: dt.color
+        }
+    });
+    config.options.scales.y.suggestedMax = useMax(jewellers.map((jw: any) => jw.totalWeightInit)).value;
+    if(chart) {
+        chart.clear();
+        chart.destroy();
+    }
+	chart = new Chart(
 		document.getElementById('staffChart') as HTMLCanvasElement,
 		config
 	)
 }
-
-onMounted(async() => {
-	await fetchData()
+defineExpose({
+    generateVisual
 })
+
 </script>
 
 <template>
 	<v-sheet height="400" min-width="780">
 		<canvas id="staffChart"></canvas>
+        <v-btn style="position: absolute; bottom: 0" icon="mdi-refresh" @click="generateVisual"></v-btn>
 	</v-sheet>
 </template>
 
