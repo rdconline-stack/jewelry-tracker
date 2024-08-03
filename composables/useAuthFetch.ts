@@ -19,6 +19,16 @@ export const useAuthFetch = async <T>(url: string, option: any = {}) => {
                 } else {
                     resData = data;
                 }
+                if(process.client) {
+                    const serverVersion: string | null = response.headers.get('x-app-version');
+                    const clientVersion: string | null = localStorage.getItem('appVersion');
+
+                    if (clientVersion != serverVersion) {
+                        timeout = -1;
+                        errorMessage = $t('availableUpdate');
+                        versionUpdate = true;
+                    }
+                }
                 break;
             }
             case 401: {
@@ -38,16 +48,7 @@ export const useAuthFetch = async <T>(url: string, option: any = {}) => {
                 break;
             }
         }
-        if(process.client) {
-            const serverVersion: string | null = response.headers.get('x-app-version');
-            const clientVersion: string | null = localStorage.getItem('appVersion');
 
-            if (clientVersion != serverVersion) {
-                timeout = -1;
-                errorMessage = $t('availableUpdate');
-                versionUpdate = true;
-            }
-        }
         useDefaultSnackbar().value = {
             errorCode,
             message: errorMessage,
