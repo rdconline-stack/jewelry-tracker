@@ -1,10 +1,10 @@
 <script setup lang="ts">
 interface Props {
-  note:string;
+  note:string | null;
   height?: number;
   width?: number;
 }
-const props = defineProps<Props>();
+defineProps<Props>();
 </script>
 
 <template>

@@ -24,11 +24,22 @@ const headers = ref<Header[]>([
 		key: 'movementType',
 		sortable: false,
 	},
-	// {
-	// 	title: $t('invoiceNumber'),
-	// 	key: 'invoiceNumber',
-	// 	sortable: false
-	// },
+	{
+		title: $t('photo'),
+		key: 'avatarUrl',
+		sortable: false
+	},
+	{
+		title: $t('early') + $t('weight') + '(Tl)',
+		key: 'earlyWeight',
+		sortable: false
+	},
+	{
+		title: $t('early') + $t('quantity') + '(Pcs)',
+		key: 'earlyQuantity',
+		sortable: false,
+		fixed: true
+	},
 	{
 		title: $t('weight') + '(Tl)',
 		key: 'weight',
@@ -76,11 +87,11 @@ const fetchItem = async () => {
 };
 const colorStatus = (status: 'import' | 'point_of_sale' | 'export') => {
 	if (status === 'import') {
-		return {color:'warning', icon: 'mdi-arrow-down'}
+		return {color: 'warning', icon: 'mdi-arrow-down'}
 	} else if (status === 'point_of_sale') {
 		return {color: 'primary', icon: 'mdi-ticket-percent-outline'}
-	}else if (status === 'export') {
-		return {color:'error', icon: 'mdi-arrow'}
+	} else if (status === 'export') {
+		return {color: 'error', icon: 'mdi-arrow'}
 	}
 	return {
 		color: '',
@@ -97,6 +108,7 @@ onMounted(() => {
 
 <template>
 	<v-data-table-virtual
+		hover
 		fixed-header
 		class="text-body-2 border"
 		:headers
@@ -135,7 +147,14 @@ onMounted(() => {
 				{{ value }}
 			</v-chip>
 		</template>
-		
+		<template #item.avatarUrl="{value}">
+			<UtilImage
+				:height="80"
+				:src="value"
+				:width="80"
+				:dialog="true"
+			/>
+		</template>
 		<template #item.description="{value}">
 			<UtilNoteView
 				class="my-1"
