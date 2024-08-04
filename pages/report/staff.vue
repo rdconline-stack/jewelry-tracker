@@ -1,16 +1,5 @@
 <script setup lang="ts">
 import type {Header} from "~/types/type";
-interface JewellerWeight {
-    jewellerId?: number;
-    totalCount: number;
-    totalProgress: number;
-    totalWeightAdded: number;
-    totalWeightInit: number;
-    totalWeightRemaining: number;
-    totalWeightUpdate: number;
-    totalWeightLoss: number;
-    totalLossNet: number;
-}
 defineProps<{
     filter: any
 }>();
@@ -28,7 +17,7 @@ const headers: Header[] = [
 	{
 		title: $t('weightTotal'),
 		key: 'totalWeightInit',
-		
+
 	},
 	{
 		title: $t('weightUpdate'),
@@ -66,9 +55,8 @@ const colorWarn = (percent: number) => {
 		return 'red'
 	}
 };
-const items = ref<JewellerWeight[]>([]);
-provide('reportJewellers', items);
-const summary = ref<any>({});
+const items = inject<any[]>('reportJewellers');
+const summary = inject<any>('reportJewellerSummary');
 const loading = ref<boolean>(false);
 const staffDetail = (event: any, body: any) => {
 	const jewelryIds: number[] = body.item.jewelryIds;
@@ -82,14 +70,9 @@ const staffDetail = (event: any, body: any) => {
 	}
 };
 const refStaffReport = ref();
-const fetchData = async () => {
-    const {records, summary: sum} = await useReport().serviceJeweller();
-    items.value = records;
-    summary.value = sum;
-    refStaffReport.value.generateVisual();
-}
+
 onMounted( () => {
-	fetchData();
+    refStaffReport.value.generateVisual();
 })
 </script>
 

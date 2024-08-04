@@ -4,7 +4,21 @@ import ReportDateCustom from "../components/Report/Date/Custom.vue";
 import {calculateDayFromNow} from "~/types/util";
 import {useDateFormat} from "@vueuse/core";
 import type {ReportState} from "~/types/report";
-
+interface JewellerWeight {
+    jewellerId?: number;
+    totalCount: number;
+    totalProgress: number;
+    totalWeightAdded: number;
+    totalWeightInit: number;
+    totalWeightRemaining: number;
+    totalWeightUpdate: number;
+    totalWeightLoss: number;
+    totalLossNet: number;
+}
+const items = ref<JewellerWeight[]>([]);
+const summary = ref<any>();
+provide('reportJewellers', items);
+provide('reportJewellerSummary', summary);
 const reports = ref<any[]>([
 	{
 		title: $t('dashboard'),
@@ -125,6 +139,12 @@ const clearFilter = () => {
 	filter.value.maxNetLevel = null;
 }
 await useStaff().list();
+const fetchData = async () => {
+    const {records, summary: sum} = await useReport().serviceJeweller();
+    items.value = records;
+    summary.value = sum;
+}
+await fetchData();
 </script>
 <template>
 	<div>

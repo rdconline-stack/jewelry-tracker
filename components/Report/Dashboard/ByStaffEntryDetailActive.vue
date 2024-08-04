@@ -3,18 +3,15 @@ import Chart from "chart.js/auto";
 import {adjustRadiusBasedOnData} from "~/types/report";
 import {useMax} from "@vueuse/math";
 
-// const colorize = () => {
-// 	return (ctx: any) => {
-// 		const v = prop.items.value.data.labels[ctx.parsed.x];
-// 		return v < -5 ? '#D60000'
-// 			: v < 0 ? '#EF9A9A'
-// 				: v < 5 ? '#FFE0B2'
-// 					: v < 12 ? '#C5E1A5'
-// 						: '#0358B6';
-// 	};
-// };
-
-
+const reports = inject<any[]>('reportJewellers');
+let chart = null;
+const datasets = [
+    {
+        label: 'quantity',
+        key: 'totalCount',
+        color: 'blue',
+    },
+];
 const max = ref()
 const config: any = {
 	type: 'line',
@@ -89,33 +86,39 @@ const config: any = {
 	},
 }
 
-const generatedChart = () => {
-	new Chart(
+const generateVisual = () => {
+    const jewellers = (reports?.value || []);
+    const staffMap = useState('staffMap');
+    config.data.labels = jewellers.map((jw: any) => (staffMap.value || {})[jw.jewellerId]?.fullName);
+    config.data.datasets = datasets.map(dt => {
+        return {
+            label: $t(dt.label),
+            data: jewellers.map((jw: any) => jw[dt.key]),
+            borderColor: dt.color,
+            backgroundColor: dt.color
+        }
+    });
+    config.options.scales.y.suggestedMax = useMax(jewellers.map((jw: any) => jw.totalCount)).value;
+    if(chart) {
+        chart.clear();
+        chart.destroy();
+    }
+	chart = new Chart(
 		document.getElementById('staffEntryActiveChart') as HTMLCanvasElement,
 		config
-	)
-}
-const fetchData = async () => {
-	const data = await useReport().entryActive();
-	if (data) {
-		max.value = useMax(data.map((a: any) => a.active)).value;
-		max.value +=  3;
-		config.options.scales.y.suggestedMax = max.value
-		data.forEach((d: any) => {
-			config.data.labels.push(d.staff)
-			config.data.datasets[0].data.push(d.active)
-		})
-	}
-	generatedChart();
+	);
 }
 onMounted(async () => {
-	await fetchData()
+	setTimeout(() => {
+        generateVisual();
+    }, 1000);
 })
 </script>
 
 <template>
-	<v-sheet height="400" min-width="700" border>
+	<v-sheet height="400" min-width="700" border class="position-relative">
 		<canvas id="staffEntryActiveChart"></canvas>
+        <v-btn style="position: absolute; right: 0; top: 0;" icon="mdi-refresh" variant="text" @click="generateVisual"></v-btn>
 	</v-sheet>
 </template>
 
