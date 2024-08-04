@@ -110,13 +110,15 @@ const generateVisual = () => {
 defineExpose({
     generateVisual
 })
-
+setTimeout(() => {
+    generateVisual();
+}, 1000);
 </script>
 
 <template>
-	<v-sheet height="400" min-width="780">
+	<v-sheet height="400" min-width="780" class="position-relative">
 		<canvas id="staffChart"></canvas>
-        <v-btn style="position: absolute; bottom: 0" icon="mdi-refresh" @click="generateVisual"></v-btn>
+        <v-btn style="position: absolute; right: 0; top: 0;" icon="mdi-refresh" variant="text" @click="generateVisual"></v-btn>
 	</v-sheet>
 </template>
 
