@@ -1,5 +1,12 @@
 {
   "en": {
+    "atLeast": "At least",
+    "perUnit": "/unit",
+    "laborPrice": "Labor price",
+    "weightPrice": "Weight price.",
+    "materialRate": "Material rate.",
+    "levelSell": "Level sell",
+    "weightNet": "Weight net",
     "weightSell": "WTSell",
     "quantitySell": "QTSell",
     "currentQuantity": "Current quantity",
@@ -294,7 +301,13 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
-
+    "atLeast": "យ៉ាងហោច",
+    "perUnit": "ក្នុង1ខ្នាត",
+    "laborPrice": "តម្លៃឈ្នួល",
+    "weightPrice": "តម្លៃទម្ងន់",
+    "materialRate": "អត្រាវត្ថុធាតុ",
+    "levelSell": "កម្រិតទឹកលក់",
+    "weightNet": "ទម្ងន់សុទ្ធ",
     "weightSell": "ទម្ងន់លក់",
     "quantitySell": "ចំនួនលក់",
     "currentWeight": "ស្តុកទម្ងន់",
