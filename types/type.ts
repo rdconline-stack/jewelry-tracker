@@ -98,3 +98,30 @@ export type Profile = {
     sex?: string | null
 }
 
+export type JewellerReport = {
+    jewellerId?: number;
+    totalCount: number;
+    totalProgress: number;
+    totalWeightAdded: number;
+    totalWeightInit: number;
+    totalWeightRemaining: number;
+    totalWeightUpdate: number;
+    totalWeightLoss: number;
+    totalLossNet: number;
+}
+export type JewelryStage = {
+    stage: string;
+    stageStatus: string;
+    count: number
+}
+export type EntryReport = {
+    categoryId: number;
+    isClosed: boolean;
+    entryCount: number;
+    weightInit: number;
+    jewelryCount: number;
+    unfinishedJewelryCount: number;
+    weightUpdate: number;
+    weightRemaining: number;
+    weightLoss: number;
+}

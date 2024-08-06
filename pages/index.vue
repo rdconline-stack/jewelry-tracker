@@ -29,7 +29,7 @@
             height="200"
             color="primary"
             class="d-flex align-center justify-center"
-            v-for="link in useMenu().list()"
+            v-for="link in menues"
             :to="link.link"
         >
             <v-card-text class="py-0">
@@ -59,6 +59,9 @@
             </v-card-text>
         </v-card>
     </v-sheet>
+    <div class="position-fixed bottom-0 mb-2 ml-2 rounded bg-primary">
+        <LayoutMyProfile />
+    </div>
 </template>
 
 <script setup>
@@ -66,6 +69,7 @@ definePageMeta({
     layout: false
 })
 const notify = useState('notify');
+const menues = useMenu().list;
 onMounted(() => {
     useNotify().list();
 })

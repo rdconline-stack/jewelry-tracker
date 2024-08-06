@@ -24,7 +24,7 @@ export const useAuthFetch = async <T>(url: string, option: any = {}) => {
                     const clientVersion: string | null = localStorage.getItem('appVersion');
 
                     if (clientVersion != serverVersion) {
-                        timeout = -1;
+                        timeout = 5000;
                         errorMessage = $t('availableUpdate');
                         versionUpdate = true;
                     }

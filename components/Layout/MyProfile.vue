@@ -17,6 +17,7 @@ onMounted(async () => {
         const openAuth = data.isGlobal;
         const authorized = true;
         profile.value = {id: data.id, profile: p, config, views, openAuth, authorized};
+        useMenu().update();
     }
     if (profile.value) {
         fullNameProfile.value = profile?.value.profile?.firstname + profile?.value.profile?.lastname;
@@ -32,7 +33,6 @@ onMounted(async () => {
     >
         <template #activator="{ props }">
             <v-btn
-                variant="tonal"
                 v-bind="props"
             >
                 <template #prepend>

@@ -58,12 +58,6 @@ export const useInventory = () => {
             }
         );
     };
-    const edit = async (body: any) => {
-        return await useAuthFetch<any>(
-            '/api/inventory/item/edit',
-            {body, method: 'put'}
-        );
-    }
     const importStock = async (body: any) => {
         return await useAuthFetch<any>(
             '/api/inventory/item/import',
@@ -76,7 +70,6 @@ export const useInventory = () => {
         type,
         list,
         findById,
-        edit,
         importStock,
         movementById
     }

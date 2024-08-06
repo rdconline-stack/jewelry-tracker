@@ -4,7 +4,16 @@ import ReportDateCustom from "../components/Report/Date/Custom.vue";
 import {calculateDayFromNow} from "~/types/util";
 import {useDateFormat} from "@vueuse/core";
 import type {ReportState} from "~/types/report";
+import type {EntryReport, JewellerReport, JewelryStage} from "~/types/type";
 
+const serviceJewellers = ref<JewellerReport[]>([]);
+const currentStages = ref<JewelryStage[]>([]);
+const entryReports = ref<EntryReport[]>([]);
+const summary = ref<any>();
+provide('reportJewellers', serviceJewellers);
+provide('currentStages', currentStages);
+provide('entryReports', entryReports);
+provide('reportJewellerSummary', summary);
 const reports = ref<any[]>([
 	{
 		title: $t('dashboard'),
@@ -124,6 +133,25 @@ const clearFilter = () => {
 	filter.value.minNetLevel = null;
 	filter.value.maxNetLevel = null;
 }
+await useStaff().list();
+const fetchJewellerData = async () => {
+    const {records, summary: sum} = await useReport().serviceJeweller();
+    serviceJewellers.value = records;
+    summary.value = sum;
+}
+const fetchStagingData = async () => {
+    const data = await useReport().manufacturingStages();
+    currentStages.value = (data || []);
+}
+const fetchEntryData = async () => {
+    const data = await useReport().serviceEntry();
+    entryReports.value = (data || []);
+}
+onMounted(() => {
+    fetchJewellerData();
+    fetchStagingData();
+    fetchEntryData();
+});
 </script>
 <template>
 	<div>
