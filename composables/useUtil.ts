@@ -32,6 +32,9 @@ export const useUtil = () => {
     const numberFormat = (value: number) => {
         return useToNumber(value || 0).value.toLocaleString('en-US');
     }
+    const numberFormatToFixed = (value: number, fixed: number = 2) => {
+        return parseFloat(useToNumber(value || 0).value.toFixed(fixed)).toLocaleString('en-US');
+    }
     const serviceNote = async (serviceId: number, serviceType: string) => {
         return await useAuthFetch<any[]>('/api/service_note', {
             key: 'service_note',
@@ -79,6 +82,7 @@ export const useUtil = () => {
         getNet,
         numberFormat,
         serviceNote,
-        calculateDuration
+        calculateDuration,
+        numberFormatToFixed
     }
 }

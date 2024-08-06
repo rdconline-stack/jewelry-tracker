@@ -1,5 +1,8 @@
 {
   "en": {
+    "invoiceOut": "Invoice out",
+    "customerNotPickYet": "Customer not pick yet",
+    "materialRateSell": "Material rate sell",
     "atLeast": "At least",
     "perUnit": "/unit",
     "laborPrice": "Labor price",
@@ -301,6 +304,9 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "invoiceOut": "ចេញវិក្កយបត្រ",
+    "customerNotPickYet": "មិនទាន់រើសអតិថិជន",
+    "materialRateSell": "អត្រាលក់ចេញ",
     "atLeast": "យ៉ាងហោច",
     "perUnit": "ក្នុង1ខ្នាត",
     "laborPrice": "តម្លៃឈ្នួល",
