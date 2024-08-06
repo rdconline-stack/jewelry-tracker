@@ -15,9 +15,16 @@ interface JewellerWeight {
     totalWeightLoss: number;
     totalLossNet: number;
 }
-const items = ref<JewellerWeight[]>([]);
+interface JewelryStage{
+    stage: string;
+    stageStatus: string;
+    count: number
+}
+const serviceJewellers = ref<JewellerWeight[]>([]);
+const currentStages = ref<JewelryStage[]>([]);
 const summary = ref<any>();
-provide('reportJewellers', items);
+provide('reportJewellers', serviceJewellers);
+provide('currentStages', currentStages);
 provide('reportJewellerSummary', summary);
 const reports = ref<any[]>([
 	{
@@ -139,12 +146,19 @@ const clearFilter = () => {
 	filter.value.maxNetLevel = null;
 }
 await useStaff().list();
-const fetchData = async () => {
+const fetchJewellerData = async () => {
     const {records, summary: sum} = await useReport().serviceJeweller();
-    items.value = records;
+    serviceJewellers.value = records;
     summary.value = sum;
 }
-await fetchData();
+const fetchStagingData = async () => {
+    const data = await useReport().manufacturingStages();
+    currentStages.value = (data || []);
+}
+onMounted(() => {
+    fetchJewellerData();
+    fetchStagingData();
+});
 </script>
 <template>
 	<div>

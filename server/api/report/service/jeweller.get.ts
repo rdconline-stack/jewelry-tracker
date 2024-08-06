@@ -1,5 +1,5 @@
 import requestAPI from "~/server/utils/api.request";
 
 export default defineEventHandler(async (event) => {
-    return await requestAPI(event, 'service/report/jeweller', 'service_report', 'read');
+    return await requestAPI(event, 'report/service/jeweller', 'service_report', 'read');
 });

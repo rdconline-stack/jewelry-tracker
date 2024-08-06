@@ -611,6 +611,16 @@
     "result": "រួចរាល់",
     "clean": "សម្អាត",
     "shake": "ក្រឡុក",
-    "root": "ដើម"
+    "root": "ដើម",
+    "IN_PROGRESS": "កំពុងដំណើរការ",
+    "COMPLETED": "រួចរាល់",
+    "PENDING": "រង់ចាំ",
+    "CASTING": "ចាក់ពុម្ព",
+    "ASSEMBLY": "ប្រទាក់សំអាត",
+    "DESIGNING": "រចនា",
+    "PRINTING": "ព្រីន",
+    "SETTING": "ដាំ",
+    "FINISHING": "ត្រៀមបញ្ចប់",
+    "title.jewelryRadar": "ក្រាបបរិមាណការងារគ្រឿងបច្ចុប្បន្ន"
   }
 }

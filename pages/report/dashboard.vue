@@ -8,6 +8,7 @@ defineProps<{filter: any}>()
 			<ReportDashboardByEntryDetail />
 			<ReportDashboardByStaffEntryDetailActive />
 			<ReportDashboardByStaff />
+            <ReportDashboardJewelryRadar />
 		</div>
 	</div>
 </template>
