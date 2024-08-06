@@ -3,6 +3,7 @@ import Chart from "chart.js/auto";
 import {useMax} from "@vueuse/math";
 const reports = inject<any[]>('reportJewellers');
 let chart = null;
+const chartId = `staff${new Date().getTime()}`;
 const config: any = {
 	type: 'line',
 	data: {},
@@ -67,22 +68,22 @@ const datasets = [
     {
         label: 'weightTotal',
         key: 'totalWeightInit',
-        color: 'blue',
+        color: 'rgb(0,0,255,0.5)',
     },
     {
         label: 'weightUpdate',
         key: 'totalWeightUpdate',
-        color: 'lightblue',
+        color: 'rgb(50,140,255,0.5)',
     },
     {
         label: 'remnant',
         key: 'totalWeightRemaining',
-        color: 'grey',
+        color: 'rgb(200,150,100,0.5)',
     },
     {
         label: 'loss',
         key: 'totalWeightLoss',
-        color: 'red',
+        color: 'rgb(255,50,50,0.5)',
     },
 ]
 const generateVisual = () => {
@@ -94,7 +95,10 @@ const generateVisual = () => {
             label: $t(dt.label),
             data: jewellers.map((jw: any) => jw[dt.key]),
             borderColor: dt.color,
-            backgroundColor: dt.color
+            backgroundColor: dt.color,
+            pointStyle: 'circle',
+            pointRadius: 5,
+            pointHoverRadius: 10
         }
     });
     config.options.scales.y.suggestedMax = useMax(jewellers.map((jw: any) => jw.totalWeightInit)).value;
@@ -103,7 +107,7 @@ const generateVisual = () => {
         chart.destroy();
     }
 	chart = new Chart(
-		document.getElementById('staffChart') as HTMLCanvasElement,
+		document.getElementById(chartId) as HTMLCanvasElement,
 		config
 	)
 }
@@ -112,12 +116,12 @@ defineExpose({
 })
 setTimeout(() => {
     generateVisual();
-}, 1000);
+}, 1500);
 </script>
 
 <template>
-	<v-sheet height="400" min-width="780" class="position-relative">
-		<canvas id="staffChart"></canvas>
+	<v-sheet height="400" min-width="780" border class="position-relative">
+		<canvas :id="chartId"></canvas>
         <v-btn style="position: absolute; right: 0; top: 0;" icon="mdi-refresh" variant="text" @click="generateVisual"></v-btn>
 	</v-sheet>
 </template>
