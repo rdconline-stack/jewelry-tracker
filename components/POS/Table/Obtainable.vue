@@ -2,8 +2,7 @@
 import type {Header} from "~/types/type";
 import type {Product} from "~/types/inventory";
 import type {Pagination} from "~/types/pagination";
-import {colorQuantity} from "~/types/pos";
-
+import {type CartItem, colorQuantity} from "~/types/pos";
 const filter = ref<any>()
 const loading = ref(false);
 const itemPerPage = ref(15);
@@ -114,6 +113,7 @@ const fetchItem = async () => {
 	}
 	loading.value = false;
 };
+
 onMounted(async () => {
 	await useInventory().category();
 	await fetchItem()

@@ -2,7 +2,9 @@
 defineProps<{
     title?: string;
 }>();
-const emit = defineEmits(['close'])
+const emit = defineEmits<{
+	(e: 'close', item: any | null): void
+}>()
 const customerList = await useCustomer().list();
 const groupList = await useCustomer().groupList();
 const filter = ref<any>({
@@ -27,7 +29,6 @@ const onPickCustomer = () => {
     if (customerSelect.value) {
         emit('close', customerSelect.value);
     }
-  
 }
 </script>
 <template>
@@ -36,7 +37,6 @@ const onPickCustomer = () => {
             <v-icon>mdi-account-question</v-icon>
             <span>{{ title || '' }}</span>
         </v-card-title>
-        
         <v-divider></v-divider>
         <v-card-text class="pa-0">
             <div class="pa-2 d-flex flex-row align-center ga-2">

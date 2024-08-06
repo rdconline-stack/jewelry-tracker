@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type {CartItem} from "~/types/pos";
+import type {CartItem, MaterialRate} from "~/types/pos";
 import type {Product} from "~/types/inventory";
 import {useToNumber} from "@vueuse/core";
 
 
 const prop = defineProps<{
 	item: Product,
-	currentMaterialRate: number;
+	currentMaterialRate: MaterialRate;
 }>();
 const emit = defineEmits<{
 	(e: 'close'): void,
@@ -19,7 +19,7 @@ const submittedItem = ref<CartItem>({
 	quantity: null,
 	laborCost: 0,
 	weight: 0,
-	materialRate: prop.currentMaterialRate,
+	materialRate: prop.currentMaterialRate.ask,
 	title: prop.item.title,
 	netLevel: prop.item.netLevel,
 	avatarUrl: prop.item.avatarUrl,
@@ -31,31 +31,30 @@ const submittedItem = ref<CartItem>({
 const laborChoose = ref('total');
 const inputLaborCost = ref<number>(0);
 const calculateWeightPrice = computed(() => {
-	if (submittedItem.value.netLevel && submittedItem.value.materialRate)
-	{
+	if (submittedItem.value.netLevel && submittedItem.value.materialRate) {
 		return (
 			useToNumber(submittedItem.value.weight).value
 			* useToNumber(submittedItem.value.netLevel).value / 100
-			* useToNumber(submittedItem.value.materialRate).value / 1000).toFixed(0);
+			* useToNumber(submittedItem.value.materialRate).value / 1000
+		).toFixed(0);
 	}
-	return  0
+	return 0
 })
-const total = computed(()=> {
-	if(submittedItem.value.laborCost){
-		return  useToNumber(calculateWeightPrice.value).value + useToNumber(submittedItem.value.laborCost).value
+const total = computed(() => {
+	if (submittedItem.value.laborCost) {
+		return useToNumber(calculateWeightPrice.value).value + useToNumber(submittedItem.value.laborCost).value
 	}
 	return useToNumber(calculateWeightPrice.value).value
 })
-watchEffect(()=>{
-	if(laborChoose.value === 'perUnit' && submittedItem.value.quantity){
+watchEffect(() => {
+	if (laborChoose.value === 'perUnit' && submittedItem.value.quantity) {
 		submittedItem.value.laborCost = useToNumber(submittedItem.value.quantity).value * useToNumber(inputLaborCost.value).value;
-	}
-	else if(laborChoose.value === 'total'){
+	} else if (laborChoose.value === 'total') {
 		submittedItem.value.laborCost = inputLaborCost.value;
 	}
 })
-onMounted(()=>{
-	refInput.value.focus()
+onMounted(() => {
+	refInput.value.focus();
 })
 </script>
 
@@ -97,7 +96,7 @@ onMounted(()=>{
 					/>
 				</div>
 				<!--</editor-fold>-->
-				<v-sheet max-width="320" class=" text-body-2 pa-2">
+				<v-sheet max-width="350" class=" text-body-2 pa-2">
 					<v-text-field
 						reverse
 						:label="$t('quantitySell')"
@@ -172,11 +171,32 @@ onMounted(()=>{
 					<v-sheet height="10"/>
 					<v-text-field
 						reverse
+						:label="$t('materialRateSell')"
+						variant="outlined"
+						density="comfortable"
+						type="number"
+						v-model="submittedItem.materialRate"
+					>
+						<template #prepend>
+							<div class="text-body-2 d-flex flex-row align-center">{{ $t('materialRate') }}:
+								<v-sheet width="68" class="text-end">
+									<v-chip>{{ currentMaterialRate.ask }}</v-chip>
+								</v-sheet>
+							</div>
+						</template>
+					</v-text-field>
+					<v-sheet height="10"/>
+					<v-text-field
+						reverse
 						:label="$t('laborCost')"
 						variant="outlined"
 						density="comfortable"
 						type="number"
 						v-model="inputLaborCost"
+						hide-details
+						:rules="[
+							v => v >= 0 || $t('cannotSmallerThan') + '0'
+						]"
 					>
 						<template #prepend>
 							<v-sheet class="text-end">
@@ -221,9 +241,10 @@ onMounted(()=>{
 							<v-col align="end">
 								<v-chip
 									size="x-small" class="font-weight-bold"
-									color="red"
+									:color="currentMaterialRate.askPercent < 0 ? 'red':'success'"
 								>
-									- 0.1 %
+									<template v-if="currentMaterialRate.askPercent > 0">+</template>
+									{{ currentMaterialRate.askPercent }} %
 								</v-chip>
 								<span>&nbsp; {{ submittedItem.materialRate }}</span>
 							</v-col>
