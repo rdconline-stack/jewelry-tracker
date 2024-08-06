@@ -64,7 +64,6 @@ export const useMenu = () => {
                 icon: 'mdi-chart-bar-stacked',
                 link: '/report',
                 authCheck: 'menu_reports',
-                devOnly: true
             },
 
             {
