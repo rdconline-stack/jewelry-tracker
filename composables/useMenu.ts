@@ -7,6 +7,7 @@ export const useMenu = () => {
                 icon: 'mdi-printer-3d',
                 link: '/wax',
                 notify: 'printingRequest',
+                authCheck: 'view_check_print',
                 devOnly: true
             },
             {
@@ -14,6 +15,7 @@ export const useMenu = () => {
                 icon: 'mdi-fire',
                 link: '/cast',
                 notify: 'castingRequest',
+                authCheck: 'view_check_casting',
                 devOnly: false
             },
             {
@@ -21,12 +23,14 @@ export const useMenu = () => {
                 notify: 'assemblyRequest',
                 icon: 'mdi-note-text-outline',
                 link: '/entry',
+                authCheck: 'view_check_assembly',
                 devOnly: false
             },
             {
                 title: $t('availableComplementJewelry'),
                 icon: 'mdi-clipboard-clock-outline',
                 link: '/jewelry/complement',
+                authCheck: 'view_check_assembly',
                 notify: 'complement',
             },
             {
@@ -39,6 +43,7 @@ export const useMenu = () => {
                 title: $t('jewelry'),
                 icon: 'mdi-string-lights',
                 link: '/jewelry',
+                authCheck: 'menu_pre_order_detail',
                 devOnly: false
             },
             {
@@ -51,24 +56,25 @@ export const useMenu = () => {
                 title: $t('POS'),
                 icon: 'mdi-ticket-percent-outline',
                 link: '/pos',
+                authCheck: 'menu_pointofsale',
                 devOnly: true
             },
             {
                 title: $t('report'),
                 icon: 'mdi-chart-bar-stacked',
                 link: '/report',
-                authCheck: 'menu-report',
-                devOnly: true
+                authCheck: 'menu_reports',
             },
 
             {
                 title: $t('setting'),
                 icon: 'mdi-cogs',
+                authCheck: 'menu_setting',
                 link: '/setting'
             }
         ].filter(m => {
             let valid = !(m.devOnly && useRuntimeConfig().public.ENV === 'prod');
-            valid = valid &&  !(!!m.authCheck && useAuthCheck(m.authCheck || ''));
+            valid = valid &&  !m.authCheck || (!!m.authCheck && useAuthCheck(m.authCheck || ''));
             return valid
         } );
     }
