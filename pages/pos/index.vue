@@ -1,15 +1,12 @@
 <script setup lang="ts">
-import {POSFormSetItem} from "#components";
+import {POSFormSetItem, POSFormSubmitInvoice} from "#components";
 import type {Product} from "~/types/inventory";
-import type {CartItem, MaterialRate} from "~/types/pos";
+import type {CartItem, Invoice, MaterialRate} from "~/types/pos";
 import {useToNumber} from "@vueuse/core";
 
 const items = ref<CartItem[]>([]);
 const customer = ref<any>()
-const submitDataInvoice = ref<any>({
-	customerId: null,
-	details: items.value
-})
+
 const dialog = ref(false);
 const laborColor = ref('purple-accent-4');
 const materialRates = ref<MaterialRate[]>([
@@ -71,11 +68,17 @@ const totalCarted = computed(() => {
 		total,
 	}
 });
+const submitDataInvoice = ref<Invoice>({
+	status: 'start',
+	customerId: null,
+	details: items.value,
+	description: '',
+	total: null
+})
 const selectedCustomer = (event: any) => {
 	if (event){
 		customer.value = event
 		submitDataInvoice.value.customerId = event.id
-		console.log(customer.value)
 	}
 }
 const activeSelectedItem = (item: Product) => {
@@ -115,7 +118,17 @@ const disabled = (selected: Product) => {
 }
 
 const submitInvoice = () => {
-	console.log(submitDataInvoice.value)
+	submitDataInvoice.value.total = totalCarted.value.total;
+	componentType.value = POSFormSubmitInvoice;
+	eventProp.value = {
+		prop: {
+			invoice: submitDataInvoice.value
+		},
+		event: {
+			close: closeDialog
+		}
+	}
+	dialog.value = true
 }
 
 
@@ -195,7 +208,7 @@ const submitInvoice = () => {
 								elevation="0"
 								border
 								class="border-dashed fill-height d-flex flex-row align-center justify-center ga-3"
-								:class="submitDataInvoice.customerId ? 'text-success': 'text-error'"
+								:class="submitDataInvoice.customerId ? 'text-success bg-transparatui': 'text-error'"
 								@click="active"
 							>
 								<template v-if="!customer">

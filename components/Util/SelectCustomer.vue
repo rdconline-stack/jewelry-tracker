@@ -75,10 +75,12 @@ const onPickCustomer = () => {
                         <v-list-item
                             color="success"
                             lines="two"
-                            :title="item.group + '-' + item.name"
                             :subtitle="item.phone"
                             :value="item"
                         >
+	                        <template #title>
+		                        <div><b>{{item.group}}</b>-{{item.name}}</div>
+	                        </template>
                             <template #append="{isActive}">
                                 <v-checkbox-btn :model-value="isActive"></v-checkbox-btn>
                             </template>

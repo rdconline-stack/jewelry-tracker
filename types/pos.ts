@@ -30,7 +30,10 @@ export type Invoice = {
     status: InvoiceProgress;
     description: string | null;
     details: CartItem[];
-} & Util;
+    total?: number | null;
+    discount?: number | null;
+    prePaid?: number | null;
+} & Omit<Util, 'createdBy' | 'createdAt'>;
 export type CartItem = {
     laborCost: number | null;
     materialRate: number | null;
