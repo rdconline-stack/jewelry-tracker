@@ -16,16 +16,19 @@ export type Customer = {
 }
 
 export type MaterialRate = {
+    title: string | null
     materialCode: string;
     bid: number;
     bidPercent: number;
     ask: number;
     askPercent: number;
+    updatedAt?: string | null
 }
 
 type InvoiceProgress = 'start' |  'paid'
 
 export type Invoice = {
+    number: string | null;
     customerId: number | null;
     status: InvoiceProgress;
     description: string | null;
@@ -33,7 +36,7 @@ export type Invoice = {
     total?: number | null;
     discount?: number | null;
     prePaid?: number | null;
-} & Omit<Util, 'createdBy' | 'createdAt'>;
+} & Util;
 export type CartItem = {
     laborCost: number | null;
     materialRate: number | null;

@@ -4,7 +4,7 @@ import {useArrayMap, useToNumber} from "@vueuse/core";
 
 interface Props {
 	isRemaining: boolean;
-    selectedItem: any
+	selectedItem: any
 }
 
 const props = defineProps<Props>();
@@ -27,8 +27,8 @@ const submit = ref<any>(
 		note: null,
 		isRemaining: false,
 		jewelryId: null,
-        stoneStatus: 'stock',
-        stoneId: null
+		stoneStatus: 'stock',
+		stoneId: null
 	}
 );
 const stoneItem = ref<StoneItem>();
@@ -97,38 +97,38 @@ const onSubmit = async () => {
 	loading.value = true;
 	let res = null;
 	if (!props.isRemaining) {
-        if (submit.value.stoneStatus === 'stock') {
-            const jewelryCode = (submit.value.jewelryId ? (entryDetails.value || []).find((dt: any) => dt.jewelryId === submit.value.jewelryId).jewelryCode : null);
-            const exportStock = {
-                exportType: 'SETTING',
-                description: jewelryCode,
-                reference: item.entryNumber,
-                photoUrl: submit.value.photoUrl,
-                details: listStone.value.map((ls: any) => {
-                    return {
-                        code: ls.code,
-                        typeId: ls.typeId,
-                        shapeId: ls.shapeId,
-                        color: ls.color,
-                        colorCode: ls.colorCode,
-                        length: ls.length,
-                        width: ls.width,
-                        depth: ls.depth,
-                        stoneId: ls.stoneId,
-                        weight: ls.weightL,
-                        quantity: ls.quantity,
-                        reference: jewelryCode,
-                        description: 'SETTING'
-                    }
-                })
-            };
-            const stockRes = await useStone().exportStock(exportStock);
-            if(!stockRes) {
-                loading.value = false
-                useStone().listStock(true);
-                return ;
-            }
-        }
+		if (submit.value.stoneStatus === 'stock') {
+			const jewelryCode = (submit.value.jewelryId ? (entryDetails.value || []).find((dt: any) => dt.jewelryId === submit.value.jewelryId).jewelryCode : null);
+			const exportStock = {
+				exportType: 'SETTING',
+				description: jewelryCode,
+				reference: item.entryNumber,
+				photoUrl: submit.value.photoUrl,
+				details: listStone.value.map((ls: any) => {
+					return {
+						code: ls.code,
+						typeId: ls.typeId,
+						shapeId: ls.shapeId,
+						color: ls.color,
+						colorCode: ls.colorCode,
+						length: ls.length,
+						width: ls.width,
+						depth: ls.depth,
+						stoneId: ls.stoneId,
+						weight: ls.weightL,
+						quantity: ls.quantity,
+						reference: jewelryCode,
+						description: 'SETTING'
+					}
+				})
+			};
+			const stockRes = await useStone().exportStock(exportStock);
+			if (!stockRes) {
+				loading.value = false
+				useStone().listStock(true);
+				return;
+			}
+		}
 		for (let item of listStone.value) {
 			submit.value.shapeName = item.shape;
 			submit.value.length = item.length;
@@ -152,20 +152,20 @@ onMounted(async () => {
 	stones.value = (await useStone().list()).value;
 	submit.value.isRemaining = props.isRemaining;
 	submit.value.entryId = item.id;
-    if(props.selectedItem) {
-        submit.value.photoUrl = props.selectedItem.photoUrl;
-        submit.value.stoneTypeId = props.selectedItem.stoneTypeId;
-        submit.value.shapeName = props.selectedItem.shapeName;
-        submit.value.width = props.selectedItem.width;
-        submit.value.weight = props.selectedItem.weight;
-        submit.value.weightCt = props.selectedItem.weightCt;
-        submit.value.length = props.selectedItem.length;
-        submit.value.quantity = props.selectedItem.quantity;
-        submit.value.jewelryId = props.selectedItem.jewelryId;
-        submit.value.stoneStatus = props.selectedItem.stoneStatus;
-        submit.value.stoneId = props.selectedItem.stoneId;
-        submit.value.note = props.selectedItem.note;
-    }
+	if (props.selectedItem) {
+		submit.value.photoUrl = props.selectedItem.photoUrl;
+		submit.value.stoneTypeId = props.selectedItem.stoneTypeId;
+		submit.value.shapeName = props.selectedItem.shapeName;
+		submit.value.width = props.selectedItem.width;
+		submit.value.weight = props.selectedItem.weight;
+		submit.value.weightCt = props.selectedItem.weightCt;
+		submit.value.length = props.selectedItem.length;
+		submit.value.quantity = props.selectedItem.quantity;
+		submit.value.jewelryId = props.selectedItem.jewelryId;
+		submit.value.stoneStatus = props.selectedItem.stoneStatus;
+		submit.value.stoneId = props.selectedItem.stoneId;
+		submit.value.note = props.selectedItem.note;
+	}
 })
 </script>
 
@@ -180,137 +180,138 @@ onMounted(async () => {
 		<v-card-text
 			class="pa-3 ga-3 d-flex flex-row"
 		>
-            <v-sheet>
-                <template v-if="isRemaining">
-                    <v-select
-                        :label="$t('type')"
-                        variant="outlined"
-                        v-model="submit.stoneTypeId"
-                        item-title="name"
-                        item-value="id"
-                        readonly
-                        :items="stones"
-                    ></v-select>
-                    <div class="d-flex flex-row align-center ga-2 mb-2">
-                        <v-text-field
-                            :label="$t('size')"
-                            variant="outlined"
-                            type="number"
-                            :readonly="validateInput"
-                            :rules="sizeNumberRule"
-                            hide-spin-buttons
-                            readonly
-                            v-model="submit.length"
-                            class="font-weight-bold"
-                        >
-                            <template #append-inner>mm</template>
-                        </v-text-field>
-                        <v-text-field
-                            :label="$t('weight')"
-                            variant="outlined"
-                            type="number"
-                            hide-spin-buttons
-                            v-model="submit.weight"
-                            :disabled="validateInput"
-                            readonly
-                            class="font-weight-bold"
-                        >
-                            <template #append-inner>tl</template>
-                        </v-text-field>
-                    </div>
-                    <div>
-                        <v-select
-                            variant="outlined"
-                            :placeholder="$t('pick')+$t('jewelry')"
-                            :items="entryDetails"
-                            item-value="jewelryId"
-                            item-title="jewelryCode"
-                            v-model="submit.jewelryId"
-                            readonly
-                        ></v-select>
-                    </div>
-                    <div>
-                        <v-text-field
-                            class="font-weight-bold text-indigo-darken-3"
-                            active
-                            :label="$t('quantity')"
-                            variant="outlined"
-                            suffix="P"
-                            type="number"
-                            v-model="submit.quantity"
-                            :rules="[
-                            v => (!!v && v > 0) || $t('required'),
-                            v => (useToNumber(v).value <= props.selectedItem?.quantity ) || ` <= ${props.selectedItem?.quantity}`,
+			<v-sheet width="400">
+				<template v-if="isRemaining">
+					<v-select
+						:label="$t('type')"
+						variant="outlined"
+						v-model="submit.stoneTypeId"
+						item-title="name"
+						item-value="id"
+						readonly
+						:items="stones"
+					></v-select>
+					<div class="d-flex flex-row align-center ga-2 mb-2">
+						<v-text-field
+							:label="$t('size')"
+							variant="outlined"
+							type="number"
+							:readonly="validateInput"
+							:rules="sizeNumberRule"
+							hide-spin-buttons
+							v-model="submit.length"
+							class="font-weight-bold"
+						>
+							<template #append-inner>mm</template>
+						</v-text-field>
+						<v-text-field
+							:label="$t('weight')"
+							variant="outlined"
+							type="number"
+							hide-spin-buttons
+							v-model="submit.weight"
+							:disabled="validateInput"
+							readonly
+							class="font-weight-bold"
+						>
+							<template #append-inner>tl</template>
+						</v-text-field>
+					</div>
+					<div>
+						<v-select
+							variant="outlined"
+							:placeholder="$t('pick')+$t('jewelry')"
+							:items="entryDetails"
+							item-value="jewelryId"
+							item-title="jewelryCode"
+							v-model="submit.jewelryId"
+							readonly
+						></v-select>
+					</div>
+					<div class="d-flex flex-row">
+						<v-responsive max-width="200" class="pt-2">
+							<v-text-field
+								class="font-weight-bold text-indigo-darken-3"
+								active
+								:label="$t('quantity')"
+								variant="outlined"
+								suffix="P"
+								type="number"
+								v-model="submit.quantity"
+								:rules="[
+                            //v => (!!v && v > 0) || $t('required'),
+                            //v => (useToNumber(v).value <= props.selectedItem?.quantity ) || ` <= ${props.selectedItem?.quantity}`,
                         ]"
-                            @update:model-value="() => {
-                                submit.weight = parseFloat((submit.quantity / props.selectedItem?.quantity * props.selectedItem.weight).toFixed(2))
+								@update:model-value="() => {
+                                //submit.weight = parseFloat((submit.quantity / props.selectedItem?.quantity * props.selectedItem.weight).toFixed(2))
                             }"
-                            @focusin="$event.target.select()"
-                        >
-                            <template #append>
-                                <v-sheet class="text-caption" width="50">
-                                    {{$t('give')}}
-                                    <b>{{useUtil().numberFormat(props.selectedItem?.quantity)}}</b>
-                                </v-sheet>
-                            </template>
-                        </v-text-field>
-                    </div>
-                    <div>
-                        <v-text-field
-                            class="font-weight-bold text-indigo-darken-3"
-                            active
-                            :label="$t('weight')"
-                            variant="outlined"
-                            suffix="P"
-                            type="number"
-                            v-model="submit.weight"
-                            :rules="[
-                            v => (!!v && v > 0) || $t('required'),
-                            v => (useToNumber(v).value <= props.selectedItem?.weight ) || ` <= ${props.selectedItem?.weight}`,
-                        ]"
-                            @update:model-value="() => {
-                                submit.quantity = parseInt((submit.weight / props.selectedItem?.weight * props.selectedItem.quantity).toFixed(2))
+								@focusin="$event.target.select()"
+							>
+								<template #append>
+									<v-sheet class="text-caption" width="50">
+										{{ $t('give') }}
+										<b>{{ useUtil().numberFormat(props.selectedItem?.quantity) }}</b>
+									</v-sheet>
+								</template>
+							</v-text-field>
+						</v-responsive>
+						<v-responsive max-width="200" class="pt-2">
+							<v-text-field
+								class="font-weight-bold text-indigo-darken-3"
+								active
+								:label="$t('weight')"
+								variant="outlined"
+								suffix="Tl"
+								type="number"
+								v-model="submit.weight"
+								:rules="[
+                                //v => (!!v && v > 0) || $t('required'),
+                                //v => (useToNumber(v).value <= props.selectedItem?.weight ) || ` <= ${props.selectedItem?.weight}`,
+                            ]"
+								@update:model-value="() => {
+                                //submit.quantity = parseInt((submit.weight / props.selectedItem?.weight * props.selectedItem.quantity).toFixed(2))
                             }"
-                            @focusin="$event.target.select()"
-                        >
-                            <template #append >
-                                <v-sheet class="text-caption" width="50">
-                                    {{$t('give')}}
-                                    <b>{{useUtil().numberFormat(props.selectedItem?.weight)}}</b>
-                                </v-sheet>
-                            </template>
-                        </v-text-field>
-                    </div>
-                </template>
-            </v-sheet>
+								@focusin="$event.target.select()"
+							>
+								<template #append>
+									<v-sheet class="text-caption" width="50">
+										{{ $t('give') }}
+										<b>{{ useUtil().numberFormat(props.selectedItem?.weight) }}</b>
+									</v-sheet>
+								</template>
+							</v-text-field>
+						</v-responsive>
+					</div>
+				</template>
+			</v-sheet>
 			<v-sheet width="320">
-
+				
 				<div class="d-flex align-center justify-center">
 					<UtilViewUpload
 						:crop="true"
 						:width="200"
 						:height="160"
-                        :init-view="useImageUrl(submit.photoUrl, 200, 0)"
+						:init-view="useImageUrl(submit.photoUrl, 200, 0)"
 						@uploaded="uploadImage"
 					/>
 				</div>
-                <v-card class="my-5">
-                    <v-card-title class="bg-indigo-accent-1 text-subtitle-1">{{$t('stoneStatus')}}</v-card-title>
-                    <v-radio-group v-model="submit.stoneStatus" :readonly="!!selectedItem">
-                        <v-radio value="stock" :label="$t('stockReduction')"></v-radio>
-                        <v-radio value="customer" :label="$t('stoneOfCustomer')"></v-radio>
-                        <v-radio value="other" :label="$t('others')"></v-radio>
-                    </v-radio-group>
-                </v-card>
+				<v-card class="my-5">
+					<v-card-title class="bg-indigo-accent-1 text-subtitle-1">{{ $t('stoneStatus') }}</v-card-title>
+					<v-radio-group v-model="submit.stoneStatus" :readonly="!!selectedItem">
+						<v-radio value="stock" :label="$t('stockReduction')"></v-radio>
+						<v-radio value="customer" :label="$t('stoneOfCustomer')"></v-radio>
+						<v-radio value="other" :label="$t('others')"></v-radio>
+					</v-radio-group>
+				</v-card>
 				<div>
-                    <v-textarea
-                        :label="$t('note')"
-                        variant="outlined"
-                        rows="2"
-                        hide-details
-                        v-model="submit.note"
-                    ></v-textarea>
-                </div>
+					<v-textarea
+						:label="$t('note')"
+						variant="outlined"
+						rows="2"
+						hide-details
+						v-model="submit.note"
+					></v-textarea>
+				</div>
 			</v-sheet>
 			<v-card
 				v-if="!isRemaining"
@@ -323,7 +324,7 @@ onMounted(async () => {
 				>
 					<div class="d-flex flex-row">
 						<LogicStoneWeightCalculate
-                            :stock="submit.stoneStatus === 'stock'"
+							:stock="submit.stoneStatus === 'stock'"
 							@calculated="args => {
 								stoneItem = args;
 								if(stoneItem){
@@ -335,9 +336,9 @@ onMounted(async () => {
 						<div>
 							<div class="pa-2 bg-red-lighten-5">
 								<EntryFormSelectJewelry
-                                    :items="(entryDetails || [])"
-                                    v-model="submit.jewelryId"
-                                />
+									:items="(entryDetails || [])"
+									v-model="submit.jewelryId"
+								/>
 							</div>
 							<v-list width="550" height="400" v-if="items.length == 0">
 								<UtilEmpty
@@ -366,7 +367,7 @@ onMounted(async () => {
 										</v-col>
 										<v-col>
 									<span class="text-caption"
-										  v-if="item.stoneTypeId">{{ stoneTypeMap[item.stoneTypeId].name }}</span>
+									      v-if="item.stoneTypeId">{{ stoneTypeMap[item.stoneTypeId].name }}</span>
 										</v-col>
 										<v-col
 											class="text-caption"
