@@ -1,4 +1,4 @@
-import type { Util} from "~/types/type";
+import type {Util} from "~/types/type";
 import type {Product} from "~/types/inventory";
 
 
@@ -25,12 +25,12 @@ export type MaterialRate = {
     updatedAt?: string | null
 }
 
-type InvoiceProgress = 'start' |  'paid'
-
+type InvoiceProgress = 'send' | 'pending' | 'paid' | 'overdue' | 'rejected' | 'return';
 export type Invoice = {
+    id?: number | null;
     number: string | null;
     customerId: number | null;
-    status: InvoiceProgress;
+    status: InvoiceProgress | null;
     description: string | null;
     details: CartItem[];
     total?: number | null;

@@ -2,36 +2,7 @@
 import type {MaterialRate} from "~/types/pos";
 import type { Header } from "~/types/type";
 
-const materialRates = ref<MaterialRate[]>([
-	{
-		title: 'មាស',
-		materialCode: 'K',
-		bid: 2335,
-		bidPercent: 0.1,
-		ask: 2936,
-		askPercent: 0.2,
-		updatedAt: new Date('2024-08-07').toString()
-	},
-	{
-		title: 'មាសស',
-		materialCode: 'KW',
-		bid: 2335,
-		bidPercent: 0.1,
-		ask: 2936,
-		askPercent: 0.2,
-		updatedAt: new Date('2024-08-07').toString()
-	},
-	{
-		title: 'ប្រាក់',
-		materialCode: 'S',
-		bid: 25,
-		bidPercent: -0.2,
-		ask: 45,
-		askPercent: 0.5,
-		updatedAt: new Date('2024-08-05').toString()
-	}
-]);
-const materialRateState = useState<MaterialRate[]>('materialRateState', () => materialRates.value);
+const materialRateState = useState<MaterialRate[]>('materialRateState');
 const headers =ref<Header[]>([
 	{
 		title: $t('updatedAt'),
@@ -72,16 +43,17 @@ const active = ()=>{
 	dialog.value = true;
 }
 const colorUpDown = (value: number) => {
-	if(value > 0){
+	if(value >= 0){
 		return 'success'
-	}else {
+	}
+	else {
 		return 'error'
 	}
 }
 </script>
 
 <template>
-	<slot :materials="materialRates" :active="active"></slot>
+	<slot :materials="materialRateState" :active="active"></slot>
 	<v-dialog
 		v-model="dialog"
 		width="auto"
@@ -96,15 +68,18 @@ const colorUpDown = (value: number) => {
 			<v-divider/>
 			<v-card-text class="pa-0">
 				<v-data-table-virtual
+					hover
 					:headers
-					:items="materialRates"
+					:items="materialRateState"
 				>
 					<template #item.updatedAt="{value}">
-						<UtilDateView
-							:date="value"
-							format="DD/MM/YYYY hh:mm A"
-							:show-day="true"
-						/>
+						<div class="py-3">
+							<UtilDateView
+								:date="value"
+								format="DD/MM/YYYY hh:mm A"
+								:show-day="true"
+							/>
+						</div>
 					</template>
 					<template #item.materialCode="{value}">
 						<v-chip
@@ -126,8 +101,16 @@ const colorUpDown = (value: number) => {
 						</div>
 					</template>
 					<template #item.action="{item}">
-						<v-btn variant="text" icon="mdi-update"
-						/>
+						<POSFormUpdateMaterial
+							:material-rate="item"
+							#default="{active}"
+						>
+							<v-btn
+								variant="text"
+								icon="mdi-update"
+								@click="active"
+							/>
+						</POSFormUpdateMaterial>
 					</template>
 				</v-data-table-virtual>
 			</v-card-text>

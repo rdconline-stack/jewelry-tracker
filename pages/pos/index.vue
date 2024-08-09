@@ -50,7 +50,7 @@ const submitDataInvoice = ref<Invoice>({
 	number: null,
 	createdAt: null,
 	createdBy: null,
-	status: 'start',
+	status: 'send',
 	customerId: null,
 	details: items.value,
 	description: '',
@@ -113,7 +113,9 @@ const submitInvoice = () => {
 	dialog.value = true
 }
 
-
+onMounted(async () => {
+	await usePOS().materialRates();
+})
 </script>
 
 <template>
