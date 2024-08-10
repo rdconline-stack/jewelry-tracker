@@ -22,8 +22,8 @@ export type ActionButton = {
 }
 export type Util = {
     index?: number;
-    createdBy: number;
-    createdAt: string;
+    createdBy: number | null;
+    createdAt: string | null;
     updatedBy?: number | null;
     updatedAt?: string | null;
     createdByProfile?: Profile | null;

@@ -49,9 +49,18 @@ const detail = (selectedId: number) => {
 		}
 	})
 }
-onMounted(async () => {
+const routeToInvoice = () => {
+	navigateTo({
+		name: 'pos-invoice'
+	})
+}
+onBeforeMount(async ()=>{
 	await useInventory().category();
 	await useInventory().type();
+})
+onMounted(async () => {
+	await useCustomer().groupList();
+	await useCustomer().list();
 	await useMaterial().list();
 })
 
@@ -66,6 +75,11 @@ onMounted(async () => {
 		<template #header>
 			<InventoryFilter @filter="updateFilter">
 				<v-btn-group border divided class="mr-2">
+					<v-btn
+						:text="$t('tableInvoice')"
+						@click="routeToInvoice"
+					/>
+					
 					<v-btn
 						variant="flat"
 						color="indigo"
@@ -120,6 +134,7 @@ onMounted(async () => {
 										<div v-if="item.raw.code">({{ item.raw.code }})</div>
 										<v-spacer></v-spacer>
 										<InventoryUtilType
+											v-if="item.raw.typeId"
 											:id="<number>item.raw.typeId"
 											#default="{title, color}"
 										>

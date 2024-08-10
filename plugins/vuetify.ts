@@ -30,6 +30,9 @@ export default defineNuxtPlugin((nuxtApp) => {
         },
         icons: {
             defaultSet: 'mdi',
+            aliases: {
+                search: 'mdi-magnify'
+            }
         },
         blueprint: md2,
     })
