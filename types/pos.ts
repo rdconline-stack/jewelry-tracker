@@ -24,7 +24,11 @@ export type MaterialRate = {
     askPercent: number;
     updatedAt?: string | null
 }
-
+export type InvoiceStatus = {
+    value: InvoiceProgress;
+    color: string;
+    icon: string;
+}
 type InvoiceProgress = 'send' | 'pending' | 'paid' | 'overdue' | 'rejected' | 'return';
 export type Invoice = {
     id?: number | null;

@@ -1,7 +1,41 @@
 import type {Product} from "~/types/inventory";
-import type {Invoice, MaterialRate} from "~/types/pos";
+import type {Invoice, InvoiceStatus, MaterialRate} from "~/types/pos";
+
+const invoiceStatus: InvoiceStatus[] = [
+    {
+        value: 'pending',
+        color: '#FFE0B2',
+        icon: 'mdi-progress-upload'
+    },
+    {
+        value: 'send',
+        color: '#FFB74D',
+        icon: 'mdi-send-outline'
+    },
+    {
+        value: 'return',
+        color: '#FF5252',
+        icon: 'mdi-undo-variant'
+    },
+    {
+        value: 'rejected',
+        color: '#B71C1C',
+        icon: 'mdi-close-octagon-outline'
+    },
+    {
+        value: 'overdue',
+        color: '#FF7043',
+        icon: 'mdi-calendar-question'
+    },
+    {
+        value: 'paid',
+        color: '#4CAF50',
+        icon: 'mdi-check-decagram-outline'
+    }
+]
 
 export const usePOS = () => {
+
     const list = async (filter: any) => {
         return await useAuthFetch<Product[]>(
             '/api/inventory/item/list',
@@ -20,7 +54,7 @@ export const usePOS = () => {
     }
     const submit = async (body: Invoice) => {
         return await useAuthFetch<Invoice>(
-            '/api/inventory/',{
+            '/api/inventory/', {
                 method: 'post',
                 body
             }
@@ -58,6 +92,25 @@ export const usePOS = () => {
             {body, method: 'put'}
         );
     }
+    const statusInvoice = () => {
+        const status = useState<InvoiceStatus[]>('invoiceStatus', () => invoiceStatus);
+        const statusMap = useState<any>('invoiceStatusMap', () => {
+            return {}
+        });
+        invoiceStatus.forEach((e: InvoiceStatus) => {
+            statusMap.value[e.value] = e;
+        })
+        return status.value;
+    }
+    const invoiceById = async (filter: { id: number }) => {
+        return await useAuthFetch<Invoice>(
+            '/api/pos/invoice/find_by_id',
+            {
+                key: 'invoice',
+                params: filter
+            }
+        )
+    }
     return {
 
         submit,
@@ -66,6 +119,8 @@ export const usePOS = () => {
         materialColor,
         colorUpDown,
         materialRates,
-        upsertMaterial
+        upsertMaterial,
+        statusInvoice,
+        invoiceById
     }
 }

@@ -54,11 +54,13 @@ const routeToInvoice = () => {
 		name: 'pos-invoice'
 	})
 }
+onBeforeMount(async ()=>{
+	await useInventory().category();
+	await useInventory().type();
+})
 onMounted(async () => {
 	await useCustomer().groupList();
 	await useCustomer().list();
-	await useInventory().category();
-	await useInventory().type();
 	await useMaterial().list();
 })
 
@@ -132,6 +134,7 @@ onMounted(async () => {
 										<div v-if="item.raw.code">({{ item.raw.code }})</div>
 										<v-spacer></v-spacer>
 										<InventoryUtilType
+											v-if="item.raw.typeId"
 											:id="<number>item.raw.typeId"
 											#default="{title, color}"
 										>

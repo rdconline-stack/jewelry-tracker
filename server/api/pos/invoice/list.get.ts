@@ -25,7 +25,7 @@ const invoices: Invoice[] = [
         details: [],
         customerId: 50,
         description: null,
-        status: 'pending',
+        status: 'send',
         number: 'POS247622',
         createdAt: new Date('2024-08-03').toString(),
         createdBy: 1,
@@ -44,7 +44,7 @@ const invoices: Invoice[] = [
         details: [],
         customerId: 12,
         description: null,
-        status: 'pending',
+        status: 'overdue',
         number: 'POS247625',
         createdAt: new Date('2024-08-03').toString(),
         createdBy: 1,
@@ -56,6 +56,25 @@ const invoices: Invoice[] = [
         prePaid: 5,
         discount: 15,
         total: 1503,
+    },
+    {
+        id: 4,
+        index: 4,
+        details: [],
+        customerId: 11,
+        description: null,
+        status: 'paid',
+        number: 'POS247625',
+        createdAt: new Date('2024-08-03').toString(),
+        createdBy: 1,
+        createdByProfile: {
+            firstname: 'ឈន',
+            lastname: 'សារុន',
+            coverbackground: 'https://i.pinimg.com/736x/4e/eb/5c/4eeb5c1415d4da0a62fc30d3bc3b74c1.jpg'
+        },
+        prePaid: 0,
+        discount: 0,
+        total: 897,
     }
 ]
 

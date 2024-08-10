@@ -1,5 +1,6 @@
 {
   "en": {
+    "discount": "Discount",
     "prePaid": "Prepaid",
     "tableInvoice": "Table invoice",
     "updateRate": "Update rate",
@@ -314,6 +315,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "discount": "បញ្ចុះតម្លៃ",
     "prePaid": "ប្រាក់កក់",
     "tableInvoice": "តារាងវិក្កយបត្រ",
     "updateRate": "កែប្រែអត្រា",

@@ -7,6 +7,7 @@ const {back} = useRouter();
 const serverItems = ref<Invoice[]>();
 const itemsPerPage = ref<number>(15);
 const loading = ref(false);
+const statusMap = useState<any>('invoiceStatusMap');
 const headers = ref<Header[]>([
 	{
 		sortable: false,
@@ -69,15 +70,33 @@ const headers = ref<Header[]>([
 			return '$ ' + e.total;
 		}
 	}
-])
+]);
+const filter = ref<any>({})
 const fetchItem = async () => {
 	loading.value = true;
-	const data = await usePOS().listInvoice({});
+	const data = await usePOS().listInvoice(filter.value);
 	if (data) {
 		serverItems.value = data;
 	}
 	loading.value = false;
 }
+const detailInvoice = (a: any, b: any) => {
+	console.log('a', a)
+	navigateTo({
+		name: 'pos-invoice-id',
+		params: {
+			id: b.item.id
+		}
+	})
+	console.log('b', b.item.id)
+};
+const onFilter = (event: any) => {
+	filter.value = event;
+	fetchItem()
+}
+onBeforeMount(()=>{
+	usePOS().statusInvoice();
+})
 onMounted(async ()=>{
 	await fetchItem();
 })
@@ -106,9 +125,13 @@ onMounted(async ()=>{
 		:items="serverItems"
 		:loading
 		:items-length="serverItems?.length || 0"
+		@click:row="detailInvoice"
+		:items-per-page-text="$t('itemsPerPageText')"
 	>
 		<template #top>
-			<InvoiceFilter />
+			<InvoiceFilter
+				@filter="onFilter"
+			/>
 			<v-divider></v-divider>
 		</template>
 		<template #no-data>
@@ -119,8 +142,11 @@ onMounted(async ()=>{
 		</template>
 		<template #item.status="{value}">
 			<v-chip
-				class=" text-uppercase"
+				variant="flat"
+				:color="statusMap[value].color"
+				class="font text-uppercase"
 				label
+				:prepend-icon="statusMap[value].icon"
 				:text="value"
 			/>
 		</template>
@@ -157,6 +183,9 @@ onMounted(async ()=>{
 				v-if="value"
 				:item="value"
 			/>
+		</template>
+		<template #item.total="{value}">
+			<strong>{{value}}</strong>
 		</template>
 	</v-data-table-server>
 </template>
