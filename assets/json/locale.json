@@ -1,5 +1,7 @@
 {
   "en": {
+    "paid": "Paid",
+    "haveToPay": "Have to pay",
     "discount": "Discount",
     "prePaid": "Prepaid",
     "tableInvoice": "Table invoice",
@@ -315,6 +317,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "paid": "បង់ប្រាក់រួច",
+    "haveToPay": "តម្រូវបង់ប្រាក់",
     "discount": "បញ្ចុះតម្លៃ",
     "prePaid": "ប្រាក់កក់",
     "tableInvoice": "តារាងវិក្កយបត្រ",

@@ -1,4 +1,4 @@
-import type {Util} from "~/types/type";
+import type {Profile, Util} from "~/types/type";
 import type {Product} from "~/types/inventory";
 
 
@@ -47,3 +47,7 @@ export type CartItem = {
     quantity: number | null
 } & Omit<Product, 'createdBy' | 'createdAt' | 'quantity'>
 
+export type TimelineInvoice = {
+    status: InvoiceProgress;
+    detail: any | null;
+} & Util;

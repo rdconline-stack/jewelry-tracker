@@ -62,6 +62,7 @@ onMounted(async () => {
 	await useCustomer().groupList();
 	await useCustomer().list();
 	await useMaterial().list();
+	await fetchItem();
 })
 
 </script>
