@@ -65,6 +65,7 @@ const submit = () => {
 	finalSubmitData.value.createdByProfile = createdExampleData.value;
 	finalSubmitData.value.number = 'POS242613';
 	finalSubmitData.value.createdAt = new Date().toString();
+	console.log(finalSubmitData.value.details)
 	setTimeout(() => {
 		loading.value = false;
 		isInvoiced.value = true;

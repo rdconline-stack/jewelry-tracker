@@ -1,11 +1,18 @@
 <script setup lang="ts">
 import {useToNumber} from "@vueuse/core";
 import type {Invoice} from "~/types/pos";
+import {de} from "vuetify/locale";
 
 const id = computed(() => useToNumber(<string>useRoute().params.id).value);
 const {back} = useRouter()
 const detail = ref<Invoice>();
+const submitData = ref<any>({
+	haveToPay: 0,
+	paid: 0
+})
 const loading = ref(false);
+const paid = ref(0);
+const haveToPay = ref(4567);
 const fetchItem = async () => {
 	loading.value = true
 	const data = await usePOS().invoiceById({
@@ -13,6 +20,7 @@ const fetchItem = async () => {
 	});
 	if (data) {
 		detail.value = data
+		submitData.value = {...detail.value};
 	}
 	loading.value = false
 	
@@ -39,14 +47,99 @@ watchEffect(() => {
 		</template>
 	</v-toolbar>
 	<div class="d-flex flex-row pa-2 ga-2">
-		<v-sheet width="400">
+		<v-sheet width="400" class="pa-2">
 			<v-text-field
+				readonly
+				class="font-weight-bold"
 				:label="$t('invoiceNumber')"
-				:model-value="detail.number"
+				v-model="submitData.number"
+				variant="outlined"
 			></v-text-field>
+			<LogicCustomer :id="submitData.customerId" #default="{customerName, group}">
+				<v-text-field
+					readonly
+					class="font-weight-bold"
+					:label="$t('customer')"
+					:model-value="`${group} - ${customerName}`"
+					variant="outlined"
+				></v-text-field>
+			</LogicCustomer>
+			<v-row dense no-gutters>
+				<v-col>
+					<v-text-field
+						readonly
+						:label="$t('discount')"
+						v-model="submitData.discount"
+						variant="outlined"
+						prefix="$"
+					></v-text-field>
+				</v-col>
+				<v-sheet width="10"></v-sheet>
+				<v-col>
+					<v-text-field
+						readonly
+						:label="$t('prePaid')"
+						v-model="submitData.prePaid"
+						variant="outlined"
+						prefix="$"
+					></v-text-field>
+				</v-col>
+			</v-row>
+			<v-text-field
+				class="font-weight-bold text-indigo"
+				readonly
+				:label="$t('total')"
+				:model-value="submitData.total"
+				variant="outlined"
+				prefix="$"
+			></v-text-field>
+			<v-row dense no-gutters>
+				<v-col>
+					<v-text-field
+						:class="paid < submitData.total ? 'text-error' : ''"
+						active
+						readonly
+						:label="$t('paid')"
+						:model-value="paid"
+						variant="outlined"
+						prefix="$"
+					></v-text-field>
+				</v-col>
+				<v-sheet width="10"></v-sheet>
+				<v-col>
+					<v-text-field
+						:class="haveToPay > 0 ? 'text-error': ''"
+						active
+						readonly
+						:label="$t('haveToPay')"
+						:model-value="haveToPay"
+						variant="outlined"
+						prefix="$"
+					></v-text-field>
+				</v-col>
+			</v-row>
 		</v-sheet>
-		<v-sheet class="bg-indigo flex-fill"></v-sheet>
-		
+		<v-sheet class=" flex-fill">
+			<InvoiceDetailInfo v-if="detail" :invoice="detail" #action="{print}">
+				<v-spacer></v-spacer>
+				<v-btn
+					variant="elevated"
+					append-icon="mdi-printer"
+					:text="$t('print')"
+					@click="print"
+				/>
+			</InvoiceDetailInfo>
+		</v-sheet>
+		<v-sheet
+			width="600"
+			:height="$vuetify.display.height - 112"
+			border
+			rounded
+			class="border-dashed overflow-y-auto"
+		>
+			<InvoiceDetailTimeline/>
+		</v-sheet>
+	
 	</div>
 	<v-overlay
 		:model-value="loading"
