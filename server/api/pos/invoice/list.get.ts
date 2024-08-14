@@ -6,7 +6,7 @@ const invoices: Invoice[] = [
         details: [],
         customerId: 51,
         description: null,
-        status: 'pending',
+        status: 'submit',
         number: 'POS247621',
         createdAt: new Date('2024-08-04').toString(),
         createdBy: 1,
@@ -25,7 +25,7 @@ const invoices: Invoice[] = [
         details: [],
         customerId: 50,
         description: null,
-        status: 'send',
+        status: 'submit',
         number: 'POS247622',
         createdAt: new Date('2024-08-03').toString(),
         createdBy: 1,
@@ -79,6 +79,7 @@ const invoices: Invoice[] = [
 ]
 
 export default defineEventHandler(async (event) => {
+    setResponseHeader(event, 'x-app-version', useRuntimeConfig().public.appVersion);
     return {
         "errorCode": "200",
         "message": "successful_completion",

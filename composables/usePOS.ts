@@ -1,9 +1,9 @@
 import type {Product} from "~/types/inventory";
-import type {Invoice, InvoiceStatus, MaterialRate} from "~/types/pos";
+import type {Invoice, InvoiceStatus, MaterialRate, TimelineInvoice} from "~/types/pos";
 
 const invoiceStatus: InvoiceStatus[] = [
     {
-        value: 'pending',
+        value: 'submit',
         color: '#FFE0B2',
         icon: 'mdi-progress-upload'
     },
@@ -111,6 +111,15 @@ export const usePOS = () => {
             }
         )
     }
+    const recordById = async (filter: { id: number }) => {
+        return await useAuthFetch<TimelineInvoice[]>(
+            '/api/pos/invoice/record_by_id',
+            {
+                key: 'invoice',
+                params: filter
+            }
+        )
+    }
     return {
 
         submit,
@@ -121,6 +130,7 @@ export const usePOS = () => {
         materialRates,
         upsertMaterial,
         statusInvoice,
-        invoiceById
+        invoiceById,
+        recordById
     }
 }

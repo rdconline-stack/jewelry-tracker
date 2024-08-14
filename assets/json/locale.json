@@ -1,5 +1,6 @@
 {
   "en": {
+    "setSchedulePayment": "Set schedule payment",
     "paid": "Paid",
     "haveToPay": "Have to pay",
     "discount": "Discount",
@@ -317,6 +318,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "setSchedulePayment": "កំណត់ថ្ងៃបង់ប្រាក់",
     "paid": "បង់ប្រាក់រួច",
     "haveToPay": "តម្រូវបង់ប្រាក់",
     "discount": "បញ្ចុះតម្លៃ",

@@ -29,7 +29,7 @@ export type InvoiceStatus = {
     color: string;
     icon: string;
 }
-type InvoiceProgress = 'send' | 'pending' | 'paid' | 'overdue' | 'rejected' | 'return';
+type InvoiceProgress = 'submit' | 'send' | 'paid' | 'overdue' | 'rejected' | 'return';
 export type Invoice = {
     id?: number | null;
     number: string | null;
