@@ -1,53 +1,9 @@
 <script setup lang="ts">
-import type {TimelineInvoice} from '~/types/pos';
-
-const records = ref<TimelineInvoice[]>([
-	{
-		status: 'pending',
-		detail: {},
-		createdAt: new Date('2024-08-04').toString(),
-		createdBy: 1,
-		createdByProfile: {
-			firstname: 'ឈន',
-			lastname: 'សារុន',
-			coverbackground: 'https://i.pinimg.com/564x/3f/4d/ef/3f4def60ca7b7f8f72d9bf3a50a7b253.jpg'
-		}
-	},
-	{
-		status: 'send',
-		detail: {},
-		createdAt: new Date('2024-08-05').toString(),
-		createdBy: 1,
-		createdByProfile: {
-			firstname: 'ឈន',
-			lastname: 'សារុន',
-			coverbackground: 'https://i.pinimg.com/564x/3f/4d/ef/3f4def60ca7b7f8f72d9bf3a50a7b253.jpg'
-		}
-	},
-	{
-		status: 'paid',
-		detail: null,
-		createdAt: new Date('2024-08-06').toString(),
-		createdBy: 2,
-		createdByProfile: {
-			firstname: 'លឹម',
-			lastname: 'ឈុនលី',
-			coverbackground: 'https://i.pinimg.com/564x/2a/72/0e/2a720ef4c9a2329f60f7a01d646eea6c.jpg'
-		}
-	},
-	{
-		status: 'rejected',
-		detail: null,
-		createdAt: new Date('2024-08-011').toString(),
-		createdBy: 2,
-		createdByProfile: {
-			firstname: 'លឹម',
-			lastname: 'ឈុនលី',
-			coverbackground: 'https://i.pinimg.com/564x/2a/72/0e/2a720ef4c9a2329f60f7a01d646eea6c.jpg'
-		}
-	}
-]);
-const statusMap = useState<any>('invoiceStatusMap')
+const prop= defineProps<{
+	id: number;
+}>()
+const records = await usePOS().recordById({id: prop.id})
+const statusMap = useState<any>('invoiceStatusMap');
 </script>
 
 <template>
@@ -71,8 +27,23 @@ const statusMap = useState<any>('invoiceStatusMap')
 							format="DD/MM/YYYY hh:mm A"
 							:show-day="true"
 						/>
+						<UtilUserCreatedByProfile :item="record.createdByProfile" />
 					</div>
-					<v-sheet min-width="220" border></v-sheet>
+					<v-sheet class="text-body-2 d-flex px-2 flex-column" min-width="280"  v-if="record.detail">
+						<div v-if="record.detail.schedulePay" class="d-flex flex-row justify-space-between">
+							<div>{{$t('setSchedulePayment')}}:</div>
+							<UtilDateView
+								:date="record.detail.schedulePay"
+								format="DD/MM/YYYY"
+							/>
+						</div>
+						<UtilNoteView
+							v-if="record.detail.description"
+							:note="record.detail.description"
+							:width="260"
+						/>
+						
+					</v-sheet>
 				</div>
 			</v-timeline-item>
 		
