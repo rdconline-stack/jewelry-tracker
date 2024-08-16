@@ -10,10 +10,12 @@ const serviceJewellers = ref<JewellerReport[]>([]);
 const currentStages = ref<JewelryStage[]>([]);
 const entryReports = ref<EntryReport[]>([]);
 const summary = ref<any>();
+const unfinished = ref<any>();
 provide('reportJewellers', serviceJewellers);
 provide('currentStages', currentStages);
 provide('entryReports', entryReports);
 provide('reportJewellerSummary', summary);
+provide('reportUnfinished', unfinished);
 const reports = ref<any[]>([
 	{
 		title: $t('dashboard'),
@@ -147,10 +149,15 @@ const fetchEntryData = async () => {
     const data = await useReport().serviceEntry();
     entryReports.value = (data || []);
 }
+const fetchUnfinished = async () => {
+    const data = await useReport().manufacturingUnfinished();
+    unfinished.value = data
+}
 onMounted(() => {
     fetchJewellerData();
     fetchStagingData();
     fetchEntryData();
+    // fetchUnfinished();
 });
 </script>
 <template>
