@@ -58,7 +58,7 @@ const invoice: Invoice = {
     index: 0,
     number: 'POS234345',
     prePaid: 0,
-    status: 'pending',
+    status: 'submit',
     total: 4567,
     updatedAt: null,
     updatedBy: null,

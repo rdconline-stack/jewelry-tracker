@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import {useToNumber} from "@vueuse/core";
 import type {Invoice} from "~/types/pos";
-import {de} from "vuetify/locale";
 
 const id = computed(() => useToNumber(<string>useRoute().params.id).value);
 const {back} = useRouter()
-const detail = ref<Invoice>();
+const detail = ref<Invoice | null>();
 const submitData = ref<any>({
 	haveToPay: 0,
 	paid: 0
@@ -18,11 +17,11 @@ const fetchItem = async () => {
 	const data = await usePOS().invoiceById({
 		id: id.value
 	});
+	loading.value = false
 	if (data) {
 		detail.value = data
 		submitData.value = {...detail.value};
 	}
-	loading.value = false
 	
 }
 watchEffect(() => {
@@ -46,8 +45,8 @@ watchEffect(() => {
 			/>
 		</template>
 	</v-toolbar>
-	<div class="d-flex flex-row pa-2 ga-2">
-		<v-sheet width="400" class="pa-2">
+	<div class="d-flex flex-row pa-2 ga-2" v-if="detail">
+		<v-sheet width="350" class="pa-2">
 			<v-text-field
 				readonly
 				class="font-weight-bold"
@@ -118,9 +117,28 @@ watchEffect(() => {
 					></v-text-field>
 				</v-col>
 			</v-row>
+			<v-btn
+				color="primary"
+				block
+				append-icon="mdi-calendar-clock"
+			>{{ $t('setSchedulePayment') }}</v-btn>
+			<v-sheet height="15"/>
+			<v-btn color="success" block append-icon="mdi-download-box-outline">{{$t('payment')}}</v-btn>
+			<v-sheet height="15"/>
+			<v-btn
+				color="error"
+				block
+				append-icon="mdi-close-circle"
+			>{{$t('rejected')}}</v-btn>
+			<v-sheet height="15"/>
+			<v-btn
+				color="warning"
+				block
+				append-icon="mdi-undo-variant"
+			>{{$t('returned')}}</v-btn>
 		</v-sheet>
 		<v-sheet class=" flex-fill">
-			<InvoiceDetailInfo v-if="detail" :invoice="detail" #action="{print}">
+			<InvoiceDetailInfo  :invoice="detail" #action="{print}">
 				<v-spacer></v-spacer>
 				<v-btn
 					variant="elevated"
@@ -131,15 +149,18 @@ watchEffect(() => {
 			</InvoiceDetailInfo>
 		</v-sheet>
 		<v-sheet
-			width="600"
+			width="700"
 			:height="$vuetify.display.height - 112"
 			border
 			rounded
 			class="border-dashed overflow-y-auto"
 		>
-			<InvoiceDetailTimeline/>
+			<InvoiceDetailTimeline :id/>
 		</v-sheet>
 	
+	</div>
+	<div v-if="!detail" class="d-flex flex-row justify-center align-center">
+		<v-sheet width="200">fetch error!</v-sheet>
 	</div>
 	<v-overlay
 		:model-value="loading"

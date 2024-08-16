@@ -80,13 +80,6 @@ const print = () => {
 
 <template>
 	<v-card border elevation="0">
-		<v-card-title
-			class="text-body-2  d-flex flex-row ga-2 align-center"
-			:class="{'bg-indigo':!isInvoiced, 'bg-success': isInvoiced}"
-		>
-			<v-icon :icon="isInvoiced ? '$complete' : 'mdi-eye-circle'"/>
-			<span>{{ isInvoiced ? $t('checkedInvoice') : $t('previewInvoice') }}</span>
-		</v-card-title>
 		<v-card-text class="pa-2">
 			<v-sheet
 				border
