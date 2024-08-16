@@ -8,6 +8,7 @@ interface Props {
     crop?: boolean,
     cropRatio?: number,
     watermarkText?: string
+	initUrl?: string,
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -111,7 +112,7 @@ onMounted(() => {
                 icon="mdi-eye"
                 @click="previewDialog = true"
                 :class="props.class || ''"
-                v-if="!hideButton && blobURL"
+                v-if="!hideButton && blobURL || initUrl"
             ></v-btn>
             <v-btn
                 variant="flat"
@@ -183,7 +184,7 @@ onMounted(() => {
         </v-dialog>
         <v-dialog max-width="500" v-model="previewDialog">
             <v-img
-                :src="cropImage || blobURL"
+                :src="cropImage || blobURL || initUrl"
             />
         </v-dialog>
     </form>
