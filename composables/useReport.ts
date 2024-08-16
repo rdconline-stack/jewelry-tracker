@@ -5,12 +5,14 @@ export const useReport = () => {
     const serviceJeweller = async () => await useAuthFetch('/api/report/service/jeweller');
     const serviceEntry = async () => await useAuthFetch('/api/report/service/entry');
     const manufacturingStages = async () => await useAuthFetch('/api/report/manufacturing/staging');
+    const manufacturingUnfinished = async () => await useAuthFetch('/api/report/manufacturing/unfinished');
     return ({
         entryActive,
         byJewelry,
         weightStaff,
         serviceJeweller,
         serviceEntry,
-        manufacturingStages
+        manufacturingStages,
+        manufacturingUnfinished,
     })
 }

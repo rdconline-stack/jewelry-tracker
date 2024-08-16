@@ -11,6 +11,7 @@ const chartId = `entryPolar${new Date().getTime()}`;
 import {useSum} from "@vueuse/math";
 
 import Chart from "chart.js/auto";
+import {CHART_COLORS, transparentize} from "~/utils/chart";
 
 const entryReports = inject<EntryReport[]>('entryReports');
 const computedLabels = computed(() => {
@@ -22,7 +23,12 @@ const computedDatasets = computed(() => {
             label: $t('weightInit'),
             data: computedLabels.value.map(lb => useSum((entryReports?.value || []).filter(item => item.categoryId == lb && !item.isClosed).map(item => item.weightInit)).value),
             // backgroundColor: computedLabels.value.map(() => ('#'+(Math.random()*0xFFFFFF<<0).toString(16)+'75'))
-            backgroundColor: `#${(Math.random() * 0xFFFFFF << 0).toString(16)}`
+            backgroundColor: transparentize(CHART_COLORS.red, 0.7),
+            borderColor: CHART_COLORS.red,
+            borderWidth: 2,
+            borderRadius: Number.MAX_VALUE,
+            yAxisID: 'y1',
+            borderSkipped: false,
         },
         // {
         //     label: $t('weightUpdate'),
@@ -33,11 +39,12 @@ const computedDatasets = computed(() => {
             type: 'line',
             label: $t('quantity'),
             data: computedLabels.value.map(lb => useSum((entryReports?.value || []).filter(item => item.categoryId == lb && !item.isClosed).map(item => item.unfinishedJewelryCount)).value),
-            backgroundColor: `#${(Math.random() * 0xFFFFFF << 0).toString(16)}`,
+            backgroundColor: CHART_COLORS.orange,
+            borderColor: CHART_COLORS.orange,
             pointStyle: 'circle',
             pointRadius: 5,
             pointHoverRadius: 10,
-            yAxisID: 'yQty'
+            yAxisID: 'yQty',
         },
     ];
 })
@@ -55,6 +62,12 @@ const config: any = {
                 text: $t('title.activeEntryPolar')
             }
         },
+        scales: {
+            yQty: {
+                position: 'right',
+                display: false
+            }
+        }
     },
 };
 let chart = null;
@@ -72,9 +85,11 @@ const generateVisual = async () => {
     )
 }
 onMounted(() => {
-    setTimeout(() => {
-        generateVisual();
-    }, 1500);
+    watchEffect(() => {
+        if(computedLabels.value) {
+            generateVisual();
+        }
+    })
 })
 defineExpose({
     generateVisual
@@ -82,7 +97,7 @@ defineExpose({
 </script>
 
 <template>
-    <v-sheet height="400" min-width="750" border class="position-relative">
+    <v-sheet height="400" min-width="1900" border class="position-relative">
         <canvas :id="chartId"/>
         <v-btn style="position: absolute; right: 0; top: 0;" icon="mdi-refresh" variant="text"
                @click="generateVisual"></v-btn>

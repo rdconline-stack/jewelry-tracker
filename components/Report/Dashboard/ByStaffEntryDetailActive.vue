@@ -112,9 +112,11 @@ const generateVisual = () => {
 	);
 }
 onMounted( () => {
-	setTimeout(() => {
-        generateVisual();
-    }, 1500);
+    watchEffect(() => {
+        if(reports && reports.value) {
+            generateVisual();
+        }
+    })
 })
 defineExpose({
     generateVisual
