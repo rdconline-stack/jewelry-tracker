@@ -56,9 +56,11 @@ const generateVisual = () => {
     )
 }
 onMounted( () => {
-    setTimeout(() => {
-        generateVisual();
-    }, 1500);
+    watchEffect(() => {
+        if(computedLabels.value) {
+            generateVisual();
+        }
+    })
 })
 defineExpose({
     generateVisual
