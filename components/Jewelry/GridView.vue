@@ -1,6 +1,22 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import type {Pagination} from "~/types/pagination";
 
+withDefaults(defineProps<{
+	height?: number;
+	col?: number;
+	isSelected?: boolean;
+}>(), {
+	height: 175,
+	col: 2,
+	isSelected: false,
+})
+
+const emit = defineEmits<{
+	(e: 'selected', item: any): void;
+}>()
 const filter = inject<any>('filter');
 const serverItems = ref<any[]>([])
 const serverPagination = ref<Pagination | any>();
@@ -9,8 +25,8 @@ const serverLimit = ref<number>(30);
 const serverTotalRecord = ref<number>(0);
 const serverSummary = ref<any>({});
 const loading = ref(false);
+const selectedItem = ref<any>();
 const routeDocument = (selectedId: number) => {
-	debugger
 	if (selectedId) {
 		navigateTo({
 			name: 'jewelry-document-id',
@@ -51,6 +67,10 @@ const movePage = (isForward: boolean) => {
 		currentPage.value = currentPage.value - 1;
 	}
 }
+const selectGem = (item: any) => {
+	selectedItem.value = item;
+	emit('selected', selectedItem.value)
+}
 onMounted(() => {
 	fetchData();
 	useCustomer().groupList();
@@ -70,22 +90,32 @@ defineExpose({
 			class="border"
 			@update:page="handlerPagination({page: $event})"
 		>
+			<template #header>
+				<slot name="filter"/>
+			</template>
 			<template #no-data>
-				<v-sheet :height="$vuetify.display.height - 175" class="border-t">
+				<v-sheet
+					:height="$vuetify.display.height - height"
+					class="border-t"
+				>
 					<UtilEmpty
 						:title="$t('noData')"
 					/>
 				</v-sheet>
 			</template>
 			<template #loader>
-				<v-sheet :height="$vuetify.display.height - 175" class="border-t">
-					<v-row dense class="pa-2">
+				<v-sheet
+					:height="$vuetify.display.height - height"
+					class="border-t"
+				>
+					<v-row
+						dense
+						class="pa-2"
+					>
 						<v-col
 							v-for="(_, k) in [0, 1, 2,3,4,5]"
 							:key="k"
-							cols="2"
-							sm="2"
-							xl="2"
+							:cols="col"
 						>
 							<v-skeleton-loader
 								min-height="200"
@@ -97,21 +127,26 @@ defineExpose({
 				</v-sheet>
 			</template>
 			<template #default="{items}">
-				<v-sheet :height="$vuetify.display.height - 175" class="overflow-y-auto">
-					<v-row dense class="pa-1 ma-0">
+				<v-sheet
+					:height="$vuetify.display.height - height"
+					class="overflow-y-auto"
+				>
+					<v-row
+						dense
+						class="pa-1 ma-0"
+					>
 						<v-col
 							class="pa-1"
 							v-for="item in items"
-							cols="2"
-							sm="2"
-							xl="2"
+							:cols="col"
 						>
 							<v-hover>
 								<template #default="{isHovering , props}">
 									<v-card
 										v-bind="props"
 										:elevation="isHovering ? 3 : 0"
-										:border="!isHovering"
+										:variant="item.raw.id === selectedItem?.id ? 'tonal' : undefined"
+										border
 										min-height="200"
 									>
 										<UtilImage
@@ -122,13 +157,30 @@ defineExpose({
 											:dialog="true"
 										/>
 										<v-card-actions>
-											<div @click="routeDocument(item.raw.id)" class="cursor-pointer">
+											<div
+												class="cursor-pointer text-body-2"
+												:class="{
+													'font-weight-bold text-indigo': isHovering || item.raw.id === selectedItem?.id,
+												}"
+											>
 												{{ item.raw.code }}
 											</div>
 											<v-spacer></v-spacer>
-											<div>
-												<UtilMaterialView :code="item.raw.materialCode"
-												                  :level="item.raw.netLevel"/>
+											<div class="d-flex flex-row align-center">
+												<UtilMaterialView
+													size="small"
+													:code="item.raw.materialCode"
+													:level="item.raw.netLevel"
+												/>
+												<v-btn
+													v-if="item.raw.gems"
+													text="gem"
+												></v-btn>
+												<v-btn
+													v-if="isSelected"
+													:icon="item.raw.id === selectedItem?.id ? '$checkboxOn' : '$checkboxOff'"
+													@click="selectGem(item.raw)"
+												/>
 											</div>
 										</v-card-actions>
 									</v-card>
