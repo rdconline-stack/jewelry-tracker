@@ -1,5 +1,6 @@
 {
   "en": {
+    "gemDetail": "Gem detail",
     "createGem": "Create Gem",
     "addGemItem": "Add gem item",
     "infoGem": "Gem Info.",
@@ -322,6 +323,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "gemDetail": "ពត៏មានខ្នាតលី",
     "createGem": "បង្កើតខ្នាតលី",
     "addGemItem": "បន្ថែមត្បូង",
     "infoGem": "លំអិតត្បូង",
