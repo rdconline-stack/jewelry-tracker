@@ -267,6 +267,9 @@ const handlerPagination = (event: any) => {
 }
 defineExpose({
 	fetchServerItems
+});
+onMounted(() => {
+	useStone().listShape()
 })
 </script>
 

@@ -14,7 +14,9 @@ onMounted(() => {
 </script>
 
 <template>
-	<v-toolbar density="compact">
+	<v-toolbar
+		density="compact"
+	>
 		<template #prepend>
 			<v-btn
 				rounded
@@ -42,18 +44,43 @@ onMounted(() => {
 			<div class="font-weight-bold text-body-2 pl-4">{{ detailById.entryNumber }}</div>
 		</template>
 		<template #append>
-			<v-spacer/>
+			<v-btn-group
+				border
+				divided
+				density="compact"
+			>
+				<v-btn
+					color="error"
+					class="font-weight-bold"
+					variant="tonal"
+					append-icon="mdi-arrow-down"
+					:text="$t('accept')"
+				></v-btn>
+				<v-btn
+					color="indigo"
+					class="font-weight-bold"
+					variant="flat"
+					append-icon="mdi-arrow-up"
+					:text="$t('add')"
+				></v-btn>
+			</v-btn-group>
 		</template>
 	</v-toolbar>
-	<v-sheet
-		width="1000"
-		border
-		class="border-e"
-	>
-		<EntryGem
-			:items="itemById"
-		/>
-	</v-sheet>
+	<div class="d-flex flex-row">
+		<v-sheet
+			width="1000"
+			border
+			class="border-e"
+		>
+			<EntryGem
+				:items="itemById"
+			/>
+		</v-sheet>
+		<div class="flex-fill">
+			<EntryGemMovement
+			/>
+		</div>
+	</div>
 </template>
 
 <style scoped>
