@@ -25,9 +25,10 @@
     "@vueuse/components": "^10.11.0",
     "@vueuse/math": "^10.9.0",
     "browser-image-compression": "^2.0.2",
-    "chart.js": "^4.4.2",
+    "chart.js": "^4.4.3",
     "crypto-js": "^4.2.0",
     "image-blob-reduce": "^4.1.0",
-    "vue-advanced-cropper": "^2.8.8"
+    "vue-advanced-cropper": "^2.8.8",
+    "vue-chartjs": "^5.3.1"
   }
 }

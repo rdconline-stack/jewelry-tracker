@@ -581,7 +581,7 @@
     "weightInfo": "ពត៏មានទម្ងន់",
     "weightSpare": "ទម្ងន់នៅសល់",
     "weightJeweller": "ទម្ងន់អោយជាង",
-    "weightUpdate": "ទម្ងន់កែប្រែ",
+    "weightUpdate": "ទម្ងន់ទទួលបាន",
     "short": "ខ្លី",
     "close": "បិទ",
     "closableNote": "កញ្ចប់ការងារមិនអាចកែប្រែបានទេ ប្រសិនបើមានគ្រឿងណាមួយដែលមានពត៌មានដកចេញពីជាង",
@@ -662,6 +662,8 @@
     "PRINTING": "ព្រីន",
     "SETTING": "ដាំ",
     "FINISHING": "ត្រៀមបញ្ចប់",
-    "title.jewelryRadar": "ក្រាបបរិមាណការងារគ្រឿងបច្ចុប្បន្ន"
+    "title.jewelryRadar": "ក្រាបបរិមាណការងារគ្រឿងបច្ចុប្បន្ន",
+    "currentActivity": "សកម្មភាពបច្ចុប្បន្ន",
+    "completedActivity": "សកម្មភាពរួចរាល់កន្លងមក"
   }
 }
