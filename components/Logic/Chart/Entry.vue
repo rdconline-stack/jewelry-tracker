@@ -48,7 +48,7 @@ const chartData = computed(() => {
 		backgroundColor: transparentize(CHART_COLORS.red, 0.7),
 		borderColor: CHART_COLORS.red,
 		borderWidth: 2,
-		borderRadius: Number.MAX_VALUE,
+		borderRadius: 10,
 		yAxisID: 'y1',
 		borderSkipped: false,
 	};
@@ -63,7 +63,7 @@ const chartData = computed(() => {
 		backgroundColor: transparentize(CHART_COLORS.blue, 0.7),
 		borderColor: CHART_COLORS.red,
 		borderWidth: 2,
-		borderRadius: Number.MAX_VALUE,
+		borderRadius: 10,
 		yAxisID: 'y1',
 		borderSkipped: false,
 	};
@@ -122,13 +122,47 @@ const options = {
 	plugins: {
 		title: {
 			display: true,
-			text: $t('title.activeEntry')
-		}
+			text: $t('title.activeEntry'),
+			font: {
+				size: 16,
+				family: "'Plus Jakarta Sans', 'Siemreap', sans-serif"
+			}
+		},
+		legend: {
+			title: {
+				font: {
+					size: 14,
+					family: "'Plus Jakarta Sans', 'Siemreap', sans-serif"
+				}
+			},
+			labels: {
+				// This more specific font property overrides the global property
+				font: {
+					size: 14,
+					family: "'Plus Jakarta Sans', 'Siemreap', sans-serif"
+				}
+			},
+		},
+		tooltip: useChart().tooltip
 	},
 	scales: {
 		yQty: {
 			position: 'right',
-			display: false
+			display: false,
+			ticks: {
+				font: {
+					size: 14,
+					family: "'Plus Jakarta Sans', 'Siemreap', sans-serif"
+				}
+			}
+		},
+		x: {
+			ticks: {
+				font: {
+					size: 14,
+					family: "'Plus Jakarta Sans', 'Siemreap', sans-serif"
+				}
+			}
 		}
 	}
 };

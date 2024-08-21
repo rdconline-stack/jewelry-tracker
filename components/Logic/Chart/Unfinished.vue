@@ -4,6 +4,16 @@
 >
 import {useSum} from "@vueuse/math";
 
+const actives = [
+	{title: $t('all'), days: -1, count: 0},
+	{title: $t('active'), days: 0, count: 0},
+	{title: `3${$t('days')}`, days: 3, count: 0},
+	{title: `7${$t('days')}`, days: 7, count: 0},
+	{title: `15${$t('days')}`, days: 15, count: 0},
+	{title: `30${$t('days')}`, days: 30, count: 0},
+];
+const activeCheck = ref(-1);
+const activeToggle = (days: number) => activeCheck.value = days;
 const {data: unfinished, refresh: unfinishedRefresh} = await useLazyAsyncData(
 	'unfinished',
 	() => useReport().manufacturingUnfinished()
@@ -12,6 +22,24 @@ const {data: currentStages, refresh: stageRefresh} = await useLazyAsyncData(
 	'currentStages',
 	() => useReport().manufacturingStages()
 );
+const activeCounts = computed(() => {
+	const jewelries = (unfinished.value.deadline || []);
+	return actives.map(act => {
+		if (act.days === -1) {
+			act.count = jewelries.length;
+		} else {
+			const start = act.days;
+			const end = (actives[actives.findIndex(act => act.days === start) + 1])?.days || -2;
+			act.count = jewelries.filter(
+				(jw: any) => {
+					const days = useUtil().calculateDuration(new Date(jw.updatedAt), new Date()).days;
+					return days >= start && (end === -2 || days < end);
+				}
+			).length;
+		}
+		return act;
+	})
+});
 const refresh = () => {
 	unfinishedRefresh();
 	stageRefresh();
@@ -49,7 +77,23 @@ const radarConfig = computed(() => {
 			plugins: {
 				title: {
 					display: true,
-					text: $t('title.jewelryRadar')
+					text: $t('title.jewelryRadar'),
+					font: useChart().titleFont
+				},
+				legend: {
+					labels: {
+						// This more specific font property overrides the global property
+						font: useChart().labelFont
+					},
+					
+				},
+				tooltip: useChart().tooltip
+			},
+			scales: {
+				r: {
+					pointLabels: {
+						font: useChart().labelFont
+					}
 				}
 			}
 		},
@@ -61,8 +105,18 @@ const deadlineConfig = computed(() => {
 		return {}
 	}
 	
-	const jewelries = (unfinished.value.deadline || [])
+	let jewelries = (unfinished.value.deadline || [])
 		.sort((a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime());
+	if (activeCheck.value !== -1) {
+		const start = activeCheck.value;
+		const end = (actives[actives.findIndex(act => act.days === start) + 1])?.days || -2;
+		jewelries = jewelries.filter(
+			(jw: any) => {
+				const days = useUtil().calculateDuration(new Date(jw.updatedAt), new Date()).days;
+				return days >= start && (end == -2 || days < end);
+			}
+		);
+	}
 	const datasets =
 		[
 			{
@@ -92,17 +146,22 @@ const deadlineConfig = computed(() => {
 			plugins: {
 				title: {
 					display: true,
-					text: $t('title.jewelryDeadline')
+					text: $t('title.jewelryDeadline'),
+					font: useChart().titleFont
 				},
 				legend: {
-					display: false
+					display: false,
+					labels: {
+						font: useChart().labelFont
+					}
 				},
+				tooltip: useChart().tooltip
 			},
 			scales: {
 				x: {
 					display: false
 				}
-			}
+			},
 		},
 	};
 	return config;
@@ -114,6 +173,9 @@ const deadlineConfig = computed(() => {
 	<slot
 		:radar="radarConfig"
 		:deadlinebar="deadlineConfig"
+		:activeCounts="activeCounts"
+		:activeCheck="activeCheck"
+		:activeToggle="activeToggle"
 		:refresh="refresh"
 	/>
 </template >

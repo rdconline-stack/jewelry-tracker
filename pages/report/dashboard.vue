@@ -20,7 +20,7 @@ const entryStatus = ref();
 				<v-sheet
 					height="400"
 					min-width="750"
-					width="1900"
+					width="900"
 					border
 					class="position-relative"
 				>
@@ -65,13 +65,25 @@ const entryStatus = ref();
 					border
 					class="position-relative"
 				>
-					<LogicChartUnfinished #="{deadlinebar, refresh}">
+					<LogicChartUnfinished #="{deadlinebar, refresh, activeCounts, activeCheck, activeToggle}">
 						<template v-if="deadlinebar.options && deadlinebar.data">
 							<Bar
 								:options="deadlinebar.options"
 								:data="deadlinebar.data"
 							/>
 						</template >
+						<v-btn-toggle
+							:model-value="activeCheck"
+							class="position-absolute top-0"
+							mandatory
+							@update:model-value="activeToggle"
+						>
+							<v-btn
+								:value="act.days"
+								v-for="act in activeCounts"
+							>{{ act.title }} ({{ act.count }})
+							</v-btn >
+						</v-btn-toggle >
 						<v-btn
 							style="position: absolute; right: 0; top: 0;"
 							icon="mdi-refresh"
