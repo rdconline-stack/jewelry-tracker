@@ -48,7 +48,7 @@ const headers = ref<Header[]>([
 		align: 'end'
 	},
 	{
-		title: $t('weight') + '(Li)',
+		title: $t('weight') + '(Ct)',
 		key: 'weight',
 		sortable: false,
 		align: 'end'
@@ -56,8 +56,22 @@ const headers = ref<Header[]>([
 	{
 		title: '',
 		key: 'action',
-		align: 'end', sortable: false
-	}
+		align: 'end',
+		sortable: false
+	},
+	{
+		title: $t('preparePhoto') + '📷',
+		key: 'preparePhotoUrl',
+		sortable: false,
+		align: 'center',
+		value: (e: GemTableData) => e.prepareUrl,
+	},
+	{
+		title: $t('addPrepareSet') + '💎',
+		key: 'prepare',
+		sortable: false,
+		align: 'center'
+	},
 ]);
 
 const loading = ref(false);
@@ -109,13 +123,19 @@ const onAdd = () => {
 		name: 'gem_report-add'
 	})
 }
+const onPrepare = (item: GemTableData) => {
+	navigateTo({
+		name: 'gem_report-detail-id',
+		params: {
+			id: item.id,
+		}
+	})
+}
 onMounted(() => {
+	useStone().listShape();
 	useCustomer().list();
 	fetchItem();
 });
-onMounted(() => {
-	useStone().listShape();
-})
 </script>
 
 <template>
@@ -202,10 +222,28 @@ onMounted(() => {
 		</template>
 		<template #item.action="{item}">
 			<v-btn
+				class="font-weight-bold"
+				variant="tonal"
+				color="warning"
 				@click="detail(item)"
 				:text="$t('infoGem')"
 				append-icon="mdi-clipboard-list-outline"
 			/>
+		</template>
+		<template #item.prepare="{item}">
+			<v-btn
+				v-if="item.isCounted"
+				append-icon="$check"
+				:text="$t('prepared')"
+			/>
+			<v-btn
+				v-if="!item.isCounted"
+				variant="tonal"
+				:text="$t('setPrepare')"
+				color="error"
+				append-icon="$requireProgress"
+				@click="onPrepare(item)"
+			></v-btn>
 		</template>
 	</v-data-table-server>
 	<v-dialog
