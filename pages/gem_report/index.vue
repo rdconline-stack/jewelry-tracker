@@ -132,6 +132,8 @@ const onPrepare = (item: GemTableData) => {
 	})
 }
 onMounted(() => {
+	useStone().listSizeChart();
+	useStone().list();
 	useStone().listShape();
 	useCustomer().list();
 	fetchItem();
@@ -233,13 +235,16 @@ onMounted(() => {
 		<template #item.prepare="{item}">
 			<v-btn
 				v-if="item.isCounted"
-				append-icon="$check"
+				class="font-weight-bold"
+				variant="tonal"
+				color="success"
+				append-icon="$complete"
 				:text="$t('prepared')"
 			/>
 			<v-btn
 				v-if="!item.isCounted"
-				variant="tonal"
-				:text="$t('setPrepare')"
+				variant="flat"
+				:text="$t('addPrepareSet')"
 				color="error"
 				append-icon="$requireProgress"
 				@click="onPrepare(item)"

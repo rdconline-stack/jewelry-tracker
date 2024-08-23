@@ -131,7 +131,9 @@ watchEffect(() => {
 					#default="{dialog}"
 				>
 					<v-btn
-						text="count"
+						class="font-weight-bold"
+						variant="tonal"
+						:text="$t('prepare')"
 						@click="dialog"
 					></v-btn>
 				</GemFormCount>

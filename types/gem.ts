@@ -11,6 +11,7 @@ export type GemTableData = {
     isCounted: boolean;
     prepareUrl?: string;
 } & Util & Jewellery;
+type resourceStone = 'stock' | 'customer' | 'unknown'
 export type GemItem = {
     shape: string;
     width: number;
@@ -25,3 +26,10 @@ export type GemSubmitData = {
     weightCT: number | null;
     quantity: number | null;
 }
+export type CountedItem = {
+    stoneTypeId: number | null;
+    countedQuantity: number | null;
+    countedWeightL: number | null;
+    countedWeightCT: number | null;
+    resource: resourceStone | null;
+} & GemItem;
