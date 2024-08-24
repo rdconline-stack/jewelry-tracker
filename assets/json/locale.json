@@ -1,5 +1,6 @@
 {
   "en": {
+    "countedQty": "Counted quantity",
     "prepareStone": "prepare stone",
     "prepared": "prepared",
     "addPrepareSet": "add prepare set",
@@ -331,6 +332,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "countedQty": "ចំនួនរាប់រួច",
     "prepareStone": "រៀបចំត្បូងលី",
     "prepared": "រៀបចំរួចរាល់",
     "addPrepareSet": "រៀបចំត្បូង",
