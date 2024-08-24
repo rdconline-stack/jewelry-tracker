@@ -16,6 +16,22 @@ const remove = (index: number) => {
 	gems.value.splice(index, 1);
 	emit('selected', gems.value);
 }
+const clear = () => {
+	gems.value = [];
+	emit('selected', gems.value);
+}
+const total = computed(() => {
+	let weight: number = 0;
+	let quantity: number = 0;
+	gems.value.forEach((e: GemItem) => {
+		weight += parseFloat(String(e.weightCT))
+		quantity += parseFloat(String(e.quantity))
+	})
+	return {weight, quantity};
+});
+defineExpose({
+	clear
+})
 </script>
 
 <template>
@@ -23,6 +39,7 @@ const remove = (index: number) => {
 		:gems="gems"
 		:add="add"
 		:remove="remove"
+		:total="total"
 	/>
 </template>
 

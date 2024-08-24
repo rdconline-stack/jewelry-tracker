@@ -25,7 +25,8 @@ const items: GemTableData[] = [
             coverbackground: 'https://i.pinimg.com/564x/e4/d4/f8/e4d4f840c98ecc82807b905ff2b1f297.jpg'
         },
         description: '',
-        details: []
+        details: [],
+        isCounted: true
     },
     {
         index: 2,
@@ -51,7 +52,8 @@ const items: GemTableData[] = [
             coverbackground: 'https://i.pinimg.com/564x/e4/d4/f8/e4d4f840c98ecc82807b905ff2b1f297.jpg'
         },
         description: '',
-        details: []
+        details: [],
+        isCounted: false
     },
     {
         index: 3,
@@ -77,7 +79,8 @@ const items: GemTableData[] = [
             coverbackground: 'https://i.pinimg.com/564x/e4/d4/f8/e4d4f840c98ecc82807b905ff2b1f297.jpg'
         },
         description: '',
-        details: []
+        details: [],
+        isCounted: true
     }
 ]
 export default defineEventHandler(async (event) => {
