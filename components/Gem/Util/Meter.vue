@@ -2,7 +2,7 @@
 	setup
 	lang="ts"
 >
-import type {GemItem} from "~/types/gem";
+import type {CountedItem, GemItem} from "~/types/gem";
 import type {Header} from "~/types/type";
 
 const prop = withDefaults(defineProps<{
@@ -18,6 +18,9 @@ const prop = withDefaults(defineProps<{
 	isHeader: true,
 	isCounted: false,
 });
+const emit = defineEmits<{
+	(e: 'update', item: CountedItem): void;
+}>()
 const shapeMap = useState<any>('shapeMap');
 const headers = ref<Header[]>([
 	{
@@ -55,21 +58,45 @@ const headers = ref<Header[]>([
 		align: 'end',
 		value: (e: GemItem) => e.quantity + ' P'
 	},
+	{
+		title: $t('countedQty') + 'គ្រាប់',
+		key: 'currentQuantity',
+		sortable: false,
+		align: 'end',
+		value: (e: GemItem) => e.currentQuantity
+	},
 
 ]);
 const sortByLength = computed(() => prop.items.sort((a, b) => a.length - b.length));
 const total = computed(() => {
 	let weight: number = 0;
 	let quantity: number = 0;
+	let count: number = 0;
 	prop.items.forEach(e => {
 		weight += e.weightCT;
 		quantity += e.quantity;
+		if (e.currentQuantity) {
+			count += e.currentQuantity;
+		}
 	})
 	return {
 		weight,
-		quantity
+		quantity,
+		count
 	}
 });
+const colorCurrentQty = (mainValue: number, compareValue?: number) => {
+	if (compareValue === mainValue) {
+		return 'success'
+	}
+	return 'error'
+};
+const updatedAction = (selectedItem: GemItem, countedItem: CountedItem) => {
+	if (selectedItem.currentQuantity || countedItem.countedQuantity) {
+		selectedItem.currentQuantity = parseInt(String(selectedItem.currentQuantity)) + parseInt(String(countedItem.countedQuantity))
+	}
+	emit('update', countedItem);
+}
 watchEffect(() => {
 	if (prop.isCounted) {
 		headers.value.push({
@@ -91,9 +118,10 @@ watchEffect(() => {
 		<v-data-table-virtual
 			:items="sortByLength"
 			:loading
-			class="pa-0 ma-0 my-1 border-t border-e border-s"
 			:density
 			:headers="isHeader ? headers : undefined"
+			:height="$vuetify.display.height - 201"
+			class="pa-0 ma-0 my-1 border-t border-e border-s"
 		>
 			<template #top>
 				<div class="text-center py-3 font-weight-bold text-decoration-underline">{{ $t('infoGem') }}</div>
@@ -128,9 +156,12 @@ watchEffect(() => {
 			<template #item.action="{item}">
 				<GemFormCount
 					:item="item"
+					@close="updatedAction(item, $event)"
 					#default="{dialog}"
 				>
 					<v-btn
+						:disabled="item.quantity === item.currentQuantity"
+						append-icon="mdi-square-rounded-badge-outline"
 						class="font-weight-bold"
 						variant="tonal"
 						:text="$t('prepare')"
@@ -138,7 +169,15 @@ watchEffect(() => {
 					></v-btn>
 				</GemFormCount>
 			</template>
+			<template #item.currentQuantity="{value, item}">
+				<v-chip
+					class="font-weight-bold"
+					:color="colorCurrentQty(item.quantity, item?.currentQuantity)"
+				>{{ value }}
+				</v-chip>
+			</template>
 			<template #bottom>
+				<v-divider/>
 				<div class="pa-2 ga-2 d-flex flex-row align-center justify-space-between">
 					{{ $t('total') }}៖
 					<v-spacer/>
@@ -147,6 +186,12 @@ watchEffect(() => {
 					</v-chip>
 					<v-chip class="font-weight-bold text-indigo">
 						{{ formatNumber(total.quantity, 'standard', 0) }} P
+					</v-chip>
+					<v-chip
+						class="font-weight-bold"
+						:color="total.quantity === total.count ? 'success' : 'error'"
+					>
+						{{ formatNumber(total.count, 'standard', 0) }} CT
 					</v-chip>
 				</div>
 				<v-divider/>

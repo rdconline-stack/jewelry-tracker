@@ -8,6 +8,9 @@ import {useToNumber} from "@vueuse/core";
 const prop = defineProps<{
 	item: GemItem
 }>();
+const emit = defineEmits<{
+	(e: 'close', item: CountedItem): void;
+}>();
 const dialog = ref(false);
 const counted = ref<any>();
 const shapeMap = useState<any>('shapeMap');
@@ -15,6 +18,7 @@ const response = ref<'found' | 'abandon' | undefined>(undefined);
 const resource = ref(['stock', 'customer', 'unknown']);
 const stoneTypes = useState<any[]>('stoneTypes');
 const submitData = ref<CountedItem>({
+	photoUrl: null,
 	shape: prop.item.shape,
 	width: prop.item.width,
 	length: prop.item.length,
@@ -31,7 +35,8 @@ const activeDialog = () => {
 }
 const sizeCharts = useState<any[]>('sizeChart');
 const foundStoneObject = ref<any>();
-const refQuantity = ref()
+const refQuantity = ref();
+const msgError = ref<string>();
 const updateStoneType = (stoneTypeId: number) => {
 	let filterFind = sizeCharts.value;
 	filterFind = filterFind.filter((e: any) => e.shapeName === submitData.value.shape);
@@ -86,8 +91,28 @@ const updateCountedWeightL = () => {
 	}
 }
 
+const validateSubmit = computed(() => {
+	if (Number(submitData.value?.countedQuantity) > (submitData.value.quantity - Number(prop.item.currentQuantity))) {
+		msgError.value = 'លើសតម្រូវការ'
+		return true
+	}
+	if (!submitData.value.stoneTypeId) {
+		msgError.value = 'រើសប្រភេទត្បូង'
+		return true
+	}
+	if (Number(submitData.value?.countedQuantity) < 1) {
+		msgError.value = 'យ៉ាងហោច១គ្រាប់'
+		return true
+	}
+	if (!submitData.value.resource) {
+		msgError.value = 'រើសប្រភព'
+		return true
+	}
+	return false
+})
 const inputIntoSet = () => {
-	console.log('submitData: ', submitData.value)
+	emit('close', submitData.value);
+	dialog.value = false
 }
 </script>
 
@@ -130,7 +155,7 @@ const inputIntoSet = () => {
 								{{ $t('weight') }}៖<b>{{ item.weightCT }} ct</b>
 							</div>
 							<div>
-								{{ $t('quantity') }}៖ <b>{{ item.quantity }} p</b>
+								{{ $t('quantity') }}៖ <b>{{ item.quantity }} p</b> ({{ item.currentQuantity }})
 							</div>
 						</div>
 						<!--</editor-fold>-->
@@ -247,9 +272,20 @@ const inputIntoSet = () => {
 						រូបភាពរៀបតាមខ្នាត
 					</v-alert>
 					<UtilViewUpload
-						:crop="false"
-						@uploaded="$emit('update:photoUrl', $event)"
+						:crop="true"
+						@uploaded="args => {
+							submitData.photoUrl=args
+						}"
 					/>
+					<v-alert
+						variant="tonal"
+						density="compact"
+						type="error"
+						v-if="validateSubmit"
+						border="end"
+						icon="mdi-alert-outline"
+					>{{ msgError }}
+					</v-alert>
 				</div>
 				<!--</editor-fold>-->
 			</v-card-text>
@@ -261,7 +297,7 @@ const inputIntoSet = () => {
 				/>
 				<v-spacer/>
 				<v-btn
-					:disabled="submitData.countedQuantity ? submitData.countedQuantity > submitData.quantity : undefined"
+					:disabled="validateSubmit"
 					rounded
 					class="font-weight-bold"
 					variant="tonal"
