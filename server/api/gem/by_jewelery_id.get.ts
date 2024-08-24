@@ -6,7 +6,6 @@ const details: GemItem[] = [
         length: 1,
         width: 1,
         weightCT: 0.52,
-        weightL: 2.5,
         quantity: 254,
         shape: 'round'
     },
@@ -14,7 +13,6 @@ const details: GemItem[] = [
         length: 1.1,
         width: 1.1,
         weightCT: 0.5,
-        weightL: 5.2,
         quantity: 178,
         shape: 'round'
     },
@@ -22,10 +20,30 @@ const details: GemItem[] = [
         width: 2,
         length: 2,
         weightCT: 2.5,
-        weightL: 10.24,
         quantity: 10,
         shape: 'heart'
     },
+    {
+        width: 1.5,
+        length: 1.5,
+        weightCT: 2.5,
+        quantity: 50,
+        shape: 'round'
+    },
+    {
+        width: 1.3,
+        length: 1.3,
+        weightCT: 2.5,
+        quantity: 10,
+        shape: 'heart'
+    },
+    {
+        width: 1.6,
+        length: 1.6,
+        weightCT: 2.5,
+        quantity: 50,
+        shape: 'round'
+    }
 
 ]
 export default defineEventHandler(async (event) => {

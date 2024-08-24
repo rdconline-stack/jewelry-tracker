@@ -4,6 +4,11 @@
 >
 import type {GemItem} from "~/types/gem";
 
+definePageMeta({
+	key: 'create-gem',
+	keepalive: false
+})
+
 const {back} = useRouter();
 const filter = ref<any>({
 	isManufacturing: null,
@@ -16,18 +21,30 @@ const filter = ref<any>({
 });
 provide('filter', filter);
 const refFilter = ref();
+const refList = ref()
 const shapeMap = useState<any>('shapeMap');
+const loading = ref(false);
+const dialog = ref(false)
 const submitData = ref<{
-	gems: GemItem[]
+	gems: GemItem[],
+	jewelry: any | null
 }>({
-	gems: []
+	gems: [],
+	jewelry: null
 })
 const search = () => {
 	refFilter.value.fetchData();
 };
 const selectedGem = (items: GemItem[]) => {
 	submitData.value.gems = items;
-	console.log('submitData', submitData.value)
+};
+const onSubmit = () => {
+	loading.value = true;
+	refList.value.clear();
+	setTimeout(() => {
+		loading.value = false;
+		dialog.value = false
+	}, 1200);
 }
 </script>
 
@@ -56,6 +73,9 @@ const selectedGem = (items: GemItem[]) => {
 			:col="3"
 			:is-selected="true"
 			ref="refFilter"
+			@selected="item => {
+				submitData.jewelry = item
+			}"
 		>
 			<template #filter>
 				<div class="d-flex flex-row ga-2 align-center px-2">
@@ -69,6 +89,7 @@ const selectedGem = (items: GemItem[]) => {
 							density="comfortable"
 							variant="outlined"
 							v-model="filter.search"
+							@keydown.enter="search"
 						/>
 					</v-responsive>
 					<v-btn
@@ -83,27 +104,34 @@ const selectedGem = (items: GemItem[]) => {
 			border="start"
 			min-width="650"
 		>
-			<v-row
-				dense
-				no-gutters
-			>
-				<v-col>
-					<v-sheet
-						class="bg-indigo-lighten-5"
-						height="50"
-					></v-sheet>
-				</v-col>
-				<v-col>
-					<v-sheet
-						class="bg-indigo-lighten-2"
-						height="50"
-					></v-sheet>
-				</v-col>
-			</v-row>
 			<GemList
-				#="{gems, add, remove}"
+				ref="refList"
+				#="{gems, add, remove,total}"
 				@selected="selectedGem"
 			>
+				<!--<editor-fold desc="getTotal">-->
+				<v-row
+					dense
+					no-gutters
+				>
+					<v-col>
+						<v-sheet
+							class="bg-indigo-lighten-5 text-center d-flex align-center justify-center"
+							height="50"
+						>
+							ទម្ងន់សរុប៖ <b>&nbsp;{{ total.weight }} ct</b>
+						</v-sheet>
+					</v-col>
+					<v-col>
+						<v-sheet
+							class="bg-indigo-lighten-4 d-flex justify-center align-center"
+							height="50"
+						>
+							ចំនួនសរុប៖ <b> &nbsp;{{ useUtil().numberFormatToFixed(total.quantity) }} p</b>
+						</v-sheet>
+					</v-col>
+				</v-row>
+				<!--</editor-fold>-->
 				<v-list
 					class="py-0 px-1 overflow-y-auto"
 					:height="$vuetify.display.height - 199"
@@ -175,25 +203,81 @@ const selectedGem = (items: GemItem[]) => {
 							@add="add"
 						>
 							<v-btn
+								:disabled="!submitData.jewelry"
 								height="50"
 								block
 								variant="tonal"
 								class="font-weight-bold"
 								append-icon="$plus"
-								:text="$t('addGem')"
+								:text="$t('addGemItem')"
 								@click="active"
 							>
 							</v-btn>
 						</GemFormGem>
 					</v-list-item>
 				</v-list>
+				<div class="px-1">
+					<v-dialog
+						width="auto"
+						persistent
+						v-model="dialog"
+					>
+						<template #activator="{props: activeDialog}">
+							<v-btn
+								v-bind="activeDialog"
+								append-icon="$sortAsc"
+								:disabled="submitData.gems.length === 0"
+								block
+								text="submit"
+								height="50"
+							></v-btn>
+						</template>
+						<template #default="{isActive}">
+							<v-card>
+								<v-card-title class="text-body-2 pa-0">
+									<v-alert
+										variant="text"
+										color="primary"
+										icon="$warning"
+										class=" pa-3"
+										border="start"
+									>
+										បញ្ជាក់បង្កើតខ្នាត់លីសម្រាប់គ្រឿង៖ <b>{{ submitData.jewelry.code }}</b>
+									</v-alert>
+								</v-card-title>
+								<v-divider/>
+								<v-card-text class="pa-1">
+									<UtilImage
+										:border="false"
+										:cover="false"
+										:width="800"
+										:height="500"
+										:src="useImageUrl(submitData.jewelry.avatarUrl, '', '')"
+									/>
+								</v-card-text>
+								<v-divider></v-divider>
+								<v-card-actions>
+									<v-btn
+										:text="$t('close')"
+										@click="isActive.value=false"
+									></v-btn>
+									<v-spacer/>
+									<v-btn
+										:loading
+										:disabled="loading"
+										:text="$t('submit')"
+										variant="elevated"
+										color="success"
+										append-icon="$success"
+										@click="onSubmit"
+									/>
+								</v-card-actions>
+							</v-card>
+						</template>
+					
+					</v-dialog>
+				</div>
 			</GemList>
-			<div class="px-1">
-				<v-btn
-					block
-					height="50"
-				></v-btn>
-			</div>
 		</v-sheet>
 	</div>
 </template>

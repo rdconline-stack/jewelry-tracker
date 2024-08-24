@@ -14,7 +14,8 @@ const gemItem = ref<GemSubmitData>({
 
 const emit = defineEmits<{
 	(e: 'add', item: GemSubmitData): void
-}>()
+}>();
+const shapeMap = useState<any>('shapeMap')
 const dialog = ref(false);
 const title = ref($t('addGemItem'));
 const form = ref(false);
@@ -32,7 +33,18 @@ const add = () => {
 		width: null,
 		length: null
 	}
-}
+};
+const isWidthEqual = computed(() => {
+	let isEqually: boolean = false
+	if (gemItem.value.shape) {
+		isEqually = shapeMap.value[gemItem.value.shape].isWidthEqual;
+	}
+	if (isEqually) {
+		gemItem.value.width = gemItem.value.length;
+	}
+	return isEqually;
+})
+
 </script>
 
 <template>
@@ -120,6 +132,7 @@ const add = () => {
 							</v-col>
 							<v-col>
 								<v-text-field
+									:disabled="isWidthEqual"
 									active
 									:label="$t('width')"
 									variant="outlined"
@@ -165,9 +178,10 @@ const add = () => {
 									type="number"
 									hide-spin-buttons
 									:rules="[
-									v => !!v || $t('needToFill'),
-									v => v > 0 || $t('needBiggerThan') + '0'
-								]"
+										v => !!v || $t('needToFill'),
+										v => v > 0 || $t('needBiggerThan') + '0'
+									]"
+									@keydown.enter="form ? add() : undefined"
 								></v-text-field>
 							</v-col>
 						</v-row>
@@ -182,8 +196,8 @@ const add = () => {
 					<v-spacer/>
 					<v-btn
 						:disabled="!form"
-						color="primary"
-						variant="tonal"
+						color="success"
+						variant="flat"
 						:text="$t('add')"
 						append-icon="$plus"
 						@click="add"

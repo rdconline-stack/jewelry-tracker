@@ -15,7 +15,7 @@ withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-	(e: 'selected', item: any): void;
+	(e: 'selected', item: any | null): void;
 }>()
 const filter = inject<any>('filter');
 const serverItems = ref<any[]>([])
@@ -25,7 +25,7 @@ const serverLimit = ref<number>(30);
 const serverTotalRecord = ref<number>(0);
 const serverSummary = ref<any>({});
 const loading = ref(false);
-const selectedItem = ref<any>();
+const selectedItem = ref<any | null>();
 const routeDocument = (selectedId: number) => {
 	if (selectedId) {
 		navigateTo({
@@ -38,6 +38,7 @@ const routeDocument = (selectedId: number) => {
 }
 const fetchData = async () => {
 	loading.value = true;
+	selectGem(null);
 	filter.value = {...filter.value, limit: serverLimit.value};
 	const {records, pagination, summary} = await useJewelry().list({...filter.value});
 	if (records) {
@@ -67,7 +68,7 @@ const movePage = (isForward: boolean) => {
 		currentPage.value = currentPage.value - 1;
 	}
 }
-const selectGem = (item: any) => {
+const selectGem = (item: any | null) => {
 	selectedItem.value = item;
 	emit('selected', selectedItem.value)
 }
