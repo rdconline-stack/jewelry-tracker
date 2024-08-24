@@ -2,8 +2,7 @@
 	setup
 	lang="ts"
 >
-import {Bar} from 'vue-chartjs'
-import {Radar} from 'vue-chartjs'
+import {Radar, Line, Bar} from 'vue-chartjs'
 import {Chart as ChartJS, Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale} from 'chart.js'
 
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale)
@@ -22,7 +21,6 @@ const entryStatus = ref();
 					min-width="750"
 					width="900"
 					border
-					class="position-relative"
 				>
 					<LogicChartEntry
 						#="{options, data, refresh}"
@@ -45,54 +43,88 @@ const entryStatus = ref();
 						<v-btn :value="undefined">all</v-btn >
 					</v-btn-toggle >
 				</v-sheet >
+			
+			</div >
+		</v-card >
+		<v-card
+			class="px-5"
+			elevation="2"
+			width="1900"
+		>
+			<LogicChartUnfinished
+				#="{radar, deadlinebar, refresh, activeCounts, filter, updateFilter, customerGroups}"
+				@point-click="(e) => {
+								console.log(e)
+							}"
+			>
+				<v-card-title class="d-flex">
+					<v-btn-toggle
+						:model-value="filter.activeCheck"
+						color="primary"
+						density="compact"
+						mandatory
+						@update:model-value="updateFilter({activeCheck: $event})"
+					>
+						<v-btn
+							:value="act.days"
+							v-for="act in activeCounts"
+						>{{ act.title }} ({{ act.count }})
+						</v-btn >
+					</v-btn-toggle >
+					<v-spacer ></v-spacer >
+					<v-btn-toggle
+						:model-value="filter.customerGroup"
+						color="primary"
+						density="compact"
+						mandatory
+						@update:model-value="updateFilter({customerGroup: $event})"
+					>
+						<v-btn
+							:value="null"
+						>{{ $t('all') }}
+						</v-btn >
+						<v-btn
+							:value="g"
+							v-for="g in customerGroups"
+						>{{ g }}
+						</v-btn >
+					</v-btn-toggle >
+					<v-btn
+						style="position: absolute; right: 0; top: 0;"
+						icon="mdi-refresh"
+						variant="text"
+						@click="refresh()"
+					></v-btn >
+				</v-card-title >
 				<v-sheet
-					height="400"
-					min-width="400"
-					border
+					class="d-flex justify-space-between"
 				>
-					<LogicChartUnfinished #="{radar, refresh}">
+					<v-sheet
+						height="400"
+						min-width="400"
+						border
+					>
 						<template v-if="radar.options && radar.data">
 							<Radar
 								:options="radar.options"
 								:data="radar.data"
 							/>
 						</template >
-					</LogicChartUnfinished >
-				</v-sheet >
-				<v-sheet
-					height="400"
-					width="100%"
-					border
-					class="position-relative"
-				>
-					<LogicChartUnfinished #="{deadlinebar, refresh, activeCounts, activeCheck, activeToggle}">
+					</v-sheet >
+					<v-sheet
+						height="400"
+						:width="1400"
+						border
+					>
 						<template v-if="deadlinebar.options && deadlinebar.data">
 							<Bar
 								:options="deadlinebar.options"
 								:data="deadlinebar.data"
 							/>
 						</template >
-						<v-btn-toggle
-							:model-value="activeCheck"
-							class="position-absolute top-0"
-							mandatory
-							@update:model-value="activeToggle"
-						>
-							<v-btn
-								:value="act.days"
-								v-for="act in activeCounts"
-							>{{ act.title }} ({{ act.count }})
-							</v-btn >
-						</v-btn-toggle >
-						<v-btn
-							style="position: absolute; right: 0; top: 0;"
-							icon="mdi-refresh"
-							variant="text"
-							@click="refresh()"
-						></v-btn >
-					</LogicChartUnfinished >
+					</v-sheet >
 				</v-sheet >
-			</div >
+			</LogicChartUnfinished >
 		</v-card >
 		<v-card >
 			<v-card-title >{{ $t('completedActivity') }}</v-card-title >
@@ -101,6 +133,17 @@ const entryStatus = ref();
 				<ReportDashboardByStaffEntryDetailActive />
 				<ReportDashboardByStaff />
 			</div >
+			<v-sheet
+				width="1800"
+				height="500"
+			>
+				<LogicChartJeweller #="{data, options, refresh}">
+					<Line
+						:data="data"
+						:options="options"
+					/>
+				</LogicChartJeweller >
+			</v-sheet >
 		</v-card >
 	</div >
 </template >

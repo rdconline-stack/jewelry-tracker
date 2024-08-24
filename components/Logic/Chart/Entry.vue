@@ -123,24 +123,15 @@ const options = {
 		title: {
 			display: true,
 			text: $t('title.activeEntry'),
-			font: {
-				size: 16,
-				family: "'Plus Jakarta Sans', 'Siemreap', sans-serif"
-			}
+			font: useChart().titleFont
 		},
 		legend: {
 			title: {
-				font: {
-					size: 14,
-					family: "'Plus Jakarta Sans', 'Siemreap', sans-serif"
-				}
+				font: useChart().titleFont
 			},
 			labels: {
 				// This more specific font property overrides the global property
-				font: {
-					size: 14,
-					family: "'Plus Jakarta Sans', 'Siemreap', sans-serif"
-				}
+				font: useChart().labelFont
 			},
 		},
 		tooltip: useChart().tooltip
@@ -149,19 +140,10 @@ const options = {
 		yQty: {
 			position: 'right',
 			display: false,
-			ticks: {
-				font: {
-					size: 14,
-					family: "'Plus Jakarta Sans', 'Siemreap', sans-serif"
-				}
-			}
 		},
 		x: {
 			ticks: {
-				font: {
-					size: 14,
-					family: "'Plus Jakarta Sans', 'Siemreap', sans-serif"
-				}
+				font: useChart().labelFont
 			}
 		}
 	}
