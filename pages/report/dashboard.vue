@@ -131,8 +131,22 @@ const entryStatus = ref();
 			<div class="d-flex flex-wrap align-content-start align-baseline align-start ga-1 pa-1">
 				<ReportDashboardByEntryDetail />
 				<ReportDashboardByStaffEntryDetailActive />
-				<ReportDashboardByStaff />
 			</div >
+			<v-sheet
+				width="1800"
+				height="500"
+			>
+				<LogicChartJeweller
+					:datasets="['totalCountUnfinished']"
+					:filter="{isClosed: false}"
+					#="{data, options, refresh}"
+				>
+					<Bar
+						:data="data"
+						:options="options"
+					/>
+				</LogicChartJeweller >
+			</v-sheet >
 			<v-sheet
 				width="1800"
 				height="500"

@@ -143,6 +143,11 @@ const radarConfig = computed(() => {
 		},
 		options: {
 			responsive: true,
+			maintainAspectRatio: false,
+			interaction: {
+				intersect: false,
+				mode: 'index',
+			},
 			plugins: {
 				title: {
 					display: true,
@@ -201,6 +206,10 @@ const deadlineConfig = computed(() => {
 		options: {
 			responsive: true,
 			maintainAspectRatio: false,
+			interaction: {
+				intersect: false,
+				mode: 'index',
+			},
 			plugins: {
 				title: {
 					display: true,

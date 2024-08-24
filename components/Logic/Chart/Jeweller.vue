@@ -2,6 +2,7 @@
 	setup
 	lang="ts"
 >
+import {formatNumber} from "~/utils";
 
 interface JewellerReport {
 	averageLossNet: number;
@@ -21,26 +22,56 @@ interface JResponse {
 	summary: any;
 }
 
+interface Props {
+	datasets?: string[] | undefined
+}
+
+const props = withDefaults(defineProps<Props>(), {
+	datasets: [
+		'totalWeightInit',
+		'totalWeightUpdate',
+		'totalWeightRemaining',
+		'totalWeightLoss',
+		'totalCount',
+	]
+});
+
 const datasets = [
 	{
 		label: 'weightTotal',
 		key: 'totalWeightInit',
-		color: 'rgb(0,0,255,0.5)',
+		color: 'rgb(0,0,255,0.8)',
+		yAxisID: 'y'
 	},
 	{
 		label: 'weightUpdate',
 		key: 'totalWeightUpdate',
-		color: 'rgb(50,140,255,0.5)',
+		color: 'rgb(50,140,255,0.8)',
+		yAxisID: 'y'
 	},
 	{
 		label: 'remnant',
 		key: 'totalWeightRemaining',
-		color: 'rgb(200,150,100,0.5)',
+		color: 'rgb(200,150,100,0.8)',
+		yAxisID: 'y'
 	},
 	{
 		label: 'loss',
 		key: 'totalWeightLoss',
-		color: 'rgb(255,50,50,0.5)',
+		color: 'rgb(255,50,50,0.8)',
+		yAxisID: 'y'
+	},
+	{
+		label: `${$t('quantity')}${$t('jewelry')}${$t('total')}`,
+		key: 'totalCount',
+		color: 'rgb(155,200,50,0.8)',
+		yAxisID: 'yQty'
+	},
+	{
+		label: `${$t('quantity')}${$t('jewelry')}${$t('total')}${$t('IN_PROGRESS')}`,
+		key: 'totalCountUnfinished',
+		color: 'rgb(255,190,120,0.8)',
+		yAxisID: 'yQty'
 	},
 ];
 const {data: report, refresh} = await useLazyAsyncData<JResponse>(
@@ -52,7 +83,7 @@ const chartData = computed(() => {
 	// FILTER BEFORE USAGE IF NEEDED
 	const staffMap = useState<any>('staffMap');
 	const labels = reports.map((jw: any) => (staffMap.value || {})[jw.jewellerId]?.fullName || 'unknown');
-	const chartDatasets = datasets.map(dt => {
+	const chartDatasets = datasets.filter(dt => props.datasets.includes(dt.key)).map(dt => {
 		return {
 			label: $t(dt.label),
 			data: reports.map((jw: any) => jw[dt.key]),
@@ -60,7 +91,8 @@ const chartData = computed(() => {
 			backgroundColor: dt.color,
 			pointStyle: 'circle',
 			pointRadius: 5,
-			pointHoverRadius: 10
+			pointHoverRadius: 10,
+			yAxisID: dt.yAxisID
 		}
 	});
 	return {
@@ -71,10 +103,14 @@ const chartData = computed(() => {
 const options = {
 	responsive: true,
 	maintainAspectRatio: false,
+	interaction: {
+		intersect: false,
+		mode: 'index',
+	},
 	plugins: {
 		title: {
 			display: true,
-			text: $t('byStaff'),
+			text: `${$t('entry')} ${$t('jeweller')}`,
 			font: useChart().titleFont,
 			color: 'indigo',
 			padding: {
@@ -101,7 +137,7 @@ const options = {
 	},
 	scales: {
 		y: {
-			display: true,
+			display: (datasets.filter(dt => props.datasets.includes(dt.key) && dt.yAxisID == 'y')).length > 0,
 			title: {
 				display: true,
 				text: $t('weight'),
@@ -113,11 +149,17 @@ const options = {
 			ticks: {
 				font: useChart().titleFont,
 				callback: function (value, index, ticks) {
-					return '$' + value;
+					return formatNumber(value, 'compact');
 				}
 			},
-			suggestedMin: 0,
-			suggestedMax: 35000
+		},
+		yQty: {
+			position: 'right',
+			suggestedMax: Math.max(...(report?.value?.records || []).map((jw: any) => jw['totalCount'])),
+			grid: {
+				display: false
+			},
+			min: 0
 		},
 		x: {
 			stacked: true,

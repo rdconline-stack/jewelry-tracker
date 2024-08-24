@@ -4,6 +4,7 @@
 >
 import {useSum} from "@vueuse/math";
 import {CHART_COLORS, transparentize} from "~/utils/chart";
+import {formatNumber} from "~/utils";
 
 const props = defineProps<{
 	isClosed?: Boolean
@@ -45,7 +46,7 @@ const chartData = computed(() => {
 				.map(item => item.weightInit)
 			).value),
 		// backgroundColor: computedLabels.value.map(() => ('#'+(Math.random()*0xFFFFFF<<0).toString(16)+'75'))
-		backgroundColor: transparentize(CHART_COLORS.red, 0.7),
+		backgroundColor: transparentize(CHART_COLORS.red, 0.9),
 		borderColor: CHART_COLORS.red,
 		borderWidth: 2,
 		borderRadius: 10,
@@ -60,7 +61,7 @@ const chartData = computed(() => {
 				.map(item => item.weightUpdate)
 			).value),
 		// backgroundColor: computedLabels.value.map(() => ('#'+(Math.random()*0xFFFFFF<<0).toString(16)+'75'))
-		backgroundColor: transparentize(CHART_COLORS.blue, 0.7),
+		backgroundColor: transparentize(CHART_COLORS.blue, 0.9),
 		borderColor: CHART_COLORS.red,
 		borderWidth: 2,
 		borderRadius: 10,
@@ -119,6 +120,10 @@ const chartData = computed(() => {
 const options = {
 	responsive: true,
 	maintainAspectRatio: false,
+	interaction: {
+		intersect: false,
+		mode: 'index',
+	},
 	plugins: {
 		title: {
 			display: true,
@@ -140,6 +145,14 @@ const options = {
 		yQty: {
 			position: 'right',
 			display: false,
+		},
+		y1: {
+			ticks: {
+				font: useChart().titleFont,
+				callback: function (value, index, ticks) {
+					return formatNumber(value, 'compact');
+				}
+			},
 		},
 		x: {
 			ticks: {
