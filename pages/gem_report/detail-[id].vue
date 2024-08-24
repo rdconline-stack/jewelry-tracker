@@ -3,8 +3,8 @@
 	lang="ts"
 >
 import {useToNumber} from "@vueuse/core";
-import type {GemItem} from "~/types/gem";
-
+import type {CountedItem, GemItem} from "~/types/gem";
+import type {Header} from "~/types/type";
 
 const {back} = useRouter();
 const id = computed(() => useToNumber(<string>useRoute().params.id)).value;
@@ -13,6 +13,13 @@ const loading = ref({
 	detail: false
 });
 const gems = ref<GemItem[]>([]);
+const submitCountedData = ref<{
+	photoUrls: string | null;
+	details: CountedItem[];
+}>({
+	photoUrls: null,
+	details: []
+})
 const fetchGemById = async () => {
 	loading.value.detail = true;
 	const data = await useGem().detailByJewelryId(id.value);
@@ -21,6 +28,19 @@ const fetchGemById = async () => {
 	}
 	loading.value.detail = false;
 };
+const add = (item: CountedItem) => {
+	submitCountedData.value.details.push({...item});
+}
+const headers = ref<Header[]>([
+	{
+		title: $t('index'),
+		key: 'index',
+	},
+	{
+		title: $t('photo'),
+		key: 'photoUrl'
+	},
+])
 onMounted(async () => {
 	await fetchGemById();
 })
@@ -43,15 +63,28 @@ onMounted(async () => {
 			<div class="text-body-2">{{ title }}</div>
 		</template>
 	</v-toolbar>
-	<div>
+	<div class="pl-1 d-flex flex-row ">
 		<GemUtilMeter
 			:items="gems"
 			:width="800"
 			:loading="loading.detail"
 			:is-counted="true"
+			@update="add"
+		></GemUtilMeter>
+		<v-sheet
+			class="flex-fill ma-1"
+			border
 		>
-		
-		</GemUtilMeter>
+			<v-data-table-virtual
+				:headers
+				:items="submitCountedData.details"
+			
+			>
+				<template #item.index="{index}">
+					{{ index + 1 }}.
+				</template>
+			</v-data-table-virtual>
+		</v-sheet>
 	</div>
 </template>
 

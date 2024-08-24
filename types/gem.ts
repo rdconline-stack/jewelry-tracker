@@ -1,6 +1,7 @@
 import type {Util} from "~/types/type";
 import type {Jewellery} from "~/types/jewelry";
 
+type resourceStone = 'stock' | 'customer' | 'unknown'
 export type GemTableData = {
     id: number;
     remark?: string;
@@ -11,13 +12,13 @@ export type GemTableData = {
     isCounted: boolean;
     prepareUrl?: string;
 } & Util & Jewellery;
-type resourceStone = 'stock' | 'customer' | 'unknown'
 export type GemItem = {
     shape: string;
     width: number;
     length: number;
     weightCT: number;
     quantity: number;
+    currentQuantity?: number;
 }
 export type GemSubmitData = {
     shape?: string | null;
@@ -27,6 +28,7 @@ export type GemSubmitData = {
     quantity: number | null;
 }
 export type CountedItem = {
+    photoUrl?: string | null;
     stoneTypeId: number | null;
     countedQuantity: number | null;
     countedWeightL: number | null;
