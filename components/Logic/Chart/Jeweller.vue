@@ -9,6 +9,8 @@ interface JewellerReport {
 	index: number;
 	jewellerId: number;
 	totalCount: number;
+	totalCountUnfinished: number;
+	totalWeightUnfinished: number;
 	totalWeightAdded: number;
 	totalWeightInit: number;
 	totalWeightLoss: number;
@@ -23,7 +25,9 @@ interface JResponse {
 }
 
 interface Props {
-	datasets?: string[] | undefined
+	datasets?: string[] | undefined,
+	title?: string,
+	filter?: any
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -47,6 +51,12 @@ const datasets = [
 		label: 'weightUpdate',
 		key: 'totalWeightUpdate',
 		color: 'rgb(50,140,255,0.8)',
+		yAxisID: 'y'
+	},
+	{
+		label: 'weightUnfinished',
+		key: 'totalWeightUnfinished',
+		color: 'rgb(150,150,150,0.8)',
 		yAxisID: 'y'
 	},
 	{
@@ -74,9 +84,10 @@ const datasets = [
 		yAxisID: 'yQty'
 	},
 ];
-const {data: report, refresh} = await useLazyAsyncData<JResponse>(
+const computedFilter = computed(() => props.filter);
+const {data: report, refresh, status} = await useLazyAsyncData<JResponse>(
 	'jewellerReports',
-	() => useReport().serviceJeweller()
+	() => useReport().serviceJeweller((computedFilter.value || {}))
 );
 const chartData = computed(() => {
 	let reports: JewellerReport[] = (report?.value?.records || []);
@@ -110,7 +121,7 @@ const options = {
 	plugins: {
 		title: {
 			display: true,
-			text: `${$t('entry')} ${$t('jeweller')}`,
+			text: props.title ? props.title : `${$t('entry')} ${$t('jeweller')}`,
 			font: useChart().titleFont,
 			color: 'indigo',
 			padding: {
@@ -155,7 +166,6 @@ const options = {
 		},
 		yQty: {
 			position: 'right',
-			suggestedMax: Math.max(...(report?.value?.records || []).map((jw: any) => jw['totalCount'])),
 			grid: {
 				display: false
 			},
@@ -177,7 +187,11 @@ const options = {
 		},
 	}
 };
-
+watchEffect(() => {
+	if (props.filter) {
+		refresh();
+	}
+});
 </script >
 
 <template >
@@ -185,6 +199,7 @@ const options = {
 		:data="chartData"
 		:options="options"
 		:refresh="refresh"
+		:loading="status == 'pending'"
 	/>
 </template >
 

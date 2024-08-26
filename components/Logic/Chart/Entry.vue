@@ -7,7 +7,8 @@ import {CHART_COLORS, transparentize} from "~/utils/chart";
 import {formatNumber} from "~/utils";
 
 const props = defineProps<{
-	isClosed?: Boolean
+	isClosed?: Boolean,
+	filter?: any
 }>();
 
 interface EntryReport {
@@ -23,9 +24,9 @@ interface EntryReport {
 	weightLoss: number;
 }
 
-const {data: entryReports, refresh} = await useLazyAsyncData<EntryReport[]>(
+const {data: entryReports, refresh, status} = await useLazyAsyncData<EntryReport[]>(
 	'entryReports',
-	() => useReport().serviceEntry()
+	() => useReport().serviceEntry(props.filter)
 );
 const categories = await useEntryCategory().list();
 const categoryMap = await useEntryCategory().map();
@@ -127,7 +128,7 @@ const options = {
 	plugins: {
 		title: {
 			display: true,
-			text: $t('title.activeEntry'),
+			text: $t('title.entryByCategory'),
 			font: useChart().titleFont
 		},
 		legend: {
@@ -161,6 +162,11 @@ const options = {
 		}
 	}
 };
+watchEffect(() => {
+	if (props.filter) {
+		refresh();
+	}
+});
 
 </script >
 
@@ -169,6 +175,7 @@ const options = {
 		:data="chartData"
 		:options="options"
 		:refresh="refresh"
+		:loading="status == 'pending'"
 	/>
 </template >
 

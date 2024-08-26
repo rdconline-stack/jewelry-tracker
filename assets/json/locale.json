@@ -682,7 +682,14 @@
     "PRINTING": "ព្រីន",
     "SETTING": "ដាំ",
     "FINISHING": "ត្រៀមបញ្ចប់",
+    "weightUnfinished": "ទម្ងន់មិនទាន់បញ្ចប់",
+    "entry.closed": "បញ្ជីបិទរួច",
+    "entry.notYetClosed": "បញ្ជីមិនទាន់បិទ",
+    "title.entryByCategory": "បញ្ជីតាមប្រភេទ",
+    "title.activeEntry": "បញ្ជីមិនទាន់បានបញ្ចប់",
+    "title.jewelryDeadline": "ក្រាបបង្គោលគ្រឿងតាមថ្ងៃកំណត់",
     "title.jewelryRadar": "ក្រាបបរិមាណការងារគ្រឿងបច្ចុប្បន្ន",
+    "title.jewellerQuantity": "ក្រាបបរិមាណគ្រឿងនៅជាង (បញ្ជីមិនទាន់បិទ)",
     "currentActivity": "សកម្មភាពបច្ចុប្បន្ន",
     "completedActivity": "សកម្មភាពរួចរាល់កន្លងមក"
   }

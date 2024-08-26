@@ -3,11 +3,16 @@
 	lang="ts"
 >
 import {Radar, Line, Bar} from 'vue-chartjs'
-import {Chart as ChartJS, Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale} from 'chart.js'
 
-ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale)
-defineProps<{ filter: any }>()
-const entryStatus = ref();
+const entryStatus = ref(false);
+const filter = ref<any>();
+const route = useRoute()
+watch(
+	() => route.query,
+	query => {
+		filter.value = query;
+	}
+)
 </script >
 
 <template >
@@ -16,48 +21,56 @@ const entryStatus = ref();
 		<v-card >
 			<v-card-title >{{ $t('currentActivity') }}</v-card-title >
 			<div class="d-flex flex-wrap align-content-start align-baseline align-start ga-1 pa-1">
-				<v-sheet
-					height="400"
-					min-width="750"
-					width="900"
-					border
+				<LogicChartEntry
+					#="{options, data, refresh, loading}"
+					:is-closed="entryStatus"
+					:filter="toRaw(filter)"
 				>
-					<LogicChartEntry
-						#="{options, data, refresh}"
-						:is-closed="entryStatus"
+					<ReportChartRefresh
+						:width="900"
+						:height="400"
+						@on-refresh="refresh"
+						:loading="loading"
 					>
-						<template v-if="options && data">
+						<template #header-left>
+							<v-btn-toggle
+								v-model="entryStatus"
+								class="position-absolute top-0"
+								mandatory
+							>
+								<v-btn :value="true">{{ $t('entry.closed') }}</v-btn >
+								<v-btn :value="false">{{ $t('entry.notYetClosed') }}</v-btn >
+								<v-btn :value="null">{{ $t('all') }}</v-btn >
+							</v-btn-toggle >
+						</template >
+						<template
+							#default
+							v-if="options && data"
+						>
 							<Bar
 								:options="options"
 								:data="data"
 							/>
 						</template >
-					</LogicChartEntry >
-					<v-btn-toggle
-						v-model="entryStatus"
-						class="position-absolute top-0"
-						mandatory
-					>
-						<v-btn :value="true">closed</v-btn >
-						<v-btn :value="false">not yet closed</v-btn >
-						<v-btn :value="undefined">all</v-btn >
-					</v-btn-toggle >
-				</v-sheet >
+					</ReportChartRefresh >
+				</LogicChartEntry >
+			
 			
 			</div >
 		</v-card >
-		<v-card
-			class="px-5"
-			elevation="2"
-			width="1900"
-		>
-			<LogicChartUnfinished
-				#="{radar, deadlinebar, refresh, activeCounts, filter, updateFilter, customerGroups}"
-				@point-click="(e) => {
+		<LogicChartUnfinished
+			#="{radar, deadlinebar, refresh, activeCounts, filter, updateFilter, customerGroups, loading}"
+			@point-click="(e) => {
 								console.log(e)
 							}"
+		>
+			<ReportChartRefresh
+				:height="500"
+				width="100%"
+				:loading="loading"
+				@on-refresh="refresh"
 			>
-				<v-card-title class="d-flex">
+				<template #header-left>
 					<v-btn-toggle
 						:model-value="filter.activeCheck"
 						color="primary"
@@ -71,7 +84,8 @@ const entryStatus = ref();
 						>{{ act.title }} ({{ act.count }})
 						</v-btn >
 					</v-btn-toggle >
-					<v-spacer ></v-spacer >
+				</template >
+				<template #header-right>
 					<v-btn-toggle
 						:model-value="filter.customerGroup"
 						color="primary"
@@ -89,76 +103,86 @@ const entryStatus = ref();
 						>{{ g }}
 						</v-btn >
 					</v-btn-toggle >
-					<v-btn
-						style="position: absolute; right: 0; top: 0;"
-						icon="mdi-refresh"
-						variant="text"
-						@click="refresh()"
-					></v-btn >
-				</v-card-title >
-				<v-sheet
-					class="d-flex justify-space-between"
-				>
-					<v-sheet
-						height="400"
-						min-width="400"
-						border
+				</template >
+				<template #default>
+					<v-row
+						class="flex-nowrap px-5"
+						no-gutters
 					>
-						<template v-if="radar.options && radar.data">
-							<Radar
-								:options="radar.options"
-								:data="radar.data"
-							/>
-						</template >
-					</v-sheet >
-					<v-sheet
-						height="400"
-						:width="1400"
-						border
-					>
-						<template v-if="deadlinebar.options && deadlinebar.data">
-							<Bar
-								:options="deadlinebar.options"
-								:data="deadlinebar.data"
-							/>
-						</template >
-					</v-sheet >
-				</v-sheet >
-			</LogicChartUnfinished >
-		</v-card >
-		<v-card >
-			<v-card-title >{{ $t('completedActivity') }}</v-card-title >
-			<div class="d-flex flex-wrap align-content-start align-baseline align-start ga-1 pa-1">
-				<ReportDashboardByEntryDetail />
-				<ReportDashboardByStaffEntryDetailActive />
-			</div >
-			<v-sheet
-				width="1800"
-				height="500"
+						
+						<v-col
+							class="flex-grow-0 flex-shrink-1"
+							cols="3"
+							style="min-width: 100px;"
+						>
+							<v-sheet
+								:height="400"
+							>
+								<template v-if="radar.options && radar.data">
+									<Radar
+										:options="radar.options"
+										:data="radar.data"
+									/>
+								</template >
+							</v-sheet >
+						</v-col >
+						<v-col
+							class="flex-grow-1 flex-shrink-0"
+							cols="1"
+							style="min-width: 100px; max-width: 100%;"
+						>
+							<v-sheet
+								:height="400"
+							>
+								<template v-if="deadlinebar.options && deadlinebar.data">
+									<Bar
+										:options="deadlinebar.options"
+										:data="deadlinebar.data"
+									/>
+								</template >
+							</v-sheet >
+						</v-col >
+					
+					</v-row >
+				</template >
+			</ReportChartRefresh >
+		</LogicChartUnfinished >
+		<LogicChartJeweller
+			:datasets="['totalCount','totalCountUnfinished', 'totalWeightUnfinished']"
+			:filter="{...toRaw(filter), isClosed: false}"
+			#="{data, options, refresh, loading}"
+			:title="$t('title.jewellerQuantity')"
+		>
+			<ReportChartRefresh
+				:width="1800"
+				:height="500"
+				class="my-5"
+				:loading="loading"
+				@on-refresh="refresh"
 			>
-				<LogicChartJeweller
-					:datasets="['totalCountUnfinished']"
-					:filter="{isClosed: false}"
-					#="{data, options, refresh}"
-				>
-					<Bar
-						:data="data"
-						:options="options"
-					/>
-				</LogicChartJeweller >
-			</v-sheet >
-			<v-sheet
-				width="1800"
-				height="500"
-			>
-				<LogicChartJeweller #="{data, options, refresh}">
+				<template #default>
 					<Line
 						:data="data"
 						:options="options"
 					/>
-				</LogicChartJeweller >
-			</v-sheet >
-		</v-card >
+				</template >
+			</ReportChartRefresh >
+		</LogicChartJeweller >
+		<LogicChartJeweller #="{data, options, refresh, loading}">
+			<ReportChartRefresh
+				:width="1800"
+				:filter="toRaw(filter)"
+				:loading="loading"
+				@on-refresh="refresh"
+			>
+				<template #default>
+					<Line
+						:data="data"
+						:options="options"
+					/>
+				</template >
+			</ReportChartRefresh >
+		</LogicChartJeweller >
 	</div >
 </template >
 

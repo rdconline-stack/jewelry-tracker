@@ -30,14 +30,10 @@ const updateFilter = (newFilter: Partial<Filter>) => {
 		...newFilter
 	}
 }
-const {data: unfinished, refresh: unfinishedRefresh} = await useLazyAsyncData(
+const {data: unfinished, refresh: unfinishedRefresh, status} = await useLazyAsyncData(
 	'unfinished',
 	() => useReport().manufacturingUnfinished()
 );
-// const {data: currentStages, refresh: stageRefresh} = await useLazyAsyncData(
-// 	'currentStages',
-// 	() => useReport().manufacturingStages()
-// );
 const filterJewelries = computed(() => {
 	let jewelries = (unfinished.value?.deadline || [])
 		.sort((a: any, b: any) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime());
@@ -334,6 +330,7 @@ const deadlineConfig = computed(() => {
 		:filter="filter"
 		:updateFilter="updateFilter"
 		:refresh="refresh"
+		:loading="status == 'pending'"
 	/>
 </template >
 
