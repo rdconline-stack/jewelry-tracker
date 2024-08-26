@@ -1,62 +1,191 @@
-<script setup lang="ts">
-import Chart from "chart.js/auto";
-defineProps<{filter: any}>()
+<script
+	setup
+	lang="ts"
+>
+import {Radar, Line, Bar} from 'vue-chartjs'
 
-const deadlineChart = shallowRef();
+const entryStatus = ref(false);
+const filter = ref<any>();
+const route = useRoute()
+watch(
+	() => route.query,
+	query => {
+		filter.value = query;
+	}
+)
+</script >
 
-const renderDeadline = (config) => {
-    // useChart().generateVisual('deadlinebar', config, deadlineChart);
-    if (deadlineChart.value) {
-        // deadlineChart.value.clear();
-        // deadlineChart.value.destroy();
-        deadlineChart.value.data.datasets = config.data.datasets; // Would update the first dataset's value of 'March' to be 50
-        deadlineChart.value.data.labels = config.data.labels; // Would update the first dataset's value of 'March' to be 50
-
-        deadlineChart.value.update(); // Calling update now animates the position of March from 90 to 50.
-
-    }else {
-        deadlineChart.value = new Chart(
-            document.getElementById('deadlinebar') as HTMLCanvasElement,
-            config
-        );
-
-    }
-
-// Create a new chart with a fresh canvas element
-
-}
-</script>
-
-<template>
-	<div>
-
-        <v-card >
-            <v-card-title>{{$t('currentActivity')}}</v-card-title>
-            <div class="d-flex flex-wrap align-content-start align-baseline align-start ga-1 pa-1">
-                <ReportDashboardActiveEntryPolar/>
-                <ReportDashboardJewelryRadar />
-                <v-sheet height="400" width="100%" border class="position-relative">
-                <LogicChartUnfinished #="{deadlinebar}">
-                    <div style="width: 1900px; height: 400px">
-                        <canvas id="deadlinebar" style="height:400px; width:calc(98%);"/>
-                    </div>
-                        <v-btn style="position: absolute; right: 0; top: 0;" icon="mdi-refresh" variant="text"
-                               @click="renderDeadline(deadlinebar)"></v-btn>
-                </LogicChartUnfinished>
-                </v-sheet>
-            </div>
-        </v-card>
-        <v-card >
-            <v-card-title>{{$t('historyActivity')}}</v-card-title>
-            <div class="d-flex flex-wrap align-content-start align-baseline align-start ga-1 pa-1">
-                <ReportDashboardByEntryDetail />
-                <ReportDashboardByStaffEntryDetailActive />
-                <ReportDashboardByStaff />
-            </div>
-        </v-card>
-	</div>
-</template>
+<template >
+	<div >
+		
+		<v-card >
+			<v-card-title >{{ $t('currentActivity') }}</v-card-title >
+			<div class="d-flex flex-wrap align-content-start align-baseline align-start ga-1 pa-1">
+				<LogicChartEntry
+					#="{options, data, refresh, loading}"
+					:is-closed="entryStatus"
+					:filter="toRaw(filter)"
+				>
+					<ReportChartRefresh
+						:width="900"
+						:height="400"
+						@on-refresh="refresh"
+						:loading="loading"
+					>
+						<template #header-left>
+							<v-btn-toggle
+								v-model="entryStatus"
+								class="position-absolute top-0"
+								mandatory
+							>
+								<v-btn :value="true">{{ $t('entry.closed') }}</v-btn >
+								<v-btn :value="false">{{ $t('entry.notYetClosed') }}</v-btn >
+								<v-btn :value="null">{{ $t('all') }}</v-btn >
+							</v-btn-toggle >
+						</template >
+						<template
+							#default
+							v-if="options && data"
+						>
+							<Bar
+								:options="options"
+								:data="data"
+							/>
+						</template >
+					</ReportChartRefresh >
+				</LogicChartEntry >
+			
+			
+			</div >
+		</v-card >
+		<LogicChartUnfinished
+			#="{radar, deadlinebar, refresh, activeCounts, filter, updateFilter, customerGroups, loading}"
+			@point-click="(e) => {
+								console.log(e)
+							}"
+		>
+			<ReportChartRefresh
+				:height="500"
+				width="100%"
+				:loading="loading"
+				@on-refresh="refresh"
+			>
+				<template #header-left>
+					<v-btn-toggle
+						:model-value="filter.activeCheck"
+						color="primary"
+						density="compact"
+						mandatory
+						@update:model-value="updateFilter({activeCheck: $event})"
+					>
+						<v-btn
+							:value="act.days"
+							v-for="act in activeCounts"
+						>{{ act.title }} ({{ act.count }})
+						</v-btn >
+					</v-btn-toggle >
+				</template >
+				<template #header-right>
+					<v-btn-toggle
+						:model-value="filter.customerGroup"
+						color="primary"
+						density="compact"
+						mandatory
+						@update:model-value="updateFilter({customerGroup: $event})"
+					>
+						<v-btn
+							:value="null"
+						>{{ $t('all') }}
+						</v-btn >
+						<v-btn
+							:value="g"
+							v-for="g in customerGroups"
+						>{{ g }}
+						</v-btn >
+					</v-btn-toggle >
+				</template >
+				<template #default>
+					<v-row
+						class="flex-nowrap px-5"
+						no-gutters
+					>
+						
+						<v-col
+							class="flex-grow-0 flex-shrink-1"
+							cols="3"
+							style="min-width: 100px;"
+						>
+							<v-sheet
+								:height="400"
+							>
+								<template v-if="radar.options && radar.data">
+									<Radar
+										:options="radar.options"
+										:data="radar.data"
+									/>
+								</template >
+							</v-sheet >
+						</v-col >
+						<v-col
+							class="flex-grow-1 flex-shrink-0"
+							cols="1"
+							style="min-width: 100px; max-width: 100%;"
+						>
+							<v-sheet
+								:height="400"
+							>
+								<template v-if="deadlinebar.options && deadlinebar.data">
+									<Bar
+										:options="deadlinebar.options"
+										:data="deadlinebar.data"
+									/>
+								</template >
+							</v-sheet >
+						</v-col >
+					
+					</v-row >
+				</template >
+			</ReportChartRefresh >
+		</LogicChartUnfinished >
+		<LogicChartJeweller
+			:datasets="['totalCount','totalCountUnfinished', 'totalWeightUnfinished']"
+			:filter="{...toRaw(filter), isClosed: false}"
+			#="{data, options, refresh, loading}"
+			:title="$t('title.jewellerQuantity')"
+		>
+			<ReportChartRefresh
+				:width="1800"
+				:height="500"
+				class="my-5"
+				:loading="loading"
+				@on-refresh="refresh"
+			>
+				<template #default>
+					<Line
+						:data="data"
+						:options="options"
+					/>
+				</template >
+			</ReportChartRefresh >
+		</LogicChartJeweller >
+		<LogicChartJeweller #="{data, options, refresh, loading}">
+			<ReportChartRefresh
+				:width="1800"
+				:filter="toRaw(filter)"
+				:loading="loading"
+				@on-refresh="refresh"
+			>
+				<template #default>
+					<Line
+						:data="data"
+						:options="options"
+					/>
+				</template >
+			</ReportChartRefresh >
+		</LogicChartJeweller >
+	</div >
+</template >
 
 <style scoped>
 
-</style>
+</style >
