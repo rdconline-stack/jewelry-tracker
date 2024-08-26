@@ -70,7 +70,7 @@ const dialogImg = ref(false);
         v-model="dialogImg"
         width="auto"
     >
-        <v-card width="850">
+        <v-card min-width="850">
             <v-img
                 :aspect-ratio="1"
                 :src="getSrc"

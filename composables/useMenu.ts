@@ -11,6 +11,13 @@ export const useMenu = () => {
                 devOnly: true
             },
             {
+                title: $t('gemReport'),
+                icon: 'mdi-ruler-square',
+                link: '/gem_report',
+                authCheck: 'menu_gem',
+                devOnly: true
+            },
+            {
                 title: $t('cast'),
                 icon: 'mdi-fire',
                 link: '/cast',
@@ -74,9 +81,9 @@ export const useMenu = () => {
             }
         ].filter(m => {
             let valid = !(m.devOnly && useRuntimeConfig().public.ENV === 'prod');
-            valid = valid &&  !m.authCheck || (!!m.authCheck && useAuthCheck(m.authCheck || ''));
+            valid = valid && (!m.authCheck || (!!m.authCheck && useAuthCheck(m.authCheck || '')));
             return valid
-        } );
+        });
     }
     return {
         list,

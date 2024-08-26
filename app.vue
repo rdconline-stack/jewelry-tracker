@@ -1,7 +1,7 @@
 <template>
 	<NuxtLoadingIndicator/>
 	<NuxtLayout>
-		<NuxtPage keepalive/>
+		<NuxtPage :keepalive="{exclude: ['create-gem']}"/>
 	</NuxtLayout>
 	<v-snackbar
 		v-model="snackState.show"
@@ -16,22 +16,22 @@
 				variant="outlined"
 				prominent
 			>
-                <template
-                v-if="!snackState.versionUpdate"
-                >
-				    <b>{{ snackState.errorCode }}: </b>{{ snackState.messageData }}
-                </template>
-                <v-btn
-                    v-else
-                    @click="onRefresh"
-                    class="my-5"
-                    variant="tonal"
-                    prepend-icon="mdi-refresh"
-                >
-                    Refresh
-                </v-btn>
+				<template
+					v-if="!snackState.versionUpdate"
+				>
+					<b>{{ snackState.errorCode }}: </b>{{ snackState.messageData }}
+				</template>
+				<v-btn
+					v-else
+					@click="onRefresh"
+					class="my-5"
+					variant="tonal"
+					prepend-icon="mdi-refresh"
+				>
+					Refresh
+				</v-btn>
 			</v-alert>
-
+		
 		</v-card>
 	</v-snackbar>
 </template>
@@ -40,7 +40,10 @@ html {
 	overflow-y: auto;
 }
 </style>
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 useHead({
 	htmlAttrs: {
 		lang: 'en'
@@ -73,6 +76,6 @@ useSeoMeta({
 })
 const snackState = useDefaultSnackbar();
 const onRefresh = () => {
-    window.location.reload()
+	window.location.reload()
 }
 </script>

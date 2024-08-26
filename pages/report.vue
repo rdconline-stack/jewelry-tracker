@@ -1,19 +1,13 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import ReportFilter from "../components/Report/Filter.vue";
 import ReportDateCustom from "../components/Report/Date/Custom.vue";
 import {calculateDayFromNow} from "~/types/util";
 import {useDateFormat} from "@vueuse/core";
 import type {ReportState} from "~/types/report";
-import type {EntryReport, JewellerReport, JewelryStage} from "~/types/type";
 
-const serviceJewellers = ref<JewellerReport[]>([]);
-const currentStages = ref<JewelryStage[]>([]);
-const entryReports = ref<EntryReport[]>([]);
-const summary = ref<any>();
-provide('reportJewellers', serviceJewellers);
-provide('currentStages', currentStages);
-provide('entryReports', entryReports);
-provide('reportJewellerSummary', summary);
 const reports = ref<any[]>([
 	{
 		title: $t('dashboard'),
@@ -30,7 +24,7 @@ const reports = ref<any[]>([
 		icon: 'account-star',
 		value: 'staff',
 		onClicked: () => {
-
+			
 			navigateTo({
 				name: 'report-staff'
 			})
@@ -63,8 +57,8 @@ const isCustomDate = ref<boolean>(false);
 const typeComponent = shallowRef();
 const selectedState = ref<ReportState>();
 const filter = ref<any>({
-	startDate: Date(),
-	endDate: Date(),
+	startDate: useDateFormat(Date(useRoute().query.startDate), 'YYYY-MM-DD').value,
+	endDate: useDateFormat(Date(useRoute().query.endDate), 'YYYY-MM-DD').value
 })
 const dynamicPropsAndEvents = shallowRef<any>({
 	props: {},
@@ -74,19 +68,19 @@ const updateDateRange = (event: any) => {
 	switch (event) {
 		case 'aDay':
 			isCustomDate.value = false;
-			filter.value.startDate = Date();
+			filter.value.startDate = useDateFormat(Date(), 'YYYY-MM-DD').value;
 			break;
 		case 'threeDay':
 			isCustomDate.value = false;
-			filter.value.startDate = calculateDayFromNow(-3);
+			filter.value.startDate = useDateFormat(calculateDayFromNow(-3), 'YYYY-MM-DD').value;
 			break;
 		case 'week':
 			isCustomDate.value = false;
-			filter.value.startDate = calculateDayFromNow(-7);
+			filter.value.startDate = useDateFormat(calculateDayFromNow(-7), 'YYYY-MM-DD').value;
 			break;
 		case 'month':
 			isCustomDate.value = false;
-			filter.value.startDate = calculateDayFromNow(-30);
+			filter.value.startDate = useDateFormat(calculateDayFromNow(-30), 'YYYY-MM-DD').value;
 			break;
 		case 'custom':
 			typeComponent.value = ReportDateCustom;
@@ -95,8 +89,8 @@ const updateDateRange = (event: any) => {
 					close: (event: any) => {
 						if (event) {
 							isCustomDate.value = true
-							filter.value.startDate = event.start;
-							filter.value.endDate = event.end;
+							filter.value.startDate = useDateFormat(event.start, 'YYYY-MM-DD').value;
+							filter.value.endDate = useDateFormat(event.end, 'YYYY-MM-DD').value;
 						}
 						dialog.value = false;
 					}
@@ -133,29 +127,19 @@ const clearFilter = () => {
 	filter.value.minNetLevel = null;
 	filter.value.maxNetLevel = null;
 }
+const onFilter = () => {
+	useRouter().push({
+		query: removeBlankObj(filter.value)
+	})
+}
 await useStaff().list();
-const fetchJewellerData = async () => {
-    const {records, summary: sum} = await useReport().serviceJeweller();
-    serviceJewellers.value = records;
-    summary.value = sum;
-}
-const fetchStagingData = async () => {
-    const data = await useReport().manufacturingStages();
-    currentStages.value = (data || []);
-}
-const fetchEntryData = async () => {
-    const data = await useReport().serviceEntry();
-    entryReports.value = (data || []);
-}
-onMounted(() => {
-    fetchJewellerData();
-    fetchStagingData();
-    fetchEntryData();
-});
-</script>
-<template>
-	<div>
-		<v-sheet height="75" class="pa-2 bg-green-lighten-5 ">
+</script >
+<template >
+	<div >
+		<v-sheet
+			height="75"
+			class="pa-2 bg-green-lighten-5 "
+		>
 			<v-btn-toggle
 				class="h-100"
 				variant="elevated"
@@ -172,10 +156,10 @@ onMounted(() => {
 					@click="report?.onClicked"
 				>
 					{{ report.title }}
-				</v-btn>
-			</v-btn-toggle>
-		</v-sheet>
-		<div class="d-flex flex-row align-center justify-space-between pa-2 flex-row-reverse">
+				</v-btn >
+			</v-btn-toggle >
+		</v-sheet >
+		<div class="d-flex flex-row align-center justify-space-between pa-2">
 			<v-btn-toggle
 				v-model="date"
 				color="deep-purple-accent-3"
@@ -185,28 +169,33 @@ onMounted(() => {
 				border
 				@update:model-value="updateDateRange"
 			>
-				<v-btn prepend-icon="mdi-calendar-star" value="custom">
+				<v-btn
+					prepend-icon="mdi-calendar-star"
+					value="custom"
+				>
 					{{
 						isCustomDate
 							? useDateFormat(filter.startDate, 'DD/MM').value + '-' + useDateFormat(filter.endDate, 'DD/MM').value
 							: $t('custom')
 					}}
-				</v-btn>
+				</v-btn >
 				<v-btn value="aDay">
 					{{ $t('day') }}
-				</v-btn>
+				</v-btn >
 				<v-btn value="threeDay">
 					3 {{ $t('day') }}
-				</v-btn>
+				</v-btn >
 				<v-btn value="week">
 					{{ $t('week') }}
-				</v-btn>
+				</v-btn >
 				<v-btn value="month">
 					{{ $t('month') }}
-				</v-btn>
-			</v-btn-toggle>
+				</v-btn >
+			</v-btn-toggle >
 			<div class="pl-1">
-				<div class="d-flex ga-2" v-if="selectedState !== 'dashboard'">
+				<div
+					class="d-flex ga-2"
+				>
 					<v-btn
 						color="primary"
 						variant="elevated"
@@ -214,28 +203,33 @@ onMounted(() => {
 						:text="$t('filter')"
 						prepend-icon="mdi-filter"
 						@click="openDialog"
-					></v-btn>
+					></v-btn >
 					<v-btn
 						variant="tonal"
 						color="error"
 						@click="clearFilter"
 						text="clear filter"
 					>
-					</v-btn>
-				</div>
-
-			</div>
-		</div>
-		<v-divider></v-divider>
+					</v-btn >
+					<v-btn
+						variant="tonal"
+						color="primary"
+						@click="onFilter"
+					>search
+					</v-btn >
+				</div >
+			
+			</div >
+		</div >
+		<v-divider ></v-divider >
 		<v-sheet
 			class="overflow-y-auto"
+			:height="$vuetify.display.height - 200"
 		>
-			<NuxtPage
-				:filter="filter"
-			/>
-		</v-sheet>
-	</div>
-	<div>
+			<NuxtPage />
+		</v-sheet >
+	</div >
+	<div >
 		<v-dialog
 			width="auto"
 			v-model="dialog"
@@ -246,10 +240,10 @@ onMounted(() => {
 				:is="typeComponent"
 				v-bind="dynamicPropsAndEvents.props"
 				v-on="dynamicPropsAndEvents.events"
-			></component>
-		</v-dialog>
-	</div>
-</template>
+			></component >
+		</v-dialog >
+	</div >
+</template >
 <style scoped>
 
-</style>
+</style >

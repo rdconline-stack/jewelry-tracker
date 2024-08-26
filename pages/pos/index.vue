@@ -1,40 +1,15 @@
 <script setup lang="ts">
-import {POSFormSetItem} from "#components";
+import {POSFormSetItem, POSFormSubmitInvoice, POSUtilMaterialRate} from "#components";
 import type {Product} from "~/types/inventory";
-import type {CartItem, MaterialRate} from "~/types/pos";
+import type {CartItem, Invoice, MaterialRate} from "~/types/pos";
 import {useToNumber} from "@vueuse/core";
 
 const items = ref<CartItem[]>([]);
 const customer = ref<any>()
-const submitDataInvoice = ref<any>({
-	customerId: null,
-	details: items.value
-})
+
 const dialog = ref(false);
 const laborColor = ref('purple-accent-4');
-const materialRates = ref<MaterialRate[]>([
-	{
-		materialCode: 'K',
-		bid: 2335,
-		bidPercent: 0.1,
-		ask: 2936,
-		askPercent: 0.2
-	},
-	{
-		materialCode: 'KW',
-		bid: 2335,
-		bidPercent: 0.1,
-		ask: 2936,
-		askPercent: 0.2
-	},
-	{
-		materialCode: 'S',
-		bid: 25,
-		bidPercent: -0.2,
-		ask: 45,
-		askPercent: 0.5
-	}
-]);
+const materialRates =  useState<MaterialRate[]>('materialRateState');
 const currentMaterialRate = ref<MaterialRate>();
 const componentType = shallowRef();
 const eventProp = shallowRef({
@@ -71,11 +46,20 @@ const totalCarted = computed(() => {
 		total,
 	}
 });
+const submitDataInvoice = ref<Invoice>({
+	number: null,
+	createdAt: null,
+	createdBy: null,
+	status: 'send',
+	customerId: null,
+	details: items.value,
+	description: '',
+	total: null
+})
 const selectedCustomer = (event: any) => {
-	if (event){
+	if (event) {
 		customer.value = event
 		submitDataInvoice.value.customerId = event.id
-		console.log(customer.value)
 	}
 }
 const activeSelectedItem = (item: Product) => {
@@ -95,6 +79,7 @@ const activeSelectedItem = (item: Product) => {
 	}
 	dialog.value = true
 };
+
 const closeDialog = () => {
 	dialog.value = false
 }
@@ -115,10 +100,22 @@ const disabled = (selected: Product) => {
 }
 
 const submitInvoice = () => {
-	console.log(submitDataInvoice.value)
+	submitDataInvoice.value.total = totalCarted.value.total;
+	componentType.value = POSFormSubmitInvoice;
+	eventProp.value = {
+		prop: {
+			invoice: submitDataInvoice.value
+		},
+		event: {
+			close: closeDialog
+		}
+	}
+	dialog.value = true
 }
 
-
+onMounted(async () => {
+	await usePOS().materialRates();
+})
 </script>
 
 <template>
@@ -141,29 +138,38 @@ const submitInvoice = () => {
 				:items
 				@remove="remove"
 			>
-				<div class="d-flex flex-row pa-2 ga-2">
+				<div class="d-flex flex-row align-center pa-1 ga-2">
 					<v-spacer/>
-					<v-chip variant="text" v-for="materialRate in materialRates" label>
-						<b>{{ materialRate.materialCode }}</b>:
-						<v-icon color="indigo" icon="mdi-arrow-up"/>
-						<b class="text-indigo">{{ materialRate.ask }}</b>
-						<v-chip
-							size="x-small" class="font-weight-bold"
-							:color="materialRate.askPercent < 0 ? 'red':'success'"
-						>
-							<template v-if="materialRate.askPercent > 0">+</template>
-							{{ materialRate.askPercent }} %
+					<POSUtilMaterialRate #="{materials, active}">
+						<v-chip variant="text" v-for="materialRate in materials" label>
+							<b>{{ materialRate.materialCode }}</b>:
+							<v-icon color="indigo" icon="mdi-arrow-up"/>
+							<b class="text-indigo">{{ materialRate.ask }}</b>
+							<v-chip
+								size="x-small" class="font-weight-bold"
+								:color="materialRate.askPercent < 0 ? 'red':'success'"
+							>
+								<template v-if="materialRate.askPercent > 0">+</template>
+								{{ materialRate.askPercent }} %
+							</v-chip>
+							<v-icon color="red" icon="mdi-arrow-down"/>
+							<b class="text-red">{{ materialRate.bid }}</b>
+							<v-chip
+								size="x-small" class="font-weight-bold"
+								:color="materialRate.bidPercent < 0 ? 'red':'success'"
+							>
+								<template v-if="materialRate.bidPercent > 0">+</template>
+								{{ materialRate.bidPercent }} %
+							</v-chip>
 						</v-chip>
-						<v-icon color="red" icon="mdi-arrow-down"/>
-						<b class="text-red">{{ materialRate.bid }}</b>
-						<v-chip
-							size="x-small" class="font-weight-bold"
-							:color="materialRate.bidPercent < 0 ? 'red':'success'"
-						>
-							<template v-if="materialRate.bidPercent > 0">+</template>
-							{{ materialRate.bidPercent }} %
-						</v-chip>
-					</v-chip>
+						<v-btn
+							append-icon="mdi-chart-line"
+							class="font-weight-bold"
+							variant="tonal"
+							@click="active"
+							:text="$t('changeRate')"
+						/>
+					</POSUtilMaterialRate>
 				</div>
 				<template #footer>
 					<div class="pa-3 d-flex flex-row align-center">
@@ -189,13 +195,13 @@ const submitInvoice = () => {
 						<POSFormCustomer
 							@close="selectedCustomer"
 							#default="{customer, active}"
-							
+						
 						>
 							<v-card
 								elevation="0"
 								border
 								class="border-dashed fill-height d-flex flex-row align-center justify-center ga-3"
-								:class="submitDataInvoice.customerId ? 'text-success': 'text-error'"
+								:class="submitDataInvoice.customerId ? 'text-success bg-transparatui': 'text-error'"
 								@click="active"
 							>
 								<template v-if="!customer">
@@ -205,7 +211,7 @@ const submitInvoice = () => {
 									</div>
 								</template>
 								<template v-if="customer">
-									<v-icon icon="mdi-check-decagram-outline" />
+									<v-icon icon="mdi-check-decagram-outline"/>
 									<div>
 										<div><b>{{ customer.group }}</b>-{{ customer.name }}</div>
 										<div class="text-body-2">{{ customer.phone }}</div>

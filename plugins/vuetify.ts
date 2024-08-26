@@ -1,8 +1,8 @@
 import '@/assets/css/main.scss';
 import type {ThemeDefinition} from "vuetify";
 import {createVuetify} from "vuetify";
-import * as components from  'vuetify/components';
-import * as directives from  'vuetify/directives';
+import * as components from 'vuetify/components';
+import * as directives from 'vuetify/directives';
 import {md2} from "vuetify/blueprints";
 
 const defaultTheme: ThemeDefinition = {
@@ -30,6 +30,14 @@ export default defineNuxtPlugin((nuxtApp) => {
         },
         icons: {
             defaultSet: 'mdi',
+            aliases: {
+                search: 'mdi-magnify',
+                back: 'mdi-arrow-left-circle',
+                gem: 'mdi-diamond-stone',
+                addStone: 'mdi-select-drag',
+                requireProgress: 'mdi-progress-alert',
+                successProgress: 'mdi-progress-check'
+            }
         },
         blueprint: md2,
     })

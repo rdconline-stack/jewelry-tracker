@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 
 withDefaults(defineProps<
 	{
@@ -6,7 +9,7 @@ withDefaults(defineProps<
 		height?: number,
 		initView?: string,
 		crop?: boolean,
-        watermarkText?: string
+		watermarkText?: string
 	}>(), {
 	width: 200,
 	height: 150,
@@ -25,6 +28,7 @@ const onUploaded = (imgUrl: string) => {
 </script>
 
 <template>
+	
 	<v-hover v-slot="{ isHovering, props }">
 		<v-card
 			v-bind="props"
@@ -45,8 +49,9 @@ const onUploaded = (imgUrl: string) => {
 						class="d-flex justify-center align-center"
 					>
 						<UtilUpload
-							:hide-button="!isHovering"
-                            :watermarkText="watermarkText"
+							:init-url="initView"
+							:hide-button="!isHovering && !initView"
+							:watermarkText="watermarkText"
 							@preview="onPreview($event)"
 							@uploaded="onUploaded($event)"
 							:crop="crop"
