@@ -3,9 +3,7 @@
 	lang="ts"
 >
 import Chart from "chart.js/auto";
-import {Chart as ChartJS, Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale} from 'chart.js'
 
-ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale)
 defineEmits(['onRefresh']);
 withDefaults(defineProps<{
 	width?: number | string,
