@@ -1,8 +1,9 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import type {Header} from "~/types/type";
-defineProps<{
-    filter: any
-}>();
+
 const headers: Header[] = [
 	{
 		title: $t('jeweller'),
@@ -17,7 +18,7 @@ const headers: Header[] = [
 	{
 		title: $t('weightTotal'),
 		key: 'totalWeightInit',
-
+		
 	},
 	{
 		title: $t('weightUpdate'),
@@ -30,7 +31,7 @@ const headers: Header[] = [
 		align: 'end',
 	},
 	{
-		title: $t('loss') +$t('average'),
+		title: $t('loss') + $t('average'),
 		key: 'totalWeightLoss',
 		align: 'end',
 		width: 180
@@ -55,8 +56,20 @@ const colorWarn = (percent: number) => {
 		return 'red'
 	}
 };
-const items = inject<any[]>('reportJewellers');
-const summary = inject<any>('reportJewellerSummary');
+const filter = ref<any>();
+const route = useRoute()
+watch(
+	() => route.query,
+	query => {
+		filter.value = query;
+		refresh();
+	}
+)
+const {
+	data,
+	status,
+	refresh
+} = await useLazyAsyncData('reportJeweller', () => useReport().serviceJeweller(filter.value));
 const loading = ref<boolean>(false);
 const staffDetail = (event: any, body: any) => {
 	const jewelryIds: number[] = body.item.jewelryIds;
@@ -69,28 +82,26 @@ const staffDetail = (event: any, body: any) => {
 		})
 	}
 };
-const refStaffReport = ref();
+</script >
 
-onMounted( () => {
-    refStaffReport.value.generateVisual();
-})
-</script>
-
-<template>
+<template >
 	<div class="d-flex flex-row ">
-		<v-sheet class="border-e pa-2" width="">
-			<ReportDashboardByStaff ref="refStaffReport"/>
-		</v-sheet>
+		<v-sheet
+			class="border-e pa-2"
+			width=""
+		>
+			<!--			<ReportDashboardByStaff ref="refStaffReport"/>-->
+		</v-sheet >
 		<v-data-table-virtual
-			:height="$vuetify.display.height - 247"
+			:height="$vuetify.display.height - 270"
 			fixed-header
 			fixed-footer
 			class="font-weight-bold flex-fill"
 			hover
 			:loading="loading"
 			:headers="headers"
-			:items="items || []"
-			:items-length="items.length"
+			:items="data?.records || []"
+			:items-length="data?.records?.length"
 			:items-per-page-text="$t('itemsPerPageText')"
 			return-object
 			@click:row.prevent="staffDetail"
@@ -99,56 +110,74 @@ onMounted( () => {
 				<UtilEmpty
 					:title="$t('noData')"
 				/>
-			</template>
+			</template >
 			<template #loading>
-				<v-skeleton-loader type="list-item-two-line@2"></v-skeleton-loader>
-			</template>
+				<v-skeleton-loader type="list-item-two-line@2"></v-skeleton-loader >
+			</template >
 			<template #item.jewellerId="{value}">
-				<LogicStaff :id="value" #="{avatarUrl, fullName}">
-					<v-card width="230" border elevation="0"
-					        class="pa-2 my-1 d-flex flex-row align-center justify-space-between">
+				<LogicStaff
+					:id="value"
+					#="{avatarUrl, fullName}"
+				>
+					<v-card
+						width="230"
+						border
+						elevation="0"
+						class="pa-2 my-1 d-flex flex-row align-center justify-space-between"
+					>
 						<v-avatar size="40">
 							<UtilImage
 								:src="avatarUrl"
 							/>
-						</v-avatar>
-						<div class="text-right flex-fill">{{ fullName }}</div>
-					</v-card>
-				</LogicStaff>
-			</template>
+						</v-avatar >
+						<div class="text-right flex-fill">{{ fullName }}</div >
+					</v-card >
+				</LogicStaff >
+			</template >
 			<template #item.totalCount="{value}">
-					{{value}}
-			</template>
+				{{ value }}
+			</template >
 			<template #item.totalWeightRemaining="{value}">
-				<div class="text-error">{{ value }}</div>
-			</template>
+				<div class="text-error">{{ value }}</div >
+			</template >
 			<template #item.totalWeightLoss="{value}">
-				<div class="text-error">{{ value }}</div>
-			</template>
+				<div class="text-error">{{ value }}</div >
+			</template >
 			<template #item.averageLossNet="{value}">
-				<div :class="`text-${colorWarn(value)}`"> {{ value }} %</div>
-			</template>
+				<div :class="`text-${colorWarn(value)}`"> {{ value }} %</div >
+			</template >
 			<template #bottom>
 				<div class="bg-green-lighten-5 d-flex flex-row align-center justify-space-between pa-3">
-					<div>{{$t('weight') + ' ' + $t('total') }}</div>
-                    <div>{{$t('jeweller')}}: x{{items?.length}}</div>
-					<div>
-						<div>
+					<div >{{ $t('weight') + ' ' + $t('total') }}</div >
+					<div >{{ $t('jeweller') }}: x{{ data?.records?.length }}</div >
+					<div >
+						<div >
 							{{ $t('jewelry') }}:
-							<v-chip label class="font-weight-bold" color="primary"> {{ summary?.totalWeightInit }}</v-chip>&nbsp;
+							<v-chip
+								label
+								class="font-weight-bold"
+								color="primary"
+							> {{ data?.summary?.totalWeightInit }}
+							</v-chip >&nbsp;
 							{{ $t('remnant') }}:
-							<v-chip label class="font-weight-light primary"> {{ summary?.totalWeightRemaining }}</v-chip>&nbsp;
-							{{ $t('loss') }}: <v-chip label> {{ summary?.totalWeightLoss }}</v-chip>&nbsp;
+							<v-chip
+								label
+								class="font-weight-light primary"
+							> {{ data?.summary?.totalWeightRemaining }}
+							</v-chip >&nbsp;
+							{{ $t('loss') }}:
+							<v-chip label> {{ data?.summary?.totalWeightLoss }}</v-chip >&nbsp;
 							{{ $t('percent') + ' ' + $t('loss') }}: <span
-							:class="`text-${colorWarn(summary?.averageLossNet)}`"> {{ (summary?.averageLossNet || 0).toFixed(2) }}%</span>
-						</div>
-					</div>
-				</div>
-			</template>
-		</v-data-table-virtual>
-	</div>
-</template>
+							:class="`text-${colorWarn(data?.summary?.averageLossNet)}`"
+						> {{ (data?.summary?.averageLossNet || 0).toFixed(2) }}%</span >
+						</div >
+					</div >
+				</div >
+			</template >
+		</v-data-table-virtual >
+	</div >
+</template >
 
 <style scoped>
 
-</style>
+</style >

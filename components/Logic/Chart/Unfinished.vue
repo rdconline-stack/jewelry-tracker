@@ -18,11 +18,17 @@ const actives = [
 interface Filter {
 	activeCheck: number;
 	customerGroup: string | null;
+	materialCode: string | null;
+	netLevel: number | null;
+	categoryId: number | null;
 }
 
 const filter = shallowRef<Filter>({
 	activeCheck: -1,
-	customerGroup: null
+	customerGroup: null,
+	materialCode: null,
+	netLevel: null,
+	categoryId: null
 });
 const updateFilter = (newFilter: Partial<Filter>) => {
 	filter.value = {
@@ -50,6 +56,21 @@ const filterJewelries = computed(() => {
 	if (filter.value.customerGroup) {
 		jewelries = jewelries.filter(
 			(jw: any) => jw.customerGroup === filter.value.customerGroup
+		);
+	}
+	if (filter.value.materialCode) {
+		jewelries = jewelries.filter(
+			(jw: any) => jw.materialCode == filter.value.materialCode
+		);
+	}
+	if (filter.value.netLevel) {
+		jewelries = jewelries.filter(
+			(jw: any) => jw.netLevel == filter.value.netLevel
+		);
+	}
+	if (filter.value.categoryId) {
+		jewelries = jewelries.filter(
+			(jw: any) => jw.categoryId == filter.value.categoryId
 		);
 	}
 	return jewelries;
@@ -84,7 +105,44 @@ const customerGroups = computed(() => {
 			(unfinished.value?.deadline || [])
 				.map((jw: any) => jw.customerGroup)
 		)
-	];
+	].map(g => {
+		const count = (unfinished.value?.deadline || []).filter(jw => jw.customerGroup === g).length;
+		return {
+			group: g,
+			count,
+			title: `${g} (${count})`
+		}
+	});
+});
+const materials = computed(() => {
+	return [
+		...new Set(
+			(unfinished.value?.deadline || [])
+				.map((jw: any) => jw.materialCode)
+		)
+	].sort((a, b) => a.localeCompare(b))
+		.map(mt => {
+			const count = (unfinished.value?.deadline || []).filter(jw => jw.materialCode == mt).length;
+			return {
+				title: `${mt} (${count})`,
+				count,
+				materialCode: mt
+			}
+		});
+});
+const categories = computed(() => {
+	return [
+		...new Set(
+			(unfinished.value?.deadline || [])
+				.map((jw: any) => jw.categoryId)
+		)
+	].map(c => {
+		const count = (unfinished.value?.deadline || []).filter(jw => jw.categoryId == c).length;
+		return {
+			count,
+			categoryId: c
+		}
+	});
 });
 
 const activeCounts = computed(() => {
@@ -163,7 +221,7 @@ const radarConfig = computed(() => {
 				r: {
 					pointLabels: {
 						font: useChart().labelFont
-					}
+					},
 				}
 			}
 		},
@@ -209,7 +267,7 @@ const deadlineConfig = computed(() => {
 			plugins: {
 				title: {
 					display: true,
-					text: $t('title.jewelryDeadline'),
+					text: `${$t('title.jewelryDeadline')} ( ${filterJewelries.value.length} )`,
 					font: useChart().titleFont
 				},
 				legend: {
@@ -329,6 +387,8 @@ const deadlineConfig = computed(() => {
 		:customerGroups="customerGroups"
 		:filter="filter"
 		:updateFilter="updateFilter"
+		:materials="materials"
+		:categories="categories"
 		:refresh="refresh"
 		:loading="status == 'pending'"
 	/>

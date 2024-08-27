@@ -111,6 +111,7 @@ const openDialog = () => {
 			close: (event: any) => {
 				if (event) {
 					filter.value = Object.assign(filter.value, event);
+					onFilter();
 				}
 				dialog.value = false
 			}
