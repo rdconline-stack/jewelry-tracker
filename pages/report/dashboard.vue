@@ -59,13 +59,13 @@ watch(
 			</div >
 		</v-card >
 		<LogicChartUnfinished
-			#="{radar, deadlinebar, refresh, activeCounts, filter, updateFilter, customerGroups, loading}"
+			#="{radar, deadlinebar, refresh, activeCounts, filter, updateFilter, customerGroups, materials, categories, loading}"
 			@point-click="(e) => {
 								console.log(e)
 							}"
 		>
 			<ReportChartRefresh
-				:height="500"
+				:height="450"
 				width="100%"
 				:loading="loading"
 				@on-refresh="refresh"
@@ -98,9 +98,9 @@ watch(
 						>{{ $t('all') }}
 						</v-btn >
 						<v-btn
-							:value="g"
+							:value="g.group"
 							v-for="g in customerGroups"
-						>{{ g }}
+						>{{ g.title }}
 						</v-btn >
 					</v-btn-toggle >
 				</template >
@@ -144,6 +144,50 @@ watch(
 						</v-col >
 					
 					</v-row >
+					<v-sheet class="d-flex">
+						<v-btn-toggle
+							:model-value="filter.materialCode"
+							color="primary"
+							density="compact"
+							mandatory
+							@update:model-value="updateFilter({materialCode: $event})"
+						>
+							<v-btn
+								:value="null"
+							>{{ $t('all') }}
+							</v-btn >
+							<v-btn
+								:value="mt.materialCode"
+								v-for="mt in materials"
+							>{{ mt.title }}
+							</v-btn >
+						</v-btn-toggle >
+						<v-spacer ></v-spacer >
+						<v-btn-toggle
+							:model-value="filter.categoryId"
+							color="primary"
+							density="compact"
+							mandatory
+							@update:model-value="updateFilter({categoryId: $event})"
+						>
+							<v-btn
+								:value="null"
+							>{{ $t('all') }}
+							</v-btn >
+							<v-btn
+								:value="c.categoryId"
+								v-for="c in categories"
+								:key="`c${c.categoryId}`"
+							>
+								<LogicJewelryCategory
+									:id="c.categoryId"
+									#="{description}"
+								>
+									{{ description }} ({{ c.count }})
+								</LogicJewelryCategory >
+							</v-btn >
+						</v-btn-toggle >
+					</v-sheet >
 				</template >
 			</ReportChartRefresh >
 		</LogicChartUnfinished >
