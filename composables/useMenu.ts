@@ -81,9 +81,9 @@ export const useMenu = () => {
             }
         ].filter(m => {
             let valid = !(m.devOnly && useRuntimeConfig().public.ENV === 'prod');
-            valid = valid &&  !m.authCheck || (!!m.authCheck && useAuthCheck(m.authCheck || ''));
+            valid = valid && (!m.authCheck || (!!m.authCheck && useAuthCheck(m.authCheck || '')));
             return valid
-        } );
+        });
     }
     return {
         list,

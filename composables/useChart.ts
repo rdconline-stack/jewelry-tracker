@@ -1,20 +1,25 @@
-import Chart from "chart.js/auto";
 import {CHART_COLORS, color, transparentize} from "~/utils/chart";
+
 export const useChart = () => {
-    const generateVisual = (chartId: string, config: any, chartRef: Ref<any>) => {
-        if(chartRef.value) {
-            chartRef.value.clear();
-            chartRef.value.destroy();
-        }
-        chartRef.value = new Chart(
-            document.getElementById(chartId) as HTMLCanvasElement,
-            config
-        )
+    const titleFont = {
+        size: 16,
+        family: "'Plus Jakarta Sans', 'Siemreap', sans-serif"
     }
+    const labelFont = {
+        size: 14,
+        family: "'Plus Jakarta Sans', 'Siemreap', sans-serif"
+    }
+    const tooltip = {
+        titleFont: titleFont,
+        bodyFont: titleFont,
+    }
+
     return {
         color,
         CHART_COLORS,
         transparentize,
-        generateVisual
+        titleFont,
+        labelFont,
+        tooltip
     }
 }
