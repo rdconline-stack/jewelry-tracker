@@ -12,7 +12,7 @@ const reports = ref<any[]>([
 	{
 		title: $t('dashboard'),
 		icon: 'chart-box',
-		value: 'dashboard',
+		value: 'report-dashboard',
 		onClicked: () => {
 			navigateTo({
 				name: 'report-dashboard'
@@ -22,7 +22,7 @@ const reports = ref<any[]>([
 	{
 		title: $t('staff'),
 		icon: 'account-star',
-		value: 'staff',
+		value: 'report-staff',
 		onClicked: () => {
 			
 			navigateTo({
@@ -33,7 +33,7 @@ const reports = ref<any[]>([
 	{
 		title: $t('entry'),
 		icon: 'clipboard-text-search-outline',
-		value: 'entry',
+		value: 'report-entry',
 		onClicked: () => {
 			navigateTo({
 				name: 'report-entry'
@@ -43,7 +43,7 @@ const reports = ref<any[]>([
 	{
 		title: $t('jewelry'),
 		icon: 'sitemap',
-		value: 'jewelry',
+		value: 'report-jewelry',
 		onClicked: () => {
 			navigateTo({
 				name: 'report-jewelry'
@@ -134,6 +134,17 @@ const onFilter = () => {
 	})
 }
 await useStaff().list();
+onMounted(() => {
+	const route = useRoute().name;
+	if (route !== 'report') {
+		selectedState.value = <ReportState>route;
+	} else {
+		selectedState.value = reports.value[0].value;
+		navigateTo({
+			name: selectedState.value
+		})
+	}
+})
 </script >
 <template >
 	<div >
