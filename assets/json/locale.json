@@ -1,5 +1,8 @@
 {
   "en": {
+    "setToJeweler": "set to jeweler",
+    "effectAfterStone": "effect on jewelry",
+    "totalStone": "Total stone",
     "countedQty": "Counted quantity",
     "prepareStone": "prepare stone",
     "prepared": "prepared",
@@ -332,6 +335,9 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "setToJeweler": "ផ្តល់ឲ្យជាង",
+    "effectAfterStone": "ប្រហែលបន្ទាប់ដាំ",
+    "totalStone": "សរុបចំនួនត្បូង",
     "countedQty": "ចំនួនរាប់រួច",
     "prepareStone": "រៀបចំត្បូងលី",
     "prepared": "រៀបចំរួចរាល់",

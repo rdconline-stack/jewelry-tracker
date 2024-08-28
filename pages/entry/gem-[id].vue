@@ -8,6 +8,88 @@ const id = computed(() => useToNumber(<string>useRoute().params.id).value);
 const {back} = useRouter();
 const detailById = await useEntry().findById({entryId: id.value});
 const itemById = await useEntry().detail({entryId: id.value});
+const movementItem = ref<any[]>([
+	{
+		"isDeleted": false,
+		"isRemaining": false,
+		"jewelryCode": 'RDN0021',
+		"photoUrl": null,
+		"shape": 'round',
+		"width": 1,
+		"length": 1,
+		"quantity": 254,
+		"weightCT": 0.52,
+		"resource": "customer",
+		"stoneTypeId": 5,
+		"countedQuantity": 3,
+		"countedWeightCT": 0.03,
+		"countedWeightL": 0.14
+	},
+	{
+		"isDeleted": false,
+		"isRemaining": false,
+		"jewelryCode": 'RDN0021',
+		"photoUrl": null,
+		"shape": 'round',
+		"width": 1,
+		"length": 1,
+		"quantity": 254,
+		"weightCT": 0.52,
+		"resource": "stock",
+		"stoneTypeId": 5,
+		"countedQuantity": 50,
+		"countedWeightCT": 0.45,
+		"countedWeightL": 2.4
+	},
+	{
+		"isDeleted": false,
+		"isRemaining": false,
+		"jewelryCode": 'RDN0021',
+		"photoUrl": "2024/test/jewelry1724752289993.png",
+		"shape": 'round',
+		"width": 1,
+		"length": 1,
+		"quantity": 254,
+		"weightCT": 0.52,
+		"resource": "unknown",
+		"stoneTypeId": 5,
+		"countedQuantity": 100,
+		"countedWeightCT": 0.9,
+		"countedWeightL": 4.8
+	},
+	{
+		"isDeleted": false,
+		"isRemaining": false,
+		"jewelryCode": 'RDN0021',
+		"photoUrl": null,
+		"shape": 'round',
+		"width": 1,
+		"length": 1,
+		"quantity": 254,
+		"weightCT": 0.52,
+		"resource": "stock",
+		"stoneTypeId": 5,
+		"countedQuantity": 100,
+		"countedWeightCT": 0.9,
+		"countedWeightL": 4.8
+	},
+	{
+		"isDeleted": true,
+		"isRemaining": true,
+		"jewelryCode": 'RDN0021',
+		"photoUrl": null,
+		"shape": 'round',
+		"width": 1,
+		"length": 1,
+		"quantity": 254,
+		"weightCT": 0.52,
+		"resource": 'unknown',
+		"stoneTypeId": 5,
+		"countedQuantity": 1,
+		"countedWeightCT": 0.01,
+		"countedWeightL": 0.05
+	}
+])
 onMounted(() => {
 	useStone().listShape();
 })
@@ -68,16 +150,17 @@ onMounted(() => {
 	</v-toolbar>
 	<div class="d-flex flex-row">
 		<v-sheet
-			width="1000"
+			width="900"
 			border
-			class="border-e"
+			class="border-e ma-1 rounded"
 		>
 			<EntryGem
 				:items="itemById"
 			/>
 		</v-sheet>
-		<div class="flex-fill">
+		<div class="flex-fill pr-1 pt-1">
 			<EntryGemMovement
+				:items="movementItem"
 			/>
 		</div>
 	</div>

@@ -269,7 +269,8 @@ defineExpose({
 	fetchServerItems
 });
 onMounted(() => {
-	useStone().listShape()
+	useStone().listShape();
+	useStone().list()
 })
 </script>
 
