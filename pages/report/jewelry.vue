@@ -1,9 +1,10 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import type {JewelryDetail} from "~/types/report";
 import type {Header} from "~/types/type";
 import {calculateDuration, calculatePercent, colorWarn, total} from "~/types/util";
-
-defineProps<{ filter: any }>()
 
 const loading = ref(false);
 const dialog = ref(false);
@@ -123,9 +124,9 @@ onMounted(() => {
 })
 
 
-</script>
+</script >
 
-<template>
+<template >
 	<v-data-table-server
 		:height="$vuetify.display.height - 255"
 		hover
@@ -146,38 +147,41 @@ onMounted(() => {
 					:text="$t('summary')"
 					append-icon="mdi-chart-box"
 					@click="dialog=true"
-				></v-btn>
+				></v-btn >
 				{{ $t('total') }}:
-				<span>{{ $t('init') }}</span>: <b class="text-indigo-accent-4 mx-1">{{ totalComputed.init }}</b>
-				<span>{{ $t('jeweller') }}</span>: <b class="text-success mx-1">{{ totalComputed.jeweller }}</b>
-				<span>{{ $t('spare') }}</span>: <b class="mx-1">{{ totalComputed.spare }}</b>
-				<span>{{ $t('loss') }}</span>: <b class="text-error mx-1">{{ totalComputed.loss }}
+				<span >{{ $t('init') }}</span >: <b class="text-indigo-accent-4 mx-1">{{ totalComputed.init }}</b >
+				<span >{{ $t('jeweller') }}</span >: <b class="text-success mx-1">{{ totalComputed.jeweller }}</b >
+				<span >{{ $t('spare') }}</span >: <b class="mx-1">{{ totalComputed.spare }}</b >
+				<span >{{ $t('loss') }}</span >: <b class="text-error mx-1">{{ totalComputed.loss }}
 				<v-chip
 					class="font-weight-bold"
 					size="small"
 					:text="calculatePercent(totalComputed.loss, totalComputed.jeweller, 2).display.value"
 					:color="colorWarn(calculatePercent(totalComputed.loss, totalComputed.jeweller).calculate.value)"
 				/>
-			</b>
-			</div>
-		</template>
+			</b >
+			</div >
+		</template >
 		<template #no-data>
 			<UtilEmpty
 				:title="$t('noData')"
 			/>
-		</template>
+		</template >
 		<template #loading>
 			<v-skeleton-loader
 				type="list-item@2"
-			></v-skeleton-loader>
-		</template>
+			></v-skeleton-loader >
+		</template >
 		<template #item.entryInfo="{item}">
 			<div class="d-flex flex-column ga-1 py-2 align-start">
-				<div>
+				<div >
 					{{ item.entryNumber }}({{ item.id }})
-				</div>
-				<div>
-					<LogicEntryCategory :id="item.categoryId" #="{title, icon, color}">
+				</div >
+				<div >
+					<LogicEntryCategory
+						:id="item.categoryId"
+						#="{title, icon, color}"
+					>
 						<v-chip
 							size="small"
 							class="font-weight-bold"
@@ -187,12 +191,15 @@ onMounted(() => {
 							:append-icon="icon"
 							:color="color"
 						/>
-					</LogicEntryCategory>
-				</div>
-			</div>
-		</template>
+					</LogicEntryCategory >
+				</div >
+			</div >
+		</template >
 		<template #item.info="{item}">
-			<v-sheet border class="d-flex flex-row ga-1 pa-1 align-start">
+			<v-sheet
+				border
+				class="d-flex flex-row ga-1 pa-1 align-start"
+			>
 				<UtilImage
 					:id="item.photoUrl"
 					:height="70"
@@ -201,31 +208,31 @@ onMounted(() => {
 					:dialog="true"
 				/>
 				<div class="flex-fill d-flex flex-column align-start">
-					<div>{{ item.jewelryCode }}</div>
+					<div >{{ item.jewelryCode }}</div >
 					<div class="d-flex ga-1">
 						<v-chip
 							label
 							size="small"
 							:color="item.referenceManufacturing ? 'indigo': 'success'"
 						>{{ item.referenceManufacturing ? $t('manufacturing') : $t('fix') }}
-						</v-chip>
+						</v-chip >
 						<v-chip
 							label
 							size="small"
 							variant="text"
 						>{{ item.materialCode }}-{{ item.netLevel }} %
-						</v-chip>
-					</div>
-					<div>
-						<div v-if="item.size">{{ item.size }}</div>
-						<div v-if="item.grade">-{{ item.grade }}</div>
-					</div>
-					<div>
+						</v-chip >
+					</div >
+					<div >
+						<div v-if="item.size">{{ item.size }}</div >
+						<div v-if="item.grade">-{{ item.grade }}</div >
+					</div >
+					<div >
 						{{ item.customerGroup }}-{{ item.customerName }}
-					</div>
-				</div>
-			</v-sheet>
-		</template>
+					</div >
+				</div >
+			</v-sheet >
+		</template >
 		<template #item.createdAt="{value}">
 			<UtilDateView
 				class="text-caption"
@@ -233,12 +240,12 @@ onMounted(() => {
 				:date="value"
 				format="DD/MM/YYYY hh:mm A"
 			/>
-		</template>
+		</template >
 		<template #item.duration={item}>
 			<div v-if="item.updatedAt">
 				{{ calculateDuration(new Date(item.createdAt), new Date(item.updatedAt)).displayDate.value }}
-			</div>
-		</template>
+			</div >
+		</template >
 		<template #item.updatedAt="{value}">
 			<UtilDateView
 				v-if="value"
@@ -247,9 +254,12 @@ onMounted(() => {
 				:date="value"
 				format="DD/MM/YYYY hh:mm A"
 			/>
-		</template>
+		</template >
 		<template #item.createdBy="{value}">
-			<LogicStaff :id="value" #="{fullName, avatarUrl}">
+			<LogicStaff
+				:id="value"
+				#="{fullName, avatarUrl}"
+			>
 				<v-card
 					width="220"
 					border
@@ -260,24 +270,24 @@ onMounted(() => {
 						<UtilImage
 							:src="avatarUrl"
 						/>
-					</v-avatar>
-					<div class="text-right flex-fill">{{ fullName }}</div>
-				</v-card>
-			</LogicStaff>
-		</template>
+					</v-avatar >
+					<div class="text-right flex-fill">{{ fullName }}</div >
+				</v-card >
+			</LogicStaff >
+		</template >
 		<template #item.weightLoss="{item, value}">
 			<div v-if="value">
-				{{ $t('loss') }}: <b class="text-error">{{ value }}</b>
+				{{ $t('loss') }}: <b class="text-error">{{ value }}</b >
 				<v-chip
 					class="font-weight-bold"
 					size="small"
 					:text="calculatePercent(value, item.weightJeweller, 1).display.value"
 					:color="colorWarn(calculatePercent(value, item.weightJeweller).calculate.value)"
 				/>
-			</div>
-		</template>
-	</v-data-table-server>
-	<div>
+			</div >
+		</template >
+	</v-data-table-server >
+	<div >
 		<v-dialog
 			v-model="dialog"
 			width="500"
@@ -288,10 +298,10 @@ onMounted(() => {
 				:summary="totalComputed"
 				:colors="['#1A237E','#7CB342','#78909C', '#B71C1C']"
 			/>
-		</v-dialog>
-	</div>
-</template>
+		</v-dialog >
+	</div >
+</template >
 
 <style scoped>
 
-</style>
+</style >

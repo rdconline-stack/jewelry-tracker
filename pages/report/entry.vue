@@ -6,7 +6,6 @@ import type {EntryWithWeight} from "~/types/report";
 import type {Header} from "~/types/type";
 import type {Pagination} from "~/types/pagination";
 import { Radar } from 'vue-chartjs'
-defineProps<{ filter: any }>()
 const dialog = ref(false);
 const summary = shallowRef<any>({})
 const headers: Header[] = [
@@ -22,29 +21,29 @@ const headers: Header[] = [
 		key: 'categoryId',
 		width: 120
 	},
-	{
-		title: $t('entry'),
-		key: 'entryNumber',
-	},
-	{
-		title: $t('photo'),
-		key: 'photoUrls',
-		align: 'center',
-		width: 100,
-		sortable: false
-	},
+	// {
+	// 	title: $t('entry'),
+	// 	key: 'entryNumber',
+	// },
+	// {
+	// 	title: $t('photo'),
+	// 	key: 'photoUrls',
+	// 	align: 'center',
+	// 	width: 100,
+	// 	sortable: false
+	// },
 	{
 		title: $t('createdAt'),
 		key: 'createdAt',
 		align: 'center',
 		width: 200
 	},
-	{
-		title: $t('updatedAt'),
-		key: 'updatedAt',
-		align: 'center',
-		width: 200
-	},
+	// {
+	// 	title: $t('updatedAt'),
+	// 	key: 'updatedAt',
+	// 	align: 'center',
+	// 	width: 200
+	// },
 	{
 		title: $t('weightInit'),
 		key: 'weightInit',
@@ -167,7 +166,7 @@ onMounted(() => {
 <template >
 	<div class="d-flex">
 		<ReportChartRefresh
-			:width="700"
+			:width="900"
 		>
 			<LogicChartEntryRadar #="{data, options}" :filter="filter">
 				<Radar :options="options" :data="data" />
@@ -196,34 +195,24 @@ onMounted(() => {
 						@click="chartSummary"
 					/>
 					{{ $t('total') + $t('weight') }}៖
-					<span >{{ $t('weightInit') }}: </span ><b class="text-indigo-darken-4">{{ data?.summary['weightInit'] }}
+					<span >{{ $t('weightInit') }}: </span ><b class="text-indigo-darken-4">{{ formatNumber(data?.summary['totalWeightInit'], 'compact') }}
 																						   &nbsp;</b >
-					<span > | <v-icon
-						color="success"
-						icon="mdi-account-clock"
-					/>{{ $t('weightJeweller') }}: </span >
-					<b >{{ data?.summary['weightJeweller'] }} &nbsp;</b >
-					<span > | <v-icon
-						color="warning"
-						icon="mdi-text-box-minus-outline"
-					/>{{ $t('weightSpare') }}: </span >
-					<b >{{ data?.summary['weightSpare'] }} &nbsp;</b >
 					<span > | <v-icon
 						color="indigo"
 						icon="$sortAsc"
-					/>{{ $t('add') }}: </span > <b >{{ data?.summary['add'] }}
+					/>{{ $t('add') }}: </span > <b >{{ formatNumber(data?.summary['totalWeightAdded'], 'compact') }}
 													&nbsp; </b >
 					<span > | <v-icon
 						color="indigo"
 						icon="$sortDesc"
-					/>{{ $t('remain') }}: </span >
-					<b >{{ data?.summary['remain'] }} &nbsp; </b >
+					/>{{ $t('remnant') }}: </span >
+					<b >{{ formatNumber(data?.summary['totalWeightRemaining'], 'compact') }} &nbsp; </b >
 					<span > | <v-icon
 						color="error"
 						icon="mdi-alert-box-outline"
 					/>{{ $t('loss') }}: </span > <b
 					class="text-error"
-				>{{ data?.summary['weightLoss'] }} </b > &nbsp;
+				>{{ formatNumber(data?.summary['totalWeightLoss'], 'compact') }} </b > &nbsp;
 					<!--				<v-chip-->
 					<!--					size="small"-->
 					<!--					class="font-weight-bold"-->
@@ -243,10 +232,10 @@ onMounted(() => {
 					:title="$t('noData')"
 				/>
 			</template >
-			<template #item.photoUrls="{value}">
-				<UtilPhotos :src="value"/>
-			</template >
-			<template #item.categoryId="{value}">
+<!--			<template #item.photoUrls="{value}">-->
+<!--				<UtilPhotos :src="value"/>-->
+<!--			</template >-->
+			<template #item.categoryId="{value, item}">
 				<LogicEntryCategory
 					:id="value"
 					#="{title, icon, color}"
@@ -261,17 +250,27 @@ onMounted(() => {
 						:color="color"
 					/>
 				</LogicEntryCategory >
+				<v-sheet
+					width="150"
+					class="d-flex flex-wrap"
+				>
+					<UtilMaterialView
+						v-for="mt in item.materials"
+						:code="mt.materialCode"
+						:level="mt.netLevel"
+					/>
+				</v-sheet>
 			</template >
-			<template #item.entryNumber="{value, item}">
-				<div class="d-flex flex-column pa-1">
-					<div class="font-weight-bold">{{ value }}</div >
-					<div v-if="item.materialCode">
-						{{ item.materialCode }}
-						-
-						{{ item.netLevel }}%
-					</div >
-				</div >
-			</template >
+<!--			<template #item.entryNumber="{value, item}">-->
+<!--				<div class="d-flex flex-column pa-1">-->
+<!--					<div class="font-weight-bold">{{ value }}</div >-->
+<!--					<div v-if="item.materialCode">-->
+<!--						{{ item.materialCode }}-->
+<!--						- -->
+<!--						{{ item.netLevel }}%-->
+<!--					</div >-->
+<!--				</div >-->
+<!--			</template >-->
 			<template #item.createdAt="{value}">
 				<UtilDateView
 					class="text-caption"
