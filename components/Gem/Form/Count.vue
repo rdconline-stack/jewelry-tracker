@@ -43,14 +43,18 @@ const submitData = ref<CountedItem>({
 	countedWeightCT: null,
 	countedWeightL: null
 });
-const activeDialog = () => {
-	dialog.value = true;
-}
+
 const sizeCharts = useState<any[]>('sizeChart');
 const foundStoneObject = ref<any>();
 const refQuantity = ref();
 const msgError = ref<string>();
 const iconError = ref<'mdi-information-slab-circle-outline' | 'mdi-folder-alert-outline' | 'mdi-stack-overflow'>()
+const activeDialog = () => {
+	dialog.value = true;
+};
+const uploadImg = (event: any) => {
+	submitData.value.photoUrl = event;
+}
 const updateStoneType = (stoneTypeId: number) => {
 	let filterFind = sizeCharts.value;
 	filterFind = filterFind.filter((e: any) => e.shapeName === submitData.value.shape);
@@ -302,9 +306,7 @@ const inputIntoSet = () => {
 					</v-alert>
 					<UtilViewUpload
 						:crop="true"
-						@uploaded="args => {
-							submitData.photoUrl=args
-						}"
+						@uploaded="uploadImg"
 					/>
 					<v-alert
 						variant="tonal"

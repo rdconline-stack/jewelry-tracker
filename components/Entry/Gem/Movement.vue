@@ -6,10 +6,28 @@
 import type {Header} from "~/types/type";
 import type {CountedItem} from "~/types/gem";
 
-defineProps<{
+const prop = defineProps<{
 	items: any[]
 }>()
 const groupValue = ref<'stoneType' | 'resource' | 'shape' | 'ungroup' | 'jewelry' | 'isRemaining'>('ungroup');
+const total = computed(() => {
+	const itemList = prop.items;
+	let quantityGive: number = 0;
+	let weightCt: number = 0;
+	let weightL: number = 0;
+	itemList.forEach(e => {
+		if (!e.isDeleted) {
+			quantityGive += parseInt(String(e.countedQuantity));
+			weightCt += parseFloat(String(e.countedWeightCT))
+			weightL += parseFloat(String(e.countedWeightL))
+		}
+	});
+	return {
+		quantityGive,
+		weightCt,
+		weightL
+	}
+})
 const headers = ref<Header[]>([
 	{
 		title: $t('index'),
@@ -95,24 +113,26 @@ const groupBy = computed(() => {
 				key: 'stoneTypeId',
 				sort: 'asc'
 			}]
-		case "ungroup":
-			
-			return undefined
 		case "isRemaining":
 			return [{key: 'isRemaining'}]
+		case "ungroup":
+			return undefined
 	}
 });
 const loading = ref(false);
-
 const shapeMap = useState<any>('shapeMap');
 const stoneMap = useState<any>('stoneMap');
-
+const colorRow = (row: any) =>
+	row.item.isDeleted
+		? {
+			class: 'bg-red-lighten-5',
+		} : '';
 </script>
 
 <template>
 	<v-data-table-virtual
 		hover
-		class="border border-dashed rounded border-indigo"
+		class="border border-dashed rounded border-indigo text-caption font-weight-bold"
 		fixed-footer
 		fixed-header
 		:height="$vuetify.display.height - 210"
@@ -120,6 +140,7 @@ const stoneMap = useState<any>('stoneMap');
 		:items
 		:headers="headerComputed"
 		:loading
+		:row-props="colorRow"
 	>
 		<template #top>
 			<div class="d-flex flex-row align-center pa-1">
@@ -157,13 +178,31 @@ const stoneMap = useState<any>('stoneMap');
 						value="shape"
 					>{{ $t('shape') }}
 					</v-btn>
+					<v-btn
+						prepend-icon="mdi-format-vertical-align-center"
+						value="isRemaining"
+					>{{ $t('status') }}
+					</v-btn>
 				</v-btn-toggle>
 			</div>
 			<v-divider class="border-dashed"/>
 		</template>
 		<template #bottom>
 			<v-divider class="border-dashed"/>
-			<div class="pa-3">Hello</div>
+			<div class="pa-3 d-flex flex-row justify-space-between text-body-2">
+				<div>{{ $t('total') }}៖</div>
+				<div class="d-flex flex-row ga-2">
+					<section>{{ $t('weight') + $t('give') }}៖ <b>{{ formatNumber(total.weightCt) }}</b>
+						ct ≈
+						<b class="text-indigo-accent-4">{{ formatNumber(total.weightL) }}</b>
+						L
+					</section>
+					,
+					<section>{{ $t('quantity') + $t('give') }}៖
+						<b class="text-indigo-accent-4">{{ total.quantityGive }}</b> p
+					</section>
+				</div>
+			</div>
 		</template>
 		<template #no-data>
 			<UtilEmpty/>
@@ -205,6 +244,26 @@ const stoneMap = useState<any>('stoneMap');
 								:border="false"
 							/>
 							<div class="font-weight-bold text-uppercase">{{ item.value }}</div>
+						</template>
+						<template v-if="groupValue==='isRemaining'">
+							<v-chip
+								variant="tonal"
+								color="error"
+								class="font-weight-bold"
+								v-if="item.value"
+								:text="$t('return')"
+								rounded
+								prepend-icon="mdi-arrow-down"
+							></v-chip>
+							<v-chip
+								variant="tonal"
+								color="success"
+								class="font-weight-bold"
+								v-if="!item.value"
+								:text="$t('give')"
+								rounded
+								prepend-icon="mdi-arrow-up"
+							></v-chip>
 						</template>
 					</div>
 				</td>

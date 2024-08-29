@@ -3,6 +3,7 @@
 	lang="ts"
 >
 import {useToNumber} from "@vueuse/core";
+import {EntryGemRemain} from "#components";
 
 const id = computed(() => useToNumber(<string>useRoute().params.id).value);
 const {back} = useRouter();
@@ -88,8 +89,56 @@ const movementItem = ref<any[]>([
 		"countedQuantity": 1,
 		"countedWeightCT": 0.01,
 		"countedWeightL": 0.05
+	},
+	{
+		"isDeleted": false,
+		"isRemaining": true,
+		"jewelryCode": 'RDN002123',
+		"photoUrl": null,
+		"shape": 'heart',
+		"width": 1.2,
+		"length": 1.2,
+		"quantity": 27,
+		"weightCT": 0.52,
+		"resource": 'customer',
+		"stoneTypeId": 5,
+		"countedQuantity": 1,
+		"countedWeightCT": 0.01,
+		"countedWeightL": 0.05
+	},
+	{
+		"isDeleted": false,
+		"isRemaining": true,
+		"jewelryCode": 'RDN002123',
+		"photoUrl": null,
+		"shape": 'heart',
+		"width": 1.2,
+		"length": 1.2,
+		"quantity": 27,
+		"weightCT": 0.52,
+		"resource": 'customer',
+		"stoneTypeId": 5,
+		"countedQuantity": 1,
+		"countedWeightCT": 0.01,
+		"countedWeightL": 0.05
 	}
 ])
+const componentType = shallowRef();
+const eventProp = shallowRef({
+	event: {},
+	prop: {}
+})
+const dialog = ref(false)
+const give = () => {
+	componentType.value = EntryGemRemain;
+	eventProp.value = {
+		prop: {
+			isRemaining: false
+		},
+		event: {}
+	}
+	dialog.value = true;
+}
 onMounted(() => {
 	useStone().listShape();
 })
@@ -132,18 +181,12 @@ onMounted(() => {
 				density="compact"
 			>
 				<v-btn
-					color="error"
-					class="font-weight-bold"
-					variant="tonal"
-					append-icon="mdi-arrow-down"
-					:text="$t('accept')"
-				></v-btn>
-				<v-btn
 					color="indigo"
 					class="font-weight-bold"
 					variant="flat"
 					append-icon="mdi-arrow-up"
 					:text="$t('add')"
+					@click="give"
 				></v-btn>
 			</v-btn-group>
 		</template>
@@ -164,6 +207,17 @@ onMounted(() => {
 			/>
 		</div>
 	</div>
+	<v-dialog
+		v-model="dialog"
+		persistent
+		width="auto"
+	>
+		<component
+			:is="componentType"
+			v-bind="eventProp.prop"
+			v-on="eventProp.event"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped>
