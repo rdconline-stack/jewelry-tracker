@@ -135,7 +135,11 @@ const give = () => {
 		prop: {
 			isRemaining: false
 		},
-		event: {}
+		event: {
+			close: () => {
+				dialog.value = false
+			}
+		}
 	}
 	dialog.value = true;
 }

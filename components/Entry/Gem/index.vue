@@ -111,7 +111,7 @@ const sortLengthGem = computed(() =>
 	<v-data-table-virtual
 		v-model="expand"
 		:headers
-		:items
+		:items="items || []"
 		:height="$vuetify.display.height - 145"
 		show-expand
 		fixed-header

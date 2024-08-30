@@ -270,7 +270,8 @@ defineExpose({
 });
 onMounted(() => {
 	useStone().listShape();
-	useStone().list()
+	useStone().list();
+	useStone().listSizeChart();
 })
 </script>
 

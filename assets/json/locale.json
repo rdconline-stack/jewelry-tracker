@@ -1,5 +1,6 @@
 {
   "en": {
+    "stoneSize": "stone size",
     "setToJeweler": "set to jeweler",
     "effectAfterStone": "effect on jewelry",
     "totalStone": "Total stone",
@@ -335,6 +336,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "stoneSize": "ទំហំត្បូង",
     "setToJeweler": "ផ្តល់ឲ្យជាង",
     "effectAfterStone": "ប្រហែលបន្ទាប់ដាំ",
     "totalStone": "សរុបចំនួនត្បូង",
