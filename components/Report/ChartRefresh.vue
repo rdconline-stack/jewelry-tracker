@@ -2,6 +2,7 @@
 	setup
 	lang="ts"
 >
+// this package is a must
 import Chart from "chart.js/auto";
 import {
 	Chart as ChartJS,
@@ -22,21 +23,25 @@ defineEmits(['onRefresh']);
 withDefaults(defineProps<{
 	width?: number | string,
 	height?: number,
-	loading?: boolean
+	loading?: boolean,
+	headerClass?: string
 }>(), {
 	width: '99%',
 	height: 400,
-	loading: false
+	loading: false,
 });
 </script >
 
 <template >
 	<v-card
-		elevation="2"
-		class="px-2"
+		elevation="0"
+		class="pa-5 border"
 		:width
 	>
-		<v-card-title class="d-flex">
+		<v-card-title
+			class="d-flex"
+			:class="headerClass"
+		>
 			<slot name="header-left"/>
 			<v-spacer ></v-spacer >
 			<slot name="header-right"/>
@@ -50,6 +55,7 @@ withDefaults(defineProps<{
 		</v-card-title >
 		<v-sheet
 			:height="height"
+			class="px-2"
 		>
 			<slot />
 		</v-sheet >

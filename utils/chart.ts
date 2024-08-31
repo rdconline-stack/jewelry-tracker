@@ -14,7 +14,7 @@ const COLORS = [
 ];
 
 export function color(index: number) {
-    return COLORS[index % COLORS.length];
+    return NAMED_COLORS[index % COLORS.length];
 }
 
 export function transparentize(value: any, opacity: number) {

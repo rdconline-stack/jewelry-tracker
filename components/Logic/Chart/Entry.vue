@@ -6,10 +6,66 @@ import {useSum} from "@vueuse/math";
 import {CHART_COLORS, transparentize} from "~/utils/chart";
 import {formatNumber} from "~/utils";
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
 	isClosed?: Boolean,
-	filter?: any
-}>();
+	filter?: any,
+	title?: string,
+	datasets?: string[]
+}>(), {
+	title: $t('title.entryByCategory'),
+	datasets: [
+		'totalWeightInit',
+		'totalWeightUpdate',
+		'totalWeightRemaining',
+		'totalWeightLoss',
+		'totalCount',
+	]
+});
+
+const datasets = [
+	{
+		label: 'weightTotal',
+		key: 'totalWeightInit',
+		color: 'rgb(0,0,255,0.8)',
+		yAxisID: 'y'
+	},
+	{
+		label: 'weightUpdate',
+		key: 'totalWeightUpdate',
+		color: 'rgb(50,140,255,0.8)',
+		yAxisID: 'y'
+	},
+	{
+		label: 'weightUnfinished',
+		key: 'totalWeightUnfinished',
+		color: 'rgb(150,150,150,0.8)',
+		yAxisID: 'y'
+	},
+	{
+		label: 'remnant',
+		key: 'totalWeightRemaining',
+		color: 'rgb(200,150,100,0.8)',
+		yAxisID: 'y'
+	},
+	{
+		label: 'loss',
+		key: 'totalWeightLoss',
+		color: 'rgb(255,50,50,0.8)',
+		yAxisID: 'y'
+	},
+	{
+		label: `${$t('quantity')}${$t('jewelry')}${$t('total')}`,
+		key: 'totalCount',
+		color: 'rgb(155,200,50,0.8)',
+		yAxisID: 'yQty'
+	},
+	{
+		label: `${$t('quantity')}${$t('jewelry')}${$t('total')}${$t('IN_PROGRESS')}`,
+		key: 'totalCountUnfinished',
+		color: 'rgb(255,190,120,0.8)',
+		yAxisID: 'yQty'
+	},
+];
 
 interface EntryReport {
 	sortOrder: number;
@@ -63,7 +119,7 @@ const chartData = computed(() => {
 			).value),
 		// backgroundColor: computedLabels.value.map(() => ('#'+(Math.random()*0xFFFFFF<<0).toString(16)+'75'))
 		backgroundColor: transparentize(CHART_COLORS.blue, 0.9),
-		borderColor: CHART_COLORS.red,
+		borderColor: CHART_COLORS.blue,
 		borderWidth: 2,
 		borderRadius: 10,
 		yAxisID: 'y1',
@@ -128,7 +184,7 @@ const options = {
 	plugins: {
 		title: {
 			display: true,
-			text: $t('title.entryByCategory'),
+			text: props.title,
 			font: useChart().titleFont
 		},
 		legend: {
