@@ -1,7 +1,9 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import EntryTable from '~/components/Entry/Table.vue';
 import EntryDetail from '~/components/Entry/Detail/index.vue';
-import {useDate} from "vuetify";
 
 const filter = ref<any>({
 	isClosed: false,
@@ -69,8 +71,14 @@ onMounted(() => {
 </script>
 
 <template>
-	<v-card class="d-flex justify-space-between align-center pr-2">
-		<v-sheet class="bg-transparent pa-2" max-width="300">
+	<v-card
+		elevation="0"
+		class="d-flex justify-space-between align-center pr-2 bg-indigo-lighten-5"
+	>
+		<v-sheet
+			class="bg-transparent pa-2"
+			max-width="300"
+		>
 			<v-btn-toggle
 				border
 				mandatory
@@ -91,7 +99,7 @@ onMounted(() => {
 		</v-sheet>
 		<v-sheet
 			max-width="1500"
-			class="mx-auto d-flex justify-center"
+			class="mx-auto d-flex justify-center bg-indigo-lighten-5"
 		>
 			<LogicEntryCategory v-slot="{categories}">
 				<v-slide-group
@@ -191,14 +199,15 @@ onMounted(() => {
 			</template>
 		</v-menu>
 	</v-card>
-	<v-toolbar
-	>
-		<EntryFilter @search="onSearch"/>
-		<v-spacer></v-spacer>
-
-
-	</v-toolbar>
-	<v-divider></v-divider>
+	<v-divider class="border-dashed"/>
+	<!--	<v-toolbar-->
+	<!--	>-->
+	<!--		<EntryFilter @search="onSearch"/>-->
+	<!--		<v-spacer></v-spacer>-->
+	<!--	-->
+	<!--	-->
+	<!--	</v-toolbar>-->
+	<!--	<v-divider></v-divider>-->
 	<KeepAlive>
 		<component
 			:is="tableComponent"

@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import {useDebounceFn} from "@vueuse/core";
 import {entryStatuses} from '~/types/utilities-filter';
 
@@ -51,9 +54,17 @@ onMounted(() => {
 
 <template>
 	<div class="d-flex flex-row pa-3 ga-1 align-center">
-		<v-checkbox :class="[filter.onlyMe ? 'text-indigo': '', 'font-weight-bold']" color="indigo"
-					v-model="filter.onlyMe" :label="$t('myEntry')" hide-details/>
-		<v-sheet width="190" class="bg-transparent">
+		<v-checkbox
+			:class="[filter.onlyMe ? 'text-indigo': '', 'font-weight-bold']"
+			color="indigo"
+			v-model="filter.onlyMe"
+			:label="$t('myEntry')"
+			hide-details
+		/>
+		<v-sheet
+			width="190"
+			class="bg-transparent"
+		>
 			<v-select
 				variant="outlined"
 				density="comfortable"
@@ -85,7 +96,7 @@ onMounted(() => {
 				</template>
 			</v-select>
 		</v-sheet>
-
+		
 		<v-sheet class="bg-transparent">
 			<UtilDateRange
 				:width="300"
@@ -95,7 +106,10 @@ onMounted(() => {
                 }"
 			/>
 		</v-sheet>
-		<v-sheet width="310" class="bg-transparent">
+		<v-sheet
+			width="310"
+			class="bg-transparent"
+		>
 			<UtilPickStaff
 				variant="multi"
 				:label="$t('jeweller')"
@@ -107,7 +121,10 @@ onMounted(() => {
                     }"
 			/>
 		</v-sheet>
-		<v-sheet width="180" class="bg-transparent">
+		<v-sheet
+			width="180"
+			class="bg-transparent"
+		>
 			<UtilMaterialAndNetLevel
 				:show-weight="false"
 				:label="$t('material')"
@@ -115,7 +132,10 @@ onMounted(() => {
 				v-model:material-code="filter.materialCode"
 			/>
 		</v-sheet>
-		<v-sheet width="190" class="bg-transparent">
+		<v-sheet
+			width="190"
+			class="bg-transparent"
+		>
 			<v-text-field
 				append-inner-icon="mdi-symbol"
 				variant="solo-inverted"
@@ -128,21 +148,24 @@ onMounted(() => {
 				@update:model-value="throttleSearch"
 				v-model.lazy="filter.entryNumber"
 			/>
-
+		
 		</v-sheet>
-		<v-sheet width="200" class="bg-transparent">
+		<v-sheet
+			width="200"
+			class="bg-transparent"
+		>
 			<v-text-field
 				append-inner-icon="mdi-ring"
 				variant="outlined"
 				density="comfortable"
-
+				
 				hide-details
 				:label="$t('search')+$t('jewelry')"
 				@keydown.enter="onSearch('keyEnter')"
 				@update:model-value="throttleSearch"
 				v-model.lazy="filter.search"
 			/>
-
+		
 		</v-sheet>
 		<v-btn
 			:disabled="entryLoading"
@@ -152,8 +175,13 @@ onMounted(() => {
 			:loading="entryLoading"
 			@click="onSearch('button')"
 		></v-btn>
-		<v-btn icon="mdi-refresh" variant="tonal" color="warning" @click="onReset"></v-btn>
-
+		<v-btn
+			icon="mdi-refresh"
+			variant="tonal"
+			color="warning"
+			@click="onReset"
+		></v-btn>
+	
 	</div>
 </template>
 

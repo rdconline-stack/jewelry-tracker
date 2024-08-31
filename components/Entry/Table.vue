@@ -14,7 +14,7 @@ import PrintEntry from "../Print/Entry.vue";
 import {UtilTransactionNote} from "#components";
 
 const filter = inject<any>('entryFilter');
-const loading = useState('entryLoading', () => false);
+const loading = ref(false);
 const overloading = ref(false);
 const emit = defineEmits(['viewDetail'])
 
@@ -265,6 +265,10 @@ const handlerPagination = (event: any) => {
 	filter.value = {...filter.value, ...useUtil().handlePageChange(event, filter.value)};
 	fetchServerItems();
 }
+const onFilter = (event: any) => {
+	filter.value = event;
+	fetchServerItems();
+}
 defineExpose({
 	fetchServerItems
 });
@@ -276,203 +280,208 @@ onMounted(() => {
 </script>
 
 <template>
-	<div>
-		<v-data-table-server
-			hover
-			fixed-header
-			fixed-footer
-			:headers="headers"
-			:items="serverItems"
-			:loading="loading"
-			:height="$vuetify.display.height-240"
-			:itemsPerPage="itemsPerPage"
-			:itemsLength="serverPagination.totalRecord || 0"
-			:itemsPerPageText="$t('itemsPerPageText')"
-			@update:itemsPerPage="handlerPagination({limit: $event})"
-			@update:page="handlerPagination({page: $event})"
-			@update:sortBy="handlerPagination({sortBy: $event})"
-		>
-			<template #loading>
-				<v-skeleton-loader type="table-row@2"></v-skeleton-loader>
-			</template>
-			<!--      @update:options="fetchServerItems"-->
-			<template #item.id="{item}">
-				<div class="d-flex flex-column align-start ga-2 ">
-					<v-badge
-						floating
-						color="primary"
-						v-model="item.isClosed"
-						icon="mdi-check-all"
-					>
-						<a
-							href="#"
-							@click="emit('viewDetail', item.entryNumber)"
-							class="font-weight-bold"
-						>{{ item.entryNumber }}</a>
-					</v-badge>
-					
-					<LabelCategory
-						:id="item.categoryId"
-						size="small"
-					/>
-				</div>
-			</template>
-			<template #item.jewellerIds="{value}">
-				<v-sheet
-					rounded
-					border="dashed thin"
-					min-width="120"
-					max-width="300"
-					:class="['pa-2']"
+	<v-data-table-server
+		hover
+		fixed-header
+		fixed-footer
+		:headers="headers"
+		:items="serverItems"
+		:loading="loading"
+		:height="$vuetify.display.height-249"
+		:itemsPerPage="itemsPerPage"
+		:itemsLength="serverPagination.totalRecord || 0"
+		:itemsPerPageText="$t('itemsPerPageText')"
+		@update:itemsPerPage="handlerPagination({limit: $event})"
+		@update:page="handlerPagination({page: $event})"
+		@update:sortBy="handlerPagination({sortBy: $event})"
+	>
+		<template #top>
+			<EntryFilterEntry
+				@search="onFilter"
+				v-model:loading="loading"
+			/>
+			<v-divider/>
+		</template>
+		<template #loading>
+			<v-skeleton-loader type="table-row@2"></v-skeleton-loader>
+		</template>
+		<!--      @update:options="fetchServerItems"-->
+		<template #item.id="{item}">
+			<div class="d-flex flex-column align-start ga-2 ">
+				<v-badge
+					floating
+					color="primary"
+					v-model="item.isClosed"
+					icon="mdi-check-all"
 				>
-					<div
-						class="d-flex flex-row align-center "
-						v-if="value?.length > 0"
-					>
-						<template
-							v-for="jewelerId in value"
-							:key="jewelerId"
-						>
-							<LogicStaff
-								v-if="value.length > 0"
-								:id="jewelerId"
-								#default="{avatarUrl, fullName}"
-							>
-								<v-avatar
-									class="border"
-									v-tooltip="fullName"
-									style="margin-right: -10px"
-									:image="avatarUrl"
-								>
-									<UtilImage
-										v-if="avatarUrl"
-										:src="avatarUrl"
-									/>
-									<v-icon
-										icon="mdi-account"
-										v-if="!avatarUrl"
-									/>
-								</v-avatar>
-							</LogicStaff>
-						</template>
-					</div>
-					<div
-						v-else
-						class="py-2 text-start text-error"
-					>
-						{{ $t('notSetYet') + $t('jeweler') }}
-					</div>
-				</v-sheet>
-				<!--				<div class="d-flex justify-end" v-if="value && value.length">-->
-				<!--					<LabelStaff :staffs="value"/>-->
-				<!--				</div>-->
-			</template>
-			<template #item.createdAt="{value}">
-				<UtilDateView
-					:date="value"
-					format="DD/MM/YYYY hh:mm a"
-					:show-day="true"
+					<a
+						href="#"
+						@click="emit('viewDetail', item.entryNumber)"
+						class="font-weight-bold"
+					>{{ item.entryNumber }}</a>
+				</v-badge>
+				
+				<LabelCategory
+					:id="item.categoryId"
+					size="small"
 				/>
-			</template>
-			<template #item.createdBy="{item}">
-				<UtilUser
-					:first-name="item.createdByProfile?.firstname || ''"
-					:last-name="item.createdByProfile?.lastname || ''"
-					:avatar-url="item.createdByProfile?.coverbackground || ''"
-				/>
-			</template>
-			<template #item.photoUrls="{value}">
-				<div class="d-flex justify-center pa-1">
-					<UtilPhotos
-						v-if="value"
-						:src="value"
-					/>
-				</div>
-			
-			</template>
-			<template #item.materialCode="{item}">
-				<v-sheet
-					width="150"
-					class="d-flex flex-wrap"
-				>
-					<UtilMaterialView
-						v-for="mt in item.materials"
-						:code="mt.materialCode"
-						:level="mt.netLevel"
-					/>
-				</v-sheet>
-			</template>
-			<template #item.weightInit="{item}">
-				<EntryWeight
-					v-bind="item"
-					class="my-1"
-				/>
-			</template>
-			<template #item.totalProgress="{item}">
-				<v-sheet @click="$emit('viewDetail', item.entryNumber)">
-					<LogicProgressColor
-						v-slot="{color}"
-						:percent="getTotalProgress(item.totalProgress, item.totalCount)"
-					>
-						<v-progress-linear
-							:color="color"
-							:model-value="getTotalProgress(item.totalProgress, item.totalCount)"
-						></v-progress-linear>
-					</LogicProgressColor>
-					({{ item.totalProgress }}/{{ item.totalCount }})
-				</v-sheet>
-			</template>
-			<template #item.action="{item}">
-				<UtilActions
-					:item="item"
-					:lists="actions"
-				>
-				</UtilActions>
-			</template>
-			
-			<template #no-data>
-				<UtilEmpty
-					:title="$t('noData')"
-				/>
-			</template>
-			<template #footer.prepend>
-				<div><b class="text-warning">*{{ $t('note') }}:</b> {{ $t('closableNote') }}</div>
-				<v-spacer></v-spacer>
-			</template>
-		</v-data-table-server>
-		<v-dialog
-			v-model="dialog"
-			width="auto"
-			persistent
-			no-click-animation
-		>
-			<component
-				:is="dialogComponent"
-				v-bind="dynamicPropsAndEvents.props"
-				v-on="dynamicPropsAndEvents.events"
+			</div>
+		</template>
+		<template #item.jewellerIds="{value}">
+			<v-sheet
+				rounded
+				border="dashed thin"
+				min-width="120"
+				max-width="300"
+				:class="['pa-2']"
 			>
-				<template #entry>
-					<div
-						class="pl-5 text-error"
-						v-if="selectedItem"
+				<div
+					class="d-flex flex-row align-center "
+					v-if="value?.length > 0"
+				>
+					<template
+						v-for="jewelerId in value"
+						:key="jewelerId"
 					>
-						<v-icon icon="mdi-timetable"/>
-						{{ selectedItem.entryNumber }}
-					</div>
-				</template>
-			</component>
-		</v-dialog>
-		<v-overlay
-			:model-value="overloading"
-			class="align-center justify-center"
+						<LogicStaff
+							v-if="value.length > 0"
+							:id="jewelerId"
+							#default="{avatarUrl, fullName}"
+						>
+							<v-avatar
+								class="border"
+								v-tooltip="fullName"
+								style="margin-right: -10px"
+								:image="avatarUrl"
+							>
+								<UtilImage
+									v-if="avatarUrl"
+									:src="avatarUrl"
+								/>
+								<v-icon
+									icon="mdi-account"
+									v-if="!avatarUrl"
+								/>
+							</v-avatar>
+						</LogicStaff>
+					</template>
+				</div>
+				<div
+					v-else
+					class="py-2 text-start text-error"
+				>
+					{{ $t('notSetYet') + $t('jeweler') }}
+				</div>
+			</v-sheet>
+			<!--				<div class="d-flex justify-end" v-if="value && value.length">-->
+			<!--					<LabelStaff :staffs="value"/>-->
+			<!--				</div>-->
+		</template>
+		<template #item.createdAt="{value}">
+			<UtilDateView
+				:date="value"
+				format="DD/MM/YYYY hh:mm a"
+				:show-day="true"
+			/>
+		</template>
+		<template #item.createdBy="{item}">
+			<UtilUser
+				:first-name="item.createdByProfile?.firstname || ''"
+				:last-name="item.createdByProfile?.lastname || ''"
+				:avatar-url="item.createdByProfile?.coverbackground || ''"
+			/>
+		</template>
+		<template #item.photoUrls="{value}">
+			<div class="d-flex justify-center pa-1">
+				<UtilPhotos
+					v-if="value"
+					:src="value"
+				/>
+			</div>
+		
+		</template>
+		<template #item.materialCode="{item}">
+			<v-sheet
+				width="150"
+				class="d-flex flex-wrap"
+			>
+				<UtilMaterialView
+					v-for="mt in item.materials"
+					:code="mt.materialCode"
+					:level="mt.netLevel"
+				/>
+			</v-sheet>
+		</template>
+		<template #item.weightInit="{item}">
+			<EntryWeight
+				v-bind="item"
+				class="my-1"
+			/>
+		</template>
+		<template #item.totalProgress="{item}">
+			<v-sheet @click="$emit('viewDetail', item.entryNumber)">
+				<LogicProgressColor
+					v-slot="{color}"
+					:percent="getTotalProgress(item.totalProgress, item.totalCount)"
+				>
+					<v-progress-linear
+						:color="color"
+						:model-value="getTotalProgress(item.totalProgress, item.totalCount)"
+					></v-progress-linear>
+				</LogicProgressColor>
+				({{ item.totalProgress }}/{{ item.totalCount }})
+			</v-sheet>
+		</template>
+		<template #item.action="{item}">
+			<UtilActions
+				:item="item"
+				:lists="actions"
+			>
+			</UtilActions>
+		</template>
+		
+		<template #no-data>
+			<UtilEmpty
+				:title="$t('noData')"
+			/>
+		</template>
+		<template #footer.prepend>
+			<div><b class="text-warning">*{{ $t('note') }}:</b> {{ $t('closableNote') }}</div>
+			<v-spacer></v-spacer>
+		</template>
+	</v-data-table-server>
+	<v-dialog
+		v-model="dialog"
+		width="auto"
+		persistent
+		no-click-animation
+	>
+		<component
+			:is="dialogComponent"
+			v-bind="dynamicPropsAndEvents.props"
+			v-on="dynamicPropsAndEvents.events"
 		>
-			<v-progress-circular
-				color="primary"
-				size="64"
-				indeterminate
-			></v-progress-circular>
-		</v-overlay>
-	</div>
+			<template #entry>
+				<div
+					class="pl-5 text-error"
+					v-if="selectedItem"
+				>
+					<v-icon icon="mdi-timetable"/>
+					{{ selectedItem.entryNumber }}
+				</div>
+			</template>
+		</component>
+	</v-dialog>
+	<v-overlay
+		:model-value="overloading"
+		class="align-center justify-center"
+	>
+		<v-progress-circular
+			color="primary"
+			size="64"
+			indeterminate
+		></v-progress-circular>
+	</v-overlay>
 </template>
 
 <style scoped>

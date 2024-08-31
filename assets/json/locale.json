@@ -1,5 +1,6 @@
 {
   "en": {
+    "dateType": "date type",
     "stoneSize": "stone size",
     "setToJeweler": "set to jeweler",
     "effectAfterStone": "effect on jewelry",
@@ -336,6 +337,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "dateType": "ប្រភេទកាលបរិច្ឆេទ",
     "stoneSize": "ទំហំត្បូង",
     "setToJeweler": "ផ្តល់ឲ្យជាង",
     "effectAfterStone": "ប្រហែលបន្ទាប់ដាំ",

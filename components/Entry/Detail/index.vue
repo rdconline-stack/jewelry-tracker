@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 
 import type {Action} from "~/types/action";
 import type {Header} from "~/types/type";
@@ -274,6 +277,7 @@ defineExpose({
 		:loading="loading"
 		item-value="id"
 		hover
+		:items-per-page-text="$t('itemsPerPageText')"
 	>
 		<template #loading>
 			<v-skeleton-loader
@@ -285,16 +289,16 @@ defineExpose({
 			{{ index + 1 }}.
 		</template>
 		<template #item.status="{item}">
-            <v-chip
-                size="small"
-                class="font-weight-bold"
-                v-if="item.isDeleted"
-                append-icon="mdi-account-clock-outline"
-                variant="outlined"
-                color="error"
-                label
-                :text="$t('removed')"
-            ></v-chip>
+			<v-chip
+				size="small"
+				class="font-weight-bold"
+				v-if="item.isDeleted"
+				append-icon="mdi-account-clock-outline"
+				variant="outlined"
+				color="error"
+				label
+				:text="$t('removed')"
+			></v-chip>
 			<div v-else-if="!item.isFrozen">
 				<v-chip
 					size="small"
@@ -341,7 +345,12 @@ defineExpose({
 		</template>
 		<template #item.complements="{value}">
 			<div class="d-flex flex-column ga-1 ">
-				<v-chip size="small" label color="error" v-for="complement in value">
+				<v-chip
+					size="small"
+					label
+					color="error"
+					v-for="complement in value"
+				>
 					{{ complement }}
 				</v-chip>
 			</div>
@@ -351,22 +360,41 @@ defineExpose({
 				:width="170"
 				:entry-detail="item"
 			>
-				<div class="d-flex flex-row align-center" v-if="value?.length > 0">
-					<template v-for="jewelerId in value" :key="jewelerId">
-						<LogicStaff v-if="value.length > 0" :id="jewelerId" #default="{avatarUrl, fullName}">
+				<div
+					class="d-flex flex-row align-center"
+					v-if="value?.length > 0"
+				>
+					<template
+						v-for="jewelerId in value"
+						:key="jewelerId"
+					>
+						<LogicStaff
+							v-if="value.length > 0"
+							:id="jewelerId"
+							#default="{avatarUrl, fullName}"
+						>
 							<v-avatar
 								v-tooltip="fullName"
 								style="margin-right: -10px"
 								:image="avatarUrl"
 							>
-								<UtilImage v-if="avatarUrl" :src="avatarUrl"/>
-								<v-icon icon="mdi-account" v-if="!avatarUrl"/>
+								<UtilImage
+									v-if="avatarUrl"
+									:src="avatarUrl"
+								/>
+								<v-icon
+									icon="mdi-account"
+									v-if="!avatarUrl"
+								/>
 							</v-avatar>
 						</LogicStaff>
 					</template>
 				</div>
-				<div v-else class="py-2 text-start text-error">
-					{{$t('notSetYet')+ $t('jeweler')}}
+				<div
+					v-else
+					class="py-2 text-start text-error"
+				>
+					{{ $t('notSetYet') + $t('jeweler') }}
 				</div>
 			</EntryJewellerUpdate>
 		</template>
@@ -379,14 +407,22 @@ defineExpose({
 				:dialog="true"
 				v-if="!item.photoUrls"
 			/>
-			<UtilPhotos v-else :src="item.photoUrls" :width="120" :is-up-to-date="true"/>
+			<UtilPhotos
+				v-else
+				:src="item.photoUrls"
+				:width="120"
+				:is-up-to-date="true"
+			/>
 		</template>
 		<template #item.entryInfo="{item}">
 			<div>
 				<div>
 					{{ $t('entryNumber') }}៖
-					<a href="#" @click="$emit('viewEntry', item.entryNumber)"
-					   class="font-weight-bold">{{ item.entryNumber }}</a>
+					<a
+						href="#"
+						@click="$emit('viewEntry', item.entryNumber)"
+						class="font-weight-bold"
+					>{{ item.entryNumber }}</a>
 				</div>
 				<div>{{ $t('entryType') }}៖
 					<LogicEntryCategory
@@ -417,7 +453,10 @@ defineExpose({
 					inline
 					v-model="item.isFrozen"
 				>
-					<UseClipboard v-slot="{copy, copied}" :source="item.jewelryCode">
+					<UseClipboard
+						v-slot="{copy, copied}"
+						:source="item.jewelryCode"
+					>
 						<div class="font-weight-bold text-indigo">
 							{{ item.jewelryCode }}
 							<v-btn
@@ -442,7 +481,10 @@ defineExpose({
 			/>
 		</template>
 		<template #item.photoFinished="{value}">
-			<div v-if="value" class="d-flex align-center">
+			<div
+				v-if="value"
+				class="d-flex align-center"
+			>
 				<UtilImage
 					:width="120"
 					:height="80"
@@ -475,7 +517,10 @@ defineExpose({
 				v-bind="componentProps"
 				v-on="componentEvents"
 			>
-				<template #body v-if="dialogComponent === UtilFreezeItem">
+				<template
+					#body
+					v-if="dialogComponent === UtilFreezeItem"
+				>
 					<v-list
 						class="ma-0 pa-0"
 					>
