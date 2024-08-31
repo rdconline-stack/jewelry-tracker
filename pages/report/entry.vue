@@ -5,7 +5,8 @@
 import type {EntryWithWeight} from "~/types/report";
 import type {Header} from "~/types/type";
 import type {Pagination} from "~/types/pagination";
-import { Radar } from 'vue-chartjs'
+import {Radar} from 'vue-chartjs'
+
 const dialog = ref(false);
 const summary = shallowRef<any>({})
 const headers: Header[] = [
@@ -90,6 +91,13 @@ const headers: Header[] = [
 	},
 
 ];
+const tableOptions = [
+	{label: 'byCategory'},
+	{label: 'byMaterial'},
+	{label: 'abnormal'},
+	{label: 'byCategory'},
+	{label: 'detail'},
+];
 
 interface JResponse {
 	records: EntryWithWeight[],
@@ -164,14 +172,38 @@ onMounted(() => {
 </script >
 
 <template >
+	<ClientOnly >
+		<Teleport to="#report-filter-tel">
+			<v-btn-toggle
+				color="deep-purple-accent-3"
+				rounded="3"
+				divided
+				group
+				border
+			>
+				<v-btn
+					v-for="to in tableOptions"
+					value="month"
+				>
+					{{ to.label }}
+				</v-btn >
+			</v-btn-toggle >
+		</Teleport >
+	</ClientOnly >
 	<div class="d-flex">
 		<ReportChartRefresh
 			:width="900"
 		>
-			<LogicChartEntryRadar #="{data, options}" :filter="filter">
-				<Radar :options="options" :data="data" />
-			</LogicChartEntryRadar>
-		</ReportChartRefresh>
+			<LogicChartEntryRadar
+				#="{data, options}"
+				:filter="filter"
+			>
+				<Radar
+					:options="options"
+					:data="data"
+				/>
+			</LogicChartEntryRadar >
+		</ReportChartRefresh >
 		<v-data-table-server
 			hover
 			:height="$vuetify.display.height - 270"
@@ -195,24 +227,29 @@ onMounted(() => {
 						@click="chartSummary"
 					/>
 					{{ $t('total') + $t('weight') }}៖
-					<span >{{ $t('weightInit') }}: </span ><b class="text-indigo-darken-4">{{ formatNumber(data?.summary['totalWeightInit'], 'compact') }}
-																						   &nbsp;</b >
+					<span >{{
+							$t('weightInit')
+						   }}: </span ><b class="text-indigo-darken-4">{{
+						formatWeight(data?.summary['totalWeightInit'])
+																	   }}
+																	   &nbsp;</b >
 					<span > | <v-icon
 						color="indigo"
 						icon="$sortAsc"
-					/>{{ $t('add') }}: </span > <b >{{ formatNumber(data?.summary['totalWeightAdded'], 'compact') }}
+					/>{{ $t('add') }}: </span > <b >{{ formatWeight(data?.summary['totalWeightAdded']) }}
 													&nbsp; </b >
 					<span > | <v-icon
 						color="indigo"
 						icon="$sortDesc"
 					/>{{ $t('remnant') }}: </span >
-					<b >{{ formatNumber(data?.summary['totalWeightRemaining'], 'compact') }} &nbsp; </b >
+					<b >{{ formatWeight(data?.summary['totalWeightRemaining']) }} &nbsp; </b >
 					<span > | <v-icon
 						color="error"
 						icon="mdi-alert-box-outline"
-					/>{{ $t('loss') }}: </span > <b
-					class="text-error"
-				>{{ formatNumber(data?.summary['totalWeightLoss'], 'compact') }} </b > &nbsp;
+					/>{{ $t('loss') }}: </span >
+					<b
+						class="text-error"
+					>{{ formatWeight(data?.summary['totalWeightLoss']) }} </b >
 					<!--				<v-chip-->
 					<!--					size="small"-->
 					<!--					class="font-weight-bold"-->
@@ -232,9 +269,9 @@ onMounted(() => {
 					:title="$t('noData')"
 				/>
 			</template >
-<!--			<template #item.photoUrls="{value}">-->
-<!--				<UtilPhotos :src="value"/>-->
-<!--			</template >-->
+			<!--			<template #item.photoUrls="{value}">-->
+			<!--				<UtilPhotos :src="value"/>-->
+			<!--			</template >-->
 			<template #item.categoryId="{value, item}">
 				<LogicEntryCategory
 					:id="value"
@@ -259,18 +296,18 @@ onMounted(() => {
 						:code="mt.materialCode"
 						:level="mt.netLevel"
 					/>
-				</v-sheet>
+				</v-sheet >
 			</template >
-<!--			<template #item.entryNumber="{value, item}">-->
-<!--				<div class="d-flex flex-column pa-1">-->
-<!--					<div class="font-weight-bold">{{ value }}</div >-->
-<!--					<div v-if="item.materialCode">-->
-<!--						{{ item.materialCode }}-->
-<!--						- -->
-<!--						{{ item.netLevel }}%-->
-<!--					</div >-->
-<!--				</div >-->
-<!--			</template >-->
+			<!--			<template #item.entryNumber="{value, item}">-->
+			<!--				<div class="d-flex flex-column pa-1">-->
+			<!--					<div class="font-weight-bold">{{ value }}</div >-->
+			<!--					<div v-if="item.materialCode">-->
+			<!--						{{ item.materialCode }}-->
+			<!--						- -->
+			<!--						{{ item.netLevel }}%-->
+			<!--					</div >-->
+			<!--				</div >-->
+			<!--			</template >-->
 			<template #item.createdAt="{value}">
 				<UtilDateView
 					class="text-caption"
@@ -320,7 +357,7 @@ onMounted(() => {
 				</div >
 			</template >
 		</v-data-table-server >
-	</div>
+	</div >
 	<div >
 		<v-dialog
 			v-model="dialog"

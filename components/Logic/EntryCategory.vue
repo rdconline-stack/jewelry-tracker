@@ -1,12 +1,15 @@
-<script setup lang="ts">
-const prop = defineProps<{id?: number}>()
-const {data:entryCategories} = await useAsyncData(
-    'entryCategories',
-    async () => (await useEntryCategory().list()).value
+<script
+	setup
+	lang="ts"
+>
+const prop = defineProps<{ id?: number }>()
+const {data: entryCategories} = await useAsyncData(
+	'entryCategories',
+	async () => (await useEntryCategory().list()).value
 );
-const {data:entryCategoryMap} = await useAsyncData(
-    'entryCategoryMap',
-    async () => (await useEntryCategory().map()).value
+const {data: entryCategoryMap} = await useAsyncData(
+	'entryCategoryMap',
+	async () => (await useEntryCategory().map()).value
 );
 //useState<any>('entryCategoryMap');
 const titleComputed = computed(() => {
@@ -27,9 +30,9 @@ const colorComputed = computed(() => {
 	}
 	return '';
 })
-const isWeightNetUpdateComputed = computed(() => {
+const isWeightShellUpdateComputed = computed(() => {
 	if (entryCategoryMap.value && prop.id) {
-		return entryCategoryMap.value[prop.id]?.isWeightNetUpdate;
+		return entryCategoryMap.value[prop.id]?.isWeightShellUpdate;
 	}
 	return false;
 })
@@ -39,19 +42,19 @@ const isPhotoRequired = computed(() => {
 	}
 	return false;
 })
-</script>
-<template>
-    <slot
-	    :categories="entryCategories"
-	    :entryMap="entryCategoryMap"
-	    :title="titleComputed"
-	    :icon="iconComputed"
-	    :color="colorComputed"
-        :isWeightNetUpdate="isWeightNetUpdateComputed"
-        :isPhotoRequired="isPhotoRequired"
-    />
-</template>
+</script >
+<template >
+	<slot
+		:categories="entryCategories"
+		:entryMap="entryCategoryMap"
+		:title="titleComputed"
+		:icon="iconComputed"
+		:color="colorComputed"
+		:isWeightShellUpdate="isWeightShellUpdateComputed"
+		:isPhotoRequired="isPhotoRequired"
+	/>
+</template >
 
 <style scoped>
 
-</style>
+</style >
