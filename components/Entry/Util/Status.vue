@@ -2,33 +2,7 @@
 	setup
 	lang="ts"
 >
-const statuses = ref<any[]>([
-	{
-		title: 'កំពុងដំណើរការ',
-		value: 'in_progress',
-		icon: 'mdi-account-hard-hat'
-	},
-	{
-		title: 'បង្កក់',
-		value: 'frozen',
-		icon: 'mdi-pause-octagon-outline'
-	},
-	{
-		title: 'ទទួលគ្រប់ចំនួន',
-		value: 'closable',
-		icon: 'mdi-check-circle-outline'
-	},
-	{
-		title: 'លុប',
-		value: 'deleted',
-		icon: 'mdi-delete-variant'
-	},
-	{
-		title: 'ត្រួតពិនិត្យរួច',
-		value: 'closed',
-		icon: 'mdi-archive-check'
-	}
-]);
+const statuses = useEntry().entryStatuses();
 const status = defineModel<string>('status');
 </script>
 
@@ -40,15 +14,21 @@ const status = defineModel<string>('status');
 		density="comfortable"
 		v-model="status"
 		hide-details
+		clearable
 	>
 		<template #selection="{item}">
-			<v-icon :icon="item.raw.icon"/>
-			<div class="text-body-2 font-weight-bold pl-2">
+			<v-icon
+				:color="item.raw.color"
+				:icon="item.raw.icon"
+			/>
+			<div :class="['text-body-2 font-weight-bold pl-2', `text-${item.raw.color}`]">
 				{{ item.raw.title }}
 			</div>
 		</template>
 		<template #item="{item, props}">
 			<v-list-item
+				variant="text"
+				:base-color="item.raw.color"
 				v-bind="props"
 				class="border-b"
 			>

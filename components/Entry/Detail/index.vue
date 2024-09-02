@@ -20,6 +20,7 @@ const serverItems = ref<any[]>();
 const serverSummary = ref<any>({});
 const loading = ref(false);
 const selectedItem = ref<any>();
+const frozenState = ref<boolean>()
 const freezeReason = reasons;
 const otherReasonValue = ref(null);
 const dialog = ref(false);
@@ -137,16 +138,14 @@ const onCancelReturn = async () => {
 	}
 }
 const onSubmitFrozenItem = async () => {
-	const submit = {
+	const submit: any = {
 		id: selectedItem.value.id,
 		entryId: selectedItem.value.entryId,
 		jewelryId: selectedItem.value.jewelryId,
-		note: {
-			reason: otherReasonValue.value,
-			photoUrls: ''
-		}
+		isFrozen: frozenState.value,
+		photoUrls: '',
+		note: otherReasonValue.value,
 	}
-	console.log(submit)
 	const res = await useEntry().toggleFreezeDetail(submit);
 	if (res) {
 		dialog.value = false;
@@ -224,6 +223,7 @@ const actions: Action[] = [
 		enableState: '',
 		disableState: 'isFrozen',
 		onChange(item: any) {
+			frozenState.value = true
 			selectedItem.value = item
 			componentProps.value = {
 				title: ($t('freezeJewelryCode') + item.jewelryCode + ' ?')
@@ -243,6 +243,7 @@ const actions: Action[] = [
 		enableState: 'isFrozen',
 		onChange(item: any) {
 			selectedItem.value = item;
+			frozenState.value = false
 			componentProps.value = {
 				text: `${$t('unFreezeJewelryCode')} ${item.jewelryCode} ?`,
 				'text-color': "indigo",

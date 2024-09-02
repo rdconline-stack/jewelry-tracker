@@ -5,7 +5,7 @@
 import {useDebounceFn} from "@vueuse/core";
 
 const filter = ref<any>({
-	onlyMe: null,
+	onlyMe: true,
 	isClosed: false,
 	categoryId: null,
 	jewellerIds: null,
@@ -84,41 +84,11 @@ const throttleSearch = useDebounceFn(onSearch, 1500);
 			hide-details
 		/>
 		<v-sheet
-			width="190"
+			width="220"
 		>
 			<EntryUtilStatus
 				v-model:status="filter.status"
 			/>
-			<!--			<v-select-->
-			<!--				variant="outlined"-->
-			<!--				density="comfortable"-->
-			<!--				:label="$t('status')"-->
-			<!--				:items="entryStatuses"-->
-			<!--				item-value="filter"-->
-			<!--				v-model="filterStatus"-->
-			<!--				hide-details-->
-			<!--				@update:modelValue="(arg) => {-->
-			<!--                        filter = {-->
-			<!--                            ...filter,-->
-			<!--                            ...(arg || {})-->
-			<!--                        }-->
-			<!--                    }"-->
-			<!--			>-->
-			<!--				<template #selection="{item}">-->
-			<!--					<v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>-->
-			<!--					<span>&nbsp;{{ item.raw.title }}</span>-->
-			<!--				</template>-->
-			<!--				<template #item="{item, props}">-->
-			<!--					<v-list-item v-bind="props">-->
-			<!--						<template #prepend>-->
-			<!--							<v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>-->
-			<!--						</template>-->
-			<!--						<template #title>-->
-			<!--							{{ item.raw.title }}-->
-			<!--						</template>-->
-			<!--					</v-list-item>-->
-			<!--				</template>-->
-			<!--			</v-select>-->
 		</v-sheet>
 		<v-sheet width="180">
 			<v-select

@@ -38,12 +38,7 @@ const headers = ref<Header[]>(
 			align: 'start',
 			sortable: false,
 		},
-		{
-			title: $t('createdAt'),
-			key: 'createdAt',
-			align: 'start',
-			sortable: false,
-		},
+		
 		{
 			title: $t('jeweller'),
 			key: 'jewellerIds',
@@ -69,10 +64,22 @@ const headers = ref<Header[]>(
 			sortable: false
 		},
 		{
-			title: $t('status'),
+			title: $t('progressQty'),
 			key: 'totalProgress',
 			align: 'center',
-			sortable: false
+			sortable: false,
+		},
+		{
+			title: $t('status'),
+			key: 'status',
+			align: 'center',
+			sortable: true,
+		},
+		{
+			title: $t('createdAt'),
+			key: 'createdAt',
+			align: 'start',
+			sortable: false,
 		},
 		{
 			title: '',
@@ -80,13 +87,17 @@ const headers = ref<Header[]>(
 			align: 'end',
 			sortable: false
 		},
+	
 	]
 );
 const itemsPerPage = ref(25);
 const serverPagination = ref<Pagination | any>({});
 const serverItems = ref<any[]>([]);
 const serverSummary = ref<any>({});
-const selectedItem = ref<any>()
+const selectedItem = ref<any>();
+
+const statusMap = useState<any>('entryStatusMap');
+
 const dialogComponent = shallowRef();
 const dialog = ref(false);
 const dynamicPropsAndEvents = shallowRef<any>({
@@ -215,8 +226,9 @@ const actions: Action[] = [
 	{
 		title: $t('gem'),
 		icon: 'mdi-diamond',
-		disableState: 'isClosed',
-		coverState: 'isClosed',
+		disable: (item: any) => {
+			return item.stage?.toLowerCase() !== 'setting'
+		},
 		onChange(item: any) {
 			navigateTo({
 				name: 'entry-gem-id',
@@ -227,6 +239,9 @@ const actions: Action[] = [
 		}
 	}
 ];
+
+const dateState = ref<'createdAt' | 'closableAt' | 'closedAt'>('createdAt');
+
 const closeDialog = (event: any) => {
 	dialog.value = false;
 	if (event) {
@@ -240,7 +255,11 @@ const fetchServerItems = async () => {
 	loading.value = true;
 	const {records, pagination, summary} = await useEntry().list({...(filter.value || {})})
 	if (records) {
-		serverItems.value = records || [];
+		const categoryMap = await useEntryCategory().map();
+		serverItems.value = (records || []).map((rc: any) => {
+			rc.stage = categoryMap.value[rc.categoryId]?.stage;
+			return rc;
+		});
 	}
 	if (serverPagination) {
 		serverPagination.value = pagination;
@@ -269,6 +288,12 @@ const onFilter = (event: any) => {
 	filter.value = event;
 	fetchServerItems();
 }
+
+const cellClass = (cell: any) => {
+	return cell.column.key === 'status' ? {class: `bg-${statusMap.value[cell.item.status].color}-lighten-1`} : ''
+}
+
+
 defineExpose({
 	fetchServerItems
 });
@@ -294,6 +319,7 @@ onMounted(() => {
 		@update:itemsPerPage="handlerPagination({limit: $event})"
 		@update:page="handlerPagination({page: $event})"
 		@update:sortBy="handlerPagination({sortBy: $event})"
+		:cell-props="cellClass"
 	>
 		<template #top>
 			<EntryFilterEntry
@@ -377,13 +403,22 @@ onMounted(() => {
 			<!--					<LabelStaff :staffs="value"/>-->
 			<!--				</div>-->
 		</template>
-		<template #item.createdAt="{value}">
-			<UtilDateView
-				:date="value"
-				format="DD/MM/YYYY hh:mm a"
-				:show-day="true"
+		
+		<template #header.createdAt>
+			<v-responsive
+				width="170"
+				class="pa-2 text-caption"
+			>
+				<EntryUtilDateView v-model:state="dateState"/>
+			</v-responsive>
+		</template>
+		<template #item.createdAt="{item}">
+			<EntryUtilDateTime
+				:item
+				:state="dateState"
 			/>
 		</template>
+		
 		<template #item.createdBy="{item}">
 			<UtilUser
 				:first-name="item.createdByProfile?.firstname || ''"
@@ -419,19 +454,40 @@ onMounted(() => {
 			/>
 		</template>
 		<template #item.totalProgress="{item}">
-			<v-sheet @click="$emit('viewDetail', item.entryNumber)">
-				<LogicProgressColor
-					v-slot="{color}"
-					:percent="getTotalProgress(item.totalProgress, item.totalCount)"
+			<v-hover #="{isHovering, props}">
+				<v-sheet
+					rounded
+					:border="!!isHovering"
+					v-bind="props"
+					class="cursor-pointer py-2"
+					@click="$emit('viewDetail', item.entryNumber)"
 				>
-					<v-progress-linear
-						:color="color"
-						:model-value="getTotalProgress(item.totalProgress, item.totalCount)"
-					></v-progress-linear>
-				</LogicProgressColor>
-				({{ item.totalProgress }}/{{ item.totalCount }})
-			</v-sheet>
+					<LogicProgressColor
+						v-slot="{color}"
+						:percent="getTotalProgress(item.totalProgress, item.totalCount)"
+					>
+						<v-progress-circular
+							:rotate="360"
+							:size="70"
+							:width="10"
+							:color="color"
+							:model-value="getTotalProgress(item.totalProgress, item.totalCount)"
+						>
+							<template #default>
+								{{ item.totalProgress }}/{{ item.totalCount }}
+							</template>
+						</v-progress-circular>
+					</LogicProgressColor>
+				</v-sheet>
+			</v-hover>
 		</template>
+		
+		<template #item.status="{value}">
+			<EntryUtilEntryStatus
+				:status="value"
+			/>
+		</template>
+		
 		<template #item.action="{item}">
 			<UtilActions
 				:item="item"

@@ -1,5 +1,6 @@
 {
   "en": {
+    "progressQty": "progress qty.",
     "dateType": "date type",
     "stoneSize": "stone size",
     "setToJeweler": "set to jeweler",
@@ -337,6 +338,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "progressQty": "ចំនួនដំណើរការ",
     "dateType": "ប្រភេទកាលបរិច្ឆេទ",
     "stoneSize": "ទំហំត្បូង",
     "setToJeweler": "ផ្តល់ឲ្យជាង",

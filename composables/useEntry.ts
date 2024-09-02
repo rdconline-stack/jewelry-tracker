@@ -1,6 +1,50 @@
 import type {PaginatedData} from "~/types/pagination";
 
 export const useEntry = () => {
+
+    const entryStatuses = () => {
+        const statuses: any[] = [
+            {
+                title: 'កំពុងដំណើរការ',
+                value: 'in_progress',
+                icon: 'mdi-account-hard-hat',
+                color: ''
+            },
+            {
+                title: 'បង្កក់',
+                value: 'frozen',
+                icon: 'mdi-pause-octagon-outline',
+                color: 'grey'
+            },
+            {
+                title: 'ទទួលគ្រប់ចំនួន',
+                value: 'closable',
+                icon: 'mdi-check-circle-outline',
+                color: 'indigo'
+            },
+            {
+                title: 'លុប',
+                value: 'deleted',
+                icon: 'mdi-delete-variant',
+                color: 'red'
+            },
+            {
+                title: 'ត្រួតពិនិត្យរួច',
+                value: 'closed',
+                icon: 'mdi-archive-check',
+                color: 'green'
+            }
+        ];
+        const statusMap = useState<any>('entryStatusMap', () => {
+            return {}
+        })
+        statuses.forEach(status => {
+            statusMap.value[status.value] = status
+        })
+        return statuses;
+    }
+
+
     const list = async (filter: any): Promise<PaginatedData<any>> => {
         if (filter.jewellerIds && filter.jewellerIds.length) {
             filter.jewellerIds = filter.jewellerIds.join(',');
@@ -56,7 +100,13 @@ export const useEntry = () => {
     const upsertDetail = async (body: any) => {
         return await useAuthFetch<any>('/api/entry/detail/upsert', {body, method: 'put'});
     };
-    const upsertComplement = async (body: {entryId: number, jewelryId: number, childJewelryCode: string, description: string | null, photoUrls: string | null}) => {
+    const upsertComplement = async (body: {
+        entryId: number,
+        jewelryId: number,
+        childJewelryCode: string,
+        description: string | null,
+        photoUrls: string | null
+    }) => {
         return await useAuthFetch<any>('/api/entry/detail/upsert_complement', {body, method: 'put'});
     };
     const add = async (body: any) => {
@@ -99,7 +149,9 @@ export const useEntry = () => {
     const toggleCloseProgress = async (body: any) => {
         return await useAuthFetch<any>('/api/entry/toggle_close_progress', {body, method: 'patch'});
     };
+
     return ({
+        entryStatuses,
         list,
         edit,
         delete: del,
