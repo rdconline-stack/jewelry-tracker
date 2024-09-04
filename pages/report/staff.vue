@@ -6,44 +6,42 @@ import type {Header} from "~/types/type";
 
 const headers: Header[] = [
 	{
+		title: $t('index'),
+		key: 'index',
+		sortable: false
+	},
+	{
 		title: $t('jeweller'),
 		key: 'jewellerId',
 		sortable: false
 	},
 	{
-		title: $t('quantity'),
-		key: 'totalCount',
-		align: 'center'
-	},
-	{
-		title: $t('weightTotal'),
-		key: 'totalWeightInit',
-		
-	},
-	{
-		title: $t('weightUpdate'),
-		key: 'totalWeightUpdate',
-		align: 'end',
-	},
-	{
-		title: $t('remnant'),
-		key: 'totalWeightRemaining',
-		align: 'end',
-	},
-	{
-		title: $t('loss') + $t('average'),
-		key: 'totalWeightLoss',
-		align: 'end',
-		width: 180
-	},
-	{
-		title: $t('percent') + ' ' + $t('loss') + ' %',
-		key: 'averageLossNet',
-		align: 'end',
-		width: 180,
-		value: (item: any) => (item.averageLossNet).toFixed(2)
+		title: $t('total'),
+		key: 'total',
+		sortable: false,
+		align: 'center',
+		width: '150'
 	},
 ];
+const categories = await useEntryCategory().list();
+const selectedCategories = ref(categories.value)
+const headerComputed = computed(() => {
+	if (selectedCategories.value && selectedCategories.value.length) {
+		return [
+			...headers,
+			...(selectedCategories.value.map((c: any) => {
+				return {
+					title: c.title,
+					key: c.id,
+					sortable: false,
+					align: 'center',
+					width: '150'
+				}
+			}))
+		];
+	}
+	return headers;
+})
 
 const colorWarn = (percent: number) => {
 	if (percent < 1.5) {
@@ -56,12 +54,18 @@ const colorWarn = (percent: number) => {
 		return 'red'
 	}
 };
-const filter = ref<any>();
 const route = useRoute()
+const filter = ref<any>({
+	materialCodes: ['K', 'KW'],
+	...route.query
+});
 watch(
 	() => route.query,
 	query => {
-		filter.value = query;
+		filter.value = {
+			...query,
+			materialCodes: ['K', 'KW']
+		};
 		refresh();
 	}
 )
@@ -69,7 +73,7 @@ const {
 	data,
 	status,
 	refresh
-} = await useLazyAsyncData('reportJeweller', () => useReport().serviceJeweller(filter.value));
+} = await useLazyAsyncData('reportJeweller', () => useReport().serviceJewellerLoss(filter.value));
 const loading = ref<boolean>(false);
 const staffDetail = (event: any, body: any) => {
 	const jewelryIds: number[] = body.item.jewelryIds;
@@ -82,30 +86,95 @@ const staffDetail = (event: any, body: any) => {
 		})
 	}
 };
+const itemsComputed = computed(() => {
+	const items = (data.value || []);
+	const cItems = items.map((it: any) => {
+		const item = {
+			...it,
+			categoryMap: it.categories.reduce((acc: any, next: any) => {
+				acc[next.categoryId] = next;
+				return acc;
+			}, {})
+		};
+		return {
+			...item,
+			totalWeightLoss: selectedCategories.value.reduce((acc: any, next: any) => {
+				acc = acc + (item.categoryMap[next.id]?.totalWeightLoss || 0);
+				return acc;
+			}, 0),
+			totalWeightRemaining: selectedCategories.value.reduce((acc: any, next: any) => {
+				acc = acc + (item.categoryMap[next.id]?.totalWeightRemaining || 0);
+				return acc;
+			}, 0),
+		}
+	});
+	return cItems;
+});
 </script >
 
 <template >
-	<div class="d-flex flex-row ">
-		<v-sheet
-			class="border-e pa-2"
-			width=""
-		>
-			<!--			<ReportDashboardByStaff ref="refStaffReport"/>-->
-		</v-sheet >
-		<v-data-table-virtual
-			:height="$vuetify.display.height - 270"
+	<ClientOnly >
+		<Teleport to="#report-filter-tel">
+			<div class="d-flex ga-5">
+				<v-btn-toggle
+					color="primary"
+					rounded="3"
+					divided
+					group
+					border
+					multiple
+					v-model="filter.materialCodes"
+				>
+					<LogicMaterialList #="{materials}">
+						<v-btn
+							v-for="mt in materials"
+							:value="mt.code"
+						>
+							{{ mt.code }}
+						</v-btn >
+					</LogicMaterialList >
+				</v-btn-toggle >
+				<v-select
+					v-model="selectedCategories"
+					:items="categories"
+					:label="$t('entryCategory')"
+					multiple
+					return-object
+					variant="solo"
+					hide-details
+					density="comfortable"
+				>
+					<template v-slot:selection="{ item, index }">
+						<v-chip v-if="index < 2">
+							<span >{{ item.title }}</span >
+						</v-chip >
+						<span
+							v-if="index === 2"
+							class="text-grey text-caption align-self-center"
+						>
+							(+{{ selectedCategories.length - 2 }} others)
+						</span >
+					</template >
+				</v-select >
+			</div >
+		</Teleport >
+	</ClientOnly >
+	<div class="d-flex flex-row overflow-x-hidden">
+		<v-data-table-server
+			:height="$vuetify.display.height - 280"
 			fixed-header
 			fixed-footer
 			class="font-weight-bold flex-fill"
 			hover
 			:loading="loading"
-			:headers="headers"
-			:items="data?.records || []"
-			:items-length="data?.records?.length"
+			:headers="headerComputed"
+			:items="itemsComputed"
+			:items-length="itemsComputed.length"
 			:items-per-page-text="$t('itemsPerPageText')"
 			return-object
 			@click:row.prevent="staffDetail"
 		>
+			<template #item.index="{index}">{{ index + 1 }}</template >
 			<template #no-data>
 				<UtilEmpty
 					:title="$t('noData')"
@@ -146,35 +215,103 @@ const staffDetail = (event: any, body: any) => {
 			<template #item.averageLossNet="{value}">
 				<div :class="`text-${colorWarn(value)}`"> {{ value }} %</div >
 			</template >
-			<template #bottom>
-				<div class="bg-green-lighten-5 d-flex flex-row align-center justify-space-between pa-3">
-					<div >{{ $t('weight') + ' ' + $t('total') }}</div >
-					<div >{{ $t('jeweller') }}: x{{ data?.records?.length }}</div >
-					<div >
-						<div >
-							{{ $t('jewelry') }}:
-							<v-chip
-								label
-								class="font-weight-bold"
-								color="primary"
-							> {{ data?.summary?.totalWeightInit }}
-							</v-chip >&nbsp;
-							{{ $t('remnant') }}:
-							<v-chip
-								label
-								class="font-weight-light primary"
-							> {{ data?.summary?.totalWeightRemaining }}
-							</v-chip >&nbsp;
-							{{ $t('loss') }}:
-							<v-chip label> {{ data?.summary?.totalWeightLoss }}</v-chip >&nbsp;
-							{{ $t('percent') + ' ' + $t('loss') }}: <span
-							:class="`text-${colorWarn(data?.summary?.averageLossNet)}`"
-						> {{ (data?.summary?.averageLossNet || 0).toFixed(2) }}%</span >
-						</div >
-					</div >
-				</div >
+			<template #tfoot>
+				<tr >
+					<td >hello</td >
+					<td >hello</td >
+					<td >hello</td >
+					<td >hello</td >
+					<td >hello</td >
+					<td >hello</td >
+				</tr >
 			</template >
-		</v-data-table-virtual >
+			<template
+				#item.total="{item}"
+			>
+				<v-sheet
+					width="150"
+					class="d-flex text-center"
+				>
+					<v-sheet
+						width="90"
+						class="text-orange"
+					>
+						{{ formatWeight(item.totalWeightRemaining || 0) }}
+					</v-sheet >
+					<v-sheet
+						width="60"
+						class="text-red"
+					>
+						{{ formatWeight(item.totalWeightLoss || 0) }}
+					</v-sheet >
+				</v-sheet >
+			</template >
+			<template
+				v-for="c in selectedCategories"
+				#[`item.${c.id}`]="{item}"
+			>
+				<v-sheet
+					width="150"
+					class="d-flex text-center"
+				>
+					<v-sheet
+						width="90"
+						class="text-orange"
+					>
+						{{ formatWeight(item.categoryMap[c.id]?.totalWeightRemaining || 0) }}
+					</v-sheet >
+					<v-sheet
+						width="60"
+						class="text-red"
+					>
+						{{ formatWeight(item.categoryMap[c.id]?.totalWeightLoss || 0) }}<br >
+						<span v-if="item.categoryMap[c.id]?.weightLossPercent">{{
+								formatWeight(item.categoryMap[c.id]?.weightLossPercent || 0)
+																			   }}%</span >
+					</v-sheet >
+				</v-sheet >
+			</template >
+			<template
+				v-for="c in selectedCategories"
+				#[`header.${c.id}`]="{column}"
+			>
+				<!--				{{ getCategoryData(item.categories, c.id) }} {{ c.id }}-->
+				{{ column.title }}
+				<v-sheet
+					width="150"
+					class="d-flex text-center"
+				>
+					<v-sheet
+						width="90"
+						class="text-orange"
+					>{{ $t('remnant') }}
+					</v-sheet >
+					<v-sheet
+						width="60"
+						class="text-red"
+					>{{ $t('loss') }}
+					</v-sheet >
+				</v-sheet >
+			</template >
+			<template #header.total="{column}">
+				{{ column.title }}
+				<v-sheet
+					width="150"
+					class="d-flex text-center"
+				>
+					<v-sheet
+						width="90"
+						class="text-orange"
+					>{{ $t('remnant') }}
+					</v-sheet >
+					<v-sheet
+						width="60"
+						class="text-red"
+					>{{ $t('loss') }}
+					</v-sheet >
+				</v-sheet >
+			</template >
+		</v-data-table-server >
 	</div >
 </template >
 

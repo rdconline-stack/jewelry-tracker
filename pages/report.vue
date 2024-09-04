@@ -52,7 +52,7 @@ const reports = ref<any[]>([
 	}
 ]);
 const dialog = ref(false);
-const date = ref<string>('aDay');
+const date = ref<number>(7);
 const isCustomDate = ref<boolean>(false);
 const typeComponent = shallowRef();
 const selectedState = ref<ReportState>();
@@ -64,25 +64,34 @@ const dynamicPropsAndEvents = shallowRef<any>({
 	props: {},
 	events: {}
 });
-const updateDateRange = (event: any) => {
-	switch (event) {
-		case 'aDay':
-			isCustomDate.value = false;
-			filter.value.startDate = useDateFormat(Date(), 'YYYY-MM-DD').value;
-			break;
-		case 'threeDay':
-			isCustomDate.value = false;
-			filter.value.startDate = useDateFormat(calculateDayFromNow(-3), 'YYYY-MM-DD').value;
-			break;
-		case 'week':
-			isCustomDate.value = false;
-			filter.value.startDate = useDateFormat(calculateDayFromNow(-7), 'YYYY-MM-DD').value;
-			break;
-		case 'month':
-			isCustomDate.value = false;
-			filter.value.startDate = useDateFormat(calculateDayFromNow(-30), 'YYYY-MM-DD').value;
-			break;
-		case 'custom':
+const dates = [
+	{
+		daysBackward: 0,
+		title: $t('custom')
+	},
+	{
+		daysBackward: 7,
+		title: $t('day')
+	},
+	{
+		daysBackward: 15,
+		title: $t('day')
+	},
+	{
+		daysBackward: 30,
+		title: $t('day')
+	},
+	{
+		daysBackward: 90,
+		title: $t('day')
+	},
+]
+const updateDateRange = (days: number) => {
+	if (days < 0) {
+		return;
+	}
+	switch (days) {
+		case 0: {
 			typeComponent.value = ReportDateCustom;
 			dynamicPropsAndEvents.value = {
 				events: {
@@ -98,6 +107,11 @@ const updateDateRange = (event: any) => {
 			}
 			dialog.value = true
 			break;
+		}
+		default: {
+			isCustomDate.value = false;
+			filter.value.startDate = useDateFormat(calculateDayFromNow(-1 * days), 'YYYY-MM-DD').value;
+		}
 	}
 }
 const openDialog = () => {
@@ -134,6 +148,7 @@ const onFilter = () => {
 	})
 }
 await useStaff().list();
+useMaterial().list();
 onMounted(() => {
 	const route = useRoute().name;
 	if (route !== 'report') {
@@ -181,28 +196,25 @@ onMounted(() => {
 				border
 				@update:model-value="updateDateRange"
 			>
-				<v-btn
-					prepend-icon="mdi-calendar-star"
-					value="custom"
-				>
-					{{
-						isCustomDate
-							? useDateFormat(filter.startDate, 'DD/MM').value + '-' + useDateFormat(filter.endDate, 'DD/MM').value
-							: $t('custom')
-					}}
-				</v-btn >
-				<v-btn value="aDay">
-					{{ $t('day') }}
-				</v-btn >
-				<v-btn value="threeDay">
-					3 {{ $t('day') }}
-				</v-btn >
-				<v-btn value="week">
-					{{ $t('week') }}
-				</v-btn >
-				<v-btn value="month">
-					{{ $t('month') }}
-				</v-btn >
+				<template v-for="d in dates">
+					<v-btn
+						prepend-icon="mdi-calendar-star"
+						:value="0"
+						v-if="d.daysBackward == 0"
+					>
+						{{
+							isCustomDate
+								? useDateFormat(filter.startDate, 'DD/MM/YY').value + '-' + useDateFormat(filter.endDate, 'DD/MM/YY').value
+								: $t('custom')
+						}}
+					</v-btn >
+					<v-btn
+						v-else
+						:value="d.daysBackward"
+					>
+						{{ d.daysBackward }} {{ d.title }}
+					</v-btn >
+				</template >
 			</v-btn-toggle >
 			<div id="report-filter-tel">
 			
