@@ -3,6 +3,7 @@ import type {PaginatedData} from "~/types/pagination";
 export const useEntry = () => {
 
     const entryStatuses = () => {
+
         const statuses: any[] = [
             {
                 title: 'កំពុងដំណើរការ',
@@ -36,6 +37,43 @@ export const useEntry = () => {
             }
         ];
         const statusMap = useState<any>('entryStatusMap', () => {
+            return {}
+        })
+        statuses.forEach(status => {
+            statusMap.value[status.value] = status
+        })
+        return statuses;
+    }
+    const detailStatuses = () => {
+
+        const statuses: any[] = [
+            {
+                title: 'កំពុងដំណើរការ',
+                value: 'in_progress',
+                icon: 'mdi-account-hard-hat',
+                color: ''
+            },
+
+            {
+                title: 'រួចរាល់',
+                value: 'finished',
+                icon: 'mdi-checkbox-outline',
+                color: 'green'
+            },
+            {
+                title: 'បង្កក់',
+                value: 'frozen',
+                icon: 'mdi-pause-box',
+                color: 'grey'
+            },
+            {
+                title: 'លុប',
+                value: 'deleted',
+                icon: 'mdi-delete-circle',
+                color: 'red'
+            }
+        ];
+        const statusMap = useState<any>('detailStatusMap', () => {
             return {}
         })
         statuses.forEach(status => {
@@ -152,6 +190,7 @@ export const useEntry = () => {
 
     return ({
         entryStatuses,
+        detailStatuses,
         list,
         edit,
         delete: del,

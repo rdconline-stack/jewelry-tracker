@@ -7,7 +7,6 @@ import {useDebounceFn} from "@vueuse/core";
 const filter = ref<any>({
 	onlyMe: true,
 	isClosed: false,
-	categoryId: null,
 	jewellerIds: null,
 	searchBy: 'multi',
 	materialCode: null,
@@ -57,7 +56,6 @@ const onReset = () => {
 		onlyMe: filter.value.onlyMe,
 		dateFilter: null,
 		isClosed: false,
-		categoryId: filter.value.categoryId,
 		jewellerIds: null,
 		search: null,
 		searchBy: 'multi',

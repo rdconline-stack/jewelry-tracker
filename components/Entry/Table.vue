@@ -13,7 +13,7 @@ import UtilAskToDelete from "../Util/AskToDelete.vue";
 import PrintEntry from "../Print/Entry.vue";
 import {UtilTransactionNote} from "#components";
 
-const filter = inject<any>('entryFilter');
+const filter = ref<any>({});
 const loading = ref(false);
 const overloading = ref(false);
 const emit = defineEmits(['viewDetail'])

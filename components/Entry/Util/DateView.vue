@@ -26,7 +26,7 @@ const typeToViews = ref<any>([
 		color="indigo"
 		density="compact"
 		hide-details
-		variant="plain"
+		variant="outlined"
 		v-model="dateState"
 	>
 		<template #selection="{item}">
