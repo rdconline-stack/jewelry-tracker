@@ -15,7 +15,7 @@ import {
 	UtilTransactionNote
 } from "#components";
 
-const route = useRoute();
+
 const filter = ref<any>({});
 const loading = ref(false);
 const overloading = ref(false);
@@ -291,27 +291,21 @@ const onFilter = (event: any) => {
 	fetchServerItems();
 }
 
+const routeState = useState('routeEntryState')
 const cellClass = (cell: any) => {
 	return cell.column.key === 'status' ? {class: `bg-${statusMap.value[cell.item.status].color}-lighten-1`} : ''
+};
+const routeByEntryId = (entryNumber: string) => {
+	useRouter().push({
+		name: 'entry-detail',
+		query: {
+			entryNumber: entryNumber
+		}
+	})
+	routeState.value = 'detail'
 }
 
-watch(
-	() => route.query,
-	query => {
-		filter.value = {
-			...filter.value,
-			...query,
-		};
-		fetchServerItems();
-	}
-)
 
-
-onMounted(() => {
-	useStone().listShape();
-	useStone().list();
-	useStone().listSizeChart();
-})
 </script>
 
 <template>
@@ -351,7 +345,6 @@ onMounted(() => {
 					icon="mdi-check-all"
 				>
 					<a
-						href="#"
 						class="font-weight-bold"
 					>{{ item.entryNumber }}</a>
 				</v-badge>
@@ -458,8 +451,7 @@ onMounted(() => {
 		</template>
 		<template #item.weightInit="{item}">
 			<EntryWeight
-				v-bind="item"
-				class="my-1"
+				:item
 			/>
 		</template>
 		<template #item.totalProgress="{item}">
@@ -469,7 +461,7 @@ onMounted(() => {
 					:border="!!isHovering"
 					v-bind="props"
 					class="cursor-pointer py-2"
-					@click="$emit('viewDetail', item.entryNumber)"
+					@click="routeByEntryId(item.entryNumber)"
 				>
 					<LogicProgressColor
 						v-slot="{color}"

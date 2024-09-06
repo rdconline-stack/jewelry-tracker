@@ -21,6 +21,7 @@ const menus = [
 	}
 ];
 const routeLink = ref<'list' | 'detail'>('list')
+const routeState = useState('routeEntryState', () => routeLink.value)
 
 const filterCategory = (event: any, categories: any) => {
 	if (event > 0) {
@@ -40,17 +41,20 @@ const filterCategory = (event: any, categories: any) => {
 	}
 }
 
-watch(() => routeLink.value, () => {
+const updateRoute = (event: any) => {
 	navigateTo({
-		name: `entry-${routeLink.value}`
-	})
-})
+		name: `entry-${event}`
+	});
+}
 
 useAsyncData('staffs', () => useStaff().list());
 onMounted(() => {
 	useStaff().positionList();
 	useEntryCategory().list();
 	useMaterial().list();
+	useStone().listShape();
+	useStone().list();
+	useStone().listSizeChart();
 })
 </script>
 
@@ -68,7 +72,8 @@ onMounted(() => {
 				mandatory
 				hide-details
 				color="success"
-				v-model="routeLink"
+				v-model="routeState"
+				@update:model-value="updateRoute"
 			>
 				<v-btn
 					v-for="(m, i) in menus"
@@ -178,9 +183,8 @@ onMounted(() => {
 		</v-menu>
 	</v-card>
 	<v-divider class="border-dashed"/>
-	<NuxtPage>
-	
-	</NuxtPage>
+	<NuxtPage/>
+
 </template>
 
 <style scoped>

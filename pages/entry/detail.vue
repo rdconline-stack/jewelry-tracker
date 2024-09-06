@@ -26,8 +26,6 @@ const componentEvents = ref();
 
 const statusMap = useState<any>('detailStatusMap');
 
-const route = useRoute();
-
 
 const headers = ref<Header[]>([
 	{
@@ -110,6 +108,7 @@ const headers = ref<Header[]>([
 		width: 20
 	},
 ]);
+
 
 const fetchServerItems = async () => {
 	loading.value = true;
@@ -294,16 +293,7 @@ const durationDate = (status: string, item: any) => {
 	}
 }
 
-watch(
-	() => route.query,
-	query => {
-		filter.value = {
-			...filter.value,
-			...query,
-		};
-		fetchServerItems();
-	}
-)
+
 </script>
 
 <template>

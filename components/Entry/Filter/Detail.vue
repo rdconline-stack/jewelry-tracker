@@ -63,8 +63,25 @@ const onReset = () => {
 }
 
 const throttleSearch = useDebounceFn(onSearch, 1500);
-
-
+const route = useRoute();
+const {query} = useRoute()
+watch(
+	() => route.query,
+	query => {
+		filter.value = {
+			...filter.value,
+			...query,
+		};
+		onSearch();
+	}
+);
+onMounted(() => {
+	filter.value = {
+		...filter.value,
+		...query,
+	};
+	onSearch();
+})
 </script>
 
 <template>
