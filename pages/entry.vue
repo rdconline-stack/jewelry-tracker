@@ -183,7 +183,7 @@ onMounted(() => {
 		</v-menu>
 	</v-card>
 	<v-divider class="border-dashed"/>
-	<NuxtPage/>
+	<NuxtPage keepalive/>
 
 </template>
 

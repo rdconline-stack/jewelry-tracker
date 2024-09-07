@@ -62,7 +62,7 @@ const headers = ref<Header[]>(
 		{
 			title: $t('weight'),
 			key: 'weightInit',
-			align: 'start',
+			align: 'center',
 			sortable: false
 		},
 		{
@@ -449,11 +449,18 @@ const routeByEntryId = (entryNumber: string) => {
 				/>
 			</v-sheet>
 		</template>
+		
+		<template #header.weightInit>
+			<div>
+				<div class="font-weight-bold text-indigo-accent-4">{{ $t('weight') + $t('entry') }}</div>
+			</div>
+		</template>
 		<template #item.weightInit="{item}">
 			<EntryWeight
 				:item
 			/>
 		</template>
+		
 		<template #item.totalProgress="{item}">
 			<v-hover #="{isHovering, props}">
 				<v-sheet

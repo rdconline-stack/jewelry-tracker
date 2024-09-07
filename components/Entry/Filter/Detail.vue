@@ -5,6 +5,7 @@
 import {useDebounceFn} from "@vueuse/core";
 
 const filter = ref<any>({
+	status: null,
 	onlyMe: true,
 	isClosed: false,
 	jewellerIds: null,
@@ -18,16 +19,6 @@ const filter = ref<any>({
 });
 
 
-const dateTypes = ref<any[]>([
-	{
-		title: 'អោយជាង',
-		value: 'created_at'
-	},
-	{
-		title: 'ទទួលត្រលប់',
-		value: 'closed_at'
-	},
-]);
 const loading = defineModel<boolean>('loading');
 const emit = defineEmits<{
 	(e: 'search', filter: any): void;
@@ -47,6 +38,7 @@ const onSearch = (event: string | 'keyEnter' | 'button' | 'debounce' = 'debounce
 }
 const onReset = () => {
 	filter.value = {
+		entryNumber: null,
 		status: null,
 		onlyMe: filter.value.onlyMe,
 		dateFilter: null,
@@ -99,25 +91,7 @@ onMounted(() => {
 				v-model:status="filter.status"
 			/>
 		</v-sheet>
-		<!--		<v-sheet width="180">-->
-		<!--			<v-select-->
-		<!--				:label="$t('dateType')"-->
-		<!--				variant="outlined"-->
-		<!--				hide-details-->
-		<!--				density="comfortable"-->
-		<!--				clearable-->
-		<!--				:items="dateTypes"-->
-		<!--				v-model="filter.dateFilter"-->
-		<!--			></v-select>-->
-		<!--		</v-sheet>-->
-		<!--		<UtilDateRange-->
-		<!--			:disabled="!filter.dateFilter"-->
-		<!--			:width="350"-->
-		<!--			@select="args => {-->
-		<!--                    filter.startDate = args.start;-->
-		<!--                    filter.endDate = args.end;-->
-		<!--                }"-->
-		<!--		/>-->
+		
 		<v-sheet
 			width="310"
 			class="bg-transparent"

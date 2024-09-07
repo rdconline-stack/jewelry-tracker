@@ -6,6 +6,7 @@ import {useDebounceFn} from "@vueuse/core";
 
 const route = useRoute();
 const filter = ref<any>({
+	status: 'in_progress',
 	onlyMe: true,
 	isClosed: false,
 	jewellerIds: null,

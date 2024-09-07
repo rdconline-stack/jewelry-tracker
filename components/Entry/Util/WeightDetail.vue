@@ -2,7 +2,7 @@
 	setup
 	lang="ts"
 >
-const prop = defineProps<{
+defineProps<{
 	item: any
 }>();
 const categoryMap = useState<any>('entryCategoryMap');
