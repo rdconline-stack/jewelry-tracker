@@ -57,13 +57,21 @@ const headers = ref<Header[]>(
 			title: $t('material'),
 			key: 'materialCode',
 			align: 'center',
-			sortable: false
+			sortable: false,
+			minWidth: '100',
+			maxWidth: '100'
 		},
 		{
 			title: $t('weight'),
 			key: 'weightInit',
 			align: 'center',
 			sortable: false
+		},
+		{
+			title: $t('debris'),
+			key: 'debrisPercent',
+			align: 'center',
+			sortable: false,
 		},
 		{
 			title: $t('progressQty'),
@@ -305,6 +313,7 @@ const routeByEntryId = (entryNumber: string) => {
 	routeState.value = 'detail'
 }
 
+const categoryMap = useState<any>('entryCategoryMap');
 
 </script>
 
@@ -336,6 +345,7 @@ const routeByEntryId = (entryNumber: string) => {
 			<v-skeleton-loader type="table-row@2"></v-skeleton-loader>
 		</template>
 		<!--      @update:options="fetchServerItems"-->
+		
 		<template #item.id="{item}">
 			<div class="d-flex flex-column align-start ga-2 ">
 				<v-badge
@@ -355,6 +365,7 @@ const routeByEntryId = (entryNumber: string) => {
 				/>
 			</div>
 		</template>
+		
 		<template #item.jewellerIds="{value}">
 			<v-sheet
 				rounded
@@ -437,16 +448,23 @@ const routeByEntryId = (entryNumber: string) => {
 			</div>
 		
 		</template>
+		
 		<template #item.materialCode="{item}">
 			<v-sheet
-				width="150"
-				class="d-flex flex-wrap"
+				border
+				rounded
+				class="d-flex flex-column overflow-y-auto border-dashed"
+				height="90"
 			>
-				<UtilMaterialView
-					v-for="mt in item.materials"
-					:code="mt.materialCode"
-					:level="mt.netLevel"
-				/>
+				<v-sheet width="63">
+					<UtilMaterialView
+						v-for="mt in item.materials"
+						size="small"
+						:code="mt.materialCode"
+						:level="mt.netLevel"
+					/>
+				</v-sheet>
+			
 			</v-sheet>
 		</template>
 		
@@ -459,6 +477,38 @@ const routeByEntryId = (entryNumber: string) => {
 			<EntryWeight
 				:item
 			/>
+		</template>
+		<template #item.debrisPercent="{item}">
+			<v-sheet
+				v-if="categoryMap[item.categoryId].isAudit && (item.status=== 'closable' || item.status === 'closed')"
+				class="d-flex flex-column text-caption ga-1"
+			>
+				<div class="d-flex flex-row justify-space-between">
+					<div>{{ $t('loss') }} ៖</div>
+					
+					<v-sheet
+						min-width="30"
+						class="text-end font-weight-bold"
+					>{{ formatNumber(item.weightLoss, 'standard', 1) }}
+					</v-sheet>
+				</div>
+				<v-divider/>
+				<div class="d-flex flex-row justify-space-between">
+					<div>{{ $t('debris') }} ៖</div>
+					
+					<v-sheet
+						min-width="30"
+						class="text-end font-weight-bold"
+					>{{ formatNumber(item.weightRemainingMaterialAudit, 'standard', 1) }}
+					</v-sheet>
+				</div>
+				<div class="text-right">
+					<EntryUtilDebris
+						v-if="item.lossRemainingAuditPercent "
+						:percent="item.lossRemainingAuditPercent"
+					/>
+				</div>
+			</v-sheet>
 		</template>
 		
 		<template #item.totalProgress="{item}">

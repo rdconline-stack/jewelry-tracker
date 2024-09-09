@@ -121,23 +121,28 @@ const categoryMap = useState<any>('entryCategoryMap');
 				</div>
 				<!--</editor-fold>-->
 				<v-spacer/>
-				<div class="d-flex flex-row align-center justify-space-between ga-1 ">
+				<div
+					class="d-flex flex-row align-center justify-space-between ga-1"
+				>
 					<v-icon
 						size="small"
 						icon="mdi-grain"
 					/>
 					<span>{{ $t('debris') }}:</span>
 					<v-spacer/>
-					<v-sheet
-						width="40"
+					<v-chip
+						size="small"
+						class="text-black font-weight-bold"
+					
 					>
 						{{ formatNumber(item.weightRemainingMaterialAudit, 'standard', 1) }}
-					</v-sheet>
-					<div
-						v-if="categoryMap[item.categoryId].isAudit"
+					</v-chip>
+					<v-sheet
+						class="font-weight-bold"
+						width="40"
 					>
 						{{ formatNumber(item.remainingAuditPercent, 'standard', 1) }} %
-					</div>
+					</v-sheet>
 				</div>
 			</v-col>
 		</v-row>
