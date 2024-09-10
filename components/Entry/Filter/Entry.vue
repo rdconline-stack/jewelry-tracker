@@ -4,6 +4,8 @@
 >
 import {useDebounceFn} from "@vueuse/core";
 
+const {query} = useRoute();
+
 const route = useRoute();
 const filter = ref<any>({
 	status: 'in_progress',
@@ -71,6 +73,8 @@ const onReset = () => {
 }
 
 const throttleSearch = useDebounceFn(onSearch, 1500);
+
+
 watch(
 	() => route.query,
 	query => {
@@ -83,6 +87,13 @@ watch(
 	}
 )
 
+onMounted(() => {
+	filter.value = {
+		...filter.value,
+		...query,
+	};
+	onSearch();
+})
 
 </script>
 

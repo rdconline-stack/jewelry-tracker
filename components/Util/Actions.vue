@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import type {Action} from "~/types/action";
 
 interface Props {
@@ -27,7 +30,7 @@ defineProps<Props>();
 				<template v-for="action in lists">
 					<v-list-item
 						v-if="(action.showState ? item[action.showState] : !item[action.coverState])"
-						class="text-body-2 font-weight-bold"
+						:class="['text-body-2 font-weight-bold', action.color ? `text-${action.color}` : '']"
 						@click="action.onChange(item)"
 						:disabled="(
                         action.disableState ? item[action.disableState]
@@ -37,7 +40,7 @@ defineProps<Props>();
 						<template #prepend>
 							{{ action.title }}
 							<div v-if="action.disable">
-								{{action.disable(item)}}
+								{{ action.disable(item) }}
 							</div>
 						</template>
 						<template #append>

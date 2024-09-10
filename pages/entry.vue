@@ -150,7 +150,7 @@ onMounted(() => {
 					>
 						<v-list-item
 							v-for="type in categories"
-							:to="`/entry/add?categoryId=${type.id}`"
+							:to="`/entry-add?categoryId=${type.id}`"
 							class="text-body-2 font-weight-bold border-b"
 						>
 							<template #prepend>

@@ -8,6 +8,7 @@ import type {Pagination} from "~/types/pagination";
 import type {Header} from "~/types/type";
 import {
 	EntryAccessory,
+	EntryDeleted,
 	EntryFormUpsertJeweller,
 	EntrySpare,
 	PrintEntry,
@@ -247,10 +248,37 @@ const actions: Action[] = [
 				}
 			})
 		}
+	},
+	{
+		title: $t('delete'),
+		icon: 'mdi-delete-circle-outline',
+		color: 'error',
+		enableState: 'isDeletable',
+		coverState: 'isClosed',
+		onChange(item: any) {
+			dialogComponent.value = EntryDeleted;
+			dynamicPropsAndEvents.value = {
+				props: {
+					icon: 'mdi-delete-circle-outline',
+					item: item,
+				},
+				events: {
+					close: (isDeleted: boolean) => {
+						if (isDeleted) {
+							fetchServerItems()
+						}
+						dialog.value = false
+						
+					}
+				}
+			}
+			dialog.value = true;
+		}
 	}
 ];
 
 const dateState = ref<'createdAt' | 'closableAt' | 'closedAt'>('createdAt');
+
 
 const closeDialog = (event: any) => {
 	dialog.value = false;
@@ -307,7 +335,8 @@ const routeByEntryId = (entryNumber: string) => {
 	useRouter().push({
 		name: 'entry-detail',
 		query: {
-			entryNumber: entryNumber
+			entryNumber: entryNumber,
+			onlyMe: 'false'
 		}
 	})
 	routeState.value = 'detail'
