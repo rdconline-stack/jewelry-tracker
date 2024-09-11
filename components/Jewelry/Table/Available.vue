@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 
 import type {Pagination} from "~/types/pagination";
 import type {Header} from "~/types/type";
@@ -26,11 +29,11 @@ const headers: Header[] = [
 		key: 'weight',
 		sortable: false,
 		minWidth: '120',
-		value: (e:any) => {
+		value: (e: any) => {
 			const initWeight: number = e.initWeight;
 			const updatedWeight: number = e.updatedWeight;
 			return {
-				initWeight,updatedWeight
+				initWeight, updatedWeight
 			}
 		}
 	},
@@ -85,7 +88,10 @@ onMounted(() => {
 		<!--    filter-->
 		<template #top>
 			<client-only>
-				<JewelryFilterAvailable :loading="loading" @search="onFetchData"/>
+				<JewelryFilterAvailable
+					:loading="loading"
+					@search="onFetchData"
+				/>
 			</client-only>
 			<v-divider></v-divider>
 		</template>
@@ -101,7 +107,7 @@ onMounted(() => {
 				:model-value="item.isLocked"
 				icon="mdi-lock"
 			>
-
+				
 				<v-chip
 					label
 					class="font-weight-bold"
@@ -148,7 +154,10 @@ onMounted(() => {
 					<v-icon icon="mdi-history"/>
 					៖
 					<b class="text-body-2">
-						<LogicEntryCategory :id="item.entryCategoryId" #default="{title, color}">
+						<LogicEntryCategory
+							:id="Number(item.entryCategoryId)"
+							#default="{title, color}"
+						>
 							<span :class="[`text-${color}`, 'text-caption']">{{ title }}</span>
 						</LogicEntryCategory>
 					</b>
@@ -165,7 +174,10 @@ onMounted(() => {
 			</div>
 		</template>
 		<template #item.action="{item}">
-			<slot name="action" :item="item"></slot>
+			<slot
+				name="action"
+				:item="item"
+			></slot>
 		</template>
 	</v-data-table-server>
 </template>

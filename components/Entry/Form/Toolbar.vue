@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import {netLevels} from "~/types/util";
 
 withDefaults(defineProps<{
@@ -6,7 +9,8 @@ withDefaults(defineProps<{
 	entryNumber?: string,
 }>(), {
 	title: 'addEntry',
-})
+});
+const {back} = useRouter()
 const materials = useState<any[]>('materials');
 const levels: any[] = netLevels;
 const entryCategory = inject<any>('entryCategory');
@@ -19,21 +23,31 @@ const entryFormData = inject<any>('entryFormData');
 		:color="entryCategory?.color"
 	>
 		<v-btn
-			icon="mdi-arrow-left"
+			rounded
+			variant="tonal"
+			:text="$t('back')"
+			prepend-icon="mdi-arrow-left-circle"
 			dark
-			to="/entry"
+			@click="back"
 		>
 		</v-btn>
 		<v-toolbar-title class="text-body-1 font-weight-bold">
 			{{ `${$t(title)} ${entryCategory?.title}` }}
-			<v-icon>{{ entryCategory?.icon }}</v-icon>
+			<v-icon
+				class="mx-2"
+				size="small"
+				:icon="entryCategory?.icon"
+			/>
 			<span v-if="entryFormData">{{ entryNumber }}</span>
-			<v-spacer />
+			<v-spacer/>
 		</v-toolbar-title>
 		<v-spacer></v-spacer>
 		<v-toolbar-items v-if="entryFormData">
 			<template v-if="entryCategory?.isMaterialStrict">
-				<v-sheet width="150" class="bg-transparent">
+				<v-sheet
+					width="150"
+					class="bg-transparent"
+				>
 					<v-select
 						:items="materials || []"
 						:label="$t('material')"
@@ -45,7 +59,10 @@ const entryFormData = inject<any>('entryFormData');
 						@update:modelValue="$emit('update:materialCode', {materialCode: $event})"
 					/>
 				</v-sheet>
-				<v-sheet width="200" class="bg-transparent">
+				<v-sheet
+					width="200"
+					class="bg-transparent"
+				>
 					<v-select
 						variant="solo-filled"
 						:items="levels"

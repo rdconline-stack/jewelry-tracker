@@ -39,7 +39,7 @@ export type Weight = {
     weightSpare: number;
     weightJeweller: number;
     weightUpdate: number | null;
-    weightLoss: number| null;
+    weightLoss: number | null;
 }
 
 export type Entry = {
@@ -84,17 +84,17 @@ export type Staff = {
     loss: number;
     jewelryIds?: number[];
 };
-export type MaterialLevel ={
+export type MaterialLevel = {
     materialCode: string | null;
     netLevel: IntRange<0, 101> | null;
 }
 export type Profile = {
     coverbackground: string | null;
     dob?: string | null;
-    firstname: string| null
+    firstname: string | null
     lastname: string | null
     nid?: string | null;
-    phones?:string[] | null
+    phones?: string[] | null
     sex?: string | null
 }
 
@@ -125,3 +125,5 @@ export type EntryReport = {
     weightRemaining: number;
     weightLoss: number;
 }
+
+export type Spread<T1, T2> = T1 & Omit<T1, keyof T2>

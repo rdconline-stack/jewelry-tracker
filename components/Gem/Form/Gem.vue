@@ -16,10 +16,10 @@ const emit = defineEmits<{
 	(e: 'add', item: GemSubmitData): void
 }>();
 const shapeMap = useState<any>('shapeMap')
+const shapes = useState<any[]>('stoneShape')
 const dialog = ref(false);
 const title = ref($t('addGemItem'));
 const form = ref(false);
-const shapes = useState<any[]>('stoneShape')
 const active = () => {
 	dialog.value = true;
 }

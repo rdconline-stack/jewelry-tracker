@@ -29,7 +29,7 @@ export const useMenu = () => {
                 title: $t('entry'),
                 notify: 'assemblyRequest',
                 icon: 'mdi-note-text-outline',
-                link: '/entry',
+                link: '/entry/list',
                 authCheck: 'view_check_assembly',
                 devOnly: false
             },

@@ -5,6 +5,9 @@
 definePageMeta({
 	layout: false,
 })
+
+const {back, push} = useRouter()
+
 const availableRef = ref();
 const entryDetails = ref<any[]>([]);
 const entryFormData = ref<any>({
@@ -87,6 +90,13 @@ const onSubmit = async () => {
 	if (res) {
 		pickDialog.value = false;
 		availableRef.value.onFetchData({});
+		await push({
+			name: 'entry-list',
+			query: {
+				entryNumber: res.entryNumber,
+				status: null
+			}
+		})
 	}
 }
 onMounted(() => {
@@ -95,27 +105,30 @@ onMounted(() => {
 onUpdated(() => {
 	useStaff().list()
 })
-</script >
+</script>
 
-<template >
-	<suspense >
-		<v-card >
+<template>
+	<suspense>
+		<v-card>
 			<v-toolbar
 				density="compact"
-				elevation="2"
+				elevation="1"
 			>
 				<v-btn
-					icon="mdi-arrow-left"
+					rounded
+					variant="tonal"
+					prepend-icon="mdi-arrow-left-circle"
+					:text="$t('back')"
 					dark
-					to="/entry"
+					@click="back"
 				>
-				</v-btn >
+				</v-btn>
 				<v-toolbar-title class="text-body-1 font-weight-bold">
 					{{ $t('fastEntry') }}
-					<v-icon color="purple">mdi-flash</v-icon >
-				</v-toolbar-title >
-				<v-spacer ></v-spacer >
-				<v-toolbar-items >
+					<v-icon color="purple">mdi-flash</v-icon>
+				</v-toolbar-title>
+				<v-spacer></v-spacer>
+				<v-toolbar-items>
 					<v-sheet
 						width="400"
 						class="bg-transparent"
@@ -131,29 +144,29 @@ onUpdated(() => {
 							>
 								<template #prepend>
 									{{ $t('entryCategory') }}
-								</template >
+								</template>
 								<template #selection="{item}">
-									<v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon >
-									<span >&nbsp;{{ item.raw.title }}</span >
-								</template >
+									<v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
+									<span>&nbsp;{{ item.raw.title }}</span>
+								</template>
 								<template #item="{item, props}">
 									<v-list-item v-bind="props">
 										<template #prepend>
-											<v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon >
-										</template >
+											<v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
+										</template>
 										<template #title>
 											{{ item.raw.title }}
-										</template >
-									</v-list-item >
-								</template >
-							</v-select >
-						</LogicEntryCategory >
-					</v-sheet >
+										</template>
+									</v-list-item>
+								</template>
+							</v-select>
+						</LogicEntryCategory>
+					</v-sheet>
 				
-				</v-toolbar-items >
-			</v-toolbar >
+				</v-toolbar-items>
+			</v-toolbar>
 			
-			<div >
+			<div>
 				<div class="flex-fill px-1">
 					<JewelryTableAvailable
 						ref="availableRef"
@@ -166,25 +179,25 @@ onUpdated(() => {
 								:text="$t('choose')"
 								:disabled="!entryFormData.categoryId"
 								@click="onPickItem(item)"
-							></v-btn >
-						</template >
-					</JewelryTableAvailable >
-				</div >
+							></v-btn>
+						</template>
+					</JewelryTableAvailable>
+				</div>
 			
-			</div >
-		</v-card >
+			</div>
+		</v-card>
 		<template #fallback>
 			Loading...
-		</template >
-	</suspense >
+		</template>
+	</suspense>
 	<v-dialog
 		persistent
 		width="auto"
 		v-model="pickDialog"
 		no-click-animation
 	>
-		<v-card >
-			<v-card-title >{{ pickingItem?.infoItem?.code }}</v-card-title >
+		<v-card>
+			<v-card-title>{{ pickingItem?.infoItem?.code }}</v-card-title>
 			<div
 				class="pa-5"
 				v-if="entryFormData.categoryId"
@@ -198,7 +211,7 @@ onUpdated(() => {
 							class="font-weight-bold text-body-1"
 							readonly
 							:model-value="pickingItem.weightInit"
-						></v-text-field >
+						></v-text-field>
 						<v-textarea
 							v-model="entryFormData.remark"
 							:label="$t('remark')"
@@ -207,14 +220,14 @@ onUpdated(() => {
 							variant="outlined"
 							hide-details
 						/>
-					</v-sheet >
+					</v-sheet>
 					<UtilImage
 						:dialog="true"
 						:src="pickingItem?.infoItem?.avatarUrl"
 						:width="200"
 						:height="150"
 					/>
-				</div >
+				</div>
 				<LogicEntryCategory
 					:id="entryFormData.categoryId"
 					#="{isWeightShellUpdate}"
@@ -232,7 +245,7 @@ onUpdated(() => {
 							v-model="pickingItem.weightUpdate"
 							@update:model-value="onWeightUpdateChange($event, isWeightShellUpdate)"
 						>
-						</v-text-field >
+						</v-text-field>
 						<v-text-field
 							:label="$t('netWeight')"
 							class="font-weight-bold"
@@ -244,10 +257,10 @@ onUpdated(() => {
 							:rules="weightRules"
 							v-model="pickingItem.weightShellUpdate"
 						>
-						</v-text-field >
+						</v-text-field>
 					
-					</div >
-				</LogicEntryCategory >
+					</div>
+				</LogicEntryCategory>
 				<UtilPickStaff
 					class="mb-3 mt-2"
 					variant="multi"
@@ -261,8 +274,8 @@ onUpdated(() => {
 					<!--                            <span class="font-weight-bold"> x {{ mapCountEntry[item.id] }}</span>-->
 					<!--                        </div>-->
 					<!--                    </template>-->
-				</UtilPickStaff >
-				<v-divider ></v-divider >
+				</UtilPickStaff>
+				<v-divider></v-divider>
 				<UtilUploadMulti
 					:no-select="true"
 					@update:uploaded="entryFormData.photos.push($event)"
@@ -270,29 +283,29 @@ onUpdated(() => {
                         entryFormData.photos.splice(entryFormData.photos.indexOf(arg), 1)
                     }"
 				/>
-			</div >
-			<v-card-actions >
+			</div>
+			<v-card-actions>
 				<v-btn
 					color="error"
 					:text="$t('cancel')"
 					@click="pickDialog = false"
 				>
-				</v-btn >
-				<v-spacer ></v-spacer >
+				</v-btn>
+				<v-spacer></v-spacer>
 				<v-btn
 					variant="flat"
 					:disabled="!pickingItem.weightUpdate"
 					:loading="loading"
 					@click="onSubmit"
 				>{{ $t('submit') }}
-				</v-btn >
-			</v-card-actions >
-		</v-card >
-	</v-dialog >
+				</v-btn>
+			</v-card-actions>
+		</v-card>
+	</v-dialog>
 
-</template >
+</template>
 
 
 <style scoped>
 
-</style >
+</style>
