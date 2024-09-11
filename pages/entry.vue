@@ -1,111 +1,101 @@
-<script setup lang="ts">
-import EntryTable from '~/components/Entry/Table.vue';
-import EntryDetail from '~/components/Entry/Detail/index.vue';
-import {useDate} from "vuetify";
+<script
+	setup
+	lang="ts"
+>
 
-const filter = ref<any>({
-	isClosed: false,
-	categoryId: null,
-	entryNumber: null,
-	jewellerIds: null,
-	search: null,
-	searchBy: 'multi',
-	materialCode: null,
-	netLevel: null,
-	weight: null,
-	onlyMe: true
-});
+const categoryIdFilter = ref(null)
 const toggleSlide = ref(0);
-provide('entryFilter', filter);
-const tableComponent = shallowRef<any>(EntryTable);
-const tableRef = ref();
-const events = shallowRef({});
-const onSearch = () => {
-	tableRef.value.fetchServerItems();
-}
-const tables = [
+
+const menus = [
 	{
 		title: $t('entry'),
-		value: EntryTable,
+		value: 'list',
 		icon: 'mdi-note-multiple-outline',
 		color: 'success',
-		events: {
-			viewDetail: (entryNumber: string) => {
-				tableComponent.value = EntryDetail;
-				filter.value.entryNumber = entryNumber;
-				setTimeout(() => {
-					onSearch();
-				}, 500);
-			}
-		},
 	},
 	{
 		title: $t('entryDetail'),
-		value: EntryDetail,
+		value: 'detail',
 		icon: 'mdi-inbox-full',
 		color: 'amber-darken-4',
-		events: {
-			viewEntry: (entryNumber: string) => {
-				tableComponent.value = EntryTable;
-				filter.value.entryNumber = entryNumber;
-				setTimeout(() => {
-					onSearch();
-				}, 500);
-			}
-		}
 	}
 ];
-const onChangeComponent = (i: number) => {
-	events.value = tables[i].events;
+const routeLink = ref<'list' | 'detail'>('list')
+const routeState = useState('routeEntryState', () => routeLink.value)
+
+const filterCategory = (event: any, categories: any) => {
+	if (event > 0) {
+		categoryIdFilter.value = (categories || [])[event - 1].id;
+		useRouter().push({
+			query: {
+				categoryId: categoryIdFilter.value
+			}
+		})
+	} else {
+		categoryIdFilter.value = null;
+		useRouter().push({
+			query: {
+				categoryId: categoryIdFilter.value
+			}
+		})
+	}
+}
+
+const updateRoute = (event: any) => {
+	navigateTo({
+		name: `entry-${event}`
+	});
 }
 
 useAsyncData('staffs', () => useStaff().list());
 onMounted(() => {
-	onChangeComponent(0);
 	useStaff().positionList();
 	useEntryCategory().list();
 	useMaterial().list();
+	useStone().listShape();
+	useStone().list();
+	useStone().listSizeChart();
 })
 </script>
 
 <template>
-	<v-card class="d-flex justify-space-between align-center pr-2">
-		<v-sheet class="bg-transparent pa-2" max-width="300">
+	<v-card
+		elevation="0"
+		class="d-flex justify-space-between align-center pr-2 bg-indigo-lighten-5"
+	>
+		<v-sheet
+			class="bg-transparent pa-2"
+			max-width="300"
+		>
 			<v-btn-toggle
 				border
 				mandatory
-				v-model="tableComponent"
 				hide-details
 				color="success"
+				v-model="routeState"
+				@update:model-value="updateRoute"
 			>
 				<v-btn
-					v-for="(rd, i) in tables"
-					:append-icon="rd.icon"
-					:key="`rd${i}`"
-					:value="rd.value"
-					:text="rd.title"
-					:color="rd.color"
-					@click="onChangeComponent(i)"
+					v-for="(m, i) in menus"
+					:append-icon="m.icon"
+					:key="`m${i}`"
+					:value="m.value"
+					:text="m.title"
+					:color="m.color"
 				/>
 			</v-btn-toggle>
 		</v-sheet>
+		<!--<editor-fold desc="entry category">-->
 		<v-sheet
 			max-width="1500"
-			class="mx-auto d-flex justify-center"
+			class="mx-auto d-flex justify-center bg-indigo-lighten-5"
 		>
 			<LogicEntryCategory v-slot="{categories}">
 				<v-slide-group
 					show-arrows
 					mandatory
 					v-model="toggleSlide"
-					@update:model-value="args => {
-                        if(args > 0) {
-                            filter.categoryId = (categories || [])[args - 1].id;
-                        }else{
-                            filter.categoryId = null;
-                        }
-                        onSearch();
-                    }"
+					@update:model-value="filterCategory($event, categories)"
 				>
 					<v-slide-group-item
 						v-slot="{ isSelected, toggle }"
@@ -140,6 +130,7 @@ onMounted(() => {
 				</v-slide-group>
 			</LogicEntryCategory>
 		</v-sheet>
+		<!--</editor-fold>-->
 		<v-menu>
 			<template v-slot:activator="{props}">
 				<v-btn
@@ -159,7 +150,7 @@ onMounted(() => {
 					>
 						<v-list-item
 							v-for="type in categories"
-							:to="`/entry/add?categoryId=${type.id}`"
+							:to="`/entry-add?categoryId=${type.id}`"
 							class="text-body-2 font-weight-bold border-b"
 						>
 							<template #prepend>
@@ -172,9 +163,10 @@ onMounted(() => {
 								</v-icon>
 							</template>
 						</v-list-item>
+						<v-divider class="border-dashed my-3"></v-divider>
 						<v-list-item
-							class="text-body-2 font-weight-bold border-b"
-							to="/entry/add-fast"
+							class="text-body-2 font-weight-bold border-t bg-deep-orange-accent-1"
+							to="/entry-add-fast"
 						>
 							<template #prepend>
 								{{ $t('fastEntry') }}
@@ -191,21 +183,9 @@ onMounted(() => {
 			</template>
 		</v-menu>
 	</v-card>
-	<v-toolbar
-	>
-		<EntryFilter @search="onSearch"/>
-		<v-spacer></v-spacer>
+	<v-divider class="border-dashed"/>
+	<NuxtPage keepalive/>
 
-
-	</v-toolbar>
-	<v-divider></v-divider>
-	<KeepAlive>
-		<component
-			:is="tableComponent"
-			v-on="events"
-			ref="tableRef"
-		/>
-	</KeepAlive>
 </template>
 
 <style scoped>

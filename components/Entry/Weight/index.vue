@@ -1,83 +1,191 @@
-<script setup lang="ts">
-import {colorWarn} from "~/types/util";
+<script
+	setup
+	lang="ts"
+>
 
-interface Props {
-    weightInit?: number;
-    weightComplement?: number;
-    weightSpare?: number;
-    weightJeweller?: number;
-    weightUpdate?: number;
-    weightAdded?: number;
-    weightRemaining?: number;
-    weightLoss?: number;
-    weightLossNet?: number;
-    weightLossEstimate?: number;
-    isBalance?: boolean;
-    hideBalance?: boolean;
-	width?: number;
-}
+defineProps<{
+	item: any
+}>();
+const categoryMap = useState<any>('entryCategoryMap');
 
-const props = withDefaults(defineProps<Props>(), {
-    hideBalance: false,
-	width: 350
-});
-const color = computed(() => {
-    const net = props.weightLoss / props.weightInit * 100;
-    return props.weightUpdate ? colorWarn(net): 'info'
-});
-const colorEstimate = computed(() => {
-    const net = props.weightLossEstimate / props.weightInit * 100;
-    return props.weightUpdate ? colorWarn(net): 'info'
-});
 </script>
 
 <template>
-    <v-card :width="width" min-height="70" elevation="3" class="text-body-2">
-        <v-row align="center" class="ma-0 pa-0" dense>
-            <v-col>
-                <div>💍{{ $t('init') }}៖ <b>{{ weightInit }}</b> <b v-if="weightComplement">(<span v-if="weightComplement > 0">+</span> {{weightComplement}})</b></div>
-                <div>💍{{ $t('spare') }}៖ <span class="text-error">{{ weightSpare }}</span></div>
-                <div>👷{{ $t('jeweller') }}៖ {{ weightJeweller }}</div>
-            </v-col>
-            <v-col class="d-flex flex-column text-left">
-                <div v-if="weightAdded != null">✢ {{ $t('add') }}៖ <span>{{ weightAdded.toFixed(1) }}</span></div>
-                <div v-if="weightRemaining != null">🔸{{ $t('remnant') }}៖ <span>{{ weightRemaining.toFixed(1) }}</span></div>
-                <div v-if="!hideBalance">💍{{ $t('update') }}៖ <b v-if="weightUpdate">{{ weightUpdate.toFixed(1)  }}</b> <b v-else>?</b></div>
-                <div v-if="isBalance && weightUpdate">{{ $t('balance') }}៖
-                    <b
-                        :class="weightLoss > 0 ? 'text-error' : 'text-indigo'"
-                    >{{ weightLoss }}</b>
-                </div>
-            </v-col>
-        </v-row>
-        <v-divider></v-divider>
-        <div>
-            <v-alert
-                border="start"
-                :border-color="color"
-                :color="color"
-                density="compact"
-                variant="tonal"
-            >
-                <div
-                    class="d-flex justify-space-between"
-                >
-                    <span>{{weightUpdate ? (weightLoss ?? 0) >= 0 ? $t('loss') : $t('over') : ''}} {{weightLossEstimate ? $t('estimate') : ''}}</span>
-                    <b v-if="weightUpdate && !weightLossEstimate">
-                        {{Math.abs(weightLoss ?? 0).toFixed(1)}}
-                        &nbsp;≈&nbsp;{{ useUtil().percentage(weightLossNet, 2, true) }}
-                    </b>
-                    <b
-                        v-else-if="weightUpdate && weightLossEstimate"
-                        :class="weightLossEstimate > 0 ? 'text-error' : 'text-indigo'"
-                    >
-                        {{Math.abs(weightLossEstimate ?? 0).toFixed(1)}}
-                        &nbsp;≈&nbsp;{{ useUtil().percentage(useUtil().getNet(weightLossEstimate, weightInit)) }}
-                    </b>
-                </div>
-            </v-alert>
-        </div>
-    </v-card>
+	<v-card
+		border
+		:min-width="300"
+		:max-width="380"
+		elevation="0"
+		class="text-body-2"
+	>
+		<v-row
+			class="ma-0 pa-1"
+			dense
+			no-gutters
+		>
+			<v-col>
+				<div
+					class="d-flex align-center ga-1"
+					v-tooltip="'ទម្ងន់ទាំងមូលនៅក្នុងកញ្ចប់'"
+				>
+					<v-icon
+						color="indigo"
+						size="small"
+						icon="mdi-weight"
+					/>
+					{{ $t('init') }}៖
+					<b class="text-body-2 font-weight-bold text-indigo-accent-4"> {{ item.weightInit }}</b>
+				</div>
+				<div class="d-flex align-center ga-1">
+					<v-icon
+						color="error"
+						icon="mdi-pin"
+						size="small"
+					/>
+					{{ $t('spare') }}៖ <span class="text-red-accent-4">{{ item.weightSpare }}</span></div>
+				<div class="d-flex align-center ga-1">
+					<v-icon
+						icon="mdi-account"
+						size="small"
+						color="warning"
+					/>
+					<span>{{ $t('jeweller') }}៖</span>
+					<b class="text-orange-accent-4">{{ item.weightJeweller }}</b>
+				</div>
+			</v-col>
+			<v-col
+				cols="7"
+				class="text-caption"
+			>
+				<div class="d-flex flex-row align-center ga-1 justify-space-between ">
+					<v-icon
+						size="small"
+						icon="mdi-plus-minus-variant"
+					/>
+					<span>{{ $t('material') }}:</span>
+					<v-spacer/>
+					<v-icon
+						size="small"
+						icon="mdi-arrow-top-right-thick"
+					/>
+					<v-sheet
+						width="40"
+						class="text-orange-accent-4 text-end font-weight-bold"
+					>
+						{{ formatNumber(item.weightAddedMaterial, 'standard', 1) }}
+					</v-sheet>
+					,
+					<v-icon
+						size="small"
+						icon="mdi-arrow-bottom-left-thick"
+					/>
+					<v-sheet
+						width="40"
+						class="text-indigo-accent-4 text-end font-weight-bold"
+					>
+						{{ formatNumber(item.weightRemainingMaterial, 'standard', 1) }}
+					</v-sheet>
+				</div>
+				<!--<editor-fold desc="Stone">-->
+				<div
+					v-if="categoryMap[item.categoryId].stage.toLowerCase() === 'setting'"
+					class="d-flex flex-row align-center justify-space-between ga-1 "
+				>
+					<v-icon
+						size="small"
+						icon="mdi-diamond-stone"
+					/>
+					<span>{{ $t('stone') }}:</span>
+					<v-spacer/>
+					<v-icon
+						size="small"
+						icon="mdi-arrow-top-right-thick"
+					/>
+					<v-sheet
+						width="40"
+						class="text-orange-accent-4 text-end font-weight-bold text-caption"
+					>
+						{{ formatNumber(item.weightAddedStone, 'standard', 1) }}
+					</v-sheet>
+					,
+					<v-icon
+						size="small"
+						icon="mdi-arrow-bottom-left-thick"
+					/>
+					<v-sheet
+						width="40"
+						class="text-indigo-accent-4 text-end font-weight-bold text-caption"
+					>
+						{{ formatNumber(item.weightRemainingStone, 'standard', 1) }}
+					</v-sheet>
+				</div>
+				<!--</editor-fold>-->
+				<v-spacer/>
+				<div
+					class="d-flex flex-row align-center justify-space-between ga-1"
+				>
+					<v-icon
+						size="small"
+						icon="mdi-grain"
+					/>
+					<span>{{ $t('debris') }}:</span>
+					<v-spacer/>
+					<v-chip
+						size="small"
+						class="text-black font-weight-bold"
+					
+					>
+						{{ formatNumber(item.weightRemainingMaterialAudit, 'standard', 1) }}
+					</v-chip>
+					<v-sheet
+						class="font-weight-bold"
+						width="40"
+					>
+						{{ formatNumber(item.remainingAuditPercent, 'standard', 1) }} %
+					</v-sheet>
+				</div>
+			</v-col>
+		</v-row>
+		<v-alert
+			:color="item.weightLoss > 0 ? 'indigo' : 'error' "
+			border="start"
+			variant="tonal"
+			density="compact"
+		>
+			<div
+				class="d-flex flex-row align-center ga-1"
+			>
+				<v-icon icon="mdi-account-arrow-left-outline"/>
+				<b>ទទួលសរុប៖</b>
+				<v-sheet
+					width="60"
+					class="font-weight-bold text-end"
+				>{{ formatNumber(item.weightUpdate, 'standard', 1) }}
+				</v-sheet>
+				|
+				<div
+					class="flex-fill text-caption d-flex align-center ga-2 text-right justify-end "
+					v-if="item.status === 'closable' || item.status === 'closed'"
+				>
+					<span>{{ item.weightLoss > 0 ? 'បាត់' : 'លើស' }}៖</span>
+					<v-card
+						rounded
+						width="50"
+						elevation="0"
+						class="text-center font-weight-bold text-error"
+					>
+						{{ formatNumber(Math.abs(item.weightLoss), 'standard', 1) }}
+					</v-card>
+					<v-sheet
+						width="50"
+						class="text-black text-start"
+					>{{ formatNumber(item.lossPercent, 'standard', 1) }} %
+					</v-sheet>
+				
+				</div>
+			</div>
+		</v-alert>
+	</v-card>
 </template>
 
 <style scoped>

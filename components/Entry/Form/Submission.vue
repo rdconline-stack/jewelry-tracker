@@ -1,4 +1,9 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
+
+const {push} = useRouter();
 
 const emit = defineEmits(['cancel']);
 
@@ -49,9 +54,12 @@ const onSubmit = async () => {
 	loading.value = false
 	if (res) {
 		emit('cancel')
-		navigateTo({
-			name: 'entry',
-			query: {search: res.entryNumber}
+		
+		await push({
+			name: 'entry-list',
+			query: {
+				entryNumber: res.entryNumber,
+			}
 		})
 	}
 }
@@ -82,7 +90,10 @@ onMounted(() => {
 				</template>
 			</UtilPickStaff>
 			<v-divider></v-divider>
-            <b v-if="entryCategory.isPhotoRequired" class="text-caption font-weight-bold text-deep-orange">{{$t('photoRequired')}}</b>
+			<b
+				v-if="entryCategory.isPhotoRequired"
+				class="text-caption font-weight-bold text-deep-orange"
+			>{{ $t('photoRequired') }}</b>
 			<UtilUploadMulti
 				:no-select="true"
 				@update:uploaded="entrySubmitData.photos.push($event)"
@@ -93,7 +104,8 @@ onMounted(() => {
 			<v-btn
 				color="error"
 				:text="$t('cancel')"
-				@click="$emit('cancel')">
+				@click="$emit('cancel')"
+			>
 			</v-btn>
 			<v-spacer></v-spacer>
 			<v-btn

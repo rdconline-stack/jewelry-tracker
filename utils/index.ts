@@ -9,13 +9,10 @@ export const formatNumber = (
     }).format(value)
 };
 export const formatWeight = (value: number) => {
-    let format = formatNumber(value, 'compact', 3);
-    if (format.includes('M')) {
-        let v = formatNumber(parseFloat(format.split('M')[0]) * 1000, 'standard');
-        format = `${v}K`;
+    if (value < 1000000) {
+        return formatNumber(value, 'compact', 2).replace('K', ' TL');
     }
-    format = format.replace('K', ' tl');
-    return format;
+    return formatNumber(value, 'compact', 2).replace('M', 'K-TL');
 }
 export const removeBlankObj = (obj: any): any => {
     return Object.fromEntries(Object.entries(obj).filter(([_, v]) => v != null));
