@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import type {StoneItem} from "~/components/Entry/Accessory/StoneItem.vue";
 import {useArrayMap, useToNumber} from "@vueuse/core";
 
@@ -167,16 +170,18 @@ onMounted(async () => {
 		submit.value.note = props.selectedItem.note;
 	}
 })
-</script>
+</script >
 
-<template>
-	<v-card min-width="320">
+<template >
+	<v-card
+		min-width="320"
+	>
 		<v-card-title
 			class="text-body-2 font-weight-bold"
 			v-text="(isRemaining ? $t('return') : $t('give')) + ' ' + $t('stone')"
 			:class="isRemaining ? `bg-${color.remainStone}`:`bg-${color.addStone}`"
-		></v-card-title>
-		<v-divider></v-divider>
+		></v-card-title >
+		<v-divider ></v-divider >
 		<v-card-text
 			class="pa-3 ga-3 d-flex flex-row"
 		>
@@ -190,7 +195,7 @@ onMounted(async () => {
 						item-value="id"
 						readonly
 						:items="stones"
-					></v-select>
+					></v-select >
 					<div class="d-flex flex-row align-center ga-2 mb-2">
 						<v-text-field
 							:label="$t('size')"
@@ -202,8 +207,8 @@ onMounted(async () => {
 							v-model="submit.length"
 							class="font-weight-bold"
 						>
-							<template #append-inner>mm</template>
-						</v-text-field>
+							<template #append-inner>mm</template >
+						</v-text-field >
 						<v-text-field
 							:label="$t('weight')"
 							variant="outlined"
@@ -214,10 +219,10 @@ onMounted(async () => {
 							readonly
 							class="font-weight-bold"
 						>
-							<template #append-inner>tl</template>
-						</v-text-field>
-					</div>
-					<div>
+							<template #append-inner>tl</template >
+						</v-text-field >
+					</div >
+					<div >
 						<v-select
 							variant="outlined"
 							:placeholder="$t('pick')+$t('jewelry')"
@@ -226,10 +231,13 @@ onMounted(async () => {
 							item-title="jewelryCode"
 							v-model="submit.jewelryId"
 							readonly
-						></v-select>
-					</div>
+						></v-select >
+					</div >
 					<div class="d-flex flex-row">
-						<v-responsive max-width="200" class="pt-2">
+						<v-responsive
+							max-width="200"
+							class="pt-2"
+						>
 							<v-text-field
 								class="font-weight-bold text-indigo-darken-3"
 								active
@@ -248,14 +256,20 @@ onMounted(async () => {
 								@focusin="$event.target.select()"
 							>
 								<template #append>
-									<v-sheet class="text-caption" width="50">
+									<v-sheet
+										class="text-caption"
+										width="50"
+									>
 										{{ $t('give') }}
-										<b>{{ useUtil().numberFormat(props.selectedItem?.quantity) }}</b>
-									</v-sheet>
-								</template>
-							</v-text-field>
-						</v-responsive>
-						<v-responsive max-width="200" class="pt-2">
+										<b >{{ useUtil().numberFormat(props.selectedItem?.quantity) }}</b >
+									</v-sheet >
+								</template >
+							</v-text-field >
+						</v-responsive >
+						<v-responsive
+							max-width="200"
+							class="pt-2"
+						>
 							<v-text-field
 								class="font-weight-bold text-indigo-darken-3"
 								active
@@ -274,16 +288,19 @@ onMounted(async () => {
 								@focusin="$event.target.select()"
 							>
 								<template #append>
-									<v-sheet class="text-caption" width="50">
+									<v-sheet
+										class="text-caption"
+										width="50"
+									>
 										{{ $t('give') }}
-										<b>{{ useUtil().numberFormat(props.selectedItem?.weight) }}</b>
-									</v-sheet>
-								</template>
-							</v-text-field>
-						</v-responsive>
-					</div>
-				</template>
-			</v-sheet>
+										<b >{{ useUtil().numberFormat(props.selectedItem?.weight) }}</b >
+									</v-sheet >
+								</template >
+							</v-text-field >
+						</v-responsive >
+					</div >
+				</template >
+			</v-sheet >
 			<v-sheet width="320">
 				
 				<div class="d-flex align-center justify-center">
@@ -294,25 +311,37 @@ onMounted(async () => {
 						:init-view="useImageUrl(submit.photoUrl, 200, 0)"
 						@uploaded="uploadImage"
 					/>
-				</div>
+				</div >
 				<v-card class="my-5">
-					<v-card-title class="bg-indigo-accent-1 text-subtitle-1">{{ $t('stoneStatus') }}</v-card-title>
-					<v-radio-group v-model="submit.stoneStatus" :readonly="!!selectedItem">
-						<v-radio value="stock" :label="$t('stockReduction')"></v-radio>
-						<v-radio value="customer" :label="$t('stoneOfCustomer')"></v-radio>
-						<v-radio value="other" :label="$t('others')"></v-radio>
-					</v-radio-group>
-				</v-card>
-				<div>
+					<v-card-title class="bg-indigo-accent-1 text-subtitle-1">{{ $t('stoneStatus') }}</v-card-title >
+					<v-radio-group
+						v-model="submit.stoneStatus"
+						:readonly="!!selectedItem"
+					>
+						<v-radio
+							value="stock"
+							:label="$t('stockReduction')"
+						></v-radio >
+						<v-radio
+							value="customer"
+							:label="$t('stoneOfCustomer')"
+						></v-radio >
+						<v-radio
+							value="other"
+							:label="$t('others')"
+						></v-radio >
+					</v-radio-group >
+				</v-card >
+				<div >
 					<v-textarea
 						:label="$t('note')"
 						variant="outlined"
 						rows="2"
 						hide-details
 						v-model="submit.note"
-					></v-textarea>
-				</div>
-			</v-sheet>
+					></v-textarea >
+				</div >
+			</v-sheet >
 			<v-card
 				v-if="!isRemaining"
 				min-width="650"
@@ -333,28 +362,41 @@ onMounted(async () => {
 								}
 							}"
 						/>
-						<div>
+						<div >
 							<div class="pa-2 bg-red-lighten-5">
 								<EntryFormSelectJewelry
 									:items="(entryDetails || [])"
 									v-model="submit.jewelryId"
 								/>
-							</div>
-							<v-list width="550" height="400" v-if="items.length == 0">
+							</div >
+							<v-list
+								width="550"
+								height="400"
+								v-if="items.length == 0"
+							>
 								<UtilEmpty
 									:text="$t('noData')"
 								/>
-							</v-list>
-							<v-list width="550" height="400" class="pa-0 overflow-y-auto" v-if="items.length > 0">
+							</v-list >
+							<v-list
+								width="550"
+								height="400"
+								class="pa-0 overflow-y-auto"
+								v-if="items.length > 0"
+							>
 								<v-list-item
 									class="border-b px-2"
 									v-for="(item, index) in items"
 									:key="index"
 								>
-									<v-row dense align="center" justify="space-between">
+									<v-row
+										dense
+										align="center"
+										justify="space-between"
+									>
 										<v-col cols="2">
 											<div class="d-flex flex-row align-center ga-2">
-												<span>{{ index + 1 }}.</span>
+												<span >{{ index + 1 }}.</span >
 												<UtilImage
 													v-if="item.shape"
 													:width="40"
@@ -363,12 +405,14 @@ onMounted(async () => {
 													:border="false"
 													:src="shapeMap[item.shape].avatarUrl"
 												/>
-											</div>
-										</v-col>
-										<v-col>
-									<span class="text-caption"
-									      v-if="item.stoneTypeId">{{ stoneTypeMap[item.stoneTypeId].name }}</span>
-										</v-col>
+											</div >
+										</v-col >
+										<v-col >
+									<span
+										class="text-caption"
+										v-if="item.stoneTypeId"
+									>{{ stoneTypeMap[item.stoneTypeId].name }}</span >
+										</v-col >
 										<v-col
 											class="text-caption"
 											cols="2"
@@ -378,36 +422,48 @@ onMounted(async () => {
 												size="small"
 											>
 												{{ item.length }}
-												<span v-if="!item.isWidthEqual">&nbsp;x{{ item.width }}</span>
+												<span v-if="!item.isWidthEqual">&nbsp;x{{ item.width }}</span >
 												mm
-											</v-chip>
-										</v-col>
-										<v-col cols="2" align="right">
+											</v-chip >
+										</v-col >
+										<v-col
+											cols="2"
+											align="right"
+										>
 											≈
 											<v-chip
 												class=" text-indigo-darken-3"
 												label
 											>
 												{{ item.quantity }} P
-											</v-chip>
-										</v-col>
-										<v-col cols="2" align="right">
+											</v-chip >
+										</v-col >
+										<v-col
+											cols="2"
+											align="right"
+										>
 											<v-chip
 												class=" text-orange-darken-3"
 												label
 											>
 												{{ item.weightCT }} CT
-											</v-chip>
-										</v-col>
-										<v-col cols="2" align="right">
+											</v-chip >
+										</v-col >
+										<v-col
+											cols="2"
+											align="right"
+										>
 											<v-chip
 												class=" text-orange-darken-3"
 												label
 											>
 												{{ item.weightL }} L
-											</v-chip>
-										</v-col>
-										<v-col cols="1" align="right">
+											</v-chip >
+										</v-col >
+										<v-col
+											cols="1"
+											align="right"
+										>
 											<v-btn
 												@click="()=> {
 													remove(index);
@@ -417,39 +473,39 @@ onMounted(async () => {
 												size="small"
 												variant="text"
 											/>
-										</v-col>
-									</v-row>
-								</v-list-item>
-							</v-list>
+										</v-col >
+									</v-row >
+								</v-list-item >
+							</v-list >
 							<div class="pa-4 border-t text-end d-flex flex-row justify-space-between">
-								<div class="font-weight-bold">{{ $t('total') + $t('use') }}:</div>
-								<div>{{ $t('quantity') }}:
+								<div class="font-weight-bold">{{ $t('total') + $t('use') }}:</div >
+								<div >{{ $t('quantity') }}:
 									<strong class="text-indigo-darken-3">
-										{{ total.quantity.value }} P</strong> ,
-									{{ $t('weightCT') }}:
+										{{ total.quantity.value }} P</strong > ,
+									  {{ $t('weightCT') }}:
 									<strong class="text-orange-darken-3">
 										{{ total.weightCT.value }} CT
-									</strong> ,
-									{{ $t('weightL') }}:
+									</strong > ,
+									  {{ $t('weightL') }}:
 									<strong class="text-orange-darken-3">
 										{{ total.weightL.value }} L
-									</strong>
-								</div>
-							</div>
-						</div>
-					</div>
-				</EntryAccessoryStoneItem>
-			</v-card>
-		</v-card-text>
-		<v-divider></v-divider>
-		<v-card-actions>
+									</strong >
+								</div >
+							</div >
+						</div >
+					</div >
+				</EntryAccessoryStoneItem >
+			</v-card >
+		</v-card-text >
+		<v-divider ></v-divider >
+		<v-card-actions >
 			<v-btn
 				:text="$t('close')"
 				variant="text"
 				color="error"
 				@click="emit('close', null)"
-			></v-btn>
-			<v-spacer></v-spacer>
+			></v-btn >
+			<v-spacer ></v-spacer >
 			<v-btn
 				:disabled="validateForm"
 				variant="flat"
@@ -457,11 +513,11 @@ onMounted(async () => {
 				:text="$t('submit')"
 				:loading="loading"
 				@click="onSubmit"
-			></v-btn>
-		</v-card-actions>
-	</v-card>
-</template>
+			></v-btn >
+		</v-card-actions >
+	</v-card >
+</template >
 
 <style scoped>
 
-</style>
+</style >

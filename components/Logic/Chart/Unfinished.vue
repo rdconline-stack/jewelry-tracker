@@ -21,6 +21,7 @@ interface Filter {
 	materialCode: string | null;
 	netLevel: number | null;
 	categoryId: number | null;
+	customerId: number | null;
 }
 
 const filter = shallowRef<Filter>({
@@ -28,7 +29,8 @@ const filter = shallowRef<Filter>({
 	customerGroup: null,
 	materialCode: null,
 	netLevel: null,
-	categoryId: null
+	categoryId: null,
+	customerId: null
 });
 const updateFilter = (newFilter: Partial<Filter>) => {
 	filter.value = {
@@ -114,6 +116,20 @@ const customerGroups = computed(() => {
 		}
 	});
 });
+const customers = computed(() => {
+	return [
+		...new Set(
+			(filterJewelries.value)
+				.map((jw: any) => jw.customerId)
+		)
+	].map(cId => {
+		const count = (filterJewelries.value).filter(jw => jw.customerId === cId).length;
+		return {
+			customerId: cId,
+			count
+		}
+	});
+});
 const materials = computed(() => {
 	return [
 		...new Set(
@@ -134,7 +150,12 @@ const categories = computed(() => {
 	return [
 		...new Set(
 			(unfinished.value?.deadline || [])
-				.map((jw: any) => jw.categoryId)
+				.map((jw: any) => {
+					if (jw.categoryId == null) {
+						console.log(jw)
+					}
+					return jw.categoryId;
+				})
 		)
 	].map(c => {
 		const count = (unfinished.value?.deadline || []).filter(jw => jw.categoryId == c).length;
@@ -389,6 +410,7 @@ const deadlineConfig = computed(() => {
 		:updateFilter="updateFilter"
 		:materials="materials"
 		:categories="categories"
+		:customers="customers"
 		:refresh="refresh"
 		:loading="status == 'pending'"
 	/>
