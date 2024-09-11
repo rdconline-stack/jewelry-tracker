@@ -1,5 +1,6 @@
 {
   "en": {
+    "uploadMore": "upload more",
     "movementWeight": "movement weight",
     "progressQty": "progress qty.",
     "dateType": "date type",
@@ -339,6 +340,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "uploadMore": "បន្ថែមរូបភាព",
     "movementWeight": "បំរែបំរួលទម្ងន់",
     "progressQty": "ចំនួនដំណើរការ",
     "dateType": "ប្រភេទកាលបរិច្ឆេទ",

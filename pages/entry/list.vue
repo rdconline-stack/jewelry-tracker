@@ -234,21 +234,21 @@ const actions: Action[] = [
 			dialog.value = true;
 		}
 	},
-	{
-		title: $t('gem'),
-		icon: 'mdi-diamond',
-		disable: (item: any) => {
-			return item.stage?.toLowerCase() !== 'setting'
-		},
-		onChange(item: any) {
-			navigateTo({
-				name: 'entry-gem-id',
-				params: {
-					id: item.id
-				}
-			})
-		}
-	},
+	// {
+	// 	title: $t('gem'),
+	// 	icon: 'mdi-diamond',
+	// 	disable: (item: any) => {
+	// 		return item.stage?.toLowerCase() !== 'setting'
+	// 	},
+	// 	onChange(item: any) {
+	// 		navigateTo({
+	// 			name: 'entry-gem-id',
+	// 			params: {
+	// 				id: item.id
+	// 			}
+	// 		})
+	// 	}
+	// },
 	{
 		title: $t('delete'),
 		icon: 'mdi-delete-circle-outline',
@@ -469,7 +469,7 @@ const categoryMap = useState<any>('entryCategoryMap');
 			/>
 		</template>
 		<template #item.photoUrls="{value}">
-			<div class="d-flex justify-center pa-1">
+			<div class="d-flex justify-center">
 				<UtilPhotos
 					v-if="value"
 					:src="value"
@@ -533,9 +533,20 @@ const categoryMap = useState<any>('entryCategoryMap');
 				</div>
 				<div class="text-right">
 					<EntryUtilDebris
-						v-if="item.lossRemainingAuditPercent "
+						v-if="!([undefined, null].includes(item.lossRemainingAuditPercent))"
 						:percent="item.lossRemainingAuditPercent"
 					/>
+					<v-chip
+						size="small"
+						color="error"
+						variant="flat"
+						prepend-icon="mdi-alert-circle"
+						class="text-caption"
+						text="គ្មានកំទេច"
+						v-else
+					>
+					
+					</v-chip>
 				</div>
 			</v-sheet>
 		</template>

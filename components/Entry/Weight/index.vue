@@ -147,7 +147,7 @@ const categoryMap = useState<any>('entryCategoryMap');
 			</v-col>
 		</v-row>
 		<v-alert
-			color="indigo"
+			:color="item.weightLoss > 0 ? 'indigo' : 'error' "
 			border="start"
 			variant="tonal"
 			density="compact"

@@ -284,16 +284,6 @@ const setEditData = () => {
 					:item="entryFormData"
 					@close="dialog=false"
 				>
-					<template #action>
-						<v-btn
-							variant="flat"
-							color="indigo"
-							prepend-icon="mdi-note-edit-outline"
-							@click="saveEditingData"
-						>
-							{{ $t('edit') }}
-						</v-btn>
-					</template>
 				</EntryFormUpdateInfo>
 			</v-dialog>
 		</v-card>

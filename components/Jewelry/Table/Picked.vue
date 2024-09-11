@@ -143,7 +143,7 @@ const totalWeightJeweller = computed(() => {
 		<template #item.note="{item}">
 			<div class="d-flex align-center">
 				<UtilNoteView
-					:note="item.note?.description"
+					:note="item.note?.description || ''"
 					:width="100"
 				/>
 			</div>

@@ -9,6 +9,8 @@ import {UseClipboard} from '@vueuse/components'
 import {reasons} from "~/types/reason";
 import {EntryNote, EntryReturn, UtilAskToDelete, UtilFreezeItem} from "#components";
 
+const {push} = useRouter()
+const routeState = useState('routeEntryState')
 const itemsPerPage = ref(25);
 const filter = ref<any>();
 const serverPagination = ref<any>({});
@@ -292,7 +294,17 @@ const durationDate = (status: string, item: any) => {
 			return useUtil().calculateDuration(new Date(item.updatedAt), new Date()).displayDate.value;
 	}
 }
-
+const routeToEntry = (number: string) => {
+	push({
+		name: 'entry-list',
+		query: {
+			entryNumber: number,
+			status: null
+		}
+		
+	})
+	routeState.value = 'list'
+}
 
 </script>
 
@@ -428,13 +440,13 @@ const durationDate = (status: string, item: any) => {
 		</template>
 		<template #item.entryInfo="{item}">
 			<div class="d-flex flex-column ga-2">
-				<div>
+				<div class="d-flex flex-row ga-2">
 					{{ $t('entryNumber') }}៖
-					<a
-						href="#"
-						@click="$emit('viewEntry', item.entryNumber)"
+					<div
+						@click="routeToEntry(item.entryNumber)"
 						class="font-weight-bold"
-					>{{ item.entryNumber }}</a>
+					>{{ item.entryNumber }}
+					</div>
 				</div>
 				<div>{{ $t('entryType') }}៖
 					<LogicEntryCategory

@@ -163,9 +163,10 @@ onMounted(() => {
 								</v-icon>
 							</template>
 						</v-list-item>
+						<v-divider class="border-dashed my-3"></v-divider>
 						<v-list-item
-							class="text-body-2 font-weight-bold border-b"
-							to="/entry/add-fast"
+							class="text-body-2 font-weight-bold border-t bg-deep-orange-accent-1"
+							to="/entry-add-fast"
 						>
 							<template #prepend>
 								{{ $t('fastEntry') }}

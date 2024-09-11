@@ -7,17 +7,21 @@ import imageCompression from 'browser-image-compression';
 const prop = withDefaults(defineProps<{
 	initUrls: string;
 }>(), {});
-
+const emit = defineEmits<{
+	(e: 'uploaded', photoUrls: string[]): void
+}>()
 const filePicker = ref<any>();
 const isSelecting = ref(false);
 const uploadingImages = ref<any[]>([]);
 
-const previewUrls = computed(() => prop.initUrls.split(';'));
-
-
+const previewUrls = ref<string[]>([]);
 const onRemove = (i: number) => {
-	uploadingImages.value.splice(i, 1)
+	previewUrls.value.splice(i, 1)
+	emit('uploaded', previewUrls.value)
+	
 };
+
+
 const handleFileImport = () => {
 	window.addEventListener("focus", () => {
 		isSelecting.value = false;
@@ -62,6 +66,8 @@ const onFileChanged = async (e: any) => {
 	);
 	uploadImageAsMulti(uploadingImages.value);
 };
+
+
 const uploadImageAsMulti = (images: any[]) => {
 	images.forEach(img => {
 		if (!img.uploadedUrl) {
@@ -69,22 +75,20 @@ const uploadImageAsMulti = (images: any[]) => {
 			useUploader()
 				.upload(img.formData)
 				.then(url => {
+					previewUrls.value.push(url);
+					emit('uploaded', previewUrls.value)
 					img.uploadedUrl = url;
 					img.uploadingValue = 100;
 					img.uploading = false;
 				});
 		}
 	});
+	
 }
+
 onMounted(() => {
-	previewUrls.value.forEach(e => {
-		uploadingImages.value.push({
-			uploadingValue: 100,
-			uploading: false,
-			preview: e,
-			formData: {}
-		})
-	})
+	previewUrls.value = prop.initUrls.split(';');
+	emit('uploaded', previewUrls.value)
 })
 
 </script>
@@ -94,6 +98,7 @@ onMounted(() => {
 	<slot
 		:pick="handleFileImport"
 		:views="previewUrls"
+		:remove="onRemove"
 	/>
 	<input
 		ref="filePicker"
