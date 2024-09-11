@@ -189,11 +189,12 @@ onMounted(() => {
 		<div class="d-flex flex-row align-center justify-space-between pa-2">
 			<v-btn-toggle
 				v-model="date"
-				color="deep-purple-accent-3"
+				color="primary"
 				rounded="3"
 				divided
 				group
 				border
+				mandatory
 				@update:model-value="updateDateRange"
 			>
 				<template v-for="d in dates">

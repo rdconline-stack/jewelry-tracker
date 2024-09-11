@@ -8,7 +8,7 @@ import {Bar, Radar} from "vue-chartjs";
 
 <template >
 	<LogicChartUnfinished
-		#="{radar, deadlinebar, refresh, activeCounts, filter, updateFilter, customerGroups, materials, categories, loading}"
+		#="{radar, deadlinebar, refresh, activeCounts, filter, updateFilter, customerGroups, materials, categories, customers, loading}"
 		@point-click="(e) => {
 								console.log(e)
 							}"
@@ -37,24 +37,76 @@ import {Bar, Radar} from "vue-chartjs";
 				</v-btn-toggle >
 			</template >
 			<template #header-right>
-				<v-btn-toggle
-					:model-value="filter.customerGroup"
-					color="primary"
-					variant="tonal"
-					density="compact"
-					mandatory
-					@update:model-value="updateFilter({customerGroup: $event})"
+				<v-sheet width="200">
+					<v-select
+						:items="customerGroups"
+						item-value="group"
+						item-title="title"
+						density="compact"
+						variant="outlined"
+						hide-details
+						:label="$t('customerGroup')"
+						:model-value="filter.customerGroup"
+						@update:model-value="updateFilter({customerGroup: $event, customerId: null})"
+						clearable
+					>
+						<template #item="{item, props}">
+							<v-list-item
+								v-bind="props"
+								:value="item.value"
+								:title="item.title"
+							></v-list-item >
+						</template >
+						<template #selection="{item}">
+							{{ item.title }}
+						</template >
+					</v-select >
+				</v-sheet >
+				<v-sheet
+					width="250"
+					class="px-2"
 				>
-					<v-btn
-						:value="null"
-					>{{ $t('all') }}
-					</v-btn >
-					<v-btn
-						:value="g.group"
-						v-for="g in customerGroups"
-					>{{ g.title }}
-					</v-btn >
-				</v-btn-toggle >
+					<v-select
+						:items="customers"
+						item-value="customerId"
+						item-title="count"
+						density="compact"
+						variant="outlined"
+						hide-details
+						:label="$t('customer')"
+						:disabled="!filter.customerGroup"
+						:model-value="filter.customerId"
+						@update:model-value="updateFilter({customerId: $event})"
+						clearable
+					>
+						<template #item="{item, props}">
+							<v-list-item
+								v-bind="props"
+								:value="item.value"
+							>
+								<template #title>
+									<LogicCustomer
+										#="{customerName}"
+										:id="item.value"
+									>
+										{{ customerName }}
+									</LogicCustomer >
+								</template >
+								<template #append>
+									{{ item.title }}
+								</template >
+							</v-list-item >
+						</template >
+						<template #selection="{item}">
+							<LogicCustomer
+								#="{customerName}"
+								:id="item.value"
+							>
+								{{ customerName }}
+							</LogicCustomer >
+						</template >
+					</v-select >
+				</v-sheet >
 			</template >
 			<template #default>
 				<v-row
@@ -116,31 +168,48 @@ import {Bar, Radar} from "vue-chartjs";
 						</v-btn >
 					</v-btn-toggle >
 					<v-spacer ></v-spacer >
-					<v-btn-toggle
-						:model-value="filter.categoryId"
-						color="primary"
-						density="compact"
-						variant="tonal"
-						mandatory
-						@update:model-value="updateFilter({categoryId: $event})"
-					>
-						<v-btn
-							:value="null"
-						>{{ $t('all') }}
-						</v-btn >
-						<v-btn
-							:value="c.categoryId"
-							v-for="c in categories"
-							:key="`c${c.categoryId}`"
+					<v-sheet width="250">
+						<v-select
+							density="compact"
+							color="primary"
+							variant="outlined"
+							hide-details
+							:label="$t('category')"
+							:items="categories"
+							item-value="categoryId"
+							item-title="count"
+							:model-value="filter.categoryId"
+							@update:model-value="updateFilter({categoryId: $event})"
+							clearable
 						>
-							<LogicJewelryCategory
-								:id="c.categoryId"
-								#="{description}"
-							>
-								{{ description }} ({{ c.count }})
-							</LogicJewelryCategory >
-						</v-btn >
-					</v-btn-toggle >
+							<template #item="{item, props}">
+								<v-list-item
+									v-bind="props"
+									:value="item.value"
+								>
+									<template #title>
+										<LogicJewelryCategory
+											#="{title}"
+											:id="item.value"
+										>
+											{{ title }}
+										</LogicJewelryCategory >
+									</template >
+									<template #append>
+										{{ item.title }}
+									</template >
+								</v-list-item >
+							</template >
+							<template #selection="{item}">
+								<LogicJewelryCategory
+									#="{title}"
+									:id="item.value"
+								>
+									{{ title }}
+								</LogicJewelryCategory >
+							</template >
+						</v-select >
+					</v-sheet >
 				</v-sheet >
 			</template >
 		</ReportChartRefresh >
