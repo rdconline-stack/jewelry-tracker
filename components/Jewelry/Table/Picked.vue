@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import {useSum} from "@vueuse/math";
 import type {Ref} from "vue";
 
@@ -50,12 +53,12 @@ const totalWeightJeweller = computed(() => {
 		class="fill-height"
 		hover
 		:headers="headers"
-		:height="$vuetify.display.height - (minusHeight || 180)"
+		:height="$vuetify.display.height - (minusHeight || 175)"
 		:items="<any[]>entryDetails || []"
 	>
 		<template #headers></template>
 		<template #top>
-			<div class="pa-3 bg-indigo-lighten-4 d-flex flex-row justify-space-between align-center pr-5">
+			<div class="pa-3 bg-indigo-lighten-4 d-flex flex-row justify-space-between align-center pr-5 ga-2">
 				<v-badge
 					:content="entryDetails?.length"
 					color="primary"
@@ -70,13 +73,25 @@ const totalWeightJeweller = computed(() => {
 				/>
 				<v-spacer></v-spacer>
 				<div>{{ $t('weightTotal') }}៖
-					<v-chip label class="font-weight-bold">{{ totalSum }}</v-chip>
+					<v-chip
+						label
+						class="font-weight-bold"
+					>{{ totalSum }}
+					</v-chip>
 				</div>
 				<div>{{ $t('weightJeweller') }}៖
-					<v-chip label class="font-weight-bold">{{ totalWeightJeweller }}</v-chip>
+					<v-chip
+						label
+						class="font-weight-bold"
+					>{{ totalWeightJeweller }}
+					</v-chip>
 				</div>
 				<div>{{ $t('weightSpare') }}៖
-					<v-chip label class="font-weight-bold">{{ totalWeightSpare }}</v-chip>
+					<v-chip
+						label
+						class="font-weight-bold"
+					>{{ totalWeightSpare }}
+					</v-chip>
 				</div>
 			</div>
 			<v-divider></v-divider>
@@ -88,7 +103,10 @@ const totalWeightJeweller = computed(() => {
 			<v-sheet width="180">
 				<strong>{{ item.jewelryCode }}</strong>
 				<br>
-				<LogicCustomer :id="item.customerId" v-slot="{group, customerName}">
+				<LogicCustomer
+					:id="item.customerId"
+					v-slot="{group, customerName}"
+				>
 					<span>{{ group }} - {{ customerName }}</span>
 				</LogicCustomer>
 			</v-sheet>
@@ -97,7 +115,7 @@ const totalWeightJeweller = computed(() => {
 				:code="item.materialCode"
 				:level="item.netLevel"
 			/>
-
+		
 		</template>
 		<template #item.photo="{item}">
 			<div class="d-flex flex-row justify-center">
@@ -112,23 +130,29 @@ const totalWeightJeweller = computed(() => {
 		<template #item.weight="{item}">
 			<v-sheet width="90">
 				<div class="d-flex justify-space-between">ដើម៖ <span
-					class="text-indigo font-weight-bold">{{ parseFloat(item.weightInit).toFixed(0) }}</span></div>
-				<div class="d-flex justify-space-between">ឲ្យជាង៖ <b>{{ parseFloat(item.weightJeweller).toFixed(0) }}</b></div>
+					class="text-indigo font-weight-bold"
+				>{{ parseFloat(item.weightInit).toFixed(0) }}</span></div>
+				<div class="d-flex justify-space-between">ឲ្យជាង៖ <b>{{
+						parseFloat(item.weightJeweller).toFixed(0)
+					}}</b></div>
 				<div class="d-flex justify-space-between">*សល់៖ <b class="text-error">{{
-                        parseFloat(item.weightSpare).toFixed(0)
+						parseFloat(item.weightSpare).toFixed(0)
 					}}</b></div>
 			</v-sheet>
 		</template>
 		<template #item.note="{item}">
 			<div class="d-flex align-center">
 				<UtilNoteView
-					:note="item.note?.description"
-					:width="120"
+					:note="item.note?.description || ''"
+					:width="100"
 				/>
 			</div>
 		</template>
 		<template #item.action="{item, index}">
-			<slot name="action" :item="item">
+			<slot
+				name="action"
+				:item="item"
+			>
 				<v-btn
 					icon="mdi-close-circle-outline"
 					variant="text"

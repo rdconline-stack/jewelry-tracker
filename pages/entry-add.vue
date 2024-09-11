@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import EntryFormPickJewelry from '~/components/Entry/Form/PickJewelry.vue'
 
 definePageMeta({
@@ -132,7 +135,12 @@ onUpdated(() => {
 						</template>
 					</JewelryTableAvailable>
 				</div>
-				<v-sheet width="800" border class="ml-0 ma-2" rounded>
+				<v-sheet
+					width="800"
+					border
+					class="ml-0 ma-2"
+					rounded
+				>
 					<JewelryTablePicked
 						:minus-height="190"
 						@edit="onPickItem(entryDetails[$event], $event)"
@@ -148,7 +156,10 @@ onUpdated(() => {
 										hide-details
 									/>
 								</v-sheet>
-								<v-sheet rounded class="flex-fill">
+								<v-sheet
+									rounded
+									class="flex-fill"
+								>
 									<v-btn
 										height="45"
 										block

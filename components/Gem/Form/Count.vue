@@ -15,7 +15,20 @@ const dialog = ref(false);
 const counted = ref<any>();
 const shapeMap = useState<any>('shapeMap');
 const response = ref<'found' | 'abandon' | undefined>(undefined);
-const resource = ref(['stock', 'customer', 'unknown']);
+const resource = ref([
+	{
+		title: 'ស្តុក',
+		value: 'stock'
+	},
+	{
+		title: 'អតិថិជន',
+		value: 'customer'
+	}
+	, {
+		title: 'Unknown',
+		value: 'unknown'
+	}
+]);
 const stoneTypes = useState<any[]>('stoneTypes');
 const submitData = ref<CountedItem>({
 	photoUrl: null,
@@ -30,13 +43,18 @@ const submitData = ref<CountedItem>({
 	countedWeightCT: null,
 	countedWeightL: null
 });
-const activeDialog = () => {
-	dialog.value = true;
-}
+
 const sizeCharts = useState<any[]>('sizeChart');
 const foundStoneObject = ref<any>();
 const refQuantity = ref();
 const msgError = ref<string>();
+const iconError = ref<'mdi-information-slab-circle-outline' | 'mdi-folder-alert-outline' | 'mdi-stack-overflow'>()
+const activeDialog = () => {
+	dialog.value = true;
+};
+const uploadImg = (event: any) => {
+	submitData.value.photoUrl = event;
+}
 const updateStoneType = (stoneTypeId: number) => {
 	let filterFind = sizeCharts.value;
 	filterFind = filterFind.filter((e: any) => e.shapeName === submitData.value.shape);
@@ -94,18 +112,22 @@ const updateCountedWeightL = () => {
 const validateSubmit = computed(() => {
 	if (Number(submitData.value?.countedQuantity) > (submitData.value.quantity - Number(prop.item.currentQuantity))) {
 		msgError.value = 'លើសតម្រូវការ'
+		iconError.value = 'mdi-stack-overflow'
 		return true
 	}
 	if (!submitData.value.stoneTypeId) {
-		msgError.value = 'រើសប្រភេទត្បូង'
+		msgError.value = 'រើសប្រភេទត្បូង';
+		iconError.value = 'mdi-information-slab-circle-outline'
 		return true
 	}
 	if (Number(submitData.value?.countedQuantity) < 1) {
 		msgError.value = 'យ៉ាងហោច១គ្រាប់'
+		iconError.value = 'mdi-folder-alert-outline'
 		return true
 	}
 	if (!submitData.value.resource) {
-		msgError.value = 'រើសប្រភព'
+		msgError.value = 'រើសប្រភព';
+		iconError.value = 'mdi-folder-alert-outline'
 		return true
 	}
 	return false
@@ -113,6 +135,8 @@ const validateSubmit = computed(() => {
 const inputIntoSet = () => {
 	emit('close', submitData.value);
 	dialog.value = false
+	submitData.value.photoUrl = null;
+	submitData.value.resource = null
 }
 </script>
 
@@ -204,7 +228,16 @@ const inputIntoSet = () => {
 								v-model="submitData.countedQuantity"
 								@update:model-value="updateCountedQuantity"
 								@focusin="$event.target.select()"
-							/>
+							>
+								<template #details>
+									<div class="pa-0">ខ្វះ៖ <b
+										class="text-error"
+										v-if="item.currentQuantity"
+									>{{
+											item.quantity - (item.currentQuantity || 0)
+										}}</b></div>
+								</template>
+							</v-text-field>
 						</v-col>
 						<v-col>
 							<v-text-field
@@ -273,9 +306,7 @@ const inputIntoSet = () => {
 					</v-alert>
 					<UtilViewUpload
 						:crop="true"
-						@uploaded="args => {
-							submitData.photoUrl=args
-						}"
+						@uploaded="uploadImg"
 					/>
 					<v-alert
 						variant="tonal"
@@ -283,7 +314,7 @@ const inputIntoSet = () => {
 						type="error"
 						v-if="validateSubmit"
 						border="end"
-						icon="mdi-alert-outline"
+						:icon="iconError"
 					>{{ msgError }}
 					</v-alert>
 				</div>
