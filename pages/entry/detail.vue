@@ -442,11 +442,15 @@ const routeToEntry = (number: string) => {
 			<div class="d-flex flex-column ga-2">
 				<div class="d-flex flex-row ga-2">
 					{{ $t('entryNumber') }}៖
-					<div
-						@click="routeToEntry(item.entryNumber)"
-						class="font-weight-bold"
-					>{{ item.entryNumber }}
-					</div>
+					<v-hover #="{props, isHovering}">
+						<div
+							v-bind="props"
+							:class="{'text-decoration-underline text-indigo cursor-pointer': isHovering}"
+							@click="routeToEntry(item.entryNumber)"
+							class="font-weight-bold"
+						>{{ item.entryNumber }}
+						</div>
+					</v-hover>
 				</div>
 				<div>{{ $t('entryType') }}៖
 					<LogicEntryCategory
