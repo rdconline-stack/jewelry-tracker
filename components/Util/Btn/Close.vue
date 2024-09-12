@@ -2,6 +2,9 @@
 	setup
 	lang="ts"
 >
+withDefaults(defineProps<{
+	text?: string
+}>(), {text: $t('close')})
 const emit = defineEmits<{
 	(e: 'close'): void
 }>()
@@ -9,7 +12,8 @@ const emit = defineEmits<{
 
 <template>
 	<v-btn
-		:text="$t('close')"
+		color="primary"
+		:text
 		@click="emit('close')"
 	></v-btn>
 </template>
