@@ -129,14 +129,17 @@ watchEffect(() => {
 						reverse
 						v-model="item.weightJeweller"
 					></v-text-field>
-					<v-alert
-						v-if="item.complements.length > 0"
-						border="end"
-						color="error"
-						variant="tonal"
-						icon="mdi-alert"
-						:text="$t('haveComplements')"
-					/>
+					<div>
+						<v-alert
+							density="compact"
+							v-if="item.complements.length > 0"
+							border="end"
+							color="error"
+							variant="tonal"
+							icon="mdi-alert"
+							:text="$t('haveComplements')"
+						/>
+					</div>
 					<LogicEntryCategory
 						:id="item?.entryCategoryId"
 						#="{isWeightShellUpdate, isPhotoRequired}"
