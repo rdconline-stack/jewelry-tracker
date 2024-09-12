@@ -148,7 +148,7 @@ watch(editingData, value => {
 						></v-checkbox >
 						<v-checkbox
 							:label="$t('isAudit')"
-							v-model="editingData.isMaterialStrict"
+							v-model="editingData.isAudit"
 						></v-checkbox >
 						<v-checkbox
 							:label="$t('photoRequired')"
