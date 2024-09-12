@@ -36,7 +36,7 @@ const categoryMap = useState<any>('entryCategoryMap');
 				)
 			</div>
 			<div
-				v-if="item.weightUpdate"
+				v-if="item.status === 'finished'"
 				class="d-flex flex-row align-center justify-space-between text-caption ga-4"
 			>
 				<span>បំរែបំរួលទម្ងន់៖</span>
@@ -56,13 +56,13 @@ const categoryMap = useState<any>('entryCategoryMap');
 			<div class="d-flex flex-row align-center justify-space-between">សរុបទទួល៖
 				
 				<v-chip
-					v-if="item.weightUpdate"
+					v-if="item.status=== 'finished'"
 					size="small"
 					class="text-indigo-accent-4 font-weight-bold"
 				>{{ item.weightUpdate }}
 				</v-chip>
 				<v-chip
-					v-if="!item.weightUpdate"
+					v-else
 					size="small"
 					color="error"
 					text="មិនទាន់ទទួល"

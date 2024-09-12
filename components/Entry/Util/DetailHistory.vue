@@ -4,74 +4,200 @@
 >
 const prop = defineProps<{
 	jewelryId: number;
+	height: number;
 }>();
-const resource = ref({
-	castNumber: 45,
-	weight: 372,
-	createdAt: new Date('2024-08-25').toString(),
+const resource = ref<any>()
+const records = ref<any[]>([]);
+const loading = ref(false);
+const fetchData = async () => {
+	loading.value = true
+	const data = await useJewelry().historyById(prop.jewelryId);
+	if (data) {
+		resource.value = data.cast
+		records.value = data.entries
+	}
+	loading.value = false
+}
+onMounted(() => {
+	fetchData();
 })
-const records = ref<{}[]>([])
 </script>
 
 <template>
 	<v-sheet
-		min-width="120"
+		min-width="480"
 		border
 		rounded
-		class="border-dashed pt-5 pr-5"
+		:height
+		class="border-dashed pr-5 overflow-y-auto"
 	>
-		<v-timeline
-			dot-color="white"
-			density="comfortable"
-			align="start"
-			truncate-line="start"
-			side="end"
-			fill-dot
-		>
-			<v-timeline-item
-				rounded
-				min-height="70"
-				icon="mdi-printer"
+		<div
+			v-if="loading"
+			class="text-center"
+		>loading
+		</div>
+		<div v-else>
+			<v-timeline
+				
 				dot-color="white"
-				size="small"
+				density="comfortable"
+				
+				align="start"
+				side="end"
+				fill-dot
 			>
-				<div class="d-flex">
-					<strong class="me-4">12pm</strong>
-					<div>
-						<strong>Lunch break</strong>
-					</div>
-				</div>
-			</v-timeline-item>
-			
-			<LogicEntryCategory
-				:id="2"
-				#="{color, icon, title}"
-			>
+				<!--<editor-fold desc="Resource">-->
 				<v-timeline-item
+					v-if="resource"
+					rounded
+					min-height="100"
+					icon="mdi-printer"
 					size="small"
 				>
+					<template #opposite>
+						<div class="d-flex flex-column align-start ml-5 text-caption">
+							<v-chip
+								variant="flat"
+								color="purple"
+								class="font-weight-bold"
+								size="small"
+							>{{ resource.remark }}
+							</v-chip>
+							#{{ resource.entryNumber }}
+						</div>
+					</template>
 					<template #icon>
 						<v-icon
-							:color
-							:icon
+							size="35"
+							color="purple"
+							icon="mdi-fire"
 						/>
 					</template>
-					
 					<div class="d-flex">
 						<v-sheet
-							min-width="100"
+							width="100"
 							class="me-4"
-						>5pm
+						>
+							<UtilDateView
+								:date="resource.updatedAt"
+								format="DD/MM/YYYY hh:mm A"
+							/>
 						</v-sheet>
-						<div>
-							<strong>{{ title }}</strong>
-						</div>
+						<v-sheet
+							min-width="100"
+							class="d-flex flex-column ga-1"
+						>
+							<strong>{{ $t('cast') }}</strong>
+							<div>{{ $t('weight') + $t('cut') }}៖
+								<v-chip
+									size="small"
+									class="font-weight-bold text-purple "
+								>{{ resource.weightResult }}
+								</v-chip>
+							</div>
+						</v-sheet>
 					</div>
-				
 				</v-timeline-item>
-			</LogicEntryCategory>
-		
-		</v-timeline>
+				<!--</editor-fold>-->
+				
+				<LogicEntryCategory
+					v-for="record in records"
+					:id="record.categoryId"
+					#="{color, icon, title}"
+				>
+					<!--<editor-fold desc="Give">-->
+					<v-timeline-item
+						size="small"
+					>
+						<template #opposite>
+							<div class="d-flex flex-column align-start ml-5 text-caption">
+								#{{ record.entryNumber }}
+							</div>
+						</template>
+						<template #icon>
+							<v-icon
+								size="25"
+								color="warning"
+								icon="mdi-arrow-right-circle-outline"
+							/>
+						</template>
+						<div class="d-flex">
+							<v-sheet
+								width="100"
+								class="me-4"
+							>
+								<UtilDateView
+									:show-time-ago="false"
+									:date="record.createdAt"
+									format="DD/MM/YYYY hh:mm A"
+								/>
+							</v-sheet>
+							<v-sheet
+								width="140"
+								class="d-flex flex-column ga-1"
+							>
+								<div
+									:class="`text-${color}`"
+									class="d-flex flex-row ga-2"
+								><strong>{{ $t(title) }}</strong>
+									<v-icon
+										size="20"
+										:icon
+									/>
+								</div>
+								<div class="d-flex flex-row justify-space-between">{{ $t('weight') + $t('give') }}៖
+									<v-chip
+										color="warning"
+										size="small"
+										class="font-weight-bold text-indigo "
+									>{{ record.weightJeweller }}
+									</v-chip>
+								</div>
+							</v-sheet>
+						</div>
+					</v-timeline-item>
+					<!--			</editor-fold>-->
+					<!--			<editor-fold desc="Return">-->
+					
+					<v-timeline-item v-if="record.status === 'finished'">
+						<template #icon>
+							<v-icon
+								size="25"
+								color="success"
+								icon="mdi-arrow-left-circle-outline"
+							/>
+						</template>
+						<div class="d-flex">
+							<v-sheet
+								width="100"
+								class="me-4"
+							>
+								<UtilDateView
+									:show-time-ago="false"
+									:date="record.updatedAt"
+									format="DD/MM/YYYY hh:mm A"
+								/>
+							</v-sheet>
+							<v-sheet
+								min-width="140"
+								class="d-flex flex-column ga-1"
+							>
+								<div class="d-flex flex-row justify-space-between">{{ $t('weight') + $t('return') }}៖
+									<v-chip
+										color="success"
+										size="small"
+										class="font-weight-bold text-indigo "
+									>{{ record.weightUpdate }}
+									</v-chip>
+								</div>
+							</v-sheet>
+						</div>
+					</v-timeline-item>
+					<!--			</editor-fold>-->
+				</LogicEntryCategory>
+			
+			</v-timeline>
+		</div>
 	</v-sheet>
 </template>
 
