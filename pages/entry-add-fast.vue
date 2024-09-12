@@ -2,6 +2,8 @@
 	setup
 	lang="ts"
 >
+import {PrintEntry} from "#components";
+
 definePageMeta({
 	layout: false,
 })
@@ -30,6 +32,16 @@ const pickDialog = ref(false);
 
 const loading = ref(false);
 
+
+const dialog = ref(false);
+const entryObj = ref<any>({})
+const componentDynamic = shallowRef();
+const eventAndProp = shallowRef({
+	prop: {},
+	event: {}
+})
+
+
 const pickingItem = ref<any>({
 	infoItem: {},
 	id: null,
@@ -53,15 +65,35 @@ const onPickItem = (item: any) => {
 	entryDetails.value.push(pickingItem.value);
 	pickDialog.value = true;
 }
+
+const form = ref<boolean>();
 const weightRules = [
 	(value: number) => !!value || 'ត្រូវការបញ្ចូលទម្ងន់!⚠',
 	(value: number) => value >= 0 || `ទម្ងន់មិនអាចតូចជាង ០ ⚠`
 ];
+
+
+const viewPrint = () => {
+	eventAndProp.value = {
+		prop: {
+			item: entryObj.value
+		},
+		event: {
+			close: () => {
+				dialog.value = false
+			}
+		}
+	}
+	componentDynamic.value = PrintEntry;
+	dialog.value = true
+}
+
 const onWeightUpdateChange = (weightUpdate: number, isWeightShellUpdate: boolean) => {
 	if (isWeightShellUpdate) {
 		pickingItem.value.weightShellUpdate = weightUpdate;
 	}
-}
+};
+
 const onSubmit = async () => {
 	loading.value = true;
 	const submitData = {
@@ -86,19 +118,18 @@ const onSubmit = async () => {
 		]
 	};
 	const res = await useEntry().add(submitData);
-	loading.value = false
 	if (res) {
 		pickDialog.value = false;
 		availableRef.value.onFetchData({});
-		await push({
-			name: 'entry-list',
-			query: {
-				entryNumber: res.entryNumber,
-				status: null
-			}
-		})
+		entryObj.value = await useEntry().findById({entryId: res.id});
+		if (entryObj.value) {
+			viewPrint();
+		}
 	}
+	loading.value = false
 }
+
+
 onMounted(() => {
 	useEntryCategory().list();
 })
@@ -133,7 +164,10 @@ onUpdated(() => {
 						width="400"
 						class="bg-transparent"
 					>
-						<LogicEntryCategory #="{categories}">
+						<LogicEntryCategory
+							:is-fast="true"
+							#="{categories}"
+						>
 							<v-select
 								variant="filled"
 								density="comfortable"
@@ -196,113 +230,165 @@ onUpdated(() => {
 		v-model="pickDialog"
 		no-click-animation
 	>
-		<v-card>
-			<v-card-title>{{ pickingItem?.infoItem?.code }}</v-card-title>
-			<div
-				class="pa-5"
-				v-if="entryFormData.categoryId"
-			>
-				<div class="d-flex justify-space-between ga-2">
-					<v-sheet width="300">
-						<v-text-field
-							style="width: 100%"
-							variant="filled"
-							:label="$t('weightJeweller')"
-							class="font-weight-bold text-body-1"
-							readonly
-							:model-value="pickingItem.weightInit"
-						></v-text-field>
-						<v-textarea
-							v-model="entryFormData.remark"
-							:label="$t('remark')"
-							rows="2"
+		<LogicEntryCategory
+			:id="entryFormData.categoryId"
+			#="{isWeightShellUpdate, isPhotoRequired, color, icon, title }"
+		>
+			<v-form v-model="form">
+				<v-card>
+					<v-card-title
+						:class="['text-body-2  d-flex flex-row align-center ga-3', `bg-${color}-darken-1`]"
+					>
+						<div class="d-flex flex-row">
+							<div>បញ្ជីរហ័ស</div>
+							<div>{{ title }}</div>
+							<v-icon :icon/>
+						</div>
+						<div>រហ័សសម្រាប់៖</div>
+						<v-spacer/>
+						<v-chip
+							density="compact"
+							variant="flat"
+						>{{ pickingItem?.infoItem?.code }}
+						</v-chip>
+					</v-card-title>
+					<v-divider/>
+					<v-card-text
+						class="pa-3"
+						v-if="entryFormData.categoryId"
+					>
+						<div class="d-flex ga-2 ">
+							<v-sheet
+								width="200"
+								class="d-block"
+							>
+								<v-text-field
+									style="width: 100%"
+									variant="filled"
+									:label="$t('weightJeweller')"
+									class="font-weight-bold text-body-1"
+									readonly
+									:model-value="pickingItem.weightInit"
+								></v-text-field>
+								<v-textarea
+									v-model="entryFormData.remark"
+									:label="$t('remark')"
+									rows="2"
+									density="comfortable"
+									variant="outlined"
+									hide-details
+								/>
+							</v-sheet>
+							<UtilImage
+								:dialog="true"
+								:src="pickingItem?.infoItem?.avatarUrl"
+								:width="200"
+								:height="150"
+							/>
+						</div>
+						<v-sheet
+							class="d-flex flex-row  ga-2"
+						>
+							<v-responsive
+								width="120"
+								class="pt-5"
+							>
+								<v-text-field
+									:label="$t('weightReturnFromJeweller')"
+									class="font-weight-bold"
+									reverse
+									variant="outlined"
+									type="number"
+									hide-spin-buttons
+									@focusin="$event.target.select()"
+									:rules="weightRules"
+									v-model="pickingItem.weightUpdate"
+									@update:model-value="onWeightUpdateChange($event, isWeightShellUpdate)"
+								>
+								</v-text-field>
+							</v-responsive>
+							<v-responsive
+								width="120"
+								class="pt-5"
+							>
+								<v-text-field
+									:label="$t('netWeight')"
+									class="font-weight-bold"
+									reverse
+									variant="outlined"
+									type="number"
+									hide-spin-buttons
+									@focusin="$event.target.select()"
+									:rules="weightRules"
+									v-model="pickingItem.weightShellUpdate"
+								>
+								</v-text-field>
+							</v-responsive>
+						
+						</v-sheet>
+						
+						<div class="my-2">
+							<UtilPickStaff
+								class="mb-3 "
+								variant="multi"
+								:label="$t('jewellerPicked')"
+								@clear="entryFormData.jewellerIds = null"
+							>
+								<!--                    @selected="updateSelectJewellers"-->
+								<!--                    <template #info="{item}">-->
+								<!--                        <div v-if="mapCountEntry[item.id]>0">-->
+								<!--                            <v-icon>mdi-note-alert</v-icon>-->
+								<!--                            <span class="font-weight-bold"> x {{ mapCountEntry[item.id] }}</span>-->
+								<!--                        </div>-->
+								<!--                    </template>-->
+							</UtilPickStaff>
+						</div>
+						<v-divider></v-divider>
+						<v-alert
+							icon="mdi-image-area-close"
+							v-if="isPhotoRequired"
+							class="my-4"
 							density="comfortable"
-							variant="outlined"
-							hide-details
+							border="end"
+							variant="tonal"
+							color="error"
+							text="ទាមទាររូបភាព!"
 						/>
-					</v-sheet>
-					<UtilImage
-						:dialog="true"
-						:src="pickingItem?.infoItem?.avatarUrl"
-						:width="200"
-						:height="150"
-					/>
-				</div>
-				<LogicEntryCategory
-					:id="entryFormData.categoryId"
-					#="{isWeightShellUpdate}"
-				>
-					<div class="d-flex justify-space-between ga-5 pt-5">
-						<v-text-field
-							:label="$t('weightReturnFromJeweller')"
-							class="font-weight-bold"
-							reverse
-							variant="outlined"
-							type="number"
-							hide-spin-buttons
-							@focusin="$event.target.select()"
-							:rules="weightRules"
-							v-model="pickingItem.weightUpdate"
-							@update:model-value="onWeightUpdateChange($event, isWeightShellUpdate)"
-						>
-						</v-text-field>
-						<v-text-field
-							:label="$t('netWeight')"
-							class="font-weight-bold"
-							reverse
-							variant="outlined"
-							type="number"
-							hide-spin-buttons
-							@focusin="$event.target.select()"
-							:rules="weightRules"
-							v-model="pickingItem.weightShellUpdate"
-						>
-						</v-text-field>
-					
-					</div>
-				</LogicEntryCategory>
-				<UtilPickStaff
-					class="mb-3 mt-2"
-					variant="multi"
-					:label="$t('jewellerPicked')"
-					@clear="entryFormData.jewellerIds = null"
-				>
-					<!--                    @selected="updateSelectJewellers"-->
-					<!--                    <template #info="{item}">-->
-					<!--                        <div v-if="mapCountEntry[item.id]>0">-->
-					<!--                            <v-icon>mdi-note-alert</v-icon>-->
-					<!--                            <span class="font-weight-bold"> x {{ mapCountEntry[item.id] }}</span>-->
-					<!--                        </div>-->
-					<!--                    </template>-->
-				</UtilPickStaff>
-				<v-divider></v-divider>
-				<UtilUploadMulti
-					:no-select="true"
-					@update:uploaded="entryFormData.photos.push($event)"
-					@update:remove="(arg) => {
-                        entryFormData.photos.splice(entryFormData.photos.indexOf(arg), 1)
-                    }"
-				/>
-			</div>
-			<v-card-actions>
-				<v-btn
-					color="error"
-					:text="$t('cancel')"
-					@click="pickDialog = false"
-				>
-				</v-btn>
-				<v-spacer></v-spacer>
-				<v-btn
-					variant="flat"
-					:disabled="!pickingItem.weightUpdate"
-					:loading="loading"
-					@click="onSubmit"
-				>{{ $t('submit') }}
-				</v-btn>
-			</v-card-actions>
-		</v-card>
+						<UtilUploadMulti
+							:no-select="true"
+							@update:uploaded="entryFormData.photos.push($event)"
+							@update:remove="(arg) => {
+                                entryFormData.photos.splice(entryFormData.photos.indexOf(arg), 1)
+                         }"
+						/>
+					</v-card-text>
+					<v-divider/>
+					<v-card-actions>
+						<UtilBtnClose
+							@close="pickDialog= false"
+						/>
+						<v-spacer></v-spacer>
+						<UtilBtnSubmit
+							:disabled="!form ||  (isPhotoRequired && entryFormData.photos.length === 0) || !pickingItem.weightUpdate"
+							:loading
+							@submit="onSubmit"
+						/>
+					</v-card-actions>
+				</v-card>
+			</v-form>
+		</LogicEntryCategory>
 	</v-dialog>
-
+	<v-dialog
+		v-model="dialog"
+		width="auto"
+		persistent
+	>
+		<component
+			:is="componentDynamic"
+			v-bind="eventAndProp.prop"
+			v-on="eventAndProp.event"
+		/>
+	</v-dialog>
 </template>
 
 

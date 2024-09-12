@@ -5,6 +5,11 @@
 const prop = defineProps<{
 	jewelryId: number;
 }>();
+const resource = ref({
+	castNumber: 45,
+	weight: 372,
+	createdAt: new Date('2024-08-25').toString(),
+})
 const records = ref<{}[]>([])
 </script>
 
@@ -13,15 +18,31 @@ const records = ref<{}[]>([])
 		min-width="120"
 		border
 		rounded
-		class="border-dashed pa-1"
+		class="border-dashed pt-5 pr-5"
 	>
 		<v-timeline
 			dot-color="white"
 			density="comfortable"
 			align="start"
+			truncate-line="start"
 			side="end"
 			fill-dot
 		>
+			<v-timeline-item
+				rounded
+				min-height="70"
+				icon="mdi-printer"
+				dot-color="white"
+				size="small"
+			>
+				<div class="d-flex">
+					<strong class="me-4">12pm</strong>
+					<div>
+						<strong>Lunch break</strong>
+					</div>
+				</div>
+			</v-timeline-item>
+			
 			<LogicEntryCategory
 				:id="2"
 				#="{color, icon, title}"
@@ -43,55 +64,13 @@ const records = ref<{}[]>([])
 						>5pm
 						</v-sheet>
 						<div>
-							
 							<strong>{{ title }}</strong>
 						</div>
 					</div>
 				
 				</v-timeline-item>
 			</LogicEntryCategory>
-			
-			<v-timeline-item
-				dot-color="teal-lighten-3"
-				size="small"
-			>
-				<div class="d-flex">
-					<strong class="me-4">3-4pm</strong>
-					<div>
-						<strong>Design Stand Up</strong>
-						<div class="text-caption mb-2">
-							Hangouts
-						</div>
-					</div>
-				</div>
-			</v-timeline-item>
-			
-			<v-timeline-item
-				dot-color="pink"
-				size="small"
-			>
-				<div class="d-flex">
-					<strong class="me-4">12pm</strong>
-					<div>
-						<strong>Lunch break</strong>
-					</div>
-				</div>
-			</v-timeline-item>
-			
-			<v-timeline-item
-				dot-color="teal-lighten-3"
-				size="small"
-			>
-				<div class="d-flex">
-					<strong class="me-4">9-11am</strong>
-					<div>
-						<strong>Finish Home Screen</strong>
-						<div class="text-caption">
-							Web App
-						</div>
-					</div>
-				</div>
-			</v-timeline-item>
+		
 		</v-timeline>
 	</v-sheet>
 </template>
