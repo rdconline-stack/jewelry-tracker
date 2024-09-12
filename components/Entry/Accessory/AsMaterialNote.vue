@@ -1,4 +1,7 @@
-<script lang="ts" setup>
+<script
+	lang="ts"
+	setup
+>
 import EntryFormAddMaterialNote from '~/components/Entry/Form/AddMaterialNote.vue'
 import UtilAskToDelete from '~/components/Util/AskToDelete.vue'
 
@@ -60,7 +63,7 @@ const onCancel = async () => {
 		id: selectedItem.value.id, isDeleted: true
 	})
 	if (response) {
-
+		
 		await onGetMaterialList();
 	}
 	dialog.value = false;
@@ -69,14 +72,17 @@ const onCancel = async () => {
 onMounted(async () => {
 	await onGetMaterialList();
 })
-</script>
+</script >
 
-<template>
-	<v-divider></v-divider>
+<template >
+	<v-divider ></v-divider >
 	<!--	button-->
 	<v-list-item class="pa-0">
-		<v-row class="pa-2" dense>
-			<v-col>
+		<v-row
+			class="pa-2"
+			dense
+		>
+			<v-col >
 				<v-btn
 					:color="color?.addMaterial"
 					:text="$t('add')"
@@ -85,9 +91,9 @@ onMounted(async () => {
 					size="large"
 					variant="tonal"
 					@click="onDialog(false)"
-				></v-btn>
-			</v-col>
-			<v-col>
+				></v-btn >
+			</v-col >
+			<v-col >
 				<v-btn
 					:color="color?.remainMaterial"
 					:text="$t('return')"
@@ -96,11 +102,11 @@ onMounted(async () => {
 					size="large"
 					variant="tonal"
 					@click="onDialog(true)"
-				></v-btn>
-			</v-col>
-		</v-row>
-	</v-list-item>
-	<v-divider></v-divider>
+				></v-btn >
+			</v-col >
+		</v-row >
+	</v-list-item >
+	<v-divider ></v-divider >
 	<!--	list-->
 	<v-list
 		class="pa-0 overflow-y-auto"
@@ -115,28 +121,32 @@ onMounted(async () => {
 				type="list-item-two-line@2"
 				width="850"
 			>
-			</v-skeleton-loader>
-		</v-overlay>
-		<v-divider></v-divider>
+			</v-skeleton-loader >
+		</v-overlay >
+		<v-divider ></v-divider >
 		<template v-if="items.length === 0 && !loading">
-			<div>
+			<div >
 				<UtilEmpty
 					:size="100"
 					:title="$t('noData')"
 				/>
-			</div>
-		</template>
+			</div >
+		</template >
 		<template
 			v-for="(item, i) in items"
 			v-if="items && items.length > 0"
 		>
-			<v-list-item>
+			<v-list-item >
 				<template #default>
-					<v-row align="center" justify="space-between" dense>
+					<v-row
+						align="center"
+						justify="space-between"
+						dense
+					>
 						<v-col cols="5">
 							<div class="d-flex flex-row justify-space-around align-center text-capitalize">
-								<div>{{ i + 1 }}-</div>
-								<div>
+								<div >{{ i + 1 }}-</div >
+								<div >
 									<v-chip
 										:color="item.isRemaining ? color?.remainMaterial:color?.addMaterial"
 										:prepend-icon="item.isRemaining ? 'mdi-arrow-down':'mdi-arrow-up'"
@@ -144,24 +154,25 @@ onMounted(async () => {
 										class="font-weight-bold"
 										size="small"
 										variant="elevated"
-									></v-chip>
-								</div>
+									></v-chip >
+								</div >
 								<UtilDateView
 									:date="item.updatedAt"
 									class="text-caption"
 									format="DD/MM/YYYY hh:mm A"
 									:show-day="true"
 								/>
-							</div>
-
-						</v-col>
+							</div >
+						
+						</v-col >
 						<v-col cols="2">
 							<UtilMaterialView
 								:code="item.materialCode"
 								:level="item.netLevel"
 							/>
-						</v-col>
-						<v-col>
+							<span v-if="item.isRemainingAudit">📝</span >
+						</v-col >
+						<v-col >
 							<UtilImage
 								:cover="true"
 								:src="item.photoUrls"
@@ -169,31 +180,32 @@ onMounted(async () => {
 								:height="70"
 								:width="70"
 							/>
-						</v-col>
-						<v-col>
+						</v-col >
+						<v-col >
 							<div class="text-subtitle-1 font-weight-bold"><span
-								v-if="item.weight > 0">+</span>{{ item.weight }}
-							</div>
-						</v-col>
-						<v-col>
+								v-if="item.weight > 0"
+							>+</span >{{ item.weight }}
+							</div >
+						</v-col >
+						<v-col >
 							<UtilNoteView
 								:note="item.note"
 								:width="120"
 							/>
-						</v-col>
+						</v-col >
 						<v-col class="text-end">
 							<v-btn
 								:icon="iconCancel"
 								variant="text"
 								@click="selectToCancel(item)"
-							></v-btn>
-						</v-col>
-					</v-row>
-				</template>
-			</v-list-item>
-			<v-divider></v-divider>
-		</template>
-	</v-list>
+							></v-btn >
+						</v-col >
+					</v-row >
+				</template >
+			</v-list-item >
+			<v-divider ></v-divider >
+		</template >
+	</v-list >
 	<v-dialog
 		v-model="dialog"
 		persistent
@@ -204,10 +216,10 @@ onMounted(async () => {
 			v-bind="eventAndProp.prop"
 			v-on="eventAndProp.event"
 		/>
-
-	</v-dialog>
-</template>
+	
+	</v-dialog >
+</template >
 
 <style scoped>
 
-</style>
+</style >

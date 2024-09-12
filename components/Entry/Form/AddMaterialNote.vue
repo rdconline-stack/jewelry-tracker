@@ -30,6 +30,7 @@ const submit = ref<any>(
 		netLevel: null,
 		weight: 0,
 		isRemaining: null,
+		isRemainingAudit: false
 	}
 );
 const materialCategory = ref<any[]>([]);
@@ -51,7 +52,7 @@ const validateForm = computed(() => {
 			return true
 		}
 	} else if (props.isRemaining) {
-		if (submit.value.weight === null || submit.value.weight <= 0) {
+		if ([null, undefined].includes(submit.value.weight) || submit.value.weight <= 0) {
 			return true
 		}
 	}
@@ -67,9 +68,6 @@ const warnText = computed(() => {
 	}
 	
 });
-const updateMaterialDetail = (event) => {
-	materialTitle.value = event.title
-}
 const updatedMaterialStockUsage = (ctx: any) => {
 	selectedMaterialStock.value = {
 		currentQuantity: ctx.quantity,
@@ -132,58 +130,26 @@ onMounted(async () => {
 			<br >
 			<div v-if="isRemaining">
 				<LogicMaterialCategory #="{categories}">
-					<v-select
-						:items="<any[]>categories"
-						item-title="title"
-						item-value="id"
-						variant="outlined"
-						:label="$t('category')"
+					<v-chip-group
+						selected-class="bg-primary"
+						column
 						v-model="submit.categoryId"
+						mandatory
 					>
-						<template #selection="{item}">
-							<UtilImage
-								:src="item.raw.avatarUrl"
-								:size="24"
-							/>
-							<span class="px-5">{{ item.title }}</span >
-						</template >
-						<template #item="{item, props}">
-							<v-list-item v-bind="props">
-								<template #prepend>
-									<UtilImage
-										:src="item.raw.avatarUrl"
-										:size="24"
-									/>
-								</template >
-								<template #title>
-									{{ item.raw.title }}
-								</template >
-							</v-list-item >
-						</template >
-					</v-select >
+						<v-chip
+							v-for="c in categories"
+							:key="c.id"
+							@click="() => {
+								submit.isRemainingAudit = c.isAudit;
+								if(c.isAudit) {
+									submit.netLevel = 0
+								}
+							}"
+						>
+							<span class="mx-2">{{ c.title }}</span >
+						</v-chip >
+					</v-chip-group >
 				</LogicMaterialCategory >
-				<!--                <UtilMaterialStockCategory-->
-				<!--                    :is-grid="true"-->
-				<!--                    #default="{dialog}"-->
-				<!--                    @selected:id="value => {-->
-				<!--                        submit.categoryId = value-->
-				<!--                    }"-->
-				<!--                    @selected:model="updateMaterialDetail"-->
-				<!--                >-->
-				<!--                    <v-text-field-->
-				<!--                        variant="outlined"-->
-				<!--                        :active="!!submit.categoryId"-->
-				<!--                        :label="$t('category')"-->
-				<!--                    >-->
-				<!--                        <template #append>-->
-				<!--                            <v-btn @click="dialog" variant="tonal" append-icon="mdi-chili-medium">{{ $t('pick') }}-->
-				<!--                            </v-btn>-->
-				<!--                        </template>-->
-				<!--                        <template #default>-->
-				<!--                            <div v-if="submit.categoryId" class="text-indigo font-weight-bold">{{ materialTitle }}</div>-->
-				<!--                        </template>-->
-				<!--                    </v-text-field>-->
-				<!--                </UtilMaterialStockCategory>-->
 			</div >
 			<div
 				class="pb-1"
@@ -222,6 +188,7 @@ onMounted(async () => {
 					</v-text-field >
 				</MaterialSelectToUse >
 			</div >
+			
 			<div
 				class="py-1 d-flex flex-row align-center ga-2"
 				v-if="isRemaining"

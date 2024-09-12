@@ -95,11 +95,12 @@ watchEffect(() => {
 			</v-card-title>
 			<v-divider/>
 			<v-card-text class="d-flex flex-row pa-0">
-				<dev-only>
-					<div class="pa-2">
-						<EntryUtilDetailHistory :jewelry-id="item.jewelryId"/>
-					</div>
-				</dev-only>
+				<div class="pa-2">
+					<EntryUtilDetailHistory
+						:height="700"
+						:jewelry-id="item.jewelryId"
+					/>
+				</div>
 				<div class="flex-fill pa-3 d-flex ga-3 flex-column">
 					<div class="d-flex flex-column align-center justify-center my-3">
 						<UtilViewUpload
@@ -129,14 +130,17 @@ watchEffect(() => {
 						reverse
 						v-model="item.weightJeweller"
 					></v-text-field>
-					<v-alert
-						v-if="item.complements.length > 0"
-						border="end"
-						color="error"
-						variant="tonal"
-						icon="mdi-alert"
-						:text="$t('haveComplements')"
-					/>
+					<div>
+						<v-alert
+							density="compact"
+							v-if="item.complements.length > 0"
+							border="end"
+							color="error"
+							variant="tonal"
+							icon="mdi-alert"
+							:text="$t('haveComplements')"
+						/>
+					</div>
 					<LogicEntryCategory
 						:id="item?.entryCategoryId"
 						#="{isWeightShellUpdate, isPhotoRequired}"

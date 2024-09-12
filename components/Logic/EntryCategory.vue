@@ -2,7 +2,12 @@
 	setup
 	lang="ts"
 >
-const prop = defineProps<{ id?: number }>()
+const prop = withDefaults(
+	defineProps<{
+		id?: number,
+		isFast?: boolean
+	}>(), {isFast: false}
+)
 const {data: entryCategories} = await useAsyncData(
 	'entryCategories',
 	async () => (await useEntryCategory().list()).value
@@ -11,6 +16,12 @@ const {data: entryCategoryMap} = await useAsyncData(
 	'entryCategoryMap',
 	async () => (await useEntryCategory().map()).value
 );
+const categoriesComputed = computed(() => {
+	if (!prop.isFast) {
+		return entryCategories.value
+	}
+	return entryCategories.value?.filter(c => c.isAudit === false && c.stage !== 'SETTING')
+})
 //useState<any>('entryCategoryMap');
 const titleComputed = computed(() => {
 	if (entryCategoryMap.value && prop.id) {
@@ -42,10 +53,10 @@ const isPhotoRequired = computed(() => {
 	}
 	return false;
 })
-</script >
-<template >
+</script>
+<template>
 	<slot
-		:categories="entryCategories"
+		:categories="categoriesComputed"
 		:entryMap="entryCategoryMap"
 		:title="titleComputed"
 		:icon="iconComputed"
@@ -53,8 +64,8 @@ const isPhotoRequired = computed(() => {
 		:isWeightShellUpdate="isWeightShellUpdateComputed"
 		:isPhotoRequired="isPhotoRequired"
 	/>
-</template >
+</template>
 
 <style scoped>
 
-</style >
+</style>
