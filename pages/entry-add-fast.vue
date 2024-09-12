@@ -254,113 +254,121 @@ onUpdated(() => {
 					</v-card-title>
 					<v-divider/>
 					<v-card-text
-						class="pa-3"
+						class="pa-3 d-flex flex-row text-body-2"
 						v-if="entryFormData.categoryId"
 					>
-						<div class="d-flex ga-2 ">
-							<v-sheet
-								width="200"
-								class="d-block"
-							>
-								<v-text-field
-									style="width: 100%"
-									variant="filled"
-									:label="$t('weightJeweller')"
-									class="font-weight-bold text-body-1"
-									readonly
-									:model-value="pickingItem.weightInit"
-								></v-text-field>
-								<v-textarea
-									v-model="entryFormData.remark"
-									:label="$t('remark')"
-									rows="2"
-									density="comfortable"
-									variant="outlined"
-									hide-details
-								/>
-							</v-sheet>
-							<UtilImage
-								:dialog="true"
-								:src="pickingItem?.infoItem?.avatarUrl"
-								:width="200"
-								:height="150"
+						<div>
+							<EntryUtilDetailHistory
+								:height="700"
+								:jewelry-id="pickingItem.jewelryId"
 							/>
 						</div>
-						<v-sheet
-							class="d-flex flex-row  ga-2"
-						>
-							<v-responsive
-								width="120"
-								class="pt-5"
-							>
-								<v-text-field
-									:label="$t('weightReturnFromJeweller')"
-									class="font-weight-bold"
-									reverse
-									variant="outlined"
-									type="number"
-									hide-spin-buttons
-									@focusin="$event.target.select()"
-									:rules="weightRules"
-									v-model="pickingItem.weightUpdate"
-									@update:model-value="onWeightUpdateChange($event, isWeightShellUpdate)"
+						<div class="pa-2">
+							<div class="d-flex  ga-2 ">
+								<v-sheet
+									width="200"
+									class="d-block"
 								>
-								</v-text-field>
-							</v-responsive>
-							<v-responsive
-								width="120"
-								class="pt-5"
+									<v-text-field
+										style="width: 100%"
+										variant="filled"
+										:label="$t('weightJeweller')"
+										class="font-weight-bold text-body-1"
+										readonly
+										:model-value="pickingItem.weightInit"
+									></v-text-field>
+									<v-textarea
+										v-model="entryFormData.remark"
+										:label="$t('remark')"
+										rows="2"
+										density="comfortable"
+										variant="outlined"
+										hide-details
+									/>
+								</v-sheet>
+								<UtilImage
+									:dialog="true"
+									:src="pickingItem?.infoItem?.avatarUrl"
+									:width="200"
+									:height="150"
+								/>
+							</div>
+							<v-sheet
+								class="d-flex flex-row  ga-2"
 							>
-								<v-text-field
-									:label="$t('netWeight')"
-									class="font-weight-bold"
-									reverse
-									variant="outlined"
-									type="number"
-									hide-spin-buttons
-									@focusin="$event.target.select()"
-									:rules="weightRules"
-									v-model="pickingItem.weightShellUpdate"
+								<v-responsive
+									width="120"
+									class="pt-5"
 								>
-								</v-text-field>
-							</v-responsive>
-						
-						</v-sheet>
-						
-						<div class="my-2">
-							<UtilPickStaff
-								class="mb-3 "
-								variant="multi"
-								:label="$t('jewellerPicked')"
-								@clear="entryFormData.jewellerIds = null"
-							>
-								<!--                    @selected="updateSelectJewellers"-->
-								<!--                    <template #info="{item}">-->
-								<!--                        <div v-if="mapCountEntry[item.id]>0">-->
-								<!--                            <v-icon>mdi-note-alert</v-icon>-->
-								<!--                            <span class="font-weight-bold"> x {{ mapCountEntry[item.id] }}</span>-->
-								<!--                        </div>-->
-								<!--                    </template>-->
-							</UtilPickStaff>
-						</div>
-						<v-divider></v-divider>
-						<v-alert
-							icon="mdi-image-area-close"
-							v-if="isPhotoRequired"
-							class="my-4"
-							density="comfortable"
-							border="end"
-							variant="tonal"
-							color="error"
-							text="ទាមទាររូបភាព!"
-						/>
-						<UtilUploadMulti
-							:no-select="true"
-							@update:uploaded="entryFormData.photos.push($event)"
-							@update:remove="(arg) => {
+									<v-text-field
+										:label="$t('weightReturnFromJeweller')"
+										class="font-weight-bold"
+										reverse
+										variant="outlined"
+										type="number"
+										hide-spin-buttons
+										@focusin="$event.target.select()"
+										:rules="weightRules"
+										v-model="pickingItem.weightUpdate"
+										@update:model-value="onWeightUpdateChange($event, isWeightShellUpdate)"
+									>
+									</v-text-field>
+								</v-responsive>
+								<v-responsive
+									width="120"
+									class="pt-5"
+								>
+									<v-text-field
+										:label="$t('netWeight')"
+										class="font-weight-bold"
+										reverse
+										variant="outlined"
+										type="number"
+										hide-spin-buttons
+										@focusin="$event.target.select()"
+										:rules="weightRules"
+										v-model="pickingItem.weightShellUpdate"
+									>
+									</v-text-field>
+								</v-responsive>
+							
+							</v-sheet>
+							
+							<div class="my-2">
+								<UtilPickStaff
+									class="mb-3 "
+									variant="multi"
+									:label="$t('jewellerPicked')"
+									@clear="entryFormData.jewellerIds = null"
+								>
+									<!--                    @selected="updateSelectJewellers"-->
+									<!--                    <template #info="{item}">-->
+									<!--                        <div v-if="mapCountEntry[item.id]>0">-->
+									<!--                            <v-icon>mdi-note-alert</v-icon>-->
+									<!--                            <span class="font-weight-bold"> x {{ mapCountEntry[item.id] }}</span>-->
+									<!--                        </div>-->
+									<!--                    </template>-->
+								</UtilPickStaff>
+							</div>
+							<v-divider></v-divider>
+							<v-alert
+								icon="mdi-image-area-close"
+								v-if="isPhotoRequired"
+								class="my-4"
+								density="comfortable"
+								border="end"
+								variant="tonal"
+								color="error"
+								text="ទាមទាររូបភាព!"
+							/>
+							<UtilUploadMulti
+								:no-select="true"
+								@update:uploaded="entryFormData.photos.push($event)"
+								@update:remove="(arg) => {
                                 entryFormData.photos.splice(entryFormData.photos.indexOf(arg), 1)
                          }"
-						/>
+							/>
+						</div>
 					</v-card-text>
 					<v-divider/>
 					<v-card-actions>
