@@ -12,7 +12,7 @@ export const useUtil = () => {
         });
     };
     const handlePageChange = (
-        changeEvent: Partial<{page: number, limit: number, sortBy: {key: string, order: string}}>,
+        changeEvent: Partial<{ page: number, limit: number, sortBy: { key: string, order: string } }>,
         earlyFilter: any = {}
     ) => {
         return {
@@ -68,11 +68,13 @@ export const useUtil = () => {
             displayDate.value = `${hours} ${$t('hour')} ${minutes} ${$t('min')}`;
         } else if (minutes > 0) {
             displayDate.value = `${minutes} ${$t('min')}`;
-        }
-        else if (seconds > 0) {
+        } else if (seconds > 0) {
             displayDate.value = 'Now';
         }
         return {days, hours, minutes, seconds, displayDate};
+    }
+    const testJson = (value: any) => {
+        alert(JSON.stringify(value, null, 4));
     }
     return {
         handlePageChange,
@@ -83,6 +85,7 @@ export const useUtil = () => {
         numberFormat,
         serviceNote,
         calculateDuration,
-        numberFormatToFixed
+        numberFormatToFixed,
+        testJson
     }
 }

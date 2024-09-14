@@ -2,19 +2,24 @@
 	setup
 	lang="ts"
 >
-const prop = defineProps<{
+const prop = withDefaults(defineProps<{
 	jewelryId: number;
 	height: number;
-}>();
+	showEntry?: boolean
+}>(), {
+	showEntry: true
+});
 const resource = ref<any>()
 const records = ref<any[]>([]);
 const loading = ref(false);
+const timelines = ref<any[]>()
 const fetchData = async () => {
 	loading.value = true
 	const data = await useJewelry().historyById(prop.jewelryId);
 	if (data) {
 		resource.value = data.cast
-		records.value = data.entries
+		records.value = data.entries;
+		timelines.value = data.timeline
 	}
 	loading.value = false
 }
@@ -33,12 +38,13 @@ onMounted(() => {
 	>
 		<div
 			v-if="loading"
-			class="text-center"
-		>loading
+			class="text-center pt-5"
+		>Loading
 		</div>
 		<div v-else>
+			<slot :progress="timelines"/>
 			<v-timeline
-				
+				v-if="showEntry"
 				dot-color="white"
 				density="comfortable"
 				
@@ -157,6 +163,7 @@ onMounted(() => {
 						</div>
 					</v-timeline-item>
 					<!--			</editor-fold>-->
+					
 					<!--			<editor-fold desc="Return">-->
 					
 					<v-timeline-item v-if="record.status === 'finished'">
@@ -190,6 +197,66 @@ onMounted(() => {
 									>{{ record.weightUpdate }}
 									</v-chip>
 								</div>
+							</v-sheet>
+						</div>
+					</v-timeline-item>
+					<v-timeline-item
+						dot-color="red"
+						v-if="record.status === 'deleted'"
+					>
+						<template #icon>
+							<v-icon
+								size="25"
+								color="white"
+								icon="mdi-delete-variant"
+							/>
+						</template>
+						<div class="d-flex">
+							<v-sheet
+								width="100"
+								class="me-4"
+							>
+								<UtilDateView
+									:show-time-ago="false"
+									:date="record.updatedAt"
+									format="DD/MM/YYYY hh:mm A"
+								/>
+							</v-sheet>
+							<v-sheet
+								min-width="140"
+								class="d-flex flex-column ga-1 text-error"
+							>
+								<strong>{{ $t('deleted') }}</strong>
+							</v-sheet>
+						</div>
+					</v-timeline-item>
+					<v-timeline-item
+						dot-color="grey"
+						v-if="record.status === 'frozen'"
+					>
+						<template #icon>
+							<v-icon
+								size="20"
+								color="white"
+								icon="mdi-pause-box-outline"
+							/>
+						</template>
+						<div class="d-flex">
+							<v-sheet
+								width="100"
+								class="me-4"
+							>
+								<UtilDateView
+									:show-time-ago="false"
+									:date="record.updatedAt"
+									format="DD/MM/YYYY hh:mm A"
+								/>
+							</v-sheet>
+							<v-sheet
+								min-width="140"
+								class="d-flex flex-column ga-1 text-grey"
+							>
+								<strong>{{ $t('freeze') }}</strong>
 							</v-sheet>
 						</div>
 					</v-timeline-item>
