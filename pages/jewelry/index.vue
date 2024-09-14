@@ -85,7 +85,7 @@ const actions = ref<GroupsAction<any>[]>([
 		color: '',
 		
 		show: (item: any) => true,
-		disable: (item: any) => item.isLocked,
+		disable: (item: any) => item.isLocked || item.isManufacturing,
 		onClick: (item: any) => {
 			dialogComponent.value = JewelryFormAdd;
 			dialogComponentEventProp.value = {

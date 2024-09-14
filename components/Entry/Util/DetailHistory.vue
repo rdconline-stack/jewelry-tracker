@@ -44,6 +44,7 @@ onMounted(() => {
 		<div v-else>
 			<slot :progress="timelines"/>
 			<v-timeline
+				class="text-body-2"
 				v-if="showEntry"
 				dot-color="white"
 				density="comfortable"
