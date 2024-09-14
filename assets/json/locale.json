@@ -1,5 +1,6 @@
 {
   "en": {
+    "entryProgress": "entry progress",
     "uploadMore": "upload more",
     "movementWeight": "movement weight",
     "progressQty": "progress qty.",
@@ -340,6 +341,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "entryProgress": "ដំណើរការតម្លើង",
     "uploadMore": "បន្ថែមរូបភាព",
     "movementWeight": "បំរែបំរួលទម្ងន់",
     "progressQty": "ចំនួនដំណើរការ",

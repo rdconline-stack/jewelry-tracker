@@ -32,3 +32,17 @@ export interface GroupAction<T> {
 
     onChange(item: T): void
 }
+
+export interface GroupsAction<T> {
+    title: string;
+    color: 'indigo' | 'error' | 'warning' | 'success' | string,
+    icon?: string;
+    type?: 'subheader' | 'divider' | undefined
+
+    disable(item: T): boolean;
+
+    show(item: T): boolean;
+
+    onClick(item: T): T;
+
+}
