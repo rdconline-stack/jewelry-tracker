@@ -5,7 +5,7 @@
 import JewelryGridView from "~/components/Jewelry/GridView.vue";
 import JewelryTableFixType from "~/components/Jewelry/Table/FixType.vue";
 import type {GroupsAction} from "~/types/action";
-import {JewelryFormAdd, JewelryProgressAssembly} from "#components";
+import {JewelryFormAdd, JewelryFormFinish, JewelryProgressAssembly} from "#components";
 
 const filter = ref<any>({
 	isManufacturing: null,
@@ -94,6 +94,28 @@ const actions = ref<GroupsAction<any>[]>([
 				},
 				prop: {
 					edit: item
+				}
+			}
+			dialog.value = true
+		}
+	},
+	{
+		title: $t('finished'),
+		color: 'orange',
+		icon: 'mdi-tag-check-outline',
+		show: (item: any) => true,
+		disable: (item: any) => {
+			return item.isLocked
+		},
+		onClick: (item: any) => {
+			
+			dialogComponent.value = JewelryFormFinish;
+			dialogComponentEventProp.value = {
+				event: {
+					close: closeDialog
+				},
+				prop: {
+					item: item
 				}
 			}
 			dialog.value = true
