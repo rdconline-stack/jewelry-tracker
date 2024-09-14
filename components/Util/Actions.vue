@@ -33,7 +33,7 @@ defineProps<Props>();
 						:class="['text-body-2 font-weight-bold', action.color ? `text-${action.color}` : '']"
 						@click="action.onChange(item)"
 						:disabled="(
-                        action.disableState ? item[action.disableState]
+                            action.disableState ? item[action.disableState]
                         : !item[action.enableState]
                     )"
 					>
