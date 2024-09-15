@@ -89,9 +89,6 @@ const refresh = () => {
 defineExpose({
 	refresh
 })
-const updateOption = (event: any) => {
-	useUtil().testJson(event)
-}
 
 onMounted(() => {
 	useCustomer().groupList();
@@ -121,7 +118,6 @@ onMounted(() => {
 			@update:itemsPerPage="handlerPagination({limit: $event})"
 			@update:page="handlerPagination({page: $event})"
 			@update:sortBy="handlerPagination({sortBy: $event})"
-			@update:options="updateOption"
 			hover
 			fixed-header
 			fixed-footer
