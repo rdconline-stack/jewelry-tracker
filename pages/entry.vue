@@ -9,19 +9,18 @@ const toggleSlide = ref(0);
 const menus = [
 	{
 		title: $t('entry'),
-		value: 'list',
+		value: 'entry-list',
 		icon: 'mdi-note-multiple-outline',
 		color: 'success',
 	},
 	{
 		title: $t('entryDetail'),
-		value: 'detail',
+		value: 'entry-detail',
 		icon: 'mdi-inbox-full',
 		color: 'amber-darken-4',
 	}
 ];
-const routeLink = ref<'list' | 'detail'>('list')
-const routeState = useState('routeEntryState', () => routeLink.value)
+const routeLink = ref<'entry-list' | 'entry-detail'>(useRoute().name)
 
 const filterCategory = (event: any, categories: any) => {
 	if (event > 0) {
@@ -43,7 +42,7 @@ const filterCategory = (event: any, categories: any) => {
 
 const updateRoute = (event: any) => {
 	navigateTo({
-		name: `entry-${event}`
+		name: `${event}`
 	});
 }
 
@@ -56,9 +55,16 @@ onMounted(() => {
 	useStone().list();
 	useStone().listSizeChart();
 })
-</script>
+const route = useRoute()
+watch(
+	() => route.name,
+	name => {
+		routeLink.value = name;
+	}
+)
+</script >
 
-<template>
+<template >
 	<v-card
 		elevation="0"
 		class="d-flex justify-space-between align-center pr-2 bg-indigo-lighten-5"
@@ -72,7 +78,7 @@ onMounted(() => {
 				mandatory
 				hide-details
 				color="success"
-				v-model="routeState"
+				v-model="routeLink"
 				@update:model-value="updateRoute"
 			>
 				<v-btn
@@ -83,8 +89,8 @@ onMounted(() => {
 					:text="m.title"
 					:color="m.color"
 				/>
-			</v-btn-toggle>
-		</v-sheet>
+			</v-btn-toggle >
+		</v-sheet >
 		<!--<editor-fold desc="entry category">-->
 		<v-sheet
 			max-width="1500"
@@ -108,8 +114,8 @@ onMounted(() => {
 							:color="isSelected ? 'primary' : ''"
 						>
 							{{ $t('all') }}
-						</v-btn>
-					</v-slide-group-item>
+						</v-btn >
+					</v-slide-group-item >
 					<v-slide-group-item
 						v-for="ec in categories"
 						:key="`ec${ec.id}`"
@@ -123,15 +129,15 @@ onMounted(() => {
 							:value="ec.id"
 							:color="isSelected ? 'primary' : ''"
 						>
-							<v-icon :color="ec.color">{{ ec.icon }}</v-icon>
+							<v-icon :color="ec.color">{{ ec.icon }}</v-icon >
 							{{ ec.title }}
-						</v-btn>
-					</v-slide-group-item>
-				</v-slide-group>
-			</LogicEntryCategory>
-		</v-sheet>
+						</v-btn >
+					</v-slide-group-item >
+				</v-slide-group >
+			</LogicEntryCategory >
+		</v-sheet >
 		<!--</editor-fold>-->
-		<v-menu>
+		<v-menu >
 			<template v-slot:activator="{props}">
 				<v-btn
 					color="primary"
@@ -140,8 +146,8 @@ onMounted(() => {
 					variant="flat"
 				>
 					{{ $t('addEntry') }}
-				</v-btn>
-			</template>
+				</v-btn >
+			</template >
 			<template #default>
 				<LogicEntryCategory v-slot="{categories}">
 					<v-list
@@ -155,38 +161,38 @@ onMounted(() => {
 						>
 							<template #prepend>
 								{{ type.title }}
-							</template>
+							</template >
 							<template #append>
 								<v-icon
 									:color="type.color"
 								>{{ type.icon }}
-								</v-icon>
-							</template>
-						</v-list-item>
-						<v-divider class="border-dashed my-3"></v-divider>
+								</v-icon >
+							</template >
+						</v-list-item >
+						<v-divider class="border-dashed my-3"></v-divider >
 						<v-list-item
 							class="text-body-2 font-weight-bold border-t bg-deep-orange-accent-1"
 							to="/entry-add-fast"
 						>
 							<template #prepend>
 								{{ $t('fastEntry') }}
-							</template>
+							</template >
 							<template #append>
 								<v-icon
 									color="pink"
 								>mdi-flash
-								</v-icon>
-							</template>
-						</v-list-item>
-					</v-list>
-				</LogicEntryCategory>
-			</template>
-		</v-menu>
-	</v-card>
+								</v-icon >
+							</template >
+						</v-list-item >
+					</v-list >
+				</LogicEntryCategory >
+			</template >
+		</v-menu >
+	</v-card >
 	<v-divider class="border-dashed"/>
 	<NuxtPage keepalive/>
 
-</template>
+</template >
 
 <style scoped>
-</style>
+</style >
