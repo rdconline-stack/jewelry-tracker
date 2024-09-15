@@ -2,56 +2,65 @@
 	setup
 	lang="ts"
 >
-import JewelryGridView from "~/components/Jewelry/GridView.vue";
-import JewelryTableFixType from "~/components/Jewelry/Table/FixType.vue";
 import type {GroupsAction} from "~/types/action";
-import {JewelryFormAdd, JewelryProgressAssembly} from "#components";
+import {
+	JewelryFormAdd,
+	JewelryFormFinish,
+	JewelryGridView,
+	JewelryProgressAssembly,
+	JewelryTableFixType
+} from "#components";
+
+const dialog = ref(false);
+
+const selectedItem = ref();
+
+const viewState = ref<'Grid' | 'Table'>('Table');
+const viewComponent = shallowRef<any>();
+
+const childRef = ref();
 
 const filter = ref<any>({
 	isManufacturing: null,
 	materialCode: null,
 	netLevel: null,
+	search: null,
 	customerGroup: null,
 	customerId: null,
 	categoryId: null,
-	search: null,
-});
-provide('filter', filter);
-const dialog = ref(false);
-const viewState = ref<'Grid' | 'Table'>('Table');
-const componentState = shallowRef<any>();
-const childRef = ref();
-const selectedItem = ref();
+})
+provide('jwFilter', filter);
 
-const dialogComponent = shallowRef();
-const dialogComponentEventProp = shallowRef({
+const actionComponent = shallowRef();
+const actionComponentEventProp = shallowRef({
 	event: {},
 	prop: {}
-})
+});
+
+
 const onFilter = () => {
-	childRef.value.fetchData();
+	childRef.value.refresh();
 }
 const updateView = (event: 'Grid' | 'Table') => {
 	if (event === 'Grid') {
-		componentState.value = JewelryGridView
+		viewComponent.value = JewelryGridView
 	}
 	if (event === 'Table') {
-		componentState.value = JewelryTableFixType;
+		viewComponent.value = JewelryTableFixType;
 	}
 }
 const closeDialog = (event: any) => {
 	if (event) {
-		filter.value.search = event.code;
-		childRef.value.fetchData();
+		childRef.value.refresh();
 	}
 	selectedItem.value = null;
 	dialog.value = false
 	
 };
 const addJewelry = () => {
-	dialogComponent.value = JewelryFormAdd;
+	actionComponent.value = JewelryFormAdd;
 	dialog.value = true
-	dialogComponentEventProp.value = {
+	actionComponentEventProp.value = {
 		event: {
 			close: closeDialog
 		},
@@ -67,8 +76,8 @@ const actions = ref<GroupsAction<any>[]>([
 		show: (item: any) => true,
 		disable: (item: any) => false,
 		onClick: (item: any) => {
-			dialogComponent.value = JewelryProgressAssembly;
-			dialogComponentEventProp.value = {
+			actionComponent.value = JewelryProgressAssembly;
+			actionComponentEventProp.value = {
 				prop: {
 					item: item
 				},
@@ -87,8 +96,8 @@ const actions = ref<GroupsAction<any>[]>([
 		show: (item: any) => true,
 		disable: (item: any) => item.isLocked || item.isManufacturing,
 		onClick: (item: any) => {
-			dialogComponent.value = JewelryFormAdd;
-			dialogComponentEventProp.value = {
+			actionComponent.value = JewelryFormAdd;
+			actionComponentEventProp.value = {
 				event: {
 					close: closeDialog
 				},
@@ -98,11 +107,33 @@ const actions = ref<GroupsAction<any>[]>([
 			}
 			dialog.value = true
 		}
+	},
+	{
+		title: $t('finished'),
+		color: 'orange',
+		icon: 'mdi-tag-check-outline',
+		show: (item: any) => true,
+		disable: (item: any) => {
+			return item.isLocked
+		},
+		onClick: (item: any) => {
+			
+			actionComponent.value = JewelryFormFinish;
+			actionComponentEventProp.value = {
+				event: {
+					close: closeDialog
+				},
+				prop: {
+					item: item
+				}
+			}
+			dialog.value = true
+		}
 	}
 ])
 
 onMounted(() => {
-	componentState.value = JewelryTableFixType;
+	updateView('Table');
 	useMaterial().list();
 	useJewelry().categories();
 })
@@ -110,65 +141,63 @@ onMounted(() => {
 </script>
 
 <template>
-	<div>
-		<div class="d-flex flex-row justify-space-between align-center ga-2 pa-3">
-			<v-btn-toggle
-				v-model="viewState"
-				mandatory
-				divided
-				border
-				@update:model-value="updateView"
-				selected-class="font-weight-bold bg-indigo"
-			>
-				<v-btn
-					append-icon="mdi-format-list-numbered"
-					:text="$t('table')"
-					value="Table"
-				/>
-				<v-btn
-					append-icon="mdi-grid-large"
-					:text="$t('grid')"
-					value="Grid"
-				/>
-			</v-btn-toggle>
-			<JewelryFilterFixType @filter="onFilter"/>
-			<div class="flex-fill text-right">
-				<v-btn
-					variant="elevated"
-					elevation="5"
-					color="success"
-					:text="$t('addJewelryFixType')"
-					@click="addJewelry"
-				></v-btn>
-			</div>
-		</div>
-		<component
-			:is="componentState"
-			ref="childRef"
+	<div class="d-flex flex-row justify-space-between align-center ga-2 pa-3">
+		<v-btn-toggle
+			v-model="viewState"
+			mandatory
+			divided
+			border
+			@update:model-value="updateView"
+			selected-class="font-weight-bold bg-indigo"
 		>
-			<template #action="{item}">
-				<UtilActionMenu
-					:actions="actions"
-					:item="item"
-				/>
-			
-			</template>
-		</component>
-	</div>
-	<div>
-		<v-dialog
-			v-model="dialog"
-			persistent
-			width="auto"
-			no-click-animation
-		>
-			<component
-				:is="dialogComponent"
-				v-bind="dialogComponentEventProp.prop"
-				v-on="dialogComponentEventProp.event"
+			<v-btn
+				append-icon="mdi-format-list-numbered"
+				:text="$t('table')"
+				value="Table"
 			/>
-		</v-dialog>
+			<v-btn
+				append-icon="mdi-grid-large"
+				:text="$t('grid')"
+				value="Grid"
+			/>
+		</v-btn-toggle>
+		<JewelryFilterFixType
+			@filter="onFilter"
+		/>
+		<div class="flex-fill text-right">
+			<v-btn
+				variant="elevated"
+				elevation="5"
+				color="success"
+				:text="$t('addJewelryFixType')"
+				@click="addJewelry"
+			></v-btn>
+		</div>
 	</div>
+	<component
+		:is="viewComponent"
+		ref="childRef"
+	>
+		<template #action="{item}">
+			<UtilActionMenu
+				:actions="actions"
+				:item="item"
+			/>
+		
+		</template>
+	</component>
+	<v-dialog
+		v-model="dialog"
+		persistent
+		width="auto"
+		no-click-animation
+	>
+		<component
+			:is="actionComponent"
+			v-bind="actionComponentEventProp.prop"
+			v-on="actionComponentEventProp.event"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped>
