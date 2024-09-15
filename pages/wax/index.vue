@@ -2,28 +2,28 @@
 	setup
 	lang="ts"
 >
-const itemPerPage = ref(20)
-const height = ref(100);
-const col = ref(6)
+const itemPerPage = ref(10)
+const height = ref(175);
+const col = ref(2)
 const filter = ref<any>({
 	materialCode: 'K',
-	netLevel: 70
+	netLevel: 65
 })
 </script>
 
 <template>
 	<div>
 		<UtilTableServer
+			:item-per-page="itemPerPage"
 			:filter
 			url="/api/jewelry_list"
 			#default="{loading, items, pagination, handlerPagination, movePage, currentPage}"
 		>
 			<v-data-iterator
+				v-model:items-per-page="itemPerPage"
 				:items="items"
 				:loading="loading"
-				:items-per-page="15"
 				class="border"
-				@update:page="handlerPagination({page: $event})"
 			>
 				<template #header>
 					<slot name="filter"/>
@@ -119,14 +119,15 @@ const filter = ref<any>({
 				<template v-slot:footer>
 					<v-divider></v-divider>
 					<div class="d-flex text-body-2 align-center justify-end pa-2 ga-2 py-1">
-						<div>{{ $t('itemsPerPageText') }}: {{ items.length }}</div>
+						<v-spacer></v-spacer>
+						<div>{{ $t('itemsPerPageText') }}: {{ pagination?.limit }}</div>
 						<v-sheet width="95">
 							<v-select
+								v-model="itemPerPage"
 								variant="outlined"
 								density="compact"
 								hide-details
-								v-model="itemPerPage"
-								:items="[20,30,50,100]"
+								:items="[10,20,30,50,100]"
 								@update:model-value="handlerPagination({limit: $event})"
 							/>
 						</v-sheet>

@@ -6,12 +6,16 @@
 import type {PaginatedData, Pagination} from "~/types/pagination";
 
 const prop = defineProps<{
+	itemPerPage: number;
 	filter: FilterType;
 	url: string;
 }>();
 
 
-const filter = ref<any>(prop.filter)
+const filter = ref<any>();
+const filterComputed = computed(() => {
+	return {...filter.value, ...prop.filter}
+})
 const loading = ref(false)
 const serverItems = ref<any[]>([]);
 const serverPagination = ref<Pagination>();
@@ -21,7 +25,7 @@ const currentPage = ref<number>(1);
 const fetchData = async () => {
 	loading.value = true;
 	const {records, pagination, summary} = await useAuthFetch<PaginatedData<any>>(prop.url, {
-		params: filter.value
+		params: filterComputed.value
 	});
 	if (records) {
 		serverItems.value = records;
@@ -48,8 +52,16 @@ const movePage = (isForward: boolean) => {
 		currentPage.value = currentPage.value - 1;
 	}
 }
+
+const onFilter = () => {
+	currentPage.value = 1
+	handlerPagination({page: currentPage.value});
+}
+defineExpose({
+	onFilter
+})
 onMounted(() => {
-	fetchData()
+	handlerPagination({limit: prop.itemPerPage})
 })
 </script>
 
@@ -61,6 +73,8 @@ onMounted(() => {
 		:movePage="movePage"
 		:handlerPagination="handlerPagination"
 		:currentPage="currentPage"
+		:summary="serverSummary"
+		:filter="filterComputed"
 	/>
 </template>
 
