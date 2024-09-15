@@ -90,7 +90,7 @@ defineExpose({
 	refresh
 })
 const updateOption = (event: any) => {
-	useUtil().testJson(event)
+	// useUtil().testJson(event)
 }
 
 onMounted(() => {
@@ -98,9 +98,9 @@ onMounted(() => {
 	useCustomer().list();
 })
 
-</script>
+</script >
 
-<template>
+<template >
 	<UtilTableServer
 		ref="componentRef"
 		:item-per-page="itemPerPage"
@@ -108,7 +108,7 @@ onMounted(() => {
 		url="/api/jewelry_list"
 		#default="{loading, items, pagination, handlerPagination}"
 	>
-		<v-divider/>
+		<v-divider />
 		<v-data-table-server
 			v-model:page="currentPage"
 			v-model:items-per-page="itemPerPage"
@@ -129,22 +129,22 @@ onMounted(() => {
 			<template #loading>
 				<v-skeleton-loader
 					type="list-item-two-line@2"
-				></v-skeleton-loader>
-			</template>
+				></v-skeleton-loader >
+			</template >
 			<template #no-data>
 				<UtilEmpty
 					:title="$t('noData')"
 				/>
-			</template>
+			</template >
 			<template #item.index="{value}">
 				{{ value }}.
-			</template>
+			</template >
 			<template #item.material="{item}">
 				<UtilMaterialView
 					:level="item.netLevel"
 					:code="item.materialCode"
 				/>
-			</template>
+			</template >
 			<template #item.type="{item, value}">
 				<v-chip
 					variant="tonal"
@@ -154,7 +154,7 @@ onMounted(() => {
 					size="small"
 					v-if="!value"
 					:text="$t('fix')"
-				></v-chip>
+				></v-chip >
 				<v-chip
 					variant="tonal"
 					color="primary"
@@ -165,8 +165,8 @@ onMounted(() => {
 					v-if="value"
 				>
 					{{ $t('manufacturing') }}
-				</v-chip>
-				<div>
+				</v-chip >
+				<div >
 					{{ $t(item.manufacturingStage) }}
 					<LogicStageStatus
 						:status="item.manufacturingStageStatus"
@@ -175,10 +175,10 @@ onMounted(() => {
 						<v-icon
 							:icon="icon"
 							:color="color"
-						></v-icon>
-					</LogicStageStatus>
-				</div>
-			</template>
+						></v-icon >
+					</LogicStageStatus >
+				</div >
+			</template >
 			
 			
 			<template #item.jewelryInfo="{item}">
@@ -188,18 +188,18 @@ onMounted(() => {
 					v-model="item.isLocked"
 				>
 					<template #badge>
-						<div>{{ $t('locked') }}
-							<v-icon>mdi-lock</v-icon>
-						</div>
-					</template>
+						<div >{{ $t('locked') }}
+							<v-icon >mdi-lock</v-icon >
+						</div >
+					</template >
 					<UtilJewelryInformation
 						:item="item"
 						:width="320"
 						:show-material="false"
 						:dialog-image="true"
 					/>
-				</v-badge>
-			</template>
+				</v-badge >
+			</template >
 			<template #item.customer="{value}">
 				<div class="d-flex align-center justify-center">
 					<LogicCustomer
@@ -213,31 +213,31 @@ onMounted(() => {
 						>
 							<div class="d-flex flex-row justify-space-between"><strong :class="`text-${color}`">{{
 									group
-								}}:</strong>
-								<div class="text-right flex-fill">{{ customerName }}</div>
-							</div>
-							<div class="text-right font-weight-bold">{{ phone }}</div>
-						</v-card>
-					</LogicCustomer>
-				</div>
-			</template>
+																												}}:</strong >
+								<div class="text-right flex-fill">{{ customerName }}</div >
+							</div >
+							<div class="text-right font-weight-bold">{{ phone }}</div >
+						</v-card >
+					</LogicCustomer >
+				</div >
+			</template >
 			<template #item.createdByProfile="{value}">
 				<v-sheet
 					min-width="120"
 					class="pa-2 rounded d-flex flex-row align-center justify-space-between"
 					border
 				>
-					<div>{{ value.firstname }} {{ value.lastname }}</div>
-					<div>
+					<div >{{ value.firstname }} {{ value.lastname }}</div >
+					<div >
 						<v-avatar size="35">
 							<UtilImage
 								:aspect-ratio="1"
 								:src="value.coverbackground"
 							/>
-						</v-avatar>
-					</div>
-				</v-sheet>
-			</template>
+						</v-avatar >
+					</div >
+				</v-sheet >
+			</template >
 			<template #item.createdAt="{value}">
 				<div class="d-flex justify-center">
 					<UtilDateView
@@ -247,8 +247,8 @@ onMounted(() => {
 						format="DD/MM/YYYY hh:mm A"
 						:show-day="true"
 					/>
-				</div>
-			</template>
+				</div >
+			</template >
 			<template #item.updatedByProfile="{value}">
 				<v-sheet
 					v-if="value"
@@ -256,17 +256,17 @@ onMounted(() => {
 					class="pa-2 rounded d-flex flex-row align-center justify-space-between"
 					border
 				>
-					<div>{{ value.firstname }} {{ value.lastname }}</div>
-					<div>
+					<div >{{ value.firstname }} {{ value.lastname }}</div >
+					<div >
 						<v-avatar size="35">
 							<UtilImage
 								:aspect-ratio="1"
 								:src="value.coverbackground"
 							/>
-						</v-avatar>
-					</div>
-				</v-sheet>
-			</template>
+						</v-avatar >
+					</div >
+				</v-sheet >
+			</template >
 			<template #item.updatedAt="{value}">
 				<div class="d-flex justify-center">
 					<UtilDateView
@@ -275,14 +275,14 @@ onMounted(() => {
 						format="DD/MM/YYYY hh:mm A"
 						:show-day="true"
 					/>
-				</div>
-			</template>
+				</div >
+			</template >
 			
 			<template #item.updatedWeight="{value, item}">
-				<strong class="text-indigo">ដើម៖ {{ item.initWeight || '?' }}</strong><br>
-				<strong class="text-indigo">បច្ចុប្បន្ន៖ {{ value }}</strong><br>
-				<strong class="text-indigo">សំបក៖ {{ item.netWeight }}</strong>
-			</template>
+				<strong class="text-indigo">ដើម៖ {{ item.initWeight || '?' }}</strong ><br >
+				<strong class="text-indigo">បច្ចុប្បន្ន៖ {{ value }}</strong ><br >
+				<strong class="text-indigo">សំបក៖ {{ item.netWeight }}</strong >
+			</template >
 			<template #item.notes="{value}">
 				<div
 					class="d-flex justify-end"
@@ -292,18 +292,18 @@ onMounted(() => {
 						:width="145"
 						:note="value[0]"
 					/>
-				</div>
-			</template>
+				</div >
+			</template >
 			<template #item.action="{item}">
 				<slot
 					:item="item"
 					name="action"
-				></slot>
-			</template>
-		</v-data-table-server>
-	</UtilTableServer>
-</template>
+				></slot >
+			</template >
+		</v-data-table-server >
+	</UtilTableServer >
+</template >
 
 <style scoped>
 
-</style>
+</style >
