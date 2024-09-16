@@ -69,6 +69,7 @@ const onSubmit = async () => {
 		emit('close', res);
 	}
 	loading.value = false;
+	confirmDialog.value = false;
 }
 const updateWeightAtBroken = () => {
 	submitData.value.weightClean = submitData.value.weightResult;
