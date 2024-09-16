@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import type {ListCast, AcceptItem} from "~/types/cast";
 import {useArrayFilter, useToNumber} from "@vueuse/core";
 
@@ -19,7 +22,7 @@ const submitData = ref<AcceptItem>({
 	weightRoot: null,
 	weightShake: null,
 	weightJewelry: null,
-	weightDebris: null,
+	weightDebris: 0,
 	note: null,
 	photoUrls: null
 });
@@ -44,6 +47,14 @@ const removeImage = (event: any) => {
 		photos.value = useArrayFilter(photos.value, (value: any) => value != event).value;
 	}
 }
+const confirmDialog = ref(false);
+const checkBeforeSubmit = () => {
+	if (isWarning.value) {
+		confirmDialog.value = true;
+		return;
+	}
+	onSubmit();
+}
 const onSubmit = async () => {
 	loading.value = true;
 	submitData.value.id = prop.item.id;
@@ -65,11 +76,23 @@ const updateWeightAtBroken = () => {
 	submitData.value.weightRoot = submitData.value.weightResult;
 	submitData.value.weightJewelry = 0;
 }
-const balanceWeight = computed(()=>{
-	return useToNumber(submitData.value.weightJewelry || 0).value + useToNumber(submitData.value.weightRoot || 0).value - useToNumber(submitData.value.weightShake || 0).value;
+const resultLoss = computed(() => {
+	return useToNumber(submitData.value.weightActual || 0).value - useToNumber(submitData.value.weightDebris || 0).value - useToNumber(submitData.value.weightResult || 0).value;
 });
-const balanceAfterDebris = computed(()=>{
-	return useToNumber(submitData.value.weightClean || 0).value + useToNumber(submitData.value.weightDebris || 0).value - useToNumber(submitData.value.weightResult || 0).value;
+const cleanLoss = computed(() => {
+	return useToNumber(submitData.value.weightResult || 0).value - useToNumber(submitData.value.weightClean || 0).value;
+});
+const shakeLoss = computed(() => {
+	return useToNumber(submitData.value.weightClean || 0).value - useToNumber(submitData.value.weightShake || 0).value;
+});
+const balanceWeight = computed(() => {
+	return useToNumber(submitData.value.weightShake || 0).value - useToNumber(submitData.value.weightJewelry || 0).value - useToNumber(submitData.value.weightRoot || 0).value;
+});
+const isWarning = computed(() => {
+	return [resultLoss.value, cleanLoss.value, shakeLoss.value, balanceWeight.value].some((v: number) => v < -5);
+});
+const lossCheck = computed(() => {
+	return resultLoss.value + cleanLoss.value + shakeLoss.value + balanceWeight.value;
 });
 onMounted(() => {
 	submitData.value.weightEstimate = prop.item.weightEstimate;
@@ -81,26 +104,28 @@ watchEffect(() => {
 	}
 })
 
-</script>
+</script >
 
-<template>
+<template >
 	<v-form
 		v-model="form"
-		@submit.prevent="onSubmit"
 	>
-		<v-card>
+		<v-card >
 			<v-card-title class="text-body-2 d-flex flex-row align-center ga-2 font-weight-bold">
 				<v-icon :icon="icon"/>
-				<span>{{ $t('acceptCast') }}</span>
-				<v-spacer/>
+				<span >{{ $t('acceptCast') }}</span >
+				<v-spacer />
 				<UtilMaterialView
 					:code="<string>item.materialCode"
 					:level="<number>item.netLevel"
 				/>
-			</v-card-title>
-			<v-divider/>
+			</v-card-title >
+			<v-divider />
 			<v-card-text class="pa-3 d-flex flex-row ga-2">
-				<v-sheet width="220" class="d-flex flex-column ga-2">
+				<v-sheet
+					width="300"
+					class="d-flex flex-column ga-2"
+				>
 					<v-text-field
 						:label="$t('weightEstimate')+ `(${$t('takeToCasted')})`"
 						variant="outlined"
@@ -113,15 +138,30 @@ watchEffect(() => {
 						v-model="submitData.weightEstimate"
 					/>
 					<div class="text-center my-1">
-						<v-btn-toggle variant="elevated" border divided mandatory v-model="submitData.status">
-							<v-btn value="cast" color="success" :text="$t('canUse')"/>
-							<v-btn value="broken" color="error" :text="$t('damaged')"/>
-						</v-btn-toggle>
-					</div>
+						<v-btn-toggle
+							variant="elevated"
+							border
+							divided
+							mandatory
+							v-model="submitData.status"
+						>
+							<v-btn
+								value="cast"
+								color="success"
+								:text="$t('canUse')"
+							/>
+							<v-btn
+								value="broken"
+								color="error"
+								:text="$t('damaged')"
+							/>
+						</v-btn-toggle >
+					</div >
 					<v-text-field
 						:label="$t('weight') + $t('actual')"
 						variant="outlined"
 						type="number"
+						density="comfortable"
 						hide-spin-buttons
 						ref="focusInput"
 						:readonly="loading"
@@ -136,47 +176,62 @@ watchEffect(() => {
 					>
 						<template #append>
 							<v-sheet
-								width="60"
+								width="80"
 								class="text-body-2 text-end"
 								v-if="submitData.weightEstimate && submitData.weightActual"
 							>{{ submitData.weightActual - submitData.weightEstimate }}
-							</v-sheet>
-						</template>
-					</v-text-field>
-					<v-text-field
-						:label="$t('weight') + $t('result')"
-						variant="outlined"
-						type="number"
-						hide-spin-buttons
-						:readonly="loading"
-						append-inner-icon="mdi-download-multiple"
-						:rules="[
-							rules.require,
-							rules.cannotSmaller(submitData.weightResult, 1)
-						]"
-						v-model="submitData.weightResult"
-						@focusin="$event.target.select()"
-					>
-					</v-text-field>
-					<v-text-field
-						:label="$t('weight') + $t('debris')"
-						append-inner-icon="mdi-dots-hexagon"
-						variant="outlined"
-						type="number"
-						hide-spin-buttons
-						:readonly="loading"
-						:rules="[
-							rules.require,
-							rules.cannotSmaller(submitData.weightDebris, 0)
-						]"
-						v-model="submitData.weightDebris"
-						@focusin="$event.target.select()"
-					>
-					</v-text-field>
+							</v-sheet >
+						</template >
+					</v-text-field >
+					<v-sheet class="d-flex ga-1">
+						
+						<v-text-field
+							class="col-8"
+							:label="$t('weight') + $t('result')"
+							variant="outlined"
+							type="number"
+							density="comfortable"
+							hide-spin-buttons
+							:readonly="loading"
+							append-inner-icon="mdi-download-multiple"
+							:rules="[
+								rules.require,
+								rules.cannotSmaller(submitData.weightResult, 1)
+							]"
+							v-model="submitData.weightResult"
+							@focusin="$event.target.select()"
+						>
+						</v-text-field >
+						<v-text-field
+							class="col-4"
+							:label="$t('weight') + $t('debris')"
+							density="comfortable"
+							append-inner-icon="mdi-dots-hexagon"
+							variant="outlined"
+							type="number"
+							hide-spin-buttons
+							:readonly="loading"
+							:rules="[
+								rules.require,
+								rules.cannotSmaller(submitData.weightDebris, 0)
+							]"
+							v-model="submitData.weightDebris"
+							@focusin="$event.target.select()"
+						>
+						</v-text-field >
+					</v-sheet >
+					<v-sheet class="border-b-md mb-4">
+						{{ $t('result') }}:
+						<UtilNumberLoss
+							class="text-caption"
+							:value="resultLoss"
+						/>
+					</v-sheet >
 					<v-text-field
 						:label="$t('weight') + $t('clean')"
 						variant="outlined"
 						type="number"
+						density="comfortable"
 						hide-spin-buttons
 						append-inner-icon="mdi-broom"
 						:disabled="submitData.status ===  'broken'"
@@ -190,18 +245,19 @@ watchEffect(() => {
 					>
 						<template #append>
 							<v-sheet
-								width="60"
-								class="text-body-2 text-end"
+								width="80"
+								class="text-caption text-end"
 								v-if="submitData.weightClean"
 							>
-								{{balanceAfterDebris}}
-							</v-sheet>
-						</template>
-					</v-text-field>
+								<UtilNumberLoss :value="cleanLoss"/>
+							</v-sheet >
+						</template >
+					</v-text-field >
 					<v-text-field
 						:label="$t('weight') + $t('shake')"
 						variant="outlined"
 						type="number"
+						density="comfortable"
 						hide-spin-buttons
 						append-inner-icon="mdi-radiator"
 						:disabled="submitData.status ===  'broken'"
@@ -215,55 +271,59 @@ watchEffect(() => {
 					>
 						<template #append>
 							<v-sheet
-								width="60"
-								class="text-body-2 text-end"
+								width="100"
+								class="text-caption text-end"
 								v-if="  submitData.weightClean && submitData.weightShake"
-							>{{ submitData.weightShake - submitData.weightClean }}
-							</v-sheet>
-						</template>
-					</v-text-field>
-					<v-text-field
-						:label="$t('weight') + $t('root')"
-						variant="outlined"
-						type="number"
-						hide-spin-buttons
-						append-inner-icon="mdi-screw-machine-flat-top"
-						:disabled="submitData.status ===  'broken'"
-						:readonly="loading"
-						:rules="[
-						rules.require,
-						rules.cannotSmaller(submitData.weightRoot, 0)
-					]"
-						v-model="submitData.weightRoot"
-						@focusin="$event.target.select()"
+							>
+								<UtilNumberLoss :value="shakeLoss"/>
+							</v-sheet >
+						</template >
+					</v-text-field >
+					<v-sheet class="d-flex ga-1">
+						
+						<v-text-field
+							:label="$t('weight') + $t('root')"
+							variant="outlined"
+							type="number"
+							density="comfortable"
+							hide-spin-buttons
+							append-inner-icon="mdi-screw-machine-flat-top"
+							:disabled="submitData.status ===  'broken'"
+							:readonly="loading"
+							:rules="[
+							rules.require,
+							rules.cannotSmaller(submitData.weightRoot, 0)
+						]"
+							v-model="submitData.weightRoot"
+							@focusin="$event.target.select()"
+						>
+						</v-text-field >
+						<v-text-field
+							:label="$t('weight') + $t('jewelry')"
+							variant="outlined"
+							type="number"
+							density="comfortable"
+							hide-spin-buttons
+							append-inner-icon="mdi-necklace"
+							:disabled="submitData.status ===  'broken'"
+							:readonly="loading"
+							:rules="[
+							rules.require,
+							rules.cannotSmaller(submitData.weightJewelry, 0)
+						]"
+							v-model="submitData.weightJewelry"
+							@focusin="$event.target.select()"
+						>
+						</v-text-field >
+					</v-sheet >
+					<v-sheet
+						class="text-caption text-indigo-darken-3 font-weight-bold text-end border-b-md"
 					>
-
-					</v-text-field>
-					<v-text-field
-						:label="$t('weight') + $t('jewelry')"
-						variant="outlined"
-						type="number"
-						hide-spin-buttons
-						append-inner-icon="mdi-necklace"
-						:disabled="submitData.status ===  'broken'"
-						:readonly="loading"
-						:rules="[
-						rules.require,
-						rules.cannotSmaller(submitData.weightJewelry, 0)
-					]"
-						v-model="submitData.weightJewelry"
-						@focusin="$event.target.select()"
-					>
-						<template #append>
-							<v-sheet
-								width="60"
-								class="text-body-2 text-indigo-darken-3 font-weight-bold text-end"
-								v-if="submitData.weightShake && submitData.weightRoot && submitData.weightJewelry"
-							>{{ balanceWeight}}
-							</v-sheet>
-						</template>
-					</v-text-field>
-				</v-sheet>
+						<UtilNumberLoss
+							:value="balanceWeight"
+						/>
+					</v-sheet >
+				</v-sheet >
 				<v-sheet width="400">
 					<UtilUploadMulti
 						:no-select="true"
@@ -277,29 +337,66 @@ watchEffect(() => {
 								submitData.note = note
 							}"
 						/>
-					</div>
-				</v-sheet>
-			</v-card-text>
-			<v-divider/>
-			<v-card-actions>
+					</div >
+				</v-sheet >
+			</v-card-text >
+			<v-divider />
+			<v-card-actions >
 				<v-btn
 					:text="$t('close')"
 					@click="emit('close', null)"
 				/>
-				<v-spacer/>
+				<v-spacer />
+				<v-dialog
+					width="auto"
+					v-model="confirmDialog"
+					persistent
+				>
+					<v-banner
+						
+						class="my-4"
+						color="warning"
+						lines="one"
+					>
+						<v-icon
+							size="large"
+							icon="$warning"
+							color="error"
+						/>
+						<v-banner-text class="pl-2">
+							{{ $t('abnormal') }}
+						</v-banner-text >
+						
+						<template v-slot:actions>
+							<UtilBtnClose
+								:text="$t('cancel')"
+								@close="confirmDialog=false"
+							/>
+							<v-sheet width="20"/>
+							<UtilBtnSubmit
+								:text="$t('submit')"
+								:loading="loading"
+								@click="onSubmit"
+							></UtilBtnSubmit >
+						</template >
+					</v-banner >
+				</v-dialog >
+				<span >
+					<UtilNumberLoss :value="lossCheck"/>
+				</span >
 				<v-btn
 					variant="flat"
 					:disabled="!form"
 					:loading="loading"
-					type="submit"
 					:text="$t('submit')"
+					@click="checkBeforeSubmit"
 					append-icon="mdi-arrow-down-bold-box-outline"
 				/>
-			</v-card-actions>
-		</v-card>
-	</v-form>
-</template>
+			</v-card-actions >
+		</v-card >
+	</v-form >
+</template >
 
 <style scoped>
 
-</style>
+</style >
