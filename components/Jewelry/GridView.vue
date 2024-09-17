@@ -2,9 +2,8 @@
 	setup
 	lang="ts"
 >
-defineProps<{
-	filter: any
-}>()
+
+const filter = inject<any>('jwFilter')
 
 const itemPerPage = ref(30)
 const height = ref(175);
@@ -26,7 +25,7 @@ defineExpose({
 			:item-per-page="itemPerPage"
 			:filter
 			url="/api/jewelry_list"
-			#default="{loading, items, pagination, handlerPagination, movePage, currentPage}"
+			#default="{loading, items, pagination, handlerPagination, movePage, currentPage, filter}"
 		>
 			<v-data-iterator
 				v-model:items-per-page="itemPerPage"
@@ -128,7 +127,6 @@ defineExpose({
 				<template v-slot:footer>
 					<v-divider></v-divider>
 					<div class="d-flex text-body-2 align-center justify-end pa-2 ga-2 py-1">
-						<v-spacer></v-spacer>
 						<div>{{ $t('itemsPerPageText') }}: {{ pagination?.limit }}</div>
 						<v-sheet width="95">
 							<v-select

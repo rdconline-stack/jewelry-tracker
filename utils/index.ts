@@ -1,7 +1,7 @@
 export const formatNumber = (
     value: number,
     notation: "standard" | "scientific" | "engineering" | "compact" | undefined = "standard",
-    fractionDigits: number = 2
+    fractionDigits: number = 1
 ) => {
     return Intl.NumberFormat('en-GB', {
         notation: notation,
