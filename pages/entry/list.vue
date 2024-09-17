@@ -8,6 +8,7 @@ import type {Pagination} from "~/types/pagination";
 import type {Header} from "~/types/type";
 import {
 	EntryAccessory,
+	EntryCloseForm,
 	EntryDeleted,
 	EntryFormUpsertJeweller,
 	EntrySpare,
@@ -210,12 +211,12 @@ const actions: Action[] = [
 		enableState: 'isClosable',
 		coverState: 'isClosed',
 		onChange(item: any) {
-			navigateTo({
-				name: 'entry-close-id',
-				params: {
-					id: item.id
-				}
-			})
+			dynamicPropsAndEvents.value = {
+				props: {item},
+				events: {close: closeDialog}
+			}
+			dialogComponent.value = EntryCloseForm;
+			dialog.value = true;
 		}
 	},
 	{

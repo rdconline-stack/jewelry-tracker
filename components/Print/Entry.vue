@@ -5,53 +5,76 @@
 
 import {useDateFormat} from "@vueuse/core";
 
-const prop = defineProps<{
+const prop = withDefaults(defineProps<{
 	item: any;
-}>();
+	hideFooter?: boolean;
+	defaultView?: boolean
+}>(), {
+	hideFooter: false,
+	defaultView: false
+});
 const emit = defineEmits(['close']);
-const loading = ref(false);
+const loading = ref({
+	detail: false,
+	stone: false,
+	material: false
+});
 const details = ref<any[]>([]);
 const materialNotes = ref<any[]>([]);
 const stoneNotes = ref<any[]>([]);
+const stoneComputed = computed(() => stoneNotes.value.filter(e => e.jewelryId === null));
+const shapeMap = useState<any>('shapeMap');
 const variant = ref<string>('detail');
+const previewState = computed(() => prop.item.status === 'closable' || prop.item.status === 'closed')
 const fetchEntry = async () => {
-	loading.value = true;
+	loading.value.detail = true;
 	details.value = await useEntry().detail({
 		entryId: prop.item.id
 	});
-	loading.value = false;
+	loading.value.detail = false;
 }
 const fetchMaterialNotes = async () => {
+	loading.value.material = true;
 	materialNotes.value = await useEntry().materialNotes({
 		entryId: prop.item.id
 	});
+	loading.value.material = false;
+	
 }
 const fetchStoneNotes = async () => {
+	loading.value.stone = true;
 	stoneNotes.value = await useEntry().stoneNotes({
 		entryId: prop.item.id
 	});
+	loading.value.stone = false;
 }
 const print = () => {
 	printElement('paper')
-}
+};
+
 onMounted(async () => {
 	await fetchEntry();
-	if (prop.item?.isClosed) {
-		fetchStoneNotes();
-		fetchMaterialNotes();
+	if (previewState.value) {
+		await fetchStoneNotes();
+		await fetchMaterialNotes();
 	}
 })
 </script>
 
 <template>
-	<v-card width="750">
+	<v-card
+		width="750"
+		elevation="0"
+	>
 		<v-sheet
+			v-if="!loading.detail && !loading.stone && !loading.material"
 			class="pa-2 ma-2 border-dashed"
 			rounded
 			border
 		>
 			<div id="paper">
 				<div class="text-caption">
+					<!--<editor-fold desc="Header">-->
 					<div class="d-flex flex-row justify-space-between text-caption">
 						<div class="d-flex flex-column  align-content-start ">
 							<div><span>Nº៖</span> <b>{{ item.entryNumber }}</b></div>
@@ -97,6 +120,8 @@ onMounted(async () => {
 							</div>
 						</v-sheet>
 					</div>
+					<!--</editor-fold>-->
+					
 					<h3 class="text-capitalize text-center">
 						<LogicEntryCategory
 							:id="item?.categoryId"
@@ -105,6 +130,7 @@ onMounted(async () => {
 							{{ title }}
 						</LogicEntryCategory>
 					</h3>
+					<!--<editor-fold desc="Detail">-->
 					<div class="mt-2">
 						<table class="w-100">
 							<tr>
@@ -114,107 +140,236 @@ onMounted(async () => {
 								<th>ទម្ងន់ផ្តល់អោយជាង</th>
 								<th>ទទួលបាន</th>
 							</tr>
-							<tr
+							<template
 								v-for="(item, index) in details"
-								:key="index"
 							>
-								<td
-									width="20"
-									class="text-center pa-1"
-								>{{ index + 1 }}
-								</td>
-								<td
-									class="text-center"
-									width="130"
-								>
-									<v-img
-										v-if="item.avatarUrl"
-										:width="120"
-										:height="90"
-										:src="useImageUrl(item.avatarUrl, 300, 0)"
-									/>
-									<v-sheet
-										height="90"
-										v-else
+								
+								<tr>
+									<td
+										:rowspan="previewState ? item.stones.length + 1 : 1"
+										width="20"
+										class="text-center pa-1"
+									>{{ index + 1 }}
+									</td>
+									<td
+										class="text-center"
+										width="130"
 									>
-									
-									</v-sheet>
-								</td>
-								<td width="330">
-									<div class="d-flex flex-row justify-center">
+										<v-img
+											v-if="item.avatarUrl"
+											:width="120"
+											:height="90"
+											:src="useImageUrl(item.avatarUrl, 300, 0)"
+										/>
+										<v-sheet
+											height="90"
+											v-else
+										>
 										
-										<div class="flex-fill d-flex flex-column align-start justify-start">
-											<div>
-												<span>ប្រភេទ៖</span>
-												<b>{{ item.isManufacturing ? 'ផលិត' : 'ជួសជុល' }}</b>
-												<b
-													v-if="item.deadline"
-													:class="[
+										</v-sheet>
+									</td>
+									<td width="330">
+										<div class="d-flex flex-row justify-center">
+											
+											<div class="flex-fill d-flex flex-column align-start justify-start">
+												<div>
+													<span>ប្រភេទ៖</span>
+													<b>{{ item.isManufacturing ? 'ផលិត' : 'ជួសជុល' }}</b>
+													<b
+														v-if="item.deadline"
+														:class="[
 		                                                        useUtil().calculateDuration(new Date(), new Date(item.deadline)).days <= 0 ?
 		                                                        'text-decoration-underline':''
 		                                                        ]"
-												>-{{ $t('deadline') }}: {{
-														useDateFormat(new Date(item.deadline), 'DD/MM/YYYY').value
-													}}</b>
+													>-{{ $t('deadline') }}: {{
+															useDateFormat(new Date(item.deadline), 'DD/MM/YYYY').value
+														}}</b>
+												</div>
+												<div>
+													<span>អតិថិជន៖</span>
+													<LogicCustomer
+														:id="item?.customerId"
+														#="{group, customerName}"
+													>
+														<b>{{ group }}-{{ customerName }}</b>
+													</LogicCustomer>
+												</div>
+												<div><span>កូដ៖</span> <b>{{ item.jewelryCode }}</b></div>
+												<div>
+													<span>ទឹក៖</span> <b>{{ item.materialCode }}-{{
+														item.netLevel
+													}}% </b>
+													<span v-if="item.grade || item.size"> ,កម្រិត៖ </span><b
+													v-if="item.grade"
+												>{{ item.grade }}</b><b
+													v-if="item.size"
+												>-{{ item.size }}</b>
+												</div>
+												<div>
+													<span>ទម្ងន់៖ <b class="text-body-1">{{ item.weightInit }}</b>&nbsp;&nbsp;&nbsp;&nbsp;</span>
+													<!--                                                <span >សល់៖ </span><b class="text-body-1">{{ item.weightSpare }}</b>-->
+												</div>
+												<!--                                            <div v-if="variant === 'detail'">-->
+												<!--                                                <span class="text-caption">{{ item.notes[0]?.description }}</span>-->
+												<!--                                            </div>-->
 											</div>
-											<div>
-												<span>អតិថិជន៖</span>
-												<LogicCustomer
-													:id="item?.customerId"
-													#="{group, customerName}"
-												>
-													<b>{{ group }}-{{ customerName }}</b>
-												</LogicCustomer>
-											</div>
-											<div><span>កូដ៖</span> <b>{{ item.jewelryCode }}</b></div>
-											<div>
-												<span>ទឹក៖</span> <b>{{ item.materialCode }}-{{ item.netLevel }}% </b>
-												<span v-if="item.grade || item.size"> ,កម្រិត៖ </span><b
-												v-if="item.grade"
-											>{{ item.grade }}</b><b
-												v-if="item.size"
-											>-{{ item.size }}</b>
-											</div>
-											<div>
-												<span>ទម្ងន់៖ <b class="text-body-1">{{ item.weightInit }}</b>&nbsp;&nbsp;&nbsp;&nbsp;</span>
-												<!--                                                <span >សល់៖ </span><b class="text-body-1">{{ item.weightSpare }}</b>-->
-											</div>
-											<!--                                            <div v-if="variant === 'detail'">-->
-											<!--                                                <span class="text-caption">{{ item.notes[0]?.description }}</span>-->
-											<!--                                            </div>-->
 										</div>
-									</div>
-								
-								</td>
-								<td
-									height="10"
-									width="200"
-								>
-									<div class="d-flex flex-column h-100 ga-1 align-start justify-start">
-										<div>ជាង៖ <b class="text-body-1">{{ item.weightJeweller }}</b>
-											,<span>សល់៖ {{ item.weightSpare }}</span>
+									
+									</td>
+									<td
+										height="10"
+										width="200"
+									>
+										<div class="d-flex flex-column h-100 ga-1 align-start justify-start">
+											<div>ជាង៖ <b class="text-body-1">{{ item.weightJeweller }}</b>
+												,<span>សល់៖ {{ item.weightSpare }}</span>
+											</div>
+											<template v-if="variant === 'detail'">
+												<div>1)............(....../......)</div>
+												<div>2)............(....../......)</div>
+												<div>3)............(....../......)</div>
+											</template>
 										</div>
-										<template v-if="variant === 'detail'">
-											<div>1)............(....../......)</div>
-											<div>2)............(....../......)</div>
-											<div>3)............(....../......)</div>
+									</td>
+									<td
+										width="80"
+										
+										align="center"
+									>
+										<div class="text-body-1">{{ item.isFinished ? item.weightUpdate : '' }}</div>
+										<template v-if="previewState">
+											<div
+												
+												v-for="jw in item.jewellerIds"
+											>
+												<LogicStaff
+													:id="jw"
+													#default="{fullName}"
+												><b>{{ fullName }}</b>
+												</LogicStaff>
+											</div>
 										</template>
-									</div>
-								</td>
-								<td
-									width="80"
-									class="text-body-1"
-									align="center"
-								>{{ item.isFinished ? item.weightUpdate : '' }}
-								</td>
-							</tr>
+									</td>
+								</tr>
+								<!--<editor-fold desc="Stone Detail">-->
+								<template v-if="previewState">
+									<tr
+										v-for="(st, i) in item.stones"
+										:key="i"
+									>
+										<td
+											colspan="5"
+											class="text-body-2 align-center pa-0"
+										>
+											<div
+												class="d-flex flex-row  ga-2 align-center pa-1"
+												:class="st.isRemaining ? 'bg-indigo-lighten-5':''"
+											>
+												<v-sheet
+													width="20"
+													class="bg-transparent"
+												>{{ i + 1 }}.
+												</v-sheet>
+												<UtilImage
+													:border="false"
+													:width="20"
+													:height="20"
+													:src="shapeMap[st.shapeName].avatarUrl"
+												/>
+												<LogicStoneType
+													:id="st.stoneTypeId"
+													#="{typeName}"
+												>
+													<v-sheet
+														min-width="50"
+														class="bg-transparent"
+													>{{ typeName }}
+													</v-sheet>
+												</LogicStoneType>
+												<v-sheet
+													min-width="70"
+													class="bg-transparent"
+												>
+													<b>{{ st.length }}</b>mm
+													<span
+														v-if="!shapeMap[st.shapeName].isWidthEqual"
+													>
+													x {{ st.width }}
+												</span>
+												</v-sheet>
+												<v-spacer/>
+												<v-icon
+													size="small"
+													icon="mdi-weight-gram"
+												/>
+												<v-sheet
+													class="bg-transparent"
+													width="40"
+												>:{{ formatNumber(st.weight) }}
+												</v-sheet>
+												
+												<v-sheet
+													width="40"
+													class="text-end bg-transparent"
+												>x <b>{{ st.quantity }}</b></v-sheet>
+												<v-spacer/>
+												<v-sheet
+													min-width="135"
+													class="text-end bg-transparent text-caption"
+												>{{ useDateFormat(st.updatedAt, 'DD/MM/YY hh:mm A').value }}
+												</v-sheet>
+												<v-sheet
+													width="60"
+													class="bg-transparent"
+												>
+													<v-chip
+														v-if="st.isRemaining"
+														variant="text"
+														size="small"
+														:text="$t('return')"
+													
+													/>
+													<v-chip
+														color="indigo"
+														append-icon="mdi-arrow-top-right-thick"
+														v-else
+														variant="text"
+														size="small"
+														:text="$t('give')"
+													/>
+												</v-sheet>
+												<v-spacer/>
+												<v-sheet
+													width="80"
+													class="bg-transparent text-caption"
+												>
+													<div v-if="st.note">({{ st.note }})</div>
+												</v-sheet>
+												<v-sheet
+													width="50"
+													class="text-caption text-end bg-transparent"
+												>
+													
+													<b :class="{'text-purple':st.stoneStatus=== 'customer'}">{{
+															$t(st.stoneStatus)
+														}}</b>
+												</v-sheet>
+											</div>
+										</td>
+									</tr>
+								</template>
+								<!--</editor-fold>-->
+							</template>
 						</table>
 					</div>
+					<!--</editor-fold>-->
+					<!--<editor-fold desc="Print section">-->
 					<div
 						class="d-print-block d-none"
 						id="break_page"
-						v-if="variant === 'detail'"
+						v-if="!previewState"
 					>
+						
 						<h4 class="pt-1">កត់ត្រាបញ្ជី</h4>
 						<div class=" d-flex flex-row ga-1">
 							<div class="w-100">
@@ -330,84 +485,121 @@ onMounted(async () => {
 						
 						</div>
 					</div>
+					<!--</editor-fold>-->
 					
+					<!--<editor-fold desc="Stone">-->
 					<div
 						class="d-print-block "
 						id="break_page"
-						v-if="item?.isClosed"
+						v-if="previewState && stoneComputed.length > 0"
 					>
-						<h4 class="pt-1">ត្បូង៖</h4>
+						<h4 class="py-1">ត្បូងមិនបានកំណត់លើគ្រឿង៖</h4>
+						
 						<div>
 							<table class="w-100">
 								<tr>
-									<th>{{ $t('stone') }}</th>
-									<th>{{ $t('note') }}</th>
-									<th>{{ $t('length') }}</th>
+									<th>ល.រ</th>
+									<th>ប្រភេទ និងរូបរាង</th>
+									<th>{{ $t('length') }}(mm)</th>
 									<th>{{ $t('weight') }}</th>
 									<th>{{ $t('quantity') }}</th>
 									<th>{{ $t('date') }}</th>
-									<th class="text-error">{{ $t('type') }}</th>
+									<th>{{ $t('type') }}</th>
+									<th>{{ $t('note') }}</th>
+									<th>{{ $t('resource') }}</th>
 								</tr>
-								<tr v-for="st in stoneNotes">
+								<tr v-for="(st, i) in stoneComputed">
+									<td class="text-center">{{ i + 1 }}</td>
 									<td
-										height="25"
-										align="center"
-										class="text-body-2"
+										class="text-body-2 align-center"
 									>
-										<LogicStoneType
-											:id="st.stoneTypeId"
-											#="{typeName}"
+										<div class="d-flex flex-row align-center">
+											<UtilImage
+												:border="false"
+												:width="20"
+												:height="20"
+												:src="shapeMap[st.shapeName].avatarUrl"
+											/>
+											<LogicStoneType
+												:id="st.stoneTypeId"
+												#="{typeName}"
+											>
+												<div>{{ typeName }}</div>
+											</LogicStoneType>
+										</div>
+									</td>
+									
+									<td
+										class="text-body-2"
+										width="80"
+									>
+										<b>{{ st.length }}</b>mm
+										<span
+											v-if="!shapeMap[st.shapeName].isWidthEqual"
 										>
-											{{ typeName }}
-										</LogicStoneType>
-										{{ st.shapeName }}
+											x {{ st.width }}
+										</span>
 									</td>
 									<td
 										align="center"
 										class="text-body-2"
 									>
-										{{ st.stoneStatus }} {{ st.note }}
+										{{ formatNumber(st.weight) }}
+									</td>
+									<td
+										class="text-body-2 text-end pr-2"
+									>
+										x <b>{{ st.quantity }}</b>
+									</td>
+									<td
+										width="135"
+										class="text-caption text-end pr-2"
+									>
+										{{ useDateFormat(st.updatedAt, 'DD/MM/YY hh:mm A').value }}
 									</td>
 									<td
 										align="center"
 										class="text-body-2"
+									>
+										<v-chip
+											v-if="st.isRemaining"
+											variant="text"
+											size="small"
+											:text="$t('return')"
+										
+										/>
+										<v-chip
+											color="indigo"
+											append-icon="mdi-arrow-top-right-thick"
+											v-else
+											variant="text"
+											size="small"
+											:text="$t('give')"
+										/>
+									</td>
+									<td
 										width="80"
+										align="center"
+										class="text-caption"
 									>
-										{{ st.length }} x {{ st.width }}
+										{{ st.note }}
 									</td>
 									<td
-										align="center"
-										class="text-body-2"
+										class="text-center font-weight-bold"
+										:class="{'text-purple':st.stoneStatus=== 'customer'}"
 									>
-										{{ st.weight.toFixed(2) }}
-									</td>
-									<td
-										align="center"
-										class="text-body-2"
-									>
-										{{ st.quantity }}
-									</td>
-									<td
-										align="center"
-										class="text-body-2"
-									>
-										{{ useDateFormat(st.updatedAt, 'DD/MM/YY hh:mm a').value }}
-									</td>
-									<td
-										align="center"
-										class="text-body-2"
-										width="80"
-									>
-										{{ st.isRemaining ? $t('remain') : $t('give') }}
+										{{ $t(st.stoneStatus) }}
 									</td>
 								</tr>
 							</table>
 						</div>
 					</div>
+					<!--</editor-fold>-->
+					<!--<editor-fold desc="Material">-->
 					<div
 						class="d-print-block "
 						id="break_page"
-						v-if="item?.isClosed"
+						v-if="previewState && materialNotes.length > 0"
 					>
 						<h4 class="pt-1">វត្ថុធាតុដើម៖</h4>
 						<div>
@@ -417,12 +609,11 @@ onMounted(async () => {
 									<th>{{ $t('note') }}</th>
 									<th>{{ $t('weight') }}</th>
 									<th>{{ $t('date') }}</th>
-									<th class="text-error">{{ $t('type') }}</th>
+									<th>{{ $t('type') }}</th>
 								</tr>
 								<tr v-for="mt in materialNotes">
 									<td
 										height="25"
-										align="center"
 										class="text-body-2"
 									>
 										<LogicMaterialCategory
@@ -431,7 +622,7 @@ onMounted(async () => {
 										>
 											{{ title }}
 										</LogicMaterialCategory>
-										{{ mt.materialCode }} - {{ mt.netLevel }}
+										{{ mt.materialCode }} - {{ mt.netLevel }}%
 									</td>
 									<td
 										align="center"
@@ -443,7 +634,7 @@ onMounted(async () => {
 										align="center"
 										class="text-body-2"
 									>
-										{{ mt.weight.toFixed(2) }}
+										{{ formatNumber(mt.weight, 'standard') }}
 									</td>
 									<td
 										align="center"
@@ -454,15 +645,29 @@ onMounted(async () => {
 									<td
 										align="center"
 										class="text-body-2"
-										width="80"
 									>
-										{{ mt.isRemaining ? $t('remain') : $t('give') }}
+										<v-chip
+											v-if="mt.isRemaining"
+											variant="text"
+											size="small"
+											:text="$t('return')"
+										
+										/>
+										<v-chip
+											v-else
+											color="indigo"
+											append-icon="mdi-arrow-top-right-thick"
+											variant="text"
+											size="small"
+											:text="$t('give')"
+										/>
 									</td>
 								</tr>
 							</table>
 						</div>
 					</div>
-					
+					<!--</editor-fold>-->
+					<!--<editor-fold desc="Footer">-->
 					<div
 						class="d-print-block "
 						id="break_page"
@@ -471,7 +676,7 @@ onMounted(async () => {
 						<div>
 							<table class="w-100">
 								<tr>
-									<th>គ្រឿង + គ្រឿងថែម</th>
+									<th>គ្រឿង+ គ្រឿងថែម</th>
 									<th>ទម្ងន់យកថែម</th>
 									<th>នៅសល់</th>
 									<th>គ្រឿងទទួលពីជាង</th>
@@ -486,48 +691,59 @@ onMounted(async () => {
 										height="25"
 										align="center"
 										class="text-body-2"
-									>{{ prop.item?.isClosed ? formatNumber(prop.item?.weightJeweller) : '' }}
+									>{{ previewState ? formatNumber(prop.item?.weightJeweller) : '' }}
 									</td>
 									<td
 										align="center"
 										class="text-body-2"
 									>{{
-											prop.item?.isClosed ? formatNumber(prop.item?.weightAddedMaterial + prop.item?.weightAddedStone) : ''
+											previewState ? formatNumber(prop.item?.weightAddedMaterial + prop.item?.weightAddedStone) : ''
 										}}
 									</td>
 									<td
 										align="center"
 										class="text-body-2"
 										width="80"
-									>{{ prop.item?.isClosed ? formatNumber(prop.item?.weightSpare) : '' }}
-									</td>
-									<td
-										align="center"
-										class="text-body-2"
-									>{{ prop.item?.isClosed ? formatNumber(prop.item?.weightUpdate) : '' }}
+									>{{ previewState ? formatNumber(prop.item?.weightSpare) : '' }}
 									</td>
 									<td
 										align="center"
 										class="text-body-2"
 									>{{
-											prop.item?.isClosed ? formatNumber(prop.item?.weightRemainingStone + prop.item?.weightRemainingMaterial) : ''
+											previewState ? formatNumber(prop.item?.weightUpdate) : ''
+										}}
+									</td>
+									<td
+										align="center"
+										class="text-body-2"
+									>{{
+											previewState ? formatNumber(prop.item?.weightRemainingStone + prop.item?.weightRemainingMaterial) : ''
 										}}
 									</td>
 									<td
 										align="center"
 										class="text-body-2"
 										width="80"
-									>{{ prop.item?.isClosed ? formatNumber(Math.abs(prop.item?.weightLoss)) : '' }}
+									>{{
+											previewState ? formatNumber(Math.abs(prop.item?.weightLoss)) : ''
+										}}
 									</td>
 								</tr>
 							</table>
 						</div>
 					</div>
+					<!--</editor-fold>-->
 				
 				</div>
 			</div>
 		</v-sheet>
-		<v-card-actions>
+		<div
+			class="text-center"
+			v-if="loading.detail || loading.stone || loading.material"
+		>
+			Loading
+		</div>
+		<v-card-actions v-if="!hideFooter">
 			<UtilBtnClose
 				@close="emit('close', null)"
 			/>
@@ -549,13 +765,13 @@ onMounted(async () => {
 				</v-radio-group>
 			</v-sheet>
 			<v-btn
-				:disabled="loading"
+				:disabled="loading.detail || loading.stone || loading.material"
 				elevation="5"
 				variant="elevated"
 				append-icon="mdi-printer"
 				color="primary"
 				:text="$t('print')"
-				:loading="loading"
+				:loading="loading.detail || loading.stone || loading.material"
 				@click.prevent="print"
 			></v-btn>
 		</v-card-actions>
