@@ -20,7 +20,6 @@ const emit = defineEmits<{
 
 <template>
 	<v-btn
-		
 		variant="flat"
 		:color
 		:loading

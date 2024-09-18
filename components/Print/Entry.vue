@@ -8,12 +8,13 @@ import {useDateFormat} from "@vueuse/core";
 const prop = withDefaults(defineProps<{
 	item: any;
 	hideFooter?: boolean;
-	defaultView?: boolean
 }>(), {
 	hideFooter: false,
-	defaultView: false
 });
-const emit = defineEmits(['close']);
+const emit = defineEmits<{
+	(e: 'close', res: any | null): void;
+	(e: 'loading', loading: boolean): void;
+}>();
 const loading = ref({
 	detail: false,
 	stone: false,
@@ -51,23 +52,25 @@ const fetchStoneNotes = async () => {
 const print = () => {
 	printElement('paper')
 };
+const checkLoading = computed(() => !(loading.value.detail || loading.value.material || loading.value.stone))
 
 onMounted(async () => {
 	await fetchEntry();
 	if (previewState.value) {
 		await fetchStoneNotes();
 		await fetchMaterialNotes();
+		emit('loading', checkLoading.value)
 	}
 })
 </script>
 
 <template>
 	<v-card
-		width="750"
+		min-width="750"
 		elevation="0"
 	>
 		<v-sheet
-			v-if="!loading.detail && !loading.stone && !loading.material"
+			v-if="!(loading.detail || loading.stone || loading.material)"
 			class="pa-2 ma-2 border-dashed"
 			rounded
 			border
@@ -340,10 +343,10 @@ onMounted(async () => {
 												</v-sheet>
 												<v-spacer/>
 												<v-sheet
-													width="80"
+													width="120"
 													class="bg-transparent text-caption"
 												>
-													<div v-if="st.note">({{ st.note }})</div>
+													<div v-if="st.note">{{ st.note }}</div>
 												</v-sheet>
 												<v-sheet
 													width="50"
@@ -616,13 +619,23 @@ onMounted(async () => {
 										height="25"
 										class="text-body-2"
 									>
-										<LogicMaterialCategory
-											:id="mt.categoryId"
-											#="{title}"
-										>
-											{{ title }}
-										</LogicMaterialCategory>
-										{{ mt.materialCode }} - {{ mt.netLevel }}%
+										<div class="d-flex flex-row px-1 ga-2">
+											<LogicMaterialCategory
+												:id="mt.categoryId"
+												#="{title}"
+											>
+												<span>{{ title }}</span>
+											</LogicMaterialCategory>
+											<span>{{ mt.materialCode }} - {{ mt.netLevel }}%</span>
+											<v-spacer/>
+											<v-chip
+												size="x-small"
+												v-if="mt.isRemainingAudit"
+											>
+												<span class="mr-1">{{ $t('debris') }}</span>
+												<v-icon icon="mdi-recycle"/>
+											</v-chip>
+										</div>
 									</td>
 									<td
 										align="center"
