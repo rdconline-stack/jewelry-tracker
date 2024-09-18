@@ -18,6 +18,7 @@ const onSave = async (body: any = {}) => {
 		description: editingData.value.description,
 		avatarUrl: editingData.value.avatarUrl,
 		icon: editingData.value.icon,
+		isAudit: editingData.value.isAudit,
 		...body
 	});
 	loading.value = false;
