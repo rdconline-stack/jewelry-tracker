@@ -2,39 +2,49 @@
 	setup
 	lang="ts"
 >
-interface Props {
-	isRemaining: boolean
-}
 
-const props = defineProps<Props>()
+
+const props = defineProps<{
+	isRemaining: boolean;
+}>()
 const color = inject<any>('colors');
 const item = inject<any>('item');
-const emit = defineEmits(['close']);
+
+const emit = defineEmits<{
+	(e: 'close', res: any | null): void;
+}>();
+
 const loading = ref(false);
-const selectedMaterialStock = shallowRef<any>({
+
+const materialCategory = ref<any[]>([]);
+const materials = ref<any[]>([]);
+
+const selectedMaterialStock = ref<any>({
 	currentQuantity: null,
 	title: null,
 	materialCode: null,
 	netLevel: null,
 	categoryId: null,
 });
-const materialTitle = ref(null)
+
+
 const submit = ref<any>(
 	{
+		isRemaining: props.isRemaining,
+		entryId: item.id,
+		
 		categoryId: null,
 		materialId: null,
-		entryId: null,
+		
 		note: null,
 		photoUrls: null,
 		materialCode: null,
 		netLevel: null,
+		
 		weight: 0,
-		isRemaining: null,
 		isRemainingAudit: false
 	}
 );
-const materialCategory = ref<any[]>([]);
-const materials = ref<any[]>([]);
 const validateWeight = computed(() => {
 	if (props.isRemaining) {
 		if (submit.value.netLevel <= 0 || submit.value.netLevel > 100) {
@@ -52,7 +62,7 @@ const validateForm = computed(() => {
 			return true
 		}
 	} else if (props.isRemaining) {
-		if ([null, undefined].includes(submit.value.weight) || submit.value.weight <= 0) {
+		if ([null, undefined].includes(submit.value.weight) || submit.value.weight <= 0 || !categoryId.value) {
 			return true
 		}
 	}
@@ -65,9 +75,13 @@ const warnText = computed(() => {
 	}
 	if (submit.value.weight <= 0) {
 		return $t('needBiggerThan') + ' 0';
+		
 	}
 	
 });
+
+const categoryId = ref<number | null>(null)
+const inputWeight = ref()
 const updatedMaterialStockUsage = (ctx: any) => {
 	selectedMaterialStock.value = {
 		currentQuantity: ctx.quantity,
@@ -77,24 +91,33 @@ const updatedMaterialStockUsage = (ctx: any) => {
 		categoryId: ctx.categoryId,
 	}
 }
+const updateCategory = (category: any) => {
+	
+	submit.value.isRemainingAudit = category.isAudit;
+	if (submit.value.isRemainingAudit) {
+		submit.value.netLevel = null;
+		inputWeight.value.focus()
+	}
+}
 const onSubmit = async () => {
-	submit.value.isRemaining = props.isRemaining;
+	
 	loading.value = true
-	submit.value.entryId = item.id;
+	
 	if (!props.isRemaining) {
 		submit.value.categoryId = selectedMaterialStock.value.categoryId;
 		submit.value.materialCode = selectedMaterialStock.value.materialCode;
 		submit.value.netLevel = selectedMaterialStock.value.netLevel;
 		const res = await useEntry().upsertMaterial(submit.value);
-		loading.value = false
 		emit('close', res)
 	} else if (props.isRemaining) {
+		submit.value.categoryId = categoryId.value;
 		const res = await useEntry().upsertMaterial(submit.value);
 		if (res) {
 			emit('close', res)
-			loading.value = false;
 		}
 	}
+	
+	loading.value = false;
 }
 onMounted(async () => {
 	materialCategory.value = (await useMaterial().listCategory()).value;
@@ -105,17 +128,17 @@ onMounted(async () => {
 	}
 	await useMaterial().listInventoryMaterial(true, {onlyMe: true})
 })
-</script >
+</script>
 
-<template >
+<template>
 	<v-card width="380">
 		<v-card-title
 			class="text-body-2 font-weight-bold"
 			:class="isRemaining ? `bg-${color.remainMaterial}` : `bg-${color.addMaterial}`"
 			v-text="isRemaining ? $t('return') + ' ' + $t('material') : $t('add') + ' ' + $t('material')"
 		
-		></v-card-title >
-		<v-divider ></v-divider >
+		></v-card-title>
+		<v-divider></v-divider>
 		<v-card-text class="pa-3">
 			<div class="d-flex align-center justify-center">
 				<UtilViewUpload
@@ -126,35 +149,35 @@ onMounted(async () => {
                         submit.photoUrls = args;
                     }"
 				/>
-			</div >
-			<br >
+			</div>
+			<br>
 			<div v-if="isRemaining">
+				<!--<editor-fold desc="ត្រលប់">-->
 				<LogicMaterialCategory #="{categories}">
 					<v-chip-group
 						selected-class="bg-primary"
 						column
-						v-model="submit.categoryId"
 						mandatory
+						v-model="categoryId"
+					
 					>
 						<v-chip
-							v-for="c in categories"
-							:key="c.id"
-							@click="() => {
-								submit.isRemainingAudit = c.isAudit;
-								if(c.isAudit) {
-									submit.netLevel = 0
-								}
-							}"
+							v-for="(c, i) in categories"
+							:value="c.id"
+							:key="i"
+							@click="updateCategory(c)"
 						>
-							<span class="mx-2">{{ c.title }}</span >
-						</v-chip >
-					</v-chip-group >
-				</LogicMaterialCategory >
-			</div >
+							<span class="mx-2">{{ c.title }}</span>
+						</v-chip>
+					</v-chip-group>
+				</LogicMaterialCategory>
+				<!--</editor-fold>-->
+			</div>
 			<div
 				class="pb-1"
 				v-if="!isRemaining"
 			>
+				<!--<editor-fold desc="ផ្តល់">-->
 				<MaterialSelectToUse
 					@selected:id="value => {
                         submit.materialId = value;
@@ -180,14 +203,15 @@ onMounted(async () => {
 									:level="selectedMaterialStock.netLevel"
 								/>
 								)
-							</div >
-						</template >
+							</div>
+						</template>
 						<template #append-inner>
 							{{ selectedMaterialStock.currentQuantity }}
-						</template >
-					</v-text-field >
-				</MaterialSelectToUse >
-			</div >
+						</template>
+					</v-text-field>
+				</MaterialSelectToUse>
+				<!--</editor-fold>-->
+			</div>
 			
 			<div
 				class="py-1 d-flex flex-row align-center ga-2"
@@ -206,13 +230,14 @@ onMounted(async () => {
 						@click:clear="()=> {
                             submit.netLevel = 0
                         }"
-					></v-select >
-				</v-sheet >
+					></v-select>
+				</v-sheet>
 				<v-text-field
 					variant="outlined"
 					:label="$t('netLevel')"
 					type="number"
 					hide-spin-buttons
+					ref="inputWeight"
 					:rules="[
                         (v) => v > 0 || `${$t('needBiggerThan')} ០`,
                         (v) => v <= 100 || $t('cannotBiggerThan') + '100',
@@ -222,10 +247,10 @@ onMounted(async () => {
 					v-model="submit.netLevel"
 				>
 					<template #append-inner>
-						<span >%</span >
-					</template >
-				</v-text-field >
-			</div >
+						<span>%</span>
+					</template>
+				</v-text-field>
+			</div>
 			<div class="pb-3">
 				<v-text-field
 					:label="$t('weight')"
@@ -237,43 +262,37 @@ onMounted(async () => {
 					hide-spin-buttons
 					v-model="submit.weight"
 					@focusin="$event.target.select()"
-				></v-text-field >
-			</div >
+				></v-text-field>
+			</div>
 			<v-sheet
 				height="40"
 				class="d-flex flex-row ga-2 text-error"
 			>
-				<v-icon v-if="warnText">mdi-alert-box</v-icon >
+				<v-icon v-if="warnText">mdi-alert-box</v-icon>
 				{{ warnText }}
-			</v-sheet >
+			</v-sheet>
 			<v-textarea
 				:label="$t('remark')"
 				variant="outlined"
 				rows="2"
 				v-model="submit.note"
-			></v-textarea >
-		</v-card-text >
-		<v-divider ></v-divider >
-		<v-card-actions >
-			<v-btn
-				:text="$t('close')"
-				variant="text"
-				color="error"
-				@click="emit('close')"
-			></v-btn >
-			<v-spacer ></v-spacer >
-			<v-btn
-				variant="flat"
-				color="indigo"
-				:text="$t('submit')"
+			></v-textarea>
+		</v-card-text>
+		<v-divider></v-divider>
+		<v-card-actions>
+			<UtilBtnClose
+				@close="emit('close', null)"
+			></UtilBtnClose>
+			<v-spacer></v-spacer>
+			<UtilBtnSubmit
 				:loading="loading"
 				:disabled="validateForm"
-				@click="onSubmit"
-			></v-btn >
-		</v-card-actions >
-	</v-card >
-</template >
+				@submit="onSubmit"
+			></UtilBtnSubmit>
+		</v-card-actions>
+	</v-card>
+</template>
 
 <style scoped>
 
-</style >
+</style>

@@ -1,5 +1,6 @@
 {
   "en": {
+    "outEntry": "out entry",
     "entryProgress": "entry progress",
     "uploadMore": "upload more",
     "movementWeight": "movement weight",
@@ -341,6 +342,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "outEntry": "ក្រៅបញ្ជី",
     "entryProgress": "ដំណើរការតម្លើង",
     "uploadMore": "បន្ថែមរូបភាព",
     "movementWeight": "បំរែបំរួលទម្ងន់",

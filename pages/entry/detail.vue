@@ -304,9 +304,9 @@ const routeToEntry = (number: string) => {
 	})
 }
 
-</script >
+</script>
 
-<template >
+<template>
 	<v-data-table-server
 		fixed-header
 		fixed-footer
@@ -327,21 +327,21 @@ const routeToEntry = (number: string) => {
 	>
 		<template #top>
 			<EntryFilterDetail @search="updateFilter"/>
-			<v-divider />
-		</template >
+			<v-divider/>
+		</template>
 		<template #loading>
 			<v-skeleton-loader
 				type="table-row@2"
-			></v-skeleton-loader >
-		</template >
+			></v-skeleton-loader>
+		</template>
 		
-		<template #item.index="{index}">
-			{{ index + 1 }}.
-		</template >
+		<template #item.index="{value}">
+			{{ value }}.
+		</template>
 		<template #item.status="{value}">
 			<EntryUtilDetailStatusView :status="value"/>
 		
-		</template >
+		</template>
 		<template #item.createdAt="{value, item}">
 			<UtilDateView
 				v-if="value"
@@ -357,8 +357,8 @@ const routeToEntry = (number: string) => {
 				/>
 				:
 				{{ durationDate(item.status, item) }}
-			</div >
-		</template >
+			</div>
+		</template>
 		<template #item.complements="{value}">
 			<div class="d-flex flex-column ga-1 ">
 				<v-chip
@@ -368,9 +368,9 @@ const routeToEntry = (number: string) => {
 					v-for="complement in value"
 				>
 					{{ complement }}
-				</v-chip >
-			</div >
-		</template >
+				</v-chip>
+			</div>
+		</template>
 		<template #item.jewellerIds={value,item}>
 			<v-card
 				elevation="0"
@@ -407,19 +407,19 @@ const routeToEntry = (number: string) => {
 										icon="mdi-account"
 										v-if="!avatarUrl"
 									/>
-								</v-avatar >
-							</LogicStaff >
-						</template >
-					</div >
+								</v-avatar>
+							</LogicStaff>
+						</template>
+					</div>
 					<div
 						v-else
 						class="py-2 text-start text-error"
 					>
 						{{ $t('notSetYet') + $t('jeweler') }}
-					</div >
-				</EntryJewellerUpdate >
-			</v-card >
-		</template >
+					</div>
+				</EntryJewellerUpdate>
+			</v-card>
+		</template>
 		<template #item.photo="{value, item}">
 			<UtilImage
 				:width="120"
@@ -435,7 +435,7 @@ const routeToEntry = (number: string) => {
 				:width="120"
 				:is-up-to-date="true"
 			/>
-		</template >
+		</template>
 		<template #item.entryInfo="{item}">
 			<div class="d-flex flex-column ga-2">
 				<div class="d-flex flex-row ga-2">
@@ -447,10 +447,10 @@ const routeToEntry = (number: string) => {
 							@click="routeToEntry(item.entryNumber)"
 							class="font-weight-bold"
 						>{{ item.entryNumber }}
-						</div >
-					</v-hover >
-				</div >
-				<div >{{ $t('entryType') }}៖
+						</div>
+					</v-hover>
+				</div>
+				<div>{{ $t('entryType') }}៖
 					<LogicEntryCategory
 						:id="item.entryCategoryId"
 						v-slot="{icon, title, color}"
@@ -460,17 +460,17 @@ const routeToEntry = (number: string) => {
 							:prepend-icon="icon"
 							:text="title"
 							:color="color"
-						></v-chip >
-					</LogicEntryCategory >
-				</div >
-			</div >
-		</template >
+						></v-chip>
+					</LogicEntryCategory>
+				</div>
+			</div>
+		</template>
 		<template #item.remark="{value}">
 			<UtilNoteView
 				:note="value"
 				:width="120"
 			/>
-		</template >
+		</template>
 		<template #item.jewelryInfo="{item}">
 			<div class="d-flex flex-column">
 				<v-badge
@@ -492,39 +492,39 @@ const routeToEntry = (number: string) => {
 								size="small"
 								density="compact"
 							/>
-						</div >
-					</UseClipboard >
-				</v-badge >
+						</div>
+					</UseClipboard>
+				</v-badge>
 				<UtilMaterialView
 					:code="item.materialCode"
 					:level="item.netLevel"
 				/>
-			</div >
-		</template >
+			</div>
+		</template>
 		
 		<template #header.weightInit>
 			<div class="d-flex flex-row ga-1 align-center text-warning justify-center font-weight-bold">
-				<v-icon icon="mdi-arrow-up"></v-icon >
-				<div >{{ $t('weightInit') }}</div >
-			</div >
-		</template >
+				<v-icon icon="mdi-arrow-up"></v-icon>
+				<div>{{ $t('weightInit') }}</div>
+			</div>
+		</template>
 		<template #item.weightInit="{item}">
 			<EntryUtilWeightInit :item/>
-		</template >
+		</template>
 		
 		<template #header.weightUpdate>
 			<div class="d-flex flex-row ga-1 align-center text-indigo justify-center font-weight-bold">
-				<v-icon icon="mdi-arrow-down"></v-icon >
-				<div >{{ $t('weightUpdate') }}</div >
-			</div >
-		</template >
+				<v-icon icon="mdi-arrow-down"></v-icon>
+				<div>{{ $t('weightUpdate') }}</div>
+			</div>
+		</template>
 		
 		<template #item.weightUpdate="{item}">
 			<EntryUtilWeightDetail
 				v-if="item.status !== 'deleted'"
 				:item
 			/>
-		</template >
+		</template>
 		
 		<template #item.photoFinished="{value}">
 			<div
@@ -538,21 +538,21 @@ const routeToEntry = (number: string) => {
 					:cover="true"
 					:dialog="true"
 				/>
-			</div >
-		</template >
+			</div>
+		</template>
 		<template #item.action="{item}">
 			<UtilActions
 				v-if="item.status !== 'deleted'"
 				:lists="actions"
 				:item="item"
 			/>
-		</template >
+		</template>
 		<template #no-data>
 			<UtilEmpty
 				:title="$t('noData')"
 			/>
-		</template >
-	</v-data-table-server >
+		</template>
+	</v-data-table-server>
 	<v-dialog
 		v-model="dialog"
 		width="auto"
@@ -577,15 +577,15 @@ const routeToEntry = (number: string) => {
 						>
 							<template v-slot:prepend="{ isActive }">
 								<v-list-item-action start>
-									<v-checkbox-btn :model-value="isActive"></v-checkbox-btn >
-								</v-list-item-action >
+									<v-checkbox-btn :model-value="isActive"></v-checkbox-btn>
+								</v-list-item-action>
 								<v-list-item-action end>
 									{{ reason.title }}
-								</v-list-item-action >
-							</template >
-						</v-list-item >
-						<v-divider ></v-divider >
-					</template >
+								</v-list-item-action>
+							</template>
+						</v-list-item>
+						<v-divider></v-divider>
+					</template>
 					<v-list-item class="pa-2">
 						<v-textarea
 							rows="2"
@@ -594,14 +594,14 @@ const routeToEntry = (number: string) => {
 							hide-details
 							v-model="otherReasonValue"
 							placeholder="ផ្សេងៗ"
-						></v-textarea >
-					</v-list-item >
-				</v-list >
-			</template >
-		</component >
-	</v-dialog >
-</template >
+						></v-textarea>
+					</v-list-item>
+				</v-list>
+			</template>
+		</component>
+	</v-dialog>
+</template>
 
 <style scoped>
 
-</style >
+</style>

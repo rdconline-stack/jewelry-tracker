@@ -603,6 +603,13 @@ const categoryMap = useState<any>('entryCategoryMap');
 		<template #footer.prepend>
 			<div><b class="text-warning">*{{ $t('note') }}:</b> {{ $t('closableNote') }}</div>
 			<v-spacer></v-spacer>
+			<div>{{ $t('entryDetail') }}: <b>{{ serverSummary.totalInEntry }}</b></div>
+			<div class="px-2">|</div>
+			<div>{{ $t('outEntry') }}: <b>{{ serverSummary.totalOutEntry }}</b></div>
+			<div class="px-2">=></div>
+			<div>{{ $t('total') }}: <b>{{ serverSummary.totalCount }}</b></div>
+			<div class="px-2 text-error">(មិនរាប់គ្រឿងជួសជុល)</div>
+			<v-spacer></v-spacer>
 		</template>
 	</v-data-table-server>
 	<v-dialog
