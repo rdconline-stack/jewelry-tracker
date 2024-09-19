@@ -58,6 +58,7 @@ export type Entry = {
 
 export type Jewelry = {
     id: number;
+    avatarUrl: string;
     photoUrl: string;
     jewelryCode?: string;
     entryId: number;
