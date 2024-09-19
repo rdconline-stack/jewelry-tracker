@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 interface Props {
 	item: any;
 }
@@ -14,13 +17,13 @@ provide('colors', colors);
 provide('item', props.item);
 const emit = defineEmits(['close']);
 const selectSection = ref<'Material' | 'Stone'>('Material');
-useAsyncData('stones', ()=> useStone().list())
-useAsyncData('stoneShape', ()=> useStone().listShape())
-useAsyncData('sizeChart' ,()=>useStone().listSizeChart());
+useAsyncData('stones', () => useStone().list())
+useAsyncData('stoneShape', () => useStone().listShape())
+useAsyncData('sizeChart', () => useStone().listSizeChart());
 </script>
 
 <template>
-	<v-card width="850">
+	<v-card min-width="850">
 		<v-card-title class="text-body-2 font-weight-bold d-flex ga-2 align-center">
 			{{ $t('add') + ' ' + $t('return') + ' ' + $t('entry') }}(
 			<b>{{ item.entryNumber }}</b>
@@ -37,7 +40,7 @@ useAsyncData('sizeChart' ,()=>useStone().listSizeChart());
 				divided
 				class="ma-2"
 				v-model="selectSection"
-                mandatory
+				mandatory
 			>
 				<v-btn
 					append-icon="mdi-weather-hail"

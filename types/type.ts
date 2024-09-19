@@ -1,7 +1,7 @@
 import type {IntRange} from "~/types/util";
 
 export interface Header {
-    title: string;
+    title?: string;
     key: string;
     value?: any;
     width?: number;

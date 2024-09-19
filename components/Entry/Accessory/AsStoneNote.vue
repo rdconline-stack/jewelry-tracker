@@ -2,56 +2,74 @@
 	setup
 	lang="ts"
 >
-import UtilAskToDelete from "~/components/Util/AskToDelete.vue"
 import {useSum} from "@vueuse/math";
-import {EntryFormStoneGive, EntryFormStoneRemain} from "#components";
+import type {Header} from "~/types/type";
+import {useDateFormat} from "@vueuse/core";
+
+const headers = ref<Header[]>([
+	{
+		title: $t('index'),
+		key: 'index',
+		sortable: false
+	},
+	{
+		title: $t('code'),
+		key: 'jewelryCode',
+		sortable: false
+	},
+	{
+		title: $t('material'),
+		key: 'material',
+		sortable: false,
+		align: 'center'
+	},
+	// {
+	// 	title: $t('photo'),
+	// 	key: 'avatarUrl',
+	// 	sortable: false
+	// },
+	{
+		title: $t('photo'),
+		key: 'samplePhotos',
+		sortable: false,
+	},
+	{
+		title: $t('add'),
+		key: 'weightStoneAdded',
+		sortable: false,
+		align: 'center'
+	},
+	
+	{
+		title: $t('return'),
+		key: 'weightStoneRemains',
+		align: 'center',
+		sortable: false
+	},
+	{
+		title: $t('weightJeweller'),
+		key: 'weightJeweller',
+		sortable: false,
+		align: 'end'
+	},
+])
+
+const loading = ref(false);
 
 const item = inject<any>('item')
-const color = inject<any>('colors');
 const dialog = ref(false);
-const stoneMap = useState<any>('stoneMap')
+const shapeMap = useState<any>('shapeMap')
+
 const items = ref<any[]>([]);
 const entryDetails = ref<any[]>([]);
-const loading = ref(false);
-const detailPanel = ref<number[]>([]);
+
 const activeComponent = shallowRef();
-const selectedItem = ref<any>(null);
 const eventAndProp = shallowRef<any>({
 	prop: {},
 	event: {}
 })
-const onAction = (isRemaining: boolean, item: any) => {
-	selectedItem.value = item
-	if (isRemaining) {
-		activeComponent.value = EntryFormStoneRemain;
-		eventAndProp.value = {
-			prop: {
-				item: item
-			},
-			event: {
-				close: closeDialog
-			}
-		}
-	} else {
-		activeComponent.value = EntryFormStoneGive;
-		eventAndProp.value = {
-			prop: {
-				item: item
-			},
-			event: {
-				close: closeDialog
-			}
-		}
-	}
-	dialog.value = true;
-}
-const closeDialog = (event: any) => {
-	if (event) {
-		fetchDetail();
-	}
-	dialog.value = false;
-	
-}
+
+
 const fetchDetail = async () => {
 	loading.value = true;
 	const fetchItem = await useEntry().detail({entryId: item.id});
@@ -66,39 +84,16 @@ const fetchStoneByEntryId = async () => {
 	if (fetchItem) {
 		items.value = fetchItem;
 		entryDetails.value.forEach(edt => {
-			edt.stones = items.value.filter(it => edt.jewelryId === it.jewelryId);
-			edt.weightStoneAdded = useSum(edt.stones.filter((st: any) => !st.isRemaining).map((st: any) => st.weight)).value;
-			edt.weightStoneRemains = useSum(edt.stones.filter((st: any) => st.isRemaining).map((st: any) => st.weight)).value;
-		})
+				edt.stones = items.value.filter(it => edt.jewelryId === it.jewelryId);
+				edt.weightStoneAdded = useSum(edt.stones.filter((st: any) => !st.isRemaining).map((st: any) => st.weight)).value;
+				edt.weightStoneRemains = useSum(edt.stones.filter((st: any) => st.isRemaining).map((st: any) => st.weight)).value;
+			}
+		)
 	}
 	loading.value = false;
 };
-const cancelItem = (item: any) => {
-	selectedItem.value = item;
-	eventAndProp.value = {
-		prop: {
-			text: `${$t('areYouSure')} ${$t('delete')}?`,
-			icon: 'mdi-alert-octagon-outline',
-			type: 'warning'
-		},
-		event: {
-			confirm: onDelete,
-			disprove: closeDialog,
-		}
-	};
-	activeComponent.value = UtilAskToDelete;
-	dialog.value = true
-}
-const onDelete = async () => {
-	if (selectedItem.value) {
-		const res = await useEntry().upsertStone({id: selectedItem.value.id, isDeleted: true});
-		if (res) {
-			await fetchStoneByEntryId();
-		}
-		dialog.value = false;
-	}
-	
-}
+
+
 onMounted(async () => {
 	await fetchDetail();
 	await fetchStoneByEntryId();
@@ -106,7 +101,229 @@ onMounted(async () => {
 </script>
 
 <template>
-	<v-data-table-virtual :items="entryDetails"></v-data-table-virtual>
+	<v-divider/>
+	<v-data-table-virtual
+		fixed-header
+		:height="700"
+		:headers
+		:items="entryDetails"
+		:loading
+		show-expand
+	>
+		<template #loading>
+			<v-skeleton-loader type="list-item-two-line"/>
+		</template>
+		<template #item.index="{index}">
+			<b>{{ index + 1 }}</b>.
+		</template>
+		<template #item.jewelryCode="{item}">
+			<div class="d-flex flex-column ga-1">
+				<b>{{ item.jewelryCode }}</b>
+				<LogicCustomer
+					:id="item.customerId"
+					#default="{color, group, customerName}"
+				>
+					<div class="text-caption">
+						<b :class="`text-${color}`">{{ group }}</b>
+						- <span>{{ customerName }}</span>
+					</div>
+				</LogicCustomer>
+				<div class="text-caption">
+					<span v-if="item.grade">{{ $t('grade') }}: <b>{{ item.grade }}</b></span>
+					<span v-if="item.grade && item.size">-</span>
+					<span v-if="item.size">{{ $t('size') }}: <b>{{ item.size }}</b></span>
+				</div>
+			</div>
+		</template>
+		<template #item.material="{item}">
+			<UtilMaterialView
+				:code="item.materialCode"
+				:level="item.netLevel"
+			/>
+		</template>
+		<template #item.avatarUrl="{value}">
+			<UtilImage :src="value"/>
+		</template>
+		<template #item.samplePhotos="{value}">
+			<UtilPhotos :src="value"/>
+		</template>
+		<template #item.weightStoneAdded="{value}">
+			<b>{{ formatNumber(value) }}</b>
+		</template>
+		<template #item.weightStoneRemains="{value}">
+			<b>{{ formatNumber(value) }}</b>
+		</template>
+		<template #expanded-row="{item, columns}">
+			<tr>
+				<td
+					class=" pa-0"
+					:colspan="columns.length "
+				>
+					<EntryUtilStoneMovement
+						:item="item.stones"
+						#default="{items, active, cancel}"
+						@refresh="fetchDetail"
+					>
+						<v-row
+							dense
+							no-gutters
+							class="ga-1 pa-1"
+						>
+							<v-col>
+								<v-btn
+									:text="$t('give')"
+									block
+									append-icon="mdi-arrow-top-right-thin-circle-outline"
+									@click="active(false, item)"
+								/>
+							</v-col>
+						</v-row>
+						<v-list
+							class="pa-0"
+						>
+							<v-list-item
+								v-for="(stone, i) in items"
+								:class="i < items.length-1? 'border-b' : ''"
+							>
+								
+								<td
+									colspan="5"
+									class="text-body-2 align-center pa-0"
+								>
+									<div
+										class="d-flex flex-row  ga-2 align-center pa-1"
+										:class="stone.isRemaining ? 'bg-indigo-lighten-5':''"
+									>
+										<v-sheet
+											width="20"
+											class="bg-transparent"
+										>{{ i + 1 }}.
+										</v-sheet>
+										
+										<UtilImage
+											:border="false"
+											:width="20"
+											:height="20"
+											:src="shapeMap[stone.shapeName].avatarUrl"
+										/>
+										<LogicStoneType
+											:id="stone.stoneTypeId"
+											#="{typeName}"
+										>
+											<v-sheet
+												min-width="50"
+												class="bg-transparent"
+											>{{ typeName }}
+											</v-sheet>
+										</LogicStoneType>
+										<v-sheet
+											min-width="70"
+											class="bg-transparent"
+										>
+											<b>{{ stone.length }}</b>mm
+											<span
+												v-if="!shapeMap[stone.shapeName].isWidthEqual"
+											>
+													x {{ stone.width }}
+												</span>
+										</v-sheet>
+										<v-spacer/>
+										<v-icon
+											size="small"
+											icon="mdi-weight-gram"
+										/>
+										<v-sheet
+											class="bg-transparent"
+											width="40"
+										>:{{ formatNumber(stone.weight) }}
+										</v-sheet>
+										
+										<v-sheet
+											width="40"
+											class="text-end bg-transparent"
+										>x <b>{{ stone.quantity }}</b></v-sheet>
+										<v-spacer/>
+										<v-sheet
+											min-width="135"
+											class="text-end bg-transparent text-caption"
+										>{{ useDateFormat(stone.updatedAt, 'DD/MM/YY hh:mm A').value }}
+										</v-sheet>
+										
+										<v-spacer/>
+										<v-sheet
+											width="60"
+											class="bg-transparent"
+										>
+											<v-chip
+												v-if="stone.isRemaining"
+												variant="text"
+												size="small"
+												:text="$t('return')"
+											
+											/>
+											<v-chip
+												color="indigo"
+												append-icon="mdi-arrow-top-right-thick"
+												v-else
+												variant="text"
+												size="small"
+												:text="$t('give')"
+											/>
+										</v-sheet>
+										<v-sheet
+											class="bg-transparent text-caption"
+										>
+											<UtilNoteView
+												:width="145"
+												:note="stone.note"
+											/>
+										</v-sheet>
+										<v-sheet
+											width="50"
+											class="text-caption text-end bg-transparent"
+										>
+											
+											<b :class="{'text-purple':stone.stoneStatus=== 'customer'}">
+												{{
+													$t(stone.stoneStatus)
+												}}
+											</b>
+										</v-sheet>
+										<v-sheet
+											width="150"
+											class="text-end"
+										>
+											<v-btn-group
+												border
+												divided
+												density="compact"
+											>
+												<v-btn
+													size="small"
+													class="text-caption"
+													append-icon="mdi-arrow-bottom-left-thin-circle-outline"
+													:text="$t('return')"
+													@click="active(true, stone)"
+												/>
+												<v-btn
+													color="red"
+													variant="tonal"
+													size="small"
+													@click="cancel(stone.id)"
+												>
+													<v-icon icon="mdi-close-circle-outline"/>
+												</v-btn>
+											</v-btn-group>
+										</v-sheet>
+									</div>
+								</td>
+							</v-list-item>
+						</v-list>
+					</EntryUtilStoneMovement>
+				</td>
+			</tr>
+		</template>
+	</v-data-table-virtual>
 	<v-dialog
 		width="auto"
 		persistent

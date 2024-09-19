@@ -1,16 +1,19 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import type {StoneItem} from "~/components/Entry/Accessory/StoneItem.vue";
 import {useToNumber} from "@vueuse/core";
 
 const props = withDefaults(defineProps<{
 	title?: string,
 	icon?: string,
-    stock?: boolean
-
+	stock?: boolean
+	
 }>(), {
 	title: $t('calculateStoneWeight'),
 	icon: 'mdi-cached',
-    stock: false
+	stock: false
 });
 const emit = defineEmits(['calculated']);
 const shapes = useState<any[]>('stoneShape');
@@ -18,12 +21,12 @@ const types = useState<any[]>('stoneTypes');
 const sizeCharts = useState<any[]>('sizeChart');
 const stoneStocks = useState<any[]>('stoneStocks');
 const availableStock = ref<any>({
-    stoneId: null,
-    quantity: 0
+	stoneId: null,
+	quantity: 0
 });
 const foundToCompare = ref<any>()
 const stoneData = ref<StoneItem>({
-    stoneId: 0,
+	stoneId: 0,
 	length: 0,
 	width: 0,
 	shape: 'round',
@@ -31,7 +34,10 @@ const stoneData = ref<StoneItem>({
 	quantity: 0,
 	weightCT: 0,
 	weightL: 0,
-	isWidthEqual: true
+	isWidthEqual: true,
+	stoneStatus: null,
+	note: null,
+	photoUrl: null
 });
 
 const filteredByShape = computed<any[]>((): any[] => {
@@ -73,16 +79,16 @@ const updateStoneType = () => {
 }
 const findByLength = () => {
 	stoneData.value.width = 0;
-    const findWidth = stoneData.value.isWidthEqual ? stoneData.value.length : stoneData.value.width;
-    if(props.stock) {
-        const foundStock = (stoneStocks.value || [])
-                .find((item: any) => {
-                    return (item.typeId === stoneData.value.stoneTypeId) && (item.length == stoneData.value.length && item.width == findWidth)
-                })
-            || {id: null, quantity: 0};
-        availableStock.value = {...foundStock, stoneId: foundStock.id};
-        stoneData.value.stoneId = availableStock.value.stoneId;
-    }
+	const findWidth = stoneData.value.isWidthEqual ? stoneData.value.length : stoneData.value.width;
+	if (props.stock) {
+		const foundStock = (stoneStocks.value || [])
+				.find((item: any) => {
+					return (item.typeId === stoneData.value.stoneTypeId) && (item.length == stoneData.value.length && item.width == findWidth)
+				})
+			|| {id: null, quantity: 0};
+		availableStock.value = {...foundStock, stoneId: foundStock.id};
+		stoneData.value.stoneId = availableStock.value.stoneId;
+	}
 	if (stoneData.value.length && stoneData.value.isWidthEqual) {
 		const found = filteredByStoneType.value.find((item: any) => item.length == stoneData.value.length);
 		if (found) {
@@ -101,17 +107,17 @@ const findByLength = () => {
 	}
 }
 const findByWidth = () => {
-    const findWidth = stoneData.value.isWidthEqual ? stoneData.value.length : stoneData.value.width;
-    if(props.stock) {
-        const foundStock = (stoneStocks.value || [])
-                .find((item: any) => {
-                    return (item.typeId === stoneData.value.stoneTypeId) &&
-                        (item.length == stoneData.value.length && item.width == findWidth)
-                })
-            || {id: null, quantity: 0};
-        availableStock.value = {...foundStock, stoneId: foundStock.id};
-        stoneData.value.stoneId = availableStock.value.stoneId;
-    }
+	const findWidth = stoneData.value.isWidthEqual ? stoneData.value.length : stoneData.value.width;
+	if (props.stock) {
+		const foundStock = (stoneStocks.value || [])
+				.find((item: any) => {
+					return (item.typeId === stoneData.value.stoneTypeId) &&
+						(item.length == stoneData.value.length && item.width == findWidth)
+				})
+			|| {id: null, quantity: 0};
+		availableStock.value = {...foundStock, stoneId: foundStock.id};
+		stoneData.value.stoneId = availableStock.value.stoneId;
+	}
 	if (stoneData.value.width) {
 		const found = filterAfterLength.value.find((item: any) => item.width == stoneData.value.width);
 		if (found) {
@@ -156,24 +162,27 @@ const validateWidthInput = computed(() => {
 })
 const submitCalculated = () => {
 	emit('calculated', {
-        ...availableStock.value,
-        ...stoneData.value
-    })
+		...availableStock.value,
+		...stoneData.value
+	})
 }
 onMounted(() => {
-    if(props.stock) {
-        useStone().listStock(true);
-    }
+	if (props.stock) {
+		useStone().listStock(true);
+	}
 })
 </script>
 
 <template>
-	<v-card elevation="0" class="border-e border-b">
+	<v-card
+		elevation="0"
+		border
+	>
 		<v-card-title class="text-body-2 d-flex ga-2 align-center">
 			<v-icon :icon="icon"/>
 			<span>{{ title }}</span>
 		</v-card-title>
-		<v-divider></v-divider>
+		<v-divider/>
 		<v-card-text
 			class="pa-3"
 		>
@@ -234,7 +243,10 @@ onMounted(() => {
 			</div>
 			<div class="d-flex flex-row-reverse align-center ga-2">
 				<!--<editor-fold desc="Input Data">-->
-				<v-sheet width="180" class="d-flex flex-column">
+				<v-sheet
+					width="180"
+					class="d-flex flex-column"
+				>
 					<v-text-field
 						class="font-weight-bold text-indigo-darken-3"
 						active
@@ -243,20 +255,26 @@ onMounted(() => {
 						suffix="P"
 						type="number"
 						v-model="stoneData.quantity"
-                        :rules="[
+						:rules="[
                             v => (!!v && v > 0) || $t('required'),
                             v => (!stock || useToNumber(v).value <= availableStock.quantity ) || ` <= ${availableStock.quantity}`,
                         ]"
 						@update:model-value="updateQuantity"
 						@focusin="$event.target.select()"
 					>
-                        <template #append v-if="stock">
-                            <v-sheet class="text-caption" width="50">
-                                {{$t('stock')}}
-                                <b>{{useUtil().numberFormat(availableStock.quantity)}}</b>
-                            </v-sheet>
-                        </template>
-                    </v-text-field>
+						<template
+							#append
+							v-if="stock"
+						>
+							<v-sheet
+								class="text-caption"
+								width="50"
+							>
+								{{ $t('stock') }}
+								<b>{{ useUtil().numberFormat(availableStock.quantity) }}</b>
+							</v-sheet>
+						</template>
+					</v-text-field>
 					<v-text-field
 						class="font-weight-bold text-orange-darken-3"
 						active
@@ -328,46 +346,6 @@ onMounted(() => {
 				</div>
 				<!--</editor-fold>-->
 			</div>
-			<!--<editor-fold desc="Result">-->
-			<!--				<v-col align="center" align-self="center">-->
-			<!--					<div class="d-flex flex-row align-center justify-space-between">-->
-			<!--						<div>{{ $t('quantity') }}:</div>-->
-			<!--						<v-chip variant="text" label tile>-->
-			<!--							<template #prepend>-->
-			<!--								{{ stoneData.quantity }}-->
-			<!--							</template>-->
-			<!--							<template #append>-->
-			<!--								<v-sheet width="25" class="text-end">P</v-sheet>-->
-			<!--							</template>-->
-			<!--						</v-chip>-->
-			<!--					</div>-->
-			<!--					<v-divider class="my-1"/>-->
-			<!--					<div class="d-flex flex-row align-center justify-space-between">-->
-			<!--						<div>{{ $t('weightCT') }}:</div>-->
-			<!--						<v-chip variant="text" label tile>-->
-			<!--							<template #prepend>-->
-			<!--								{{ stoneData.weightCT }}-->
-			<!--							</template>-->
-			<!--							<template #append>-->
-			<!--								<v-sheet width="25" class="text-end">CT</v-sheet>-->
-			<!--							</template>-->
-			<!--						</v-chip>-->
-			<!--					</div>-->
-			<!--					<v-divider class="my-1"></v-divider>-->
-			<!--					<div class=" d-flex flex-row align-center justify-space-between">-->
-			<!--						<div>{{ $t('weightL') }}:</div>-->
-			<!--						<v-chip variant="text" label tile>-->
-			<!--							<template #prepend>-->
-			<!--								{{ stoneData.weightL }}-->
-			<!--							</template>-->
-			<!--							<template #append>-->
-			<!--								<v-sheet width="25" class="text-end">L</v-sheet>-->
-			<!--							</template>-->
-			<!--						</v-chip>-->
-			<!--					</div>-->
-
-			<!--				</v-col>-->
-			<!--</editor-fold>-->
 		</v-card-text>
 		<v-divider></v-divider>
 		<v-card-actions>
