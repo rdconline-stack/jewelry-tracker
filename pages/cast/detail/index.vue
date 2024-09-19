@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import type {CastDetail} from "~/types/cast";
 import type {Pagination} from "~/types/pagination";
 import type {Header} from "~/types/type";
@@ -93,16 +96,6 @@ const paginationHandler = (event: any) => {
 	filter.value = {...filter.value, ...pageFilter}
 	getItem();
 }
-const colorStatus = (status: string) => {
-	switch (status) {
-		case 'deleted':
-			return 'error'
-		case 'wax':
-			return 'warning'
-		default:
-			return 'indigo'
-	}
-}
 const updateFilter = () => {
 	filter.value = {...filter.value, page: 1}
 	getItem()
@@ -111,9 +104,9 @@ const throttleSearch = useDebounceFn(updateFilter, 800);
 onMounted(async () => {
 	await getItem();
 })
-</script>
+</script >
 
-<template>
+<template >
 	<v-data-table-server
 		v-model:items-per-page="limitData"
 		:items="serverItems"
@@ -137,7 +130,11 @@ onMounted(async () => {
 					@click="router.back()"
 				/>
 				<div class="d-flex flex-row ga-2">
-					<v-responsive min-width="250" max-width="250" class="py-2">
+					<v-responsive
+						min-width="250"
+						max-width="250"
+						class="py-2"
+					>
 						<v-text-field
 							:label="$t('search')"
 							v-model="filter.search"
@@ -146,9 +143,13 @@ onMounted(async () => {
 							append-inner-icon="mdi-magnify"
 							hide-details
 							@update:model-value="throttleSearch"
-						></v-text-field>
-					</v-responsive>
-					<v-responsive min-width="200" max-width="200" class="py-2">
+						></v-text-field >
+					</v-responsive >
+					<v-responsive
+						min-width="200"
+						max-width="200"
+						class="py-2"
+					>
 						<v-select
 							variant="outlined"
 							:label="$t('status')"
@@ -161,71 +162,83 @@ onMounted(async () => {
 							@update:model-value="updateFilter"
 						>
 							<template #selection="{item}">
-								<v-chip variant="text" :color="item.raw.color">
+								<v-chip
+									variant="text"
+									:color="item.raw.color"
+								>
 									<template #prepend>
 										<v-icon
 											class="px-2"
 											:icon="item.raw.icon"
 										/>
-									</template>
+									</template >
 									<template #append>
 										{{ item.raw.title }}
-									</template>
-								</v-chip>
-							</template>
+									</template >
+								</v-chip >
+							</template >
 							<template #item="{item, props}">
-								<v-list-item v-bind="props" variant="text" :class="`text-${item.raw.color}`">
+								<v-list-item
+									v-bind="props"
+									variant="text"
+									:class="`text-${item.raw.color}`"
+								>
 									<template #prepend>
 										<v-icon
 											:icon="item.raw.icon"
 										/>
-									</template>
-								</v-list-item>
-							</template>
-						</v-select>
-					</v-responsive>
-				</div>
-			</div>
-			<v-divider/>
-		</template>
+									</template >
+								</v-list-item >
+							</template >
+						</v-select >
+					</v-responsive >
+				</div >
+			</div >
+			<v-divider />
+		</template >
 		<template #no-data>
 			<UtilEmpty
 				:opacity="50"
 				image="/empty.png"
 				:text="$t('noData')"
 			/>
-		</template>
+		</template >
 		<template #loading>
 			<v-skeleton-loader
 				type="list-item-three-line"
 			/>
-		</template>
+		</template >
 		<template #item.index="{index}">
-			<b>{{ index + 1 }}.</b>
-		</template>
+			<b >{{ index + 1 }}.</b >
+		</template >
 		<template #item.parentCode="{value}">
-			<div>{{value}}</div>
+			<div >{{ value }}</div >
 			<div
 				class="font-weight-bold text-error mt-2"
 				v-if="value"
 			>
 				<v-icon icon="mdi-alert-decagram-outline"/>&nbsp; គ្រឿងខ្វះ
-			</div>
-		</template>
+			</div >
+		</template >
 		<template #item.status="{value}">
 			<CastUtilStatus
 				:value
 			/>
-		</template>
+		</template >
 		<template #item.castDetail="{item}">
-			<v-chip
-				class="font-weight-bold"
-				:color="colorStatus(item.status)"
+			<LogicCastColor
+				:status="item.status"
+				#="{color}"
 			>
-				{{ item.remark }}
-			</v-chip>
-			<div>{{ item.entryNumber }}</div>
-		</template>
+				<v-chip
+					class="font-weight-bold"
+					:color="color"
+				>
+					{{ item.remark }}
+				</v-chip >
+			</LogicCastColor >
+			<div >{{ item.entryNumber }}</div >
+		</template >
 		<template #item.info="{item}">
 			<UtilJewelryInformation
 				:hide-weight="true"
@@ -234,7 +247,7 @@ onMounted(async () => {
 				:item
 				:width="300"
 			/>
-		</template>
+		</template >
 		<template #item.createdAt="{value}">
 			<UtilDateView
 				v-if="value"
@@ -242,12 +255,12 @@ onMounted(async () => {
 				format="DD/MM/YY hh:mm A"
 				:show-day="true"
 			/>
-		</template>
+		</template >
 		<template #item.updatedByProfile="{value}">
 			<UtilUserCreatedByProfile
 				:item="value"
 			/>
-		</template>
+		</template >
 		<template #item.updatedAt="{value}">
 			<div class="d-flex justify-end">
 				<UtilDateView
@@ -256,14 +269,18 @@ onMounted(async () => {
 					:show-day="true"
 					format="DD/MM/YY hh:mm A"
 				/>
-			</div>
-		</template>
+			</div >
+		</template >
 		<template #item.weightResult="{value}">
-			<v-chip v-if="value" class="font-weight-bold text-indigo-darken-4">{{ value }}</v-chip>
-		</template>
-	</v-data-table-server>
-</template>
+			<v-chip
+				v-if="value"
+				class="font-weight-bold text-indigo-darken-4"
+			>{{ value }}
+			</v-chip >
+		</template >
+	</v-data-table-server >
+</template >
 
 <style scoped>
 
-</style>
+</style >
