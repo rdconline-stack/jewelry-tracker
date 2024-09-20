@@ -49,25 +49,25 @@ onMounted(() => {
 	}
 })
 
-</script>
+</script >
 
-<template>
+<template >
 	<v-card width="800">
 		<v-form
 			v-model="form"
 			@submit.prevent="onSubmit"
 		>
 			<v-card-title class="d-flex align-center ga-3 text-body-2 font-weight-bold text-indigo">
-				<v-icon>mdi-tag-plus-outline</v-icon>
-				<span>{{ $t('addJewelryFixType') }}</span>
-			</v-card-title>
-			<v-divider></v-divider>
+				<v-icon >mdi-tag-plus-outline</v-icon >
+				<span >{{ $t('addJewelryFixType') }}</span >
+			</v-card-title >
+			<v-divider ></v-divider >
 			<v-card-text class="pa-1 d-flex flex-row justify-center">
 				<v-sheet
 					width="250"
 					class="text-center d-flex flex-column align-center ga-3 justify-center"
 				>
-					<h4>{{ $t('jewelry') + $t('photo') }}</h4>
+					<h4 >{{ $t('jewelry') + $t('photo') }}</h4 >
 					<UtilViewUpload
 						:width="200"
 						:height="200"
@@ -78,7 +78,7 @@ onMounted(() => {
                              submitData.avatarUrl = args
                         }"
 					/>
-				</v-sheet>
+				</v-sheet >
 				<div class="flex-fill d-flex flex-column ga-3 pa-3">
 					<div class="d-flex flex-row align-center ga-2">
 						<v-sheet width="250">
@@ -95,9 +95,9 @@ onMounted(() => {
 									v-model="submitData.categoryId"
 									:items="<any[]>categories"
 									item-value="id"
-								></v-select>
-							</LogicJewelryCategoryList>
-						</v-sheet>
+								></v-select >
+							</LogicJewelryCategoryList >
+						</v-sheet >
 						<LogicCustomer
 							:id="submitData.customerId"
 							#="{customerName}"
@@ -117,11 +117,11 @@ onMounted(() => {
 										icon="mdi-account-question"
 										@click="dialogCustomer = true"
 									>
-									</v-btn>
-								</template>
-							</v-text-field>
-						</LogicCustomer>
-					</div>
+									</v-btn >
+								</template >
+							</v-text-field >
+						</LogicCustomer >
+					</div >
 					<div class="d-flex flex-row align-center ga-2">
 						<v-sheet
 							width="250"
@@ -139,9 +139,9 @@ onMounted(() => {
 									:items="<any[]>materials"
 									@click:clear="submitData.netLevel = null"
 									v-model="submitData.materialCode"
-								></v-select>
-							</LogicMaterialList>
-						</v-sheet>
+								></v-select >
+							</LogicMaterialList >
+						</v-sheet >
 						<v-sheet width="150">
 							<v-select
 								:label="$t('percent')"
@@ -154,10 +154,10 @@ onMounted(() => {
 								:items="levels"
 							>
 								<template #append-inner>
-									<span>%</span>
-								</template>
-							</v-select>
-						</v-sheet>
+									<span >%</span >
+								</template >
+							</v-select >
+						</v-sheet >
 						<v-text-field
 							variant="outlined"
 							type="number"
@@ -165,27 +165,26 @@ onMounted(() => {
 							class="font-weight-bold"
 							:rules="[
                                     v => !!v || $t('needToFill'),
-                                    v => v > 0 || $t('needBiggerThan') + '0'
                                 ]"
 							reverse
 							hide-spin-buttons
 							v-model="submitData.initWeight"
 							@focusin="$event.target.select()"
-						></v-text-field>
-					</div>
+						></v-text-field >
+					</div >
 					<v-textarea
 						rows="2"
 						:label="$t('remark')"
 						variant="outlined"
 						hide-details
 						v-model="submitData.description"
-					></v-textarea>
-				</div>
-			</v-card-text>
-			<v-divider></v-divider>
-			<v-card-actions>
+					></v-textarea >
+				</div >
+			</v-card-text >
+			<v-divider ></v-divider >
+			<v-card-actions >
 				<UtilBtnClose @close="emit('close')"/>
-				<v-spacer></v-spacer>
+				<v-spacer ></v-spacer >
 				<v-btn
 					variant="elevated"
 					elevation="5"
@@ -195,10 +194,10 @@ onMounted(() => {
 					:disabled="!(form&&submitData.customerId)"
 					:loading="loading"
 					type="submit"
-				></v-btn>
-			</v-card-actions>
-		</v-form>
-		<div>
+				></v-btn >
+			</v-card-actions >
+		</v-form >
+		<div >
 			<v-dialog
 				width="auto"
 				persistent
@@ -209,12 +208,12 @@ onMounted(() => {
 					:title="$t('pick')+$t('customer')"
 					@close="selectCustomer"
 				/>
-			</v-dialog>
-		</div>
-	</v-card>
+			</v-dialog >
+		</div >
+	</v-card >
 
-</template>
+</template >
 
 <style scoped>
 
-</style>
+</style >

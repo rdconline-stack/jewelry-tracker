@@ -20,7 +20,7 @@ const dialog = ref({
 	value: false,
 	loading: false,
 	message: '',
-	type: <'merge' | 'delete'>'merge'
+	type: ''
 });
 const selectedItem = ref<{ complement: ItemType, entry: any, parentItem: any }>();
 const status = ref<any[]>([
@@ -48,6 +48,20 @@ const headers = ref<Header[]>([
 		sortable: false
 	},
 	{
+		title: $t('material'),
+		key: 'material',
+		width: 220,
+		align: 'start',
+		sortable: false,
+	},
+	{
+		title: $t('description'),
+		key: 'description',
+		width: 220,
+		align: 'start',
+		sortable: false,
+	},
+	{
 		title: $t('cast'),
 		key: 'castEntryNumber',
 		align: 'start',
@@ -61,13 +75,6 @@ const headers = ref<Header[]>([
 		sortable: false,
 		value: (item: ItemType) => item.entryId,
 	},
-	{
-		title: $t('material'),
-		key: 'material',
-		width: 220,
-		align: 'start',
-		sortable: false,
-	},
 	
 	{
 		title: $t('createdBy'),
@@ -77,11 +84,11 @@ const headers = ref<Header[]>([
 		width: 150
 	},
 	{
-		title: $t('merge'),
-		key: 'merge',
+		title: $t('action'),
+		key: 'action',
 		sortable: false,
 		align: 'end',
-		width: 120
+		width: 200
 	},
 ])
 const serverItems = ref<ItemType[]>();
@@ -106,11 +113,11 @@ const updateItemPerPage = (event: number) => {
 }
 const debounceFetch = useDebounceFn(fetchData, 1200)
 
-const openAction = async (item: ItemType, type: 'merge' | 'delete') => {
-	overlay.value = true;
+const openAction = async (item: ItemType, type: 'merge' | 'delete' | 'removeCast' | 'edit') => {
 	dialog.value.loading = false;
 	dialog.value.message = '';
 	if (type == 'merge') {
+		overlay.value = true;
 		const entry = await useEntry().findById({entryId: item.entryId});
 		const details = await useEntry().detail({entryId: item.entryId});
 		const parentItem = details.find(dt => dt.jewelryCode === item.parentCode);
@@ -143,18 +150,7 @@ const confirmDelete = computed(() => {
 const onDelete = async () => {
 	overlay.value = true;
 	dialog.value.loading = true;
-	dialog.value.message = `${$t('remove')}...`;
-	let res = await useCast().upsertDetail({
-		castId: selectedItem.value?.complement.castId,
-		jewelryId: selectedItem.value?.complement.id,
-		status: 'deleted',
-		isJewelryCancel: true
-	});
-	if (!res) {
-		dialog.value.message = $t('failed');
-	}
-	dialog.value.message = `${$t('delete')}...`;
-	res = await useJewelry().cancel({
+	const res = await useJewelry().cancel({
 		jewelryCode: selectedItem.value?.complement.code, note: $t('remove')
 	})
 	if (res) {
@@ -163,6 +159,14 @@ const onDelete = async () => {
 	}
 	overlay.value = false
 	dialog.value.loading = false;
+}
+const removeCast = async () => {
+	const res = await useCast().upsertDetail({
+		castId: selectedItem.value?.complement.castId,
+		jewelryId: selectedItem.value?.complement.id,
+		status: 'deleted',
+		isJewelryCancel: true
+	});
 }
 onMounted(() => {
 	fetchData();
@@ -247,20 +251,20 @@ onMounted(() => {
 							</v-chip >
 						</LogicCastColor >
 						{{ item.castEntryNumber }}
-						<CastUtilStatus
-							:value="item.castStatus"
-							class="d-flex mt-1"
-						/>
-					</v-sheet >
-					<v-sheet >
-						<v-btn
-							v-if="item.castStatus == 'wax' && useAuthCheck('menu_reports')"
-							variant="tonal"
-							color="error"
-							@click="openAction(item, 'delete')"
-							prepend-icon="mdi-delete"
-						>{{ $t('delete') }}
-						</v-btn >
+						<div class="d-flex align-center">
+							<CastUtilStatus
+								:value="item.castStatus"
+								class="d-flex mt-1"
+							/>
+							<v-btn
+								v-if="item.castStatus == 'wax' && useAuthCheck('view_check_casting')"
+								color="error"
+								size="x-small"
+								@click="openAction(item, 'removeCast')"
+								prepend-icon="mdi-close"
+							>{{ $t('remove') }}
+							</v-btn >
+						</div >
 					</v-sheet >
 				</div >
 			</template >
@@ -282,13 +286,24 @@ onMounted(() => {
 					:id="parseInt(item.entryCategoryId)"
 					#="{icon,color,title}"
 				>
+					{{ item.entryNumber }}
 					<v-chip
 						size="small"
 						label
-						variant="flat"
+						variant="tonal"
 						:text="title"
 						:color="color"
 						:prepend-icon="icon"
+					/>
+					<v-btn
+						v-if="item.castStatus == 'cut'"
+						@click="openAction(item, 'merge')"
+						variant="elevated"
+						size="small"
+						:text="$t('merge')"
+						color="primary"
+						append-icon="mdi-merge"
+						class="font-weight-bold"
 					/>
 				</LogicEntryCategory >
 				<v-chip
@@ -326,27 +341,28 @@ onMounted(() => {
 				:updated-by-profile="item.updatedByProfile"
 			/>
 		</template >
-		<template #item.merge="{item}">
-			<div v-if="item.productionStep === 'MERGED'">
-				<v-btn
-					class="font-weight-bold"
-					readonly
-					variant="tonal"
-					:text="$t('checked')"
-					color="success"
-					append-icon="mdi-checkbox-marked-circle-outline"
-				/>
-			</div >
-			<div v-else-if="item.entryId && item.castStatus == 'cut'">
-				<v-btn
-					@click="openAction(item, 'merge')"
-					variant="elevated"
-					:text="$t('merge')"
-					color="indigo"
-					append-icon="mdi-merge"
-					class="font-weight-bold"
-				/>
-			</div >
+		<template #item.action="{item}">
+			<v-icon
+				v-if="item.isLocked"
+				color="grey"
+			>mdi-lock
+			</v-icon >
+			<v-btn
+				@click="openAction(item, 'delete')"
+				variant="text"
+				:title="$t('delete')"
+				icon="mdi-delete"
+				color="error"
+				class="font-weight-bold"
+				:disabled="item.isLocked"
+			/>
+			<v-btn
+				@click="openAction(item, 'edit')"
+				variant="text"
+				:title="$t('edit')"
+				icon="$edit"
+				class="font-weight-bold"
+			/>
 		</template >
 	</v-data-table-server >
 	<v-overlay
@@ -371,27 +387,42 @@ onMounted(() => {
 				@updated="fetchData"
 				v-if="dialog.type == 'merge'"
 			/>
-			<CastUtilEditCheck
-				v-bind="confirmDelete"
-				@close="dialog.value = false"
-				v-if="dialog.type == 'delete'"
+			<v-card
+				v-if="dialog.type == 'removeCast'"
 			>
-				<template #edit>
-					<div >
-						{{ dialog.message }}
+				<v-banner
+					color="warning"
+					lines="one"
+				>
+					<template v-slot:text>
+						{{ $t('remove') }}? {{ selectedItem?.complement?.code }}<br >
+					</template >
+					
+					<template v-slot:actions>
+						<v-btn @click="dialog.value = false">
+							{{ $t('cancel') }}
+						</v-btn >
+						
 						<v-btn
-							variant="elevated"
-							color="error"
-							@click="onDelete"
+							@click="removeCast"
 							:loading="dialog.loading"
 							:disabled="dialog.loading"
-							class="mx-5"
 						>
-							{{ $t('delete') }}
+							{{ $t('confirm') }}
 						</v-btn >
-					</div >
-				</template >
-			</CastUtilEditCheck >
+					</template >
+				</v-banner >
+			</v-card >
+			<JewelryFormAdd
+				:edit="selectedItem?.complement"
+				@close="dialog.value = false"
+				v-if="dialog.type == 'edit'"
+			/>
+			<JewelryFormCancel
+				:edit="selectedItem?.complement"
+				@close="dialog.value = false"
+				v-if="dialog.type == 'delete'"
+			/>
 		</v-dialog >
 	</div >
 </template >
