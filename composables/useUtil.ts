@@ -76,6 +76,8 @@ export const useUtil = () => {
     const testJson = (value: any) => {
         alert(JSON.stringify(value, null, 4));
     }
+
+
     return {
         handlePageChange,
         toUnderscoreCase,
@@ -86,6 +88,7 @@ export const useUtil = () => {
         serviceNote,
         calculateDuration,
         numberFormatToFixed,
-        testJson
+        testJson,
+        removeBlankObj
     }
 }
