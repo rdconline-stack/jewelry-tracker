@@ -14,6 +14,13 @@ export const useJewelry = () => {
             params: filter
         });
     };
+    const cancel = async (body: any): Promise<any> => {
+        // @ts-ignore
+        return await useAuthFetch<any>('/api/jewelry/cancel', {
+            method: 'PATCH',
+            body
+        });
+    };
     const categories = async (forceFetch: boolean = false) => {
         const categories = useState<any[]>('jewelryCategories');
         if (!categories.value || forceFetch) {
@@ -50,6 +57,7 @@ export const useJewelry = () => {
         list,
         listObtainableToCast,
         upsert,
-        historyById
+        historyById,
+        cancel
     });
 }
