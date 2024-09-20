@@ -63,7 +63,7 @@ const shapeMap = useState<any>('shapeMap')
 const items = ref<any[]>([]);
 const entryDetails = ref<any[]>([]);
 
-const activeComponent = shallowRef();
+const componentType = shallowRef();
 const eventAndProp = shallowRef<any>({
 	prop: {},
 	event: {}
@@ -93,7 +93,12 @@ const fetchStoneByEntryId = async () => {
 	loading.value = false;
 };
 
-
+const refresh = async () => {
+	loading.value = true
+	await fetchDetail()
+	await fetchStoneByEntryId()
+	loading.value = false
+}
 onMounted(async () => {
 	await fetchDetail();
 	await fetchStoneByEntryId();
@@ -161,8 +166,11 @@ onMounted(async () => {
 				>
 					<EntryUtilStoneMovement
 						:item="item.stones"
+						v-model:dialog="dialog"
+						v-model:component-type="componentType"
+						v-model:event-and-prop="eventAndProp"
 						#default="{items, active, cancel}"
-						@refresh="fetchDetail"
+						@refresh="refresh"
 					>
 						<v-row
 							dense
@@ -171,6 +179,7 @@ onMounted(async () => {
 						>
 							<v-col>
 								<v-btn
+									:height="45"
 									:text="$t('give')"
 									block
 									append-icon="mdi-arrow-top-right-thin-circle-outline"
@@ -241,7 +250,7 @@ onMounted(async () => {
 										<v-sheet
 											width="40"
 											class="text-end bg-transparent"
-										>x <b>{{ stone.quantity }}</b></v-sheet>
+										>x <b class="text-indigo-accent-4">{{ stone.quantity }}</b></v-sheet>
 										<v-spacer/>
 										<v-sheet
 											min-width="135"
@@ -271,10 +280,17 @@ onMounted(async () => {
 											/>
 										</v-sheet>
 										<v-sheet
-											class="bg-transparent text-caption"
+											class="bg-transparent text-caption d-flex ga-1"
 										>
+											<UtilImage
+												:width="50"
+												:height="50"
+												:src="stone.photoUrl"
+												:dialog="true"
+											/>
 											<UtilNoteView
-												:width="145"
+												:height="50"
+												:width="80"
 												:note="stone.note"
 											/>
 										</v-sheet>
@@ -291,7 +307,7 @@ onMounted(async () => {
 										</v-sheet>
 										<v-sheet
 											width="150"
-											class="text-end"
+											class="text-end bg-transparent"
 										>
 											<v-btn-group
 												border
@@ -299,11 +315,12 @@ onMounted(async () => {
 												density="compact"
 											>
 												<v-btn
+													v-if="!stone.isRemaining"
 													size="small"
 													class="text-caption"
 													append-icon="mdi-arrow-bottom-left-thin-circle-outline"
 													:text="$t('return')"
-													@click="active(true, stone)"
+													@click="active(true, item, stone)"
 												/>
 												<v-btn
 													color="red"
@@ -325,16 +342,16 @@ onMounted(async () => {
 		</template>
 	</v-data-table-virtual>
 	<v-dialog
-		width="auto"
-		persistent
 		v-model="dialog"
+		width="auto"
 	>
 		<component
-			:is="activeComponent"
+			:is="componentType"
 			v-bind="eventAndProp.prop"
 			v-on="eventAndProp.event"
 		/>
 	</v-dialog>
+
 
 </template>
 

@@ -344,7 +344,9 @@ const routeByEntryId = (entryNumber: string) => {
 }
 
 const categoryMap = useState<any>('entryCategoryMap');
-
+onMounted(() => {
+	useStone().listStock()
+})
 </script>
 
 <template>

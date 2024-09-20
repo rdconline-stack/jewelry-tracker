@@ -2,282 +2,182 @@
 	setup
 	lang="ts"
 >
-import {useArrayMap} from "@vueuse/core";
-import type {StoneItem} from "~/components/Entry/Accessory/StoneItem.vue";
 
 const prop = defineProps<{
-	item: any
+	item: any,
+	stone: any,
 }>()
 const emit = defineEmits<{
 	(event: 'close', res: any | null): void
 }>();
 
 const loading = ref(false);
+const form = ref<boolean>()
 
-
-const item = inject<any>('item');
-const stones = ref<any[]>([]);
-const submit = ref<any>(
+const shapeMap = useState<any>('shapeMap')
+const submitData = ref<any>(
 	{
 		entryId: prop.item.entryId,
 		jewelryId: prop.item.jewelryId,
-		stoneTypeId: null,
-		shapeName: null,
-		length: null,
-		width: null,
-		weightCt: null,
+		
+		stoneTypeId: prop.stone.stoneTypeId,
+		shapeName: prop.stone.shapeName,
+		
+		length: prop.stone.length,
+		width: prop.stone.width,
+		
+		weightCt: prop.stone.weightCt,
+		quantity: prop.stone.quantity,
+		weight: prop.stone.weight,
+		
 		photoUrl: null,
-		quantity: null,
-		weight: null,
 		note: null,
-		isRemaining: false,
-		stoneStatus: 'stock',
-		stoneId: null
+		stoneStatus: prop.stone.stoneStatus,
+		
+		isRemaining: true,
+		stoneId: prop.stone.stoneId
 	}
 );
-const stoneItem = ref<StoneItem>();
-const listStone = ref<StoneItem[]>([]);
-const shapeMap = useState<any>('shapeMap');
-const stoneTypeMap = useState<any>('stoneMap');
-
-const sizeNumberRule = [
-	(v: number) => !v || v >= 0 || `${$t('needBiggerThan')} 0`,
-	(v: number) => v < 20 || `${$t('cannotBiggerThan')} 20`
-];
-
-const validateInput = computed(() => {
-	if (submit.value.stoneTypeId === null) {
-		return true;
-	}
-});
-const mapByField = (fieldName: string) => useArrayMap(listStone.value, (item: any) => parseFloat(item[fieldName])).value;
-const total = computed(() => {
-	const quantity = ref<number>(0);
-	const weightCT = ref<number>(0);
-	const weightL = ref<number>(0);
-	if (listStone.value && listStone.value.length > 0) {
-		quantity.value = mapByField('quantity').reduce((prev, next) => prev + next, 0);
-		weightCT.value = Number(mapByField('weightCT').reduce((prev, next) => prev + next, 0).toFixed(2));
-		weightL.value = Number(mapByField('weightL').reduce((prev, next) => prev + next, 0).toFixed(2));
-	}
-	return {
-		quantity,
-		weightCT,
-		weightL,
-	}
-});
 const uploadImage = (event: any) => {
-	submit.value.photoUrl = event;
+	submitData.value.photoUrl = event;
 };
-const exportStock = async () => {
-	const exportData: any = {
-		exportType: 'SETTING',
-		description: prop.item.jewelryCode,
-		reference: item.entryNumber,
-		photoUrl: submit.value.photoUrl,
-		details: listStone.value.map((ls: any) => {
-			return {
-				code: ls.code,
-				typeId: ls.typeId,
-				shapeId: ls.shapeId,
-				color: ls.color,
-				colorCode: ls.colorCode,
-				length: ls.length,
-				width: ls.width,
-				depth: ls.depth,
-				stoneId: ls.stoneId,
-				weight: ls.weightL,
-				quantity: ls.quantity,
-				reference: prop.item.jewelryCode,
-				description: 'SETTING'
-			}
-		})
-	}
-	const res = await useStone().exportStock(exportData);
+const updateQty = () => {
+	const perQtyWeight = (prop.stone.weight / prop.stone.quantity).toFixed(2)
+	submitData.value.weight = submitData.value.quantity * perQtyWeight;
 }
-
-
 const onSubmit = async () => {
 	loading.value = true;
-	if (submit.value.stoneStatus === 'stock') {
+	const res = await useEntry().upsertStone(submitData.value);
+	if (res) {
+		emit('close', res)
 	}
-	for (let item of listStone.value) {
-		submit.value.shapeName = item.shape;
-		submit.value.length = item.length;
-		submit.value.width = item.width;
-		submit.value.quantity = item.quantity;
-		submit.value.weight = item.weightL;
-		submit.value.weightCt = item.weightCT;
-		submit.value.stoneTypeId = item.stoneTypeId;
-		await useEntry().upsertStone(submit.value);
-	}
-	
 	loading.value = false;
 }
-onMounted(async () => {
-	stones.value = (await useStone().list()).value;
-})
+
 </script>
 
 <template>
-	<v-card width="500">
-		<v-card-title class="text-body-2 d-flex flex-row align-center ga-2 bg-red-lighten-5">
-			<v-icon icon="mdi-arrow-down-circle"></v-icon>
-			{{ $t('return') + $t('stone') }}! <b>{{ item.jewelryCode }}</b>
-		</v-card-title>
-		<v-divider/>
-		<v-card-text class="pa-2 overflow-y-auto">
-			<EntryAccessoryStoneItem
-				#="{items, add , remove}"
-			>
-				<div class="d-flex flex-row">
-					<LogicStoneWeightCalculate
-						:stock="submit.stoneStatus === 'stock'"
-						@calculated="args => {
-								stoneItem = args;
-								if(stoneItem){
-									add(stoneItem);
-									listStone.push({...stoneItem})
-								}
-							}"
+	<v-card width="390">
+		<v-form v-model="form">
+			<v-card-title class="text-body-2 d-flex flex-row align-center ga-2 bg-red-lighten-5">
+				<v-icon icon="mdi-arrow-down-circle"></v-icon>
+				{{ $t('return') + $t('stone') }}! <b>{{ item.jewelryCode }}</b>
+			</v-card-title>
+			<v-divider/>
+			<v-card-text class="pa-2 overflow-y-auto">
+				<v-sheet
+					border
+					rounded
+					class="d-flex flex-row justify-space-between align-center pa-2 px-5 bg-indigo-lighten-5"
+				>
+					<UtilImage
+						:border="false"
+						:width="40"
+						:height="40"
+						:src="shapeMap[stone.shapeName].avatarUrl"
 					/>
-					<div>
-						<v-list
-							width="550"
-							height="400"
-							v-if="items.length == 0"
+					<LogicStoneType
+						:id="stone.stoneTypeId"
+						#="{typeName}"
+					>
+						<v-sheet
+							min-width="50"
+							class="bg-transparent"
+						>{{ typeName }}
+						</v-sheet>
+					</LogicStoneType>
+					<v-sheet
+						min-width="70"
+						class="bg-transparent"
+					>
+						<b>{{ stone.length }}</b>mm
+						<span
+							v-if="!shapeMap[stone.shapeName].isWidthEqual"
 						>
-							<UtilEmpty
-								:text="$t('noData')"
-							/>
-						</v-list>
-						<v-list
-							width="550"
-							height="400"
-							class="pa-0 overflow-y-auto"
-							v-if="items.length > 0"
-						>
-							<v-list-item
-								class="border-b px-2"
-								v-for="(item, index) in items"
-								:key="index"
-							>
-								<v-row
-									dense
-									align="center"
-									justify="space-between"
-								>
-									<v-col cols="2">
-										<div class="d-flex flex-row align-center ga-2">
-											<span>{{ index + 1 }}.</span>
-											<UtilImage
-												v-if="item.shape"
-												:width="40"
-												:height="40"
-												:aspect-ratio="1"
-												:border="false"
-												:src="shapeMap[item.shape].avatarUrl"
-											/>
-										</div>
-									</v-col>
-									<v-col>
-									<span
-										class="text-caption"
-										v-if="item.stoneTypeId"
-									>{{ stoneTypeMap[item.stoneTypeId].name }}</span>
-									</v-col>
-									<v-col
-										class="text-caption"
-										cols="2"
-										align="right"
-									>
-										<v-chip
-											size="small"
-										>
-											{{ item.length }}
-											<span v-if="!item.isWidthEqual">&nbsp;x{{ item.width }}</span>
-											mm
-										</v-chip>
-									</v-col>
-									<v-col
-										cols="2"
-										align="right"
-									>
-										≈
-										<v-chip
-											class=" text-indigo-darken-3"
-											label
-										>
-											{{ item.quantity }} P
-										</v-chip>
-									</v-col>
-									<v-col
-										cols="2"
-										align="right"
-									>
-										<v-chip
-											class=" text-orange-darken-3"
-											label
-										>
-											{{ item.weightCT }} CT
-										</v-chip>
-									</v-col>
-									<v-col
-										cols="2"
-										align="right"
-									>
-										<v-chip
-											class=" text-orange-darken-3"
-											label
-										>
-											{{ item.weightL }} L
-										</v-chip>
-									</v-col>
-									<v-col
-										cols="1"
-										align="right"
-									>
-										<v-btn
-											@click="()=> {
-													remove(index);
-													listStone.splice(index , 1);
-												}"
-											icon="mdi-close"
-											size="small"
-											variant="text"
-										/>
-									</v-col>
-								</v-row>
-							</v-list-item>
-						</v-list>
-						<div class="pa-4 border-t text-end d-flex flex-row justify-space-between">
-							<div class="font-weight-bold">{{ $t('total') + $t('use') }}:</div>
-							<div>{{ $t('quantity') }}:
-								<strong class="text-indigo-darken-3">
-									{{ total.quantity.value }} P</strong> ,
-								{{ $t('weightCT') }}:
-								<strong class="text-orange-darken-3">
-									{{ total.weightCT.value }} CT
-								</strong> ,
-								{{ $t('weightL') }}:
-								<strong class="text-orange-darken-3">
-									{{ total.weightL.value }} L
-								</strong>
-							</div>
-						</div>
+							x {{ stone.width }}
+						</span>
+					</v-sheet>
+					<v-sheet
+						width="50"
+						class="text-end bg-transparent"
+					>
+						<b :class="{'text-purple':stone.stoneStatus=== 'customer'}">
+							{{
+								$t(stone.stoneStatus)
+							}}
+						</b>
+					</v-sheet>
+				</v-sheet>
+				<v-sheet class="py-3 d-flex flex-column ga-3">
+					<div class="d-flex flex-row justify-center">
+						<UtilViewUpload
+							:crop="true"
+							:width="200"
+							:height="180"
+							@uploaded="uploadImage"
+						/>
 					</div>
-				</div>
-			</EntryAccessoryStoneItem>
-		</v-card-text>
-		<v-divider/>
-		<v-card-actions>
-			<UtilBtnClose @close="emit('close', null)"/>
-			<v-spacer/>
-			<UtilBtnSubmit
-				@submit="onSubmit"
-				:loading
-			/>
-		</v-card-actions>
+					<v-row
+						dense
+						no-gutters
+						class="ga-2"
+					>
+						<v-col cols="6">
+							<v-text-field
+								active
+								suffix="p"
+								variant="outlined"
+								type="number"
+								hide-spin-buttons
+								@focusin="$event.target.select()"
+								:label="$t('quantity')"
+								:rules="[
+									v => !!v || 'ត្រូវបំពេញ',
+									v => v <= stone.quantity || `មិនអាចធំជាងចំនួនផ្តល់ ${(stone.quantity)}`,
+									v => v > 0 || 'ចំនួនត្រូវធំជាង 0'
+								]"
+								v-model="submitData.quantity"
+								@update:model-value="updateQty"
+							/>
+						</v-col>
+						<v-col>
+							<v-text-field
+								prepend-inner-icon="mdi-weight"
+								active
+								suffix="L"
+								variant="outlined"
+								type="number"
+								hide-spin-buttons
+								:label="$t('weight')"
+								:rules="[
+									v => !!v || 'ត្រូវបំពេញ',
+									v => v <= stone.weight || `មិនអាចធំជាងទម្ងន់ផ្តល់ ${stone.weight}`,
+									v => v > 0 || 'ទម្ងន់ត្រូវធំជាង 0'
+								]"
+								v-model="submitData.weight"
+							/>
+						</v-col>
+					</v-row>
+					<v-textarea
+						:label="$t('note')"
+						rows="2"
+						variant="outlined"
+						hide-details
+						v-model="submitData.note"
+					></v-textarea>
+				</v-sheet>
+			</v-card-text>
+			<v-divider/>
+			<v-card-actions>
+				<UtilBtnClose @close="emit('close', null)"/>
+				<v-spacer/>
+				<UtilBtnSubmit
+					:disabled="!form || loading"
+					@submit="onSubmit"
+					:loading
+				/>
+			</v-card-actions>
+		</v-form>
 	</v-card>
 </template>
 

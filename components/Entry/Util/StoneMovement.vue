@@ -12,24 +12,22 @@ const emit = defineEmits<{
 }>()
 const loading = ref(false);
 
-const dialog = ref(false)
 
 const items = computed(() => prop.item)
 
-const componentType = shallowRef();
-const eventAndProp = shallowRef<any>({
-	prop: {},
-	event: {}
-})
+const dialog = defineModel('dialog');
+const componentType = defineModel('componentType');
+const eventAndProp = defineModel('eventAndProp')
 
 const stoneId = ref<number | null>(null);
 
-const onAction = (isRemaining: boolean, item: any) => {
+const onAction = (isRemaining: boolean, item: any, stone: any) => {
 	if (isRemaining) {
 		componentType.value = EntryFormStoneRemain;
 		eventAndProp.value = {
 			prop: {
-				item: item
+				item: item,
+				stone: stone
 			},
 			event: {
 				close: closeDialog
@@ -50,7 +48,7 @@ const onAction = (isRemaining: boolean, item: any) => {
 }
 
 const cancelItem = (item: any) => {
-	stoneId.value = item.id
+	stoneId.value = item;
 	eventAndProp.value = {
 		prop: {
 			text: `${$t('areYouSure')} ${$t('delete')}?`,
@@ -92,16 +90,7 @@ const closeDialog = (event: any) => {
 		:active="onAction"
 		:cancel="cancelItem"
 	/>
-	<v-dialog
-		v-model="dialog"
-		width="auto"
-	>
-		<component
-			:is="componentType"
-			v-bind="eventAndProp.prop"
-			v-on="eventAndProp.event"
-		/>
-	</v-dialog>
+
 </template>
 
 <style scoped>

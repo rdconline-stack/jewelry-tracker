@@ -13,6 +13,7 @@ const colors = ref({
 	addStone: 'purple',
 	remainStone: 'indigo-accent-3'
 });
+const categoryMap = useState<any>('entryCategoryMap');
 provide('colors', colors);
 provide('item', props.item);
 const emit = defineEmits(['close']);
@@ -20,10 +21,15 @@ const selectSection = ref<'Material' | 'Stone'>('Material');
 useAsyncData('stones', () => useStone().list())
 useAsyncData('stoneShape', () => useStone().listShape())
 useAsyncData('sizeChart', () => useStone().listSizeChart());
+onMounted(() => {
+	if (categoryMap.value[props.item.categoryId].stage.toLowerCase() === 'setting') {
+		selectSection.value = 'Stone'
+	}
+})
 </script>
 
 <template>
-	<v-card min-width="850">
+	<v-card min-width="940">
 		<v-card-title class="text-body-2 font-weight-bold d-flex ga-2 align-center">
 			{{ $t('add') + ' ' + $t('return') + ' ' + $t('entry') }}(
 			<b>{{ item.entryNumber }}</b>

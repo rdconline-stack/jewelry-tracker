@@ -245,7 +245,7 @@ onMounted(() => {
 				<!--<editor-fold desc="Input Data">-->
 				<v-sheet
 					width="180"
-					class="d-flex flex-column"
+					class="d-flex flex-column ga-3"
 				>
 					<v-text-field
 						class="font-weight-bold text-indigo-darken-3"
