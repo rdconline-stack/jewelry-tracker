@@ -3,23 +3,22 @@
 	lang="tsx"
 >
 
-import {useDisplay} from "vuetify";
 
 const types = ref<any[]>([
 	{
 		value: 'type',
 		icon: 'mdi-ring',
-		key: 'jewelryCategoryId'
+		key: 'jewelry_category_id'
 	},
 	{
 		value: 'grade',
 		icon: 'mdi-ruler-square',
-		key: 'jewelryGrade',
+		key: 'jewelry_grade',
 	},
 	{
 		value: 'entry',
 		icon: 'mdi-list-box-outline',
-		key: 'entryCategoryId'
+		key: 'entry_category_id'
 	}
 ]);
 const mapType = computed(() => {
@@ -28,43 +27,75 @@ const mapType = computed(() => {
 		mapT[t.key] = t
 	})
 	return mapT
-})
-const height = computed(() => useDisplay().height.value - 234);
-const loading = ref(false);
-const filter = ref<any>({
-	type: 'entryCategoryId',
-	isNet: false,
-	startDate: null,
-	endDate: null,
-})
+});
+const route = useRoute()
 
+const height = ref(240)
+const loading = ref(false);
+
+const currentFormat = ref<'compact' | 'standard'>('standard')
+
+const filter = ref<any>({
+	groupColumns: 'entry_category_id',
+	materialCode: 'K,KW',
+	isNet: false,
+});
+watch(
+	() => route.query,
+	query => {
+		filter.value = {...filter.value, ...query};
+		fetchData();
+	}
+)
 const headerComputed = computed(() => {
 	const headers: any[] = [
 		{
-			title: $t('use'),
-			key: 'weight_jeweller',
+			title: $t('weight') + $t('jewelry'),
+			key: 'weightJeweller',
 			align: 'end'
 		},
 		{
+			title: $t('weight') + $t('return'),
+			key: 'weightUpdate',
+			align: 'end'
+		},
+		{
+			title: $t('add') + $t('material'),
+			key: 'weightAddedMaterial',
+			align: 'end'
+		},
+		{
+			title: $t('return') + $t('material'),
+			key: 'weightRemainingMaterial',
+			align: 'end'
+		},
+		{
+			title: $t('add') + $t('stone'),
+			key: 'weightAddedStone',
+			align: 'end'
+		},
+		{
+			title: $t('return') + $t('stone'),
+			key: 'weightRemainingStone',
+			align: 'end'
+		}, {
 			title: $t('debris'),
-			key: 'debris',
+			key: 'weightRemainingMaterialAudit',
 			align: 'end'
 		},
 		{
 			title: $t('loss'),
-			key: 'loss',
+			key: 'weightLoss',
 			align: 'end'
 		},
 		{
-			title: $t('compare'),
-			key: 'compare',
-			sortable: false,
+			title: $t('percent') + 'ធៀប',
+			key: 'lossRemainingAuditPercent',
 			align: 'end'
-		}
+		},
 	];
 	return [{
-		title: $t(mapType.value[filter.value.type].value),
-		key: filter.value.type,
+		key: filter.value.groupColumns,
 		width: 230,
 		sortable: false,
 		fixed: true,
@@ -72,147 +103,56 @@ const headerComputed = computed(() => {
 })
 
 
-const items = [
-	{
-		jewelryCategoryId: 'RDN-ខ្សែក',
-		entryCategoryId: 'ប្រទាក់',
-		jewelryGrade: 'A1',
-		
-		
-		weight_jeweller: 2544,
-		weight_update: 5,
-		weight_added_material: 5,
-		weight_added_stone: 5,
-		weight_remaining_material: 5,
-		weight_remaining_material_audit: 5,
-		weight_remaining_stone: 5,
-		weight_loss: 5,
-		weight_jeweller_total: 5,
-		loss_remaining_audit_percent: 5,
-		loss_percent: 5,
-		remaining_audit_percent: 5,
-		
-		weight_net_jeweller: 5,
-		weight_net_added_material: 5,
-		weight_net_added_stone: 5,
-		weight_net_remaining_material: 5,
-		weight_net_remaining_material_audit: 5,
-		weight_net_remaining_stone: 5,
-		weight_net_update: 5,
-		weight_net_loss: 5,
-		weight_net_jeweller_total: 5,
-		net_loss_remaining_audit_percent: 5,
-		net_loss_percent: 5,
-		net_remaining_audit_percent: 5
-	},
-	{
-		jewelryCategoryId: 'RDRM-ចិញ្ចៀនប្រុស',
-		entryCategoryId: 'ខាត់',
-		jewelryGrade: 'B1',
-		
-		
-		weight_jeweller: 5,
-		weight_update: 5,
-		weight_added_material: 5,
-		weight_added_stone: 5,
-		weight_remaining_material: 5,
-		weight_remaining_material_audit: 5,
-		weight_remaining_stone: 5,
-		weight_loss: 5,
-		weight_jeweller_total: 5,
-		loss_remaining_audit_percent: 5,
-		loss_percent: 5,
-		remaining_audit_percent: 5,
-		
-		weight_net_jeweller: 5,
-		weight_net_added_material: 5,
-		weight_net_added_stone: 5,
-		weight_net_remaining_material: 5,
-		weight_net_remaining_material_audit: 5,
-		weight_net_remaining_stone: 5,
-		weight_net_update: 5,
-		weight_net_loss: 5,
-		weight_net_jeweller_total: 5,
-		net_loss_remaining_audit_percent: 5,
-		net_loss_percent: 5,
-		net_remaining_audit_percent: 5
-	},
-	{
-		jewelryCategoryId: 'RDN-ក្រវិល',
-		entryCategoryId: 'ដាំ',
-		jewelryGrade: 'A2',
-		
-		
-		weight_jeweller: 5,
-		weight_update: 5,
-		weight_added_material: 5,
-		weight_added_stone: 5,
-		weight_remaining_material: 5,
-		weight_remaining_material_audit: 5,
-		weight_remaining_stone: 5,
-		weight_loss: 5,
-		weight_jeweller_total: 5,
-		loss_remaining_audit_percent: 5,
-		loss_percent: 5,
-		remaining_audit_percent: 5,
-		
-		weight_net_jeweller: 5,
-		weight_net_added_material: 5,
-		weight_net_added_stone: 5,
-		weight_net_remaining_material: 5,
-		weight_net_remaining_material_audit: 5,
-		weight_net_remaining_stone: 5,
-		weight_net_update: 5,
-		weight_net_loss: 5,
-		weight_net_jeweller_total: 5,
-		net_loss_remaining_audit_percent: 5,
-		net_loss_percent: 5,
-		net_remaining_audit_percent: 5
-	},
-
-];
+const items = ref<any[]>();
+const summary = ref<any>()
 const fetchData = async () => {
 	loading.value = true;
-	setTimeout(() => {
-		loading.value = false;
-	}, 2000)
-}
-const WeightWithPercent = defineComponent({
-	props: {
-		weight: Number,
-		percent: Number,
-	},
-	render: (props: any) => {
-		return <div class={'d-flex flex-column align-end ga-1 py-1'}>
-			<div>{formatNumber(props.weight)}</div>
-			<v-chip
-				color="success"
-				class="font-weight-bold"
-				density="comfortable"
-				size="small"
-				rounded
-				variant="tonal"
-			>{props.percent} %
-			</v-chip>
-		</div>
+	const data = await useReport().lossEntry(filter.value);
+	if (data) {
+		items.value = data.records;
+		summary.value = data.summary;
 	}
-})
-onMounted(async () => {
-	await fetchData()
-})
+	loading.value = false;
+}
+const progress = (color: number) => {
+	if (color < 5) {
+		return 'success'
+	} else if (color < 15) {
+		return 'orange'
+	} else if (color < 100) {
+		return 'red'
+	}
+	return 'indigo'
+}
+
+
 </script>
 
 <template>
 	<client-only>
 		<teleport to="#report-loss">
 			<div class="d-flex flex-row ga-2">
+				<v-btn-toggle
+					border
+					mandatory
+					v-model="filter.materialCode"
+					@update:model-value="fetchData"
+				>
+					<v-btn
+						value="K,KW"
+						color="orange"
+					>K
+					</v-btn>
+					<v-btn value="S">S</v-btn>
+				</v-btn-toggle>
 				<v-checkbox
-					label="លោហះសុទ្ធ100%"
+					label="24K"
 					density="comfortable"
 					hide-details
 					v-model="filter.isNet"
 					color="indigo"
 					:class="{'text-indigo font-weight-bold':filter.isNet}"
+					@update:model-value="fetchData"
 				></v-checkbox>
 				<v-btn-toggle
 					selected-class="font-weight-bold bg-indigo"
@@ -220,7 +160,8 @@ onMounted(async () => {
 					border
 					mandatory
 					divided
-					v-model="filter.type"
+					v-model="filter.groupColumns"
+					@update:model-value="fetchData"
 				>
 					<v-btn
 						v-for="type in types"
@@ -235,7 +176,7 @@ onMounted(async () => {
 	</client-only>
 	
 	<v-data-table
-		:height
+		:height="$vuetify.display.height - height"
 		:headers="headerComputed"
 		:items
 		:loading
@@ -244,44 +185,260 @@ onMounted(async () => {
 		fixed-footer
 		disabled-footer
 	>
-		<template #[`item.${filter.type}`]="{value}">
-			<b>{{ value }}</b>
+		<template #[`header.${filter.groupColumns}`]>
+			<div class="d-flex ga-2">
+				<v-icon :icon="mapType[filter.groupColumns].icon"/>
+				<b>{{ $t(mapType[filter.groupColumns].value) }}</b>
+			</div>
 		</template>
-		<template #item.debris="{value, item}">
-			<WeightWithPercent
-				:weight="item.weight_jeweller"
-				:percent="item.net_loss_percent"
-			/>
+		<template #[`item.${filter.groupColumns}`]="{item}">
+			<LogicJewelryCategory
+				v-if="item.jewelryCategoryId"
+				:id="item.jewelryCategoryId"
+				#default="{title}"
+			>
+				<b>{{ title }}</b>
+			</LogicJewelryCategory>
+			<LogicEntryCategory
+				v-if="item.entryCategoryId"
+				:id="item.entryCategoryId"
+				#default="{title}"
+			><b>{{ title }}</b>
+			</LogicEntryCategory>
+			<b v-if="item.jewelryGrade">{{ item.jewelryGrade }}</b>
 		</template>
-		<template #item.weight_jeweller="{value, item}">
-			<WeightWithPercent
+		
+		<template #item.weightJeweller="{value}">
+			<ReportUtilWeight
+				:format="currentFormat"
 				:weight="value"
-				:percent="item.net_loss_percent"
 			/>
 		</template>
-		<template #tfoot="{columns}">
+		<template #item.weightUpdate="{value}">
+			<ReportUtilWeight
+				:format="currentFormat"
+				:weight="value"
+			/>
+		</template>
+		<template #item.weightAddedMaterial="{value}">
+			<ReportUtilWeight
+				:format="currentFormat"
+				:weight="value"
+			/>
+		</template>
+		<template #item.weightRemainingMaterial="{value}">
+			<ReportUtilWeight
+				:format="currentFormat"
+				:weight="value"
+			/>
+		</template>
+		<template #item.weightAddedStone="{value}">
+			<ReportUtilWeight
+				:format="currentFormat"
+				:weight="value"
+			/>
+		</template>
+		<template #item.weightRemainingStone="{value}">
+			<ReportUtilWeight
+				:format="currentFormat"
+				:weight="value"
+			/>
+		</template>
+		<template #item.weightRemainingMaterialAudit="{value, item}">
+			<ReportUtilWeight
+				:format="currentFormat"
+				:weight="value"
+				:percent="item.remainingAuditPercent"
+			/>
+		</template>
+		<template #item.weightLoss="{value, item}">
+			<ReportUtilWeight
+				:format="currentFormat"
+				:weight="value"
+				:percent="item.lossPercent"
+			/>
+		</template>
+		<template #item.lossRemainingAuditPercent="{value}">
+			<div v-if="value">
+				<v-icon
+					v-if="value < 0 || value > 100"
+					icon="mdi-alert-outline"
+					color="red"
+				/>
+				<v-chip
+					density="compact"
+					variant="tonal"
+					class="font-weight-bold text-caption"
+					:color="progress(value)"
+				>{{ formatNumber(value) }} %
+				</v-chip>
+			</div>
+		</template>
+		<template #tfoot>
 			<tfoot>
-			<tr>
+			<tr v-if="summary">
 				<td
-					class="pa-0 ma-0 bg-indigo-lighten-5"
-					v-for="(c,i) in columns"
+					class="pa-0 ma-0 bg-indigo-lighten-5 font-weight-bold"
 				>
 					<v-sheet
 						class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent"
 					>
-						<WeightWithPercent
-							v-if="i > 0"
-							:percent="23"
-							:weight="50389"
+						<div>{{ $t('total') }}:</div>
+					</v-sheet>
+				</td>
+				<td
+					class="pa-0 ma-0 bg-indigo-lighten-5"
+				>
+					<v-sheet
+						class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent"
+					>
+						<ReportUtilWeight
+							class="font-weight-bold"
+							:format="currentFormat"
+							:weight="summary.weightJeweller"
+							:bold="true"
 						/>
-						<div v-else>{{ $t('total') }}:</div>
+					</v-sheet>
+				</td>
+				<td
+					class="pa-0 ma-0 bg-indigo-lighten-5"
+				>
+					<v-sheet
+						class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent"
+					>
+						<ReportUtilWeight
+							class="font-weight-bold"
+							:format="currentFormat"
+							:weight="summary.weightUpdate"
+							:bold="true"
+						/>
+					</v-sheet>
+				</td>
+				<td
+					class="pa-0 ma-0 bg-indigo-lighten-5"
+				>
+					<v-sheet
+						class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent"
+					>
+						<ReportUtilWeight
+							class="font-weight-bold"
+							:format="currentFormat"
+							:weight="summary.weightAddedMaterial"
+							:bold="true"
+						/>
+					</v-sheet>
+				</td>
+				<td
+					class="pa-0 ma-0 bg-indigo-lighten-5"
+				>
+					<v-sheet
+						class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent"
+					>
+						<ReportUtilWeight
+							class="font-weight-bold"
+							:format="currentFormat"
+							:weight="summary.weightRemainingMaterial"
+							:bold="true"
+						/>
+					</v-sheet>
+				</td>
+				<td
+					class="pa-0 ma-0 bg-indigo-lighten-5"
+				>
+					<v-sheet
+						class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent"
+					>
+						<ReportUtilWeight
+							class="font-weight-bold"
+							:format="currentFormat"
+							:weight="summary.weightAddedStone"
+							:bold="true"
+						/>
+					</v-sheet>
+				</td>
+				<td
+					class="pa-0 ma-0 bg-indigo-lighten-5"
+				>
+					<v-sheet
+						class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent"
+					>
+						<ReportUtilWeight
+							class="font-weight-bold"
+							:format="currentFormat"
+							:weight="summary.weightRemainingStone"
+							:bold="true"
+						/>
+					</v-sheet>
+				</td>
+				<td
+					class="pa-0 ma-0 bg-indigo-lighten-5"
+				>
+					<v-sheet
+						class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent"
+					>
+						<ReportUtilWeight
+							class="font-weight-bold"
+							:format="currentFormat"
+							:weight="summary.weightRemainingMaterialAudit"
+							:percent="summary.remainingAuditPercent"
+							:bold="true"
+						/>
+					</v-sheet>
+				</td>
+				<td
+					class="pa-0 ma-0 bg-indigo-lighten-5"
+				>
+					<v-sheet
+						class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent"
+					>
+						<ReportUtilWeight
+							class="font-weight-bold"
+							:format="currentFormat"
+							:weight="summary.weightLoss"
+							:percent="summary.lossPercent"
+							:bold="true"
+						/>
+					</v-sheet>
+				</td>
+				<td
+					class="pa-0 ma-0 bg-indigo-lighten-5"
+				>
+					<v-sheet
+						class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent"
+					>
+						<div v-if="summary.lossRemainingAuditPercent">
+							<v-icon
+								v-if="summary.lossRemainingAuditPercent < 0 || summary.lossRemainingAuditPercent > 100"
+								icon="mdi-alert-outline"
+								color="red"
+							/>
+							<v-chip
+								density="compact"
+								variant="tonal"
+								class="font-weight-bold text-caption"
+								:color="progress(summary.lossRemainingAuditPercent)"
+							>{{ formatNumber(summary.lossRemainingAuditPercent) }} %
+							</v-chip>
+						</div>
 					</v-sheet>
 				</td>
 			</tr>
 			</tfoot>
 			<v-divider/>
 		</template>
-		<template #bottom></template>
+		<template #bottom>
+			<v-divider/>
+			<div class="d-flex flex-row align-center">
+				<v-spacer/>
+				<v-btn-toggle
+					v-model="currentFormat"
+					mandatory
+				>
+					<v-btn value="standard">Standard</v-btn>
+					<v-btn value="compact">Compact</v-btn>
+				</v-btn-toggle>
+			</div>
+		</template>
 	</v-data-table>
 </template>
 

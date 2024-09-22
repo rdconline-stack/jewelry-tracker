@@ -2,7 +2,7 @@
 	setup
 	lang="ts"
 >
-import {Radar, Line, Bar} from 'vue-chartjs'
+import {Line} from 'vue-chartjs'
 
 const filter = ref<any>();
 const route = useRoute()
@@ -12,12 +12,12 @@ watch(
 		filter.value = query;
 	}
 )
-</script >
+</script>
 
-<template >
+<template>
 	<div class="pa-1">
-		<ReportDashboardJewelryUnfinished />
-		<ReportDashboardEntryActive />
+		<ReportDashboardJewelryUnfinished/>
+		<ReportDashboardEntryActive/>
 		
 		<LogicChartJeweller
 			:datasets="['totalCount','totalCountUnfinished', 'totalWeightUnfinished']"
@@ -37,9 +37,9 @@ watch(
 						:data="data"
 						:options="options"
 					/>
-				</template >
-			</ReportChartRefresh >
-		</LogicChartJeweller >
+				</template>
+			</ReportChartRefresh>
+		</LogicChartJeweller>
 		<LogicChartJeweller #="{data, options, refresh, loading}">
 			<ReportChartRefresh
 				:width="1800"
@@ -52,12 +52,12 @@ watch(
 						:data="data"
 						:options="options"
 					/>
-				</template >
-			</ReportChartRefresh >
-		</LogicChartJeweller >
-	</div >
-</template >
+				</template>
+			</ReportChartRefresh>
+		</LogicChartJeweller>
+	</div>
+</template>
 
 <style scoped>
 
-</style >
+</style>

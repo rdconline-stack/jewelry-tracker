@@ -70,12 +70,13 @@ const isCustomDate = ref<boolean>(false);
 const typeComponent = shallowRef();
 const selectedState = ref();
 const filter = ref<any>({
-	startDate: useDateFormat(Date(useRoute().query.startDate), 'YYYY-MM-DD').value,
+	startDate: useDateFormat(Date((useRoute().query.startDate)), 'YYYY-MM-DD').value,
 	endDate: useDateFormat(Date(useRoute().query.endDate), 'YYYY-MM-DD').value
 })
 
+
 watch(() => currentRoute.value.name, () => {
-	selectedState.value = currentRoute.value.name
+	selectedState.value = currentRoute.value.name;
 })
 const dynamicPropsAndEvents = shallowRef<any>({
 	props: {},
@@ -117,6 +118,7 @@ const updateDateRange = (days: number) => {
 							isCustomDate.value = true
 							filter.value.startDate = useDateFormat(event.start, 'YYYY-MM-DD').value;
 							filter.value.endDate = useDateFormat(event.end, 'YYYY-MM-DD').value;
+							onFilter()
 						}
 						dialog.value = false;
 					}
@@ -130,6 +132,7 @@ const updateDateRange = (days: number) => {
 			filter.value.startDate = useDateFormat(calculateDayFromNow(-1 * days), 'YYYY-MM-DD').value;
 		}
 	}
+	onFilter()
 }
 const openDialog = () => {
 	typeComponent.value = ReportFilter;
@@ -166,7 +169,10 @@ const onFilter = () => {
 }
 await useStaff().list();
 useMaterial().list();
-onMounted(() => {
+
+
+onMounted(async () => {
+	onFilter()
 	const route = useRoute().name;
 	if (route !== 'report') {
 		selectedState.value = <ReportState>route;
