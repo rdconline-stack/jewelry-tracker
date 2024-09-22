@@ -16,7 +16,7 @@ const headers: Header[] = [
 		key: 'total',
 		sortable: false,
 		align: 'center',
-		width: '150'
+		width: 150
 	},
 ];
 const categories = await useEntryCategory().list();
@@ -176,10 +176,10 @@ const getWeightCellHtml = (remnant: number, loss: number, lossPercent: number) =
 		</div >
 	`;
 }
-</script >
+</script>
 
-<template >
-	<ClientOnly >
+<template>
+	<ClientOnly>
 		<Teleport to="#report-filter-tel">
 			<div class="d-flex ga-5">
 				<v-btn-toggle
@@ -197,9 +197,9 @@ const getWeightCellHtml = (remnant: number, loss: number, lossPercent: number) =
 							:value="mt.code"
 						>
 							{{ mt.code }}
-						</v-btn >
-					</LogicMaterialList >
-				</v-btn-toggle >
+						</v-btn>
+					</LogicMaterialList>
+				</v-btn-toggle>
 				<v-select
 					v-model="selectedCategories"
 					:items="categories"
@@ -212,19 +212,19 @@ const getWeightCellHtml = (remnant: number, loss: number, lossPercent: number) =
 				>
 					<template v-slot:selection="{ item, index }">
 						<v-chip v-if="index < 2">
-							<span >{{ item.title }}</span >
-						</v-chip >
+							<span>{{ item.title }}</span>
+						</v-chip>
 						<span
 							v-if="index === 2"
 							class="text-grey text-caption align-self-center"
 						>
 							(+{{ selectedCategories.length - 2 }} others)
-						</span >
-					</template >
-				</v-select >
-			</div >
-		</Teleport >
-	</ClientOnly >
+						</span>
+					</template>
+				</v-select>
+			</div>
+		</Teleport>
+	</ClientOnly>
 	<div class="d-flex flex-row overflow-x-hidden">
 		<v-data-table
 			:height="$vuetify.display.height - 280"
@@ -244,13 +244,13 @@ const getWeightCellHtml = (remnant: number, loss: number, lossPercent: number) =
 				<UtilEmpty
 					:title="$t('noData')"
 				/>
-			</template >
+			</template>
 			<template #loading>
-				<v-skeleton-loader type="list-item-two-line@2"></v-skeleton-loader >
-			</template >
+				<v-skeleton-loader type="list-item-two-line@2"></v-skeleton-loader>
+			</template>
 			<template #item.jewellerId="{value, index}">
 				<div class="d-flex align-center ga-1">
-					<v-chip >{{ index + 1 }}</v-chip >
+					<v-chip>{{ index + 1 }}</v-chip>
 					<LogicStaff
 						:id="value"
 						#="{avatarUrl, fullName}"
@@ -265,27 +265,27 @@ const getWeightCellHtml = (remnant: number, loss: number, lossPercent: number) =
 								<UtilImage
 									:src="avatarUrl"
 								/>
-							</v-avatar >
-							<div class="text-right flex-fill">{{ fullName }}</div >
-						</v-card >
-					</LogicStaff >
-				</div >
-			</template >
+							</v-avatar>
+							<div class="text-right flex-fill">{{ fullName }}</div>
+						</v-card>
+					</LogicStaff>
+				</div>
+			</template>
 			<template #item.totalCount="{value}">
 				{{ value }}
-			</template >
+			</template>
 			<template #item.totalWeightRemaining="{value}">
-				<div class="text-error">{{ value }}</div >
-			</template >
+				<div class="text-error">{{ value }}</div>
+			</template>
 			<template #item.totalWeightLoss="{value}">
-				<div class="text-error">{{ value }}</div >
-			</template >
+				<div class="text-error">{{ value }}</div>
+			</template>
 			<template #item.averageLossNet="{value}">
-				<div :class="`text-${colorWarn(value)}`"> {{ value }} %</div >
-			</template >
+				<div :class="`text-${colorWarn(value)}`"> {{ value }} %</div>
+			</template>
 			<template #tfoot>
 				<tr class="bg-blue-lighten-4">
-					<td ></td >
+					<td></td>
 					<td
 						align="center"
 						v-html="getWeightCellHtml(
@@ -297,7 +297,7 @@ const getWeightCellHtml = (remnant: number, loss: number, lossPercent: number) =
 							)
 						)"
 					>
-					</td >
+					</td>
 					<td
 						v-for="c in selectedCategories"
 						align="center"
@@ -307,36 +307,36 @@ const getWeightCellHtml = (remnant: number, loss: number, lossPercent: number) =
 							getTotal('weightLossPercent', c.id)
 							)"
 					>
-					</td >
-				</tr >
-			</template >
+					</td>
+				</tr>
+			</template>
 			<template
 				#item.total="{item}"
 			>
 				<div
 					v-html="getWeightCellHtml(item.totalWeightRemaining , item.totalWeightLoss, item.totalWeightLossPercent )"
-				></div >
-			</template >
+				></div>
+			</template>
 			<template
 				v-for="c in selectedCategories"
 				#[`item.${c.id}`]="{item}"
 			>
 				<div
 					v-html="getWeightCellHtml(item.categoryMap[c.id]?.totalWeightRemaining, item.categoryMap[c.id]?.totalWeightLoss, item.categoryMap[c.id]?.weightLossPercent)"
-				></div >
-			</template >
+				></div>
+			</template>
 			<template
 				v-for="c in selectedCategories"
 				#[`header.${c.id}`]="{column}"
 			>
-				<div v-html="getWeightHeadHtml(column.title)"></div >
-			</template >
+				<div v-html="getWeightHeadHtml(column.title)"></div>
+			</template>
 			<template #header.total="{column}">
-				<div v-html="getWeightHeadHtml(column.title)"></div >
-			</template >
-		</v-data-table >
-	</div >
-</template >
+				<div v-html="getWeightHeadHtml(column.title)"></div>
+			</template>
+		</v-data-table>
+	</div>
+</template>
 
 <style scoped>
 .fixed-column {
@@ -345,4 +345,4 @@ const getWeightCellHtml = (remnant: number, loss: number, lossPercent: number) =
 	background: white;
 	z-index: 1;
 }
-</style >
+</style>

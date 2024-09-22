@@ -21,7 +21,7 @@ const buildHeader = (event: any, component: string, permission: string) => {
         'userid': userId
     }
 }
-export default async function requestAPI (event: any, path: string, component: string, permission: string, customParams: any = {}) {
+export default async function requestAPI(event: any, path: string, component: string, permission: string, customParams: any = {}) {
     try {
         const config = useRuntimeConfig();
         const headers = {
@@ -32,7 +32,7 @@ export default async function requestAPI (event: any, path: string, component: s
         // @ts-ignore
         const url: string = config.gatewayApi + path;
         const query = setRequestFormat(await getQuery(event));
-        if(query.only_me === 'true') {
+        if (query.only_me === 'true') {
             const onlyProp = customParams?.onlyMeProp || 'created_by';
             query[onlyProp] = userId;
         }
@@ -42,9 +42,9 @@ export default async function requestAPI (event: any, path: string, component: s
             params: {...query, ...customParams},
             body: null
         };
-        if(options.method !== 'GET' ) {
+        if (options.method !== 'GET') {
             options.body = setRequestFormat(await readBody(event));
-            if(options.body) {
+            if (options.body) {
                 // @ts-ignore
                 options.body.created_by = userId;
                 // @ts-ignore
@@ -59,25 +59,25 @@ export default async function requestAPI (event: any, path: string, component: s
             options
         );
         const formatted = formatResponse(res);
-        if(formatted.data && formatted.data.length){
+        if (formatted.data && formatted.data.length) {
             formatted.data = await setUpUserAction(formatted.data, event);
-        }else if(formatted.data?.records) {
+        } else if (formatted.data?.records) {
             formatted.data.records = await setUpUserAction(formatted.data.records, event);
-        }else if(formatted?.data?.createdBy) {
+        } else if (formatted?.data?.createdBy) {
             formatted.data = (await setUpUserAction([formatted.data], event))[0];
         }
         setResponseHeader(event, 'x-app-version', useRuntimeConfig().public.appVersion);
         // setResponseHeader(event, 'x-app-version', '1.0.3');
         return formatted;
-    }catch (e){
+    } catch (e) {
         return formatError(e);
     }
 };
 
 export const formatResponse = (res: any) => {
     const response = keysToCamel(res.response);
-    if(response?.data?.records) {
-        response.data.records = response.data.records.map( (rc: any, index: number) => {
+    if (response?.data?.records && response?.data?.pagination) {
+        response.data.records = response.data.records.map((rc: any, index: number) => {
             return {
                 ...rc,
                 index: index + 1 + (response.data.pagination.limit * (response.data.pagination.page - 1))
@@ -96,7 +96,7 @@ export const formatError = (e: any) => {
 export const getUserActions = async (event: any, userIds: number[]) => {
     try {
         userIds = [...new Set(userIds.filter(ui => ui && Number.isInteger(ui)))];
-        if(userIds.length === 0) {
+        if (userIds.length === 0) {
             return {
                 data: []
             }
@@ -121,17 +121,17 @@ export const getUserActions = async (event: any, userIds: number[]) => {
             options
         );
         return formatResponse(res);
-    }catch (e){
+    } catch (e) {
         return formatError(e);
     }
 }
 export const setUpUserAction = async (records: any[], event: any) => {
     records = records.filter(rc => rc);
-    if(records && records.length) {
+    if (records && records.length) {
         const userIds = records.map((rc: any) => rc?.createdBy).concat(records.map((rc: any) => rc?.updatedBy));
         const users = await getUserActions(event, userIds);
         const map: any = {};
-        if(users.data && users.data.length) {
+        if (users.data && users.data.length) {
             users.data.forEach((u: any) => {
                 map[u.id] = u.profile
             });
@@ -140,7 +140,7 @@ export const setUpUserAction = async (records: any[], event: any) => {
             return {
                 ...rc,
                 createdByProfile: (map[rc.createdBy] || {firstname: 'unknown'}),
-                updatedByProfile: (rc.updatedBy ? (map[rc.updatedBy] || {firstname: 'unknown'}): null)
+                updatedByProfile: (rc.updatedBy ? (map[rc.updatedBy] || {firstname: 'unknown'}) : null)
             }
         });
     }
