@@ -49,16 +49,34 @@ const reports = ref<any[]>([
 				name: 'report-jewelry'
 			})
 		}
+	},
+	{
+		title: $t('loss'),
+		icon: 'sitemap',
+		value: 'report-loss',
+		onClicked: () => {
+			navigateTo({
+				name: 'report-loss'
+			})
+		}
 	}
 ]);
+
+const {currentRoute} = useRouter()
+
 const dialog = ref(false);
 const date = ref<number>(7);
 const isCustomDate = ref<boolean>(false);
 const typeComponent = shallowRef();
-const selectedState = ref<ReportState>();
+const selectedState = ref();
 const filter = ref<any>({
-	startDate: useDateFormat(Date(useRoute().query.startDate), 'YYYY-MM-DD').value,
+	startDate: useDateFormat(Date((useRoute().query.startDate)), 'YYYY-MM-DD').value,
 	endDate: useDateFormat(Date(useRoute().query.endDate), 'YYYY-MM-DD').value
+})
+
+
+watch(() => currentRoute.value.name, () => {
+	selectedState.value = currentRoute.value.name;
 })
 const dynamicPropsAndEvents = shallowRef<any>({
 	props: {},
@@ -100,6 +118,7 @@ const updateDateRange = (days: number) => {
 							isCustomDate.value = true
 							filter.value.startDate = useDateFormat(event.start, 'YYYY-MM-DD').value;
 							filter.value.endDate = useDateFormat(event.end, 'YYYY-MM-DD').value;
+							onFilter()
 						}
 						dialog.value = false;
 					}
@@ -113,6 +132,7 @@ const updateDateRange = (days: number) => {
 			filter.value.startDate = useDateFormat(calculateDayFromNow(-1 * days), 'YYYY-MM-DD').value;
 		}
 	}
+	onFilter()
 }
 const openDialog = () => {
 	typeComponent.value = ReportFilter;
@@ -149,7 +169,10 @@ const onFilter = () => {
 }
 await useStaff().list();
 useMaterial().list();
-onMounted(() => {
+
+
+onMounted(async () => {
+	onFilter()
 	const route = useRoute().name;
 	if (route !== 'report') {
 		selectedState.value = <ReportState>route;
@@ -160,9 +183,9 @@ onMounted(() => {
 		})
 	}
 })
-</script >
-<template >
-	<div >
+</script>
+<template>
+	<div>
 		<v-sheet
 			height="75"
 			class="pa-2 bg-green-lighten-5 "
@@ -183,9 +206,9 @@ onMounted(() => {
 					@click="report?.onClicked"
 				>
 					{{ report.title }}
-				</v-btn >
-			</v-btn-toggle >
-		</v-sheet >
+				</v-btn>
+			</v-btn-toggle>
+		</v-sheet>
 		<div class="d-flex flex-row align-center justify-space-between pa-2">
 			<v-btn-toggle
 				v-model="date"
@@ -208,20 +231,22 @@ onMounted(() => {
 								? useDateFormat(filter.startDate, 'DD/MM/YY').value + '-' + useDateFormat(filter.endDate, 'DD/MM/YY').value
 								: $t('custom')
 						}}
-					</v-btn >
+					</v-btn>
 					<v-btn
 						v-else
 						:value="d.daysBackward"
 					>
 						{{ d.daysBackward }} {{ d.title }}
-					</v-btn >
-				</template >
-			</v-btn-toggle >
+					</v-btn>
+				</template>
+			</v-btn-toggle>
 			<div id="report-filter-tel">
 			
-			</div >
+			</div>
+			<v-spacer/>
 			<div class="pl-1">
 				<div
+					v-if="!(selectedState==='report-loss')"
 					class="d-flex ga-2"
 				>
 					<v-btn
@@ -231,47 +256,47 @@ onMounted(() => {
 						:text="$t('filter')"
 						prepend-icon="mdi-filter"
 						@click="openDialog"
-					></v-btn >
+					></v-btn>
 					<v-btn
 						variant="tonal"
 						color="error"
 						@click="clearFilter"
 						text="clear filter"
 					>
-					</v-btn >
+					</v-btn>
 					<v-btn
+						class="font-weight-bold"
+						append-icon="mdi-restart"
 						variant="tonal"
 						color="primary"
 						@click="onFilter"
-					>search
-					</v-btn >
-				</div >
-			
-			</div >
-		</div >
-		<v-divider ></v-divider >
+					>{{ $t('refresh') }}
+					</v-btn>
+				</div>
+				<div id="report-loss"></div>
+			</div>
+		</div>
+		<v-divider></v-divider>
 		<v-sheet
 			class="overflow-y-auto"
-			:height="$vuetify.display.height - 200"
+			:height="$vuetify.display.height - 188"
 		>
-			<NuxtPage />
-		</v-sheet >
-	</div >
-	<div >
-		<v-dialog
-			width="auto"
-			v-model="dialog"
-			no-click-animation
-			persistent
-		>
-			<component
-				:is="typeComponent"
-				v-bind="dynamicPropsAndEvents.props"
-				v-on="dynamicPropsAndEvents.events"
-			></component >
-		</v-dialog >
-	</div >
-</template >
+			<NuxtPage/>
+		</v-sheet>
+	</div>
+	<v-dialog
+		width="auto"
+		v-model="dialog"
+		no-click-animation
+		persistent
+	>
+		<component
+			:is="typeComponent"
+			v-bind="dynamicPropsAndEvents.props"
+			v-on="dynamicPropsAndEvents.events"
+		></component>
+	</v-dialog>
+</template>
 <style scoped>
 
-</style >
+</style>

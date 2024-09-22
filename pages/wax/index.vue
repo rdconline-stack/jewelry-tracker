@@ -12,6 +12,7 @@ const filter = ref<any>({
 </script>
 
 <template>
+	<TestTSX msg="Chhorn Sarun"/>
 </template>
 
 <style scoped>

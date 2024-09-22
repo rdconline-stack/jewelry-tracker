@@ -8,6 +8,9 @@ export const useReport = () => {
     const serviceEntry = async (filter: any) => {
         return await useAuthFetch('/api/report/service/entry', {params: filter});
     }
+    const lossEntry = async (filter: any) => {
+        return await useAuthFetch('/api/report/service/entry_loss', {params: filter});
+    }
     const manufacturingStages = async () => await useAuthFetch('/api/report/manufacturing/staging');
     const manufacturingUnfinished = async () => await useAuthFetch('/api/report/manufacturing/unfinished');
     return ({
@@ -16,6 +19,7 @@ export const useReport = () => {
         weightStaff,
         serviceJewellerLoss,
         serviceEntry,
+        lossEntry,
         manufacturingStages,
         manufacturingUnfinished,
     })
