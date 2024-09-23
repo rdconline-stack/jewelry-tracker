@@ -51,8 +51,19 @@ const reports = ref<any[]>([
 		}
 	},
 	{
+		title: $t('detail'),
+		icon: 'all-inclusive',
+		value: 'report-entry-detail',
+		onClicked: () => {
+			navigateTo({
+				name: 'report-entry-detail'
+			})
+		}
+	},
+	{
 		title: $t('loss'),
-		icon: 'sitemap',
+		icon: 'star-settings-outline',
+		color: 'red',
 		value: 'report-loss',
 		onClicked: () => {
 			navigateTo({
@@ -63,25 +74,37 @@ const reports = ref<any[]>([
 ]);
 
 const {currentRoute} = useRouter()
+const {query} = useRoute()
+
 
 const dialog = ref(false);
-const date = ref<number>(7);
-const isCustomDate = ref<boolean>(false);
+
 const typeComponent = shallowRef();
-const selectedState = ref();
-const filter = ref<any>({
-	startDate: useDateFormat(Date((useRoute().query.startDate)), 'YYYY-MM-DD').value,
-	endDate: useDateFormat(Date(useRoute().query.endDate), 'YYYY-MM-DD').value
-})
 
-
-watch(() => currentRoute.value.name, () => {
-	selectedState.value = currentRoute.value.name;
-})
 const dynamicPropsAndEvents = shallowRef<any>({
 	props: {},
 	events: {}
 });
+
+const date = ref<number>(7);
+const isCustomDate = ref<boolean>(false);
+const selectedState = ref();
+
+const filter = ref<any>({
+	startDate: query.startDate,
+	endDate: query.endDate
+})
+
+const onFilter = () => {
+	useRouter().push({
+		query: removeBlankObj(filter.value)
+	})
+}
+
+watch(() => currentRoute.value.name, () => {
+	selectedState.value = currentRoute.value.name;
+	onFilter();
+})
 const dates = [
 	{
 		daysBackward: 0,
@@ -130,9 +153,10 @@ const updateDateRange = (days: number) => {
 		default: {
 			isCustomDate.value = false;
 			filter.value.startDate = useDateFormat(calculateDayFromNow(-1 * days), 'YYYY-MM-DD').value;
+			filter.value.endDate = useDateFormat(new Date(), 'YYYY-MM-DD').value;
+			onFilter()
 		}
 	}
-	onFilter()
 }
 const openDialog = () => {
 	typeComponent.value = ReportFilter;
@@ -162,11 +186,7 @@ const clearFilter = () => {
 	filter.value.minNetLevel = null;
 	filter.value.maxNetLevel = null;
 }
-const onFilter = () => {
-	useRouter().push({
-		query: removeBlankObj(filter.value)
-	})
-}
+
 await useStaff().list();
 useMaterial().list();
 
@@ -188,19 +208,21 @@ onMounted(async () => {
 	<div>
 		<v-sheet
 			height="75"
-			class="pa-2 bg-green-lighten-5 "
+			class="pa-2 bg-indigo-lighten-5 "
 		>
 			<v-btn-toggle
-				class="h-100"
-				variant="elevated"
-				v-model="selectedState"
+				color="success font-weight-bold "
+				class="h-100 text-body-1"
+				variant="tonal"
 				border
 				mandatory
 				divided
+				v-model="selectedState"
 			>
 				<v-btn
 					v-for="report in reports"
-					class="text-capitalize text-body-1"
+					variant="text"
+					class="text-capitalize  bg-white"
 					:append-icon="`mdi-${report.icon}`"
 					:value="report.value"
 					@click="report?.onClicked"
@@ -212,7 +234,7 @@ onMounted(async () => {
 		<div class="d-flex flex-row align-center justify-space-between pa-2">
 			<v-btn-toggle
 				v-model="date"
-				color="primary"
+				color="deep-orange font-weight-bold"
 				rounded="3"
 				divided
 				group
@@ -240,13 +262,18 @@ onMounted(async () => {
 					</v-btn>
 				</template>
 			</v-btn-toggle>
+			<v-spacer/>
 			<div id="report-filter-tel">
 			
 			</div>
-			<v-spacer/>
+			<div
+				id="report-detail"
+			>
+			
+			</div>
 			<div class="pl-1">
 				<div
-					v-if="!(selectedState==='report-loss')"
+					v-if="!(selectedState==='report-loss' || selectedState=== 'report-entry-detail')"
 					class="d-flex ga-2"
 				>
 					<v-btn

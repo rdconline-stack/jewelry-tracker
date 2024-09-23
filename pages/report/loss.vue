@@ -28,7 +28,8 @@ const mapType = computed(() => {
 	})
 	return mapT
 });
-const route = useRoute()
+const route = useRoute();
+const {currentRoute} = useRouter()
 
 const height = ref(240)
 const loading = ref(false);
@@ -41,10 +42,10 @@ const filter = ref<any>({
 	isNet: false,
 });
 watch(
-	() => route.query,
-	query => {
-		filter.value = {...filter.value, ...query};
-		fetchData();
+	() => route.query || currentRoute.value.name === 'report-loss',
+	async query => {
+		filter.value = await {...filter.value, ...query};
+		await fetchData();
 	}
 )
 const headerComputed = computed(() => {
@@ -185,6 +186,11 @@ const progress = (color: number) => {
 		fixed-footer
 		disabled-footer
 	>
+		<template #no-data>
+			<UtilEmpty
+				:text="$t('noData')"
+			/>
+		</template>
 		<template #[`header.${filter.groupColumns}`]>
 			<div class="d-flex ga-2">
 				<v-icon :icon="mapType[filter.groupColumns].icon"/>
@@ -210,12 +216,14 @@ const progress = (color: number) => {
 		
 		<template #item.weightJeweller="{value}">
 			<ReportUtilWeight
+				color="black"
 				:format="currentFormat"
 				:weight="value"
 			/>
 		</template>
 		<template #item.weightUpdate="{value}">
 			<ReportUtilWeight
+				color="indigo"
 				:format="currentFormat"
 				:weight="value"
 			/>
@@ -240,19 +248,43 @@ const progress = (color: number) => {
 		</template>
 		<template #item.weightRemainingStone="{value}">
 			<ReportUtilWeight
+				:fixed="2"
 				:format="currentFormat"
 				:weight="value"
 			/>
 		</template>
+		<template #header.weightRemainingMaterialAudit="{column, toggleSort}">
+			<v-btn
+				@click="toggleSort"
+				icon="mdi-sort"
+				variant="text"
+			></v-btn>
+			<v-chip
+				color="purple"
+				append-icon="mdi-dots-hexagon"
+			>{{ column.title }}
+			</v-chip>
+		</template>
 		<template #item.weightRemainingMaterialAudit="{value, item}">
 			<ReportUtilWeight
+				color="purple"
 				:format="currentFormat"
 				:weight="value"
 				:percent="item.remainingAuditPercent"
 			/>
 		</template>
+		<template #header.weightLoss="{column, toggleSort}">
+			<v-btn
+				@click="toggleSort"
+				icon="mdi-sort"
+				variant="text"
+			></v-btn>
+			<b class="text-red">{{ column.title }}</b>
+		</template>
 		<template #item.weightLoss="{value, item}">
 			<ReportUtilWeight
+				color="black"
+				:bold="true"
 				:format="currentFormat"
 				:weight="value"
 				:percent="item.lossPercent"
@@ -307,6 +339,7 @@ const progress = (color: number) => {
 						class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent"
 					>
 						<ReportUtilWeight
+							color="indigo"
 							class="font-weight-bold"
 							:format="currentFormat"
 							:weight="summary.weightUpdate"
@@ -377,6 +410,7 @@ const progress = (color: number) => {
 						class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent"
 					>
 						<ReportUtilWeight
+							color="purple"
 							class="font-weight-bold"
 							:format="currentFormat"
 							:weight="summary.weightRemainingMaterialAudit"
