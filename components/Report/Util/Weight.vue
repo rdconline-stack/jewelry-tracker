@@ -3,11 +3,15 @@
 	lang="ts"
 >
 withDefaults(defineProps<{
-	weight: number;
+	color?: 'indigo' | 'success' | 'red' | 'black' | 'purple' | string,
+	weight?: number;
 	percent?: number;
 	format?: 'compact' | 'standard' | 'scientific' | 'engineering',
-	bold?: boolean
+	bold?: boolean,
+	fixed?: number,
 }>(), {
+	fixed: 0,
+	color: 'black',
 	weight: 0,
 	format: 'standard',
 	bold: false
@@ -28,8 +32,9 @@ const progress = (color: number) => {
 	<div class="d-flex flex-column ga-1 pa-1 align-end">
 		<div
 			class="text-subtitle-2"
-			:class="{'font-weight-bold': bold}"
-		>{{ formatNumber(weight, format, 1) }}
+			
+			:class="[bold ? 'font-weight-bold' : '', `text-${color}`]"
+		>{{ formatNumber(weight, format, fixed) }}
 		</div>
 		<div v-if="percent">
 			<v-icon
