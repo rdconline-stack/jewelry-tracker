@@ -2,11 +2,10 @@
 	setup
 	lang="ts"
 >
-import ReportFilter from "../components/Report/Filter.vue";
-import ReportDateCustom from "../components/Report/Date/Custom.vue";
 import {calculateDayFromNow} from "~/types/util";
 import {useDateFormat} from "@vueuse/core";
 import type {ReportState} from "~/types/report";
+import {ReportDateCustom, ReportFilter} from "#components";
 
 const reports = ref<any[]>([
 	{
@@ -126,28 +125,32 @@ const dates = [
 		daysBackward: 90,
 		title: $t('day')
 	},
-]
+];
+
+const customDate = () => {
+	typeComponent.value = ReportDateCustom;
+	dynamicPropsAndEvents.value = {
+		events: {
+			close: (event: any) => {
+				if (event) {
+					isCustomDate.value = true
+					filter.value.startDate = useDateFormat(event.start, 'YYYY-MM-DD').value;
+					filter.value.endDate = useDateFormat(event.end, 'YYYY-MM-DD').value;
+					onFilter()
+				}
+				dialog.value = false;
+			}
+		}
+	}
+	dialog.value = true
+}
+
 const updateDateRange = (days: number) => {
 	if (days < 0) {
 		return;
 	}
 	switch (days) {
 		case 0: {
-			typeComponent.value = ReportDateCustom;
-			dynamicPropsAndEvents.value = {
-				events: {
-					close: (event: any) => {
-						if (event) {
-							isCustomDate.value = true
-							filter.value.startDate = useDateFormat(event.start, 'YYYY-MM-DD').value;
-							filter.value.endDate = useDateFormat(event.end, 'YYYY-MM-DD').value;
-							onFilter()
-						}
-						dialog.value = false;
-					}
-				}
-			}
-			dialog.value = true
 			break;
 		}
 		default: {
@@ -192,7 +195,7 @@ useMaterial().list();
 
 
 onMounted(async () => {
-	onFilter()
+	updateDateRange(date.value);
 	const route = useRoute().name;
 	if (route !== 'report') {
 		selectedState.value = <ReportState>route;
@@ -246,6 +249,7 @@ onMounted(async () => {
 					<v-btn
 						prepend-icon="mdi-calendar-star"
 						:value="0"
+						@click="customDate"
 						v-if="d.daysBackward == 0"
 					>
 						{{
