@@ -4,7 +4,7 @@
 >
 import {useThrottleFn} from "@vueuse/core";
 import type {Header} from "~/types/type";
-import {ReportFilterDetail} from "#components";
+import {ReportFilterDetail, ReportUtilPickJewellers} from "#components";
 
 const route = useRoute();
 const {currentRoute} = useRouter();
@@ -13,7 +13,7 @@ const filter = ref<any>(
 	{
 		search: null,
 		entryCategoryId: null,
-		jewellerIds: [130],
+		jewellerIds: null,
 	}
 );
 
@@ -30,7 +30,8 @@ const headers = ref<Header[]>([
 	{
 		title: $t('entry'),
 		key: 'entryCategoryId',
-		sortable: false
+		sortable: false,
+		width: 150
 	},
 	{
 		title: $t('material'),
@@ -279,6 +280,24 @@ const eventAndProp = shallowRef({
 	event: {}
 })
 
+const onStaff = () => {
+	filter.value.jewellerIds = []
+	componentType.value = ReportUtilPickJewellers;
+	eventAndProp.value = {
+		prop: {},
+		event: {
+			filter: (event: any) => {
+				if (event) {
+					filter.value.jewellerIds = event;
+					fetchData();
+				}
+				dialog.value = false
+			}
+		}
+	}
+	dialog.value = true
+}
+
 const onFilter = () => {
 	componentType.value = ReportFilterDetail;
 	eventAndProp.value = {
@@ -297,9 +316,6 @@ const updateFilter = (event: any) => {
 	dialog.value = false
 }
 
-const pickJeweller = () => {
-	useUtil().testJson({'hello': 'hi'})
-}
 
 const fetchData = async () => {
 	loading.value = true;
@@ -358,19 +374,21 @@ const viewEntry = (item: any) => {
 								density="comfortable"
 								variant="outlined"
 								clearable
+								chips
 								:placeholder="$t('entry')"
 								v-model="filter.entryCategoryId"
 								hide-details
+								@click:clear="fetchData"
 								multiple
+								@focusout="fetchData"
 							/>
 						</LogicEntryCategory>
 					</v-responsive>
 					<v-responsive
 						min-width="180"
 					>
-						
 						<ReportUtilJewellers
-							@click="pickJeweller"
+							@click="onStaff"
 							:placeholder="$t('pick') + $t('jeweler')"
 							class="text-caption cursor-pointer"
 							:jeweller-ids="filter.jewellerIds"

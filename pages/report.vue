@@ -194,8 +194,9 @@ await useStaff().list();
 useMaterial().list();
 
 
-onMounted(async () => {
+onMounted(() => {
 	updateDateRange(date.value);
+	useStaff().positionList()
 	const route = useRoute().name;
 	if (route !== 'report') {
 		selectedState.value = <ReportState>route;
