@@ -138,35 +138,19 @@ const openAction = async (item: ItemType, type: 'merge' | 'delete' | 'removeCast
 	dialog.value.type = type;
 	
 }
-const confirmDelete = computed(() => {
-	return {
-		jewelryCode: selectedItem.value?.complement.code,
-		avatarUrl: selectedItem.value?.complement?.avatarUrl,
-		title: $t('delete'),
-		isAdd: false,
-		icon: 'mdi-delete',
-	}
-});
-const onDelete = async () => {
-	overlay.value = true;
-	dialog.value.loading = true;
-	const res = await useJewelry().cancel({
-		jewelryCode: selectedItem.value?.complement.code, note: $t('remove')
-	})
-	if (res) {
-		dialog.value.value = false
-		fetchData();
-	}
-	overlay.value = false
-	dialog.value.loading = false;
-}
 const removeCast = async () => {
+	dialog.value.loading = true;
 	const res = await useCast().upsertDetail({
 		castId: selectedItem.value?.complement.castId,
 		jewelryId: selectedItem.value?.complement.id,
 		status: 'deleted',
 		isJewelryCancel: true
 	});
+	dialog.value.loading = false;
+	if (res) {
+		fetchData();
+		dialog.value.value = false;
+	}
 }
 onMounted(() => {
 	fetchData();
@@ -415,12 +399,22 @@ onMounted(() => {
 			</v-card >
 			<JewelryFormAdd
 				:edit="selectedItem?.complement"
-				@close="dialog.value = false"
+				@close="(result) => {
+					if(result) {
+						fetchData();
+					}
+					dialog.value = false;
+				}"
 				v-if="dialog.type == 'edit'"
 			/>
 			<JewelryFormCancel
 				:edit="selectedItem?.complement"
-				@close="dialog.value = false"
+				@close="(result) => {
+					if(result) {
+						fetchData();
+					}
+					dialog.value = false;
+				}"
 				v-if="dialog.type == 'delete'"
 			/>
 		</v-dialog >
