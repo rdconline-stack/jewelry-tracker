@@ -444,9 +444,6 @@ onMounted(() => {
 					{{ $t('notSetYet') + $t('jeweler') }}
 				</div>
 			</v-sheet>
-			<!--				<div class="d-flex justify-end" v-if="value && value.length">-->
-			<!--					<LabelStaff :staffs="value"/>-->
-			<!--				</div>-->
 		</template>
 		
 		<template #header.createdAt>

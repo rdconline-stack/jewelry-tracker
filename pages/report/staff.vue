@@ -1,44 +1,52 @@
 <script
 	setup
-	lang="ts"
+	lang="tsx"
 >
 import type {Header} from "~/types/type";
+
+const entryCategoryList = await useEntryCategory().list();
 
 const headers: Header[] = [
 	{
 		title: $t('jeweller'),
 		key: 'jewellerId',
+		width: 200,
 		sortable: false,
-		fixed: true
+		fixed: true,
+		
 	},
-	{
-		title: $t('total'),
-		key: 'total',
-		sortable: false,
-		align: 'center',
-		width: 150
-	},
-];
-const categories = await useEntryCategory().list();
-const selectedCategories = ref(categories.value)
-const headerComputed = computed(() => {
-	if (selectedCategories.value && selectedCategories.value.length) {
-		return [
-			...headers,
-			...(selectedCategories.value.map((c: any) => {
-				return {
-					title: c.title,
-					key: c.id,
-					sortable: false,
-					align: 'center',
-					width: '150'
-				}
-			}))
-		];
-	}
-	return headers;
-})
 
+
+];
+const childHeaders = [
+	{title: $t('use'), key: 'quantity', sortable: false, align: 'center'},
+	{title: $t('loss'), key: 'jeweller', sortable: false, align: 'end'},
+	{title: $t('debris'), key: 'debris', sortable: false, align: 'end',},
+];
+let categoriesHeader: any[] = []
+const headerComputed = computed(() => {
+	entryCategoryList.value.forEach(h => {
+		let categoryHeaderObj: any = {
+			title: null,
+			key: null,
+			sortable: false,
+			align: 'center',
+			children: childHeaders.map(c => {
+				return {
+					...c,
+					key: `${c.key}-${h.id}`,
+					categoryId: h.id
+				}
+			}),
+		}
+		categoryHeaderObj.title = h.title;
+		categoryHeaderObj.key = `category-${h.id}`;
+		categoriesHeader.push(categoryHeaderObj);
+	})
+	
+	
+	return headers.concat(categoriesHeader);
+})
 const colorWarn = (percent: number) => {
 	if (percent < 1.5) {
 		return 'success';
@@ -50,299 +58,250 @@ const colorWarn = (percent: number) => {
 		return 'red'
 	}
 };
-const route = useRoute()
-const materialCodes = ref(['K', 'KW']);
-const filter = ref<any>({
-	...route.query,
-	materialCode: materialCodes.value.join(',')
-});
+const route = useRoute();
+const {currentRoute} = useRouter();
+const filter = ref<any>();
 watch(
-	() => route.query,
-	query => {
-		filter.value = {
-			...query,
-			materialCode: materialCodes.value.join(',')
-		};
-		refresh();
+	() => route.query || currentRoute.value.name === 'report-staff',
+	async query => {
+		filter.value = await {...filter.value, ...query};
+		await refresh();
 	}
 )
-const {
-	data,
-	status,
-	refresh
-} = await useLazyAsyncData('reportJeweller', () => useReport().serviceJewellerLoss(filter.value));
-const loading = ref<boolean>(false);
-const staffDetail = (event: any, body: any) => {
-	const jewelryIds: number[] = body.item.jewelryIds;
-	if (jewelryIds && jewelryIds.length > 0) {
-		navigateTo({
-			name: 'report-jewelry',
-			query: {
-				jewelryIds: jewelryIds
-			}
-		})
+const {data, status, refresh} = await useLazyAsyncData(
+	'reportStaff',
+	() => useReport().serviceJewellerLoss(filter.value)
+);
+
+
+const items = computed(() => {
+	if (status.value === 'pending') {
+		return []
+	} else {
+		return data.value.records
 	}
-};
-const itemsComputed = computed(() => {
-	const items = (data.value || []);
-	const cItems = items.map((it: any) => {
-		const item = {
-			...it,
-			categoryMap: it.categories.reduce((acc: any, next: any) => {
-				acc[next.categoryId] = next;
-				return acc;
-			}, {})
-		};
-		return {
-			...item,
-			totalWeight: selectedCategories.value.reduce((acc: any, next: any) => {
-				acc = acc + (item.categoryMap[next.id]?.totalWeight || 0);
-				return acc;
-			}, 0),
-			totalWeightLoss: selectedCategories.value.reduce((acc: any, next: any) => {
-				acc = acc + (item.categoryMap[next.id]?.totalWeightLoss || 0);
-				return acc;
-			}, 0),
-			totalWeightRemaining: selectedCategories.value.reduce((acc: any, next: any) => {
-				acc = acc + (item.categoryMap[next.id]?.totalWeightRemaining || 0);
-				return acc;
-			}, 0),
-			weightLossPercent: (selectedCategories.value.reduce((acc: any, next: any) => {
-				acc = acc + (item.categoryMap[next.id]?.totalWeightLoss || 0);
-				return acc;
-			}, 0) / selectedCategories.value.reduce((acc: any, next: any) => {
-				acc = acc + (item.categoryMap[next.id]?.totalWeight || 0);
-				return acc;
-			}, 0) * 100),
-		}
-	});
-	return cItems;
-});
-const getTotal = (prop: string, categoryId: number | null) => {
-	if (!categoryId) {
-		return itemsComputed.value.reduce((acc: number, next: any) => {
-			return acc + next[prop];
-		}, 0);
-	}
-	return itemsComputed.value.reduce((acc: number, next: any) => {
-		const cat = next.categoryMap[categoryId] || {};
-		return acc + (cat[prop] || 0);
-	}, 0);
-}
-const getWeightHeadHtml = (title: string) => {
-	return `
-	<b>${title}</b>
-	<div
-		style="width: 150px"
-		class="d-flex text-center"
-		>
-		<div
-				style="width: 90px"
-				class="text-orange"
-		>
-				${$t('remnant')}
-		</div >
-		<div
-				style="width: 60px"
-				class="text-red"
-		>
-				${$t('loss')}
-		</div >
-		</div >
-	`;
-}
-const getWeightCellHtml = (remnant: number, loss: number, lossPercent: number) => {
-	return `
-	<div
-		style="width: 150px"
-		class="d-flex text-center"
-		>
-		<div
-				style="width: 90px"
-				class="text-orange"
-		>
-				${formatWeight(remnant || 0)}
-		</div >
-		<div
-				style="width: 60px"
-				class="text-red"
-		>
-				${formatWeight(loss || 0)}<br >
-				${
-		lossPercent ?
-			`<span v-if="">${formatWeight(lossPercent)}%</span >` : ''
-	}
-		</div >
-		</div >
-	`;
-}
+})
+
 </script>
 
 <template>
 	<ClientOnly>
-		<Teleport to="#report-filter-tel">
-			<div class="d-flex ga-5">
-				<v-btn-toggle
-					color="primary"
-					rounded="3"
-					divided
-					group
-					border
-					multiple
-					v-model="materialCodes"
-				>
-					<LogicMaterialList #="{materials}">
-						<v-btn
-							v-for="mt in <any[]>materials"
-							:value="mt.code"
-						>
-							{{ mt.code }}
-						</v-btn>
-					</LogicMaterialList>
-				</v-btn-toggle>
-				<v-select
-					v-model="selectedCategories"
-					:items="categories"
-					:label="$t('entryCategory')"
-					multiple
-					return-object
-					variant="solo"
-					hide-details
-					density="comfortable"
-				>
-					<template v-slot:selection="{ item, index }">
-						<v-chip v-if="index < 2">
-							<span>{{ item.title }}</span>
-						</v-chip>
-						<span
-							v-if="index === 2"
-							class="text-grey text-caption align-self-center"
-						>
-							(+{{ selectedCategories.length - 2 }} others)
-						</span>
-					</template>
-				</v-select>
+		<Teleport to="#report-staff">
+			<div class="d-flex ga-2">
+				<v-btn
+					icon="mdi-restart"
+					@click="refresh"
+				></v-btn>
 			</div>
 		</Teleport>
 	</ClientOnly>
-	<div class="d-flex flex-row overflow-x-hidden">
-		<v-data-table
-			:height="$vuetify.display.height - 280"
-			:loading="loading"
-			:headers="headerComputed"
-			:items="itemsComputed"
-			:items-per-page="itemsComputed.length"
-			return-object
-			@click:row.prevent="staffDetail"
-			fixed-header
-			:hide-default-footer="true"
-			:disable-pagination="true"
-			class="font-weight-bold flex-fill"
-			hover
-		>
-			<template #no-data>
-				<UtilEmpty
-					:title="$t('noData')"
-				/>
-			</template>
-			<template #loading>
-				<v-skeleton-loader type="list-item-two-line@2"></v-skeleton-loader>
-			</template>
-			<template #item.jewellerId="{value, index}">
-				<div class="d-flex align-center ga-1">
-					<v-chip>{{ index + 1 }}</v-chip>
+	<v-data-table-virtual
+		hover
+		fixed-header
+		:headers="headerComputed"
+		:height="$vuetify.display.height - 190"
+		:loading="status==='pending'"
+		:items="items"
+	>
+		<template #header.jewellerId="{column}">
+			<div class="fill-height d-flex flex-row align-center justify-space-around my-2 font-weight-bold">
+				<div>{{ $t('jeweller') }}</div>
+				<v-spacer/>
+				<div></div>
+				<v-divider vertical/>
+				<v-sheet width="220">
+					<v-row
+						dense
+						no-gutters
+						align="center"
+						align-content="center"
+					>
+						<v-col align="end">
+							{{ $t('use') }}
+						</v-col>
+						<v-col align="end">
+							{{ $t('loss') }}
+						</v-col>
+						<v-col align="end">{{ $t('debris') }}</v-col>
+					</v-row>
+				</v-sheet>
+			</div>
+		</template>
+		<template #item.jewellerId="{value, item}">
+			<div class="d-flex flex-row align-center justify-space-around my-2">
+				<div>
 					<LogicStaff
+						v-if="value"
 						:id="value"
-						#="{avatarUrl, fullName}"
+						#default="{fullName, avatarUrl}"
 					>
-						<v-card
-							width="230"
-							border
-							elevation="0"
-							class="pa-2 my-1 d-flex flex-row align-center justify-space-between"
-						>
-							<v-avatar size="40">
+						<div class="d-flex align-center ga-2">
+							<v-avatar
+								size="40"
+							>
 								<UtilImage
+									v-if="avatarUrl"
 									:src="avatarUrl"
-								/>
+								></UtilImage>
 							</v-avatar>
-							<div class="text-right flex-fill">{{ fullName }}</div>
-						</v-card>
+							<v-sheet
+								class="font-weight-bold text-wrap"
+								min-width="100"
+							>{{ fullName || 'unknown' }}
+							</v-sheet>
+						
+						</div>
 					</LogicStaff>
+					<div
+						v-else
+						class="text-error"
+					>
+						មិនបានកំណត់ជាង
+					</div>
 				</div>
-			</template>
-			<template #item.totalCount="{value}">
-				{{ value }}
-			</template>
-			<template #item.totalWeightRemaining="{value}">
-				<div class="text-error">{{ value }}</div>
-			</template>
-			<template #item.totalWeightLoss="{value}">
-				<div class="text-error">{{ value }}</div>
-			</template>
-			<template #item.averageLossNet="{value}">
-				<div :class="`text-${colorWarn(value)}`"> {{ value }} %</div>
-			</template>
-			<template #tfoot>
-				<tr class="bg-blue-lighten-4">
-					<td></td>
-					<td
-						align="center"
-						v-html="getWeightCellHtml(
-							getTotal('totalWeightRemaining', null),
-							getTotal('totalWeightLoss', null),
-							(
-								getTotal('totalWeightLoss', null) /
-								getTotal('totalWeight', null) * 100
-							)
-						)"
+				<v-spacer/>
+				<v-sheet
+					width="220"
+					class="border-s"
+				>
+					<v-row
+						dense
+						no-gutters
 					>
-					</td>
-					<td
-						v-for="c in selectedCategories"
-						align="center"
-						v-html="getWeightCellHtml(
-							getTotal('totalWeightRemaining', c.id),
-							getTotal('totalWeightLoss', c.id),
-							getTotal('weightLossPercent', c.id)
-							)"
-					>
-					</td>
-				</tr>
-			</template>
-			<template
-				#item.total="{item}"
+						<v-col
+							align="end"
+						>
+							<div
+								class="text-indigo-darken-4 font-weight-bold"
+							>{{
+									formatNumber(item.summary.weightJeweller, 'standard', 0)
+								}}
+							</div>
+							<div v-tooltip:bottom="'ចំនួនគ្រឿង'">{{ item.summary.jewelryCount }}</div>
+						</v-col>
+						<v-col
+							align="end"
+						>
+							<div
+								class="font-weight-bold"
+							>{{
+									formatNumber(item.summary.weightLoss ?? 0, 'standard', 0)
+								}}
+							</div>
+							<div
+								class="text-caption"
+								:class="`text-${colorWarn(item.summary.lossPercent)}`"
+								v-if="item.summary.lossPercent"
+							>{{ formatNumber(item.summary.lossPercent ?? 0) }} %
+							</div>
+						</v-col>
+						<v-col
+							align="end"
+						>
+							<div
+								class="font-weight-bold"
+							>{{
+									formatNumber(item.summary.weightRemainingMaterialAudit ?? 0, 'standard', 0)
+								}}
+							</div>
+							<div
+								class="text-caption"
+								:class="`text-${colorWarn(item.summary.remainingAuditPercent)}`"
+								v-if="item.summary.remainingAuditPercent"
+							>{{ formatNumber(item.summary.remainingAuditPercent ?? 0) }} %
+							</div>
+						</v-col>
+					</v-row>
+				</v-sheet>
+			</div>
+		</template>
+		
+		<template
+			v-for="c in entryCategoryList"
+			#[`header.category-${c.id}`]
+		>
+			<v-sheet
+				
+				class="fill-height d-flex flex-row justify-center align-center border-e bg-transparent"
 			>
+				<LogicEntryCategory
+					:id="c.id"
+					#="{title, color}"
+				>
+					<span
+						:class="`text-${color}`"
+						class="font-weight-bold"
+					>{{ title }}</span>
+				</LogicEntryCategory>
+			</v-sheet>
+		</template>
+		<template
+			v-for="c in entryCategoryList"
+			#[`item.quantity-${c.id}`]="{item}"
+		>
+			<v-sheet
+				width="55"
+				class="fill-height d-flex flex-column justify-center align-content-end align-end bg-transparent   pr-1"
+			>
+				<div>{{ formatNumber(item.categories[c.id]?.weightJeweller ?? 0, 'standard', 0) }}</div>
+				
 				<div
-					v-html="getWeightCellHtml(item.totalWeightRemaining , item.totalWeightLoss, item.totalWeightLossPercent )"
-				></div>
-			</template>
-			<template
-				v-for="c in selectedCategories"
-				#[`item.${c.id}`]="{item}"
+					class="text-body-2 font-weight-bold"
+					v-tooltip:bottom="'ចំនួនគ្រឿង'"
+				>{{ item.categories[c.id]?.jewelryCount }}
+				</div>
+			</v-sheet>
+		</template>
+		<template
+			v-for="c in entryCategoryList"
+			#[`item.jeweller-${c.id}`]="{item}"
+		>
+			<v-sheet
+				width="45"
+				class="fill-height d-flex flex-column justify-center align-content-end align-end bg-transparent pr-1"
 			>
+				<div>{{ formatNumber(item.categories[c.id]?.weightLoss ?? 0, 'standard', 0) }}</div>
 				<div
-					v-html="getWeightCellHtml(item.categoryMap[c.id]?.totalWeightRemaining, item.categoryMap[c.id]?.totalWeightLoss, item.categoryMap[c.id]?.weightLossPercent)"
-				></div>
-			</template>
-			<template
-				v-for="c in selectedCategories"
-				#[`header.${c.id}`]="{column}"
+					class="text-caption"
+					:class="`text-${colorWarn(item.categories[c.id]?.lossPercent)}`"
+					v-if="item.categories[c.id]?.lossPercent"
+				>{{ formatNumber(item.categories[c.id]?.lossPercent ?? 0) }} %
+				</div>
+			</v-sheet>
+		</template>
+		
+		<template
+			v-for="c in entryCategoryList"
+			#[`header.debris-${c.id}`]
+		>
+			<v-sheet
+				class="fill-height d-flex flex-row justify-center bg-transparent align-center border-e pa-0"
 			>
-				<div v-html="getWeightHeadHtml(column.title)"></div>
-			</template>
-			<template #header.total="{column}">
-				<div v-html="getWeightHeadHtml(column.title)"></div>
-			</template>
-		</v-data-table>
-	</div>
+				<span>{{ $t('debris') }}</span>
+			</v-sheet>
+		</template>
+		
+		<template
+			v-for="c in entryCategoryList"
+			#[`item.debris-${c.id}`]="{item}"
+		>
+			<v-sheet
+				width="45"
+				class="fill-height d-flex flex-column justify-center bg-transparent border-e border-e pr-1"
+			>
+				
+				<div>{{ formatNumber(item.categories[c.id]?.weightRemainingMaterialAudit ?? 0, 'standard', 0) }}</div>
+				<div
+					class="text-caption"
+					:class="`text-${colorWarn(item.categories[c.id]?.remainingAuditPercent)}`"
+					v-if="item.categories[c.id]?.remainingAuditPercent"
+				>{{ formatNumber(item.categories[c.id]?.remainingAuditPercent ?? 0) }} %
+				</div>
+			</v-sheet>
+		</template>
+	
+	</v-data-table-virtual>
 </template>
 
 <style scoped>
-.fixed-column {
-	position: sticky;
-	left: 0;
-	background: white;
-	z-index: 1;
-}
 </style>

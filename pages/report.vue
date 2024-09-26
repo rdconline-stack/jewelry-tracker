@@ -2,11 +2,10 @@
 	setup
 	lang="ts"
 >
-import ReportFilter from "../components/Report/Filter.vue";
-import ReportDateCustom from "../components/Report/Date/Custom.vue";
 import {calculateDayFromNow} from "~/types/util";
 import {useDateFormat} from "@vueuse/core";
 import type {ReportState} from "~/types/report";
+import {ReportDateCustom, ReportFilter} from "#components";
 
 const reports = ref<any[]>([
 	{
@@ -20,7 +19,7 @@ const reports = ref<any[]>([
 		}
 	},
 	{
-		title: $t('staff'),
+		title: $t('report') + $t('jeweller'),
 		icon: 'account-star',
 		value: 'report-staff',
 		onClicked: () => {
@@ -30,26 +29,26 @@ const reports = ref<any[]>([
 			})
 		}
 	},
-	{
-		title: $t('entry'),
-		icon: 'clipboard-text-search-outline',
-		value: 'report-entry',
-		onClicked: () => {
-			navigateTo({
-				name: 'report-entry'
-			})
-		}
-	},
-	{
-		title: $t('jewelry'),
-		icon: 'sitemap',
-		value: 'report-jewelry',
-		onClicked: () => {
-			navigateTo({
-				name: 'report-jewelry'
-			})
-		}
-	},
+	// {
+	// 	title: $t('entry'),
+	// 	icon: 'clipboard-text-search-outline',
+	// 	value: 'report-entry',
+	// 	onClicked: () => {
+	// 		navigateTo({
+	// 			name: 'report-entry'
+	// 		})
+	// 	}
+	// },
+	// {
+	// 	title: $t('jewelry'),
+	// 	icon: 'sitemap',
+	// 	value: 'report-jewelry',
+	// 	onClicked: () => {
+	// 		navigateTo({
+	// 			name: 'report-jewelry'
+	// 		})
+	// 	}
+	// },
 	{
 		title: $t('detail'),
 		icon: 'all-inclusive',
@@ -126,28 +125,32 @@ const dates = [
 		daysBackward: 90,
 		title: $t('day')
 	},
-]
+];
+
+const customDate = () => {
+	typeComponent.value = ReportDateCustom;
+	dynamicPropsAndEvents.value = {
+		events: {
+			close: (event: any) => {
+				if (event) {
+					isCustomDate.value = true
+					filter.value.startDate = useDateFormat(event.start, 'YYYY-MM-DD').value;
+					filter.value.endDate = useDateFormat(event.end, 'YYYY-MM-DD').value;
+					onFilter()
+				}
+				dialog.value = false;
+			}
+		}
+	}
+	dialog.value = true
+}
+
 const updateDateRange = (days: number) => {
 	if (days < 0) {
 		return;
 	}
 	switch (days) {
 		case 0: {
-			typeComponent.value = ReportDateCustom;
-			dynamicPropsAndEvents.value = {
-				events: {
-					close: (event: any) => {
-						if (event) {
-							isCustomDate.value = true
-							filter.value.startDate = useDateFormat(event.start, 'YYYY-MM-DD').value;
-							filter.value.endDate = useDateFormat(event.end, 'YYYY-MM-DD').value;
-							onFilter()
-						}
-						dialog.value = false;
-					}
-				}
-			}
-			dialog.value = true
 			break;
 		}
 		default: {
@@ -187,12 +190,12 @@ const clearFilter = () => {
 	filter.value.maxNetLevel = null;
 }
 
-await useStaff().list();
-useMaterial().list();
 
-
-onMounted(async () => {
-	onFilter()
+onMounted(() => {
+	updateDateRange(date.value);
+	useMaterial().list();
+	useStaff().positionList();
+	useStaff().list()
 	const route = useRoute().name;
 	if (route !== 'report') {
 		selectedState.value = <ReportState>route;
@@ -246,6 +249,7 @@ onMounted(async () => {
 					<v-btn
 						prepend-icon="mdi-calendar-star"
 						:value="0"
+						@click="customDate"
 						v-if="d.daysBackward == 0"
 					>
 						{{
@@ -263,54 +267,47 @@ onMounted(async () => {
 				</template>
 			</v-btn-toggle>
 			<v-spacer/>
-			<div id="report-filter-tel">
-			
-			</div>
+			<div id="report-staff"></div>
+			<div id="report-detail"></div>
+			<div id="report-loss"></div>
 			<div
-				id="report-detail"
+				v-if="!(selectedState==='report-loss' || selectedState=== 'report-entry-detail' || selectedState=== 'report-staff')"
+				class="d-flex ga-2"
 			>
-			
-			</div>
-			<div class="pl-1">
-				<div
-					v-if="!(selectedState==='report-loss' || selectedState=== 'report-entry-detail')"
-					class="d-flex ga-2"
+				<v-btn
+					color="primary"
+					variant="elevated"
+					class="font-weight-bold"
+					:text="$t('filter')"
+					prepend-icon="mdi-filter"
+					@click="openDialog"
+				></v-btn>
+				<v-btn
+					variant="tonal"
+					color="error"
+					@click="clearFilter"
+					text="clear filter"
 				>
-					<v-btn
-						color="primary"
-						variant="elevated"
-						class="font-weight-bold"
-						:text="$t('filter')"
-						prepend-icon="mdi-filter"
-						@click="openDialog"
-					></v-btn>
-					<v-btn
-						variant="tonal"
-						color="error"
-						@click="clearFilter"
-						text="clear filter"
-					>
-					</v-btn>
-					<v-btn
-						class="font-weight-bold"
-						append-icon="mdi-restart"
-						variant="tonal"
-						color="primary"
-						@click="onFilter"
-					>{{ $t('refresh') }}
-					</v-btn>
-				</div>
-				<div id="report-loss"></div>
+				</v-btn>
+				<v-btn
+					class="font-weight-bold"
+					append-icon="mdi-restart"
+					variant="tonal"
+					color="primary"
+					@click="onFilter"
+				>{{ $t('refresh') }}
+				</v-btn>
 			</div>
+		
 		</div>
-		<v-divider></v-divider>
-		<v-sheet
-			class="overflow-y-auto"
-			:height="$vuetify.display.height - 188"
-		>
-			<NuxtPage/>
-		</v-sheet>
 	</div>
+	<v-divider></v-divider>
+	<v-sheet
+		class="overflow-y-auto"
+		:height="$vuetify.display.height - 188"
+	>
+		<NuxtPage/>
+	</v-sheet>
 	<v-dialog
 		width="auto"
 		v-model="dialog"

@@ -1,7 +1,7 @@
 <template>
 	<NuxtLoadingIndicator/>
 	<NuxtLayout>
-		<NuxtPage :keepalive="{exclude: ['create-gem']}"/>
+		<NuxtPage/>
 	</NuxtLayout>
 	<v-snackbar
 		v-model="snackState.show"
