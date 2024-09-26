@@ -8,16 +8,21 @@ const props = defineProps<{
 }>();
 const form = ref<boolean>();
 const submitData = ref<any>({
-	id: null,
+	code: null,
 	photoUrls: null,
-	description: null,
+	note: null,
 });
 const loading = ref(false);
 const onSubmit = async () => {
 	loading.value = true
-	const response = await useJewelry().cancel(submitData.value);
+	const data = {
+		jewelryCode: submitData.value.code,
+		photoUrls: submitData.value.photoUrls,
+		note: submitData.value.note
+	}
+	const response = await useJewelry().cancel(data);
 	if (response) {
-		emit('close', submitData);
+		emit('close', data);
 	}
 	loading.value = false
 }
@@ -33,7 +38,7 @@ onMounted(() => {
 </script >
 
 <template >
-	<v-card width="800">
+	<v-card width="400">
 		<v-form
 			v-model="form"
 			@submit.prevent="onSubmit"
@@ -43,15 +48,14 @@ onMounted(() => {
 				<span >{{ $t('cancelJewelry') }}</span >
 			</v-card-title >
 			<v-divider ></v-divider >
-			<v-card-text class="pa-1 d-flex flex-row justify-center">
+			<v-sheet class="pa-1 d-flex flex-column ga-5 align-center">
 				<v-sheet
-					width="250"
 					class="text-center d-flex flex-column align-center ga-3 justify-center"
 				>
 					<h4 >{{ $t('photo') }}</h4 >
 					<UtilViewUpload
-						:width="200"
-						:height="200"
+						:width="300"
+						:height="250"
 						:crop="true"
 						watermarkText=" "
 						@uploaded="args => {
@@ -59,14 +63,16 @@ onMounted(() => {
                         }"
 					/>
 				</v-sheet >
-				<v-textarea
-					rows="2"
-					:label="$t('remark')"
-					variant="outlined"
-					hide-details
-					v-model="submitData.description"
-				></v-textarea >
-			</v-card-text >
+				<v-sheet width="300">
+					<v-textarea
+						rows="3"
+						:label="$t('remark')"
+						variant="outlined"
+						hide-details
+						v-model="submitData.note"
+					></v-textarea >
+				</v-sheet >
+			</v-sheet >
 			<v-divider ></v-divider >
 			<v-card-actions >
 				<UtilBtnClose @close="emit('close')"/>
