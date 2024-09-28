@@ -101,36 +101,34 @@ const clearPosition = () => {
 	<ClientOnly>
 		<Teleport to="#report-staff">
 			<div class="d-flex flex-row align-center ga-2">
-				<dev-only>
-					<v-checkbox
-						label="24K"
-						density="comfortable"
-						hide-details
-						v-model="filter.isNet"
-						color="indigo"
-						:class="{'text-indigo font-weight-bold':filter.isNet}"
-						@update:model-value="refresh"
-					></v-checkbox>
-					<v-responsive min-width="250">
-						<LogicEmployee
-							#default="{positions, onFilter}"
-							@updateJWIds="updatePosition"
-						>
-							<v-select
-								:placeholder="$t('position')"
-								:items="positions"
-								item-value="id"
-								variant="outlined"
-								density="comfortable"
-								hide-details
-								v-model="filter.groupId"
-								clearable
-								@click:clear="clearPosition"
-								@update:model-value="onFilter(filter)"
-							/>
-						</LogicEmployee>
-					</v-responsive>
-				</dev-only>
+				<v-checkbox
+					label="24K"
+					density="comfortable"
+					hide-details
+					v-model="filter.isNet"
+					color="indigo"
+					:class="{'text-indigo font-weight-bold':filter.isNet}"
+					@update:model-value="refresh"
+				></v-checkbox>
+				<v-responsive min-width="250">
+					<LogicEmployee
+						#default="{positions, onFilter}"
+						@updateJWIds="updatePosition"
+					>
+						<v-select
+							:placeholder="$t('position')"
+							:items="positions"
+							item-value="id"
+							variant="outlined"
+							density="comfortable"
+							hide-details
+							v-model="filter.groupId"
+							clearable
+							@click:clear="clearPosition"
+							@update:model-value="onFilter(filter)"
+						/>
+					</LogicEmployee>
+				</v-responsive>
 				<v-btn
 					variant="tonal"
 					icon="mdi-restart"
