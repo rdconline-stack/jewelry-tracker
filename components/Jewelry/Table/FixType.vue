@@ -186,6 +186,8 @@ onMounted(() => {
 					rounded
 					color="error"
 					v-model="item.isLocked"
+					offset-y="12"
+					offset-x="20"
 				>
 					<template #badge>
 						<div >{{ $t('locked') }}
@@ -193,6 +195,7 @@ onMounted(() => {
 						</div >
 					</template >
 					<UtilJewelryInformation
+						class="mt-2"
 						:item="item"
 						:width="320"
 						:show-material="false"

@@ -129,6 +129,10 @@ onMounted(() => {
 		<template #item.code="{item}">
 			<div class="d-flex flex-column ga-1">
 				<strong >{{ item.code }}</strong >
+				<strong
+					v-if="item.referenceCode"
+					class="text-caption"
+				>Ref: {{ item.referenceCode }}</strong >
 				<LogicCustomer
 					:id="item.customerId"
 					#="{group, customerName, color}"

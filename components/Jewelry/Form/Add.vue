@@ -6,7 +6,8 @@ import {netLevels} from "~/types/util";
 
 const emit = defineEmits(['close']);
 const props = defineProps<{
-	edit?: any
+	edit?: any,
+	clone?: boolean
 }>();
 const form = ref<boolean>();
 const submitData = ref<any>({
@@ -18,6 +19,7 @@ const submitData = ref<any>({
 	netLevel: null,
 	initWeight: null,
 	customerId: null,
+	referenceCode: null
 });
 const dialogCustomer = ref(false);
 const levels = netLevels;
@@ -40,11 +42,18 @@ const selectCustomer = (event: any) => {
 const clearCustomerSelected = () => {
 	submitData.value.customerId = null
 }
+const title = computed(() => {
+	if (props.edit && props.edit.id) {
+		return props.clone ? $t('clone') : $t('edit');
+	}
+	return $t('addJewelryFixType');
+})
 onMounted(() => {
 	if (props.edit && props.edit.id) {
 		submitData.value = {
 			...submitData.value,
-			...props.edit
+			...props.edit,
+			...(props.clone ? {id: null, referenceCode: props.edit.code} : {})
 		}
 	}
 })
@@ -59,7 +68,7 @@ onMounted(() => {
 		>
 			<v-card-title class="d-flex align-center ga-3 text-body-2 font-weight-bold text-indigo">
 				<v-icon >mdi-tag-plus-outline</v-icon >
-				<span >{{ $t('addJewelryFixType') }}</span >
+				<span >{{ title }}</span >
 			</v-card-title >
 			<v-divider ></v-divider >
 			<v-card-text class="pa-1 d-flex flex-row justify-center">
