@@ -253,9 +253,7 @@ onMounted(() => {
 						v-if="d.daysBackward == 0"
 					>
 						{{
-							isCustomDate
-								? useDateFormat(filter.startDate, 'DD/MM/YY').value + '-' + useDateFormat(filter.endDate, 'DD/MM/YY').value
-								: $t('custom')
+							!isCustomDate ? $t('custom') : useDateFormat(filter.startDate, 'DD/MM/YY').value + '-' + useDateFormat(filter.endDate, 'DD/MM/YY').value
 						}}
 					</v-btn>
 					<v-btn
@@ -298,7 +296,6 @@ onMounted(() => {
 				>{{ $t('refresh') }}
 				</v-btn>
 			</div>
-		
 		</div>
 	</div>
 	<v-divider></v-divider>

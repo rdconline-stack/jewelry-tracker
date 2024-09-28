@@ -2,22 +2,27 @@
 	setup
 	lang="ts"
 >
-import {useThrottleFn} from "@vueuse/core";
 import type {Header} from "~/types/type";
 import {ReportFilterDetail, ReportUtilPickJewellers} from "#components";
+import {useDebounceFn} from "@vueuse/core";
 
 const route = useRoute();
 const {currentRoute} = useRouter();
 
+const url = ref<string>('/api/report/service/entry_detail_loss');
+const itemsPerPage = ref(25);
+const currentPage = ref(1);
+const refBtn = ref()
+
 const filter = ref<any>(
 	{
 		search: null,
-		entryCategoryId: null,
-		jewellerIds: null,
+		entryCategoryIds: null,
+		jewellerIds: [],
 	}
 );
 
-const height = ref(255);
+const height = ref(265);
 
 const loading = ref<boolean>(false);
 
@@ -26,12 +31,12 @@ const headers = ref<Header[]>([
 		title: $t('index'),
 		key: 'index',
 		sortable: false,
+		width: 25
 	},
 	{
 		title: $t('entry'),
 		key: 'entryCategoryId',
 		sortable: false,
-		width: 150
 	},
 	{
 		title: $t('material'),
@@ -60,30 +65,56 @@ const headers = ref<Header[]>([
 		key: 'weightUpdate',
 		align: 'end',
 		sortable: false,
-		fixed: true
 	},
+	
 	{
-		title: $t('weight') + $t('add') + $t('stone'),
+		title: $t('stone'),
+		key: 'stone',
 		sortable: false,
-		key: 'weightAddedStone'
+		align: 'center',
+		children: [
+			{
+				title: $t('add'),
+				key: 'weightAddedStone',
+				sortable: false
+			},
+			{
+				title: $t('return'),
+				key: 'weightRemainingStone',
+				sortable: false,
+				align: 'end'
+			}
+		]
 	},
+	
 	{
-		title: $t('weight') + $t('return') + $t('stone'),
-		key: 'weightRemainingStone',
+		title: $t('material'),
 		sortable: false,
-		align: 'end'
+		key: 'materials',
+		align: 'center',
+		children: [
+			{title: $t('add'), key: 'weightAddedMaterial', sortable: false},
+			{title: $t('return'), key: 'weightRemainingMaterial', sortable: false, align: 'end'},
+		]
 	},
+	
 	{
 		title: $t('debris') + $t('average'),
-		key: 'weightAverageDebris',
-		align: 'center',
+		key: 'weightRemainingMaterialAudit',
+		align: 'end',
 		sortable: false
 	},
 	{
 		title: $t('loss') + $t('average'),
-		key: 'weightAverageLoss',
+		key: 'weightLoss',
 		sortable: false,
 		align: 'end'
+	},
+	{
+		title: 'jewellerAverage',
+		key: 'jewellerAverage',
+		align: 'end',
+		sortable: false
 	},
 	{
 		title: $t('updatedAt'),
@@ -91,187 +122,8 @@ const headers = ref<Header[]>([
 		sortable: false,
 		align: 'end'
 	}
-])
-
-const items = ref<any[]>([
-	{
-		index: 1,
-		entryCategoryId: 1,
-		entryNumber: 'ENT21478',
-		jewelryCode: 'RMN-3289-X023',
-		grade: 'A1',
-		jewellerIds: [
-			76,
-			124,
-			132, 133
-		],
-		materialCode: 'K',
-		netLevel: 70,
-		weightJeweller: 1236.7,
-		weightUpdate: 1123.23,
-		weightAddedStone: 12,
-		weightRemainingStone: 1,
-		weightAverageDebris: 0,
-		weightAverageLoss: 23,
-		updatedAt: new Date('2024-08-05').toString()
-	},
-	{
-		index: 2,
-		entryCategoryId: 2,
-		entryNumber: 'ENT21478',
-		jewelryCode: 'RMN-3289-X023',
-		grade: 'A1',
-		jewellerIds: [
-			126,
-			127
-		],
-		materialCode: 'K',
-		netLevel: 70,
-		weightJeweller: 870,
-		weightUpdate: 870,
-		weightAddedStone: 0,
-		weightRemainingStone: 0,
-		weightAverageDebris: 12,
-		weightAverageLoss: 6,
-		updatedAt: new Date('2024-08-05').toString()
-	},
-	{
-		index: 3,
-		entryCategoryId: 2,
-		entryNumber: 'ENT21479',
-		jewelryCode: 'RMN-3289-X023',
-		grade: 'B2',
-		jewellerIds: [122],
-		materialCode: 'K',
-		netLevel: 70,
-		weightJeweller: 1236.7,
-		weightUpdate: 1213.23,
-		weightAddedStone: 0,
-		weightRemainingStone: 0,
-		weightAverageDebris: 24.3,
-		weightAverageLoss: 2,
-		updatedAt: new Date('2024-08-05').toString()
-	},
-	{
-		index: 4,
-		entryCategoryId: 3,
-		entryNumber: 'ENT21479',
-		jewelryCode: 'RMN-3289-X023',
-		grade: 'B2',
-		jewellerIds: [130],
-		materialCode: 'K',
-		netLevel: 70,
-		weightJeweller: 307.1,
-		weightUpdate: 307,
-		weightAddedStone: 0,
-		weightRemainingStone: 0,
-		weightAverageDebris: 12,
-		weightAverageLoss: 6,
-		updatedAt: new Date('2024-08-05').toString()
-	},
-	{
-		index: 3,
-		entryCategoryId: 2,
-		entryNumber: 'ENT21479',
-		jewelryCode: 'RMN-3289-X023',
-		grade: 'B2',
-		jewellerIds: [122],
-		materialCode: 'K',
-		netLevel: 70,
-		weightJeweller: 1236.7,
-		weightUpdate: 1213.23,
-		weightAddedStone: 0,
-		weightRemainingStone: 0,
-		weightAverageDebris: 24.3,
-		weightAverageLoss: 2,
-		updatedAt: new Date('2024-08-05').toString()
-	},
-	{
-		index: 4,
-		entryCategoryId: 3,
-		entryNumber: 'ENT21479',
-		jewelryCode: 'RMN-3289-X023',
-		grade: 'B2',
-		jewellerIds: [130],
-		materialCode: 'K',
-		netLevel: 70,
-		weightJeweller: 307.1,
-		weightUpdate: 307,
-		weightAddedStone: 0,
-		weightRemainingStone: 0,
-		weightAverageDebris: 12,
-		weightAverageLoss: 6,
-		updatedAt: new Date('2024-08-05').toString()
-	},
-	{
-		index: 3,
-		entryCategoryId: 2,
-		entryNumber: 'ENT21479',
-		jewelryCode: 'RMN-3289-X023',
-		grade: 'B2',
-		jewellerIds: [122],
-		materialCode: 'K',
-		netLevel: 70,
-		weightJeweller: 1236.7,
-		weightUpdate: 1213.23,
-		weightAddedStone: 0,
-		weightRemainingStone: 0,
-		weightAverageDebris: 24.3,
-		weightAverageLoss: 2,
-		updatedAt: new Date('2024-08-05').toString()
-	},
-	{
-		index: 4,
-		entryCategoryId: 3,
-		entryNumber: 'ENT21479',
-		jewelryCode: 'RMN-3289-X023',
-		grade: 'B2',
-		jewellerIds: [130],
-		materialCode: 'K',
-		netLevel: 70,
-		weightJeweller: 307.1,
-		weightUpdate: 307,
-		weightAddedStone: 0,
-		weightRemainingStone: 0,
-		weightAverageDebris: 12,
-		weightAverageLoss: 6,
-		updatedAt: new Date('2024-08-05').toString()
-	},
-	{
-		index: 3,
-		entryCategoryId: 2,
-		entryNumber: 'ENT21479',
-		jewelryCode: 'RMN-3289-X023',
-		grade: 'B2',
-		jewellerIds: [122],
-		materialCode: 'K',
-		netLevel: 70,
-		weightJeweller: 1236.7,
-		weightUpdate: 1213.23,
-		weightAddedStone: 0,
-		weightRemainingStone: 0,
-		weightAverageDebris: 24.3,
-		weightAverageLoss: 2,
-		updatedAt: new Date('2024-08-05').toString()
-	},
-	{
-		index: 4,
-		entryCategoryId: 3,
-		entryNumber: 'ENT21479',
-		jewelryCode: 'RMN-3289-X023',
-		grade: 'B2',
-		jewellerIds: [130],
-		materialCode: 'K',
-		netLevel: 70,
-		weightJeweller: 307.1,
-		weightUpdate: 320,
-		weightAddedStone: 0,
-		weightRemainingStone: 0,
-		weightAverageDebris: 12,
-		weightAverageLoss: 6,
-		updatedAt: new Date('2024-08-05').toString()
-	}
 ]);
+
 
 const dialog = ref(false)
 const componentType = shallowRef();
@@ -279,6 +131,12 @@ const eventAndProp = shallowRef({
 	prop: {},
 	event: {}
 })
+
+const refresh = () => {
+	if (refBtn.value) {
+		refBtn.value.click()
+	}
+}
 
 const onStaff = () => {
 	filter.value.jewellerIds = []
@@ -288,8 +146,8 @@ const onStaff = () => {
 		event: {
 			filter: (event: any) => {
 				if (event) {
-					filter.value.jewellerIds = event;
-					fetchData();
+					filter.value.jewellerIds = event
+					refresh();
 				}
 				dialog.value = false
 			}
@@ -298,7 +156,7 @@ const onStaff = () => {
 	dialog.value = true
 }
 
-const onFilter = () => {
+const onFiltered = () => {
 	componentType.value = ReportFilterDetail;
 	eventAndProp.value = {
 		prop: {},
@@ -311,26 +169,12 @@ const onFilter = () => {
 const updateFilter = (event: any) => {
 	if (event) {
 		filter.value = {...filter.value, ...event};
-		fetchData()
+		refresh();
 	}
 	dialog.value = false
 }
+const throttleSearch = useDebounceFn(refresh, 1200)
 
-
-const fetchData = async () => {
-	loading.value = true;
-	setTimeout(() => {
-		loading.value = false
-	}, 1200)
-}
-const throttleFilter = useThrottleFn(fetchData, 3640);
-watch(
-	() => route.query || currentRoute.value.name === 'report-loss',
-	async query => {
-		filter.value = await {...filter.value, ...query};
-		await fetchData();
-	}
-)
 const balance = (weightEarly: number, weightUpdate: number) => {
 	const num = weightEarly - weightUpdate;
 	let color: string;
@@ -355,80 +199,103 @@ const balance = (weightEarly: number, weightUpdate: number) => {
 const viewEntry = (item: any) => {
 	useUtil().testJson(item)
 }
+onMounted(() => {
+	watch(
+		() => route.query || currentRoute.value.name === 'report-entry-detail',
+		async query => {
+			filter.value = await {...filter.value, ...query};
+			await refresh();
+		}
+	)
+})
 </script>
 
 <template>
 	<client-only>
 		<teleport to="#report-detail">
-			<dev-only>
-				<div class="d-flex flex-row ga-1 align-center">
+			<div class="d-flex flex-row ga-1 align-center">
+				
+				<v-responsive
+					min-width="200"
+				>
 					
-					<v-responsive
-						min-width="200"
-					>
-						
-						<LogicEntryCategory #default="{categories}">
-							<v-select
-								:items="categories || []"
-								item-value="id"
-								density="comfortable"
-								variant="outlined"
-								clearable
-								chips
-								:placeholder="$t('entry')"
-								v-model="filter.entryCategoryId"
-								hide-details
-								@click:clear="fetchData"
-								multiple
-								@focusout="fetchData"
-							/>
-						</LogicEntryCategory>
-					</v-responsive>
-					<v-responsive
-						min-width="180"
-					>
-						<ReportUtilJewellers
-							@click="onStaff"
-							:placeholder="$t('pick') + $t('jeweler')"
-							class="text-caption cursor-pointer"
-							:jeweller-ids="filter.jewellerIds"
-						/>
-					</v-responsive>
-					<v-responsive
-						min-width="200"
-					>
-						<v-text-field
-							:loading
+					<LogicEntryCategory #default="{categories}">
+						<v-select
+							:items="categories || []"
+							item-value="id"
 							density="comfortable"
 							variant="outlined"
-							append-inner-icon="mdi-magnify"
-							:placeholder="$t('search')"
-							v-model="filter.search"
+							clearable
+							chips
+							:placeholder="$t('entry')"
+							v-model="filter.entryCategoryIds"
 							hide-details
-							@update:model-value="throttleFilter"
+							@click:clear="refresh"
+							multiple
+							@focusout="refresh"
 						/>
-					</v-responsive>
-					<v-btn
-						@click="onFilter"
-						variant="text"
-						icon="mdi-sort-variant"
+					</LogicEntryCategory>
+				</v-responsive>
+				<v-responsive
+					min-width="180"
+				>
+					<ReportUtilJewellers
+						@click="onStaff"
+						:placeholder="$t('pick') + $t('jeweler')"
+						class="text-caption cursor-pointer"
+						:jeweller-ids="filter.jewellerIds"
 					/>
-				</div>
-			</dev-only>
+				</v-responsive>
+				<v-responsive
+					min-width="200"
+				>
+					<v-text-field
+						:loading
+						density="comfortable"
+						variant="outlined"
+						append-inner-icon="mdi-magnify"
+						:placeholder="$t('search')"
+						v-model="filter.search"
+						hide-details
+						@update:model-value="throttleSearch"
+					/>
+				</v-responsive>
+				<v-btn
+					@click="onFiltered"
+					variant="text"
+					icon="mdi-sort-variant"
+				/>
+			</div>
 		</teleport>
 	</client-only>
-	<dev-only>
+	<UtilTableServer
+		:item-per-page="itemsPerPage"
+		:url
+		#default="{items, loading, pagination, handlerPagination, summary, onFilter}"
+	>
 		<v-data-table-server
+			v-model:page="currentPage"
+			v-model:items-per-page="itemsPerPage"
 			fixed-footer
 			fixed-header
 			hover
-			:items-per-page-text="$t('itemsPerPageText')"
+			density="compact"
 			:headers
+			:items-per-page-text="$t('itemsPerPageText')"
 			:loading
 			:items
+			:items-length="pagination?.totalRecord || 0"
 			:height="$vuetify.display.height - height"
-			:items-length="items.length"
+			@update:itemsPerPage="handlerPagination({limit: $event})"
+			@update:page="handlerPagination({page: $event})"
+			@update:sortBy="handlerPagination({sortBy: $event})"
 		>
+			<template #loading>
+				<v-skeleton-loader type="list-item-two-line@3"></v-skeleton-loader>
+			</template>
+			<template #no-data>
+				<UtilEmpty :text="$t('noData')"/>
+			</template>
 			<template #item.index="{value}">
 				<b>{{ value }}.</b>
 			</template>
@@ -442,25 +309,27 @@ const viewEntry = (item: any) => {
 			<template #item.entryCategoryId="{value,item}">
 				<v-hover #default="{isHovering, props}">
 					<v-card
-						:variant="isHovering ? 'elevated' : undefined"
 						elevation="0"
 						v-bind="props"
-						:border="isHovering || undefined"
-						:class="{'font-weight-bold cursor-pointer text-body-2 bg-white': isHovering}"
+						:class="{'font-weight-bold cursor-pointer text-body-2': isHovering}"
 						rounded
-						class="pa-1"
+						class="pa-1 my-2"
 						@click="viewEntry(item)"
 					>
 						<LogicEntryCategory
 							:id="value"
 							#default="{title, color}"
 						>
-							<div :class="`text-${color}-darken-2`">{{ title }}</div>
+							<div
+								:class="`text-${color}-darken-2`"
+								class="text-body-2 font-weight-bold"
+							>{{ title }}
+							</div>
 						</LogicEntryCategory>
 						<div
 							
 							class="text-caption"
-							:class="{' text-indigo text-decoration-underline': isHovering}"
+							:class="{' text-indigo text-decoration-underline font-weight-bold': isHovering}"
 						
 						>#{{ item.entryNumber }}
 						</div>
@@ -504,42 +373,34 @@ const viewEntry = (item: any) => {
 			</template>
 			
 			<template #header.weightUpdate="{column}">
-				<div class="d-flex flex-row ga-1 font-weight-bold text-indigo justify-end">
+				<div class="fill-height d-flex flex-row align-center border-e pr-2 ga-1 font-weight-bold text-indigo justify-end">
 					<div>{{ column.title }}</div>
 					<v-icon icon="mdi-arrow-left-bottom"/>
 				</div>
 			</template>
 			<template #item.weightUpdate="{value,item}">
-				<v-badge
-					color="white"
-					floating
-					class="mr-5"
-				>
-					<template #badge>
-						<b> {{ formatNumber(Math.abs(balance(item.weightJeweller, value).num)) }}</b>
-					</template>
-					<div>
-						<span
-							v-if="balance(item.weightJeweller, value).num != 0"
-							:class="`text-${balance(item.weightJeweller, value).color}`"
-						>({{
-								balance(item.weightJeweller, value).status
-							}})
-						</span>
-						<span class="text-indigo font-weight-bold">{{ formatNumber(value) }}</span>
-					</div>
-				</v-badge>
+				<div class="d-flex align-center border-e pr-1 fill-height">
+					<v-badge
+						color="white"
+						floating
+					>
+						<template #badge>
+							<b> {{ formatNumber(Math.abs(balance(item.weightJeweller, value).num)) }}</b>
+						</template>
+						<div>
+										<span
+											v-if="balance(item.weightJeweller, value).num != 0"
+											:class="`text-${balance(item.weightJeweller, value).color}`"
+										>({{ balance(item.weightJeweller, value).status }})
+										</span>
+							<span class="text-indigo font-weight-bold">{{ formatNumber(value) }}</span>
+						</div>
+					</v-badge>
+				</div>
 			</template>
 			
 			<template #header.weightAddedStone="{column}">
 				<div class="d-flex flex-row ga-1 ">
-					<div class="text-purple-darken-1">(
-						<v-icon
-							size="13"
-							icon="mdi-diamond-stone"
-						/>
-						)
-					</div>
 					<div>{{ column.title }}</div>
 					<v-icon icon="mdi-arrow-top-right-thin-circle-outline"/>
 				</div>
@@ -550,13 +411,6 @@ const viewEntry = (item: any) => {
 			
 			<template #header.weightRemainingStone="{column}">
 				<div class="d-flex flex-row ga-1 font-weight-bold justify-end">
-					<div class="text-purple-darken-1">(
-						<v-icon
-							size="13"
-							icon="mdi-diamond-stone"
-						/>
-						)
-					</div>
 					<div class="text-indigo">{{ column.title }}</div>
 					<v-icon
 						color="indigo"
@@ -568,8 +422,31 @@ const viewEntry = (item: any) => {
 				<b class="text-indigo">{{ value }}</b>
 			</template>
 			
-			<template #header.weightAverageDebris="{column}">
+			<template #header.weightAddedMaterial="{column}">
 				<div class="d-flex flex-row ga-1 ">
+					<div>{{ column.title }}</div>
+					<v-icon icon="mdi-arrow-top-right-thin-circle-outline"/>
+				</div>
+			</template>
+			<template #item.weightAddedMaterial="{value}">
+				<div>{{ formatNumber(value) }}</div>
+			</template>
+			
+			<template #header.weightRemainingMaterial="{column}">
+				<div class="d-flex flex-row ga-1 font-weight-bold justify-end">
+					<div class="text-indigo">{{ column.title }}</div>
+					<v-icon
+						color="indigo"
+						icon="mdi-arrow-left-bottom"
+					/>
+				</div>
+			</template>
+			<template #item.weightRemainingMaterial="{value}">
+				<b class="text-indigo">{{ value }}</b>
+			</template>
+			
+			<template #header.weightRemainingMaterialAudit="{column}">
+				<div class="border-s fill-height d-flex flex-row align-center justify-end ga-1 ">
 					<div class="text-purple">{{ column.title }}</div>
 					<v-icon
 						color="purple"
@@ -577,11 +454,28 @@ const viewEntry = (item: any) => {
 					/>
 				</div>
 			</template>
-			<template #item.weightAverageDebris="{value}">
-				<span class="text-purple">{{ value }}</span>
+			<template #item.weightRemainingMaterialAudit="{value, item}">
+				<div class="border-s fill-height">
+					<ReportUtilWeight
+						color="purple"
+						:bold="true"
+						:weight="value"
+						:percent="item.remainingAuditPercent"
+					/>
+				</div>
 			</template>
 			
-			<template #header.weightAverageLoss="{column}">
+			<template #header.jewellerAverage>
+				<div class="d-flex flex-row justify-end ga-1">
+					<div>បាត់/ជាង</div>
+					<v-icon icon="mdi-percent-box-outline"/>
+				</div>
+			</template>
+			<template #item.jewellerAverage="{item}">
+				<b class=""> {{ formatNumber(item.weightLoss / item.jewellerCount, 'standard', 0) }}</b>
+			</template>
+			
+			<template #header.weightLoss="{column}">
 				<div class="d-flex flex-row ga-1 justify-end">
 					<div>{{ column.title }}</div>
 					<v-icon
@@ -589,12 +483,11 @@ const viewEntry = (item: any) => {
 					/>
 				</div>
 			</template>
-			<template #item.weightAverageLoss="{value, item}">
-				<v-chip density="compact">{{ value }}</v-chip>
-				<div v-tooltip="$t('jeweller') + $t('average')">
-					<v-icon icon="mdi-account"/>
-					≈ &nbsp;<b class="text-error"> {{ formatNumber(value / item.jewellerIds.length) }}</b>
-				</div>
+			<template #item.weightLoss="{value, item}">
+				<ReportUtilWeight
+					:weight="value"
+					:percent="item.lossPercent"
+				/>
 			</template>
 			
 			<template #item.updatedAt="{value}">
@@ -607,21 +500,83 @@ const viewEntry = (item: any) => {
 			</template>
 			
 			<template #footer.prepend>
-				{{ filter }}
+				<div
+					v-if="summary"
+					class="d-flex flex-row align-center ga-3"
+				>
+					<div>{{ $t('jeweller') }} :
+						<v-chip> {{ formatNumber(summary.weightJeweller) }}</v-chip>
+					</div>
+					<div>,{{ $t('return') }} :
+						<v-chip
+							variant="elevated"
+							color="indigo"
+						> {{ formatNumber(summary.weightUpdate) }}
+						</v-chip>
+					</div>
+					<div>,{{ $t('add') + $t('stone') }} :
+						<v-chip
+							density="comfortable"
+						> {{ formatNumber(summary.weightAddedStone) }}
+						</v-chip>
+					</div>
+					<div>,{{ $t('return') + $t('stone') }} :
+						<v-chip
+							variant="elevated"
+							color="indigo"
+						> {{ formatNumber(summary.weightRemainingStone) }}
+						</v-chip>
+					</div>
+					<div>,{{ $t('add') + $t('material') + $t('average') }} :
+						<v-chip
+							density="comfortable"
+						> {{ formatNumber(summary.weightAddedStone) }}
+						</v-chip>
+					</div>
+					<div>,{{ $t('return') + $t('material') + $t('average') }} :
+						<v-chip
+							variant="elevated"
+							color="indigo"
+						> {{ formatNumber(summary.weightRemainingStone) }}
+						</v-chip>
+					</div>
+				</div>
+				<v-spacer/>
+				<div class="d-flex flex-row align-center justify-end ga-2">
+					<div>{{ $t('debris') + $t('average') }}:</div>
+					<ReportUtilWeight
+						:weight="summary?.weightRemainingMaterialAudit"
+						:percent="summary?.remainingAuditPercent"
+						:bold="true"
+						color="purple"
+					/>
+					<div>{{ $t('loss') + $t('average') }}:</div>
+					<ReportUtilWeight
+						:weight="summary?.weightLoss"
+						:percent="summary?.lossPercent"
+						:bold="true"
+					/>
+				</div>
+				<v-spacer/>
 			</template>
 		</v-data-table-server>
-		<v-dialog
-			v-model="dialog"
-			persistent
-			width="auto"
-		>
-			<component
-				:is="componentType"
-				v-bind="eventAndProp.prop"
-				v-on="eventAndProp.event"
-			/>
-		</v-dialog>
-	</dev-only>
+		<button
+			class="d-none"
+			ref="refBtn"
+			@click="onFilter(filter)"
+		></button>
+	</UtilTableServer>
+	<v-dialog
+		v-model="dialog"
+		persistent
+		width="auto"
+	>
+		<component
+			:is="componentType"
+			v-bind="eventAndProp.prop"
+			v-on="eventAndProp.event"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped>
