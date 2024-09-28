@@ -34,6 +34,7 @@ const fetchEntryDetails = async () => {
 		entryId: prop.item.id
 	});
 	loading.value.detail = false;
+	emit('loading', checkLoading.value)
 }
 const fetchEntry = async () => {
 	loading.value.detail = true;
@@ -41,6 +42,7 @@ const fetchEntry = async () => {
 		entryId: prop.item.id
 	});
 	loading.value.detail = false;
+	emit('loading', checkLoading.value)
 }
 const fetchMaterialNotes = async () => {
 	loading.value.material = true;
@@ -48,7 +50,7 @@ const fetchMaterialNotes = async () => {
 		entryId: prop.item.id
 	});
 	loading.value.material = false;
-	
+	emit('loading', checkLoading.value)
 }
 const fetchStoneNotes = async () => {
 	loading.value.stone = true;
@@ -56,19 +58,19 @@ const fetchStoneNotes = async () => {
 		entryId: prop.item.id
 	});
 	loading.value.stone = false;
+	emit('loading', checkLoading.value)
 }
 const print = () => {
 	printElement('paper')
 };
 const checkLoading = computed(() => !(loading.value.detail || loading.value.material || loading.value.stone))
 
-onMounted(async () => {
+onMounted(() => {
 	fetchEntry();
-	await fetchEntryDetails();
+	fetchEntryDetails();
 	if (previewState.value) {
 		fetchStoneNotes();
-		await fetchMaterialNotes();
-		emit('loading', checkLoading.value)
+		fetchMaterialNotes();
 	}
 })
 </script >
@@ -79,7 +81,7 @@ onMounted(async () => {
 		elevation="0"
 	>
 		<v-sheet
-			v-if="!(loading.detail || loading.stone || loading.material)"
+			v-if="checkLoading"
 			class="pa-2 ma-2 border-dashed"
 			rounded
 			border
@@ -761,7 +763,7 @@ onMounted(async () => {
 		</v-sheet >
 		<div
 			class="text-center"
-			v-if="loading.detail || loading.stone || loading.material"
+			v-if="!checkLoading"
 		>
 			Loading
 		</div >
