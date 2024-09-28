@@ -7,7 +7,7 @@ import type {PaginatedData, Pagination} from "~/types/pagination";
 
 const prop = defineProps<{
 	itemPerPage: number;
-	filter: FilterType;
+	filter?: FilterType;
 	url: string;
 }>();
 
@@ -53,15 +53,13 @@ const movePage = (isForward: boolean) => {
 	}
 }
 
-const onFilter = () => {
+const onFilter = (newFilter: any = {}) => {
+	filter.value = {...filter.value, ...newFilter}
 	currentPage.value = 1
-	handlerPagination({page: currentPage.value});
+	handlerPagination({page: currentPage.value, limit: prop.itemPerPage});
 }
 defineExpose({
 	onFilter
-})
-onMounted(() => {
-	handlerPagination({limit: prop.itemPerPage})
 })
 </script>
 
@@ -75,6 +73,7 @@ onMounted(() => {
 		:currentPage="currentPage"
 		:summary="serverSummary"
 		:filter="filterComputed"
+		:onFilter="onFilter"
 	/>
 </template>
 

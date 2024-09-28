@@ -109,6 +109,26 @@ const actions = ref<GroupsAction<any>[]>([
 		}
 	},
 	{
+		title: $t('clone'),
+		icon: 'mdi-clipboard-file-outline',
+		color: '',
+		show: (item: any) => true,
+		disable: (item: any) => false,
+		onClick: (item: any) => {
+			actionComponent.value = JewelryFormAdd;
+			actionComponentEventProp.value = {
+				event: {
+					close: closeDialog
+				},
+				prop: {
+					edit: item,
+					clone: true
+				}
+			}
+			dialog.value = true
+		}
+	},
+	{
 		title: $t('finished'),
 		color: 'orange',
 		icon: 'mdi-tag-check-outline',
@@ -138,9 +158,9 @@ onMounted(() => {
 	useJewelry().categories();
 })
 
-</script>
+</script >
 
-<template>
+<template >
 	<div class="d-flex flex-row justify-space-between align-center ga-2 pa-3">
 		<v-btn-toggle
 			v-model="viewState"
@@ -160,7 +180,7 @@ onMounted(() => {
 				:text="$t('grid')"
 				value="Grid"
 			/>
-		</v-btn-toggle>
+		</v-btn-toggle >
 		<JewelryFilterFixType
 			@filter="onFilter"
 		/>
@@ -171,9 +191,9 @@ onMounted(() => {
 				color="success"
 				:text="$t('addJewelryFixType')"
 				@click="addJewelry"
-			></v-btn>
-		</div>
-	</div>
+			></v-btn >
+		</div >
+	</div >
 	<component
 		:is="viewComponent"
 		ref="childRef"
@@ -184,8 +204,8 @@ onMounted(() => {
 				:item="item"
 			/>
 		
-		</template>
-	</component>
+		</template >
+	</component >
 	<v-dialog
 		v-model="dialog"
 		persistent
@@ -197,9 +217,9 @@ onMounted(() => {
 			v-bind="actionComponentEventProp.prop"
 			v-on="actionComponentEventProp.event"
 		/>
-	</v-dialog>
-</template>
+	</v-dialog >
+</template >
 
 <style scoped>
 
-</style>
+</style >
