@@ -5,6 +5,7 @@
 
 const prop = defineProps<{ id?: number }>();
 const staffMap = useState<any>('staffMap');
+const positionMap = useState<any>('staffPositionMap');
 const staffObject = computed(() => {
 	const id = prop?.id || -1;
 	if (staffMap && staffMap.value) {
@@ -30,6 +31,12 @@ const gender = computed(() => {
 const positionId = computed(() => {
 	return staffObject.value.positionId || null;
 });
+const position = computed(() => {
+	if (positionMap.value) {
+		return positionMap.value[positionId.value]?.title
+	}
+	return ''
+})
 
 </script>
 <template>
@@ -40,6 +47,7 @@ const positionId = computed(() => {
 		:avatarUrl="avatarUrl"
 		:gender="gender"
 		:positionId="positionId"
+		:position="position"
 	/>
 </template>
 

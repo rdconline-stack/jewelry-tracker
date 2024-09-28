@@ -10,14 +10,13 @@ const headers: Header[] = [
 	{
 		title: $t('jeweller'),
 		key: 'jewellerId',
-		width: 200,
 		sortable: false,
 		fixed: true,
 		
 	},
-
-
 ];
+
+
 const childHeaders = [
 	{title: $t('use'), key: 'quantity', sortable: false, align: 'center'},
 	{title: $t('loss'), key: 'jeweller', sortable: false, align: 'end'},
@@ -60,7 +59,11 @@ const colorWarn = (percent: number) => {
 };
 const route = useRoute();
 const {currentRoute} = useRouter();
-const filter = ref<any>();
+const filter = ref<any>({
+	groupId: null,
+	jewellerIds: null,
+	isNet: false
+});
 watch(
 	() => route.query || currentRoute.value.name === 'report-staff',
 	async query => {
@@ -82,13 +85,54 @@ const items = computed(() => {
 	}
 })
 
+const updatePosition = (event: any) => {
+	filter.value.jewellerIds = event;
+	refresh();
+}
+const clearPosition = () => {
+	filter.value.groupId = null
+	filter.value.jewellerIds = null;
+	refresh()
+}
+
 </script>
 
 <template>
 	<ClientOnly>
 		<Teleport to="#report-staff">
-			<div class="d-flex ga-2">
+			<div class="d-flex flex-row align-center ga-2">
+				<dev-only>
+					<v-checkbox
+						label="24K"
+						density="comfortable"
+						hide-details
+						v-model="filter.isNet"
+						color="indigo"
+						:class="{'text-indigo font-weight-bold':filter.isNet}"
+						@update:model-value="refresh"
+					></v-checkbox>
+					<v-responsive min-width="250">
+						<LogicEmployee
+							#default="{positions, onFilter}"
+							@updateJWIds="updatePosition"
+						>
+							<v-select
+								:placeholder="$t('position')"
+								:items="positions"
+								item-value="id"
+								variant="outlined"
+								density="comfortable"
+								hide-details
+								v-model="filter.groupId"
+								clearable
+								@click:clear="clearPosition"
+								@update:model-value="onFilter(filter)"
+							/>
+						</LogicEmployee>
+					</v-responsive>
+				</dev-only>
 				<v-btn
+					variant="tonal"
 					icon="mdi-restart"
 					@click="refresh"
 				></v-btn>
@@ -103,13 +147,25 @@ const items = computed(() => {
 		:loading="status==='pending'"
 		:items="items"
 	>
+		<template #no-data>
+			<UtilEmpty
+				:text="$t('noData')"
+			/>
+		</template>
 		<template #header.jewellerId="{column}">
-			<div class="fill-height d-flex flex-row align-center justify-space-around my-2 font-weight-bold">
-				<div>{{ $t('jeweller') }}</div>
+			<div class="fill-height d-flex flex-row align-center justify-space-around my-2 font-weight-bold px-0">
+				<v-sheet
+					width="200"
+					class="bg-transparent"
+				>{{ column.title }}
+				</v-sheet>
 				<v-spacer/>
 				<div></div>
 				<v-divider vertical/>
-				<v-sheet width="220">
+				<v-sheet
+					class="bg-transparent"
+					width="220"
+				>
 					<v-row
 						dense
 						no-gutters
@@ -133,7 +189,7 @@ const items = computed(() => {
 					<LogicStaff
 						v-if="value"
 						:id="value"
-						#default="{fullName, avatarUrl}"
+						#default="{fullName, avatarUrl, position}"
 					>
 						<div class="d-flex align-center ga-2">
 							<v-avatar
@@ -147,7 +203,13 @@ const items = computed(() => {
 							<v-sheet
 								class="font-weight-bold text-wrap"
 								min-width="100"
-							>{{ fullName || 'unknown' }}
+							>
+								<div>{{ fullName || 'unknown' }}</div>
+								<div
+									class="text-caption"
+									v-if="position"
+								>{{ position }}
+								</div>
 							</v-sheet>
 						
 						</div>
@@ -173,11 +235,9 @@ const items = computed(() => {
 						>
 							<div
 								class="text-indigo-darken-4 font-weight-bold"
-							>{{
-									formatNumber(item.summary.weightJeweller, 'standard', 0)
-								}}
+							>{{ formatNumber(item.summary.weightJeweller, 'standard', 0) }}
 							</div>
-							<div v-tooltip:bottom="'ចំនួនគ្រឿង'">{{ item.summary.jewelryCount }}</div>
+							<div v-tooltip:bottom="'ចំនួនសកម្មភាព'">{{ item.summary.jewelryCount }}</div>
 						</v-col>
 						<v-col
 							align="end"
@@ -222,16 +282,22 @@ const items = computed(() => {
 		>
 			<v-sheet
 				
-				class="fill-height d-flex flex-row justify-center align-center border-e bg-transparent"
+				class="fill-height d-flex flex-row  align-center border-e ga-2 bg-transparent pr-4"
 			>
 				<LogicEntryCategory
 					:id="c.id"
-					#="{title, color}"
+					#="{title, color, icon}"
 				>
+					<v-spacer/>
+					<v-icon
+						:color
+						:icon
+					/>
 					<span
 						:class="`text-${color}`"
 						class="font-weight-bold"
 					>{{ title }}</span>
+					<v-spacer/>
 				</LogicEntryCategory>
 			</v-sheet>
 		</template>
