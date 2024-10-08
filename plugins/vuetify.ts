@@ -28,6 +28,12 @@ export default defineNuxtPlugin((nuxtApp) => {
                 defaultTheme
             }
         },
+        defaults: {
+            VCard: {
+                elevation: 0,
+                border: true
+            }
+        },
         icons: {
             defaultSet: 'mdi',
             aliases: {

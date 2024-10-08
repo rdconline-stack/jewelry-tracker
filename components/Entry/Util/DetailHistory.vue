@@ -9,23 +9,11 @@ const prop = withDefaults(defineProps<{
 }>(), {
 	showEntry: true
 });
-const resource = ref<any>()
-const records = ref<any[]>([]);
-const loading = ref(false);
-const timelines = ref<any[]>()
-const fetchData = async () => {
-	loading.value = true
-	const data = await useJewelry().historyById(prop.jewelryId);
-	if (data) {
-		resource.value = data.cast
-		records.value = data.entries;
-		timelines.value = data.timeline
-	}
-	loading.value = false
-}
-onMounted(() => {
-	fetchData();
-})
+const {
+	data: detail,
+	status,
+	refresh
+} = await useLazyAsyncData('progressJW', () => useJewelry().historyById(prop.jewelryId));
 </script>
 
 <template>
@@ -37,25 +25,24 @@ onMounted(() => {
 		class="border-dashed pr-5 overflow-y-auto"
 	>
 		<div
-			v-if="loading"
+			v-if="status==='pending'"
 			class="text-center pt-5"
-		>Loading
+		>
+			Loading
 		</div>
-		<div v-else>
-			<slot :progress="timelines"/>
+		<div v-if="status==='success'">
+			<slot :progress="detail?.timelines"/>
 			<v-timeline
 				class="text-body-2"
 				v-if="showEntry"
 				dot-color="white"
 				density="comfortable"
-				
 				align="start"
 				side="end"
 				fill-dot
 			>
 				<!--<editor-fold desc="Resource">-->
 				<v-timeline-item
-					v-if="resource"
 					rounded
 					min-height="100"
 					icon="mdi-printer"
@@ -68,9 +55,9 @@ onMounted(() => {
 								color="purple"
 								class="font-weight-bold"
 								size="small"
-							>{{ resource.remark }}
+							>{{ detail?.cast.remark }}
 							</v-chip>
-							#{{ resource.entryNumber }}
+							#{{ detail?.cast.entryNumber }}
 						</div>
 					</template>
 					<template #icon>
@@ -86,7 +73,7 @@ onMounted(() => {
 							class="me-4"
 						>
 							<UtilDateView
-								:date="resource.updatedAt"
+								:date="detail?.cast.updatedAt"
 								format="DD/MM/YYYY hh:mm A"
 							/>
 						</v-sheet>
@@ -99,16 +86,15 @@ onMounted(() => {
 								<v-chip
 									size="small"
 									class="font-weight-bold text-purple "
-								>{{ resource.weightResult }}
+								>{{ detail?.cast.weightResult }}
 								</v-chip>
 							</div>
 						</v-sheet>
 					</div>
 				</v-timeline-item>
 				<!--</editor-fold>-->
-				
 				<LogicEntryCategory
-					v-for="record in records"
+					v-for="record in detail.entries"
 					:id="record.categoryId"
 					#="{color, icon, title}"
 				>
@@ -167,15 +153,18 @@ onMounted(() => {
 					
 					<!--			<editor-fold desc="Return">-->
 					
-					<v-timeline-item v-if="record.status === 'finished'">
+					<v-timeline-item>
 						<template #icon>
 							<v-icon
 								size="25"
-								color="success"
-								icon="mdi-arrow-left-circle-outline"
+								:color="record.status === 'finished' ? 'success' : 'grey'"
+								:icon="record.status === 'finished' ? 'mdi-arrow-left-circle-outline' : 'mdi-clock-time-one-outline'"
 							/>
 						</template>
-						<div class="d-flex">
+						<div
+							class="d-flex"
+							v-if="record.status === 'finished'"
+						>
 							<v-sheet
 								width="100"
 								class="me-4"
@@ -265,6 +254,9 @@ onMounted(() => {
 				</LogicEntryCategory>
 			
 			</v-timeline>
+		</div>
+		<div v-if="status=== 'error'">
+			Fetch error!
 		</div>
 	</v-sheet>
 </template>

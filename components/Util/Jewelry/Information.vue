@@ -11,6 +11,7 @@ interface Props {
 	hideWeight?: boolean;
 	imageWidth?: number;
 	imageHeight?: number;
+	customImage?: boolean;
 }
 
 withDefaults(defineProps<Props>(), {
@@ -20,38 +21,47 @@ withDefaults(defineProps<Props>(), {
 	width: 200,
 	elevation: 2,
 	imageWidth: 90,
-	imageHeight: 73
+	imageHeight: 73,
+	customImage: false,
 })
-</script >
+</script>
 
-<template >
+<template>
 	<v-card
 		:width="width"
 		:elevation="elevation"
 		class="text-body-2 d-flex flex-row align-start ga-2 justify-start pa-1"
 	>
-		<div >
+		<div>
 			<UtilImage
+				v-if="!customImage"
 				:width="imageWidth"
 				:height="imageHeight"
 				:dialog="dialogImage"
-				:src="item.avatarUrl"
+				:src="item.avatarUrl "
 			/>
-		</div >
+			<UtilPhotos
+				v-else
+				:width="imageWidth"
+				:height="imageHeight"
+				:dialog="dialogImage"
+				:src="item.samplePhotos"
+			/>
+		</div>
 		<div class="d-flex flex-column align-start ga-1 flex-fill">
-			<div class="font-weight-bold text-indigo">{{ item.jewelryCode || item.code }}</div >
+			<div class="font-weight-bold text-indigo">{{ item.jewelryCode || item.code }}</div>
 			<div
 				class="text-caption font-weight-bold"
 				v-if="item.referenceCode"
 			>Ref: {{ item.referenceCode }}
-			</div >
-			<div v-if="item.grade || item.size">{{ $t('grade') }} &{{ $t('size') }}៖<strong >{{ item.grade }}-{{
+			</div>
+			<div v-if="item.grade || item.size">{{ $t('grade') }} &{{ $t('size') }}៖<strong>{{ item.grade }}-{{
 					item.size
-																							 }}</strong ></div >
-			<div v-if="!hideWeight">{{ $t('weightInit') }}៖ <b >{{ item?.weightInit }}</b > <b v-if="item.initWeight">{{
+				}}</strong></div>
+			<div v-if="!hideWeight">{{ $t('weightInit') }}៖ <b>{{ item?.weightInit }}</b> <b v-if="item.initWeight">{{
 					item.initWeight
-																													  }}</b >
-			</div >
+				}}</b>
+			</div>
 			<div v-if="showMaterial">
 				<UtilMaterialView
 					size="small"
@@ -59,11 +69,11 @@ withDefaults(defineProps<Props>(), {
 					:code="item.materialCode"
 					:level="item.netLevel"
 				/>
-			</div >
-		</div >
-	</v-card >
-</template >
+			</div>
+		</div>
+	</v-card>
+</template>
 
 <style scoped>
 
-</style >
+</style>

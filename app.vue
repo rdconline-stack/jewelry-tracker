@@ -1,7 +1,8 @@
 <template>
 	<NuxtLoadingIndicator/>
 	<NuxtLayout>
-		<NuxtPage/>
+		<NuxtPage
+		/>
 	</NuxtLayout>
 	<v-snackbar
 		v-model="snackState.show"

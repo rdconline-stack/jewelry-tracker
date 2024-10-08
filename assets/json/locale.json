@@ -1,5 +1,6 @@
 {
   "en": {
+    "assemblySetup": "assembly setup",
     "outEntry": "out entry",
     "entryProgress": "entry progress",
     "uploadMore": "upload more",
@@ -342,6 +343,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "assemblySetup": "ដំណើរការដំឡើង",
     "outEntry": "ក្រៅបញ្ជី",
     "entryProgress": "ដំណើរការតម្លើង",
     "uploadMore": "បន្ថែមរូបភាព",
