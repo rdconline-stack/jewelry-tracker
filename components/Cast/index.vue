@@ -114,7 +114,7 @@ const headers = ref<Header[]>([
 		title: $t('jewelry'),
 		key: 'weightJewelry',
 		sortable: false,
-		align: 'center'
+		align: 'end'
 	},
 	{
 		title: $t('remnant'),
@@ -467,6 +467,9 @@ const detailById = (id: number) => {
 defineExpose({
 	fetchItem
 });
+onMounted(() => {
+	fetchItem()
+})
 </script>
 
 <template>
@@ -585,11 +588,12 @@ defineExpose({
 				<div>{{ item.weightResult }}</div>
 				<div
 					v-if="item.weightActual && item.weightResult"
-					class="font-weight-regular"
-					:class="lostEstimate(item.weightActual, item.weightResult) >= 0 ? 'text-indigo-darken-4' : 'text-error'"
 				>
-					<span>{{ lostEstimate(item.weightActual, item.weightResult) > 0 ? 'លើស ៖ ' : '' }}</span>
-					{{ lostEstimate(item.weightActual, item.weightResult) }}
+					<CastUtilCheckBalance
+						class="text-caption"
+						:value-a="item.weightActual"
+						:value-b="item.weightResult"
+					/>
 				</div>
 			</div>
 		</template>
@@ -597,14 +601,13 @@ defineExpose({
 			<div class="d-flex flex-column align-end">
 				<div>{{ item.weightClean }}</div>
 				<div
-					class="font-weight-regular"
-					:class="lostEstimate(item.weightResult, (item.weightClean + item.weightDebris)) >= 0 ? 'text-indigo-darken-4' : 'text-error'"
-					v-if="item.weightResult && item.weightClean && item.weightDebris"
+					v-if="item.weightResult && item.weightClean || item.weightDebris"
 				>
-					<span>{{
-							lostEstimate(item.weightResult, (item.weightClean + item.weightDebris)) > 0 ? 'លើស ៖ ' : ''
-						}}</span>
-					{{ lostEstimate(item.weightResult, (item.weightClean + item.weightDebris)) }}
+					<CastUtilCheckBalance
+						class="text-caption"
+						:value-a="item.weightResult || 0"
+						:value-b="item.weightClean + item.weightDebris || 0"
+					/>
 				</div>
 			</div>
 		</template>
@@ -613,11 +616,12 @@ defineExpose({
 				<div>{{ item.weightShake }}</div>
 				<div
 					v-if="item.weightClean && item.weightShake"
-					class="font-weight-regular"
-					:class="lostEstimate(item.weightClean, item.weightShake) >= 0 ? 'text-indigo-darken-4' : 'text-error'"
 				>
-					<span>{{ lostEstimate(item.weightClean, item.weightShake) > 0 ? 'លើស ៖ ' : '' }}</span>
-					{{ lostEstimate(item.weightClean, item.weightShake) }}
+					<CastUtilCheckBalance
+						class="text-caption"
+						:value-a="item.weightClean"
+						:value-b="item.weightShake"
+					/>
 				</div>
 			</div>
 		</template>
@@ -625,31 +629,36 @@ defineExpose({
 			<div class="d-flex flex-column align-end">
 				<div>{{ item.weightRoot }}</div>
 				<div
-					v-if="item.weightShake && item.weightRoot &&item.weightJewelry"
-					class="font-weight-regular"
-					:class=" lostEstimate(item.weightShake, (item.weightRoot + item.weightJewelry)) >= 0 ? 'text-indigo-darken-4' : 'text-error'"
+					v-if="item.weightShake && item.weightRoot && item.weightJewelry"
 				>
-					<span>{{
-							lostEstimate(item.weightShake, (item.weightRoot + item.weightJewelry)) > 0 ? 'លើស ៖ ' : ''
-						}}</span>
-					{{ lostEstimate(item.weightShake, (item.weightRoot + item.weightJewelry)) }}
+					<CastUtilCheckBalance
+						class="text-caption"
+						:value-a="item.weightShake"
+						:value-b="item.weightRoot + item.weightJewelry"
+					/>
 				</div>
 			</div>
 		</template>
 		<template #item.weightJewelry="{item}">
-			<div>
-				<v-chip class="text-indigo-darken-3 mb-1">{{ item.weightJewelry || 0 }}</v-chip>
-				<div class="text-caption">
-					{{ lostEstimate(item.weightJewelry || 0, item.weightJewelryCut || 0) > 0 ? 'លើស' : 'បាត់' }}៖
-					{{ Math.abs(lostEstimate(item.weightJewelry || 0, item.weightJewelryCut || 0)) }}
-				</div>
+			<div class="d-flex flex-column align-end">
+				<v-chip class="text-indigo-darken-3 font-weight-bold mb-1">{{ item.weightJewelry || 0 }}</v-chip>
+				<CastUtilCheckBalance
+					class="text-caption"
+					v-if="item.weightJewelry && item.weightJewelryCut"
+					:value-a="item.weightJewelry"
+					:value-b="item.weightJewelryCut"
+				/>
 			</div>
 		</template>
 		<template #item.weightRemnant="{item}">
-			<v-chip class="text-red-darken-3 mb-1">{{ item.weightRemnant }}</v-chip>
-			<div class="text-caption">
-				{{ (item?.weightCutBalance || 0) > 0 ? 'លើស' : 'បាត់' }}៖
-				{{ Math.abs(item?.weightCutBalance || 0) }}
+			<div class="d-flex flex-column align-end">
+				<v-chip class="text-red-darken-3 mb-1">{{ item.weightRemnant }}</v-chip>
+				<div class="text-caption text-end">
+					<CastUtilCheckBalance
+						:value-a="item.weightCutBalance"
+						:value-b="0"
+					/>
+				</div>
 			</div>
 		</template>
 		<template #item.status="{value}">

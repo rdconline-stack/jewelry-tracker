@@ -1,5 +1,19 @@
-import type { WaxSubmit, AcceptItem} from "~/types/cast";
+import type {AcceptItem, WaxSubmit} from "~/types/cast";
 import type {PaginatedData} from "~/types/pagination";
+
+const productStatues = [
+    'CANCELLED',
+    'CLEANING',
+    'WAX_CLEANING',
+    'PRINTING',
+    'CASTING',
+    'ASSEMBLY',
+    'MERGED',
+    'BROKEN',
+    'WAX_PREPARING',
+    'DESIGNING',
+    'FINISHED'
+]
 
 export const useCast = () => {
     const listCast = async (filter: any): Promise<PaginatedData<any>> => {
@@ -32,11 +46,19 @@ export const useCast = () => {
     const upsertRemnant = async (body: any) => {
         return await useAuthFetch<any>('/api/cast/remnant_upsert', {body, method: 'put'});
     }
-    const listDetail = async (filter: any):Promise<PaginatedData<any>> => {
+    const listDetail = async (filter: any): Promise<PaginatedData<any>> => {
         return await useAuthFetch<PaginatedData<any>>('/api/cast/detail', {key: 'cast', params: filter});
     }
     const findById = async (castId: number) => {
         return await useAuthFetch<any[]>('/api/cast/find_by_cast_id', {
+            key: 'cast_detail_by_cast_id',
+            params: {
+                castId
+            }
+        });
+    }
+    const trackDetailById = async (castId: number) => {
+        return await useAuthFetch<any[]>('/api/cast/track_detail_by_cast_id', {
             key: 'cast_detail_by_cast_id',
             params: {
                 castId
@@ -59,13 +81,13 @@ export const useCast = () => {
         return await useAuthFetch<any>('/api/cast/upsert_detail', {body, method: 'put'});
     }
     const deleteCast = async (id: number) => {
-        return await useAuthFetch<any>('/api/cast/delete', {body:{id}, method: 'patch'});
+        return await useAuthFetch<any>('/api/cast/delete', {body: {id}, method: 'patch'});
     }
     const backward = async (id: number) => {
-        return await useAuthFetch<any>('/api/cast/backward', {body:{id}, method: 'patch'});
+        return await useAuthFetch<any>('/api/cast/backward', {body: {id}, method: 'patch'});
     }
     const backwardDetail = async (id: number) => {
-        return await useAuthFetch<any>('/api/cast/detail_backward', {body:{id}, method: 'patch'});
+        return await useAuthFetch<any>('/api/cast/detail_backward', {body: {id}, method: 'patch'});
     }
     const modifyWeightDebris = async (body: any) => {
         return await useAuthFetch<any>('/api/cast/modify_weight_debris', {body, method: 'patch'});
@@ -81,6 +103,7 @@ export const useCast = () => {
         listRemnantById,
         listDetail,
         findById,
+        trackDetailById,
         acceptCast,
         deleteCast,
         backward,

@@ -32,6 +32,10 @@ export default defineNuxtPlugin((nuxtApp) => {
             VCard: {
                 elevation: 0,
                 border: true
+            },
+            VTextField: {
+                density: 'comfortable',
+                variant: 'outlined'
             }
         },
         icons: {
