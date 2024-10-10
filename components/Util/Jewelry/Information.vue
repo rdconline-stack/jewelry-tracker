@@ -49,11 +49,16 @@ withDefaults(defineProps<Props>(), {
 			/>
 		</div>
 		<div class="d-flex flex-column align-start ga-1 flex-fill">
-			<div class="font-weight-bold text-indigo">{{ item.jewelryCode || item.code }}</div>
-			<div
-				class="text-caption font-weight-bold"
-				v-if="item.referenceCode"
-			>Ref: {{ item.referenceCode }}
+			
+			<div class="d-flex flex-row justify-space-between ga-1">
+				<div class="font-weight-bold text-indigo">{{ item.jewelryCode || item.code }}</div>
+				<v-spacer/>
+				<v-icon
+					v-if="item.parentCode"
+					v-tooltip:top="'គ្រឿងខ្វះ'"
+					icon="mdi-progress-star"
+					color="orange-darken-1"
+				/>
 			</div>
 			<div v-if="item.grade || item.size">{{ $t('grade') }} &{{ $t('size') }}៖<strong>{{ item.grade }}-{{
 					item.size

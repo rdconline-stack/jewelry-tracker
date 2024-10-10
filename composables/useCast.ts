@@ -16,6 +16,62 @@ const productStatues = [
 ]
 
 export const useCast = () => {
+
+    const productStep = () => {
+        const map = useState<any>('ProductionStepMap', () => {
+            return {}
+        })
+        const steps = [
+            {
+                icon: 'mdi-delete-forever',
+                value: 'CANCELLED'
+            },
+            {
+                icon: 'mdi-waves-arrow-up',
+                value: 'CLEANING'
+            },
+            {
+                icon: 'mdi-broom',
+                value: 'WAX_CLEANING'
+            },
+            {
+                icon: 'mdi-printer-3d-nozzle-outline',
+                value: 'PRINTING'
+            },
+            {
+                icon: 'mdi-fireplace',
+                value: 'CASTING'
+            },
+            {
+                icon: 'mdi-merge',
+                value: 'ASSEMBLY'
+            },
+            {
+                icon: 'mdi-checkbox-marked-circle-plus-outline',
+                value: 'MERGED'
+            },
+            {
+                icon: 'mdi-alert-rhombus',
+                value: 'BROKEN'
+            },
+            {
+                icon: '',
+                value: 'WAX_PREPARING'
+            },
+            {
+                icon: 'mdi-countertop',
+                value: 'DESIGNING'
+            },
+            {
+                icon: 'mdi-check-decagram-outline',
+                value: 'FINISHED'
+            }
+        ];
+        steps.forEach(s => {
+            map.value[s.value] = s
+        })
+        return steps;
+    }
     const listCast = async (filter: any): Promise<PaginatedData<any>> => {
         return await useAuthFetch<PaginatedData<any>>('/api/cast/list', {key: 'cast', params: filter});
     }
@@ -113,6 +169,7 @@ export const useCast = () => {
         closableCast,
         modifyWeightDebris,
         upsertDetail,
-        edit
+        edit,
+        productStep
     })
 }

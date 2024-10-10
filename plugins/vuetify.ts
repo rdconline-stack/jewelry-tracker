@@ -31,7 +31,7 @@ export default defineNuxtPlugin((nuxtApp) => {
         defaults: {
             VCard: {
                 elevation: 0,
-                border: true
+                border: false
             },
             VTextField: {
                 density: 'comfortable',

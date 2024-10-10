@@ -720,6 +720,7 @@ onMounted(() => {
 			>
 				<v-hover #default="{props, isHovering}">
 					<v-progress-circular
+						v-if="item.status === 'cut'"
 						@click="detailById(item.id)"
 						v-bind="props"
 						class="cursor-pointer"

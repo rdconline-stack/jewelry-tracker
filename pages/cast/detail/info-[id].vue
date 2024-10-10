@@ -61,20 +61,22 @@ const headers = ref<Header[]>([
 		align: 'center',
 		sortable: false,
 		width: 20,
-		value: (item: any) => item.status !== 'broken' ? (item.weightSpare || 0) : ''
+		value: (item: any) => item.parentCode ? '' : item.weightSpare
 	},
 	{
 		title: $t('jeweller'),
 		key: 'weightJeweller',
 		align: 'end',
 		sortable: false,
+		value: (item: any) => item.parentCode ? '' : item.weightJeweller,
 		fixed: true
 	},
+	
 	{
-		title: $t('assemblySetup'),
-		key: 'entry',
+		title: $t('progress'),
+		key: 'productionStep',
 		sortable: false,
-		align: 'center',
+		align: 'center'
 	},
 	{
 		title: $t('average'),
@@ -88,6 +90,7 @@ const headers = ref<Header[]>([
 				align: 'center',
 				sortable: false,
 				width: 50,
+				value: (item: any) => item.parentCode ? '' : item.weightRemainingMaterialAudit
 			},
 			{
 				title: $t('loss'),
@@ -95,7 +98,7 @@ const headers = ref<Header[]>([
 				align: 'center',
 				sortable: false,
 				width: 50,
-				value: (item: any) => item.status !== 'broken' ? (item.weightLoss || 0) : ''
+				value: (item: any) => item.parentCode ? '' : item.weightLoss
 			}
 		]
 	},
@@ -110,6 +113,7 @@ const headers = ref<Header[]>([
 		key: 'pos',
 		sortable: false,
 		align: 'end',
+		width: 200,
 		value: (item: any) => item.weightOnSale
 	}
 ]);
@@ -152,14 +156,26 @@ const viewInvoice = (jewelryId: number) => {
 
 <template>
 	<v-toolbar density="compact">
-		<v-btn
-			rounded
-			prepend-icon="mdi-arrow-left-circle"
-			variant="elevated"
-			color="indigo"
-			:text="$t('return')"
-			@click="back"
-		></v-btn>
+		<template #prepend>
+			<v-btn
+				rounded
+				prepend-icon="mdi-arrow-left-circle"
+				variant="elevated"
+				color="indigo"
+				:text="$t('return')"
+				@click="back"
+			></v-btn>
+		</template>
+		<template #title>
+			<strong class="font-weight-bold text-indigo">{{ data?.summary.remark }}</strong>
+			<span class="text-body-1"> ({{ data?.summary.entryNumber }})</span>
+		</template>
+		<template #append>
+			<v-btn
+				icon="mdi-restart"
+				@click="refresh"
+			/>
+		</template>
 	</v-toolbar>
 	<div
 		v-if="detailsStatus==='pending'"
@@ -178,11 +194,13 @@ const viewInvoice = (jewelryId: number) => {
 		>
 			<v-col cols="9">
 				<v-data-table-virtual
+					fixed-header
 					density="compact"
 					hover
 					class="text-body-2 border-e"
 					:headers
 					:items="data.records"
+					:height="$vuetify.display.height - 160"
 				>
 					<template #top>
 						<div class="pa-4 text-center"><strong class="text-center">គ្រឿងក្នុងពុម្ភ</strong></div>
@@ -192,12 +210,19 @@ const viewInvoice = (jewelryId: number) => {
 						<b>{{ index + 1 }}</b>.
 					</template>
 					
-					<template #item.customerId="{value}">
+					<template #item.customerId="{value, item}">
+						
+						<div
+							v-if="item.parentCode"
+							class="text-orange-accent-4"
+						>
+							គ្រឿងខ្វះ
+						</div>
 						<LogicCustomer
 							:id="value"
 							#default="{customerName, group}"
 						>
-							<div>
+							<div v-if="!item.parentCode">
 								<b>{{ group }} </b>
 								- <span>{{ customerName }}</span>
 							</div>
@@ -222,36 +247,26 @@ const viewInvoice = (jewelryId: number) => {
 						<b>{{ formatNumber(value) }}</b>
 					</template>
 					
-					<template #item.entry="{item}">
-						<!--						<v-hover-->
-						<!--							#default="{-->
-						<!--								props, isHovering-->
-						<!--							}"-->
-						<!--						>-->
-						<!--							<v-card-->
-						<!--								v-if="item.weightResult"-->
-						<!--								@click="assemblyDetail(item)"-->
-						<!--								v-bind="props"-->
-						<!--								min-width="120"-->
-						<!--								max-width="200"-->
-						<!--								class="d-flex flex-row justify-space-between pa-2 py-4"-->
-						<!--								:class="{'text-white font-weight-bold cursor-pointer bg-indigo':isHovering}"-->
-						<!--							>-->
-						<!--								<v-icon icon="mdi-file-cad"/>-->
-						<!--								<v-spacer/>-->
-						<!--								<div class="text-end">-->
-						<!--									{{ $t('info') }}-->
-						<!--								</div>-->
-						<!--							</v-card>-->
-						<!--						</v-hover>-->
-						<v-btn
-							variant="tonal"
-							color="success"
-							@click="assemblyDetail(item)"
-							rounded
-							:text="$t('detail')"
-							append-icon="mdi-progress-wrench"
-						></v-btn>
+					
+					<template #item.productionStep="{value,item}">
+						<v-hover #default="{props, isHovering}">
+							<v-card
+								v-bind="props"
+								variant="flat"
+								:color="isHovering? 'indigo' : ''"
+								class="py-2 ga-2"
+								@click="item.parentCode ? undefined : assemblyDetail(item)"
+							>
+								<UtilJewelryProductionStep
+									:step="value"
+								/>
+								<v-sheet
+									height="5"
+									class="bg-transparent"
+								/>
+								<div class="text-caption">{{ $t(value.toLowerCase()) }}</div>
+							</v-card>
+						</v-hover>
 					</template>
 					<template #header.weightFinished="{column}">
 						<div class="text-center text-success font-weight-bold d-flex flex-row justify-end align-center ga-2">
@@ -266,10 +281,17 @@ const viewInvoice = (jewelryId: number) => {
 						>
 							<div>{{ item.lastJewelryUpdatedWeight }}</div>
 						</div>
+						<div
+							class="d-flex flex-column align-end justify-end ga-2"
+							v-else-if="item.productionStep === 'MERGED'"
+						>
+							<strong>{{ item.weightJeweller }}</strong>
+						</div>
 						<div v-else>
-							not finished yet!
 						</div>
 					</template>
+					
+					
 					<template #item.pos="{item, value}">
 						<div>
 							<div class="text-indigo font-weight-bold text-body-1">
@@ -287,6 +309,7 @@ const viewInvoice = (jewelryId: number) => {
 						</div>
 					</template>
 				</v-data-table-virtual>
+			
 			</v-col>
 			<v-col
 				cols="3"
@@ -321,7 +344,7 @@ const viewInvoice = (jewelryId: number) => {
 									reverse
 									hide-details
 									class="font-weight-bold"
-									v-model="summary.actual"
+									:model-value="data?.summary.weightActual"
 								></v-text-field>
 							</v-col>
 							<v-col cols="4"></v-col>
@@ -339,7 +362,7 @@ const viewInvoice = (jewelryId: number) => {
 									reverse
 									hide-details
 									class="font-weight-bold"
-									v-model="summary.casted"
+									:model-value="data?.summary.weightResult"
 								></v-text-field>
 							</v-col>
 							<v-col cols="4">
@@ -347,8 +370,8 @@ const viewInvoice = (jewelryId: number) => {
 									<v-spacer/>
 									<CastUtilCheckBalance
 										class="text-body-2"
-										:value-a="summary.actual"
-										:value-b="summary.casted"
+										:value-a="data?.summary.weightActual"
+										:value-b="data?.summary.weightResult"
 									/>
 								
 								</div>
@@ -367,7 +390,7 @@ const viewInvoice = (jewelryId: number) => {
 									readonly
 									reverse
 									hide-details
-									v-model="summary.debris"
+									:model-value="data?.summary.weightDebris"
 								></v-text-field>
 							</v-col>
 							<v-col cols="4">
@@ -385,7 +408,7 @@ const viewInvoice = (jewelryId: number) => {
 									readonly
 									reverse
 									hide-details
-									v-model="summary.clean"
+									:model-value="data?.summary.weightClean"
 								></v-text-field>
 							</v-col>
 							<v-col cols="4">
@@ -393,8 +416,8 @@ const viewInvoice = (jewelryId: number) => {
 									<v-spacer/>
 									<CastUtilCheckBalance
 										class="text-body-2"
-										:value-a="summary.casted"
-										:value-b="summary.debris + summary.clean"
+										:value-a="data?.summary.weightResult"
+										:value-b="data?.summary.weightDebris + data?.summary.weightClean"
 									/>
 								
 								</div>
@@ -412,7 +435,7 @@ const viewInvoice = (jewelryId: number) => {
 									readonly
 									reverse
 									hide-details
-									v-model="summary.shake"
+									:model-value="data?.summary.weightShake"
 								></v-text-field>
 							</v-col>
 							<v-col cols="4">
@@ -420,8 +443,8 @@ const viewInvoice = (jewelryId: number) => {
 									<v-spacer/>
 									<CastUtilCheckBalance
 										class="text-body-2"
-										:value-a="summary.clean"
-										:value-b="summary.shake"
+										:value-a="data?.summary.weightClean"
+										:value-b="data?.summary.weightShake"
 									/>
 								
 								</div>
@@ -440,7 +463,7 @@ const viewInvoice = (jewelryId: number) => {
 									reverse
 									hide-details
 									class="font-weight-bold"
-									v-model="summary.root"
+									:model-value="data?.summary.weightRoot"
 								></v-text-field>
 							</v-col>
 							<v-col cols="4">
@@ -448,8 +471,8 @@ const viewInvoice = (jewelryId: number) => {
 									<v-spacer/>
 									<CastUtilCheckBalance
 										class="text-body-2"
-										:value-a="summary.shake"
-										:value-b="summary.root + summary.jewelries"
+										:value-a="data?.summary.weightShake"
+										:value-b="data?.summary.weightRoot + data?.summary.weightJewelry"
 									/>
 								
 								</div>
@@ -468,7 +491,7 @@ const viewInvoice = (jewelryId: number) => {
 									reverse
 									hide-details
 									class="font-weight-bold"
-									v-model="summary.jewelries"
+									:model-value="data?.summary.weightJewelry"
 								></v-text-field>
 							</v-col>
 							<v-col cols="4">
@@ -491,7 +514,7 @@ const viewInvoice = (jewelryId: number) => {
 									reverse
 									hide-details
 									class="font-weight-bold"
-									v-model="summary.jewelriesCut"
+									:model-value="data?.summary.weightJewelryCut"
 								></v-text-field>
 							</v-col>
 							<v-col cols="4">
@@ -499,8 +522,8 @@ const viewInvoice = (jewelryId: number) => {
 									<v-spacer/>
 									<CastUtilCheckBalance
 										class="text-body-2"
-										:value-a="summary.jewelries"
-										:value-b="summary.jewelriesCut"
+										:value-a="data?.summary.weightJewelry"
+										:value-b="data?.summary.weightJewelryCut"
 									/>
 								
 								</div>
@@ -524,7 +547,7 @@ const viewInvoice = (jewelryId: number) => {
 									readonly
 									reverse
 									hide-details
-									v-model="summary.spare"
+									:model-value="data?.summary.weightSpare"
 								></v-text-field>
 							</v-col>
 							<v-col cols="4">
@@ -543,7 +566,7 @@ const viewInvoice = (jewelryId: number) => {
 									reverse
 									hide-details
 									class=" text-error"
-									v-model="summary.loss"
+									:model-value="data?.summary.weightLoss"
 								></v-text-field>
 							</v-col>
 							<v-col cols="4">
@@ -561,7 +584,7 @@ const viewInvoice = (jewelryId: number) => {
 									readonly
 									reverse
 									hide-details
-									v-model="summary.debrisAfterCast"
+									:model-value="data?.summary.weightDebris"
 								></v-text-field>
 							</v-col>
 							<v-col cols="4">
@@ -580,7 +603,7 @@ const viewInvoice = (jewelryId: number) => {
 									reverse
 									hide-details
 									class="font-weight-bold"
-									v-model="summary.finished"
+									:model-value="data?.summary.jewelryLastUpdatedWeight"
 								></v-text-field>
 							</v-col>
 							<v-col cols="4">

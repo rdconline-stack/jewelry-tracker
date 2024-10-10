@@ -1,5 +1,9 @@
 {
   "en": {
+    "broken": "broken",
+    "cancelled": "cancelled",
+    "casting": "casting",
+    "assembly": "Assembly",
     "assemblySetup": "assembly setup",
     "outEntry": "out entry",
     "entryProgress": "entry progress",
@@ -344,6 +348,10 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "broken": "ខូច",
+    "cancelled": "បានលុប",
+    "casting": "កំពុងចាក់ពុម្ភ",
+    "assembly": "ជាងកំពុងតម្លើង",
     "assemblySetup": "ដំណើរការដំឡើង",
     "outEntry": "ក្រៅបញ្ជី",
     "entryProgress": "ដំណើរការតម្លើង",
