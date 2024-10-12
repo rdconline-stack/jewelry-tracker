@@ -1,6 +1,6 @@
 import type {IntRange} from "~/types/util";
 
-export interface Header {
+export type Header = {
     title?: string;
     key: string;
     value?: any;
@@ -10,6 +10,7 @@ export interface Header {
     align?: 'start' | 'center' | 'end';
     sortable?: boolean;
     fixed?: boolean;
+    children?: Header[],
 }
 
 export type ActionButton = {

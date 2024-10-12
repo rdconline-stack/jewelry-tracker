@@ -1,5 +1,8 @@
-<script setup lang="ts">
-import type {ListCast, CastDetail} from "~/types/cast";
+<script
+	setup
+	lang="ts"
+>
+import type {CastDetail, ListCast} from "~/types/cast";
 import {useDateFormat} from "@vueuse/core";
 
 const prop = defineProps<{
@@ -17,7 +20,7 @@ const fetchDetail = async () => {
 		details.value = data
 		loading.value = false;
 	}
-
+	
 }
 const print = () => {
 	printElement('castPaper')
@@ -29,11 +32,13 @@ onBeforeMount(async () => {
 
 <template>
 	<v-card>
-
+		
 		<div class="overflow-y-auto">
 			<v-sheet
 				width="700"
-				class="pa-1 ma-2 border-dashed text-body-2 " rounded border
+				class="pa-1 ma-2 border-dashed text-body-2 "
+				rounded
+				border
 			>
 				<div id="castPaper">
 					<div class="d-flex flex-row justify-space-between pa-2">
@@ -46,10 +51,13 @@ onBeforeMount(async () => {
 									}}</span>
 							</div>
 						</div>
-						<div class="text-center">
-							លេខពុម្ភ៖ &nbsp;
-							<b class="text-indigo-darken-4">{{ item.remark }}</b>
-							&nbsp;({{ item.materialCode }}-{{ item.netLevel }}%)
+						<div class="text-center d-flex flex-column align-end">
+							<div>
+								លេខពុម្ភ៖ &nbsp;
+								<b class="text-indigo-darken-4">{{ item.remark }}</b>
+								&nbsp;({{ item.materialCode }}-{{ item.netLevel }}%)
+							</div>
+							<div>ទឹកជាក់ស្តែង៖.............</div>
 						</div>
 					</div>
 					<div>
@@ -65,17 +73,50 @@ onBeforeMount(async () => {
 								<th>សំណល់</th>
 							</tr>
 							<tr>
-								<td height="38" class="text-center font-12">{{ item.weightWax }}</td>
+								<td
+									height="38"
+									class="text-center font-12"
+								>{{ item.weightWax }}
+								</td>
 								<td class="text-center font-weight-bold font-12">{{ item.weightEstimate }}</td>
-								<td width="50" class="text-center font-12">{{ item.weightActual || '' }}</td>
-								<td width="50" class="text-center font-12">{{ item.weightResult || '' }}</td>
-								<td width="50" class="text-center font-12">{{ item.weightClean || '' }}</td>
-								<td width="50" class="text-center font-12">{{ item.weightShake || '' }}</td>
-								<td width="100" class="text-center font-12">{{ item.weightRoot || '' }}</td>
-								<td width="60" class="text-center font-12"> {{ item.weightRemnant || '' }}</td>
+								<td
+									width="50"
+									class="text-center font-12"
+								>{{ item.weightActual || '' }}
+								</td>
+								<td
+									width="50"
+									class="text-center font-12"
+								>{{ item.weightResult || '' }}
+								</td>
+								<td
+									width="50"
+									class="text-center font-12"
+								>{{ item.weightClean || '' }}
+								</td>
+								<td
+									width="50"
+									class="text-center font-12"
+								>{{ item.weightShake || '' }}
+								</td>
+								<td
+									width="100"
+									class="text-center font-12"
+								>{{ item.weightRoot || '' }}
+								</td>
+								<td
+									width="60"
+									class="text-center font-12"
+								> {{ item.weightRemnant || '' }}
+								</td>
 							</tr>
 							<tr>
-								<td height="40" class="text-center" colspan="3">បាត់</td>
+								<td
+									height="40"
+									class="text-center"
+									colspan="3"
+								>បាត់
+								</td>
 								<td class="text-center text-red-darken-4">
 								<span v-if="item.weightResult && item.weightActual">{{
 										item.weightResult - item.weightActual
@@ -105,7 +146,10 @@ onBeforeMount(async () => {
 						</table>
 					</div>
 					<div class="pl-1">
-						<v-row dense no-gutters>
+						<v-row
+							dense
+							no-gutters
+						>
 							<v-col
 								cols="6"
 								v-for="(detail, index) in details"
@@ -126,13 +170,20 @@ onBeforeMount(async () => {
 										<div class="d-flex flex-row justify-space-between align-center">ទំហំ៖
 											{{ detail.grade }} - {{ detail.size }}
 											<v-spacer/>
-											<span class="text-error ml-2" v-if="detail.parentCode">(គ្រឿងខ្វះ)</span>
+											<span
+												class="text-error ml-2"
+												v-if="detail.parentCode"
+											>(គ្រឿងខ្វះ)</span>
 										</div>
-										<LogicCustomer :id="detail.customerId" #="{group, customerName}">
+										<LogicCustomer
+											:id="detail.customerId"
+											#="{group, customerName}"
+										>
 											<div>{{ group }} - {{ customerName }}</div>
 										</LogicCustomer>
 										<div class="mt-1"><b>កាត់រួច</b>៖.................<span
-											class="text-indigo">សល់៖</span>...........
+											class="text-indigo"
+										>សល់៖</span>...........
 										</div>
 										<div class="my-2"><b>ទទួល</b>៖
 										</div>
@@ -151,11 +202,17 @@ onBeforeMount(async () => {
 							</v-col>
 						</v-row>
 					</div>
-
-					<div class="d-none d-print-block" style="position: fixed; bottom: 0; left: 0; padding-top: 5px">
+					
+					<div
+						class="d-none d-print-block"
+						style="position: fixed; bottom: 0; left: 0; padding-top: 5px"
+					>
 						X {{ details?.length }} គ្រឿង
 					</div>
-					<div class="text-center d-none d-print-block" style="position: fixed; bottom: 0; right: 0">
+					<div
+						class="text-center d-none d-print-block"
+						style="position: fixed; bottom: 0; right: 0"
+					>
 						លេខពុម្ភ៖ &nbsp;
 						<b class="text-indigo-darken-4">{{ item.remark }}</b>
 						&nbsp;({{ item.materialCode }}-{{ item.netLevel }}%)
@@ -189,7 +246,7 @@ table, th, td {
 	border-collapse: collapse;
 	@media print {
 		font-size: 10px;
-
+		
 	}
 }
 

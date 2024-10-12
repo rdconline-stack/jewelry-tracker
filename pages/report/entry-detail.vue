@@ -19,6 +19,7 @@ const filter = ref<any>(
 		search: null,
 		entryCategoryIds: null,
 		jewellerIds: [],
+		isNet: false,
 	}
 );
 
@@ -214,7 +215,15 @@ onMounted(() => {
 	<client-only>
 		<teleport to="#report-detail">
 			<div class="d-flex flex-row ga-1 align-center">
-				
+				<v-checkbox
+					v-model="filter.isNet"
+					@update:model-value="refresh"
+					label="24K"
+					class="ma-0 pa-0 font-weight-bold"
+					color="indigo"
+					density="comfortable"
+					hide-details
+				></v-checkbox>
 				<v-responsive
 					min-width="200"
 				>

@@ -28,6 +28,16 @@ export default defineNuxtPlugin((nuxtApp) => {
                 defaultTheme
             }
         },
+        defaults: {
+            VCard: {
+                elevation: 0,
+                border: false
+            },
+            VTextField: {
+                density: 'comfortable',
+                variant: 'outlined'
+            }
+        },
         icons: {
             defaultSet: 'mdi',
             aliases: {

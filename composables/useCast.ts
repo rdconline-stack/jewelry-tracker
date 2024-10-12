@@ -1,7 +1,77 @@
-import type { WaxSubmit, AcceptItem} from "~/types/cast";
+import type {AcceptItem, WaxSubmit} from "~/types/cast";
 import type {PaginatedData} from "~/types/pagination";
 
+const productStatues = [
+    'CANCELLED',
+    'CLEANING',
+    'WAX_CLEANING',
+    'PRINTING',
+    'CASTING',
+    'ASSEMBLY',
+    'MERGED',
+    'BROKEN',
+    'WAX_PREPARING',
+    'DESIGNING',
+    'FINISHED'
+]
+
 export const useCast = () => {
+
+    const productStep = () => {
+        const map = useState<any>('ProductionStepMap', () => {
+            return {}
+        })
+        const steps = [
+            {
+                icon: 'mdi-delete-forever',
+                value: 'CANCELLED'
+            },
+            {
+                icon: 'mdi-waves-arrow-up',
+                value: 'CLEANING'
+            },
+            {
+                icon: 'mdi-broom',
+                value: 'WAX_CLEANING'
+            },
+            {
+                icon: 'mdi-printer-3d-nozzle-outline',
+                value: 'PRINTING'
+            },
+            {
+                icon: 'mdi-fireplace',
+                value: 'CASTING'
+            },
+            {
+                icon: 'mdi-merge',
+                value: 'ASSEMBLY'
+            },
+            {
+                icon: 'mdi-checkbox-marked-circle-plus-outline',
+                value: 'MERGED'
+            },
+            {
+                icon: 'mdi-alert-rhombus',
+                value: 'BROKEN'
+            },
+            {
+                icon: '',
+                value: 'WAX_PREPARING'
+            },
+            {
+                icon: 'mdi-countertop',
+                value: 'DESIGNING'
+            },
+            {
+                icon: 'mdi-check-decagram-outline',
+                value: 'FINISHED'
+            }
+        ];
+        steps.forEach(s => {
+            map.value[s.value] = s
+        })
+        return steps;
+    }
     const listCast = async (filter: any): Promise<PaginatedData<any>> => {
         return await useAuthFetch<PaginatedData<any>>('/api/cast/list', {key: 'cast', params: filter});
     }
@@ -32,11 +102,19 @@ export const useCast = () => {
     const upsertRemnant = async (body: any) => {
         return await useAuthFetch<any>('/api/cast/remnant_upsert', {body, method: 'put'});
     }
-    const listDetail = async (filter: any):Promise<PaginatedData<any>> => {
+    const listDetail = async (filter: any): Promise<PaginatedData<any>> => {
         return await useAuthFetch<PaginatedData<any>>('/api/cast/detail', {key: 'cast', params: filter});
     }
     const findById = async (castId: number) => {
         return await useAuthFetch<any[]>('/api/cast/find_by_cast_id', {
+            key: 'cast_detail_by_cast_id',
+            params: {
+                castId
+            }
+        });
+    }
+    const trackDetailById = async (castId: number) => {
+        return await useAuthFetch<any[]>('/api/cast/track_detail_by_cast_id', {
             key: 'cast_detail_by_cast_id',
             params: {
                 castId
@@ -59,13 +137,13 @@ export const useCast = () => {
         return await useAuthFetch<any>('/api/cast/upsert_detail', {body, method: 'put'});
     }
     const deleteCast = async (id: number) => {
-        return await useAuthFetch<any>('/api/cast/delete', {body:{id}, method: 'patch'});
+        return await useAuthFetch<any>('/api/cast/delete', {body: {id}, method: 'patch'});
     }
     const backward = async (id: number) => {
-        return await useAuthFetch<any>('/api/cast/backward', {body:{id}, method: 'patch'});
+        return await useAuthFetch<any>('/api/cast/backward', {body: {id}, method: 'patch'});
     }
     const backwardDetail = async (id: number) => {
-        return await useAuthFetch<any>('/api/cast/detail_backward', {body:{id}, method: 'patch'});
+        return await useAuthFetch<any>('/api/cast/detail_backward', {body: {id}, method: 'patch'});
     }
     const modifyWeightDebris = async (body: any) => {
         return await useAuthFetch<any>('/api/cast/modify_weight_debris', {body, method: 'patch'});
@@ -81,6 +159,7 @@ export const useCast = () => {
         listRemnantById,
         listDetail,
         findById,
+        trackDetailById,
         acceptCast,
         deleteCast,
         backward,
@@ -90,6 +169,7 @@ export const useCast = () => {
         closableCast,
         modifyWeightDebris,
         upsertDetail,
-        edit
+        edit,
+        productStep
     })
 }

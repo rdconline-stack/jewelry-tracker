@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import {statuesWax} from '~/types/utilities-filter';
 import {useDebounceFn} from "@vueuse/core";
 
@@ -13,6 +16,7 @@ const filter = ref<any>({
 	remark: null,
 	materialCode: null,
 	netLevel: null,
+	isJewelryFinished: false,
 	search: null,
 })
 const filterState = useState('filterCasting');
@@ -38,11 +42,16 @@ useAsyncData('materials', async () => await useMaterial().list());
 useAsyncData('staffs', async () => await useStaff().list());
 useAsyncData('customers', async () => await useCustomer().list());
 useAsyncData('groups', async () => await useCustomer().groupList());
+
+
 </script>
 
 <template>
 	<div class="px-3 d-flex flex-row ga-3 align-center">
-		<v-responsive min-width="80" max-width="105">
+		<v-responsive
+			min-width="80"
+			max-width="105"
+		>
 			<v-checkbox
 				hide-details
 				v-model="filter.isClosed"
@@ -58,7 +67,27 @@ useAsyncData('groups', async () => await useCustomer().groupList());
 				</template>
 			</v-checkbox>
 		</v-responsive>
-		<v-responsive max-width="220" class="py-3">
+		<v-responsive
+			min-width="80"
+			max-width="180"
+		>
+			<v-checkbox
+				hide-details
+				v-model="filter.isJewelryFinished"
+				color="indigo-accent-4"
+				:class="{'text-indigo-accent-4 font-weight-bold': filter.isJewelryFinished}"
+				@update:model-value="search"
+			>
+				<template #label>
+					<span>{{ $t('jw') + $t('finished') }}</span>
+					<v-icon icon="mdi-progress-check"/>
+				</template>
+			</v-checkbox>
+		</v-responsive>
+		<v-responsive
+			max-width="220"
+			class="py-3"
+		>
 			<v-select
 				prepend-inner-icon="mdi-file-tree"
 				variant="outlined"
@@ -71,7 +100,10 @@ useAsyncData('groups', async () => await useCustomer().groupList());
 				@update:model-value="search"
 			>
 				<template #selection="{item}">
-					<v-chip variant="text" :color="item.raw.color">
+					<v-chip
+						variant="text"
+						:color="item.raw.color"
+					>
 						<template #prepend>
 							<v-icon
 								class="px-2"
@@ -84,7 +116,11 @@ useAsyncData('groups', async () => await useCustomer().groupList());
 					</v-chip>
 				</template>
 				<template #item="{item, props}">
-					<v-list-item v-bind="props" variant="text" :class="`text-${item.raw.color}`">
+					<v-list-item
+						v-bind="props"
+						variant="text"
+						:class="`text-${item.raw.color}`"
+					>
 						<template #prepend>
 							<v-icon
 								:icon="item.raw.icon"
@@ -94,7 +130,10 @@ useAsyncData('groups', async () => await useCustomer().groupList());
 				</template>
 			</v-select>
 		</v-responsive>
-		<v-responsive max-width="325" class="py-3">
+		<v-responsive
+			max-width="325"
+			class="py-3"
+		>
 			<CastUtilRangeDateType
 				@selected="(startDate, endDate, filterDate) => {
 					filter.startDate = startDate;
@@ -108,9 +147,12 @@ useAsyncData('groups', async () => await useCustomer().groupList());
 				}"
 			/>
 		</v-responsive>
-		<v-responsive max-width="120" class="py-3">
+		<v-responsive
+			max-width="120"
+			class="py-3"
+		>
 			<v-text-field
-
+				
 				density="comfortable"
 				:label="$t('castNumber')"
 				type="number"
@@ -120,13 +162,19 @@ useAsyncData('groups', async () => await useCustomer().groupList());
 				@update:model-value="debounceSearch"
 			></v-text-field>
 		</v-responsive>
-		<v-responsive max-width="180" class="py-3">
+		<v-responsive
+			max-width="180"
+			class="py-3"
+		>
 			<UtilMaterialAndNetLevel
 				v-model:material-code="filter.materialCode"
 				v-model:net-level="filter.netLevel"
 			/>
 		</v-responsive>
-		<v-responsive max-width="250" class="py-3">
+		<v-responsive
+			max-width="250"
+			class="py-3"
+		>
 			<v-text-field
 				density="comfortable"
 				:label="$t('search')"
@@ -146,7 +194,7 @@ useAsyncData('groups', async () => await useCustomer().groupList());
 		<v-btn-group
 			divided
 			border
-
+		
 		>
 			<v-btn
 				color="success"
