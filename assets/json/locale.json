@@ -1,5 +1,8 @@
 {
   "en": {
+    "castCreatedAt": "casted at",
+    "jw": "Jw",
+    "completelyFinish": "completely finish",
     "broken": "broken",
     "cancelled": "cancelled",
     "casting": "casting",
@@ -348,6 +351,9 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "castCreatedAt": "ថ្ងៃចាក់ពុម្ភ",
+    "jw": "គ្រឿង",
+    "completelyFinish": "បញ្ចប់រួចរាល់",
     "broken": "ខូច",
     "cancelled": "បានលុប",
     "casting": "កំពុងចាក់ពុម្ភ",

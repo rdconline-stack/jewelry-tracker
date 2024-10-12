@@ -9,6 +9,8 @@ import {CastUtilJwProgressById} from "#components";
 const {params} = useRoute();
 const {back} = useRouter();
 
+const loading = ref(false);
+const isClosed = ref(false);
 const dialog = ref(false);
 const componentType = shallowRef();
 const eventAndProp = shallowRef({
@@ -21,6 +23,12 @@ const {
 	status: detailsStatus,
 	refresh
 } = await useLazyAsyncData('trackDetailById', () => useCast().trackDetailById(Number(params.id)));
+watch(
+	() => detailsStatus.value === 'success',
+	() => {
+		isClosed.value = data.value.summary.isClosed;
+	}
+)
 
 
 const headers = ref<Header[]>([
@@ -54,29 +62,31 @@ const headers = ref<Header[]>([
 		key: 'weightResult',
 		sortable: false,
 		width: 110,
-	},
-	{
-		title: $t('spare'),
-		key: 'weightSpare',
-		align: 'center',
-		sortable: false,
-		width: 20,
-		value: (item: any) => item.parentCode ? '' : item.weightSpare
-	},
-	{
-		title: $t('jeweller'),
-		key: 'weightJeweller',
-		align: 'end',
-		sortable: false,
-		value: (item: any) => item.parentCode ? '' : item.weightJeweller,
 		fixed: true
 	},
+	// {
+	// 	title: $t('spare'),
+	// 	key: 'weightSpare',
+	// 	align: 'center',
+	// 	sortable: false,
+	// 	width: 20,
+	// 	value: (item: any) => item.parentCode ? '' : item.weightSpare
+	// },
+	// {
+	// 	title: $t('jeweller'),
+	// 	key: 'weightJeweller',
+	// 	align: 'end',
+	// 	sortable: false,
+	// 	value: (item: any) => item.parentCode ? '' : item.weightJeweller,
+	// 	fixed: true
+	// },
 	
 	{
 		title: $t('progress'),
 		key: 'productionStep',
 		sortable: false,
-		align: 'center'
+		align: 'center',
+		width: 140
 	},
 	{
 		title: $t('average'),
@@ -118,20 +128,10 @@ const headers = ref<Header[]>([
 	}
 ]);
 
-const summary = ref({
-	actual: 8155,
-	casted: 8155,
-	debris: 0,
-	clean: 8142,
-	shake: 8125,
-	root: 5958,
-	jewelries: 2160,
-	jewelriesCut: 2158,
-	spare: 123,
-	loss: 23,
-	debrisAfterCast: 234,
-	finished: 2008,
-})
+const cellClass = (cell: any) => {
+	return cell.item.parentCode ? {class: `bg-blue-grey-lighten-5`} : ''
+};
+
 
 const assemblyDetail = (item: any) => {
 	componentType.value = CastUtilJwProgressById;
@@ -147,10 +147,20 @@ const assemblyDetail = (item: any) => {
 	}
 	dialog.value = true
 }
-const viewInvoice = (jewelryId: number) => {
-	useUtil().testJson(jewelryId)
-}
 
+const closeEntry = () => {
+	loading.value = true;
+	const res = useCast().closableCast({
+		castId: Number(params.id),
+		photoUrls: null,
+		note: null,
+		isClosed: true
+	});
+	loading.value = false;
+	if (res) {
+		isClosed.value = true;
+	}
+};
 
 </script>
 
@@ -167,8 +177,23 @@ const viewInvoice = (jewelryId: number) => {
 			></v-btn>
 		</template>
 		<template #title>
-			<strong class="font-weight-bold text-indigo">{{ data?.summary.remark }}</strong>
-			<span class="text-body-1"> ({{ data?.summary.entryNumber }})</span>
+			<div
+				class="d-flex flex-row align-center ga-2"
+				v-if="detailsStatus === 'success'"
+			>
+				<strong class="font-weight-bold text-indigo">{{ data?.summary.remark }}</strong>
+				<span class="text-body-1"> ({{ data?.summary.entryNumber }})</span>
+				<span class="text-body-2">{{ $t('castCreatedAt') }}:</span>
+				<b class="text-body-2">
+					<UtilDateView
+						class="font-weight-bold text-h6"
+						:date="data?.summary.progressUpdatedAt"
+						format="DD/MM/YYYY"
+						:show-day="false"
+						:show-time-ago="false"
+					/>
+				</b>
+			</div>
 		</template>
 		<template #append>
 			<v-btn
@@ -192,15 +217,19 @@ const viewInvoice = (jewelryId: number) => {
 			dense
 			no-gutters
 		>
-			<v-col cols="9">
+			<v-col
+				cols="9"
+				class="pa-1 pr-0"
+			>
 				<v-data-table-virtual
 					fixed-header
 					density="compact"
 					hover
-					class="text-body-2 border-e"
+					class="text-body-2 border rounded"
 					:headers
 					:items="data.records"
-					:height="$vuetify.display.height - 160"
+					:height="$vuetify.display.height - 210"
+					:cell-props="cellClass"
 				>
 					<template #top>
 						<div class="pa-4 text-center"><strong class="text-center">គ្រឿងក្នុងពុម្ភ</strong></div>
@@ -285,12 +314,11 @@ const viewInvoice = (jewelryId: number) => {
 							class="d-flex flex-column align-end justify-end ga-2"
 							v-else-if="item.productionStep === 'MERGED'"
 						>
-							<strong>{{ item.weightJeweller }}</strong>
+							<strong>{{ item.weightResult }}</strong>
 						</div>
 						<div v-else>
 						</div>
 					</template>
-					
 					
 					<template #item.pos="{item, value}">
 						<div>
@@ -308,12 +336,46 @@ const viewInvoice = (jewelryId: number) => {
 							</v-hover>
 						</div>
 					</template>
+					
+					<template #bottom>
+						<v-divider/>
+						<div class="pa-2 d-flex flex-row align-center justify-end ga-2 text-subtitle-1">
+							<div>{{ $t('actual') }}: <b>{{ data?.summary.weightActual }}</b></div>
+							,
+							<div>{{ $t('casted') }}: <b>{{ data?.summary.weightResult }}</b></div>
+							,
+							<div>{{ $t('root') }}: <b class="text-purple">{{ data?.summary.weightRoot }}</b></div>
+							,
+							<div>{{ $t('jw') }}:
+								<b class="text-indigo-accent-4">{{ data?.summary.weightJewelryCut }}</b>
+							</div>
+							,
+							<div>{{ $t('loss') + $t('casted') }}:
+								<b class="text-red-accent-2">{{ data?.summary.castWeightLoss }}</b>
+							</div>
+							,
+							<div>{{ $t('loss') + $t('jw') }}:
+								<b class="text-red-accent-2">{{ data?.summary.entryWeightLoss }}</b>
+							</div>
+							,
+							<div>{{ $t('loss') + $t('total') }}:
+								<v-chip
+									size="small"
+									variant="flat"
+									color="red-accent-4"
+									class=" font-weight-bold"
+								>{{ data?.summary.totalWeightLoss }}
+								</v-chip>
+							</div>
+						</div>
+					</template>
+				
 				</v-data-table-virtual>
 			
 			</v-col>
 			<v-col
 				cols="3"
-				class="pa-2"
+				class="pa-1"
 			>
 				<v-card
 					rounded
@@ -525,7 +587,6 @@ const viewInvoice = (jewelryId: number) => {
 										:value-a="data?.summary.weightJewelry"
 										:value-b="data?.summary.weightJewelryCut"
 									/>
-								
 								</div>
 							</v-col>
 						</v-row>
@@ -535,24 +596,24 @@ const viewInvoice = (jewelryId: number) => {
 							<span class="px-3 text-decoration-underline">{{ $t('assemblySetup') }}</span>
 						</div>
 						
-						<v-row
-							dense
-							no-gutters
-							class="ga-2 pa-2"
-							align="center"
-						>
-							<v-col>{{ $t('spare') }}៖</v-col>
-							<v-col cols="5">
-								<v-text-field
-									readonly
-									reverse
-									hide-details
-									:model-value="data?.summary.weightSpare"
-								></v-text-field>
-							</v-col>
-							<v-col cols="4">
-							</v-col>
-						</v-row>
+						<!--						<v-row-->
+						<!--							dense-->
+						<!--							no-gutters-->
+						<!--							class="ga-2 pa-2"-->
+						<!--							align="center"-->
+						<!--						>-->
+						<!--							<v-col>{{ $t('spare') }}៖</v-col>-->
+						<!--							<v-col cols="5">-->
+						<!--								<v-text-field-->
+						<!--									readonly-->
+						<!--									reverse-->
+						<!--									hide-details-->
+						<!--									:model-value="data?.summary.weightSpare"-->
+						<!--								></v-text-field>-->
+						<!--							</v-col>-->
+						<!--							<v-col cols="4">-->
+						<!--							</v-col>-->
+						<!--						</v-row>-->
 						<v-row
 							dense
 							no-gutters
@@ -566,7 +627,7 @@ const viewInvoice = (jewelryId: number) => {
 									reverse
 									hide-details
 									class=" text-error"
-									:model-value="data?.summary.weightLoss"
+									:model-value="data?.summary.entryWeightLoss"
 								></v-text-field>
 							</v-col>
 							<v-col cols="4">
@@ -611,14 +672,33 @@ const viewInvoice = (jewelryId: number) => {
 						</v-row>
 					</v-card-text>
 					<v-card-actions>
-						<v-btn
-							height="48"
-							block
-							variant="tonal"
-							:text="$t('check')"
-							append-icon="$success"
+						<CastPrintClosed
+							:details="data.records"
+							:summary="data.summary"
+							#default="{print}"
 						>
-						</v-btn>
+							
+							<v-btn
+								@click="closeEntry"
+								v-if="!isClosed"
+								:loading
+								height="48"
+								block
+								variant="tonal"
+								:text="$t('close') + $t('entry')"
+								append-icon="$success"
+							></v-btn>
+							<v-btn
+								v-if="isClosed"
+								@click="print"
+								height="48"
+								block
+								variant="flat"
+								:text="$t('print')"
+								append-icon="mdi-printer"
+							>
+							</v-btn>
+						</CastPrintClosed>
 					</v-card-actions>
 				</v-card>
 			</v-col>
