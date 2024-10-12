@@ -1,16 +1,20 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import type {Header} from "~/types/type";
 import type {ListCast} from "~/types/cast";
 import type {GroupAction} from "~/types/action";
 import type {Pagination} from "~/types/pagination";
 import {statuesWax} from "~/types/utilities-filter";
 import {
-	CastActionPrint,
-	UtilAskToDelete,
-	CastFormAccept,
-	CastActionRemnant,
+	CastActionCancelClose,
 	CastActionClose,
-	CastActionCancelClose, CastFormDebris,
+	CastActionPrint,
+	CastActionRemnant,
+	CastFormAccept,
+	CastFormDebris,
+	UtilAskToDelete,
 	UtilTransactionNote
 } from "#components";
 import {calculateDuration} from "../../types/util";
@@ -35,14 +39,14 @@ const headers = ref<Header[]>([
 		title: $t('entryNumber'),
 		key: 'entry',
 		sortable: false,
-
+		
 	},
 	{
 		title: $t('material'),
 		key: 'material',
 		sortable: false,
 		align: 'start',
-		width: 180
+		width: 150
 	},
 	{
 		title: $t('updateDate'),
@@ -110,7 +114,7 @@ const headers = ref<Header[]>([
 		title: $t('jewelry'),
 		key: 'weightJewelry',
 		sortable: false,
-		align: 'center'
+		align: 'end'
 	},
 	{
 		title: $t('remnant'),
@@ -125,6 +129,7 @@ const headers = ref<Header[]>([
 		sortable: false,
 		width: 120
 	},
+	
 	{
 		title: $t('status'),
 		key: 'status',
@@ -138,6 +143,13 @@ const headers = ref<Header[]>([
 		align: 'end',
 		sortable: true,
 		width: 80,
+	},
+	{
+		title: $t('finished'),
+		key: 'finished',
+		align: 'end',
+		sortable: false,
+		width: 120
 	},
 	{
 		title: $t('action'),
@@ -166,7 +178,7 @@ const actions: GroupAction<ListCast>[] = [
 					close: closeDialog
 				}
 			}
-			dialog.value=true
+			dialog.value = true
 		}
 	},
 	{
@@ -263,7 +275,7 @@ const actions: GroupAction<ListCast>[] = [
 		color: 'warning',
 		devOnly: false,
 		icon: 'mdi-arrow-left-thin-circle-outline',
-		title:$t('returnDebris'),
+		title: $t('returnDebris'),
 		onChange(item: ListCast) {
 			componentType.value = CastFormDebris;
 			propAndEvent.value = {
@@ -279,7 +291,7 @@ const actions: GroupAction<ListCast>[] = [
 			dialog.value = true
 		},
 		cover(item: ListCast) {
-		    return !!(item.status === 'wax' || item.status === 'deleted' || item.isClosed)
+			return !!(item.status === 'wax' || item.status === 'deleted' || item.isClosed)
 		},
 	},
 	{
@@ -309,7 +321,7 @@ const actions: GroupAction<ListCast>[] = [
 		icon: '$edit',
 		title: $t('edit') + $t('entry'),
 		cover(item: ListCast) {
-		    return !!(item.status !== 'wax')
+			return !!(item.status !== 'wax')
 		},
 		onChange(item: ListCast) {
 			navigateTo({
@@ -362,7 +374,8 @@ const actions: GroupAction<ListCast>[] = [
 			dialog.value = true
 		}
 	}
-]
+];
+const progress = ref(1)
 
 const statusMap = ref<any>({})
 statuesWax.map((item: any) => {
@@ -437,9 +450,26 @@ const warnDeadlineColor = (count: number) => {
 	}
 	return 'text-indigo'
 }
+
+const progressFinished = (finished: number, total: number) => {
+	return (finished / total) * 100;
+}
+
+const detailById = (id: number) => {
+	navigateTo({
+		name: 'cast-detail-info-id',
+		params: {
+			id: id
+		}
+	})
+}
+
 defineExpose({
 	fetchItem
 });
+onMounted(() => {
+	fetchItem()
+})
 </script>
 
 <template>
@@ -542,21 +572,28 @@ defineExpose({
 			/>
 		</template>
 		<template #item.weightWax="{value,item}">
-			<span class="text-orange-darken-3" v-if="item.status !== 'deleted'">{{ value }}</span>
+			<span
+				class="text-orange-darken-3"
+				v-if="item.status !== 'deleted'"
+			>{{ value }}</span>
 		</template>
 		<template #item.weightEstimate="{value,item}">
-			<span class="text-purple-darken-3" v-if="item.status !== 'deleted'">{{ value }}</span>
+			<span
+				class="text-purple-darken-3"
+				v-if="item.status !== 'deleted'"
+			>{{ value }}</span>
 		</template>
 		<template #item.weightResult="{item}">
 			<div class="d-flex flex-column align-end">
 				<div>{{ item.weightResult }}</div>
 				<div
 					v-if="item.weightActual && item.weightResult"
-					class="font-weight-regular"
-					:class="lostEstimate(item.weightActual, item.weightResult) >= 0 ? 'text-indigo-darken-4' : 'text-error'"
 				>
-					<span>{{ lostEstimate(item.weightActual, item.weightResult) > 0 ? 'លើស ៖ ' : '' }}</span>
-					{{ lostEstimate(item.weightActual, item.weightResult) }}
+					<CastUtilCheckBalance
+						class="text-caption"
+						:value-a="item.weightActual"
+						:value-b="item.weightResult"
+					/>
 				</div>
 			</div>
 		</template>
@@ -564,14 +601,13 @@ defineExpose({
 			<div class="d-flex flex-column align-end">
 				<div>{{ item.weightClean }}</div>
 				<div
-					class="font-weight-regular"
-					:class="lostEstimate(item.weightResult, (item.weightClean + item.weightDebris)) >= 0 ? 'text-indigo-darken-4' : 'text-error'"
-					v-if="item.weightResult && item.weightClean && item.weightDebris"
+					v-if="item.weightResult && item.weightClean || item.weightDebris"
 				>
-					<span>{{
-							lostEstimate(item.weightResult, (item.weightClean + item.weightDebris)) > 0 ? 'លើស ៖ ' : ''
-						}}</span>
-					{{ lostEstimate(item.weightResult, (item.weightClean + item.weightDebris)) }}
+					<CastUtilCheckBalance
+						class="text-caption"
+						:value-a="item.weightResult || 0"
+						:value-b="item.weightClean + item.weightDebris || 0"
+					/>
 				</div>
 			</div>
 		</template>
@@ -580,11 +616,12 @@ defineExpose({
 				<div>{{ item.weightShake }}</div>
 				<div
 					v-if="item.weightClean && item.weightShake"
-					class="font-weight-regular"
-					:class="lostEstimate(item.weightClean, item.weightShake) >= 0 ? 'text-indigo-darken-4' : 'text-error'"
 				>
-					<span>{{ lostEstimate(item.weightClean, item.weightShake) > 0 ? 'លើស ៖ ' : '' }}</span>
-					{{ lostEstimate(item.weightClean, item.weightShake) }}
+					<CastUtilCheckBalance
+						class="text-caption"
+						:value-a="item.weightClean"
+						:value-b="item.weightShake"
+					/>
 				</div>
 			</div>
 		</template>
@@ -592,31 +629,36 @@ defineExpose({
 			<div class="d-flex flex-column align-end">
 				<div>{{ item.weightRoot }}</div>
 				<div
-					v-if="item.weightShake && item.weightRoot &&item.weightJewelry"
-					class="font-weight-regular"
-					:class=" lostEstimate(item.weightShake, (item.weightRoot + item.weightJewelry)) >= 0 ? 'text-indigo-darken-4' : 'text-error'"
+					v-if="item.weightShake && item.weightRoot && item.weightJewelry"
 				>
-					<span>{{
-							lostEstimate(item.weightShake, (item.weightRoot + item.weightJewelry)) > 0 ? 'លើស ៖ ' : ''
-						}}</span>
-					{{ lostEstimate(item.weightShake, (item.weightRoot + item.weightJewelry)) }}
+					<CastUtilCheckBalance
+						class="text-caption"
+						:value-a="item.weightShake"
+						:value-b="item.weightRoot + item.weightJewelry"
+					/>
 				</div>
 			</div>
 		</template>
 		<template #item.weightJewelry="{item}">
-			<div>
-				<v-chip class="text-indigo-darken-3 mb-1">{{ item.weightJewelry || 0 }}</v-chip>
-				<div class="text-caption">
-					{{ lostEstimate(item.weightJewelry || 0, item.weightJewelryCut || 0) > 0 ? 'លើស' : 'បាត់' }}៖
-					{{ Math.abs(lostEstimate(item.weightJewelry || 0, item.weightJewelryCut || 0)) }}
-				</div>
+			<div class="d-flex flex-column align-end">
+				<v-chip class="text-indigo-darken-3 font-weight-bold mb-1">{{ item.weightJewelry || 0 }}</v-chip>
+				<CastUtilCheckBalance
+					class="text-caption"
+					v-if="item.weightJewelry && item.weightJewelryCut"
+					:value-a="item.weightJewelry"
+					:value-b="item.weightJewelryCut"
+				/>
 			</div>
 		</template>
 		<template #item.weightRemnant="{item}">
-			<v-chip class="text-red-darken-3 mb-1">{{ item.weightRemnant }}</v-chip>
-			<div class="text-caption">
-				{{ (item?.weightCutBalance || 0) > 0 ? 'លើស' : 'បាត់' }}៖
-				{{ Math.abs(item?.weightCutBalance || 0) }}
+			<div class="d-flex flex-column align-end">
+				<v-chip class="text-red-darken-3 mb-1">{{ item.weightRemnant }}</v-chip>
+				<div class="text-caption text-end">
+					<CastUtilCheckBalance
+						:value-a="item.weightCutBalance"
+						:value-b="0"
+					/>
+				</div>
 			</div>
 		</template>
 		<template #item.status="{value}">
@@ -636,13 +678,13 @@ defineExpose({
 				]"
 			>
 				<div>{{ calculateDuration(new Date(), new Date(value)).days > 0 ? 'សល់' : 'ហួស' }}:</div>
-
+				
 				<div
 				>
 					<b>{{ Math.abs(calculateDuration(new Date(), new Date(value)).days) }}</b> {{ $t('day') }}
 				</div>
 			</v-chip>
-
+		
 		</template>
 		<template #item.detail="{item}">
 			<v-btn
@@ -664,6 +706,48 @@ defineExpose({
 				</div>
 			</v-sheet>
 		</template>
+		
+		<template #header.finished="{column}">
+			<div class="font-weight-bold text-success">
+				<v-icon icon="$success"/>
+				<strong>{{ column.title }}</strong>
+			</div>
+		</template>
+		<template #item.finished="{item}">
+			<LogicProgressColor
+				v-slot="{color}"
+				:percent="progressFinished(item.totalFinished, item.totalCount)"
+			>
+				<v-hover #default="{props, isHovering}">
+					<v-progress-circular
+						v-if="item.status === 'cut'"
+						@click="detailById(item.id)"
+						v-bind="props"
+						class="cursor-pointer"
+						:rotate="360"
+						:size="70"
+						:width="8"
+						:color="color"
+						:model-value="progressFinished(item.totalFinished, item.totalCount)"
+					>
+						<template #default>
+							<div :class="{'text-decoration-underline' : isHovering}">
+								<span
+									class="font-weight-light"
+								>
+									{{ item.totalFinished }}
+								</span>
+								<span class="text-indigo-darken-1"> / {{
+										item.totalCount
+									}}
+								</span>
+							</div>
+						</template>
+					</v-progress-circular>
+				</v-hover>
+			</LogicProgressColor>
+		</template>
+		
 		<template #item.action="{item}">
 			<UtilGroupAction
 				:item="item"
@@ -682,9 +766,17 @@ defineExpose({
 			v-on="propAndEvent.event"
 		>
 			<template #cast>
-				<div v-if="selectedItem" class="pl-3 d-flex ga-2 flex-row align-center">
-					{{$t('castNumber')}}: <v-chip color="indigo" class="font-weight-bold">{{selectedItem.remark}} </v-chip>
-					<b>{{selectedItem.entryNumber}}</b>
+				<div
+					v-if="selectedItem"
+					class="pl-3 d-flex ga-2 flex-row align-center"
+				>
+					{{ $t('castNumber') }}:
+					<v-chip
+						color="indigo"
+						class="font-weight-bold"
+					>{{ selectedItem.remark }}
+					</v-chip>
+					<b>{{ selectedItem.entryNumber }}</b>
 				</div>
 			</template>
 		</component>

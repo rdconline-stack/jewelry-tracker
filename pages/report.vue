@@ -19,6 +19,17 @@ const reports = ref<any[]>([
 		}
 	},
 	{
+		title: $t('report') + $t('cast'),
+		icon: 'fire',
+		value: 'report-cast',
+		onClicked: () => {
+			
+			navigateTo({
+				name: 'report-cast'
+			})
+		}
+	},
+	{
 		title: $t('report') + $t('jeweller'),
 		icon: 'account-star',
 		value: 'report-staff',
@@ -50,7 +61,7 @@ const reports = ref<any[]>([
 	// 	}
 	// },
 	{
-		title: $t('detail'),
+		title: $t('detail') + $t('action') + $t('jeweller'),
 		icon: 'all-inclusive',
 		value: 'report-entry-detail',
 		onClicked: () => {
