@@ -1,5 +1,8 @@
 {
   "en": {
+    "castHand": "cast hand",
+    "closedCreatedAt": "closed at",
+    "castProgress": "cast progress",
     "castCreatedAt": "casted at",
     "jw": "Jw",
     "completelyFinish": "completely finish",
@@ -351,6 +354,9 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "castHand": "ពុម្ភដៃ",
+    "closedCreatedAt": "ថ្ងៃបិទបញ្ជី",
+    "castProgress": "ដំណើរការពុម្ភ",
     "castCreatedAt": "ថ្ងៃចាក់ពុម្ភ",
     "jw": "គ្រឿង",
     "completelyFinish": "បញ្ចប់រួចរាល់",
