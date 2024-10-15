@@ -171,13 +171,11 @@ onMounted(() => {
 			selected-class="font-weight-bold bg-indigo"
 		>
 			<v-btn
-				append-icon="mdi-format-list-numbered"
-				:text="$t('table')"
+				icon="mdi-format-list-numbered"
 				value="Table"
 			/>
 			<v-btn
-				append-icon="mdi-grid-large"
-				:text="$t('grid')"
+				icon="mdi-grid-large"
 				value="Grid"
 			/>
 		</v-btn-toggle >
@@ -189,7 +187,7 @@ onMounted(() => {
 				variant="elevated"
 				elevation="5"
 				color="success"
-				:text="$t('addJewelryFixType')"
+				:text="$t('add')"
 				@click="addJewelry"
 			></v-btn >
 		</div >

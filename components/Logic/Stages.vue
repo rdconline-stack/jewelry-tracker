@@ -2,7 +2,7 @@
 	setup
 	lang="ts"
 >
-const stages = ['CASTING', 'ASSEMBLY', 'SETTING', 'FINISHING'];
+const stages = ['CASTING', 'ASSEMBLY', 'SETTING', 'FINISHING', 'FINISHED'];
 </script >
 
 <template >
