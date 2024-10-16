@@ -41,7 +41,6 @@ const headers = ref<Header[]>([
 		key: 'date',
 		align: 'center',
 		sortable: false,
-		fixed: true,
 		children: [
 			{
 				title: $t('cast'),
@@ -62,6 +61,38 @@ const headers = ref<Header[]>([
 		]
 	},
 	{
+		title: $t('quantity'),
+		sortable: false,
+		align: 'center',
+		key: 'quantity',
+		children: [
+			{
+				title: $t('broken'),
+				key: 'totalBroken',
+				sortable: false,
+				align: 'center'
+			},
+			{
+				title: $t('cut'),
+				key: 'totalCut',
+				sortable: false,
+				align: 'center'
+			},
+			{
+				title: $t('finished'),
+				key: 'totalFinished',
+				sortable: false,
+				align: 'center'
+			},
+			{
+				title: $t('total'),
+				key: 'totalCount',
+				sortable: false,
+				align: 'center'
+			}
+		]
+	},
+	{
 		title: $t('castProgress'),
 		sortable: false,
 		align: 'center',
@@ -73,6 +104,7 @@ const headers = ref<Header[]>([
 				sortable: false,
 				align: 'center',
 				width: 90,
+				value: (item: any) => formatNumber(item.weightWax)
 			},
 			{
 				title: $t('use'),
@@ -80,6 +112,7 @@ const headers = ref<Header[]>([
 				sortable: false,
 				align: 'center',
 				width: 90,
+				value: (item: any) => formatNumber(item.weightActual)
 			},
 			{
 				title: $t('result'),
@@ -87,6 +120,7 @@ const headers = ref<Header[]>([
 				sortable: false,
 				align: 'center',
 				width: 90,
+				value: (item: any) => formatNumber(item.weightResult)
 			},
 			{
 				title: $t('debris'),
@@ -94,6 +128,7 @@ const headers = ref<Header[]>([
 				sortable: false,
 				align: 'center',
 				width: 90,
+				value: (item: any) => formatNumber(item.weightDebris)
 			},
 			{
 				title: $t('clean'),
@@ -101,6 +136,7 @@ const headers = ref<Header[]>([
 				sortable: false,
 				align: 'center',
 				width: 90,
+				value: (item: any) => formatNumber(item.weightClean)
 			},
 			{
 				title: $t('shake'),
@@ -108,6 +144,7 @@ const headers = ref<Header[]>([
 				sortable: false,
 				align: 'center',
 				width: 90,
+				value: (item: any) => formatNumber(item.weightShake)
 			},
 			{
 				title: $t('root'),
@@ -115,6 +152,7 @@ const headers = ref<Header[]>([
 				sortable: false,
 				align: 'center',
 				width: 90,
+				value: (item: any) => formatNumber(item.weightRoot)
 			},
 			{
 				title: $t('jw'),
@@ -122,6 +160,7 @@ const headers = ref<Header[]>([
 				sortable: false,
 				align: 'center',
 				width: 90,
+				value: (item: any) => formatNumber(item.weightJewelry)
 			},
 		],
 	},
@@ -130,7 +169,8 @@ const headers = ref<Header[]>([
 		key: 'weightJewelryCut',
 		align: 'center',
 		sortable: false,
-		width: 180
+		width: 180,
+		value: (item: any) => formatNumber(item.weightJewelryCut)
 	},
 	{
 		title: $t('loss'),
@@ -143,21 +183,24 @@ const headers = ref<Header[]>([
 				key: 'castWeightLoss',
 				align: 'center',
 				sortable: false,
-				width: 100
+				width: 100,
+				value: (item: any) => formatNumber(item.castWeightLoss)
 			},
 			{
 				title: $t('entry'),
 				key: 'entryWeightLoss',
 				align: 'center',
 				sortable: false,
-				width: 100
+				width: 100,
+				value: (item: any) => formatNumber(item.entryWeightLoss)
 			},
 			{
 				title: $t('total'),
 				key: 'totalWeightLoss',
 				align: 'center',
 				sortable: false,
-				width: 100
+				width: 100,
+				value: (item: any) => formatNumber(item.totalWeightLoss)
 			},
 		]
 	},
@@ -184,6 +227,12 @@ const items = ref([
 		weightJewelry: 621,
 		weightJewelryCut: 621,
 		weightMaterialAudit: 0,
+		
+		totalCount: 5,
+		totalBroken: 0,
+		totalCut: 0,
+		totalFinished: 0,
+		
 		
 		castWeightLoss: 0,
 		entryWeightLoss: 0,
@@ -295,11 +344,58 @@ onMounted(() => {
 		</template>
 		<template #header.date={column}>
 			<v-sheet
-				class="fill-height d-flex align-center justify-center ga-2 border-b font-weight-bold"
+				class="fill-height d-flex align-center justify-center ga-2 border-b border-e font-weight-bold"
 			>
 				<v-icon icon="mdi-calendar-sync"/>
 				<span>{{ column.title }}</span>
 			</v-sheet>
+		</template>
+		<template #header.quantity={column}>
+			<v-sheet
+				class="fill-height d-flex align-center justify-center ga-2 border-b border-e font-weight-bold"
+			>
+				<v-icon icon="mdi-counter"/>
+				<span class="font-weight-bold">{{ column.title }}</span>
+			</v-sheet>
+		</template>
+		<template #header.totalBroken="{column}">
+			<span class="text-error">
+				{{ column.title }}
+			</span>
+		</template>
+		<template #item.totalBroken="{value}">
+			<span class="text-error">
+				{{ value }}
+			</span>
+		</template>
+		
+		<template #header.totalCount="{column}">
+			<div class="d-flex align-center justify-center font-weight-bold border-e fill-height text-indigo px-1">
+				{{ column.title }}
+			</div>
+		</template>
+		<template #item.totalCount="{value}">
+			<div class="d-flex align-center justify-center font-weight-bold border-e fill-height text-indigo">{{
+					value
+				}}
+			</div>
+		</template>
+		<template #header.closedProgressAt={column}>
+			<v-sheet
+				class="fill-height d-flex align-center justify-center ga-2 border-b border-e font-weight-bold"
+			>
+				<span>{{ column.title }}</span>
+			</v-sheet>
+		</template>
+		
+		<template #item.updatedProgressAt="{value}">
+			<div class="text-start font-weight-bold">{{ value }}</div>
+		</template>
+		<template #item.closedProgressAt="{value}">
+			<div
+				class="text-end text-indigo font-weight-bold border-e pr-2 fill-height d-flex align-center"
+			>{{ value }}
+			</div>
 		</template>
 		<template #item.weightJewelry="{value}">
 			{{ value }}
@@ -313,6 +409,7 @@ onMounted(() => {
 				<span>{{ column.title }}</span>
 			</v-sheet>
 		</template>
+		
 		<template #header.weightJewelryCut="{column}">
 			<v-sheet
 				class="fill-height d-flex align-center justify-center ga-2 border-s border-e border-b font-weight-bold"
@@ -341,7 +438,6 @@ onMounted(() => {
 			{{ value }}
 		</template>
 	</v-data-table-server>
-
 </template>
 
 <style scoped>
