@@ -13,8 +13,8 @@ const submit = ref({
 	updatedPhotoUrl: null,
 	photoUrls: null,
 	updatedWeight: null,
-	isFinished: null,
-	isShellWeightUpdate: null,
+	isFinished: true,
+	isShellWeightUpdate: true,
 	note: null,
 });
 const photos = ref([]);
@@ -22,14 +22,26 @@ const onRemovePhoto = (event: string) => {
 	photos.value.splice(photos.value.indexOf(event), 1)
 }
 const loading = ref(false);
-const onSubmit = () => {
+const onSubmit = async () => {
 	// photos.map((ph: any) => ph).join(';'),
 	loading.value = true;
-	
+	const body = {
+		...submit.value,
+		photoUrls: photos.value.join(';')
+	}
+	const res = await useJewelry().setProductionStatus(body);
+	if (res) {
+		emit('close', true);
+	}
+	loading.value = false;
 }
+const weightDiff = computed(() => {
+	return parseInt(submit.value.updatedWeight) - parseInt(props.item.updatedWeight);
+})
 onMounted(() => {
 	submit.value.jewelryCode = props.item.code;
 	submit.value.updatedWeight = props.item.updatedWeight;
+	submit.value.isFinished = (props.item.productionStep != 'FINISHED');
 })
 </script >
 
@@ -103,11 +115,15 @@ onMounted(() => {
 						<v-text-field
 							:label="$t('weightUpdate')"
 							v-model="submit.updatedWeight"
-						></v-text-field >
-						<v-text-field
-							:label="$t('weightShell')"
-							v-model="submit.updatedWeight"
-						></v-text-field >
+						>
+							<template #append>
+								({{ weightDiff }})
+							</template >
+						</v-text-field >
+						<!--						<v-text-field-->
+						<!--							:label="$t('weightShell')"-->
+						<!--							v-model="submit.updatedWeight"-->
+						<!--						></v-text-field >-->
 					</v-sheet >
 					<UtilViewUpload
 						:title="$t('avatar')"
@@ -132,8 +148,14 @@ onMounted(() => {
 		<v-card-actions >
 			<UtilBtnClose @close="emit('close')"/>
 			<v-spacer />
+			<v-checkbox
+				v-model="submit.isFinished"
+				:label="$t('finish')"
+				hide-details
+			/>
 			<UtilBtnSubmit
 				:loading
+				:disabled="!submit.updatedWeight || Math.abs(weightDiff) > 5"
 				@submit="onSubmit"
 			/>
 		</v-card-actions >

@@ -132,9 +132,35 @@ const actions = ref<GroupsAction<any>[]>([
 		title: $t('finished'),
 		color: 'orange',
 		icon: 'mdi-tag-check-outline',
-		show: (item: any) => true,
+		show: (item: any) => {
+			return item.productionStep != 'FINISHED'
+		},
 		disable: (item: any) => {
 			return item.isLocked
+		},
+		onClick: (item: any) => {
+			
+			actionComponent.value = JewelryFormFinish;
+			actionComponentEventProp.value = {
+				event: {
+					close: closeDialog
+				},
+				prop: {
+					item: item
+				}
+			}
+			dialog.value = true
+		}
+	},
+	{
+		title: $t('return'),
+		color: 'orange',
+		icon: 'mdi-tag-check-outline',
+		show: (item: any) => {
+			return item.productionStep == 'FINISHED'
+		},
+		disable: (item: any) => {
+			return item.stockStatus == 'SOLD'
 		},
 		onClick: (item: any) => {
 			
