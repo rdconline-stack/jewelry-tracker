@@ -132,9 +132,35 @@ const actions = ref<GroupsAction<any>[]>([
 		title: $t('finished'),
 		color: 'orange',
 		icon: 'mdi-tag-check-outline',
-		show: (item: any) => true,
+		show: (item: any) => {
+			return item.productionStep != 'FINISHED'
+		},
 		disable: (item: any) => {
 			return item.isLocked
+		},
+		onClick: (item: any) => {
+			
+			actionComponent.value = JewelryFormFinish;
+			actionComponentEventProp.value = {
+				event: {
+					close: closeDialog
+				},
+				prop: {
+					item: item
+				}
+			}
+			dialog.value = true
+		}
+	},
+	{
+		title: $t('return'),
+		color: 'orange',
+		icon: 'mdi-tag-check-outline',
+		show: (item: any) => {
+			return item.productionStep == 'FINISHED'
+		},
+		disable: (item: any) => {
+			return item.stockStatus == 'SOLD'
 		},
 		onClick: (item: any) => {
 			
@@ -171,13 +197,11 @@ onMounted(() => {
 			selected-class="font-weight-bold bg-indigo"
 		>
 			<v-btn
-				append-icon="mdi-format-list-numbered"
-				:text="$t('table')"
+				icon="mdi-format-list-numbered"
 				value="Table"
 			/>
 			<v-btn
-				append-icon="mdi-grid-large"
-				:text="$t('grid')"
+				icon="mdi-grid-large"
 				value="Grid"
 			/>
 		</v-btn-toggle >
@@ -189,7 +213,7 @@ onMounted(() => {
 				variant="elevated"
 				elevation="5"
 				color="success"
-				:text="$t('addJewelryFixType')"
+				:text="$t('add')"
 				@click="addJewelry"
 			></v-btn >
 		</div >

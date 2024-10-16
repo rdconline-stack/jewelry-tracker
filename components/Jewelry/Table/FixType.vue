@@ -167,7 +167,7 @@ onMounted(() => {
 					{{ $t('manufacturing') }}
 				</v-chip >
 				<div >
-					{{ $t(item.manufacturingStage) }}
+					{{ $t(item.manufacturingStage || item.productionStep.toLowerCase()) }}
 					<LogicStageStatus
 						:status="item.manufacturingStageStatus"
 						#="{color, icon}"
@@ -177,6 +177,7 @@ onMounted(() => {
 							:color="color"
 						></v-icon >
 					</LogicStageStatus >
+					<v-chip v-if="item.stockStatus == 'SOLD'">{{ $t('sold') }}</v-chip >
 				</div >
 			</template >
 			
