@@ -23,6 +23,7 @@ const submitData = ref<AcceptItem>({
 	weightShake: null,
 	weightJewelry: null,
 	weightDebris: 0,
+	actualNetLevel: null,
 	note: null,
 	photoUrls: null
 });
@@ -158,32 +159,64 @@ watchEffect(() => {
 							/>
 						</v-btn-toggle >
 					</div >
-					<v-text-field
-						:label="$t('weight') + $t('actual')"
-						variant="outlined"
-						type="number"
-						density="comfortable"
-						hide-spin-buttons
-						ref="focusInput"
-						:readonly="loading"
-						append-inner-icon="mdi-download"
-						:rules="[
+					<v-sheet >
+						<v-text-field
+							:label="$t('weight') + $t('actual')"
+							variant="outlined"
+							type="number"
+							density="comfortable"
+							hide-spin-buttons
+							ref="focusInput"
+							:readonly="loading"
+							append-inner-icon="mdi-download"
+							:rules="[
 							rules.require,
 							rules.cannotSmaller(submitData.weightActual, 1)
 						]"
-						v-model="submitData.weightActual"
-						@focusin="$event.target.select()"
-						@focusout="focusOut"
-					>
-						<template #append>
-							<v-sheet
-								width="80"
-								class="text-body-2 text-end"
-								v-if="submitData.weightEstimate && submitData.weightActual"
-							>{{ submitData.weightActual - submitData.weightEstimate }}
-							</v-sheet >
-						</template >
-					</v-text-field >
+							v-model="submitData.weightActual"
+							@focusin="$event.target.select()"
+							@focusout="focusOut"
+						>
+							<template #append>
+								<v-sheet
+									width="80"
+									class="text-body-2 text-end"
+									v-if="submitData.weightEstimate && submitData.weightActual"
+								>{{ submitData.weightActual - submitData.weightEstimate }}
+								</v-sheet >
+							</template >
+						</v-text-field >
+					
+					</v-sheet >
+					<v-sheet >
+						<v-text-field
+							:label="$t('netLevel')"
+							variant="outlined"
+							type="number"
+							density="comfortable"
+							hide-spin-buttons
+							ref="focusInput"
+							:readonly="loading"
+							append-inner-icon="mdi-percent"
+							:rules="[
+							rules.require,
+							rules.cannotSmaller(submitData.actualNetLevel, 1),
+							rules.cannotBigger(submitData.actualNetLevel, 100)
+						]"
+							v-model="submitData.actualNetLevel"
+							@focusin="$event.target.select()"
+							@focusout="focusOut"
+						>
+							<template #append>
+								<v-sheet
+									width="80"
+									class="text-body-2 text-end"
+									v-if="submitData.actualNetLevel"
+								>{{ formatNumber(submitData.actualNetLevel - item.netLevel) }}
+								</v-sheet >
+							</template >
+						</v-text-field >
+					</v-sheet >
 					<v-sheet class="d-flex ga-1">
 						
 						<v-text-field
