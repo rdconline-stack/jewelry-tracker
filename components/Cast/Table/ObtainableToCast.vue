@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import type {Header} from '~/types/type';
 import {calculateDuration, type IntRange, netLevels} from "~/types/util";
 
@@ -99,7 +102,7 @@ const fetchItem = async () => {
 		serverItems.value = data;
 		const materialObj = serverItems.value?.reduce((obj, currentItem) => {
 			const key = `${currentItem.materialCode}-${currentItem.netLevel}`;
-			if(!obj[key]) {
+			if (!obj[key]) {
 				obj[key] = {
 					material: currentItem.materialCode,
 					netLevel: currentItem.netLevel,
@@ -153,9 +156,9 @@ defineExpose({
 onMounted(async () => {
 	await fetchItem();
 })
-</script>
+</script >
 
-<template>
+<template >
 	<v-data-table-virtual
 		fixed-header
 		width="auto"
@@ -167,7 +170,10 @@ onMounted(async () => {
 	>
 		<template #top>
 			<div class="pa-2 d-flex flex-row align-center ga-2">
-				<v-sheet width="110" class="d-flex flex-row align-center text-error">
+				<v-sheet
+					width="110"
+					class="d-flex flex-row align-center text-error"
+				>
 					<v-checkbox
 						v-model="filter.isParentCode"
 						color="error"
@@ -176,7 +182,7 @@ onMounted(async () => {
 					/>
 					គ្រឿងខ្វះ
 					<v-icon icon="mdi-alert-decagram-outline"/>
-				</v-sheet>
+				</v-sheet >
 				<v-sheet width="220">
 					<v-select
 						prepend-inner-icon="mdi-water-opacity"
@@ -189,8 +195,8 @@ onMounted(async () => {
 						v-model="filter.materialCode"
 						clearable
 						:readonly="loading"
-					></v-select>
-				</v-sheet>
+					></v-select >
+				</v-sheet >
 				<v-sheet width="150">
 					<v-select
 						suffix="%"
@@ -202,8 +208,8 @@ onMounted(async () => {
 						v-model="filter.netLevel"
 						clearable
 						:readonly="loading"
-					></v-select>
-				</v-sheet>
+					></v-select >
+				</v-sheet >
 				<v-text-field
 					:placeholder="$t('search')"
 					variant="outlined"
@@ -221,20 +227,20 @@ onMounted(async () => {
 					@click="clearFilter"
 				/>
 			
-			</div>
-			<v-divider></v-divider>
-		</template>
+			</div >
+			<v-divider ></v-divider >
+		</template >
 		<template #no-data>
 			<UtilEmpty
 				:text="$t('notFound')"
 			/>
-		</template>
+		</template >
 		<template #loading>
-			<v-skeleton-loader type="list-item-three-line@2"></v-skeleton-loader>
-		</template>
+			<v-skeleton-loader type="list-item-three-line@2"></v-skeleton-loader >
+		</template >
 		<template #item.index="{index}">
 			{{ index + 1 }}.
-		</template>
+		</template >
 		<template #item.deadline="{value}">
 			
 			<UtilDateView
@@ -244,13 +250,16 @@ onMounted(async () => {
 				format="DD/MM/YY"
 				:show-day="true"
 			/>
-		</template>
+		</template >
 		<template #item.orderNumber="{item}">
-			<div>{{ item.orderNumber }}</div>
-			<div class="font-weight-bold text-error mt-2" v-if="item.parentCode ">
+			<div >{{ item.orderNumber }}</div >
+			<div
+				class="font-weight-bold text-error mt-2"
+				v-if="item.parentCode "
+			>
 				<v-icon icon="mdi-alert-decagram-outline"/>&nbsp; គ្រឿងខ្វះ
-			</div>
-		</template>
+			</div >
+		</template >
 		<template #item.info="{item}">
 			<UtilJewelryInformation
 				class="my-2"
@@ -261,21 +270,25 @@ onMounted(async () => {
 				:dialog-image="true"
 				:hide-weight="true"
 			/>
-		</template>
+		</template >
 		<template #item.customerId="{value}">
-			<LogicCustomer :id="value" #="{customerName, color,group}">
-				<div>
-					<b :class="`text-${color}`">{{ group }}</b>
-					<span>-{{ customerName }}</span>
-				</div>
-			</LogicCustomer>
-		</template>
+			<LogicCustomer
+				:id="value"
+				#="{customerName, color,group}"
+			>
+				<div >
+					<b :class="`text-${color}`">{{ group }}</b >
+					<span >-{{ customerName }}</span >
+				</div >
+			</LogicCustomer >
+		</template >
 		<template #item.material="{item}">
 			<UtilMaterialView
 				:level="item.netLevel"
 				:code="item.materialCode"
+				:actual-level="item.actualNetLevel"
 			/>
-		</template>
+		</template >
 		<template #item.action="{item}">
 			<v-btn
 				:elevation="disabled(item) ? 0 : 3"
@@ -284,22 +297,25 @@ onMounted(async () => {
 				:text="disabled(item) ? $t('picked') : $t('pick')"
 				@click="selectToUse(item)"
 			/>
-		</template>
+		</template >
 		<template #bottom>
 			<div class="pa-3 d-flex flex-row align-center bg-indigo-lighten-5">
-				<div v-for="total in totalMaterials" class="d-flex flex-row align-center overflow-x-hidden">
+				<div
+					v-for="total in totalMaterials"
+					class="d-flex flex-row align-center overflow-x-hidden"
+				>
 					<UtilMaterialView
 						size="small"
 						:code="total.material"
 						:level="total.netLevel"
 					/>
-					<b>x{{ total.quantity }}</b> &nbsp;|&nbsp;
-				</div>
-			</div>
-		</template>
-	</v-data-table-virtual>
-</template>
+					<b >x{{ total.quantity }}</b > &nbsp;|&nbsp;
+				</div >
+			</div >
+		</template >
+	</v-data-table-virtual >
+</template >
 
 <style scoped>
 
-</style>
+</style >
