@@ -3,7 +3,6 @@
 	lang="ts"
 >
 import type {Header} from "~/types/type";
-import {useDateFormat} from "@vueuse/core";
 
 const route = useRoute();
 const {currentRoute} = useRouter();
@@ -47,16 +46,14 @@ const headers = ref<Header[]>([
 				key: 'updatedProgressAt',
 				sortable: false,
 				align: 'center',
-				value: (item: any) => useDateFormat(item.updatedProgressAt, 'DD/MM/YYYY hh:mm A').value,
-				width: 120
+				width: 130
 			},
 			{
 				title: $t('close'),
 				key: 'closedProgressAt',
 				sortable: false,
 				align: 'center',
-				value: (item: any) => useDateFormat(item.closedProgressAt, 'DD/MM/YYYY hh:mm A').value,
-				width: 120
+				width: 130
 			},
 		]
 	},
@@ -183,7 +180,7 @@ const headers = ref<Header[]>([
 				key: 'castWeightLoss',
 				align: 'center',
 				sortable: false,
-				width: 100,
+				width: 95,
 				value: (item: any) => formatNumber(item.castWeightLoss)
 			},
 			{
@@ -191,7 +188,7 @@ const headers = ref<Header[]>([
 				key: 'entryWeightLoss',
 				align: 'center',
 				sortable: false,
-				width: 100,
+				width: 95,
 				value: (item: any) => formatNumber(item.entryWeightLoss)
 			},
 			{
@@ -199,7 +196,7 @@ const headers = ref<Header[]>([
 				key: 'totalWeightLoss',
 				align: 'center',
 				sortable: false,
-				width: 100,
+				width: 95,
 				value: (item: any) => formatNumber(item.totalWeightLoss)
 			},
 		]
@@ -211,10 +208,10 @@ const headers = ref<Header[]>([
 const items = ref([
 	{
 		index: 1,
-		remark: 12,
+		remark: 11,
 		entryNumber: 'CST242610',
-		materialCode: 'K',
-		netLevel: 70,
+		materialCode: 'S',
+		netLevel: 100,
 		updatedProgressAt: new Date('09-10-2024').toDateString(),
 		closedProgressAt: new Date('09-25-2024').toDateString(),
 		weightWax: 21,
@@ -260,7 +257,65 @@ const items = ref([
 		castWeightLoss: 0,
 		entryWeightLoss: 0,
 		totalWeightLoss: 0,
-	}
+	},
+	{
+		index: 3,
+		remark: 12,
+		entryNumber: 'CST242610',
+		materialCode: 'K',
+		netLevel: 70,
+		updatedProgressAt: new Date('09-10-2024').toDateString(),
+		closedProgressAt: new Date('09-25-2024').toDateString(),
+		weightWax: 21,
+		weightActual: 779,
+		weightResult: 2321,
+		weightDebris: 0,
+		weightClean: 2321,
+		weightShake: 2321,
+		weightRoot: 1700,
+		weightJewelry: 621,
+		weightJewelryCut: 621,
+		weightMaterialAudit: 0,
+		
+		totalCount: 5,
+		totalBroken: 0,
+		totalCut: 0,
+		totalFinished: 0,
+		
+		
+		castWeightLoss: 0,
+		entryWeightLoss: 0,
+		totalWeightLoss: 0,
+	},
+	{
+		index: 4,
+		remark: 13,
+		entryNumber: 'CST242610',
+		materialCode: 'K',
+		netLevel: 70,
+		updatedProgressAt: new Date('09-10-2024').toDateString(),
+		closedProgressAt: new Date('09-25-2024').toDateString(),
+		weightWax: 21,
+		weightActual: 779,
+		weightResult: 2321,
+		weightDebris: 0,
+		weightClean: 2321,
+		weightShake: 2321,
+		weightRoot: 1700,
+		weightJewelry: 621,
+		weightJewelryCut: 621,
+		weightMaterialAudit: 0,
+		
+		totalCount: 5,
+		totalBroken: 0,
+		totalCut: 0,
+		totalFinished: 0,
+		
+		
+		castWeightLoss: 0,
+		entryWeightLoss: 0,
+		totalWeightLoss: 0,
+	},
 ])
 
 const refresh = () => {
@@ -280,6 +335,9 @@ onMounted(() => {
 </script>
 
 <template>
+	<teleport to="#report-cast">
+		<div></div>
+	</teleport>
 	<v-data-table-server
 		hover
 		density="compact"
@@ -306,7 +364,7 @@ onMounted(() => {
 			</div>
 		</template>
 		<template #item.remark="{value}">
-			<div class="d-flex align-center ga-1">
+			<div class="d-flex align-center ga-1 my-1">
 				<v-sheet
 					width="40"
 					height="40"
@@ -389,12 +447,19 @@ onMounted(() => {
 		</template>
 		
 		<template #item.updatedProgressAt="{value}">
-			<div class="text-start font-weight-bold">{{ value }}</div>
+			<UtilDateView
+				:date="value"
+				format="DD/MM/YY"
+			/>
 		</template>
 		<template #item.closedProgressAt="{value}">
 			<div
-				class="text-end text-indigo font-weight-bold border-e pr-2 fill-height d-flex align-center"
-			>{{ value }}
+				class="text-end text-indigo font-weight-bold border-e justify-end fill-height d-flex pr-1 align-center"
+			>
+				<UtilDateView
+					:date="value"
+					format="DD/MM/YY"
+				/>
 			</div>
 		</template>
 		<template #item.weightJewelry="{value}">

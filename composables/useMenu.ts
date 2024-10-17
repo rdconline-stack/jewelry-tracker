@@ -11,6 +11,13 @@ export const useMenu = () => {
                 devOnly: true
             },
             {
+                title: $t('follow') + $t('jw'),
+                icon: 'mdi-finance',
+                link: '/follow',
+                authCheck: 'follow',
+                devOnly: true
+            },
+            {
                 title: $t('gemReport'),
                 icon: 'mdi-ruler-square',
                 link: '/gem_report',

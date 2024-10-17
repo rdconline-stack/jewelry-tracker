@@ -1,5 +1,6 @@
 {
   "en": {
+    "follow": "follow",
     "castHand": "cast hand",
     "closedCreatedAt": "closed at",
     "castProgress": "cast progress",
@@ -354,6 +355,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "follow": "តាមដាន",
     "castHand": "ពុម្ភដៃ",
     "closedCreatedAt": "ថ្ងៃបិទបញ្ជី",
     "castProgress": "ដំណើរការពុម្ភ",
