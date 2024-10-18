@@ -36,6 +36,10 @@ export default defineNuxtPlugin((nuxtApp) => {
             VTextField: {
                 density: 'comfortable',
                 variant: 'outlined'
+            },
+            VSelect: {
+                density: 'comfortable',
+                variant: 'outlined'
             }
         },
         icons: {

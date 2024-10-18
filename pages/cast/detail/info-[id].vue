@@ -148,9 +148,9 @@ const assemblyDetail = (item: any) => {
 	dialog.value = true
 }
 
-const closeEntry = () => {
+const closeEntry = async () => {
 	loading.value = true;
-	const res = useCast().closableCast({
+	const res = await useCast().closableCast({
 		castId: Number(params.id),
 		photoUrls: null,
 		note: null,
@@ -158,14 +158,17 @@ const closeEntry = () => {
 	});
 	loading.value = false;
 	if (res) {
-		isClosed.value = true;
+		await refresh()
 	}
 };
 
 </script>
 
 <template>
-	<v-toolbar density="compact">
+	<v-toolbar
+		density="compact"
+		:color="isClosed ? 'green-lighten-4' : ''"
+	>
 		<template #prepend>
 			<v-btn
 				rounded
@@ -340,22 +343,24 @@ const closeEntry = () => {
 					<template #bottom>
 						<v-divider/>
 						<div class="pa-2 d-flex flex-row align-center justify-end ga-2 text-subtitle-1">
-							<div>{{ $t('actual') }}: <b>{{ data?.summary.weightActual }}</b></div>
+							<div>{{ $t('actual') }}: <b>{{ formatNumber(data?.summary.weightActual) }}</b></div>
 							,
-							<div>{{ $t('casted') }}: <b>{{ data?.summary.weightResult }}</b></div>
+							<div>{{ $t('casted') }}: <b>{{ formatNumber(data?.summary.weightResult) }}</b></div>
 							,
-							<div>{{ $t('root') }}: <b class="text-purple">{{ data?.summary.weightRoot }}</b></div>
+							<div>{{ $t('root') }}: <b class="text-purple">{{
+									formatNumber(data?.summary.weightRoot)
+								}}</b></div>
 							,
 							<div>{{ $t('jw') }}:
-								<b class="text-indigo-accent-4">{{ data?.summary.weightJewelryCut }}</b>
+								<b class="text-indigo-accent-4">{{ formatNumber(data?.summary.weightJewelryCut) }}</b>
 							</div>
 							,
 							<div>{{ $t('loss') + $t('casted') }}:
-								<b class="text-red-accent-2">{{ data?.summary.castWeightLoss }}</b>
+								<b class="text-red-accent-2">{{ formatNumber(data?.summary.castWeightLoss) }}</b>
 							</div>
 							,
 							<div>{{ $t('loss') + $t('jw') }}:
-								<b class="text-red-accent-2">{{ data?.summary.entryWeightLoss }}</b>
+								<b class="text-red-accent-2">{{ formatNumber(data?.summary.entryWeightLoss) }}</b>
 							</div>
 							,
 							<div>{{ $t('loss') + $t('total') }}:
@@ -364,7 +369,7 @@ const closeEntry = () => {
 									variant="flat"
 									color="red-accent-4"
 									class=" font-weight-bold"
-								>{{ data?.summary.totalWeightLoss }}
+								>{{ formatNumber(data?.summary.totalWeightLoss) }}
 								</v-chip>
 							</div>
 						</div>
@@ -672,19 +677,20 @@ const closeEntry = () => {
 						</v-row>
 					</v-card-text>
 					<v-card-actions>
+						
 						<CastPrintClosed
 							:details="data.records"
 							:summary="data.summary"
 							#default="{print}"
 						>
-							
 							<v-btn
-								@click="closeEntry"
 								v-if="!isClosed"
+								@click="closeEntry"
 								:loading
 								height="48"
+								class="font-weight-bold"
 								block
-								variant="tonal"
+								variant="elevated"
 								:text="$t('close') + $t('entry')"
 								append-icon="$success"
 							></v-btn>
@@ -693,7 +699,8 @@ const closeEntry = () => {
 								@click="print"
 								height="48"
 								block
-								variant="flat"
+								color="success"
+								variant="tonal"
 								:text="$t('print')"
 								append-icon="mdi-printer"
 							>

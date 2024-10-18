@@ -279,34 +279,35 @@ onMounted(() => {
 			<div id="report-staff"></div>
 			<div id="report-detail"></div>
 			<div id="report-loss"></div>
-			<div
-				v-if="!(selectedState==='report-loss' || selectedState=== 'report-entry-detail' || selectedState=== 'report-staff')"
-				class="d-flex ga-2"
-			>
-				<v-btn
-					color="primary"
-					variant="elevated"
-					class="font-weight-bold"
-					:text="$t('filter')"
-					prepend-icon="mdi-filter"
-					@click="openDialog"
-				></v-btn>
-				<v-btn
-					variant="tonal"
-					color="error"
-					@click="clearFilter"
-					text="clear filter"
-				>
-				</v-btn>
-				<v-btn
-					class="font-weight-bold"
-					append-icon="mdi-restart"
-					variant="tonal"
-					color="primary"
-					@click="onFilter"
-				>{{ $t('refresh') }}
-				</v-btn>
-			</div>
+			<div id="report-cast"></div>
+			<!--			<div-->
+			<!--				v-if="!(selectedState==='report-loss' || selectedState=== 'report-entry-detail' || selectedState=== 'report-staff')"-->
+			<!--				class="d-flex ga-2"-->
+			<!--			>-->
+			<!--				<v-btn-->
+			<!--					color="primary"-->
+			<!--					variant="elevated"-->
+			<!--					class="font-weight-bold"-->
+			<!--					:text="$t('filter')"-->
+			<!--					prepend-icon="mdi-filter"-->
+			<!--					@click="openDialog"-->
+			<!--				></v-btn>-->
+			<!--				<v-btn-->
+			<!--					variant="tonal"-->
+			<!--					color="error"-->
+			<!--					@click="clearFilter"-->
+			<!--					text="clear filter"-->
+			<!--				>-->
+			<!--				</v-btn>-->
+			<!--				<v-btn-->
+			<!--					class="font-weight-bold"-->
+			<!--					append-icon="mdi-restart"-->
+			<!--					variant="tonal"-->
+			<!--					color="primary"-->
+			<!--					@click="onFilter"-->
+			<!--				>{{ $t('refresh') }}-->
+			<!--				</v-btn>-->
+			<!--			</div>-->
 		</div>
 	</div>
 	<v-divider></v-divider>
