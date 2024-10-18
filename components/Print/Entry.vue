@@ -27,7 +27,7 @@ const stoneNotes = ref<any[]>([]);
 const stoneComputed = computed(() => stoneNotes.value.filter(e => e.jewelryId === null));
 const shapeMap = useState<any>('shapeMap');
 const variant = ref<string>('detail');
-const previewState = computed(() => prop.item.status === 'closable' || prop.item.status === 'closed')
+const previewState = computed(() => detail.value?.status === 'closable' || detail.value?.status === 'closed')
 const fetchEntryDetails = async () => {
 	loading.value.detail = true;
 	details.value = await useEntry().detail({
@@ -91,12 +91,16 @@ onMounted(() => {
 					<!--<editor-fold desc="Header">-->
 					<div class="d-flex flex-row justify-space-between text-caption">
 						<div class="d-flex flex-column  align-content-start ">
-							<div ><span >Nº៖</span > <b >{{ item.entryNumber }}</b ></div >
-							<div >{{ useDateFormat(item.createdAt, 'DD/MM/YYYY hh:mm a').value }}</div >
+							<div >
+								<span >Nº៖</span >
+								<b >{{ detail?.entryNumber }}</b >
+								<b v-if="detail?.status != 'in_progress'"> ({{ $t(detail?.status) }})</b >
+							</div >
+							<div >{{ useDateFormat(detail?.createdAt, 'DD/MM/YYYY hh:mm a').value }}</div >
 							<div >{{ useDateFormat(new Date(), 'DD/MM/YYYY hh:mm a').value }} (PRINTED)</div >
 							<div >
-								<span >បង្កើតដោយ៖</span > <b >{{ item.createdByProfile.firstname }} {{
-									item.createdByProfile.lastname
+								<span >បង្កើតដោយ៖</span > <b >{{ detail?.createdByProfile?.firstname }} {{
+									detail?.createdByProfile?.lastname
 															  }}</b >
 							</div >
 						</div >
@@ -106,21 +110,21 @@ onMounted(() => {
 						>
 							<div class="flex-row w-100 d-flex justify-space-between">
 								<div >កញ្ចប់៖</div >
-								<div >{{ formatNumber(item.weightInit) }}</div >
+								<div >{{ formatNumber(detail?.weightInit) }}</div >
 							</div >
 							<div class="flex-row w-100 d-flex justify-space-between">
 								<div >នៅជាង៖</div >
-								<div class="font-weight-bold">{{ formatNumber(item.weightJeweller) }}</div >
+								<div class="font-weight-bold">{{ formatNumber(detail?.weightJeweller) }}</div >
 							</div >
 							<div class="flex-row w-100 d-flex justify-space-between">
 								<div >នៅសល់៖</div >
-								<div class="font-weight-bold">{{ formatNumber(item.weightSpare) }}</div >
+								<div class="font-weight-bold">{{ formatNumber(detail?.weightSpare) }}</div >
 							</div >
 							<div class="flex-row w-100 d-flex justify-space-between">
 								<div >ជាង៖</div >
 								<div class="d-flex flex-column align-end">
 									<div
-										v-for="jewellerId in item.jewellerIds"
+										v-for="jewellerId in (detail?.jewellerIds || [])"
 										:key="jewellerId"
 									>
 										<LogicStaff
@@ -138,7 +142,7 @@ onMounted(() => {
 					
 					<h3 class="text-capitalize text-center">
 						<LogicEntryCategory
-							:id="item?.categoryId"
+							:id="detail?.categoryId"
 							#="{title}"
 						>
 							{{ title }}
@@ -254,7 +258,7 @@ onMounted(() => {
 										<template v-if="previewState">
 											<div
 												
-												v-for="jw in item.jewellerIds"
+												v-for="jw in (item.jewellerIds || [])"
 											>
 												<LogicStaff
 													:id="jw"
