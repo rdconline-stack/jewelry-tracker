@@ -15,7 +15,7 @@ export const useMenu = () => {
                 icon: 'mdi-finance',
                 link: '/follow',
                 authCheck: 'follow',
-                devOnly: true
+                devOnly: false
             },
             {
                 title: $t('gemReport'),
