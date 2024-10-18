@@ -107,8 +107,8 @@ export const useJewelry = () => {
     const listObtainableToCast = async (filter: any) => {
         return await useAuthFetch('/api/jewelry/available_for_casting', {key: 'availableForCasting', params: filter});
     };
-    const unfinished = async () => {
-        return await useAuthFetch('/api/jewelry/unfinished', {key: 'unfinishedJewellery'});
+    const unfinished = async (filter: any) => {
+        return await useAuthFetch('/api/jewelry/unfinished', {key: 'unfinishedJewellery', params: filter});
     }
     const list = async (filter: any): Promise<PaginatedData<any>> => {
         // @ts-ignore
