@@ -10,6 +10,7 @@ export type Header = {
     align?: 'start' | 'center' | 'end';
     sortable?: boolean;
     fixed?: boolean;
+    filter?: () => any;
     children?: Header[],
 }
 

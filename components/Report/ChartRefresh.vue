@@ -3,19 +3,18 @@
 	lang="ts"
 >
 // this package is a must
-import Chart from "chart.js/auto";
 import {
-	Chart as ChartJS,
-	Title,
-	Tooltip,
-	Legend,
 	BarElement,
 	CategoryScale,
-	LinearScale,
-	RadialLinearScale,
-	PointElement,
+	Chart as ChartJS,
 	Filler,
-	LineElement
+	Legend,
+	LinearScale,
+	LineElement,
+	PointElement,
+	RadialLinearScale,
+	Title,
+	Tooltip
 } from 'chart.js'
 
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, RadialLinearScale, PointElement, Filler, LineElement)
@@ -30,9 +29,9 @@ withDefaults(defineProps<{
 	height: 400,
 	loading: false,
 });
-</script >
+</script>
 
-<template >
+<template>
 	<v-card
 		elevation="0"
 		class="pa-5 border"
@@ -43,7 +42,7 @@ withDefaults(defineProps<{
 			:class="headerClass"
 		>
 			<slot name="header-left"/>
-			<v-spacer ></v-spacer >
+			<v-spacer></v-spacer>
 			<slot name="header-right"/>
 			<v-btn
 				style="position: absolute; right: 0; top: 0;"
@@ -51,17 +50,17 @@ withDefaults(defineProps<{
 				variant="text"
 				:loading="loading"
 				@click="$emit('onRefresh')"
-			></v-btn >
-		</v-card-title >
+			></v-btn>
+		</v-card-title>
 		<v-sheet
 			:height="height"
 			class="px-2"
 		>
-			<slot />
-		</v-sheet >
-	</v-card >
-</template >
+			<slot/>
+		</v-sheet>
+	</v-card>
+</template>
 
 <style scoped>
 
-</style >
+</style>
