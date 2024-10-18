@@ -214,6 +214,11 @@ const print = () => {
 							align="center"
 							class="font-weight-bold"
 						>
+							<div
+								v-if="detail.status === 'broken'"
+								class="text-red"
+							>{{ $t(detail.status) }}
+							</div>
 							{{ detail.weightResult }}
 						</td>
 						<td align="center">
@@ -236,80 +241,6 @@ const print = () => {
 					</tr>
 				</table>
 			</div>
-			<!--			<v-sheet class="d-flex flex-grow-1 align-content-start flex-wrap ga-1 w-100 pt-1">-->
-			<!--				<v-card-->
-			<!--					v-for="(detail, index) in details"-->
-			<!--					:key="detail.id"-->
-			<!--					border-->
-			<!--					density="compact"-->
-			<!--					elevation="0"-->
-			<!--					class="flex-1-1  d-flex flex-column justify-space-between rounded pa-1"-->
-			<!--					id="break_page"-->
-			<!--				>-->
-			<!--					<v-row-->
-			<!--						dense-->
-			<!--						no-gutters-->
-			<!--						justify="space-between"-->
-			<!--					>-->
-			<!--						<v-col cols="8">-->
-			<!--							<v-sheet-->
-			<!--								class="font-weight-bold font-11 w-100"-->
-			<!--							>-->
-			<!--								{{ index + 1 }}.-->
-			<!--								{{ detail.jewelryCode }}-->
-			<!--							</v-sheet>-->
-			<!--							<div class="d-flex flex-row justify-space-between align-center">-->
-			<!--								ទំហំ៖-->
-			<!--								{{ detail.grade }} - {{ detail.size }}-->
-			<!--								<v-spacer/>-->
-			<!--								<span-->
-			<!--									class="text-error ml-2"-->
-			<!--									v-if="detail.parentCode"-->
-			<!--								>(គ្រឿងខ្វះ)</span>-->
-			<!--							</div>-->
-			<!--							<LogicCustomer-->
-			<!--								:id="detail.customerId"-->
-			<!--								#="{group, customerName}"-->
-			<!--							>-->
-			<!--								<div>{{ group }} - {{ customerName }}</div>-->
-			<!--							</LogicCustomer>-->
-			<!--						-->
-			<!--						</v-col>-->
-			<!--						<v-col cols="4">-->
-			<!--							<img-->
-			<!--								:src="useImageUrl(detail.avatarUrl, 200, '')"-->
-			<!--								:width="80"-->
-			<!--								:height="65"-->
-			<!--							/>-->
-			<!--						</v-col>-->
-			<!--					</v-row>-->
-			<!--					<v-row-->
-			<!--						dense-->
-			<!--						no-gutters-->
-			<!--					>-->
-			<!--						<v-col cols="8">-->
-			<!--							<div>-->
-			<!--								<span>កាត់រួច៖</span>-->
-			<!--								<b class="px-2 text-indigo-accent-4">{{ detail.weightResult }}</b>-->
-			<!--							</div>-->
-			<!--							<div>-->
-			<!--								<span>កំទេច៖</span>-->
-			<!--								<span class="px-2">{{ detail.weightRemainingMaterialAudit }}</span>-->
-			<!--								<span>បាត់៖</span>-->
-			<!--								<span class="px-2">{{ detail.weightLoss }}</span>-->
-			<!--							</div>-->
-			<!--							<div class="my-1"><span>ទទួល:</span>៖{{ detail.lastJewelryUpdatedWeight }}</div>-->
-			<!--						</v-col>-->
-			<!--						<v-col cols="4">-->
-			<!--							<div class="text-end font-weight-normal text-error font-11">-->
-			<!--								{{ useDateFormat(detail.deadline, 'DD/MM/YYYY').value }}-->
-			<!--							</div>-->
-			<!--						</v-col>-->
-			<!--					</v-row>-->
-			<!--				</v-card>-->
-			<!--			-->
-			<!--			-->
-			<!--			</v-sheet>-->
 			
 			<div
 				class="mt-1"
@@ -331,40 +262,40 @@ const print = () => {
 							{{ summary.weightActual }}
 						</td>
 						<td align="center">
-							{{ summary.weightResult }}
+							{{ formatNumber(summary.weightResult) }}
 						</td>
 						<td
 							align="center"
 							width="60"
 						>
-							{{ summary.weightRoot }}
+							{{ formatNumber(summary.weightRoot) }}
 						</td>
 						<td
 							align="center"
 							width="70"
 						>
-							{{ summary.weightJewelryCut }}
+							{{ formatNumber(summary.weightJewelryCut) }}
 						</td>
 						<td
 							align="center"
 							width="70"
 							class="text-error"
 						>
-							{{ summary.castWeightLoss }}
+							{{ formatNumber(summary.castWeightLoss) }}
 						</td>
 						<td
 							class="text-error"
 							align="center"
 							width="70"
 						>
-							{{ summary.entryWeightLoss }}
+							{{ formatNumber(summary.entryWeightLoss) }}
 						</td>
 						<td
 							class="text-error font-weight-bold"
 							align="center"
 							width="70"
 						>
-							{{ summary.totalWeightLoss }}
+							{{ formatNumber(summary.totalWeightLoss) }}
 						</td>
 					</tr>
 				</table>

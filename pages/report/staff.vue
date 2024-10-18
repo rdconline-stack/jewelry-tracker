@@ -7,6 +7,7 @@ import type {Header} from "~/types/type";
 const entryCategoryList = await useEntryCategory().list();
 
 const headers: Header[] = [
+	
 	{
 		title: $t('jeweller'),
 		key: 'jewellerId',
@@ -181,8 +182,9 @@ const clearPosition = () => {
 				</v-sheet>
 			</div>
 		</template>
-		<template #item.jewellerId="{value, item}">
-			<div class="d-flex flex-row align-center justify-space-around my-2">
+		<template #item.jewellerId="{value, item, index}">
+			<div class="d-flex flex-row ga-1 align-center justify-space-around my-2">
+				<div>{{ index + 1 }}.</div>
 				<div>
 					<LogicStaff
 						v-if="value"
