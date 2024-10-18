@@ -14,7 +14,7 @@ export const useMenu = () => {
                 title: $t('follow') + $t('jw'),
                 icon: 'mdi-finance',
                 link: '/follow',
-                authCheck: 'follow',
+                authCheck: 'menu_pre_order_detail',
                 devOnly: false
             },
             {
