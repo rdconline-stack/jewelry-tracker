@@ -5,12 +5,15 @@
 
 import type {Header} from "~/types/type";
 
-const search = ref('')
+const search = ref('');
+
+const stageMap = useState<any>('StageJewelryMap');
 
 const currentPage = ref(1);
 const itemPerPage = ref(25);
 const filter = ref({
-	stages: null,
+	createdBy: null,
+	stages: [],
 	groupId: null,
 	customerId: null,
 	search: null,
@@ -53,60 +56,131 @@ const headers = ref<Header[]>([
 		title: $t('deadline'),
 		key: 'deadline',
 		sortable: false,
-		width: 220
+		width: 160
 	},
 	{
-		title: $t('current') + $t('stage'),
+		title: $t('createdBy'),
+		key: 'createdByProfile',
+		width: 180,
+		sortable: false,
+		align: 'start'
+	},
+	// {
+	// 	title: $t('createdAt'),
+	// 	key: 'createdAt',
+	// 	sortable: false,
+	// 	align: 'end',
+	// 	width: 180
+	// },
+	{
+		title: $t('currentWork'),
 		key: 'stage',
 		sortable: false,
-		align: 'center'
+		align: 'center',
+		width: 220
 	},
 	{
 		title: $t('status'),
 		key: 'stageStatus',
 		sortable: false,
-		width: 200
 	},
 	{
 		title: $t('updatedAt'),
 		key: 'updatedAt',
 		sortable: false,
-		width: 200
+		width: 180
 	},
 	{
 		title: $t('updatedBy'),
 		key: 'updatedByProfile',
-		width: 200,
+		width: 180,
 		sortable: false,
 		align: 'end'
-	},
+	}
 ])
 
 
-const {data, status} = await useLazyAsyncData('unfinishedJw', () => useJewelry().unfinished());
+const {data, status, refresh} = await useLazyAsyncData('unfinishedJw', () => useJewelry().unfinished());
+
+const itemsComputed = computed(() => {
+	let items = data.value.records;
+	if (status.value === 'success') {
+		if (filter.value.stages && filter.value.stages.length > 0) {
+			items = items.filter(item => filter.value.stages.includes(item.stage))
+		}
+		if (filter.value.groupId) {
+			items = items.filter(item => item.customerGroup.includes(filter.value.groupId))
+		}
+		if (filter.value.customerId) {
+			items = items.filter(item => item.customerId === filter.value.customerId);
+		}
+		if (filter.value.createdBy) {
+			items = items.filter(item => item.createdBy === filter.value.createdBy);
+		}
+		if (filter.value.search) {
+			items = items.filter(item => item.jewelryCode.toLowerCase().includes(String(filter.value.search).toLowerCase()));
+		}
+		return items;
+	} else {
+		return [];
+	}
+})
 
 onMounted(() => {
 	useJewelry().stages();
+	useJewelry().currenStatus()
 })
 
 </script>
 
 <template>
 	<div
-		class="text-center pt-3"
 		v-if="status==='pending'"
+		class="pt-5 text-center"
 	>
-		Loading data!
-	</div>
-	
-	<div
-		class="text-center pt-3"
-		v-if="status==='error'"
-	>
-		Error data!
+		Loading data!!
 	</div>
 	<div v-if="status === 'success'">
 		<div class="d-flex flex-row justify-start align-center ga-2 px-3">
+			<v-responsive
+				inline
+				min-width="200"
+				class="py-3"
+			>
+				<LogicUser
+					:user-ids="data?.summary.createdBys"
+					#default="{filteredUsers}"
+				>
+					<v-select
+						:label="$t('createdBy')"
+						:items="filteredUsers"
+						item-value="id"
+						hide-details
+						clearable
+						prepend-inner-icon="mdi-account"
+						chips
+						v-model="filter.createdBy"
+					>
+						<template #chip="{props, item}">
+							<v-chip
+								class="font-weight-bold"
+								v-bind="props"
+							>
+								{{ item.raw.profile.firstname }} {{ item.raw.profile.lastname }}
+							</v-chip>
+						</template>
+						<template #item="{props, item}">
+							<v-list-item
+								v-bind="props"
+							>
+								<template #title>
+									{{ item.raw.profile.firstname }} {{ item.raw.profile.lastname }}
+								</template>
+							</v-list-item>
+						</template>
+					</v-select>
+				</LogicUser>
+			</v-responsive>
 			<v-responsive
 				inline
 				min-width="230"
@@ -117,9 +191,29 @@ onMounted(() => {
 					:items="data?.summary.stages"
 					hide-details
 					clearable
+					chips
 					multiple
 					v-model="filter.stages"
-				/>
+				>
+					<template #chip="{props, item}">
+						<v-chip
+							class="font-weight-bold"
+							v-bind="props"
+							:color="stageMap[item.value].color"
+							:text="$t(stageMap[item.value].title)"
+							:append-icon="stageMap[item.value].icon"
+						>
+						</v-chip>
+					</template>
+					<template #item="{props,item}">
+						<v-list-item
+							v-bind="props"
+							:base-color="stageMap[item.value].color"
+							:append-icon="stageMap[item.value].icon"
+							:title="$t(stageMap[item.value].title)"
+						></v-list-item>
+					</template>
+				</v-select>
 			</v-responsive>
 			<v-responsive
 				max-width="230"
@@ -183,8 +277,13 @@ onMounted(() => {
 				/>
 			</v-responsive>
 			<v-btn
+				variant="tonal"
+				color="error"
+				rounded
+				text="refresh"
 				:loading="status === 'pending'"
-				icon="$search"
+				append-icon="mdi-restart"
+				@click="refresh"
 			/>
 		</div>
 		<v-divider/>
@@ -193,10 +292,9 @@ onMounted(() => {
 			v-model:page="currentPage"
 			:items-per-page="25"
 			:headers
-			:items="data.records"
+			:items="itemsComputed"
 			:height="$vuetify.display.height - 184"
 			:items-per-page-text="$t('itemsPerPageText')"
-			:search="search"
 			hover
 			fixed-footer
 			fixed-header
@@ -269,18 +367,37 @@ onMounted(() => {
 					:date="value"
 				/>
 			</template>
+			<template #item.createdAt="{value}">
+				<UtilDateView
+					v-if="value"
+					class="text-indigo text-right"
+					format="DD/MM/YYYY hh:mm A"
+					:date="value"
+				/>
+			</template>
+			<template #item.createdByProfile="{value}">
+				<UtilUserCreatedByProfile
+					v-if="value"
+					:item="value"
+				/>
+			</template>
 			<template #item.updatedByProfile="{value}">
 				<UtilUserCreatedByProfile
 					v-if="value"
 					:item="value"
 				/>
-			
+			</template>
+			<template #header.stage="{column}">
+				<div class="fill-height border-e border-s d-flex align-center justify-center"><b>{{ column.title }}</b>
+				</div>
 			</template>
 			<template #item.stage="{value}">
-				<JewelryStageStatus :value/>
+				<div class="d-flex justify-center border-e border-s fill-height">
+					<JewelryStageStatus :value/>
+				</div>
 			</template>
-			<template #footer.prepend>
-				{{ search }}
+			<template #item.stageStatus="{value}">
+				<JewelryStageCurrent :value/>
 			</template>
 		</v-data-table>
 	</div>

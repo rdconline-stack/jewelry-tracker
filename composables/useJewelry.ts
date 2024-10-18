@@ -1,45 +1,96 @@
 import type {PaginatedData} from "~/types/pagination";
 
 export const useJewelry = () => {
+
+    const currenStatus = () => {
+        const map = useState<any>('CurrentStatusStage', () => {
+            return {}
+        })
+        const statuses = [
+            {
+                title: 'statusProgress',
+                icon: 'mdi-autorenew',
+                value: 'IN_PROGRESS',
+                color: 'indigo'
+            },
+            {
+                title: 'statusPending',
+                icon: 'mdi-clock-alert-outline',
+                value: 'PENDING',
+                color: 'blue-grey-accent-5'
+            },
+            {
+                title: 'statusCompleted',
+                icon: 'mdi-checkbox-marked-circle-outline',
+                value: 'COMPLETED',
+                color: 'success'
+            },
+            {
+                title: 'statusBroken',
+                icon: 'mdi-drag-variant',
+                value: 'BROKEN',
+                color: 'orange-darken-2'
+            },
+            {
+                title: 'statusCanceled',
+                icon: 'mdi-delete-variant',
+                value: 'CANCELED',
+                color: 'red-darken-2'
+            },
+
+        ];
+        statuses.forEach(s => {
+            map.value[s.value] = s
+        })
+        return statuses;
+    }
+
     const stages = () => {
         const map = useState<any>('StageJewelryMap', () => {
             return {}
         })
         const stages = [
             {
-                title: 'designing',
-                icon: 'mdi-account-hard-hat',
-                value: 'DESIGNING'
+                title: 'designStage',
+                icon: 'mdi-ruler-square-compass',
+                value: 'DESIGNING',
+                color: 'blue-darken-2'
             },
             {
-                title: 'printing',
-                icon: 'mdi-account-hard-hat',
-                value: 'PRINTING'
+                title: 'printStage',
+                icon: 'mdi-tray-full',
+                value: 'PRINTING',
+                color: 'green-darken-3'
             },
             {
-                title: 'waxPreparing',
-                icon: 'mdi-account-hard-hat',
-                value: 'WAX_PREPARING'
+                title: 'waxStage',
+                icon: 'mdi-printer-3d',
+                value: 'WAX_PREPARING',
+                color: 'blue-grey-darken-2'
             },
             {
-                title: 'assemblySetup',
+                title: 'assemblyStage',
                 icon: 'mdi-account-hard-hat',
-                value: 'ASSEMBLY'
+                value: 'ASSEMBLY',
+                color: 'indigo-darken-1'
             },
             {
-                title: 'setting',
+                title: 'settingStage',
                 icon: 'mdi-diamond-stone',
-                value: 'SETTING'
+                value: 'SETTING',
+                color: 'indigo-darken-1'
             },
             {
-                title: 'casting',
+                title: 'castStage',
                 icon: 'mdi-fire',
-                value: 'CASTING'
+                value: 'CASTING',
+                color: 'pink-darken-2'
             },
             {
-                title: 'finishing',
+                title: 'finishingStage',
                 icon: 'mdi-progress-helper',
-                value: 'FINISHING'
+                value: 'FINISHING',
+                color: 'grey-darken-3'
             }
         ];
         stages.forEach(s => {
@@ -109,6 +160,7 @@ export const useJewelry = () => {
         }
     });
     return ({
+        currenStatus,
         stages,
         types,
         categories,
