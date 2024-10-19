@@ -38,18 +38,20 @@ const headers = ref<Header[]>([
 		title: $t('entry'),
 		key: 'entryCategoryId',
 		sortable: false,
+		width: 200
 	},
-	{
-		title: $t('material'),
-		key: 'material',
-		sortable: false,
-		align: 'center'
-	},
+	// {
+	// 	title: $t('material'),
+	// 	key: 'material',
+	// 	sortable: false,
+	// 	align: 'center'
+	// },
 	
 	{
 		key: 'jewelryCode',
 		title: $t('jewelry'),
-		sortable: false
+		sortable: false,
+		width: 200
 	},
 	{
 		title: $t('jeweller'),
@@ -57,9 +59,10 @@ const headers = ref<Header[]>([
 		sortable: false
 	},
 	{
-		title: $t('weight') + $t('jeweller'),
+		title: $t('weightJeweller'),
 		key: 'weightJeweller',
-		sortable: false
+		sortable: false,
+		width: 140
 	},
 	{
 		title: $t('weight') + $t('return'),
@@ -77,13 +80,13 @@ const headers = ref<Header[]>([
 			{
 				title: $t('add'),
 				key: 'weightAddedStone',
-				sortable: false
+				sortable: false,
 			},
 			{
 				title: $t('return'),
 				key: 'weightRemainingStone',
 				sortable: false,
-				align: 'end'
+				align: 'end',
 			}
 		]
 	},
@@ -94,34 +97,44 @@ const headers = ref<Header[]>([
 		key: 'materials',
 		align: 'center',
 		children: [
-			{title: $t('add'), key: 'weightAddedMaterial', sortable: false},
-			{title: $t('return'), key: 'weightRemainingMaterial', sortable: false, align: 'end'},
+			{title: $t('add'), key: 'weightAddedMaterial', sortable: false, width: 60},
+			{title: $t('return'), key: 'weightRemainingMaterial', sortable: false, align: 'end', width: 60},
+			{
+				title: $t('debris'), key: 'weightRemainingMaterialAudit',
+				align: 'end',
+				sortable: false,
+			},
 		]
 	},
-	
 	{
-		title: $t('debris') + $t('average'),
-		key: 'weightRemainingMaterialAudit',
-		align: 'end',
-		sortable: false
-	},
-	{
-		title: $t('loss') + $t('average'),
-		key: 'weightLoss',
+		title: $t('loss'),
+		key: 'loss',
 		sortable: false,
-		align: 'end'
-	},
-	{
-		title: 'jewellerAverage',
-		key: 'jewellerAverage',
-		align: 'end',
-		sortable: false
+		align: 'center',
+		children: [
+			{
+				title: $t('average'),
+				key: 'weightLoss',
+				sortable: false,
+			},
+			{
+				title: $t('actual'),
+				key: 'weightLossAverage',
+				sortable: false,
+			},
+			{
+				title: $t('jewellerAverage'),
+				key: 'jewellerAverage',
+				sortable: false,
+			},
+		]
 	},
 	{
 		title: $t('updatedAt'),
 		key: 'updatedAt',
 		sortable: false,
-		align: 'end'
+		align: 'end',
+		width: 200
 	}
 ]);
 
@@ -262,7 +275,7 @@ onMounted(() => {
 						@click="onStaff"
 						:placeholder="$t('pick') + $t('jeweler')"
 						class="text-caption cursor-pointer"
-						:jeweller-ids="filter.jewellerIds"
+						:jeweller-ids="(filter.jewellerIds || [])"
 					/>
 				</v-responsive >
 				<v-responsive
@@ -358,18 +371,24 @@ onMounted(() => {
 			
 			<template #item.jewelryCode="{value, item}">
 				<div class="text-indigo font-weight-bold">{{ value }}</div >
-				<div class="text-caption">{{ $t('grade') }}: <b >{{ item.grade }}</b ></div >
+				<div class="text-caption">
+					{{ $t('grade') }}: <b >{{ item.grade }}</b >
+					<UtilMaterialView
+						:code="item.materialCode"
+						:level="item.netLevel"
+					/>
+				</div >
 			</template >
 			
-			<template #item.material="{item}">
-				<UtilMaterialView
-					:code="item.materialCode"
-					:level="item.netLevel"
-				/>
-			</template >
+			<!--			<template #item.material="{item}">-->
+			<!--				<UtilMaterialView-->
+			<!--					:code="item.materialCode"-->
+			<!--					:level="item.netLevel"-->
+			<!--				/>-->
+			<!--			</template >-->
 			
 			<template #header.jewellerIds="{column}">
-				<div class="d-flex flex-row ga-1">
+				<div class="d-flex flex-row justify-center">
 					<div >{{ column.title }}</div >
 					<v-icon icon="mdi-account-wrench-outline"/>
 				</div >
@@ -377,12 +396,12 @@ onMounted(() => {
 			<template #item.jewellerIds="{value}">
 				<ReportUtilJewellers
 					class="my-1"
-					:jeweller-ids="value"
+					:jeweller-ids="(value || [])"
 				/>
 			</template >
 			
 			<template #header.weightJeweller="{column}">
-				<div class="d-flex flex-row ga-1">
+				<div class="d-flex flex-row">
 					<div >{{ column.title }}</div >
 					<v-icon icon="mdi-arrow-top-right-thin-circle-outline"/>
 				</div >
@@ -392,13 +411,13 @@ onMounted(() => {
 			</template >
 			
 			<template #header.weightUpdate="{column}">
-				<div class="fill-height d-flex flex-row align-center border-e pr-2 ga-1 font-weight-bold text-indigo justify-end">
+				<div class="fill-height d-flex flex-row align-center border-e font-weight-bold text-indigo justify-center">
 					<div >{{ column.title }}</div >
 					<v-icon icon="mdi-arrow-left-bottom"/>
 				</div >
 			</template >
 			<template #item.weightUpdate="{value,item}">
-				<div class="d-flex align-center border-e pr-1 fill-height">
+				<div class="d-flex align-center justify-center border-e fill-height">
 					<v-badge
 						color="white"
 						floating
@@ -419,7 +438,7 @@ onMounted(() => {
 			</template >
 			
 			<template #header.weightAddedStone="{column}">
-				<div class="d-flex flex-row ga-1 ">
+				<div class="d-flex flex-row justify-center ">
 					<div >{{ column.title }}</div >
 					<v-icon icon="mdi-arrow-top-right-thin-circle-outline"/>
 				</div >
@@ -429,7 +448,7 @@ onMounted(() => {
 			</template >
 			
 			<template #header.weightRemainingStone="{column}">
-				<div class="d-flex flex-row ga-1 font-weight-bold justify-end">
+				<div class="d-flex flex-row font-weight-bold justify-center">
 					<div class="text-indigo">{{ column.title }}</div >
 					<v-icon
 						color="indigo"
@@ -442,17 +461,17 @@ onMounted(() => {
 			</template >
 			
 			<template #header.weightAddedMaterial="{column}">
-				<div class="d-flex flex-row ga-1 ">
-					<div >{{ column.title }}</div >
+				<div class="d-flex flex-row justify-center border-s">
+					<span >{{ column.title }}</span >
 					<v-icon icon="mdi-arrow-top-right-thin-circle-outline"/>
 				</div >
 			</template >
 			<template #item.weightAddedMaterial="{value}">
-				<div >{{ formatNumber(value) }}</div >
+				<div class="d-flex justify-end">{{ formatNumber(value) }}</div >
 			</template >
 			
 			<template #header.weightRemainingMaterial="{column}">
-				<div class="d-flex flex-row ga-1 font-weight-bold justify-end">
+				<div class="d-flex flex-row font-weight-bold justify-center">
 					<div class="text-indigo">{{ column.title }}</div >
 					<v-icon
 						color="indigo"
@@ -465,8 +484,8 @@ onMounted(() => {
 			</template >
 			
 			<template #header.weightRemainingMaterialAudit="{column}">
-				<div class="border-s fill-height d-flex flex-row align-center justify-end ga-1 ">
-					<div class="text-purple">{{ column.title }}</div >
+				<div class="border-e fill-height d-flex align-center justify-center">
+					<span class="text-purple">{{ column.title }}</span >
 					<v-icon
 						color="purple"
 						icon="mdi-dots-hexagon"
@@ -474,7 +493,7 @@ onMounted(() => {
 				</div >
 			</template >
 			<template #item.weightRemainingMaterialAudit="{value, item}">
-				<div class="border-s fill-height">
+				<div class="border-e fill-height">
 					<ReportUtilWeight
 						color="purple"
 						:bold="true"
@@ -485,17 +504,23 @@ onMounted(() => {
 			</template >
 			
 			<template #header.jewellerAverage>
-				<div class="d-flex flex-row justify-end ga-1">
-					<div >បាត់/ជាង</div >
-					<v-icon icon="mdi-percent-box-outline"/>
+				<div class="d-flex flex-row justify-center fill-height border-e">
+					<div >{{ $t('jeweller') }}</div >
 				</div >
 			</template >
 			<template #item.jewellerAverage="{item}">
-				<b class=""> {{ formatNumber(item.weightLoss / item.jewellerCount, 'standard', 0) }}</b >
+				<div class="border-e fill-height">
+					<ReportUtilWeight
+						color="purple"
+						:bold="true"
+						:weight="item.weightLossAverage / item.jewellerCount"
+						:percent="item.remainingAuditPercent"
+					/>
+				</div >
 			</template >
 			
-			<template #header.weightLoss="{column}">
-				<div class="d-flex flex-row ga-1 justify-end">
+			<template #header.loss="{column}">
+				<div class="d-flex flex-row justify-center fill-height align-center">
 					<div >{{ column.title }}</div >
 					<v-icon
 						icon="mdi-calculator-variant-outline"
@@ -506,6 +531,12 @@ onMounted(() => {
 				<ReportUtilWeight
 					:weight="value"
 					:percent="item.lossPercent"
+				/>
+			</template >
+			<template #item.weightLossAverage="{value, item}">
+				<ReportUtilWeight
+					:weight="value"
+					:percent="item.lossAveragePercent"
 				/>
 			</template >
 			
