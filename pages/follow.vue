@@ -294,7 +294,7 @@ onMounted(() => {
 				>
 				</v-btn>
 				<v-btn
-					:text="$t('chart')"
+					:text="$t('chart')+$t('inactive')"
 					append-icon="mdi-chart-bar"
 					value="chart"
 				></v-btn>

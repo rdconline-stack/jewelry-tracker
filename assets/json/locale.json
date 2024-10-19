@@ -1,5 +1,6 @@
 {
   "en": {
+    "inactive": "inactive",
     "statusProgress": "progressing",
     "statusPending": "pending",
     "statusBroken": "broken",
@@ -368,6 +369,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "inactive": "អសកម្មភាព",
     "statusProgress": "កំពុងធ្វើ",
     "statusPending": "កំពុងរង់ចាំ",
     "statusBroken": "ខូច",
