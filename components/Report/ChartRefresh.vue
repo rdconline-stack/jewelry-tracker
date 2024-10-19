@@ -20,41 +20,45 @@ import {
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, RadialLinearScale, PointElement, Filler, LineElement)
 defineEmits(['onRefresh']);
 withDefaults(defineProps<{
+	border?: boolean,
 	width?: number | string,
 	height?: number,
 	loading?: boolean,
-	headerClass?: string
+	headerClass?: string,
+	showBtn?: boolean,
 }>(), {
 	width: '99%',
 	height: 400,
 	loading: false,
+	border: true,
+	showBtn: true,
 });
 </script>
 
 <template>
 	<v-card
-		elevation="0"
-		class="pa-5 border"
+		:border
 		:width
 	>
 		<v-card-title
-			class="d-flex"
+			class="d-flex flex-row justify-space-between align-center text-body-2 pa-1 px-2"
 			:class="headerClass"
 		>
 			<slot name="header-left"/>
-			<v-spacer></v-spacer>
 			<slot name="header-right"/>
+			<v-spacer></v-spacer>
 			<v-btn
-				style="position: absolute; right: 0; top: 0;"
+				v-if="showBtn"
 				icon="mdi-refresh"
-				variant="text"
+				variant="tonal"
 				:loading="loading"
 				@click="$emit('onRefresh')"
 			></v-btn>
 		</v-card-title>
+		<v-divider/>
 		<v-sheet
 			:height="height"
-			class="px-2"
+			class="pa-2"
 		>
 			<slot/>
 		</v-sheet>
