@@ -5,7 +5,7 @@
 
 import type {Header} from "~/types/type";
 
-const search = ref('');
+const onlyMe = ref(true);
 
 const stageMap = useState<any>('StageJewelryMap');
 
@@ -87,7 +87,7 @@ const headers = ref<Header[]>([
 	{
 		title: $t('updatedAt'),
 		key: 'updatedAt',
-		sortable: false,
+		sortable: true,
 		width: 180
 	},
 	{
@@ -100,7 +100,11 @@ const headers = ref<Header[]>([
 ])
 
 
-const {data, status, refresh} = await useLazyAsyncData('unfinishedJw', () => useJewelry().unfinished());
+const {
+	data,
+	status,
+	refresh
+} = await useLazyAsyncData('unfinishedJw', () => useJewelry().unfinished({onlyMe: onlyMe.value}));
 
 const itemsComputed = computed(() => {
 	let items = data.value.records;
@@ -142,6 +146,14 @@ onMounted(() => {
 	</div>
 	<div v-if="status === 'success'">
 		<div class="d-flex flex-row justify-start align-center ga-2 px-3">
+			<v-checkbox
+				color="indigo"
+				:label="$t('myEntry')"
+				hide-details
+				class="font-weight-bold"
+				v-model="onlyMe"
+				@update:model-value="refresh"
+			></v-checkbox>
 			<v-responsive
 				inline
 				min-width="200"
