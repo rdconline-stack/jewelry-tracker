@@ -12,7 +12,7 @@ const prop = defineProps<{
 
 const colorDays = (countedDay: number) => {
 	if (countedDay > 9) {
-		return '#E53935 '
+		return '#E53935'
 	}
 	if (countedDay > 7) {
 		return '#E57373'
@@ -27,7 +27,7 @@ const colorDays = (countedDay: number) => {
 		return '#FFE0B2'
 	}
 	if (countedDay > 2) {
-		return '#7986CB'
+		return '#D4E157'
 	}
 	if (countedDay > 1) {
 		return '#A5D6A7'
@@ -36,7 +36,41 @@ const colorDays = (countedDay: number) => {
 		return '#43A047'
 	}
 	return '#BDBDBD'
-}
+};
+const warnTexts = [
+	{
+		title: 'ក្រោម 1 ថ្ងៃ',
+		color: '#43A047',
+	},
+	{
+		title: 'លើស1-2ថៃ្ង',
+		color: '#A5D6A7'
+	},
+	{
+		title: 'លើស2-3ថៃ្ង',
+		color: '#D4E157'
+	},
+	{
+		title: 'លើស3-4ថៃ្ង',
+		color: '#FFE0B2'
+	},
+	{
+		title: 'លើស4-5ថៃ្ង',
+		color: '#FFCC80'
+	},
+	{
+		title: 'លើស5-7ថៃ្ង',
+		color: '#FFB74D'
+	},
+	{
+		title: 'លើស7-9ថៃ្ង',
+		color: '#E57373'
+	},
+	{
+		title: 'លើស9ថៃ្ង ទៅ⚠',
+		color: '#E53935'
+	}
+]
 
 
 const chartConfig = computed(() => {
@@ -228,15 +262,27 @@ const options = {
 		<ChartRefresh
 			:border="true"
 			:show-btn="false"
-			header-class="pa-3 bg-amber-darken-4 d-flex align-center ga-1"
+			:height="750"
+			header-class="pa-1  d-flex align-center ga-1"
 			width="100%"
 		>
 			<template #header-left>
 				<v-icon icon="mdi-alert-box-outline"/>
 				<span>ក្រាបអសកម្មភាពគ្រឿង</span>
 			</template>
+			<template #header-right>
+				<v-card class="pa-1 d-flex ga-1">
+					<v-chip
+						variant="flat"
+						v-for="warn in warnTexts"
+						:color="warn.color"
+						:text="warn.title"
+						tile
+						label
+					></v-chip>
+				</v-card>
+			</template>
 			<template #default>
-				
 				<Bar
 					v-if="chartConfig.options && chartConfig.data"
 					:data="chartConfig.data"

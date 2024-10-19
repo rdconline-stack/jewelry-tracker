@@ -45,8 +45,8 @@ withDefaults(defineProps<{
 			:class="headerClass"
 		>
 			<slot name="header-left"/>
-			<slot name="header-right"/>
 			<v-spacer></v-spacer>
+			<slot name="header-right"/>
 			<v-btn
 				v-if="showBtn"
 				icon="mdi-refresh"
