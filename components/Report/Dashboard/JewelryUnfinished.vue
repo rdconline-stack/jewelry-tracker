@@ -4,9 +4,9 @@
 >
 
 import {Bar, Radar} from "vue-chartjs";
-</script >
+</script>
 
-<template >
+<template>
 	<LogicChartUnfinished
 		#="{radar, deadlinebar, refresh, activeCounts, filter, updateFilter, customerGroups, materials, categories, customers, loading}"
 		@point-click="(e) => {
@@ -33,9 +33,9 @@ import {Bar, Radar} from "vue-chartjs";
 						:value="act.days"
 						v-for="act in activeCounts"
 					>{{ act.title }} ({{ act.count }})
-					</v-btn >
-				</v-btn-toggle >
-			</template >
+					</v-btn>
+				</v-btn-toggle>
+			</template>
 			<template #header-right>
 				<v-sheet width="200">
 					<v-select
@@ -55,13 +55,13 @@ import {Bar, Radar} from "vue-chartjs";
 								v-bind="props"
 								:value="item.value"
 								:title="item.title"
-							></v-list-item >
-						</template >
+							></v-list-item>
+						</template>
 						<template #selection="{item}">
 							{{ item.title }}
-						</template >
-					</v-select >
-				</v-sheet >
+						</template>
+					</v-select>
+				</v-sheet>
 				<v-sheet
 					width="250"
 					class="px-2"
@@ -90,24 +90,24 @@ import {Bar, Radar} from "vue-chartjs";
 										:id="item.value"
 									>
 										{{ customerName }}
-									</LogicCustomer >
-								</template >
+									</LogicCustomer>
+								</template>
 								<template #append>
 									{{ item.title }}
-								</template >
-							</v-list-item >
-						</template >
+								</template>
+							</v-list-item>
+						</template>
 						<template #selection="{item}">
 							<LogicCustomer
 								#="{customerName}"
 								:id="item.value"
 							>
 								{{ customerName }}
-							</LogicCustomer >
-						</template >
-					</v-select >
-				</v-sheet >
-			</template >
+							</LogicCustomer>
+						</template>
+					</v-select>
+				</v-sheet>
+			</template>
 			<template #default>
 				<v-row
 					class="flex-nowrap px-5"
@@ -127,9 +127,9 @@ import {Bar, Radar} from "vue-chartjs";
 									:options="radar.options"
 									:data="radar.data"
 								/>
-							</template >
-						</v-sheet >
-					</v-col >
+							</template>
+						</v-sheet>
+					</v-col>
 					<v-col
 						class="flex-grow-1 flex-shrink-0"
 						cols="1"
@@ -143,11 +143,11 @@ import {Bar, Radar} from "vue-chartjs";
 									:options="deadlinebar.options"
 									:data="deadlinebar.data"
 								/>
-							</template >
-						</v-sheet >
-					</v-col >
+							</template>
+						</v-sheet>
+					</v-col>
 				
-				</v-row >
+				</v-row>
 				<v-sheet class="d-flex border-lg rounded-lg border-primary pa-1">
 					<v-btn-toggle
 						:model-value="filter.materialCode"
@@ -160,14 +160,14 @@ import {Bar, Radar} from "vue-chartjs";
 						<v-btn
 							:value="null"
 						>{{ $t('all') }}
-						</v-btn >
+						</v-btn>
 						<v-btn
 							:value="mt.materialCode"
 							v-for="mt in materials"
 						>{{ mt.title }}
-						</v-btn >
-					</v-btn-toggle >
-					<v-spacer ></v-spacer >
+						</v-btn>
+					</v-btn-toggle>
+					<v-spacer></v-spacer>
 					<v-sheet width="250">
 						<v-select
 							density="compact"
@@ -193,29 +193,29 @@ import {Bar, Radar} from "vue-chartjs";
 											:id="item.value"
 										>
 											{{ title }}
-										</LogicJewelryCategory >
-									</template >
+										</LogicJewelryCategory>
+									</template>
 									<template #append>
 										{{ item.title }}
-									</template >
-								</v-list-item >
-							</template >
+									</template>
+								</v-list-item>
+							</template>
 							<template #selection="{item}">
 								<LogicJewelryCategory
 									#="{title}"
 									:id="item.value"
 								>
 									{{ title }}
-								</LogicJewelryCategory >
-							</template >
-						</v-select >
-					</v-sheet >
-				</v-sheet >
-			</template >
-		</ReportChartRefresh >
-	</LogicChartUnfinished >
-</template >
+								</LogicJewelryCategory>
+							</template>
+						</v-select>
+					</v-sheet>
+				</v-sheet>
+			</template>
+		</ReportChartRefresh>
+	</LogicChartUnfinished>
+</template>
 
 <style scoped>
 
-</style >
+</style>
