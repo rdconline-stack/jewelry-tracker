@@ -124,7 +124,7 @@ onMounted(() => {
 								<div >ជាង៖</div >
 								<div class="d-flex flex-column align-end">
 									<div
-										v-for="jewellerId in (detail?.jewellerIds || [])"
+										v-for="jewellerId in [...new Set(detail?.jewellerIds || [])]"
 										:key="jewellerId"
 									>
 										<LogicStaff
@@ -255,6 +255,7 @@ onMounted(() => {
 										align="center"
 									>
 										<div class="text-body-1">{{ item.isFinished ? item.weightUpdate : '' }}</div >
+										<div class="text-body-1">{{ item.isBroken ? $t('broken') : '' }}</div >
 										<template v-if="previewState">
 											<div
 												

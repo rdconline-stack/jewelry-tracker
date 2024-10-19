@@ -514,7 +514,7 @@ onMounted(() => {
 						color="purple"
 						:bold="true"
 						:weight="item.weightLossAverage / item.jewellerCount"
-						:percent="item.remainingAuditPercent"
+						:percent="(item.weightLossAverage / item.weightRemainingMaterialAudit / item.jewellerCount)"
 					/>
 				</div >
 			</template >
