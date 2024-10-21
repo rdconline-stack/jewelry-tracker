@@ -2,7 +2,6 @@ import {CHART_COLORS, color, transparentize} from "~/utils/chart";
 
 export const useChart = () => {
     const titleFont = {
-        fontColor: 'black',
         size: 16,
         family: "'Plus Jakarta Sans', 'Siemreap', sans-serif"
     }

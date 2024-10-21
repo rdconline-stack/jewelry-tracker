@@ -16,6 +16,9 @@ export const useReport = () => {
     }
     const manufacturingStages = async () => await useAuthFetch('/api/report/manufacturing/staging');
     const manufacturingUnfinished = async () => await useAuthFetch('/api/report/manufacturing/unfinished');
+    const manufacturingDailyTrackingCount = async (filter: any) => await useAuthFetch('/api/report/manufacturing/tracking_daily_count', {params: filter});
+
+
     return ({
         entryActive,
         byJewelry,
@@ -24,7 +27,8 @@ export const useReport = () => {
         serviceEntry,
         lossEntry,
         manufacturingStages,
+        lossEntryDetail,
         manufacturingUnfinished,
-        lossEntryDetail
+        manufacturingDailyTrackingCount
     })
 }

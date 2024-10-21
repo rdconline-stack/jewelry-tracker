@@ -9,9 +9,7 @@ import {Bar, Radar} from "vue-chartjs";
 <template>
 	<LogicChartUnfinished
 		#="{radar, deadlinebar, refresh, activeCounts, filter, updateFilter, customerGroups, materials, categories, customers, loading}"
-		@point-click="(e) => {
-								console.log(e)
-							}"
+	
 	>
 		<ReportChartRefresh
 			:height="450"
@@ -148,69 +146,6 @@ import {Bar, Radar} from "vue-chartjs";
 					</v-col>
 				
 				</v-row>
-				<v-sheet class="d-flex border-lg rounded-lg border-primary pa-1">
-					<v-btn-toggle
-						:model-value="filter.materialCode"
-						color="primary"
-						density="compact"
-						variant="tonal"
-						mandatory
-						@update:model-value="updateFilter({materialCode: $event})"
-					>
-						<v-btn
-							:value="null"
-						>{{ $t('all') }}
-						</v-btn>
-						<v-btn
-							:value="mt.materialCode"
-							v-for="mt in materials"
-						>{{ mt.title }}
-						</v-btn>
-					</v-btn-toggle>
-					<v-spacer></v-spacer>
-					<v-sheet width="250">
-						<v-select
-							density="compact"
-							color="primary"
-							variant="outlined"
-							hide-details
-							:label="$t('category')"
-							:items="categories"
-							item-value="categoryId"
-							item-title="count"
-							:model-value="filter.categoryId"
-							@update:model-value="updateFilter({categoryId: $event})"
-							clearable
-						>
-							<template #item="{item, props}">
-								<v-list-item
-									v-bind="props"
-									:value="item.value"
-								>
-									<template #title>
-										<LogicJewelryCategory
-											#="{title}"
-											:id="item.value"
-										>
-											{{ title }}
-										</LogicJewelryCategory>
-									</template>
-									<template #append>
-										{{ item.title }}
-									</template>
-								</v-list-item>
-							</template>
-							<template #selection="{item}">
-								<LogicJewelryCategory
-									#="{title}"
-									:id="item.value"
-								>
-									{{ title }}
-								</LogicJewelryCategory>
-							</template>
-						</v-select>
-					</v-sheet>
-				</v-sheet>
 			</template>
 		</ReportChartRefresh>
 	</LogicChartUnfinished>

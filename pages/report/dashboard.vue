@@ -2,10 +2,17 @@
 	setup
 	lang="ts"
 >
-import {Line} from 'vue-chartjs'
+
+import {ReportDashboardElementHealth} from "#components";
 
 const filter = ref<any>();
-const route = useRoute()
+const route = useRoute();
+
+const componentType = shallowRef(ReportDashboardElementHealth);
+const eventAndProp = shallowRef({
+	prop: {}
+})
+
 watch(
 	() => route.query,
 	query => {
@@ -16,45 +23,12 @@ watch(
 
 <template>
 	<div class="pa-1">
-		<ReportDashboardJewelryUnfinished/>
-		<ReportDashboardEntryActive/>
 		
-		<LogicChartJeweller
-			:datasets="['totalCount','totalCountUnfinished', 'totalWeightUnfinished']"
-			:filter="{...toRaw(filter), isClosed: false}"
-			#="{data, options, refresh, loading}"
-			:title="$t('title.jewellerQuantity')"
-		>
-			<ReportChartRefresh
-				:width="1800"
-				:height="500"
-				class="my-5"
-				:loading="loading"
-				@on-refresh="refresh"
-			>
-				<template #default>
-					<Line
-						:data="data"
-						:options="options"
-					/>
-				</template>
-			</ReportChartRefresh>
-		</LogicChartJeweller>
-		<LogicChartJeweller #="{data, options, refresh, loading}">
-			<ReportChartRefresh
-				:width="1800"
-				:filter="toRaw(filter)"
-				:loading="loading"
-				@on-refresh="refresh"
-			>
-				<template #default>
-					<Line
-						:data="data"
-						:options="options"
-					/>
-				</template>
-			</ReportChartRefresh>
-		</LogicChartJeweller>
+		<component
+			:is="componentType"
+			v-bind="eventAndProp.prop"
+		/>
+		<!--		<ReportDashboardJewelryUnfinished/>-->
 	</div>
 </template>
 
