@@ -1,5 +1,8 @@
-<script setup lang="ts">
-import type { EstimateItem, WaxSubmit} from "~/types/cast";
+<script
+	setup
+	lang="ts"
+>
+import type {EstimateItem, WaxSubmit} from "~/types/cast";
 import {useArrayFilter, useArrayFind, useToNumber} from "@vueuse/core";
 import type {IntRange} from "~/types/util";
 
@@ -43,7 +46,7 @@ const rules = {
 				return true;
 		}
 	},
-	wax:(value: any) => {
+	wax: (value: any) => {
 		if (submitData.value.type === 'cast') {
 			return value > 0 || $t('cannotSmallerThan') + '1'
 		}
@@ -138,8 +141,8 @@ const onEdit = async () => {
 onMounted(() => {
 	estimateComputed();
 	refRemark.value.focus();
-	watchEffect(()=>{
-		if (detail.value){
+	watchEffect(() => {
+		if (detail.value) {
 			submitData.value.remark = detail.value?.remark;
 			submitData.value.weightWax = detail.value?.weightWax;
 			submitData.value.weightEstimate = detail.value?.weightEstimate;
@@ -147,10 +150,10 @@ onMounted(() => {
 		}
 	})
 })
-</script>
+</script >
 
-<template>
-	<v-card>
+<template >
+	<v-card >
 		<v-form
 			v-model="form"
 		>
@@ -160,13 +163,19 @@ onMounted(() => {
 				<v-icon
 					icon="mdi-plus-box-outline"
 				/>
-				<strong>{{ title }}</strong>
-				<v-spacer/>
-				<UtilMaterialView :level="netLevel" :code="materialCode"/>
-			</v-card-title>
-			<v-divider/>
+				<strong >{{ title }}</strong >
+				<v-spacer />
+				<UtilMaterialView
+					:level="netLevel"
+					:code="materialCode"
+				/>
+			</v-card-title >
+			<v-divider />
 			<div class="d-flex flex-row">
-				<v-sheet width="400" class=" ga-2 pa-2">
+				<v-sheet
+					width="400"
+					class=" ga-2 pa-2"
+				>
 					<div class="d-flex flex-row justify-center pb-4">
 						<v-btn-toggle
 							v-model="submitData.type"
@@ -186,24 +195,38 @@ onMounted(() => {
 								:text="$t('byManually')"
 								value="manually"
 							/>
-						</v-btn-toggle>
-					</div>
-					<v-text-field
-						:label="$t('castNumber')"
-						variant="outlined"
-						:readonly="submitData.type === 'manually'"
-						type="number"
-						v-model="submitData.remark"
-						append-inner-icon="mdi-counter"
-						hide-spin-buttons
-						ref="refRemark"
-						:rules="[
+						</v-btn-toggle >
+					</div >
+					<div class="d-flex flex-row ga-1">
+						
+						<v-text-field
+							:label="$t('castNumber')"
+							variant="outlined"
+							:readonly="submitData.type === 'manually'"
+							type="number"
+							v-model="submitData.remark"
+							append-inner-icon="mdi-counter"
+							hide-spin-buttons
+							ref="refRemark"
+							:rules="[
 							rules.require,
 							rules.smallest,
 							rules.cannotBigger(submitData.remark, 99)
 						]"
-					/>
-					<div class="my-4"></div>
+						/>
+						<v-sheet width="200">
+							<v-text-field
+								prefix="x"
+								class="text-orange-darken-3"
+								v-model="factor"
+								:label="$t('factor')"
+								variant="outlined"
+								type="number"
+								@update:model-value="updatedWax"
+							></v-text-field >
+						</v-sheet >
+					</div >
+					<div class="my-4"></div >
 					<div class="d-flex flex-row ga-1">
 						<v-text-field
 							v-if="submitData.type === 'cast'"
@@ -219,9 +242,9 @@ onMounted(() => {
 							@update:model-value="updatedWax"
 						>
 							<template #append-inner>
-								<strong class="text-orange-darken-3">x{{ factor }}</strong>
-							</template>
-						</v-text-field>
+								<strong class="text-orange-darken-3">x{{ factor }}</strong >
+							</template >
+						</v-text-field >
 						<v-text-field
 							:label="$t('weightEstimate') + `(${$t('usedMaterial')})`"
 							variant="outlined"
@@ -238,41 +261,41 @@ onMounted(() => {
 							]"
 							prefix="≈"
 						/>
-					</div>
-					<div class="my-4"></div>
+					</div >
+					<div class="my-4"></div >
 					<v-textarea
 						variant="outlined"
 						:label="$t('remark')"
 						rows="2"
 						v-model="submitData.note"
 					/>
-				</v-sheet>
+				</v-sheet >
 				<v-sheet width="400">
 					<UtilUploadMulti
 						:noSelect="true"
 						@update:uploaded="uploadedPhoto"
 						@update:remove="removePhoto"
 					/>
-				</v-sheet>
-			</div>
-			<div>
-			</div>
-			<v-divider/>
-			<v-card-actions>
+				</v-sheet >
+			</div >
+			<div >
+			</div >
+			<v-divider />
+			<v-card-actions >
 				<v-btn
 					:text="$t('close')"
 					@click="emit('off', null)"
 				/>
-				<v-spacer/>
+				<v-spacer />
 				<v-btn
 					:disabled="loading || !form"
 					:text="$t('submit')"
 					variant="flat"
 					@click="dialog=true"
 				/>
-			</v-card-actions>
-		</v-form>
-	</v-card>
+			</v-card-actions >
+		</v-form >
+	</v-card >
 	<v-dialog
 		persistent
 		width="auto"
@@ -284,15 +307,20 @@ onMounted(() => {
 			:title="$t('areYouSure') + '?'"
 		>
 			<template #append>
-				<v-chip rounded color="indigo" class="font-weight-bold">{{ submitData.remark }}</v-chip>
-			</template>
-			<v-divider/>
-			<v-card-actions>
+				<v-chip
+					rounded
+					color="indigo"
+					class="font-weight-bold"
+				>{{ submitData.remark }}
+				</v-chip >
+			</template >
+			<v-divider />
+			<v-card-actions >
 				<v-btn
 					:text="$t('close')"
 					@click="dialog=false"
 				/>
-				<v-spacer/>
+				<v-spacer />
 				<v-btn
 					v-if="!detail"
 					:loading="loading"
@@ -310,11 +338,11 @@ onMounted(() => {
 					:text="$t('edit')"
 					@click="onEdit"
 				/>
-			</v-card-actions>
-		</v-card>
-	</v-dialog>
-</template>
+			</v-card-actions >
+		</v-card >
+	</v-dialog >
+</template >
 
 <style scoped>
 
-</style>
+</style >
