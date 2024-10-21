@@ -24,7 +24,7 @@ const weightRules = [
 	(value: number) => value >= 0 || `ទម្ងន់មិនអាចតូចជាង ០ ⚠`
 ];
 const balanceWeight = computed(() => {
-	return submitData.value.weightUpdate - props.item.weightJeweller;
+	return submitData.value.weightUpdate - props.item.weightJeweller - (props.item.weightAddedStone || 0);
 })
 const colorBalance = (weight: number) => {
 	if (weight < 0) {
@@ -51,7 +51,7 @@ const onSubmit = async () => {
 	}
 }
 const checkWarning = computed(() => {
-	const percent = submitData.value.weightUpdate / props.item.weightJeweller
+	const percent = submitData.value.weightUpdate / (props.item.weightJeweller + (props.item.weightAddedStone || 0))
 	return percent > 1.1 || percent < 0.9;
 })
 const keyEnter = (isPhotoRequired: boolean) => {
@@ -127,10 +127,25 @@ watchEffect(() => {
 						variant="outlined"
 						class="font-weight-bold text-indigo"
 						readonly
-						hide-details
 						reverse
+						hide-details
 						v-model="item.weightJeweller"
-					></v-text-field >
+					>
+					</v-text-field >
+					<div v-if="item.weightAddedStone">
+						<v-alert
+							density="compact"
+							border="end"
+							color="indigo"
+							variant="tonal"
+							icon="mdi-diamond"
+						>
+							<div class="d-flex justify-space-between">
+								<span >{{ $t('weightStoneAdded') }}</span >
+								<b >+{{ item.weightAddedStone }}</b >
+							</div >
+						</v-alert >
+					</div >
 					<div >
 						<v-alert
 							density="compact"
@@ -164,7 +179,7 @@ watchEffect(() => {
 								<v-sheet
 									width="70"
 									:class="['text-font-weight-bold text-end', colorBalance(balanceWeight)]"
-								>{{ balanceWeight }}
+								>{{ formatNumber(balanceWeight) }}
 								</v-sheet >
 							</template >
 							<template #append>
