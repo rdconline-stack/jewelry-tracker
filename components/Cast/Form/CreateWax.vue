@@ -214,7 +214,26 @@ onMounted(() => {
 							rules.cannotBigger(submitData.remark, 99)
 						]"
 						/>
-						<v-sheet width="200">
+					</div >
+					<div class="my-4"></div >
+					<div class="d-flex flex-row ga-1">
+						<v-sheet width="150">
+							<v-text-field
+								v-if="submitData.type === 'cast'"
+								:label="$t('weightWax')"
+								variant="outlined"
+								type="number"
+								v-model="submitData.weightWax"
+								prepend-inner-icon="mdi-barley"
+								hide-spin-buttons
+								:rules="[
+								rules.wax(submitData.weightWax)
+							]"
+								@update:model-value="updatedWax"
+							>
+							</v-text-field >
+						</v-sheet >
+						<v-sheet width="100">
 							<v-text-field
 								prefix="x"
 								class="text-orange-darken-3"
@@ -225,26 +244,6 @@ onMounted(() => {
 								@update:model-value="updatedWax"
 							></v-text-field >
 						</v-sheet >
-					</div >
-					<div class="my-4"></div >
-					<div class="d-flex flex-row ga-1">
-						<v-text-field
-							v-if="submitData.type === 'cast'"
-							:label="$t('weightWax')"
-							variant="outlined"
-							type="number"
-							v-model="submitData.weightWax"
-							prepend-inner-icon="mdi-barley"
-							hide-spin-buttons
-							:rules="[
-								rules.wax(submitData.weightWax)
-							]"
-							@update:model-value="updatedWax"
-						>
-							<template #append-inner>
-								<strong class="text-orange-darken-3">x{{ factor }}</strong >
-							</template >
-						</v-text-field >
 						<v-text-field
 							:label="$t('weightEstimate') + `(${$t('usedMaterial')})`"
 							variant="outlined"
