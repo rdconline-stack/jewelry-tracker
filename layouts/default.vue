@@ -2,6 +2,9 @@
 	lang="ts"
 	setup
 >
+import {useOnline} from '@vueuse/core'
+
+const online = useOnline();
 
 const menu: Ref<any[]> = useMenu().list;
 const notify = useState('notify');
@@ -27,7 +30,6 @@ onMounted(() => {
 					icon="mdi-home"
 					:href="useRuntimeConfig().public.mainAppLink"
 				></v-btn >
-			
 			</template >
 			<template v-slot:append>
 				<client-only >
@@ -73,7 +75,16 @@ onMounted(() => {
 		<v-main >
 			<slot ></slot >
 		</v-main >
-	
+		<v-alert
+			class="position-fixed bottom-0"
+			color="red"
+			border="start"
+			icon="mdi-wifi-off"
+			variant="tonal"
+			v-if="!online"
+		>
+			Network Disconnected
+		</v-alert >
 	</v-layout >
 </template >
 
