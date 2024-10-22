@@ -6,7 +6,7 @@ export const useChart = () => {
         family: "'Plus Jakarta Sans', 'Siemreap', sans-serif"
     }
     const labelFont = {
-        size: 14,
+        size: 15,
         family: "'Plus Jakarta Sans', 'Siemreap', sans-serif"
     }
     const tooltip = {

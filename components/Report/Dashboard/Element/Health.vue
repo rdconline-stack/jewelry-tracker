@@ -7,6 +7,10 @@ import {useDateFormat} from "@vueuse/core";
 import {useDate} from "vuetify";
 
 
+const {getDate, startOfMonth, endOfMonth} = useDate();
+const date = useDate();
+const startDate = ref(startOfMonth(new Date()));
+const endDate = ref(new Date());
 const {
 	data: items,
 	status,
@@ -15,48 +19,44 @@ const {
 	startDate: useDateFormat(startDate.value, 'YYYY-MM-DD').value,
 	endDate: useDateFormat(endDate.value, 'YYYY-MM-DD').value,
 }))
-const {getDate} = useDate();
-const startDate = ref('2024-08-01');
-const endDate = ref('2024-08-30');
 
 const chartConfig = computed(() => {
-	
-	const DATA_COUNT = 31
-	
 	const datasets = [];
-	const monthday = [];
 	
+	const monthday = [];
 	const labels = [];
-	for (let i = 1; i <= DATA_COUNT; ++i) {
+	for (let i = 1; i <= getDate(endOfMonth(new Date())); ++i) {
 		monthday.push(i.toString());
 	}
-	for (let i = 1; i <= 30; ++i) {
+	for (let i = 1; i <= getDate(new Date()); ++i) {
 		labels.push(i.toString());
 	}
 	
 	if (status.value === 'success') {
-		const steps = [...new Set(items.value.map(item => item.step))];
-		steps.forEach((step, stepIndex) => {
-			datasets.push(
-				{
-					label: step,
-					data: labels.map(l => {
-						return items.value
-							.filter(item => (getDate(new Date(item.startedDate)) == l) && (item.step == step))
-							.reduce((acc, next) => acc + next.jewelryCount, 0);
-					}),
-					borderColor: useChart().color(stepIndex),
-					borderWidth: 1.4,
-					pointerStyle: 'dash',
-					pointRadius: 5,
-					pointHoverRadius: 8,
-					fill: false,
-					showLine: true,
-					cubicInterpolationMode: 'monotone',
-					tension: 0.5
-				}
-			)
-		});
+		if (items.value && items.value.length > 0) {
+			const steps = [...new Set(items.value.map(item => item.step))];
+			steps.forEach((step, stepIndex) => {
+				datasets.push(
+					{
+						label: $t(step.toLowerCase()),
+						data: labels.map(l => {
+							return items.value
+								.filter(item => (getDate(new Date(item.startedDate)) == l) && (item.step == step))
+								.reduce((acc, next) => acc + next.jewelryCount, 0);
+						}),
+						borderColor: useChart().color(stepIndex),
+						borderWidth: 1.4,
+						pointerStyle: 'dash',
+						pointRadius: 5,
+						pointHoverRadius: 8,
+						fill: false,
+						showLine: true,
+						cubicInterpolationMode: 'monotone',
+						tension: 0.5
+					}
+				)
+			});
+		}
 		
 	}
 	
@@ -174,16 +174,24 @@ const chartConfig = computed(() => {
 				x: {
 					display: true,
 					title: {
-						display: true
-					}
+						display: true,
+						color: '#5D4037',
+						text: $t('daysOf') + $t(date.format(endDate.value, 'month').toLowerCase()),
+						font: useChart().labelFont
+					},
 				},
 				y: {
 					display: true,
+					
 					title: {
 						display: true,
-						text: $t('quantity')
+						color: '#004D40',
+						text: $t('quantity') + $t('jw'),
+						font: useChart().labelFont
 					},
 					suggestedMin: 0,
+					suggestedMax: 50,
+					min: 0
 				}
 			},
 			
@@ -222,8 +230,6 @@ const chartConfig = computed(() => {
 				:data="chartConfig.data"
 				:options="chartConfig.options"
 			></Line>
-		</template>
-		<template #bottom>
 		</template>
 	</ReportDashboardElement>
 </template>

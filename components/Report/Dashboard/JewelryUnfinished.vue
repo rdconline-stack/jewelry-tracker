@@ -9,33 +9,41 @@ import {Bar, Radar} from "vue-chartjs";
 <template>
 	<LogicChartUnfinished
 		#="{radar, deadlinebar, refresh, activeCounts, filter, updateFilter, customerGroups, materials, categories, customers, loading}"
-	
 	>
 		<ReportChartRefresh
 			:height="450"
 			width="100%"
 			:loading="loading"
-			header-class="border-b-lg border-primary"
 			@on-refresh="refresh"
 		>
 			<template #header-left>
 				<v-btn-toggle
 					:model-value="filter.activeCheck"
 					color="primary"
-					variant="tonal"
 					density="compact"
+					divided
+					border
 					mandatory
 					@update:model-value="updateFilter({activeCheck: $event})"
 				>
 					<v-btn
+						v-for="(act, index) in activeCounts"
+						:base-color="act.color"
 						:value="act.days"
-						v-for="act in activeCounts"
-					>{{ act.title }} ({{ act.count }})
+						:variant="index > 1 ? 'tonal' : 'flat'"
+						class="font-weight-bold"
+					>
+						<template #default>
+							<span class="text-body-2">{{ act.title }} <b>(x{{ act.count }})</b></span>
+						</template>
 					</v-btn>
 				</v-btn-toggle>
 			</template>
 			<template #header-right>
-				<v-sheet width="200">
+				<v-sheet
+					width="200"
+					class="py-1"
+				>
 					<v-select
 						:items="customerGroups"
 						item-value="group"
@@ -107,18 +115,18 @@ import {Bar, Radar} from "vue-chartjs";
 				</v-sheet>
 			</template>
 			<template #default>
+				<v-divider/>
 				<v-row
-					class="flex-nowrap px-5"
+					class="flex-nowrap"
 					no-gutters
 				>
 					
 					<v-col
-						class="flex-grow-0 flex-shrink-1"
 						cols="3"
-						style="min-width: 100px;"
 					>
 						<v-sheet
-							:height="400"
+							:height="450"
+							class=" pb-2 border-e"
 						>
 							<template v-if="radar.options && radar.data">
 								<Radar
@@ -129,12 +137,11 @@ import {Bar, Radar} from "vue-chartjs";
 						</v-sheet>
 					</v-col>
 					<v-col
-						class="flex-grow-1 flex-shrink-0"
-						cols="1"
-						style="min-width: 100px; max-width: 100%;"
+						cols="9"
 					>
 						<v-sheet
-							:height="400"
+							:height="450"
+							class="pb-4 px-2"
 						>
 							<template v-if="deadlinebar.options && deadlinebar.data">
 								<Bar
