@@ -49,16 +49,16 @@ withDefaults(defineProps<{
 			<slot name="header-right"/>
 			<v-btn
 				v-if="showBtn"
-				icon="mdi-refresh"
+				append-icon="mdi-refresh"
+				color="warning"
 				variant="tonal"
+				text="refresh"
 				:loading="loading"
 				@click="$emit('onRefresh')"
 			></v-btn>
 		</v-card-title>
-		<v-divider/>
 		<v-sheet
 			:height="height"
-			class="pa-2"
 		>
 			<slot/>
 		</v-sheet>

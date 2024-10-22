@@ -5,7 +5,7 @@
 import {calculateDayFromNow} from "~/types/util";
 import {useDateFormat} from "@vueuse/core";
 import type {ReportState} from "~/types/report";
-import {ReportDateCustom, ReportFilter} from "#components";
+import {ReportDateCustom} from "#components";
 
 const reports = ref<any[]>([
 	{
@@ -172,34 +172,6 @@ const updateDateRange = (days: number) => {
 		}
 	}
 }
-const openDialog = () => {
-	typeComponent.value = ReportFilter;
-	dynamicPropsAndEvents.value = {
-		props: {
-			state: selectedState.value,
-			filterObject: filter.value
-		},
-		events: {
-			close: (event: any) => {
-				if (event) {
-					filter.value = Object.assign(filter.value, event);
-					onFilter();
-				}
-				dialog.value = false
-			}
-		}
-	}
-	dialog.value = true
-};
-const clearFilter = () => {
-	filter.value.search = null;
-	filter.value.createdBys = [];
-	filter.value.jewellerIds = [];
-	filter.value.entryCategoryIds = [];
-	filter.value.materialCode = null;
-	filter.value.minNetLevel = null;
-	filter.value.maxNetLevel = null;
-}
 
 
 onMounted(() => {
@@ -245,8 +217,12 @@ onMounted(() => {
 				</v-btn>
 			</v-btn-toggle>
 		</v-sheet>
-		<div class="d-flex flex-row align-center justify-space-between pa-2">
+		<div
+			v-if="selectedState !== 'report-dashboard'"
+			class="d-flex flex-row align-center justify-space-between pa-2"
+		>
 			<v-btn-toggle
+				
 				v-model="date"
 				color="deep-orange font-weight-bold"
 				rounded="3"
@@ -276,41 +252,13 @@ onMounted(() => {
 				</template>
 			</v-btn-toggle>
 			<v-spacer/>
+			<div id="report-cast"></div>
 			<div id="report-staff"></div>
 			<div id="report-detail"></div>
 			<div id="report-loss"></div>
-			<div id="report-cast"></div>
-			<!--			<div-->
-			<!--				v-if="!(selectedState==='report-loss' || selectedState=== 'report-entry-detail' || selectedState=== 'report-staff')"-->
-			<!--				class="d-flex ga-2"-->
-			<!--			>-->
-			<!--				<v-btn-->
-			<!--					color="primary"-->
-			<!--					variant="elevated"-->
-			<!--					class="font-weight-bold"-->
-			<!--					:text="$t('filter')"-->
-			<!--					prepend-icon="mdi-filter"-->
-			<!--					@click="openDialog"-->
-			<!--				></v-btn>-->
-			<!--				<v-btn-->
-			<!--					variant="tonal"-->
-			<!--					color="error"-->
-			<!--					@click="clearFilter"-->
-			<!--					text="clear filter"-->
-			<!--				>-->
-			<!--				</v-btn>-->
-			<!--				<v-btn-->
-			<!--					class="font-weight-bold"-->
-			<!--					append-icon="mdi-restart"-->
-			<!--					variant="tonal"-->
-			<!--					color="primary"-->
-			<!--					@click="onFilter"-->
-			<!--				>{{ $t('refresh') }}-->
-			<!--				</v-btn>-->
-			<!--			</div>-->
 		</div>
 	</div>
-	<v-divider></v-divider>
+	<v-divider/>
 	<v-sheet
 		class="overflow-y-auto"
 		:height="$vuetify.display.height - 188"
