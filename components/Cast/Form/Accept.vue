@@ -91,7 +91,9 @@ const balanceWeight = computed(() => {
 	return useToNumber(submitData.value.weightShake || 0).value - useToNumber(submitData.value.weightJewelry || 0).value - useToNumber(submitData.value.weightRoot || 0).value;
 });
 const isWarning = computed(() => {
-	return [resultLoss.value, cleanLoss.value, shakeLoss.value, balanceWeight.value].some((v: number) => v < -5);
+	return [resultLoss.value, cleanLoss.value, shakeLoss.value, balanceWeight.value]
+			.some((v: number) => v < -5)
+		|| (balanceWeight.value > 10);
 });
 const lossCheck = computed(() => {
 	return resultLoss.value + cleanLoss.value + shakeLoss.value + balanceWeight.value;
@@ -181,50 +183,18 @@ watchEffect(() => {
 								<v-sheet
 									width="80"
 									class="text-body-2 text-end"
-									v-if="submitData.weightEstimate && submitData.weightActual"
-								>{{ submitData.weightActual - submitData.weightEstimate }}
+								>{{
+										(submitData.weightEstimate && submitData.weightActual) ? (submitData.weightActual - submitData.weightEstimate) : ''
+								 }}
 								</v-sheet >
 							</template >
 						</v-text-field >
-					
 					</v-sheet >
 					<v-sheet >
 						<v-text-field
-							:label="$t('netLevel')"
-							variant="outlined"
-							type="number"
-							density="comfortable"
-							hide-spin-buttons
-							ref="focusInput"
-							:readonly="loading"
-							append-inner-icon="mdi-percent"
-							:rules="[
-							rules.require,
-							rules.cannotSmaller(submitData.actualNetLevel, 1),
-							rules.cannotBigger(submitData.actualNetLevel, 100)
-						]"
-							v-model="submitData.actualNetLevel"
-							@focusin="$event.target.select()"
-							@focusout="focusOut"
-						>
-							<template #append>
-								<v-sheet
-									width="80"
-									class="text-body-2 text-end"
-									v-if="submitData.actualNetLevel"
-								>{{ formatNumber(submitData.actualNetLevel - item.netLevel) }}
-								</v-sheet >
-							</template >
-						</v-text-field >
-					</v-sheet >
-					<v-sheet class="d-flex ga-1">
-						
-						<v-text-field
-							class="col-8"
 							:label="$t('weight') + $t('result')"
 							variant="outlined"
 							type="number"
-							density="comfortable"
 							hide-spin-buttons
 							:readonly="loading"
 							append-inner-icon="mdi-download-multiple"
@@ -235,23 +205,42 @@ watchEffect(() => {
 							v-model="submitData.weightResult"
 							@focusin="$event.target.select()"
 						>
+							<template #append>
+								<v-sheet
+									width="80"
+									class="text-caption text-end"
+								>
+									<UtilNumberLoss :value="resultLoss"/>
+								</v-sheet >
+							</template >
 						</v-text-field >
+					</v-sheet >
+					<v-sheet >
 						<v-text-field
-							class="col-4"
-							:label="$t('weight') + $t('debris')"
-							density="comfortable"
-							append-inner-icon="mdi-dots-hexagon"
+							:label="$t('netLevel')"
 							variant="outlined"
 							type="number"
+							density="comfortable"
 							hide-spin-buttons
 							:readonly="loading"
+							append-inner-icon="mdi-percent"
 							:rules="[
-								rules.require,
-								rules.cannotSmaller(submitData.weightDebris, 0)
-							]"
-							v-model="submitData.weightDebris"
+							rules.require,
+							rules.cannotSmaller(submitData.actualNetLevel, 1),
+							rules.cannotBigger(submitData.actualNetLevel, 100)
+						]"
+							v-model="submitData.actualNetLevel"
 							@focusin="$event.target.select()"
 						>
+							<template #append>
+								<v-sheet
+									width="80"
+									class="text-body-2 text-end"
+								>{{
+										submitData.actualNetLevel ? formatNumber(submitData.actualNetLevel - item.netLevel) : ''
+								 }}
+								</v-sheet >
+							</template >
 						</v-text-field >
 					</v-sheet >
 					<v-sheet class="border-b-md mb-4">
@@ -281,9 +270,8 @@ watchEffect(() => {
 							<v-sheet
 								width="80"
 								class="text-caption text-end"
-								v-if="submitData.weightClean"
 							>
-								<UtilNumberLoss :value="cleanLoss"/>
+								♻️ {{ cleanLoss }}
 							</v-sheet >
 						</template >
 					</v-text-field >
@@ -305,11 +293,13 @@ watchEffect(() => {
 					>
 						<template #append>
 							<v-sheet
-								width="100"
+								width="80"
 								class="text-caption text-end"
-								v-if="  submitData.weightClean && submitData.weightShake"
 							>
-								<UtilNumberLoss :value="shakeLoss"/>
+								<UtilNumberLoss
+									v-if="submitData.weightClean && submitData.weightShake"
+									:value="shakeLoss"
+								/>
 							</v-sheet >
 						</template >
 					</v-text-field >
@@ -416,6 +406,7 @@ watchEffect(() => {
 					</v-banner >
 				</v-dialog >
 				<span >
+					<span v-if="isWarning">❓</span >
 					<UtilNumberLoss :value="lossCheck"/>
 				</span >
 				<v-btn

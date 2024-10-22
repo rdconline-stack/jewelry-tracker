@@ -119,7 +119,7 @@ const headers = ref<Header[]>([
 			},
 			{
 				title: $t('actual'),
-				key: 'weightLossAverage',
+				key: 'weightLossActual',
 				sortable: false,
 			},
 			{
@@ -513,8 +513,8 @@ onMounted(() => {
 					<ReportUtilWeight
 						color="purple"
 						:bold="true"
-						:weight="item.weightLossAverage / item.jewellerCount"
-						:percent="(item.weightLossAverage / item.weightRemainingMaterialAudit / item.jewellerCount)"
+						:weight="item.weightLossActual / item.jewellerCount"
+						:percent="(item.weightLossActual / item.weightRemainingMaterialAudit / item.jewellerCount)"
 					/>
 				</div >
 			</template >
@@ -533,10 +533,10 @@ onMounted(() => {
 					:percent="item.lossPercent"
 				/>
 			</template >
-			<template #item.weightLossAverage="{value, item}">
+			<template #item.weightLossActual="{value, item}">
 				<ReportUtilWeight
 					:weight="value"
-					:percent="item.lossAveragePercent"
+					:percent="item.lossActualPercent"
 				/>
 			</template >
 			

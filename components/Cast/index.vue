@@ -69,56 +69,56 @@ const headers = ref<Header[]>([
 		align: 'start'
 	},
 	{
-		title: $t('estimate'),
+		title: $t('estimate') + '🎛️',
 		key: 'weightEstimate',
 		sortable: false,
 		align: 'start'
 	},
 	{
-		title: $t('actual'),
+		title: $t('actual') + '➡️',
 		key: 'weightActual',
 		sortable: false,
 		align: 'end'
 	},
 	{
-		title: $t('result'),
+		title: $t('result') + '⬅️',
 		key: 'weightResult',
 		sortable: false,
 		align: 'end'
 	},
 	{
-		title: $t('debris'),
-		key: 'weightDebris',
-		sortable: false,
-		align: 'end'
-	},
-	{
-		title: $t('clean'),
+		title: $t('clean') + '✨',
 		key: 'weightClean',
 		sortable: false,
 		align: 'end'
 	},
+	// {
+	// 	title: $t('debris') + '♻️',
+	// 	key: 'weightDebris',
+	// 	sortable: false,
+	// 	align: 'end'
+	// },
 	{
-		title: $t('shake'),
+		title: $t('shake') + '🌀',
 		key: 'weightShake',
 		sortable: false,
 		align: 'end'
 	},
 	{
-		title: $t('root') + '🥖',
+		title: $t('root') + '🪸',
 		key: 'weightRoot',
 		sortable: false,
 		align: 'end'
 	},
 	{
-		title: $t('jewelry'),
+		title: $t('jewelry') + '💍',
 		key: 'weightJewelry',
 		sortable: false,
 		align: 'end'
 	},
 	{
-		title: $t('remnant'),
-		key: 'weightRemnant',
+		title: $t('balance'),
+		key: 'weightBalance',
 		sortable: false,
 		align: 'center'
 	},
@@ -137,13 +137,13 @@ const headers = ref<Header[]>([
 		sortable: true,
 		width: 80
 	},
-	{
-		title: $t('deadline'),
-		key: 'deadline',
-		align: 'end',
-		sortable: true,
-		width: 80,
-	},
+	// {
+	// 	title: $t('deadline'),
+	// 	key: 'deadline',
+	// 	align: 'end',
+	// 	sortable: true,
+	// 	width: 80,
+	// },
 	{
 		title: $t('finished'),
 		key: 'finished',
@@ -385,7 +385,6 @@ const serverItems = ref<ListCast[]>([]);
 const paginationData = ref<Pagination>();
 const summaryData = ref<any>();
 const serverLimit = ref<number>(15);
-const lostEstimate = (a: number, b: number) => (b - a);
 const fetchItem = async () => {
 	loading.value = true;
 	filterState.value = {...filterState.value, limit: serverLimit.value}
@@ -602,12 +601,12 @@ onMounted(() => {
 			<div class="d-flex flex-column align-end">
 				<div >{{ item.weightClean }}</div >
 				<div
-					v-if="item.weightResult && item.weightClean || item.weightDebris"
+					v-if="item.weightResult && item.weightClean"
 				>
 					<CastUtilCheckBalance
 						class="text-caption"
-						:value-a="item.weightResult || 0"
-						:value-b="item.weightClean + item.weightDebris || 0"
+						:value-a="item.weightResult"
+						:value-b="item.weightClean"
 					/>
 				</div >
 			</div >
@@ -651,24 +650,45 @@ onMounted(() => {
 				/>
 			</div >
 		</template >
-		<template #item.weightRemnant="{item}">
-			<div class="d-flex flex-column align-end">
-				<v-chip class="text-red-darken-3 mb-1">{{ item.weightRemnant }}</v-chip >
-				<div class="text-caption text-end">
-					<CastUtilCheckBalance
-						:value-a="item.weightCutBalance"
-						:value-b="0"
-					/>
+		<template #item.weightBalance="{item}">
+			<div
+				class="d-flex flex-column ga-1 font-weight-bold"
+				v-if="item.weightActual"
+			>
+				<div class="d-flex justify-space-between border-b">
+					<span >♻️</span >
+					<v-chip
+						density="compact"
+						variant="text"
+						color="primary"
+					>{{ item.weightDebris }}
+					</v-chip >
+				</div >
+				<div class="d-flex justify-space-between border-b">
+					<span >✂️</span >
+					<v-chip
+						variant="text"
+						density="compact"
+						color="indigo"
+					>{{ item.weightCutBalance ?? '' }}
+					</v-chip >
+				</div >
+				<div class="d-flex justify-space-between">
+					<span >❌</span >
+					<v-chip
+						variant="text"
+						density="compact"
+						color="red"
+					>{{ (item.weightResultLoss + item.weightShakeLoss) ?? '' }}
+					</v-chip >
 				</div >
 			</div >
 		</template >
-		<template #item.status="{value}">
+		<template #item.status="{value, item}">
 			<CastUtilStatus
 				v-if="value"
 				:value
 			/>
-		</template >
-		<template #item.deadline="{value, item}">
 			<v-chip
 				v-if="item.status === 'wax'"
 				variant="text"
@@ -678,15 +698,33 @@ onMounted(() => {
 					 warnDeadlineColor(calculateDuration(new Date(), new Date(value)).days)
 				]"
 			>
-				<div >{{ calculateDuration(new Date(), new Date(value)).days > 0 ? 'សល់' : 'ហួស' }}:</div >
+				<div >{{ calculateDuration(new Date(), new Date(item.deadline)).days > 0 ? 'សល់' : 'ហួស' }}:</div >
 				
 				<div
 				>
-					<b >{{ Math.abs(calculateDuration(new Date(), new Date(value)).days) }}</b > {{ $t('day') }}
+					<b >{{ Math.abs(calculateDuration(new Date(), new Date(item.deadline)).days) }}</b > {{ $t('day') }}
 				</div >
 			</v-chip >
-		
 		</template >
+		<!--		<template #item.deadline="{value, item}">-->
+		<!--		<v-chip-->
+		<!--			v-if="item.status === 'wax'"-->
+		<!--			variant="text"-->
+		<!--			label-->
+		<!--			:class="[-->
+		<!--					'font-weight-regular pr-0',-->
+		<!--					 warnDeadlineColor(calculateDuration(new Date(), new Date(value)).days)-->
+		<!--				]"-->
+		<!--		>-->
+		<!--			<div >{{ calculateDuration(new Date(), new Date(value)).days > 0 ? 'សល់' : 'ហួស' }}:</div >-->
+		<!--			-->
+		<!--			<div-->
+		<!--			>-->
+		<!--				<b >{{ Math.abs(calculateDuration(new Date(), new Date(value)).days) }}</b > {{ $t('day') }}-->
+		<!--			</div >-->
+		<!--		</v-chip >-->
+		<!--	-->
+		<!--	</template >-->
 		<template #item.detail="{item}">
 			<v-btn
 				variant="tonal"
@@ -701,9 +739,9 @@ onMounted(() => {
 					:cut="item.totalCut"
 					:total="item.totalCount"
 				/>
-				<div >(<b class="text-error">{{ item.totalBroken }}</b >/<b class="text-success">{{
-						item.totalCut
-																								 }}</b >/{{
+				<div >(<b class="text-error">{{
+						item.totalBroken
+											 }}</b >/<b class="text-success">{{ item.totalCut }}</b >/{{
 						item.totalCount
 					  }})
 				</div >
