@@ -319,7 +319,6 @@ const items = ref([
 ])
 
 const refresh = () => {
-	useUtil().testJson(filter.value);
 }
 
 
@@ -336,7 +335,7 @@ onMounted(() => {
 
 <template>
 	<teleport to="#report-cast">
-		<div></div>
+		<div>Hi</div>
 	</teleport>
 	<v-data-table-server
 		hover

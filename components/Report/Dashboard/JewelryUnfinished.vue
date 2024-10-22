@@ -9,35 +9,41 @@ import {Bar, Radar} from "vue-chartjs";
 <template>
 	<LogicChartUnfinished
 		#="{radar, deadlinebar, refresh, activeCounts, filter, updateFilter, customerGroups, materials, categories, customers, loading}"
-		@point-click="(e) => {
-								console.log(e)
-							}"
 	>
 		<ReportChartRefresh
 			:height="450"
 			width="100%"
 			:loading="loading"
-			header-class="border-b-lg border-primary"
 			@on-refresh="refresh"
 		>
 			<template #header-left>
 				<v-btn-toggle
 					:model-value="filter.activeCheck"
 					color="primary"
-					variant="tonal"
 					density="compact"
+					divided
+					border
 					mandatory
 					@update:model-value="updateFilter({activeCheck: $event})"
 				>
 					<v-btn
+						v-for="(act, index) in activeCounts"
+						:base-color="act.color"
 						:value="act.days"
-						v-for="act in activeCounts"
-					>{{ act.title }} ({{ act.count }})
+						:variant="index > 1 ? 'tonal' : 'flat'"
+						class="font-weight-bold"
+					>
+						<template #default>
+							<span class="text-body-2">{{ act.title }} <b>(x{{ act.count }})</b></span>
+						</template>
 					</v-btn>
 				</v-btn-toggle>
 			</template>
 			<template #header-right>
-				<v-sheet width="200">
+				<v-sheet
+					width="200"
+					class="py-1"
+				>
 					<v-select
 						:items="customerGroups"
 						item-value="group"
@@ -109,18 +115,18 @@ import {Bar, Radar} from "vue-chartjs";
 				</v-sheet>
 			</template>
 			<template #default>
+				<v-divider/>
 				<v-row
-					class="flex-nowrap px-5"
+					class="flex-nowrap"
 					no-gutters
 				>
 					
 					<v-col
-						class="flex-grow-0 flex-shrink-1"
 						cols="3"
-						style="min-width: 100px;"
 					>
 						<v-sheet
-							:height="400"
+							:height="450"
+							class=" pb-2 border-e"
 						>
 							<template v-if="radar.options && radar.data">
 								<Radar
@@ -131,12 +137,11 @@ import {Bar, Radar} from "vue-chartjs";
 						</v-sheet>
 					</v-col>
 					<v-col
-						class="flex-grow-1 flex-shrink-0"
-						cols="1"
-						style="min-width: 100px; max-width: 100%;"
+						cols="9"
 					>
 						<v-sheet
-							:height="400"
+							:height="450"
+							class="pb-4 px-2"
 						>
 							<template v-if="deadlinebar.options && deadlinebar.data">
 								<Bar
@@ -148,69 +153,6 @@ import {Bar, Radar} from "vue-chartjs";
 					</v-col>
 				
 				</v-row>
-				<v-sheet class="d-flex border-lg rounded-lg border-primary pa-1">
-					<v-btn-toggle
-						:model-value="filter.materialCode"
-						color="primary"
-						density="compact"
-						variant="tonal"
-						mandatory
-						@update:model-value="updateFilter({materialCode: $event})"
-					>
-						<v-btn
-							:value="null"
-						>{{ $t('all') }}
-						</v-btn>
-						<v-btn
-							:value="mt.materialCode"
-							v-for="mt in materials"
-						>{{ mt.title }}
-						</v-btn>
-					</v-btn-toggle>
-					<v-spacer></v-spacer>
-					<v-sheet width="250">
-						<v-select
-							density="compact"
-							color="primary"
-							variant="outlined"
-							hide-details
-							:label="$t('category')"
-							:items="categories"
-							item-value="categoryId"
-							item-title="count"
-							:model-value="filter.categoryId"
-							@update:model-value="updateFilter({categoryId: $event})"
-							clearable
-						>
-							<template #item="{item, props}">
-								<v-list-item
-									v-bind="props"
-									:value="item.value"
-								>
-									<template #title>
-										<LogicJewelryCategory
-											#="{title}"
-											:id="item.value"
-										>
-											{{ title }}
-										</LogicJewelryCategory>
-									</template>
-									<template #append>
-										{{ item.title }}
-									</template>
-								</v-list-item>
-							</template>
-							<template #selection="{item}">
-								<LogicJewelryCategory
-									#="{title}"
-									:id="item.value"
-								>
-									{{ title }}
-								</LogicJewelryCategory>
-							</template>
-						</v-select>
-					</v-sheet>
-				</v-sheet>
 			</template>
 		</ReportChartRefresh>
 	</LogicChartUnfinished>

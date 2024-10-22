@@ -2,10 +2,13 @@
 	setup
 	lang="ts"
 >
-import {Line} from 'vue-chartjs'
+
+import {ReportDashboardElementHealth} from "#components";
 
 const filter = ref<any>();
-const route = useRoute()
+const route = useRoute();
+
+
 watch(
 	() => route.query,
 	query => {
@@ -16,45 +19,19 @@ watch(
 
 <template>
 	<div class="pa-1">
-		<ReportDashboardJewelryUnfinished/>
-		<ReportDashboardEntryActive/>
-		
-		<LogicChartJeweller
-			:datasets="['totalCount','totalCountUnfinished', 'totalWeightUnfinished']"
-			:filter="{...toRaw(filter), isClosed: false}"
-			#="{data, options, refresh, loading}"
-			:title="$t('title.jewellerQuantity')"
+		<v-row
+			dense
+			no-gutters
+			class="ga-1"
 		>
-			<ReportChartRefresh
-				:width="1800"
-				:height="500"
-				class="my-5"
-				:loading="loading"
-				@on-refresh="refresh"
-			>
-				<template #default>
-					<Line
-						:data="data"
-						:options="options"
-					/>
-				</template>
-			</ReportChartRefresh>
-		</LogicChartJeweller>
-		<LogicChartJeweller #="{data, options, refresh, loading}">
-			<ReportChartRefresh
-				:width="1800"
-				:filter="toRaw(filter)"
-				:loading="loading"
-				@on-refresh="refresh"
-			>
-				<template #default>
-					<Line
-						:data="data"
-						:options="options"
-					/>
-				</template>
-			</ReportChartRefresh>
-		</LogicChartJeweller>
+			<v-col cols="12">
+				<ReportDashboardJewelryUnfinished/>
+			</v-col>
+			<v-col cols="12">
+				<ReportDashboardElementHealth/>
+			</v-col>
+		</v-row>
+		<!--		<ReportDashboardJewelryUnfinished/>-->
 	</div>
 </template>
 
