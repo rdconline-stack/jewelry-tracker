@@ -17,13 +17,14 @@ const submitData = ref<any>({
 	weightUpdate: null,
 	weightShellUpdate: null,
 	isFinished: null,
+	isBroken: false,
 })
 const weightRules = [
 	(value: number) => !!value || 'ត្រូវការបញ្ចូលទម្ងន់!⚠',
 	(value: number) => value >= 0 || `ទម្ងន់មិនអាចតូចជាង ០ ⚠`
 ];
 const balanceWeight = computed(() => {
-	return submitData.value.weightUpdate - props.item.weightJeweller;
+	return submitData.value.weightUpdate - props.item.weightJeweller - (props.item.weightAddedStone || 0);
 })
 const colorBalance = (weight: number) => {
 	if (weight < 0) {
@@ -50,7 +51,7 @@ const onSubmit = async () => {
 	}
 }
 const checkWarning = computed(() => {
-	const percent = submitData.value.weightUpdate / props.item.weightJeweller
+	const percent = submitData.value.weightUpdate / (props.item.weightJeweller + (props.item.weightAddedStone || 0))
 	return percent > 1.1 || percent < 0.9;
 })
 const keyEnter = (isPhotoRequired: boolean) => {
@@ -69,17 +70,17 @@ watchEffect(() => {
 		submitData.value.weightShellUpdate = props.item.weightInit;
 	}
 })
-</script>
-<template>
-	<v-card>
+</script >
+<template >
+	<v-card >
 		<v-form
 			v-model="form"
 		>
 			<v-card-title
 				class="text-body-2"
 			>
-				<span>{{ $t('returnJewelryFromJeweller') }}</span>
-				<span class="font-weight-bold text-black"> ( {{ item.entryNumber }} )</span>
+				<span >{{ $t('returnJewelryFromJeweller') }}</span >
+				<span class="font-weight-bold text-black"> ( {{ item.entryNumber }} )</span >
 				<LogicEntryCategory
 					:id="item?.entryCategoryId"
 					#="{color, icon, title}"
@@ -90,17 +91,17 @@ watchEffect(() => {
 						:color="color"
 						:append-icon="icon"
 						:text="title"
-					></v-chip>
-				</LogicEntryCategory>
-			</v-card-title>
-			<v-divider/>
+					></v-chip >
+				</LogicEntryCategory >
+			</v-card-title >
+			<v-divider />
 			<v-card-text class="d-flex flex-row pa-0">
 				<div class="pa-2">
 					<EntryUtilDetailHistory
 						:height="700"
 						:jewelry-id="item.jewelryId"
 					/>
-				</div>
+				</div >
 				<div class="flex-fill pa-3 d-flex ga-3 flex-column">
 					<div class="d-flex flex-column align-center justify-center my-3">
 						<UtilViewUpload
@@ -118,19 +119,34 @@ watchEffect(() => {
 							<b
 								v-if="isPhotoRequired"
 								class="text-caption font-weight-bold text-deep-orange"
-							>{{ $t('photoRequired') }}</b>
-						</LogicEntryCategory>
-					</div>
+							>{{ $t('photoRequired') }}</b >
+						</LogicEntryCategory >
+					</div >
 					<v-text-field
 						:label="$t('giveToJeweller')"
 						variant="outlined"
 						class="font-weight-bold text-indigo"
 						readonly
-						hide-details
 						reverse
+						hide-details
 						v-model="item.weightJeweller"
-					></v-text-field>
-					<div>
+					>
+					</v-text-field >
+					<div v-if="item.weightAddedStone">
+						<v-alert
+							density="compact"
+							border="end"
+							color="indigo"
+							variant="tonal"
+							icon="mdi-diamond"
+						>
+							<div class="d-flex justify-space-between">
+								<span >{{ $t('weightStoneAdded') }}</span >
+								<b >+{{ item.weightAddedStone }}</b >
+							</div >
+						</v-alert >
+					</div >
+					<div >
 						<v-alert
 							density="compact"
 							v-if="item.complements.length > 0"
@@ -140,7 +156,7 @@ watchEffect(() => {
 							icon="mdi-alert"
 							:text="$t('haveComplements')"
 						/>
-					</div>
+					</div >
 					<LogicEntryCategory
 						:id="item?.entryCategoryId"
 						#="{isWeightShellUpdate, isPhotoRequired}"
@@ -159,14 +175,22 @@ watchEffect(() => {
 							@update:model-value="onWeightUpdateChange($event, isWeightShellUpdate)"
 						>
 							<template #prepend>
-								<span class="text-caption">{{ $t('balance') }}</span>:
+								<span class="text-caption">{{ $t('balance') }}</span >:
 								<v-sheet
 									width="70"
 									:class="['text-font-weight-bold text-end', colorBalance(balanceWeight)]"
-								>{{ balanceWeight }}
-								</v-sheet>
-							</template>
-						</v-text-field>
+								>{{ formatNumber(balanceWeight) }}
+								</v-sheet >
+							</template >
+							<template #append>
+								<v-checkbox
+									:label="$t('broken')+'?'"
+									hide-details
+									density="compact"
+									v-model="submitData.isBroken"
+								></v-checkbox >
+							</template >
+						</v-text-field >
 						<v-text-field
 							:label="$t('netWeight')"
 							class="font-weight-bold"
@@ -180,14 +204,14 @@ watchEffect(() => {
 							:readonly="isWeightShellUpdate"
 						>
 							<template #prepend>
-								<span class="text-caption">{{ $t('balance') }}</span>:
+								<span class="text-caption">{{ $t('balance') }}</span >:
 								<v-sheet
 									width="70"
 									:class="['text-font-weight-bold text-end', colorBalance(balanceWeight)]"
 								>{{ (submitData.weightUpdate || 0) - (submitData.weightShellUpdate || 0) }}
-								</v-sheet>
-							</template>
-						</v-text-field>
+								</v-sheet >
+							</template >
+						</v-text-field >
 						<v-textarea
 							variant="outlined"
 							density="compact"
@@ -195,14 +219,14 @@ watchEffect(() => {
 							rows="3"
 							hide-details
 							v-model="submitData.note"
-						></v-textarea>
-					</LogicEntryCategory>
-				</div>
-			</v-card-text>
-			<v-divider></v-divider>
-			<v-card-actions>
+						></v-textarea >
+					</LogicEntryCategory >
+				</div >
+			</v-card-text >
+			<v-divider ></v-divider >
+			<v-card-actions >
 				<UtilBtnClose @close="emit('close')"/>
-				<v-spacer></v-spacer>
+				<v-spacer ></v-spacer >
 				<LogicEntryCategory
 					:id="item?.entryCategoryId"
 					#="{isPhotoRequired}"
@@ -214,11 +238,11 @@ watchEffect(() => {
 						:disabled="!form || (isPhotoRequired && !submitData.photoUrl)"
 						:loading="checkWarning ? false : loading"
 						@click="checkWarning ? dialog=true : onSubmit()"
-					></v-btn>
-				</LogicEntryCategory>
-			</v-card-actions>
-		</v-form>
-	</v-card>
+					></v-btn >
+				</LogicEntryCategory >
+			</v-card-actions >
+		</v-form >
+	</v-card >
 	<v-dialog
 		width="auto"
 		v-model="dialog"
@@ -237,7 +261,7 @@ watchEffect(() => {
 			/>
 			<v-banner-text class="pl-2">
 				ទម្ងន់ប្រែប្រួលខ្លាំង!
-			</v-banner-text>
+			</v-banner-text >
 			
 			<template v-slot:actions>
 				<UtilBtnClose
@@ -254,12 +278,12 @@ watchEffect(() => {
 						:disabled="!form || (isPhotoRequired && !submitData.photoUrl)"
 						:loading="loading"
 						@click="onSubmit"
-					></UtilBtnSubmit>
-				</LogicEntryCategory>
-			</template>
-		</v-banner>
-	</v-dialog>
-</template>
+					></UtilBtnSubmit >
+				</LogicEntryCategory >
+			</template >
+		</v-banner >
+	</v-dialog >
+</template >
 <style scoped>
 
-</style>
+</style >
