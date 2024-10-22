@@ -10,7 +10,8 @@ const COLORS = [
     '#166a8f',
     '#00a950',
     '#58595b',
-    '#8549ba'
+    '#8549ba',
+    '#2E7D32'
 ];
 
 export function color(index: number) {

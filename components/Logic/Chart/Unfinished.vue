@@ -7,12 +7,12 @@ import {useDateFormat} from "@vueuse/core";
 
 const emit = defineEmits(['pointClick']);
 const actives = [
-	{title: $t('all'), days: -1, count: 0},
-	{title: $t('active'), days: 0, count: 0},
-	{title: `3${$t('day')}`, days: 3, count: 0},
-	{title: `7${$t('day')}`, days: 7, count: 0},
-	{title: `15${$t('day')}`, days: 15, count: 0},
-	{title: `30${$t('day')}`, days: 30, count: 0},
+	{title: $t('all'), days: -1, count: 0, color: 'indigo'},
+	{title: $t('inactive') + $t('day') + $t('all'), days: 0, count: 0, color: 'red-lighten-2'},
+	{title: $t('inactive') + '3' + $t('day'), days: 3, count: 0, color: 'red-lighten-2'},
+	{title: $t('inactive') + '7' + $t('day'), days: 7, count: 0, color: 'red-lighten-2'},
+	{title: $t('inactive') + '15' + $t('day'), days: 15, count: 0, color: 'red-lighten-2'},
+	{title: $t('inactive') + '30' + $t('day'), days: 30, count: 0, color: 'red-lighten-2'},
 ];
 
 interface Filter {
@@ -42,6 +42,9 @@ const {data: unfinished, refresh: unfinishedRefresh, status} = await useLazyAsyn
 	'unfinished',
 	() => useReport().manufacturingUnfinished()
 );
+
+const statusColor = ref(['#00E676', '#3F51B5', '#B0BEC5', '#BF360C'])
+
 const filterJewelries = computed(() => {
 	let jewelries = (unfinished.value?.deadline || [])
 		.sort((a: any, b: any) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime());
@@ -196,11 +199,12 @@ const radarConfig = computed(() => {
 	const datasets = stageStatuses.value
 		.map((stageStatus, index) => {
 			return {
-				label: $t(<string>stageStatus),
-				color: useChart().color(index),
+				label: $t(<string>stageStatus.toLowerCase()),
+				backgroundColor: statusColor.value[index],
 				pointStyle: 'circle',
 				pointRadius: 2,
 				pointHoverRadius: 10,
+				
 				data: labels.map(
 					lb => useSum(
 						(currentStages?.value || [])
@@ -315,7 +319,7 @@ const deadlineConfig = computed(() => {
 						// Hide if no tooltip
 						const tooltipModel = context.tooltip;
 						if (tooltipModel.opacity === 0) {
-							tooltipEl.style.opacity = 0;
+							tooltipEl.style.opacity = String(0);
 							return;
 						}
 						
@@ -372,7 +376,7 @@ const deadlineConfig = computed(() => {
 						const position = context.chart.canvas.getBoundingClientRect();
 						
 						// Display, position, and set styles for font
-						tooltipEl.style.opacity = 1;
+						tooltipEl.style.opacity = String(1);
 						tooltipEl.style.position = 'absolute';
 						const maxLeft = position.width + window.pageXOffset - 250;
 						const left = Math.min(position.left + window.pageXOffset + tooltipModel.caretX, maxLeft);
@@ -387,6 +391,15 @@ const deadlineConfig = computed(() => {
 			scales: {
 				x: {
 					display: false
+				},
+				y: {
+					display: true,
+					title: {
+						display: true,
+						color: '#004D40',
+						text: $t('quantity') + $t('deadline'),
+						font: useChart().labelFont
+					},
 				}
 			},
 			onClick: (e) => {
@@ -398,9 +411,9 @@ const deadlineConfig = computed(() => {
 	return config;
 });
 
-</script >
+</script>
 
-<template >
+<template>
 	<slot
 		:radar="radarConfig"
 		:deadlinebar="deadlineConfig"
@@ -414,8 +427,8 @@ const deadlineConfig = computed(() => {
 		:refresh="refresh"
 		:loading="status == 'pending'"
 	/>
-</template >
+</template>
 
 <style scoped>
 
-</style >
+</style>
