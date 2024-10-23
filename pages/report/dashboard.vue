@@ -22,16 +22,24 @@ watch(
 		<v-row
 			dense
 			no-gutters
-			class="ga-1"
 		>
 			<v-col cols="12">
 				<ReportDashboardJewelryUnfinished/>
 			</v-col>
-			<v-col cols="12">
+			<v-col
+				cols="12"
+				class="pt-1"
+			>
 				<ReportDashboardElementHealth/>
 			</v-col>
+			<v-col
+				cols="12"
+				class="pt-1"
+			>
+				<ReportDashboardElementEntryStatus/>
+			</v-col>
 		</v-row>
-		<!--		<ReportDashboardJewelryUnfinished/>-->
+	
 	</div>
 </template>
 

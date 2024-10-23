@@ -221,10 +221,9 @@ const chartConfig = computed(() => {
 					}
 				},
 				y: {
-					tricks: {
+					ticks: {
 						display: true,
-						color: 'black',
-						font: useChart().titleFont
+						color: 'indigo'
 					},
 					offset: true,
 					display: true,
