@@ -238,6 +238,7 @@ onMounted(async () => {
 				</v-chip >
 			</LogicCastColor >
 			<div >{{ item.entryNumber }}</div >
+			<div v-if="item.note">{{ item.note }}</div >
 		</template >
 		<template #item.info="{item}">
 			<UtilJewelryInformation
