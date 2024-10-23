@@ -1,5 +1,8 @@
 {
   "en": {
+    "entryFollowUp": "Entry follow up",
+    "closable": "Closable",
+    "entryStatus": "Entry status",
     "WAX_PREPARING": "wax preparing",
     "completed": "Completed",
     "in_progress": "In progress",
@@ -393,6 +396,9 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "entryFollowUp": "តាមដានបញ្ជីជាង",
+    "closable": "ទទួលគ្រប់",
+    "entryStatus": "បញ្ជីកំពុងដំណើរការ",
     "WAX_PREPARING": "រៀបចំជ័រ",
     "completed": "រួចរាល់",
     "in_progress": "កំពុងធ្វើ",
