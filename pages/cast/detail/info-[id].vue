@@ -104,11 +104,11 @@ const headers = ref<Header[]>([
 			},
 			{
 				title: $t('loss'),
-				key: 'weightLoss',
+				key: 'weightLossActual',
 				align: 'center',
 				sortable: false,
 				width: 50,
-				value: (item: any) => item.parentCode ? '' : item.weightLoss
+				value: (item: any) => item.parentCode ? '' : useUtil().numberFormatToFixed(item.weightLossActual)
 			}
 		]
 	},
@@ -162,9 +162,9 @@ const closeEntry = async () => {
 	}
 };
 
-</script>
+</script >
 
-<template>
+<template >
 	<v-toolbar
 		density="compact"
 		:color="isClosed ? 'green-lighten-4' : ''"
@@ -177,16 +177,16 @@ const closeEntry = async () => {
 				color="indigo"
 				:text="$t('return')"
 				@click="back"
-			></v-btn>
-		</template>
+			></v-btn >
+		</template >
 		<template #title>
 			<div
 				class="d-flex flex-row align-center ga-2"
 				v-if="detailsStatus === 'success'"
 			>
-				<strong class="font-weight-bold text-indigo">{{ data?.summary.remark }}</strong>
-				<span class="text-body-1"> ({{ data?.summary.entryNumber }})</span>
-				<span class="text-body-2">{{ $t('castCreatedAt') }}:</span>
+				<strong class="font-weight-bold text-indigo">{{ data?.summary.remark }}</strong >
+				<span class="text-body-1"> ({{ data?.summary.entryNumber }})</span >
+				<span class="text-body-2">{{ $t('castCreatedAt') }}:</span >
 				<b class="text-body-2">
 					<UtilDateView
 						class="font-weight-bold text-h6"
@@ -195,24 +195,24 @@ const closeEntry = async () => {
 						:show-day="false"
 						:show-time-ago="false"
 					/>
-				</b>
-			</div>
-		</template>
+				</b >
+			</div >
+		</template >
 		<template #append>
 			<v-btn
 				icon="mdi-restart"
 				@click="refresh"
 			/>
-		</template>
-	</v-toolbar>
+		</template >
+	</v-toolbar >
 	<div
 		v-if="detailsStatus==='pending'"
 		class="text-center pa-4"
 	>Loading data!
-	</div>
+	</div >
 	<div v-if="detailsStatus === 'error'">
 		Fetch data error!
-	</div>
+	</div >
 	<div
 		v-if="detailsStatus==='success'"
 	>
@@ -235,12 +235,12 @@ const closeEntry = async () => {
 					:cell-props="cellClass"
 				>
 					<template #top>
-						<div class="pa-4 text-center"><strong class="text-center">គ្រឿងក្នុងពុម្ភ</strong></div>
-						<v-divider/>
-					</template>
+						<div class="pa-4 text-center"><strong class="text-center">គ្រឿងក្នុងពុម្ភ</strong ></div >
+						<v-divider />
+					</template >
 					<template #item.index="{index}">
-						<b>{{ index + 1 }}</b>.
-					</template>
+						<b >{{ index + 1 }}</b >.
+					</template >
 					
 					<template #item.customerId="{value, item}">
 						
@@ -249,17 +249,17 @@ const closeEntry = async () => {
 							class="text-orange-accent-4"
 						>
 							គ្រឿងខ្វះ
-						</div>
+						</div >
 						<LogicCustomer
 							:id="value"
 							#default="{customerName, group}"
 						>
 							<div v-if="!item.parentCode">
-								<b>{{ group }} </b>
-								- <span>{{ customerName }}</span>
-							</div>
-						</LogicCustomer>
-					</template>
+								<b >{{ group }} </b >
+								- <span >{{ customerName }}</span >
+							</div >
+						</LogicCustomer >
+					</template >
 					
 					<template #item.jewelry="{item}">
 						<UtilJewelryInformation
@@ -269,15 +269,15 @@ const closeEntry = async () => {
 							:item
 							:custom-image="true"
 						/>
-					</template>
+					</template >
 					
 					<template #item.status="{value}">
 						<CastUtilStatus :value/>
-					</template>
+					</template >
 					
 					<template #item.weightResult="{value}">
-						<b>{{ formatNumber(value) }}</b>
-					</template>
+						<b >{{ formatNumber(value) }}</b >
+					</template >
 					
 					
 					<template #item.productionStep="{value,item}">
@@ -296,38 +296,38 @@ const closeEntry = async () => {
 									height="5"
 									class="bg-transparent"
 								/>
-								<div class="text-caption">{{ $t(value.toLowerCase()) }}</div>
-							</v-card>
-						</v-hover>
-					</template>
+								<div class="text-caption">{{ $t(value.toLowerCase()) }}</div >
+							</v-card >
+						</v-hover >
+					</template >
 					<template #header.weightFinished="{column}">
 						<div class="text-center text-success font-weight-bold d-flex flex-row justify-end align-center ga-2">
-							<v-icon icon="mdi-check-decagram-outline"></v-icon>
-							<div>{{ column.title }}</div>
-						</div>
-					</template>
+							<v-icon icon="mdi-check-decagram-outline"></v-icon >
+							<div >{{ column.title }}</div >
+						</div >
+					</template >
 					<template #item.weightFinished="{ item}">
 						<div
 							class="d-flex flex-column align-end justify-end ga-2"
 							v-if="item.productionStep === 'FINISHED'"
 						>
-							<div>{{ item.lastJewelryUpdatedWeight }}</div>
-						</div>
+							<div >{{ item.lastJewelryUpdatedWeight }}</div >
+						</div >
 						<div
 							class="d-flex flex-column align-end justify-end ga-2"
 							v-else-if="item.productionStep === 'MERGED'"
 						>
-							<strong>{{ item.weightResult }}</strong>
-						</div>
+							<strong >{{ item.weightResult }}</strong >
+						</div >
 						<div v-else>
-						</div>
-					</template>
+						</div >
+					</template >
 					
 					<template #item.pos="{item, value}">
-						<div>
+						<div >
 							<div class="text-indigo font-weight-bold text-body-1">
 								{{ value }}
-							</div>
+							</div >
 							<v-hover #default="{props, isHovering}">
 								<div
 									v-if="item.invoiceNumber"
@@ -335,49 +335,51 @@ const closeEntry = async () => {
 									:class="{'font-weight-bold text-decoration-underline cursor-pointer': isHovering}"
 								>
 									#{{ item.invoiceNumber }}
-								</div>
-							</v-hover>
-						</div>
-					</template>
+								</div >
+							</v-hover >
+						</div >
+					</template >
 					
 					<template #bottom>
-						<v-divider/>
+						<v-divider />
 						<div class="pa-2 d-flex flex-row align-center justify-end ga-2 text-subtitle-1">
-							<div>{{ $t('actual') }}: <b>{{ formatNumber(data?.summary.weightActual) }}</b></div>
+							<div >{{ $t('actual') }}: <b >{{ formatNumber(data?.summary.weightActual) }}</b ></div >
 							,
-							<div>{{ $t('casted') }}: <b>{{ formatNumber(data?.summary.weightResult) }}</b></div>
+							<div >{{ $t('casted') }}: <b >{{ formatNumber(data?.summary.weightResult) }}</b ></div >
 							,
-							<div>{{ $t('root') }}: <b class="text-purple">{{
+							<div >{{ $t('root') }}: <b class="text-purple">{{
 									formatNumber(data?.summary.weightRoot)
-								}}</b></div>
+																		   }}</b ></div >
 							,
-							<div>{{ $t('jw') }}:
-								<b class="text-indigo-accent-4">{{ formatNumber(data?.summary.weightJewelryCut) }}</b>
-							</div>
+							<div >{{ $t('jw') }}:
+								<b class="text-indigo-accent-4">{{ formatNumber(data?.summary.weightJewelryCut) }}</b >
+							</div >
 							,
-							<div>{{ $t('loss') + $t('casted') }}:
-								<b class="text-red-accent-2">{{ formatNumber(data?.summary.castWeightLoss) }}</b>
-							</div>
+							<div >{{ $t('loss') + $t('casted') }}:
+								<b class="text-red-accent-2">{{
+										formatNumber((data?.summary.castWeightShakeLoss + data?.summary.castWeightDebris + data?.summary.castWeightResultLoss - data?.summary.castWeightCutBalance))
+															 }}</b >
+							</div >
 							,
-							<div>{{ $t('loss') + $t('jw') }}:
-								<b class="text-red-accent-2">{{ formatNumber(data?.summary.entryWeightLoss) }}</b>
-							</div>
+							<div >{{ $t('loss') + $t('jw') }}:
+								<b class="text-red-accent-2">{{ formatNumber(data?.summary.entryWeightLoss) }}</b >
+							</div >
 							,
-							<div>{{ $t('loss') + $t('total') }}:
+							<div >{{ $t('loss') + $t('total') }}:
 								<v-chip
 									size="small"
 									variant="flat"
 									color="red-accent-4"
 									class=" font-weight-bold"
 								>{{ formatNumber(data?.summary.totalWeightLoss) }}
-								</v-chip>
-							</div>
-						</div>
-					</template>
+								</v-chip >
+							</div >
+						</div >
+					</template >
 				
-				</v-data-table-virtual>
+				</v-data-table-virtual >
 			
-			</v-col>
+			</v-col >
 			<v-col
 				cols="3"
 				class="pa-1"
@@ -390,13 +392,13 @@ const closeEntry = async () => {
 				>
 					<div class="pb-2 text-center text-capitalize pt-2 text-body-2 font-weight-bold">
 						{{ $t('total') + $t('cast') }}
-					</div>
-					<v-divider/>
+					</div >
+					<v-divider />
 					<v-card-text class="pa-1">
 						<div class="text-subtitle-2 font-weight-bold pa-2 text-purple">
 							<v-icon icon="mdi-fire"/>
-							<span class="px-3 text-decoration-underline">ដំណើរការចាក់</span>
-						</div>
+							<span class="px-3 text-decoration-underline">ដំណើរការចាក់</span >
+						</div >
 						
 						<v-row
 							dense
@@ -404,7 +406,7 @@ const closeEntry = async () => {
 							class="ga-2 pa-2"
 							align="center"
 						>
-							<v-col>{{ $t('actual') }}៖</v-col>
+							<v-col >{{ $t('actual') }}៖</v-col >
 							<v-col cols="5">
 								<v-text-field
 									readonly
@@ -412,17 +414,17 @@ const closeEntry = async () => {
 									hide-details
 									class="font-weight-bold"
 									:model-value="data?.summary.weightActual"
-								></v-text-field>
-							</v-col>
-							<v-col cols="4"></v-col>
-						</v-row>
+								></v-text-field >
+							</v-col >
+							<v-col cols="4"></v-col >
+						</v-row >
 						<v-row
 							dense
 							no-gutters
 							class="ga-2 pa-2"
 							align="center"
 						>
-							<v-col>{{ $t('casted') }}៖</v-col>
+							<v-col >{{ $t('casted') }}៖</v-col >
 							<v-col cols="5">
 								<v-text-field
 									readonly
@@ -430,20 +432,20 @@ const closeEntry = async () => {
 									hide-details
 									class="font-weight-bold"
 									:model-value="data?.summary.weightResult"
-								></v-text-field>
-							</v-col>
+								></v-text-field >
+							</v-col >
 							<v-col cols="4">
 								<div class="text-end d-flex flex-row ga-3">
-									<v-spacer/>
+									<v-spacer />
 									<CastUtilCheckBalance
 										class="text-body-2"
 										:value-a="data?.summary.weightActual"
 										:value-b="data?.summary.weightResult"
 									/>
 								
-								</div>
-							</v-col>
-						</v-row>
+								</div >
+							</v-col >
+						</v-row >
 						
 						<v-row
 							dense
@@ -451,79 +453,57 @@ const closeEntry = async () => {
 							class="ga-2 pa-2"
 							align="center"
 						>
-							<v-col>{{ $t('debris') }}៖</v-col>
-							<v-col cols="5">
-								<v-text-field
-									readonly
-									reverse
-									hide-details
-									:model-value="data?.summary.weightDebris"
-								></v-text-field>
-							</v-col>
-							<v-col cols="4">
-							</v-col>
-						</v-row>
-						<v-row
-							dense
-							no-gutters
-							class="ga-2 pa-2"
-							align="center"
-						>
-							<v-col>{{ $t('clean') }}៖</v-col>
+							<v-col >{{ $t('clean') }}៖</v-col >
 							<v-col cols="5">
 								<v-text-field
 									readonly
 									reverse
 									hide-details
 									:model-value="data?.summary.weightClean"
-								></v-text-field>
-							</v-col>
+								></v-text-field >
+							</v-col >
 							<v-col cols="4">
-								<div class="text-end d-flex flex-row ga-3">
-									<v-spacer/>
-									<CastUtilCheckBalance
-										class="text-body-2"
-										:value-a="data?.summary.weightResult"
-										:value-b="data?.summary.weightDebris + data?.summary.weightClean"
-									/>
+								<div class="justify-end d-flex">
+									<span class="text-caption">{{ $t('debris') }}៖ </span >
+									<b class="text-primary">{{ formatNumber(data?.summary.castWeightDebris) }}</b >
 								
-								</div>
-							</v-col>
-						</v-row>
+								</div >
+							</v-col >
+						</v-row >
 						<v-row
 							dense
 							no-gutters
 							class="ga-2 pa-2"
 							align="center"
 						>
-							<v-col>{{ $t('shake') }}៖</v-col>
+							<v-col >{{ $t('shake') }}៖</v-col >
 							<v-col cols="5">
 								<v-text-field
 									readonly
 									reverse
 									hide-details
 									:model-value="data?.summary.weightShake"
-								></v-text-field>
-							</v-col>
+								></v-text-field >
+							</v-col >
 							<v-col cols="4">
 								<div class="text-end d-flex flex-row ga-3">
-									<v-spacer/>
+									<v-spacer />
 									<CastUtilCheckBalance
 										class="text-body-2"
-										:value-a="data?.summary.weightClean"
-										:value-b="data?.summary.weightShake"
+										:value-a="data?.summary.castWeightShakeLoss"
+										:value-b="0"
 									/>
 								
-								</div>
-							</v-col>
-						</v-row>
+								</div >
+							</v-col >
+						</v-row >
 						<v-row
 							dense
 							no-gutters
 							class="ga-2 pa-2"
 							align="center"
 						>
-							<v-col>{{ $t('root') }}៖</v-col>
+							<v-col >{{ $t('root') }}៖</v-col >
 							<v-col cols="5">
 								<v-text-field
 									readonly
@@ -531,27 +511,27 @@ const closeEntry = async () => {
 									hide-details
 									class="font-weight-bold"
 									:model-value="data?.summary.weightRoot"
-								></v-text-field>
-							</v-col>
+								></v-text-field >
+							</v-col >
 							<v-col cols="4">
 								<div class="text-end d-flex flex-row ga-3">
-									<v-spacer/>
+									<v-spacer />
 									<CastUtilCheckBalance
 										class="text-body-2"
 										:value-a="data?.summary.weightShake"
 										:value-b="data?.summary.weightRoot + data?.summary.weightJewelry"
 									/>
 								
-								</div>
-							</v-col>
-						</v-row>
+								</div >
+							</v-col >
+						</v-row >
 						<v-row
 							dense
 							no-gutters
 							class="ga-2 pa-2"
 							align="center"
 						>
-							<v-col>{{ $t('jewelry') }}៖</v-col>
+							<v-col >{{ $t('jewelry') }}៖</v-col >
 							<v-col cols="5">
 								<v-text-field
 									readonly
@@ -559,22 +539,22 @@ const closeEntry = async () => {
 									hide-details
 									class="font-weight-bold"
 									:model-value="data?.summary.weightJewelry"
-								></v-text-field>
-							</v-col>
+								></v-text-field >
+							</v-col >
 							<v-col cols="4">
 								<div class="text-end d-flex flex-row ga-3">
-									<v-spacer/>
+									<v-spacer />
 								
-								</div>
-							</v-col>
-						</v-row>
+								</div >
+							</v-col >
+						</v-row >
 						<v-row
 							dense
 							no-gutters
 							class="ga-2 pa-2"
 							align="center"
 						>
-							<v-col>{{ $t('cut') }}៖</v-col>
+							<v-col >{{ $t('cut') }}៖</v-col >
 							<v-col cols="5">
 								<v-text-field
 									readonly
@@ -582,24 +562,24 @@ const closeEntry = async () => {
 									hide-details
 									class="font-weight-bold"
 									:model-value="data?.summary.weightJewelryCut"
-								></v-text-field>
-							</v-col>
+								></v-text-field >
+							</v-col >
 							<v-col cols="4">
 								<div class="text-end d-flex flex-row ga-3">
-									<v-spacer/>
+									<v-spacer />
 									<CastUtilCheckBalance
 										class="text-body-2"
-										:value-a="data?.summary.weightJewelry"
-										:value-b="data?.summary.weightJewelryCut"
+										:value-a="0"
+										:value-b="data?.summary.castWeightCutBalance"
 									/>
-								</div>
-							</v-col>
-						</v-row>
+								</div >
+							</v-col >
+						</v-row >
 						
 						<div class="text-subtitle-2 font-weight-bold pa-2 text-indigo">
 							<v-icon icon="mdi-account-hard-hat-outline"/>
-							<span class="px-3 text-decoration-underline">{{ $t('assemblySetup') }}</span>
-						</div>
+							<span class="px-3 text-decoration-underline">{{ $t('assemblySetup') }}</span >
+						</div >
 						
 						<!--						<v-row-->
 						<!--							dense-->
@@ -625,44 +605,44 @@ const closeEntry = async () => {
 							class="ga-2 pa-2"
 							align="center"
 						>
-							<v-col>{{ $t('loss') }}៖</v-col>
+							<v-col >{{ $t('loss') }}៖</v-col >
 							<v-col cols="5">
 								<v-text-field
 									readonly
 									reverse
 									hide-details
 									class=" text-error"
-									:model-value="data?.summary.entryWeightLoss"
-								></v-text-field>
-							</v-col>
+									:model-value="formatNumber(data?.summary.entryWeightLoss)"
+								></v-text-field >
+							</v-col >
 							<v-col cols="4">
-							</v-col>
-						</v-row>
+							</v-col >
+						</v-row >
 						<v-row
 							dense
 							no-gutters
 							class="ga-2 pa-2"
 							align="center"
 						>
-							<v-col>{{ $t('debris') }}៖</v-col>
+							<v-col >{{ $t('debris') }}៖</v-col >
 							<v-col cols="5">
 								<v-text-field
 									readonly
 									reverse
 									hide-details
-									:model-value="data?.summary.weightDebris"
-								></v-text-field>
-							</v-col>
+									:model-value="data?.summary.weightRemainingMaterialAudit"
+								></v-text-field >
+							</v-col >
 							<v-col cols="4">
-							</v-col>
-						</v-row>
+							</v-col >
+						</v-row >
 						<v-row
 							dense
 							no-gutters
 							class="ga-2 pa-2"
 							align="center"
 						>
-							<v-col>{{ $t('finished') }}៖</v-col>
+							<v-col >{{ $t('finished') }}៖</v-col >
 							<v-col cols="5">
 								<v-text-field
 									readonly
@@ -670,13 +650,13 @@ const closeEntry = async () => {
 									hide-details
 									class="font-weight-bold"
 									:model-value="data?.summary.jewelryLastUpdatedWeight"
-								></v-text-field>
-							</v-col>
+								></v-text-field >
+							</v-col >
 							<v-col cols="4">
-							</v-col>
-						</v-row>
-					</v-card-text>
-					<v-card-actions>
+							</v-col >
+						</v-row >
+					</v-card-text >
+					<v-card-actions >
 						
 						<CastPrintClosed
 							:details="data.records"
@@ -693,7 +673,7 @@ const closeEntry = async () => {
 								variant="elevated"
 								:text="$t('close') + $t('entry')"
 								append-icon="$success"
-							></v-btn>
+							></v-btn >
 							<v-btn
 								v-if="isClosed"
 								@click="print"
@@ -704,13 +684,13 @@ const closeEntry = async () => {
 								:text="$t('print')"
 								append-icon="mdi-printer"
 							>
-							</v-btn>
-						</CastPrintClosed>
-					</v-card-actions>
-				</v-card>
-			</v-col>
-		</v-row>
-	</div>
+							</v-btn >
+						</CastPrintClosed >
+					</v-card-actions >
+				</v-card >
+			</v-col >
+		</v-row >
+	</div >
 	<v-dialog
 		width="auto"
 		v-model="dialog"
@@ -721,9 +701,9 @@ const closeEntry = async () => {
 			v-bind="eventAndProp.prop"
 			v-on="eventAndProp.event"
 		/>
-	</v-dialog>
-</template>
+	</v-dialog >
+</template >
 
 <style scoped>
 
-</style>
+</style >
