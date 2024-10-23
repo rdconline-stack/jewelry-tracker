@@ -36,7 +36,7 @@ withDefaults(
 		<slot name="top"></slot>
 		<v-sheet
 			:height
-			class="pa-2"
+			class="pa-1"
 		>
 			<slot></slot>
 		</v-sheet>

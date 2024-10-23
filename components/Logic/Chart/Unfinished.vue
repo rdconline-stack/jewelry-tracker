@@ -155,7 +155,6 @@ const categories = computed(() => {
 			(unfinished.value?.deadline || [])
 				.map((jw: any) => {
 					if (jw.categoryId == null) {
-						console.log(jw)
 					}
 					return jw.categoryId;
 				})

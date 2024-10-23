@@ -176,6 +176,7 @@ const updateDateRange = (days: number) => {
 
 onMounted(() => {
 	updateDateRange(date.value);
+	useEntryCategory().list();
 	useMaterial().list();
 	useStaff().positionList();
 	useStaff().list()
@@ -222,7 +223,6 @@ onMounted(() => {
 			class="d-flex flex-row align-center justify-space-between pa-2"
 		>
 			<v-btn-toggle
-				
 				v-model="date"
 				color="deep-orange font-weight-bold"
 				rounded="3"
@@ -261,7 +261,7 @@ onMounted(() => {
 	<v-divider/>
 	<v-sheet
 		class="overflow-y-auto"
-		:height="$vuetify.display.height - 188"
+		:height="$vuetify.display.height - (selectedState === 'report-dashboard' ? 124 : 188)"
 	>
 		<NuxtPage/>
 	</v-sheet>

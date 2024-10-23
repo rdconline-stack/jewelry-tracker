@@ -209,11 +209,10 @@ const chartConfig = computed(() => {
 </script>
 
 <template>
-	<ReportDashboardElement>
-		
+	<ReportDashboardElement :height="380">
 		<template #top>
 			<v-card-title class="d-flex flex-row ga-2 align-center text-body-2">
-				<v-icon icon="mdi-file-tree"/>
+				<v-icon icon="mdi-heart-pulse"/>
 				<b>{{ $t('healthWork') }}</b>
 			</v-card-title>
 			<v-divider></v-divider>
