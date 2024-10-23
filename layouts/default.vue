@@ -7,9 +7,8 @@ import {useOnline} from '@vueuse/core'
 const online = useOnline();
 
 const menu: Ref<any[]> = useMenu().list;
-const notify = useState('notify');
-onMounted(() => {
-	useNotify().list();
+onMounted(async () => {
+	await useNotify().list();
 	useCustomer().list();
 	useJewelry().categories();
 })
@@ -39,22 +38,23 @@ onMounted(() => {
 						to="/"
 					></v-btn >
 					<template v-for="m in menu">
-						<v-btn
-							variant="text"
-							:prepend-icon="m.icon"
-							:to="m.link"
-						>
-							<v-badge
-								color="error"
-								:content="notify ? notify[m.notify] : 0"
-								:model-value="!!(notify && notify[m.notify])"
-								floating
-								bordered
-							>
-								<span >{{ m.title }}</span > {{ m.devOnly ? '(dev)' : '' }}
-							</v-badge >
-						
-						</v-btn >&nbsp;
+						<LayoutRouterMenu v-bind="m"/>
+						<!--						<v-btn-->
+						<!--							variant="text"-->
+						<!--							:prepend-icon="m.icon"-->
+						<!--							:to="m.link"-->
+						<!--						>-->
+						<!--							<v-badge-->
+						<!--								color="error"-->
+						<!--								:content="notify ? notify[m.notify] : 0"-->
+						<!--								:model-value="!!(notify && notify[m.notify])"-->
+						<!--								floating-->
+						<!--								bordered-->
+						<!--							>-->
+						<!--								<span >{{ m.title }}</span > {{ m.devOnly ? '(dev)' : '' }}-->
+						<!--							</v-badge >-->
+						<!--						-->
+						<!--						</v-btn >&nbsp;-->
 					</template >
 				</client-only >
 				<v-divider
