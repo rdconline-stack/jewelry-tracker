@@ -1,5 +1,6 @@
 {
   "en": {
+    "jewellerJW": "Jeweller assembly",
     "entryFollowUp": "Entry follow up",
     "closable": "Closable",
     "entryStatus": "Entry status",
@@ -396,6 +397,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "jewellerJW": "គ្រឿងនៅជាង",
     "entryFollowUp": "តាមដានបញ្ជីជាង",
     "closable": "ទទួលគ្រប់",
     "entryStatus": "បញ្ជីកំពុងដំណើរការ",

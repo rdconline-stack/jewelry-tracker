@@ -47,30 +47,7 @@ const filter = ref({
 const counted = ref(0)
 const chartConfig = computed(() => {
 	
-	const datasets = [
-		// {
-		// 	label: $t('jeweller'),
-		// 	data: [5, 12, 34, 15, 16, 85, 23, 3, 0],
-		// 	borderColor: useChart().color(1),
-		// 	borderWidth: 2,
-		// 	pointStyle: 'circle',
-		// 	pointRadius: 5,
-		// 	pointHoverRadius: 8,
-		// 	showLine: true,
-		// },
-		// {
-		// 	label: $t('closable'),
-		// 	data: [1, 4, 12, 1, 3, 5, 5, 7, 0],
-		// 	borderColor: useChart().color(5),
-		// 	borderWidth: 1.3,
-		// 	pointStyle: 'rectRot',
-		// 	borderDash: [2, 3],
-		// 	pointRadius: 5,
-		// 	pointHoverRadius: 8,
-		//
-		// 	showLine: true,
-		// }
-	];
+	const datasets = [];
 	
 	
 	if (status.value === 'success') {
