@@ -68,7 +68,7 @@ export const useMenu = () => {
 				title: $t('inventory'),
 				icon: 'mdi-storefront',
 				link: '/inventory',
-				devOnly: true,
+				devOnly: false,
 				children: [
 					{
 						title: $t('material'),

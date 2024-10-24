@@ -38,6 +38,12 @@ watch(
 			>
 				<ReportDashboardElementEntryStatus/>
 			</v-col>
+			<v-col
+				cols="4"
+				class="pt-1"
+			>
+				<ReportDashboardElementJewellerJW/>
+			</v-col>
 		</v-row>
 	
 	</div>
