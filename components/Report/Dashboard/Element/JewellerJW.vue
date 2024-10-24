@@ -44,7 +44,7 @@ const chartConfig = computed(() => {
 			jewelryCategoryIds.forEach((jewelryCategoryId, index) => {
 				datasets.push(
 					{
-						label: jewelryCategoryMap.value[jewelryCategoryId].title,
+						label: jewelryCategoryMap.value[jewelryCategoryId]?.title || '',
 						data: categories.value.map(c => {
 							return items.value.records
 								.filter(item => (item.jewelryCategoryId == jewelryCategoryId) && item.entryCategoryId == c.id)
