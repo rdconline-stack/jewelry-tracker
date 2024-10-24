@@ -43,14 +43,14 @@ const headers = ref<Header[]>([
 		children: [
 			{
 				title: $t('cast'),
-				key: 'updatedProgressAt',
+				key: 'completedAt',
 				sortable: false,
 				align: 'center',
 				width: 130
 			},
 			{
 				title: $t('close'),
-				key: 'closedProgressAt',
+				key: 'progressUpdatedAt',
 				sortable: false,
 				align: 'center',
 				width: 130
@@ -120,20 +120,20 @@ const headers = ref<Header[]>([
 				value: (item: any) => formatNumber(item.weightResult)
 			},
 			{
-				title: $t('debris'),
-				key: 'weightDebris',
-				sortable: false,
-				align: 'center',
-				width: 90,
-				value: (item: any) => formatNumber(item.weightDebris)
-			},
-			{
 				title: $t('clean'),
 				key: 'weightClean',
 				sortable: false,
 				align: 'center',
 				width: 90,
 				value: (item: any) => formatNumber(item.weightClean)
+			},
+			{
+				title: $t('debris'),
+				key: 'castWeightDebris',
+				sortable: false,
+				align: 'center',
+				width: 90,
+				value: (item: any) => formatNumber(item.castWeightDebris)
 			},
 			{
 				title: $t('shake'),
@@ -177,11 +177,11 @@ const headers = ref<Header[]>([
 		children: [
 			{
 				title: $t('cast'),
-				key: 'castWeightLoss',
+				key: 'castWeightTotalLoss',
 				align: 'center',
 				sortable: false,
 				width: 95,
-				value: (item: any) => formatNumber(item.castWeightLoss)
+				value: (item: any) => formatNumber(item.castWeightTotalLoss)
 			},
 			{
 				title: $t('entry'),
@@ -197,131 +197,22 @@ const headers = ref<Header[]>([
 				align: 'center',
 				sortable: false,
 				width: 95,
-				value: (item: any) => formatNumber(item.totalWeightLoss)
+				value: (item: any) => formatNumber(item.castWeightTotalLoss + item.entryWeightLoss)
 			},
 		]
 	},
 
 
 ])
-
-const items = ref([
-	{
-		index: 1,
-		remark: 11,
-		entryNumber: 'CST242610',
-		materialCode: 'S',
-		netLevel: 100,
-		updatedProgressAt: new Date('09-10-2024').toDateString(),
-		closedProgressAt: new Date('09-25-2024').toDateString(),
-		weightWax: 21,
-		weightActual: 779,
-		weightResult: 2321,
-		weightDebris: 0,
-		weightClean: 2321,
-		weightShake: 2321,
-		weightRoot: 1700,
-		weightJewelry: 621,
-		weightJewelryCut: 621,
-		weightMaterialAudit: 0,
-		
-		totalCount: 5,
-		totalBroken: 0,
-		totalCut: 0,
-		totalFinished: 0,
-		
-		
-		castWeightLoss: 0,
-		entryWeightLoss: 0,
-		totalWeightLoss: 0,
-	},
-	{
-		index: 2,
-		remark: 0,
-		entryNumber: 'CST242611',
-		materialCode: 'K',
-		netLevel: 45,
-		updatedProgressAt: new Date('09-10-2024').toDateString(),
-		closedProgressAt: new Date('09-25-2024').toDateString(),
-		weightWax: 0,
-		weightActual: 779,
-		weightResult: 779,
-		weightDebris: 0,
-		weightClean: 779,
-		weightShake: 779,
-		weightRoot: 0,
-		weightJewelry: 779,
-		weightJewelryCut: 779,
-		weightMaterialAudit: 0,
-		
-		castWeightLoss: 0,
-		entryWeightLoss: 0,
-		totalWeightLoss: 0,
-	},
-	{
-		index: 3,
-		remark: 12,
-		entryNumber: 'CST242610',
-		materialCode: 'K',
-		netLevel: 70,
-		updatedProgressAt: new Date('09-10-2024').toDateString(),
-		closedProgressAt: new Date('09-25-2024').toDateString(),
-		weightWax: 21,
-		weightActual: 779,
-		weightResult: 2321,
-		weightDebris: 0,
-		weightClean: 2321,
-		weightShake: 2321,
-		weightRoot: 1700,
-		weightJewelry: 621,
-		weightJewelryCut: 621,
-		weightMaterialAudit: 0,
-		
-		totalCount: 5,
-		totalBroken: 0,
-		totalCut: 0,
-		totalFinished: 0,
-		
-		
-		castWeightLoss: 0,
-		entryWeightLoss: 0,
-		totalWeightLoss: 0,
-	},
-	{
-		index: 4,
-		remark: 13,
-		entryNumber: 'CST242610',
-		materialCode: 'K',
-		netLevel: 70,
-		updatedProgressAt: new Date('09-10-2024').toDateString(),
-		closedProgressAt: new Date('09-25-2024').toDateString(),
-		weightWax: 21,
-		weightActual: 779,
-		weightResult: 2321,
-		weightDebris: 0,
-		weightClean: 2321,
-		weightShake: 2321,
-		weightRoot: 1700,
-		weightJewelry: 621,
-		weightJewelryCut: 621,
-		weightMaterialAudit: 0,
-		
-		totalCount: 5,
-		totalBroken: 0,
-		totalCut: 0,
-		totalFinished: 0,
-		
-		
-		castWeightLoss: 0,
-		entryWeightLoss: 0,
-		totalWeightLoss: 0,
-	},
-])
-
+const url = ref<string>('/api/report/service/cast_track');
+const itemsPerPage = ref(25);
+const currentPage = ref(1);
+const refBtn = ref();
 const refresh = () => {
+	if (refBtn.value) {
+		refBtn.value.click()
+	}
 }
-
-
 onMounted(() => {
 	watch(
 		() => route.query || currentRoute.value.name === 'report-entry-detail',
@@ -331,179 +222,190 @@ onMounted(() => {
 		}
 	)
 })
-</script>
+</script >
 
-<template>
+<template >
 	<teleport to="#report-cast">
-		<div>Hi</div>
-	</teleport>
-	<v-data-table-server
-		hover
-		density="compact"
-		:headers
-		:height="$vuetify.display.height - 250"
-		:items
-		:items-length="items.length"
-		:items-per-page-text="$t('itemsPerPageText')"
-		fixed-header
-		color="indigo"
-		class="text-body-2"
+		<div >Hi</div >
+	</teleport >
+	<UtilTableServer
+		:item-per-page="itemsPerPage"
+		:url
+		#default="{items, loading, pagination, handlerPagination, summary, onFilter}"
 	>
-		<template #no-data>
-			<UtilEmpty/>
-		</template>
-		
-		<template #item.index="{value}">
-			<b>{{ value }}.</b>
-		</template>
-		<template #header.remark="{column}">
-			<div class="d-flex align-center ga-1 justify-center">
-				<v-icon icon="mdi-tag-multiple"/>
-				<div>{{ column.title }}</div>
-			</div>
-		</template>
-		<template #item.remark="{value}">
-			<div class="d-flex align-center ga-1 my-1">
+		<v-data-table-server
+			hover
+			density="compact"
+			:headers
+			:height="$vuetify.display.height - 250"
+			:items
+			:items-length="items.length"
+			:items-per-page-text="$t('itemsPerPageText')"
+			fixed-header
+			color="indigo"
+			class="text-body-2"
+		>
+			<template #no-data>
+				<UtilEmpty />
+			</template >
+			
+			<template #item.index="{value}">
+				<b >{{ value }}.</b >
+			</template >
+			<template #header.remark="{column}">
+				<div class="d-flex align-center ga-1 justify-center">
+					<v-icon icon="mdi-tag-multiple"/>
+					<div >{{ column.title }}</div >
+				</div >
+			</template >
+			<template #item.remark="{value}">
+				<div class="d-flex align-center ga-1 my-1">
+					<v-sheet
+						width="40"
+						height="40"
+						class="d-flex align-center justify-center bg-indigo my-1 rounded-circle font-weight-bold"
+						:class="{'bg-deep-orange': value === 0}"
+					>
+						{{ value }}
+					</v-sheet >
+					<span
+						v-if="value === 0"
+						class="text-caption font-weight-bold font-italic"
+					>{{ $t('castHand') }}</span >
+				</div >
+			</template >
+			
+			<template #item.entryNumber="{value}">
+				<div class="font-weight-bold text-indigo">{{ value }}</div >
+			</template >
+			
+			<template #header.material="{column}">
 				<v-sheet
-					width="40"
-					height="40"
-					class="d-flex align-center justify-center bg-indigo my-1 rounded-circle font-weight-bold"
-					:class="{'bg-deep-orange': value === 0}"
+					class="fill-height d-flex align-center justify-center ga-1 border-b border-e"
 				>
-					{{ value }}
-				</v-sheet>
-				<span
-					v-if="value === 0"
-					class="text-caption font-weight-bold font-italic"
-				>{{ $t('castHand') }}</span>
-			</div>
-		</template>
-		
-		<template #item.entryNumber="{value}">
-			<div class="font-weight-bold text-indigo">{{ value }}</div>
-		</template>
-		
-		<template #header.material="{column}">
-			<v-sheet
-				class="fill-height d-flex align-center justify-center ga-1 border-b border-e"
-			>
-				<v-icon icon="mdi-water-percent"/>
-				<span>{{ column.title }}</span>
-			</v-sheet>
-		</template>
-		<template #item.material="{item}">
-			<v-sheet class="d-flex align-center justify-center border-e fill-height">
-				<UtilMaterialView
-					:code="item.materialCode"
-					:level="item.netLevel"
-				/>
-			</v-sheet>
-		</template>
-		<template #header.date={column}>
-			<v-sheet
-				class="fill-height d-flex align-center justify-center ga-2 border-b border-e font-weight-bold"
-			>
-				<v-icon icon="mdi-calendar-sync"/>
-				<span>{{ column.title }}</span>
-			</v-sheet>
-		</template>
-		<template #header.quantity={column}>
-			<v-sheet
-				class="fill-height d-flex align-center justify-center ga-2 border-b border-e font-weight-bold"
-			>
-				<v-icon icon="mdi-counter"/>
-				<span class="font-weight-bold">{{ column.title }}</span>
-			</v-sheet>
-		</template>
-		<template #header.totalBroken="{column}">
+					<v-icon icon="mdi-water-percent"/>
+					<span >{{ column.title }}</span >
+				</v-sheet >
+			</template >
+			<template #item.material="{item}">
+				<v-sheet class="d-flex align-center justify-center border-e fill-height">
+					<UtilMaterialView
+						:code="item.materialCode"
+						:level="item.netLevel"
+					/>
+				</v-sheet >
+			</template >
+			<template #header.date={column}>
+				<v-sheet
+					class="fill-height d-flex align-center justify-center ga-2 border-b border-e font-weight-bold"
+				>
+					<v-icon icon="mdi-calendar-sync"/>
+					<span >{{ column.title }}</span >
+				</v-sheet >
+			</template >
+			<template #header.quantity={column}>
+				<v-sheet
+					class="fill-height d-flex align-center justify-center ga-2 border-b border-e font-weight-bold"
+				>
+					<v-icon icon="mdi-counter"/>
+					<span class="font-weight-bold">{{ column.title }}</span >
+				</v-sheet >
+			</template >
+			<template #header.totalBroken="{column}">
 			<span class="text-error">
 				{{ column.title }}
-			</span>
-		</template>
-		<template #item.totalBroken="{value}">
+			</span >
+			</template >
+			<template #item.totalBroken="{value}">
 			<span class="text-error">
 				{{ value }}
-			</span>
-		</template>
-		
-		<template #header.totalCount="{column}">
-			<div class="d-flex align-center justify-center font-weight-bold border-e fill-height text-indigo px-1">
-				{{ column.title }}
-			</div>
-		</template>
-		<template #item.totalCount="{value}">
-			<div class="d-flex align-center justify-center font-weight-bold border-e fill-height text-indigo">{{
-					value
-				}}
-			</div>
-		</template>
-		<template #header.closedProgressAt={column}>
-			<v-sheet
-				class="fill-height d-flex align-center justify-center ga-2 border-b border-e font-weight-bold"
-			>
-				<span>{{ column.title }}</span>
-			</v-sheet>
-		</template>
-		
-		<template #item.updatedProgressAt="{value}">
-			<UtilDateView
-				:date="value"
-				format="DD/MM/YY"
-			/>
-		</template>
-		<template #item.closedProgressAt="{value}">
-			<div
-				class="text-end text-indigo font-weight-bold border-e justify-end fill-height d-flex pr-1 align-center"
-			>
+			</span >
+			</template >
+			
+			<template #header.totalCount="{column}">
+				<div class="d-flex align-center justify-center font-weight-bold border-e fill-height text-indigo px-1">
+					{{ column.title }}
+				</div >
+			</template >
+			<template #item.totalCount="{value}">
+				<div class="d-flex align-center justify-center font-weight-bold border-e fill-height text-indigo">{{
+						value
+																												  }}
+				</div >
+			</template >
+			<template #header.completedAt={column}>
+				<v-sheet
+					class="fill-height d-flex align-center justify-center ga-2 border-b border-e font-weight-bold"
+				>
+					<span >{{ column.title }}</span >
+				</v-sheet >
+			</template >
+			
+			<template #item.completedAt="{value}">
 				<UtilDateView
 					:date="value"
 					format="DD/MM/YY"
 				/>
-			</div>
-		</template>
-		<template #item.weightJewelry="{value}">
-			{{ value }}
-		</template>
-		
-		<template #header.cast="{column}">
-			<v-sheet
-				class="fill-height d-flex align-center justify-center ga-2 border-b font-weight-bold"
-			>
-				<v-icon icon="mdi-fire"/>
-				<span>{{ column.title }}</span>
-			</v-sheet>
-		</template>
-		
-		<template #header.weightJewelryCut="{column}">
-			<v-sheet
-				class="fill-height d-flex align-center justify-center ga-2 border-s border-e border-b font-weight-bold"
-			>
-				<v-icon icon="mdi-check"/>
-				<span>{{ column.title }}</span>
-			</v-sheet>
-		</template>
-		<template #item.weightJewelryCut="{value}">
-			<v-sheet
-				class="fill-height d-flex align-center justify-center border-s border-e font-weight-bold"
-			>
+			</template >
+			<template #item.progressUpdatedAt="{value}">
+				<div
+					class="text-end text-indigo font-weight-bold border-e justify-end fill-height d-flex pr-1 align-center"
+				>
+					<UtilDateView
+						:date="value"
+						format="DD/MM/YY"
+					/>
+				</div >
+			</template >
+			<template #item.weightJewelry="{value}">
 				{{ value }}
-			</v-sheet>
-		</template>
-		<template #header.totalWeightLoss="{column}">
-			<span class="text-error">{{ column.title }}</span>
-		</template>
-		<template #item.totalWeightLoss="{value}">
-			<span class="text-error">{{ value }}</span>
-		</template>
-		<template #header.entryWeightLoss="{column}">
-			<span>{{ column.title }}</span>
-		</template>
-		<template #item.entryWeightLoss="{value}">
-			{{ value }}
-		</template>
-	</v-data-table-server>
-</template>
+			</template >
+			
+			<template #header.cast="{column}">
+				<v-sheet
+					class="fill-height d-flex align-center justify-center ga-2 border-b font-weight-bold"
+				>
+					<v-icon icon="mdi-fire"/>
+					<span >{{ column.title }}</span >
+				</v-sheet >
+			</template >
+			
+			<template #header.weightJewelryCut="{column}">
+				<v-sheet
+					class="fill-height d-flex align-center justify-center ga-2 border-s border-e border-b font-weight-bold"
+				>
+					<v-icon icon="mdi-check"/>
+					<span >{{ column.title }}</span >
+				</v-sheet >
+			</template >
+			<template #item.weightJewelryCut="{value}">
+				<v-sheet
+					class="fill-height d-flex align-center justify-center border-s border-e font-weight-bold"
+				>
+					{{ value }}
+				</v-sheet >
+			</template >
+			<template #header.totalWeightLoss="{column}">
+				<span class="text-error">{{ column.title }}</span >
+			</template >
+			<template #item.totalWeightLoss="{value}">
+				<span class="text-error">{{ value }}</span >
+			</template >
+			<template #header.entryWeightLoss="{column}">
+				<span >{{ column.title }}</span >
+			</template >
+			<template #item.entryWeightLoss="{value}">
+				{{ value }}
+			</template >
+		</v-data-table-server >
+		<button
+			class="d-none"
+			ref="refBtn"
+			@click="onFilter(filter)"
+		></button >
+	</UtilTableServer >
+</template >
 
 <style scoped>
 
-</style>
+</style >
