@@ -15,6 +15,9 @@ watch(
 		filter.value = query;
 	}
 )
+onMounted(async () => {
+	await useJewelry().categories();
+})
 </script>
 
 <template>
@@ -39,7 +42,7 @@ watch(
 				<ReportDashboardElementEntryStatus/>
 			</v-col>
 			<v-col
-				cols="4"
+				cols="12"
 				class="pt-1"
 			>
 				<ReportDashboardElementJewellerJW/>
