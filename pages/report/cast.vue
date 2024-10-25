@@ -3,11 +3,12 @@
 	lang="ts"
 >
 import type {Header} from "~/types/type";
-
+import {useDebounceFn} from "@vueuse/core";
 const route = useRoute();
 const {currentRoute} = useRouter();
-
-const filter = ref<any>({});
+const filter = ref<any>({
+	isNet: false
+});
 
 const headers = ref<Header[]>([
 	{
@@ -213,6 +214,13 @@ const refresh = () => {
 		refBtn.value.click()
 	}
 }
+const updateFilter = (event: any) => {
+	if (event) {
+		filter.value = {...filter.value, ...event};
+		refresh();
+	}
+}
+const throttleSearch = useDebounceFn(refresh, 1200)
 onMounted(() => {
 	watch(
 		() => route.query || currentRoute.value.name === 'report-entry-detail',
@@ -226,7 +234,37 @@ onMounted(() => {
 
 <template >
 	<teleport to="#report-cast">
-		<div >Hi</div >
+		<client-only>
+
+			<div class="d-flex flex-row ga-1 align-center">
+					<v-checkbox
+						v-model="filter.isNet"
+						@update:model-value="refresh"
+						label="24K"
+						class="ma-0 pa-0 font-weight-bold"
+						color="indigo"
+						density="comfortable"
+						hide-details
+					></v-checkbox >
+					<v-responsive
+						min-width="200"
+					>
+						<v-text-field
+							density="comfortable"
+							variant="outlined"
+							append-inner-icon="mdi-magnify"
+							:placeholder="$t('search')"
+							v-model="filter.search"
+							hide-details
+							@update:model-value="throttleSearch"
+						/>
+					</v-responsive >
+					<v-btn
+						variant="text"
+						icon="mdi-sort-variant"
+					/>
+				</div >
+		</client-only>
 	</teleport >
 	<UtilTableServer
 		:item-per-page="itemsPerPage"
@@ -236,11 +274,16 @@ onMounted(() => {
 		<v-data-table-server
 			hover
 			density="compact"
+			fixed-footer
 			:headers
-			:height="$vuetify.display.height - 250"
-			:items
-			:items-length="items.length"
+			:height="$vuetify.display.height - 270"
 			:items-per-page-text="$t('itemsPerPageText')"
+			:loading
+			:items
+			:items-length="pagination?.totalRecord || 0"
+			@update:itemsPerPage="handlerPagination({limit: $event})"
+			@update:page="handlerPagination({page: $event})"
+			@update:sortBy="handlerPagination({sortBy: $event})"
 			fixed-header
 			color="indigo"
 			class="text-body-2"
@@ -397,6 +440,29 @@ onMounted(() => {
 			<template #item.entryWeightLoss="{value}">
 				{{ value }}
 			</template >
+			<template #tfoot>
+				<tfoot v-if="summary">
+				<tr class="bg-white">
+					<td colspan="6" align="end" class="border-t-md border-b-md">សរុប</td>
+					<td align="center" class="font-weight-bold border-t-md border-b-md text-red">{{ formatNumber(summary?.totalBroken) }}</td>
+					<td align="center" class="font-weight-bold border-t-md border-b-md">{{ formatNumber(summary?.totalCut) }}</td>
+					<td align="center" class="font-weight-bold border-t-md border-b-md">{{ formatNumber(summary?.totalFinished) }}</td>
+					<td align="center" class="font-weight-bold border-t-md border-b-md text-primary">{{ formatNumber(summary?.totalCount) }}</td>
+					<td align="center" class="font-weight-bold border-t-md border-b-md">{{ formatNumber(summary?.weightWax) }}</td>
+					<td align="center" class="font-weight-bold border-t-md border-b-md">{{ formatNumber(summary?.weightActual) }}</td>
+					<td align="center" class="font-weight-bold border-t-md border-b-md">{{ formatNumber(summary?.weightResult) }}</td>
+					<td align="center" class="font-weight-bold border-t-md border-b-md">{{ formatNumber(summary?.weightClean) }}</td>
+					<td align="center" class="font-weight-bold border-t-md border-b-md">{{ formatNumber(summary?.castWeightDebris) }}</td>
+					<td align="center" class="font-weight-bold border-t-md border-b-md">{{ formatNumber(summary?.weightShake) }}</td>
+					<td align="center" class="font-weight-bold border-t-md border-b-md">{{ formatNumber(summary?.weightRoot) }}</td>
+					<td align="center" class="font-weight-bold border-t-md border-b-md">{{ formatNumber(summary?.weightJewelry) }}</td>
+					<td align="center" class="font-weight-bold border-t-md border-b-md">{{ formatNumber(summary?.weightJewelryCut) }}</td>
+					<td align="center" class="font-weight-bold border-t-md border-b-md">{{ formatNumber(summary?.castWeightTotalLoss) }}</td>
+					<td align="center" class="font-weight-bold border-t-md border-b-md">{{ formatNumber(summary?.entryWeightLoss) }}</td>
+					<td align="center" class="font-weight-bold border-t-md border-b-md text-red">{{ formatNumber(summary?.castWeightTotalLoss + summary?.entryWeightLoss) }}</td>
+				</tr>
+				</tfoot>
+			</template>
 		</v-data-table-server >
 		<button
 			class="d-none"
