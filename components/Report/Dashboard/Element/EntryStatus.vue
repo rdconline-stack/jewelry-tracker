@@ -101,14 +101,17 @@ const chartConfig = computed(() => {
 					}
 				},
 				tooltip: {
-					display: true
+					display: true,
+					titleFont: useChart().scaleFont,
+					bodyFont: useChart().scaleFont,
 				}
 				
 			},
 			scales: {
 				x: {
 					ticks: {
-						color: 'black'
+						color: 'black',
+						font: useChart().scaleFont
 					},
 					display: true,
 					title: {
@@ -121,7 +124,8 @@ const chartConfig = computed(() => {
 				y: {
 					display: true,
 					ticks: {
-						color: 'indigo'
+						color: 'indigo',
+						font: useChart().labelFont
 					},
 					title: {
 						display: true,
