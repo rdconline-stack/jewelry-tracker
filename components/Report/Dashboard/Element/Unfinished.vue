@@ -85,7 +85,12 @@ const chartConfig = computed(() => {
 					}
 				},
 				tooltip: {
-					display: true
+					display: true,
+					tooltip: {
+						display: true,
+						titleFont: useChart().scaleFont,
+						bodyFont: useChart().scaleFont,
+					}
 				}
 				// tooltip: {
 				// 	enabled: false,

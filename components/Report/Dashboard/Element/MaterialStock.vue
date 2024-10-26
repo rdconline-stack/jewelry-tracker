@@ -9,7 +9,7 @@ const {data: items, status} = await useLazyAsyncData('report-jw-stock', () => us
 const materials = ref([]);
 
 const filter = ref({
-	materialCode: null,
+	materialCode: 'K',
 	isNet: true,
 	showTL: true,
 })
@@ -20,6 +20,7 @@ const dataLabels = computed(() => {
 	return {
 		display: true,
 		color: 'white',
+		font: useChart().scaleFont,
 		formatter: (value, context) => {
 			let percentage = (value / context.chart._metasets
 				[context.datasetIndex].total * 100)
