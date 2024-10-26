@@ -20,6 +20,7 @@ export const useReport = () => {
     const entryInProgress = async () => await useAuthFetch('/api/report/entry/detail_in_progress');
     const manufacturingDailyTrackingCount = async (filter: any) => await useAuthFetch('/api/report/manufacturing/tracking_daily_count', {params: filter});
 
+    const jewelryStock = async () => await useAuthFetch('/api/report/jewelry/list_stock');
 
     return ({
         entryActive,
@@ -34,5 +35,6 @@ export const useReport = () => {
         manufacturingDailyTrackingCount,
         entryInProgress,
         entryUnfinished,
+        jewelryStock
     })
 }
