@@ -162,7 +162,9 @@ const chartConfig = computed(() => {
 				},
 				tooltip: {
 					display: true,
-					font: useChart().labelFont,
+					titleFont: useChart().scaleFont,
+					bodyFont: useChart().scaleFont,
+					footerFont: useChart().scaleFont,
 					usePointStyle: true,
 					callbacks: {
 						footer: footer,
