@@ -26,20 +26,24 @@ onMounted(async () => {
 			dense
 			no-gutters
 		>
+			
 			<v-col
 				cols="12"
 				class="pb-1"
 			>
 				<ReportDashboardElementMaterialStock/>
 			</v-col>
-			<v-col cols="12">
-				<ReportDashboardJewelryUnfinished/>
+			<v-col
+				cols="12"
+			
+			>
+				<ReportDashboardElementHealth/>
 			</v-col>
 			<v-col
 				cols="12"
 				class="pt-1"
 			>
-				<ReportDashboardElementHealth/>
+				<ReportDashboardJewelryUnfinished/>
 			</v-col>
 			<v-col
 				cols="12"

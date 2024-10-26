@@ -148,6 +148,10 @@ const chartConfig = computed(() => {
 				mode: 'index',
 			},
 			plugins: {
+				datalabels: {
+					display: false,
+					
+				},
 				legend: {
 					display: true,
 					labels: {
@@ -361,6 +365,10 @@ const chartDurationConfig = computed(() => {
 				mode: 'index',
 			},
 			plugins: {
+				datalabels: {
+					display: false,
+					
+				},
 				legend: {
 					display: false,
 					labels: {

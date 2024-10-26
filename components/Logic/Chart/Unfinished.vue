@@ -220,6 +220,7 @@ const radarConfig = computed(() => {
 			datasets
 		},
 		options: {
+			
 			responsive: true,
 			maintainAspectRatio: false,
 			interaction: {
@@ -227,6 +228,10 @@ const radarConfig = computed(() => {
 				mode: 'index',
 			},
 			plugins: {
+				datalabels: {
+					display: false,
+					
+				},
 				title: {
 					display: true,
 					text: $t('title.jewelryRadar'),
@@ -289,6 +294,10 @@ const deadlineConfig = computed(() => {
 				mode: 'index',
 			},
 			plugins: {
+				datalabels: {
+					display: false,
+					
+				},
 				title: {
 					display: true,
 					text: `${$t('title.jewelryDeadline')} ( ${filterJewelries.value.length} )`,

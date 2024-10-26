@@ -11,8 +11,23 @@ const materials = ref([]);
 const filter = ref({
 	materialCode: null,
 	isNet: true,
+	showTL: true,
 })
 
+let total = 0;
+const dataLabels = computed(() => {
+	const notation = filter.value.showTL ? 'compact' : 'standard';
+	return {
+		display: true,
+		color: 'white',
+		formatter: (value, context) => {
+			let percentage = (value / context.chart._metasets
+				[context.datasetIndex].total * 100)
+				.toFixed(2) + '%';
+			return context.chart.data.labels[context.dataIndex] + '\n' + percentage + '\n' + formatNumber(value, notation, 0);
+		},
+	}
+})
 const chartConfig = computed(() => {
 	const jeweller: any = {
 		title: 'jeweller',
@@ -22,7 +37,7 @@ const chartConfig = computed(() => {
 	const notFinished: any = {
 		title: 'notFinished',
 		stock: 0,
-		color: '#FFCC80'
+		color: '#F57C00'
 	}
 	const finished: any = {
 		title: 'finished',
@@ -37,6 +52,7 @@ const chartConfig = computed(() => {
 		if (filter.value.materialCode) {
 			filteredItems = filteredItems.filter(item => item.materialCode == filter.value.materialCode)
 		}
+		total = filteredItems.reduce((acc, next) => acc + next[filter.value.isNet ? 'netWeight' : 'weight'], 0)
 		jeweller.stock = filteredItems
 			.filter(item => item.isLocked == true && item.isFinished == false)
 			.reduce((acc, next) => acc + next[filter.value.isNet ? 'netWeight' : 'weight'], 0);
@@ -70,35 +86,47 @@ const chartConfig = computed(() => {
 				
 			},
 			plugins: {
-				datalabels: {
-					display: true,
-					color: 'black',
-					formatter: (value, context) => {
-						return 'hi';
-					},
+				htmlLegend: {
+					// ID of the container to put the legend in
+					containerID: 'legend-container',
 				},
+				datalabels: dataLabels.value,
 				legend: {
 					display: true,
-					position: 'left',
+					position: 'left', // 'top', 'left', 'bottom', 'right'
 					labels: {
-						usePointStyle: true,
 						font: useChart().scaleFont,
-						color: 'black'
-					}
-				},
-			},
-			scale: {
-				y2: {
-					display: true,
-					title: {
-						display: true,
-						callback: function (value) {
-							return 'hi'
-							
+						// padding: 10, // Padding around labels
+						boxWidth: 20, // Width of the colored box
+						boxHeight: 20, // Height of the colored box
+						generateLabels: (chart) => {
+							const data = chart.data;
+							if (data.labels.length && data.datasets.length) {
+								return [...data.labels.map((label, i) => {
+									const meta = chart.getDatasetMeta(0);
+									const style = meta.controller.getStyle(i);
+									
+									return {
+										text: `${label}: ${formatNumber(data.datasets[0].data[i], filter.value.showTL ? 'compact' : 'standard', 0)}`,
+										fillStyle: style.backgroundColor,
+										strokeStyle: style.borderColor,
+										lineWidth: style.borderWidth,
+										hidden: !chart.getDataVisibility(i),
+										index: i
+									};
+								}), {
+									text: `${$t('total')}: ${formatNumber(total, filter.value.showTL ? 'compact' : 'standard', 0)}`,
+								}];
+							}
+							return [];
 						}
 					}
+				},
+				tooltip: {
+					enabled: false
 				}
-			}
+			},
+			
 		},
 	};
 	return config;
@@ -135,7 +163,7 @@ const chartConfig = computed(() => {
 					</template>
 					<template #bottom>
 						<v-divider/>
-						<div class="pa-1 d-flex flex-row align-center justify-space-between">
+						<div class="pa-1 d-flex flex-row align-center ga-4 justify-space-between">
 							<v-btn-toggle
 								color="indigo"
 								border
@@ -152,6 +180,16 @@ const chartConfig = computed(() => {
 									{{ material }}
 								</v-btn>
 							</v-btn-toggle>
+							<v-spacer/>
+							<v-switch
+								inset
+								class=" font-weight-bold"
+								color="indigo"
+								v-model="filter.showTL"
+								density="compact"
+								label="TL"
+								hide-details
+							></v-switch>
 							<v-switch
 								class="text-deep-orange font-weight-bold"
 								color="deep-orange"
