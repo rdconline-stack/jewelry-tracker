@@ -26,6 +26,12 @@ onMounted(async () => {
 			dense
 			no-gutters
 		>
+			<v-col
+				cols="12"
+				class="pb-1"
+			>
+				<ReportDashboardElementMaterialStock/>
+			</v-col>
 			<v-col cols="12">
 				<ReportDashboardJewelryUnfinished/>
 			</v-col>
@@ -47,6 +53,7 @@ onMounted(async () => {
 			>
 				<ReportDashboardElementJewellerJW/>
 			</v-col>
+		
 		</v-row>
 	
 	</div>
