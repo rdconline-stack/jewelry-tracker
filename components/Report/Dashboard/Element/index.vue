@@ -2,7 +2,9 @@
 	setup
 	lang="ts"
 >
+import ChartDataLabels from 'chartjs-plugin-datalabels';
 import {
+	ArcElement,
 	BarElement,
 	CategoryScale,
 	Chart as ChartJS,
@@ -13,10 +15,10 @@ import {
 	PointElement,
 	RadialLinearScale,
 	Title,
-	Tooltip
+	Tooltip,
 } from 'chart.js'
 
-ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, RadialLinearScale, PointElement, Filler, LineElement);
+ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, RadialLinearScale, PointElement, Filler, LineElement, ArcElement, ChartDataLabels);
 
 
 withDefaults(

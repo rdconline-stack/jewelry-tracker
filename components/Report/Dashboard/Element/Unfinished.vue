@@ -74,6 +74,10 @@ const chartConfig = computed(() => {
 				mode: 'index',
 			},
 			plugins: {
+				datalabels: {
+					display: false,
+					
+				},
 				legend: {
 					display: true,
 					labels: {
