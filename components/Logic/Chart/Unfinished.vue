@@ -24,6 +24,8 @@ interface Filter {
 	customerId: number | null;
 }
 
+const showLabel = ref(true)
+
 const filter = shallowRef<Filter>({
 	activeCheck: -1,
 	customerGroup: null,
@@ -43,7 +45,7 @@ const {data: unfinished, refresh: unfinishedRefresh, status} = await useLazyAsyn
 	() => useReport().manufacturingUnfinished()
 );
 
-const statusColor = ref(['#00E676', '#3F51B5', '#B0BEC5', '#BF360C'])
+const statusColor = ref(['#00796B', '#3F51B5', '#B0BEC5', '#BF360C'])
 
 const filterJewelries = computed(() => {
 	let jewelries = (unfinished.value?.deadline || [])
@@ -199,10 +201,12 @@ const radarConfig = computed(() => {
 		.map((stageStatus, index) => {
 			return {
 				label: $t(<string>stageStatus.toLowerCase()),
-				backgroundColor: statusColor.value[index],
+				backgroundColor: useChart().transparentize((statusColor.value[index])),
+				borderColor: statusColor.value[index],
+				borderWidth: 0.5,
 				pointStyle: 'circle',
 				pointRadius: 2,
-				pointHoverRadius: 10,
+				pointHoverRadius: 5,
 				
 				data: labels.map(
 					lb => useSum(
@@ -229,8 +233,14 @@ const radarConfig = computed(() => {
 			},
 			plugins: {
 				datalabels: {
-					display: false,
-					
+					display: showLabel.value,
+					backgroundColor: function (context) {
+						return context.dataset.borderColor;
+					},
+					color: 'white',
+					font: useChart().scaleFont,
+					formatter: Math.round,
+					padding: 4
 				},
 				title: {
 					display: true,
@@ -252,7 +262,13 @@ const radarConfig = computed(() => {
 						font: useChart().labelFont
 					},
 				}
-			}
+			},
+			elements: {
+				point: {
+					hoverRadius: 7,
+					radius: 5
+				}
+			},
 		},
 	};
 	return config;
@@ -423,6 +439,7 @@ const deadlineConfig = computed(() => {
 
 <template>
 	<slot
+		:showLabel="showLabel"
 		:radar="radarConfig"
 		:deadlinebar="deadlineConfig"
 		:activeCounts="activeCounts"

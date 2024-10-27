@@ -18,7 +18,7 @@ export function color(index: number) {
     return NAMED_COLORS[index % COLORS.length];
 }
 
-export function transparentize(value: any, opacity: number) {
+export function transparentize(value: any, opacity?: number) {
     var alpha = opacity === undefined ? 0.5 : 1 - opacity;
     return colorLib(value).alpha(alpha).rgbString();
 }

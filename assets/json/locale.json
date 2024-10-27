@@ -1,5 +1,6 @@
 {
   "en": {
+    "showLabel": "show label",
     "currentJewelryStock": "current jewelry stock",
     "notFinished": "not finished",
     "jewellerJW": "Jeweller assembly",
@@ -399,6 +400,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "showLabel": "បង្ហាញស្លាក ",
     "currentJewelryStock": "ស្តុកគ្រឿងបច្ចុប្បន្ន",
     "notFinished": "មិនទាន់បញ្ចប់",
     "jewellerJW": "គ្រឿងនៅជាង",
