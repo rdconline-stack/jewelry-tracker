@@ -77,7 +77,6 @@ const chartConfig = computed(() => {
 		pointRadius: 5,
 		pointHoverRadius: 10,
 		capBezierPoints: true,
-		cubicInterpolationMode: '',
 		borderJoinStyle: 'bevel',
 		stepped: false,
 		borderCapStyle: 'butt',
@@ -119,6 +118,11 @@ const chartConfig = computed(() => {
 						}),
 						backgroundColor: useChart().color(index),
 						borderRadius: 4,
+						datalabels: {
+							labels: {
+								title: null
+							}
+						},
 						pointStyle: 'rectBot',
 						order: 1,
 						yAxisID: 'y',
@@ -149,7 +153,17 @@ const chartConfig = computed(() => {
 			},
 			plugins: {
 				datalabels: {
-					display: false,
+					display: true,
+					backgroundColor: function (context) {
+						return context.dataset.borderColor;
+					},
+					color: 'white',
+					font: useChart().scaleFont,
+					formatter: function (value) {
+						return formatNumber(value, 'compact', 2);
+						// eq. return ['line1', 'line2', value]
+					},
+					padding: 4
 					
 				},
 				legend: {

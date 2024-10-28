@@ -24,6 +24,7 @@ export function transparentize(value: any, opacity?: number) {
 }
 
 export const CHART_COLORS = {
+    primary: 'rgb(85, 88, 142)',
     red: 'rgb(255, 99, 132)',
     orange: 'rgb(255, 159, 64)',
     yellow: 'rgb(255, 205, 86)',
