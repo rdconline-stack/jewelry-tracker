@@ -185,7 +185,7 @@ const barChartConfig = computed(() => {
 	const config: any = {
 		type: 'bar',
 		data: {
-			labels: items.value.records.map(item => item.entryNumber),
+			labels: sortItems.map(item => item.entryNumber),
 			datasets
 		},
 		options: {

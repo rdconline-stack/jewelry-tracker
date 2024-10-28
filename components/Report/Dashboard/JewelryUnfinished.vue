@@ -8,7 +8,7 @@ import {Bar, Radar} from "vue-chartjs";
 
 <template>
 	<LogicChartUnfinished
-		#="{radar, deadlinebar, refresh, activeCounts, filter, updateFilter, customerGroups, materials, categories, customers, loading, showLabel}"
+		#="{radar, deadlinebar, refresh, activeCounts, filter, updateFilter, customerGroups, materials, categories, customers, loading, showLabel, polarArea}"
 	>
 		<ReportChartRefresh
 			:height="450"
@@ -129,6 +129,12 @@ import {Bar, Radar} from "vue-chartjs";
 							:height="450"
 							class=" pb-2 border-e"
 						>
+							<!--							<template v-if="polarArea.options && polarArea.data">-->
+							<!--								<PolarArea-->
+							<!--									:options="polarArea.options"-->
+							<!--									:data="polarArea.data"-->
+							<!--								/>-->
+							<!--							</template>-->
 							<template v-if="radar.options && radar.data">
 								<Radar
 									:options="radar.options"
