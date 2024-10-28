@@ -192,22 +192,105 @@ const refresh = () => {
 	unfinishedRefresh();
 	// stageRefresh();
 }
+const polarAreaConfig = computed(() => {
+	if (!currentStages.value) {
+		return {}
+	}
+	let DATA_COUNT = 4;
+	let labels = [];
+	for (let i = 0; i < DATA_COUNT; ++i) {
+		labels.push('' + i);
+	}
+	
+	
+	const datasets = []
+	labels.forEach((l, index) => {
+		datasets.push({
+			label: 'Label' + l,
+			backgroundColor: useChart().color(index),
+			data: useChart().randomArrayNumber(1, 58, labels.length).sort((a, b) => b - a),
+		})
+	})
+	const config: any = {
+		type: 'polarArea',
+		data: {
+			labels: labels,
+			datasets
+		},
+		options: {
+			responsive: true,
+			maintainAspectRatio: false,
+			interaction: {
+				intersect: false,
+				mode: 'index',
+			},
+			plugins: {
+				datalabels: {
+					anchor: 'end',
+					backgroundColor: function (context) {
+						return context.dataset.backgroundColor;
+					},
+					borderColor: 'white',
+					borderRadius: 25,
+					borderWidth: 2,
+					color: 'white',
+					font: {
+						size: 12,
+						weight: 'bold'
+					},
+					formatter: Math.round,
+					padding: 6
+				},
+				title: {
+					display: true,
+					text: $t('title.jewelryRadar'),
+					font: useChart().titleFont
+				},
+				legend: {
+					labels: {
+						// This more specific font property overrides the global property
+						font: useChart().labelFont
+					},
+					
+				},
+				tooltip: useChart().tooltip
+			},
+			scales: {
+				r: {
+					pointLabels: {
+						display: true,
+						centerPointLabels: true,
+						font: useChart().labelFont,
+					},
+					suggestedMin: 0,
+				},
+			},
+			elements: {
+				point: {
+					hoverRadius: 7,
+					radius: 5
+				}
+			},
+		},
+	};
+	return config;
+});
 const radarConfig = computed(() => {
 	if (!currentStages.value) {
 		return {}
 	}
 	const labels = stageLabels.value;
+	console.log('labels', labels)
 	const datasets = stageStatuses.value
 		.map((stageStatus, index) => {
 			return {
 				label: $t(<string>stageStatus.toLowerCase()),
-				backgroundColor: useChart().transparentize((statusColor.value[index])),
+				backgroundColor: useChart().transparentize((statusColor.value[index]), 0.8),
 				borderColor: statusColor.value[index],
-				borderWidth: 0.5,
+				borderWidth: 1,
 				pointStyle: 'circle',
 				pointRadius: 2,
 				pointHoverRadius: 5,
-				
 				data: labels.map(
 					lb => useSum(
 						(currentStages?.value || [])
@@ -217,8 +300,9 @@ const radarConfig = computed(() => {
 				)
 			}
 		});
+	console.log('datasets', datasets)
 	const config: any = {
-		type: 'radar',
+		type: 'polarArea',
 		data: {
 			labels: labels.map((lb: string) => $t(lb)),
 			datasets
@@ -233,10 +317,12 @@ const radarConfig = computed(() => {
 			},
 			plugins: {
 				datalabels: {
+					anchor: 'end',
 					display: showLabel.value,
 					backgroundColor: function (context) {
 						return context.dataset.borderColor;
 					},
+					borderRadius: 10,
 					color: 'white',
 					font: useChart().scaleFont,
 					formatter: Math.round,
@@ -259,7 +345,8 @@ const radarConfig = computed(() => {
 			scales: {
 				r: {
 					pointLabels: {
-						font: useChart().labelFont
+						font: {...useChart().scaleFont, weight: 'bold'},
+						color: 'indigo'
 					},
 				}
 			},
@@ -440,6 +527,7 @@ const deadlineConfig = computed(() => {
 <template>
 	<slot
 		:showLabel="showLabel"
+		:polarArea="polarAreaConfig"
 		:radar="radarConfig"
 		:deadlinebar="deadlineConfig"
 		:activeCounts="activeCounts"
