@@ -8,7 +8,7 @@ import {Bar, Radar} from "vue-chartjs";
 
 <template>
 	<LogicChartUnfinished
-		#="{radar, deadlinebar, refresh, activeCounts, filter, updateFilter, customerGroups, materials, categories, customers, loading}"
+		#="{radar, deadlinebar, refresh, activeCounts, filter, updateFilter, customerGroups, materials, categories, customers, loading, showLabel}"
 	>
 		<ReportChartRefresh
 			:height="450"
@@ -116,6 +116,7 @@ import {Bar, Radar} from "vue-chartjs";
 			</template>
 			<template #default>
 				<v-divider/>
+				
 				<v-row
 					class="flex-nowrap"
 					no-gutters

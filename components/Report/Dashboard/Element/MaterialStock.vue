@@ -135,76 +135,78 @@ const chartConfig = computed(() => {
 </script>
 
 <template>
-	<div
-		class="text-center"
-		v-if="status === 'pending'"
+	
+	<v-row
+		dense
+		no-gutters
 	>
-		Loading data!!!
-	</div>
-	<div v-if="status === 'success'">
-		<v-row
-			dense
-			no-gutters
-		>
-			<v-col cols="4">
-				<ReportDashboardElement :height="350">
-					<template #top>
-						<v-card-title class="text-body-2 d-flex flex-row align-center ga-2">
-							<v-icon icon="mdi-safe-square"/>
-							<span>{{ $t('currentJewelryStock') }}</span>
-						</v-card-title>
-						<v-divider/>
-					</template>
-					<template #default>
-						<Pie
-							v-if="chartConfig.options && chartConfig.data"
-							:data="chartConfig.data"
-							:options="chartConfig.options"
-						></Pie>
-					</template>
-					<template #bottom>
-						<v-divider/>
-						<div class="pa-1 d-flex flex-row align-center ga-4 justify-space-between">
-							<v-btn-toggle
-								color="indigo"
-								border
-								density="compact"
-								divided
-								variant="elevated"
-								v-model="filter.materialCode"
+		<v-col cols="4">
+			<ReportDashboardElement :height="350">
+				<template #top>
+					<v-card-title class="text-body-2 d-flex flex-row align-center ga-2">
+						<v-icon icon="mdi-safe-square"/>
+						<span>{{ $t('currentJewelryStock') }}</span>
+					</v-card-title>
+					<v-divider/>
+				</template>
+				<template #default>
+					<div
+						class="text-center"
+						v-if="status === 'pending'"
+					>
+						Loading data!!!
+					</div>
+					<Pie
+						v-if=" status === 'success' && chartConfig.options && chartConfig.data"
+						:data="chartConfig.data"
+						:options="chartConfig.options"
+					></Pie>
+				</template>
+				<template #bottom>
+					<v-divider/>
+					<div
+						class="pa-1 d-flex flex-row align-center ga-4 justify-space-between"
+						v-if="status === 'success'"
+					>
+						<v-btn-toggle
+							color="indigo"
+							border
+							density="compact"
+							divided
+							variant="elevated"
+							v-model="filter.materialCode"
+						>
+							<v-btn :value="null">{{ $t('all') }}</v-btn>
+							<v-btn
+								v-for="material in materials"
+								:value="material"
 							>
-								<v-btn :value="null">{{ $t('all') }}</v-btn>
-								<v-btn
-									v-for="material in materials"
-									:value="material"
-								>
-									{{ material }}
-								</v-btn>
-							</v-btn-toggle>
-							<v-spacer/>
-							<v-switch
-								inset
-								class=" font-weight-bold"
-								color="indigo"
-								v-model="filter.showTL"
-								density="compact"
-								label="TL"
-								hide-details
-							></v-switch>
-							<v-switch
-								class="text-deep-orange font-weight-bold"
-								color="deep-orange"
-								v-model="filter.isNet"
-								density="compact"
-								label="24K"
-								hide-details
-							></v-switch>
-						</div>
-					</template>
-				</ReportDashboardElement>
-			</v-col>
-		</v-row>
-	</div>
+								{{ material }}
+							</v-btn>
+						</v-btn-toggle>
+						<v-spacer/>
+						<v-switch
+							inset
+							class=" font-weight-bold"
+							color="indigo"
+							v-model="filter.showTL"
+							density="compact"
+							label="TL"
+							hide-details
+						></v-switch>
+						<v-switch
+							class="text-deep-orange font-weight-bold"
+							color="deep-orange"
+							v-model="filter.isNet"
+							density="compact"
+							label="24K"
+							hide-details
+						></v-switch>
+					</div>
+				</template>
+			</ReportDashboardElement>
+		</v-col>
+	</v-row>
 </template>
 
 <style scoped>
