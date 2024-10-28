@@ -18,7 +18,9 @@ const {
 } = await useLazyAsyncData('dashboard-daily-count', () => useReport().manufacturingDailyTrackingCount({
 	startDate: useDateFormat(startDate.value, 'YYYY-MM-DD').value,
 	endDate: useDateFormat(endDate.value, 'YYYY-MM-DD').value,
-}))
+}));
+
+const showLabel = ref(false);
 
 const chartConfig = computed(() => {
 	const datasets = [];
@@ -45,14 +47,18 @@ const chartConfig = computed(() => {
 								.reduce((acc, next) => acc + next.jewelryCount, 0);
 						}),
 						borderColor: useChart().color(stepIndex),
-						borderWidth: 1.4,
-						pointerStyle: 'dash',
+						borderWidth: 1.8,
+						pointStyle: true,
 						pointRadius: 5,
 						pointHoverRadius: 8,
 						fill: false,
 						showLine: true,
 						cubicInterpolationMode: 'monotone',
-						tension: 0.5
+						tension: 0.8,
+						datalabels: {
+							align: 'center',
+							anchor: 'center'
+						}
 					}
 				)
 			});
@@ -75,8 +81,14 @@ const chartConfig = computed(() => {
 			},
 			plugins: {
 				datalabels: {
-					display: false,
-					
+					display: showLabel.value,
+					backgroundColor: function (context) {
+						return context.dataset.borderColor;
+					},
+					color: 'white',
+					font: useChart().label,
+					formatter: Math.round,
+					padding: 4
 				},
 				legend: {
 					display: true,
@@ -175,6 +187,13 @@ const chartConfig = computed(() => {
 				// 	}
 				// }
 			},
+			
+			elements: {
+				line: {
+					fill: true,
+					tension: 0.4
+				}
+			},
 			scales: {
 				x: {
 					display: true,
@@ -187,7 +206,6 @@ const chartConfig = computed(() => {
 				},
 				y: {
 					display: true,
-					
 					title: {
 						display: true,
 						color: '#004D40',
@@ -216,9 +234,18 @@ const chartConfig = computed(() => {
 <template>
 	<ReportDashboardElement :height="380">
 		<template #top>
-			<v-card-title class="d-flex flex-row ga-2 align-center text-body-2">
+			<v-card-title class="d-flex flex-row ga-2 align-center text-body-2 py-0">
 				<v-icon icon="mdi-heart-pulse"/>
 				<b>{{ $t('healthWork') }}</b>
+				<v-spacer></v-spacer>
+				<v-checkbox
+					color="indigo"
+					class="ma-0 pa-0 text-body-2 font-italic"
+					density="comfortable"
+					:label="$t('showLabel')"
+					hide-details
+					v-model="showLabel"
+				/>
 			</v-card-title>
 			<v-divider></v-divider>
 		</template>

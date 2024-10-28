@@ -90,8 +90,14 @@ const chartConfig = computed(() => {
 			},
 			plugins: {
 				datalabels: {
-					display: false,
-					
+					display: true,
+					backgroundColor: function (context) {
+						return context.dataset.borderColor;
+					},
+					color: 'white',
+					font: useChart().label,
+					formatter: Math.round,
+					padding: 4
 				},
 				legend: {
 					display: true,

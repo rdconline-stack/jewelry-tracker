@@ -18,12 +18,13 @@ export function color(index: number) {
     return NAMED_COLORS[index % COLORS.length];
 }
 
-export function transparentize(value: any, opacity: number) {
+export function transparentize(value: any, opacity?: number) {
     var alpha = opacity === undefined ? 0.5 : 1 - opacity;
     return colorLib(value).alpha(alpha).rgbString();
 }
 
 export const CHART_COLORS = {
+    primary: 'rgb(85, 88, 142)',
     red: 'rgb(255, 99, 132)',
     orange: 'rgb(255, 159, 64)',
     yellow: 'rgb(255, 205, 86)',
