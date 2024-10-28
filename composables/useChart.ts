@@ -21,8 +21,19 @@ export const useChart = () => {
         titleFont: titleFont,
         bodyFont: titleFont,
     }
-
+    const randomNumber = (from: number, to: number): number => {
+        return Math.floor(Math.random() * to) + from || 0
+    };
+    const randomArrayNumber = (from: number, to: number, arrayLength: number) => {
+        let ranArray = [];
+        for (let i = 0; i < arrayLength; i++) {
+            ranArray.push(randomNumber(from, to))
+        }
+        return ranArray;
+    }
     return {
+        randomArrayNumber,
+        randomNumber,
         color,
         CHART_COLORS,
         transparentize,
