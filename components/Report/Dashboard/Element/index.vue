@@ -3,6 +3,7 @@
 	lang="ts"
 >
 import ChartDataLabels from 'chartjs-plugin-datalabels';
+import annotationPlugin from 'chartjs-plugin-annotation';
 import {
 	ArcElement,
 	BarElement,
@@ -18,7 +19,7 @@ import {
 	Tooltip,
 } from 'chart.js'
 
-ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, RadialLinearScale, PointElement, Filler, LineElement, ArcElement, ChartDataLabels);
+ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, RadialLinearScale, PointElement, Filler, LineElement, ArcElement, ChartDataLabels, annotationPlugin);
 
 
 withDefaults(
