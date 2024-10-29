@@ -280,7 +280,6 @@ const radarConfig = computed(() => {
 		return {}
 	}
 	const labels = stageLabels.value;
-	console.log('labels', labels)
 	const datasets = stageStatuses.value
 		.map((stageStatus, index) => {
 			return {
@@ -300,7 +299,6 @@ const radarConfig = computed(() => {
 				)
 			}
 		});
-	console.log('datasets', datasets)
 	const config: any = {
 		type: 'polarArea',
 		data: {

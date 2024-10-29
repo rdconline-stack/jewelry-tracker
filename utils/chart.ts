@@ -9,13 +9,12 @@ const COLORS = [
     '#acc236',
     '#166a8f',
     '#00a950',
-    '#58595b',
     '#8549ba',
     '#2E7D32'
 ];
 
 export function color(index: number) {
-    return NAMED_COLORS[index % COLORS.length];
+    return NAMED_COLORS[index % NAMED_COLORS.length];
 }
 
 export function transparentize(value: any, opacity?: number) {

@@ -22,7 +22,9 @@ export const useChart = () => {
         bodyFont: titleFont,
     }
     const randomNumber = (from: number, to: number): number => {
-        return Math.floor(Math.random() * to) + from || 0
+        const min = Math.ceil(from);
+        const max = Math.floor(to);
+        return Math.floor(Math.random() * (max - min + 1)) + min;
     };
     const randomArrayNumber = (from: number, to: number, arrayLength: number) => {
         let ranArray = [];

@@ -5,212 +5,311 @@
 
 import {Scatter} from "vue-chartjs";
 
-const META = [[
-	{color: 'rgb(255, 174, 201)', backgroundColor: 'rgba(255, 174, 201, 0.5)', label: 'Niche players'},
-	{color: 'rgb(159, 168, 218)', backgroundColor: 'rgba(159, 168, 218, 0.5)', label: 'Visionaries'},
-], [
-	{color: 'rgb(255, 245, 157)', backgroundColor: 'rgba(255, 245, 157, 0.5)', label: 'Challengers'},
-	{color: 'rgb(165, 214, 167)', backgroundColor: 'rgba(165, 214, 167, 0.5)', label: 'Leaders'},
-]];
-const DATA_COUNT = 100;
-const MIN = 5;
-const MAX = 95;
 
-function randomize() {
-	const xValues = useChart().randomArrayNumber(MIN, MAX, DATA_COUNT);
-	const yValues = useChart().randomArrayNumber(MIN, MAX, DATA_COUNT);
+const prop = defineProps<{
+	items: any[]
+}>();
+
+const categories = ref([]);
+const categoryMap = useState<any[]>('jewelryCategoryMap');
+const customerMap = useState('customerMap');
+const filter = ref({
+	categoryId: null
+})
+const count = ref({
+	jeweller: 0,
+	unfinished: 0,
+	finished: 0,
+})
+
+function generateData() {
 	const values = [];
-	for (let i = 0; i < DATA_COUNT; i++) {
-		values.push({x: xValues[i], y: yValues[i], co: 'Company ' + (i + 1)});
+	let itemFiltered = prop.items;
+	categories.value = [...new Set(prop.items.map(item => item.categoryId).filter(item => item))];
+	if (filter.value.categoryId) {
+		itemFiltered = itemFiltered.filter(item => item.categoryId == filter.value.categoryId);
 	}
+	const jewellers = itemFiltered.filter(item => item.isLocked);
+	const unfinished = itemFiltered.filter(item => !item.isLocked && item.productionStep != 'FINISHED');
+	const finished = itemFiltered.filter(item => item.productionStep == 'FINISHED');
+	
+	count.value.jeweller = jewellers.length;
+	count.value.unfinished = unfinished.length;
+	count.value.finished = finished.length;
+	
+	let xJeweller = 6;
+	let yJeweller = 6;
+	jewellers.forEach(item => {
+		values.push({
+			x: xJeweller,
+			y: yJeweller,
+			// x: useChart().randomNumber(5, 195),
+			// y: useChart().randomNumber(5, 180),
+			weight: item.weight,
+			jewelryCode: item.code,
+			categoryId: item.categoryId,
+			materialCode: item.materialCode,
+			netLevel: item.netLevel,
+			customerId: item.customerId,
+		})
+		xJeweller = xJeweller + 9.5;
+		if (xJeweller >= 200) {
+			xJeweller = 6
+			yJeweller = yJeweller + 11;
+		}
+	})
+	let xUnfinished = 206;
+	let yUnfinished = 6;
+	unfinished.forEach(item => {
+		values.push({
+			x: xUnfinished,
+			y: yUnfinished,
+			// x: useChart().randomNumber(205, 395),
+			// y: useChart().randomNumber(5, 180),
+			weight: item.weight,
+			jewelryCode: item.code,
+			categoryId: item.categoryId,
+			materialCode: item.materialCode,
+			netLevel: item.netLevel,
+			customerId: item.customerId,
+		})
+		xUnfinished = xUnfinished + 9.5;
+		if (xUnfinished >= 400) {
+			xUnfinished = 206
+			yUnfinished = yUnfinished + 11;
+		}
+	})
+	let xFinished = 406;
+	let yFinished = 6;
+	finished.forEach(item => {
+		values.push({
+			x: xFinished,
+			y: yFinished,
+			// x: useChart().randomNumber(405, 595),
+			// y: useChart().randomNumber(5, 180),
+			weight: item.weight,
+			jewelryCode: item.code,
+			categoryId: item.categoryId,
+			materialCode: item.materialCode,
+			netLevel: item.netLevel,
+			customerId: item.customerId,
+		})
+		xFinished = xFinished + 9.5;
+		if (xFinished >= 600) {
+			xFinished = 406
+			yFinished = yFinished + 11;
+		}
+	})
+	
+	
 	return values;
 }
 
 
-function gridColor(context) {
-	if (context.tick.value === 50) {
-		return useChart().color(1);
-	} else if (context.tick.value === 0 || context.tick.value === 100) {
-		return useChart().color(1);
-	}
-	return 'transparent';
-}
+const data = computed(() => {
+	return {
+		datasets: [{
+			data: generateData(),
+			pointRadius: 10,
+			borderColor: 'blue',
+			backgroundColor: (item) => {
+				return item.raw.categoryId ? useChart().transparentize(useChart().color(item.raw.categoryId), 0.6) : 'grey'
+			},
+			borderWidth: 0.1,
+			pointStyle: 'rectRounded'
+		}]
+	};
+})
 
-const data = {
-	labels: ['Hi'],
-	datasets: [{
-		data: randomize(),
-		pointRadius: 6,
-		backgroundColor: useChart().transparentize('red')
-	}]
-};
-
-const annotation1 = {
-	type: 'box',
-	backgroundColor: 'transparent',
-	xMax: 50,
-	yMin: 50,
-	label: {
-		content: META[1][0].label,
-		position: {
-			x: 'start',
-			y: 'start'
-		}
-	}
-};
-const annotation2 = {
-	type: 'box',
-	backgroundColor: 'transparent',
-	xMin: 50,
-	yMin: 50,
-	label: {
-		content: META[1][1].label,
-		position: {
-			x: 'end',
-			y: 'start'
-		}
-	}
-};
-const annotation3 = {
-	type: 'box',
-	backgroundColor: 'transparent',
-	xMax: 50,
-	yMax: 50,
-	label: {
-		content: META[0][0].label,
-		position: {
-			x: 'start',
-			y: 'end'
-		}
-	}
-};
-const annotation4 = {
-	type: 'box',
-	backgroundColor: 'transparent',
-	xMin: 50,
-	yMax: 50,
-	label: {
-		content: META[0][1].label,
-		position: {
-			x: 'end',
-			y: 'end'
-		}
-	}
-};
-
-const config = {
-	type: 'scatter',
-	data,
-	options: {
-		responsive: true,
-		maintainAspectRatio: false,
-		interaction: {
-			intersect: false,
-			mode: 'index',
-			
-		},
-		layout: {},
-		elements: {
-			boxAnnotation: {
-				borderWidth: 0,
-				label: {
-					drawTime: 'beforeDatasetsDraw',
-					display: true,
-					
-				}
+const annotation1 = computed(() => {
+	return {
+		type: 'box',
+		backgroundColor: 'rgba(255, 245, 157, 0.2)',
+		font: useChart().labelFont,
+		xMin: 0,
+		xMax: 200,
+		
+		yMin: 0,
+		yMax: 200,
+		
+		label: {
+			content: $t('jeweller') + ` (${count.value.jeweller} ${$t('jw')})`,
+			position: {
+				x: 'center',
+				y: 'start'
 			}
-		},
-		scales: {
-			x: {
-				display: true,
-				beginAtZero: true,
-				max: 100,
-				min: 0,
-				grid: {
-					drawTicks: false,
-					color: gridColor
-				},
-				ticks: {
-					display: false
-				},
-				
-			},
-			y: {
-				display: true,
-				beginAtZero: true,
-				max: 100,
-				min: 0,
-				grid: {
-					drawTicks: false,
-					color: gridColor
-				},
-				ticks: {
-					display: false
-				},
+		}
+	}
+});
+const annotation2 = computed(() => {
+	return {
+		type: 'box',
+		backgroundColor: 'rgba(188, 170, 164, 0.2)',
+		xMin: 200,
+		xMax: 400,
+		yMin: 0,
+		yMax: 200,
+		font: useChart().labelFont,
+		label: {
+			content: $t('notFinished') + ` (${count.value.unfinished} ${$t('jw')})`,
+			position: {
+				x: 'center',
+				y: 'start'
 			}
-		},
-		plugins: {
-			legend: {
-				display: false
-			},
-			datalabels: {
-				display: false
-			},
-			annotation: {
-				common: {
-					drawTime: 'beforeDraw'
-				},
-				annotations: {
-					annotation1,
-					annotation2,
-					annotation3,
-					annotation4
-				}
-			},
-			tooltip: {
-				mode: 'nearest',
+		}
+	}
+});
+const annotation3 = computed(() => {
+	return {
+		type: 'box',
+		backgroundColor: 'rgba(165, 214, 167, 0.2)',
+		xMin: 400,
+		xMax: 600,
+		yMin: 0,
+		yMax: 200,
+		label: {
+			font: useChart().labelFont,
+			content: $t('finished') + ` (${count.value.finished} ${$t('jw')})`,
+			position: {
+				x: 'center',
+				y: 'start'
+			}
+		}
+	}
+});
+
+
+const chartConfig = computed(() => {
+	return {
+		type: 'scatter',
+		data: data.value,
+		options: {
+			responsive: true,
+			maintainAspectRatio: false,
+			interaction: {
 				intersect: true,
-				usePointStyle: true,
-				footerAlign: 'right',
-				footerColor: 'lightGray',
-				footerMarginTop: 10,
-				callbacks: {
-					title: (items) => items[0].raw.co,
-					labelColor({raw}) {
-						const x = raw.x > 50 ? 1 : 0;
-						const y = raw.y > 50 ? 1 : 0;
-						return {
-							borderColor: META[y][x].color,
-							backgroundColor: META[y][x].backgroundColor,
-							borderWidth: 3
-						};
+				mode: 'index',
+			},
+			layout: {},
+			elements: {
+				boxAnnotation: {
+					borderWidth: 0,
+					label: {
+						drawTime: 'beforeDatasetsDraw',
+						display: true,
+					}
+				}
+			},
+			scales: {
+				x: {
+					display: true,
+					beginAtZero: true,
+					max: 600,
+					min: 0,
+					grid: {
+						drawTicks: false,
+						color: 'transparent'
 					},
-					label({raw}) {
-						const x = raw.x > 50 ? 1 : 0;
-						const y = raw.y > 50 ? 1 : 0;
-						return META[y][x].label;
+					ticks: {
+						display: false
 					},
-					footer(items) {
-						const {raw} = items[0];
-						return ['X: ' + raw.x.toFixed(2), 'Y: ' + raw.y.toFixed(2)];
+					
+				},
+				y: {
+					display: true,
+					beginAtZero: true,
+					max: 200,
+					min: 0,
+					grid: {
+						drawTicks: false,
+						color: 'transparent'
+					},
+					ticks: {
+						display: false
+					},
+				}
+			},
+			plugins: {
+				legend: {
+					display: false
+				},
+				datalabels: {
+					display: false,
+					font: useChart().label,
+					formatter: (value, context) => {
+						console.log('value', value)
+						console.log('context', context)
+						// let percentage = (value / context.chart._metasets
+						// 	[context.datasetIndex].total * 100)
+						// 	.toFixed(2) + '%';
+						return context.dataIndex + 1;
+					},
+				},
+				annotation: {
+					common: {
+						drawTime: 'beforeDraw'
+					},
+					annotations: {
+						annotation1: annotation1.value,
+						annotation2: annotation2.value,
+						annotation3: annotation3.value,
+					}
+				},
+				tooltip: {
+					mode: 'nearest',
+					intersect: true,
+					usePointStyle: false,
+					footerMarginTop: 10,
+					titleFont: useChart().scaleFont,
+					bodyFont: useChart().scaleFont,
+					footerFont: useChart().scaleFont,
+					callbacks: {
+						title: (items) => categoryMap.value[items[0].raw.categoryId] ? categoryMap.value[items[0].raw.categoryId]?.title : 'Undefined',
+						afterTitle: (item) => item[0].raw.jewelryCode,
+						label: (item) => $t('weight') + ':' + item.raw.weight,
+						footer: (items) => `${items[0].raw.materialCode}-${items[0].raw.netLevel}%` + '\n' + customerMap.value[items[0].raw.customerId]?.group + '-' + customerMap.value[items[0].raw.customerId]?.name
 					}
 				}
 			}
 		}
 	}
-};
-console.log(data)
+})
 
 </script>
 
 <template>
-	<ReportDashboardElement :height="438">
+	<ReportDashboardElement :height="390">
 		<template #default>
 			<Scatter
-				v-if=" config.options && config.data"
-				:data="config.data"
-				:options="config.options"
+				v-if=" chartConfig.options && chartConfig.data"
+				:data="chartConfig.data"
+				:options="chartConfig.options"
 			></Scatter>
+		</template>
+		<template #bottom>
+			<div class="text-center pb-3">
+				<v-btn-toggle
+					density="compact"
+					border
+					divided
+					v-model="filter.categoryId"
+				>
+					<v-btn
+						density="compact"
+						size="x-small"
+						v-for="categoryId in categories"
+						
+						:key="categoryId"
+						:value="categoryId"
+					>
+						<span
+							class="text-caption font-weight-bold"
+							v-if="categoryMap && categoryId"
+						>{{ categoryMap[categoryId].title }}
+						</span>
+					</v-btn>
+				</v-btn-toggle>
+			</div>
 		</template>
 	
 	</ReportDashboardElement>

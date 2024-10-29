@@ -211,7 +211,10 @@ const chartConfig = computed(() => {
 			cols="8"
 			class="pl-1"
 		>
-			<ReportDashboardElementStockSpare/>
+			<ReportDashboardElementStockSpare
+				v-if="status === 'success'"
+				:items="items.records"
+			/>
 			<!--			<ReportDashboardElement :height="350">-->
 			<!--				<template #top>-->
 			<!--					<v-card-title class="text-body-2 d-flex flex-row align-center ga-2">-->
