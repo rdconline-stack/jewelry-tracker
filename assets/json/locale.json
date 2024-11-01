@@ -1,5 +1,6 @@
 {
   "en": {
+    "unsettle": "unsettle",
     "showLabel": "show label",
     "currentJewelryStock": "current jewelry stock",
     "notFinished": "not finished",
@@ -400,6 +401,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "unsettle": "មិនទាន់កំណត់",
     "showLabel": "បង្ហាញស្លាក ",
     "currentJewelryStock": "ស្តុកគ្រឿងបច្ចុប្បន្ន",
     "notFinished": "មិនទាន់បញ្ចប់",
