@@ -65,7 +65,6 @@ const footer = (tooltipItems) => {
 	});
 	return `${$t('total')}: ` + sum + ' ' + $t('jw');
 };
-let staffs = []
 const chartConfig = computed(() => {
 	
 	let weightElement: any = {
@@ -346,9 +345,6 @@ const chartDurationConfig = computed(() => {
 	let filteredItems: any[] = items.value.records;
 	if (status.value === 'success') {
 		if (jewelryCategoryMap.value && items.value.records && items.value.records.length > 0) {
-			items.value.records.forEach(item => {
-				staffs.push(...(item.jewellerIds || []));
-			})
 			filteredItems = items.value.records
 				.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
 			if (filter.value.categoryId) {
@@ -365,7 +361,6 @@ const chartDurationConfig = computed(() => {
 		}
 	}
 	
-	staffs = [...new Set(staffs)]
 	
 	const config: any = {
 		type: 'bar',
@@ -570,7 +565,7 @@ const chartDurationConfig = computed(() => {
 				</template>
 				<template #default>
 					<Bar
-						v-if="chartConfig.options && chartConfig.data"
+						v-if="entryCategoryMap && staffMap && chartConfig.options && chartConfig.data"
 						:data="chartConfig.data"
 						:options="chartConfig.options"
 					></Bar>
@@ -667,6 +662,12 @@ const chartDurationConfig = computed(() => {
 					</div>
 				</template>
 			</ReportDashboardElement>
+		</v-col>
+		<v-col
+			cols="12"
+			class="pt-1"
+		>
+			<ReportDashboardElementJewellerWorkCurrently :items="items.records"/>
 		</v-col>
 	</v-row>
 
