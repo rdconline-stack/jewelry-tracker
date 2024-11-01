@@ -1,5 +1,6 @@
 {
   "en": {
+    "configuration": "configuration",
     "unsettle": "unsettle",
     "showLabel": "show label",
     "currentJewelryStock": "current jewelry stock",
@@ -401,6 +402,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "configuration": "ការកំណត់",
     "unsettle": "មិនទាន់កំណត់",
     "showLabel": "បង្ហាញស្លាក ",
     "currentJewelryStock": "ស្តុកគ្រឿងបច្ចុប្បន្ន",
@@ -433,7 +435,7 @@
     "finish": "បញ្ចប់",
     "printing": "កំពុងព្រីន",
     "finishing": "ត្រៀមបញ្ចប់",
-    "setting": "ការកំណត់",
+    "setting": "ដាំ",
     "inactive": "អសកម្មភាព",
     "statusProgress": "កំពុងធ្វើ",
     "statusPending": "កំពុងរង់ចាំ",

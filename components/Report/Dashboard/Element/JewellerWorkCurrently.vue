@@ -21,7 +21,6 @@ const filter = ref({
 	grade: null,
 })
 
-// const unsettledJewellers = computed<any[]>(() => prop.items.filter(item => item.jewellerIds.length == 0));
 const config = computed(() => {
 	let itemsFiltered = prop.items;
 	let setJewellers = [];

@@ -309,7 +309,6 @@ const chartConfig = computed(() => {
 					},
 					maxRotation: 25,
 					ticks: {
-						maxTicksLimit: 15,
 						callback: function (value) {
 							return formatNumber(value, "compact", 0);
 						},
