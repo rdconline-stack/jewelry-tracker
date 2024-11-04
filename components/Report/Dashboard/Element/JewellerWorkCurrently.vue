@@ -21,7 +21,6 @@ const filter = ref({
 	grade: null,
 })
 
-// const unsettledJewellers = computed<any[]>(() => prop.items.filter(item => item.jewellerIds.length == 0));
 const config = computed(() => {
 	let itemsFiltered = prop.items;
 	let setJewellers = [];
@@ -50,7 +49,7 @@ const config = computed(() => {
 	return {
 		type: 'line',
 		data: {
-			labels: setJewellers.map(jw => staffMap.value[jw]?.fullName || 'Unknown').concat($t('unsettle')),
+			labels: staffMap.value ? setJewellers.map(jw => staffMap.value[jw]?.fullName || 'Unknown').concat($t('unsettle')) : [],
 			datasets: [
 				{
 					data: counts,
@@ -159,7 +158,7 @@ const config = computed(() => {
 		</template>
 		<template #default>
 			<Bar
-				v-if="config.options && config.data"
+				v-if="entryCategoryMap && config.options && config.data"
 				:data="config.data"
 				:options="config.options"
 			></Bar>
