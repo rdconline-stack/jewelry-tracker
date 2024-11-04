@@ -264,10 +264,10 @@ const chartConfig = computed(() => {
 					bodyFont: useChart().scaleFont,
 					footerFont: useChart().scaleFont,
 					callbacks: {
-						title: (items) => categoryMap.value[items[0].raw.categoryId] ? categoryMap.value[items[0].raw.categoryId]?.title : 'Undefined',
+						title: (items) => categoryMap.value ? categoryMap.value[items[0].raw.categoryId]?.title : 'Undefined',
 						afterTitle: (item) => item[0].raw.jewelryCode,
 						label: (item) => $t('weight') + ':' + item.raw.weight,
-						footer: (items) => `${items[0].raw.materialCode}-${items[0].raw.netLevel}%` + '\n' + customerMap.value[items[0].raw.customerId]?.group + '-' + customerMap.value[items[0].raw.customerId]?.name
+						footer: (items) => `${items[0].raw.materialCode}-${items[0].raw.netLevel}%` + '\n' + customerMap.value ? customerMap.value[items[0].raw.customerId]?.group : '' + '-' + customerMap.value ? customerMap.value[items[0].raw.customerId]?.name : ''
 					}
 				}
 			}

@@ -39,7 +39,10 @@ onMounted(async () => {
 			>
 				<ReportDashboardElementHealth/>
 			</v-col>
-			<v-col cols="12">
+			<v-col
+				cols="12"
+				class="pt-1"
+			>
 				<ReportDashboardElementCast/>
 			</v-col>
 			<v-col

@@ -19,6 +19,7 @@ export const useReport = () => {
     const entryUnfinished = async () => await useAuthFetch('/api/report/entry/unfinished');
     const entryInProgress = async () => await useAuthFetch('/api/report/entry/detail_in_progress');
     const manufacturingDailyTrackingCount = async (filter: any) => await useAuthFetch('/api/report/manufacturing/tracking_daily_count', {params: filter});
+    const lossCastDaily = async (filter: any) => await useAuthFetch('/api/report/cast/loss', {params: filter});
 
     const jewelryStock = async () => await useAuthFetch('/api/report/jewelry/list_stock');
 
@@ -33,6 +34,7 @@ export const useReport = () => {
         lossEntryDetail,
         manufacturingUnfinished,
         manufacturingDailyTrackingCount,
+        lossCastDaily,
         entryInProgress,
         entryUnfinished,
         jewelryStock

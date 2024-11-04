@@ -62,6 +62,13 @@ export const useMenu = () => {
                         authCheck: 'menu_pre_order_detail',
                         devOnly: false
                     },
+                    {
+                        title: $t('stock') + $t('jw'),
+                        icon: 'mdi-sack',
+                        link: '/jewelry/stock/currently',
+                        authCheck: 'menu_pre_order_detail',
+                        devOnly: true
+                    },
                 ]
             },
             {
