@@ -57,11 +57,11 @@ const chartConfig = computed(() => {
 				datasets.push(
 					{
 						label: $t(st.toLowerCase()),
-						data: entryCategories.value.map(e => {
+						data: entryCategories.value ? entryCategories.value.map(e => {
 							return items.value.records
 								.filter(item => (item.categoryId == e.id) && (item.status == st))
 								.length
-						}),
+						}) : [],
 						borderColor: stIndex > 0 ? 'orange' : '#9575CD',
 						borderWidth: 1.5,
 						pointStyle: stIndex > 0 ? 'circle' : 'rectRot',
@@ -78,7 +78,7 @@ const chartConfig = computed(() => {
 	const config: any = {
 		type: 'line',
 		data: {
-			labels: entryCategories.value.map(c => c.title),
+			labels: entryCategories.value ? entryCategories.value.map(c => c.title) : [],
 			datasets
 		},
 		options: {
