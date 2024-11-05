@@ -15,9 +15,9 @@ watch(
 		filter.value = query;
 	}
 )
-onMounted(async () => {
-	await useJewelry().categories();
-})
+// onMounted(async () => {
+// 	await useJewelry().categories();
+// })
 </script>
 
 <template>

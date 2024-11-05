@@ -180,7 +180,6 @@ onMounted(() => {
 	useMaterial().list();
 	useStaff().positionList();
 	useStaff().list();
-	useCustomer().list();
 	
 	const route = useRoute().name;
 	if (route !== 'report') {
