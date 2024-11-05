@@ -13,8 +13,12 @@ const prop = defineProps<{
 const categories = ref([]);
 const categoryMap = useState<any[]>('jewelryCategoryMap');
 const customerMap = useState('customerMap');
+const entryCategoryMap = useState<any>('entryCategoryMap')
 const filter = ref({
-	categoryId: null
+	categoryId: null,
+	productionStep: null,
+	stage: null,
+	entryCategoryId: null
 })
 const count = ref({
 	jeweller: 0,
@@ -22,13 +26,29 @@ const count = ref({
 	finished: 0,
 })
 
+const productionStep = computed(() => [...new Set(prop.items.map(item => item.productionStep))])
+const manufacturingStage = computed(() => [...new Set(prop.items.map(item => item.stage))].filter(item => item))
+const entryCategories = computed(() => [...new Set(prop.items
+	.map(item => item.entryCategoryId))]
+	.filter(item => item).sort((a, b) => a - b))
+
 function generateData() {
 	const values = [];
 	let itemFiltered = prop.items;
 	categories.value = [...new Set(prop.items.map(item => item.categoryId).filter(item => item))];
+	if (filter.value.entryCategoryId) {
+		itemFiltered = itemFiltered.filter(item => item.entryCategoryId == filter.value.entryCategoryId);
+	}
+	if (filter.value.productionStep) {
+		itemFiltered = itemFiltered.filter(item => item.productionStep == filter.value.productionStep);
+	}
 	if (filter.value.categoryId) {
 		itemFiltered = itemFiltered.filter(item => item.categoryId == filter.value.categoryId);
 	}
+	if (filter.value.stage) {
+		itemFiltered = itemFiltered.filter(item => item.stage == filter.value.stage);
+	}
+	
 	const jewellers = itemFiltered.filter(item => item.isLocked);
 	const unfinished = itemFiltered.filter(item => !item.isLocked && item.productionStep != 'FINISHED');
 	const finished = itemFiltered.filter(item => item.productionStep == 'FINISHED');
@@ -105,6 +125,7 @@ function generateData() {
 	return values;
 }
 
+const backgroundColor = (item: any) => item ? useChart().transparentize(useChart().color(item.categoryId), 0.6) : 'grey';
 
 const data = computed(() => {
 	return {
@@ -112,9 +133,7 @@ const data = computed(() => {
 			data: generateData(),
 			pointRadius: 10,
 			borderColor: 'blue',
-			backgroundColor: (item) => {
-				return item.raw.categoryId ? useChart().transparentize(useChart().color(item.raw.categoryId), 0.6) : 'grey'
-			},
+			backgroundColor: (item) => backgroundColor(item.raw),
 			borderWidth: 0.1,
 			pointStyle: 'rectRounded'
 		}]
@@ -178,6 +197,33 @@ const annotation3 = computed(() => {
 	}
 });
 
+const toolsTipTitle = (items: any) => {
+	const categoryId = items[0].raw.categoryId;
+	const jewelryCode = items[0].raw.jewelryCode;
+	let categoryMapped = '';
+	if (!categoryId) {
+		categoryMapped = 'មិនបានកំណត់ប្រភេទគ្រឿង⚠'
+	}
+	if (categoryId && categoryMap.value) {
+		categoryMapped = categoryMap.value[categoryId]?.title
+	}
+	
+	return `${categoryMapped} \n ${jewelryCode}`
+}
+
+const toolsTipFooter = (items: any) => {
+	const customerId = items[0].raw.customerId;
+	const materialCode = items[0].raw.materialCode;
+	const netLevel = items[0].raw.netLevel;
+	let customerGroup = '';
+	let customerName = '';
+	if (customerMap.value) {
+		customerGroup = customerMap.value[customerId]?.group
+		customerName = customerMap.value[customerId]?.name
+	}
+	
+	return `${materialCode}-${netLevel}% \n ${customerGroup}-${customerName}`
+}
 
 const chartConfig = computed(() => {
 	return {
@@ -190,7 +236,6 @@ const chartConfig = computed(() => {
 				intersect: true,
 				mode: 'index',
 			},
-			layout: {},
 			elements: {
 				boxAnnotation: {
 					borderWidth: 0,
@@ -237,11 +282,6 @@ const chartConfig = computed(() => {
 					display: false,
 					font: useChart().label,
 					formatter: (value, context) => {
-						console.log('value', value)
-						console.log('context', context)
-						// let percentage = (value / context.chart._metasets
-						// 	[context.datasetIndex].total * 100)
-						// 	.toFixed(2) + '%';
 						return context.dataIndex + 1;
 					},
 				},
@@ -264,10 +304,9 @@ const chartConfig = computed(() => {
 					bodyFont: useChart().scaleFont,
 					footerFont: useChart().scaleFont,
 					callbacks: {
-						title: (items) => categoryMap.value ? categoryMap.value[items[0].raw.categoryId]?.title : 'Undefined',
-						afterTitle: (item) => item[0].raw.jewelryCode,
+						title: (items) => toolsTipTitle(items),
 						label: (item) => $t('weight') + ':' + item.raw.weight,
-						footer: (items) => `${items[0].raw.materialCode}-${items[0].raw.netLevel}%` + '\n' + customerMap.value ? customerMap.value[items[0].raw.customerId]?.group : '' + '-' + customerMap.value ? customerMap.value[items[0].raw.customerId]?.name : ''
+						footer: (items) => toolsTipFooter(items)
 					}
 				}
 			}
@@ -279,6 +318,58 @@ const chartConfig = computed(() => {
 
 <template>
 	<ReportDashboardElement :height="390">
+		<template #top>
+			<div class="d-flex flex-row justify-space-between">
+				<!--				<v-btn-toggle-->
+				<!--					class="ml-1 mt-1"-->
+				<!--					border-->
+				<!--					divided-->
+				<!--					v-if="productionStep"-->
+				<!--					selected-class="font-weight-bold"-->
+				<!--					density="compact"-->
+				<!--					v-model="filter.productionStep"-->
+				<!--				>-->
+				<!--					<v-btn-->
+				<!--						v-for="step in productionStep"-->
+				<!--						:value="step"-->
+				<!--					><span class="text-caption">{{ $t(step.toLowerCase()) }}</span>-->
+				<!--					</v-btn>-->
+				<!--				</v-btn-toggle>-->
+				<!--				<v-btn-toggle-->
+				<!--					v-if="manufacturingStage"-->
+				<!--					class="ml-1 mt-1"-->
+				<!--					border-->
+				<!--					divided-->
+				<!--					selected-class="font-weight-bold bg-secondary"-->
+				<!--					density="compact"-->
+				<!--					v-model="filter.stage"-->
+				<!--				>-->
+				<!--					<v-btn-->
+				<!--						v-for="stage in manufacturingStage"-->
+				<!--						:value="stage"-->
+				<!--					><span class="text-caption">{{ $t(stage.toLowerCase()) }}</span>-->
+				<!--					</v-btn>-->
+				<!--				</v-btn-toggle>-->
+				<v-spacer/>
+				<v-btn-toggle
+					v-if="entryCategories && entryCategoryMap"
+					class="ml-1 mt-1"
+					border
+					divided
+					selected-class="font-weight-bold bg-secondary"
+					density="compact"
+					v-model="filter.entryCategoryId"
+					@update:model-value="filter.categoryId=null"
+				>
+					<v-btn
+						v-for="entryCategoryId in entryCategories"
+						:value="entryCategoryId"
+					><span class="text-caption">{{ entryCategoryMap[entryCategoryId].title }}</span>
+					</v-btn>
+				</v-btn-toggle>
+				<v-spacer/>
+			</div>
+		</template>
 		<template #default>
 			<Scatter
 				v-if=" chartConfig.options && chartConfig.data"
@@ -287,7 +378,7 @@ const chartConfig = computed(() => {
 			></Scatter>
 		</template>
 		<template #bottom>
-			<div class="text-center pb-3">
+			<div class="text-center pb-1 pl-1">
 				<v-btn-toggle
 					density="compact"
 					border

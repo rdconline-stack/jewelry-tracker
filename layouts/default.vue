@@ -9,15 +9,15 @@ const online = useOnline();
 const menu: Ref<any[]> = useMenu().list;
 onMounted(async () => {
 	await useNotify().list();
-	useCustomer().list();
-	useJewelry().categories();
+	await useCustomer().list();
+	await useJewelry().categories();
 })
 
-</script >
+</script>
 
 
-<template >
-	<v-layout >
+<template>
+	<v-layout>
 		<v-app-bar
 			color="primary"
 			density="compact"
@@ -28,15 +28,15 @@ onMounted(async () => {
 					variant="tonal"
 					icon="mdi-home"
 					:href="useRuntimeConfig().public.mainAppLink"
-				></v-btn >
-			</template >
+				></v-btn>
+			</template>
 			<template v-slot:append>
-				<client-only >
+				<client-only>
 					
 					<v-btn
 						icon="mdi-home"
 						to="/"
-					></v-btn >
+					></v-btn>
 					<template v-for="m in menu">
 						<LayoutRouterMenu v-bind="m"/>
 						<!--						<v-btn-->
@@ -55,26 +55,26 @@ onMounted(async () => {
 						<!--							</v-badge >-->
 						<!--						-->
 						<!--						</v-btn >&nbsp;-->
-					</template >
-				</client-only >
+					</template>
+				</client-only>
 				<v-divider
 					vertical
 					class="mx-3"
-				></v-divider >
-				<LayoutMyProfile />
+				></v-divider>
+				<LayoutMyProfile/>
 				<v-divider
 					vertical
 					class="mx-3"
-				></v-divider >
-				<div >
-					<UtilLanguage />
-				</div >
-			</template >
+				></v-divider>
+				<div>
+					<UtilLanguage/>
+				</div>
+			</template>
 		
-		</v-app-bar >
-		<v-main >
-			<slot ></slot >
-		</v-main >
+		</v-app-bar>
+		<v-main>
+			<slot></slot>
+		</v-main>
 		<v-alert
 			class="position-fixed bottom-0"
 			color="red"
@@ -84,8 +84,8 @@ onMounted(async () => {
 			v-if="!online"
 		>
 			Network Disconnected
-		</v-alert >
-	</v-layout >
-</template >
+		</v-alert>
+	</v-layout>
+</template>
 
-<style scoped></style >
+<style scoped></style>
