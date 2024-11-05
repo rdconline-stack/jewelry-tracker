@@ -11,7 +11,7 @@ const {getDate, startOfMonth, endOfMonth} = useDate();
 const date = useDate();
 const startDate = ref(startOfMonth(new Date()));
 const endDate = ref(new Date());
-const show24K = ref(false);
+const show24K = defineModel(false);
 const {
 	data: items,
 	status,
@@ -314,7 +314,9 @@ const chartConfig = computed(() => {
 	};
 	return config;
 });
-
+watch(() => show24K.value, () => {
+	refresh()
+})
 
 </script>
 
