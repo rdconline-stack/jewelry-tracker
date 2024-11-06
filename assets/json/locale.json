@@ -1,5 +1,7 @@
 {
   "en": {
+    "send": "send",
+    "received": "received",
     "labourCost": "labour cost",
     "configuration": "configuration",
     "unsettle": "unsettle",
@@ -403,6 +405,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "send": "បានផ្ញើរ",
+    "received": "បានទទួល",
     "labourCost": "តម្លៃឈ្នួល",
     "configuration": "ការកំណត់",
     "unsettle": "មិនទាន់កំណត់",

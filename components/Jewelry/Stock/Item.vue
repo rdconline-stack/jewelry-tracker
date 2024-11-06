@@ -10,7 +10,7 @@ const prop = defineProps<{
 
 <template>
 	<v-card
-		width="250"
+		width="257"
 	>
 		<v-img
 			height="150px"
@@ -37,10 +37,25 @@ const prop = defineProps<{
 		</v-row>
 		<v-divider/>
 		<v-card-actions class="py-0">
-			<span>{{ $t(item.status) }}</span>
-			<v-spacer></v-spacer>
-			<v-icon :icon="item.status == 'send' ? 'mdi-send-clock-outline' : item.status == 'received' ? 'mdi-check-circle-outline' : ''"/>
-		
+			<UtilMaterialView
+				:code="item.materialCode"
+				:level="item.netLevel"
+			/>
+			<v-spacer/>
+			<v-chip
+				class="text-body-2 font-weight-bold"
+				:text="$t(item.status)"
+				:append-icon="
+					item.status == 'send' ? 'mdi-send-clock-outline' :
+				                item.status == 'received' ? 'mdi-check-circle-outline' :
+				                 ''
+				"
+				:color="
+					item.status == 'send' ? 'warning' :
+				                item.status == 'received' ? 'success' :
+				                 ''
+				"
+			/>
 		</v-card-actions>
 	
 	</v-card>

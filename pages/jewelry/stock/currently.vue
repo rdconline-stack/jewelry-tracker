@@ -51,6 +51,8 @@ const items = ref([
 		jewelryId: 123,
 		jewelryCode: 'RDN0879-TMR-002',
 		grade: 'A1',
+		materialCode: 'KW',
+		netLevel: 70,
 		size: '46*48',
 		currentWeight: 1594.7,
 		avatarUrl: 'https://i.pinimg.com/564x/72/59/e2/7259e27f673b277b52c2f603d0608d07.jpg',
@@ -60,6 +62,8 @@ const items = ref([
 		jewelryId: 256,
 		jewelryCode: 'RDE0879-SR-002',
 		grade: 'A1',
+		materialCode: 'K',
+		netLevel: 70,
 		size: '46*48',
 		currentWeight: 523.7,
 		avatarUrl: 'https://i.pinimg.com/564x/a5/cd/10/a5cd102e657df802d2f14f4db57283e6.jpg',
@@ -69,6 +73,8 @@ const items = ref([
 		jewelryId: 300,
 		jewelryCode: 'RDE-0287-SR-002',
 		grade: 'B1',
+		materialCode: 'K',
+		netLevel: 70,
 		size: '36',
 		currentWeight: 125,
 		avatarUrl: 'https://i.pinimg.com/564x/b2/30/65/b230658e24ae255acc984473f020b925.jpg',
@@ -78,9 +84,65 @@ const items = ref([
 		jewelryId: 321,
 		jewelryCode: 'RDR-0287-SR-002',
 		grade: 'C1',
+		materialCode: 'K',
+		netLevel: 70,
 		size: '36',
 		currentWeight: 216.35,
 		avatarUrl: 'https://i.pinimg.com/564x/30/99/57/3099577dff4164610b879666ba8b3c24.jpg',
+		status: status.value[2]
+	}, {
+		jewelryId: 321,
+		jewelryCode: 'RDR-0287-SR-002',
+		grade: 'B3',
+		materialCode: 'K',
+		netLevel: 70,
+		size: '25',
+		currentWeight: 265.35,
+		avatarUrl: 'https://i.pinimg.com/564x/c6/29/ab/c629abca7a53ff7f6d5dcb1675c5694f.jpg',
+		status: status.value[2]
+	},
+	{
+		jewelryId: 304,
+		jewelryCode: 'RDR-0287-SR-002',
+		grade: 'B3',
+		materialCode: 'K',
+		netLevel: 70,
+		size: '25',
+		currentWeight: 265.35,
+		avatarUrl: 'https://i.pinimg.com/736x/83/a3/1b/83a31b3416abe9f8cc2d26c007b2d151.jpg',
+		status: status.value[2]
+	},
+	{
+		jewelryId: 39,
+		jewelryCode: 'RDR-0287-SR-002',
+		grade: 'B3',
+		materialCode: 'K',
+		netLevel: 70,
+		size: '25',
+		currentWeight: 265.35,
+		avatarUrl: 'https://i.pinimg.com/564x/58/f8/0e/58f80e44de146af44c5e9d640e7cc267.jpg',
+		status: status.value[2]
+	},
+	{
+		jewelryId: 345,
+		jewelryCode: 'RDR-0287-SR-002',
+		grade: 'B3',
+		materialCode: 'K',
+		netLevel: 70,
+		size: '25',
+		currentWeight: 265.35,
+		avatarUrl: 'https://i.pinimg.com/564x/e7/09/3a/e7093a524ce66d9abe952302bc482fac.jpg',
+		status: status.value[2]
+	},
+	{
+		jewelryId: 368,
+		jewelryCode: 'RDR-0287-SR-002',
+		grade: 'B3',
+		materialCode: 'K',
+		netLevel: 70,
+		size: '25',
+		currentWeight: 265.35,
+		avatarUrl: 'https://i.pinimg.com/564x/42/0c/41/420c419fc694fb58b73bb1a38d53a68a.jpg',
 		status: status.value[2]
 	}
 ])
@@ -92,6 +154,7 @@ const items = ref([
 			variant="flat"
 			:height="$vuetify.display.height -98"
 			width="280"
+			min-width="280"
 			class="border-e py-0 overflow-y-auto"
 			color="primary"
 			select-strategy="single-independent"
@@ -162,7 +225,7 @@ const items = ref([
 			>
 				<template #default="{items}">
 					<v-sheet
-						class="d-flex flex-row flex-nowrap align-content-start align-start ga-1 bg-transparent pa-1"
+						class="d-flex flex-row flex-wrap align-content-start align-start ga-1 bg-transparent pa-1 overflow-y-auto"
 						:height="$vuetify.display.height - 236"
 					>
 						<JewelryStockItem
@@ -173,11 +236,28 @@ const items = ref([
 					</v-sheet>
 					<v-navigation-drawer
 						v-model="dialog"
-						width="400"
+						width="420"
 						location="right"
 						temporary
 					>
 						<div>
+							<div class="pa-1">
+								<v-btn-toggle
+									variant="flat"
+									mandatory
+									divided
+									border
+								>
+									<v-btn
+										color="indigo"
+										append-icon="mdi-arrow-up"
+										:text="$t('export')"
+										value="export"
+									/>
+								
+								</v-btn-toggle>
+							</div>
+							<v-divider></v-divider>
 							<JewelryStockTransaction/>
 						</div>
 					
@@ -189,19 +269,7 @@ const items = ref([
 			</div>
 		</div>
 	</div>
-	<!--	<v-dialog-->
-	<!--		absolute-->
-	<!--		v-model="dialog"-->
-	<!--		location="left"-->
-	<!--		width="auto"-->
-	<!--	>-->
-	<!--		<v-card-->
-	<!--			height="500"-->
-	<!--			width="500"-->
-	<!--		>-->
-	<!--			hi-->
-	<!--		</v-card>-->
-	<!--	</v-dialog>-->
+
 </template>
 
 <style scoped>

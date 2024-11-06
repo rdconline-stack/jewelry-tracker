@@ -7,7 +7,9 @@
 
 <template>
 	<v-timeline
-		align="start"
+		density="comfortable"
+		class="bg-indigo-lighten-5"
+		align="center"
 		side="end"
 	>
 		<v-timeline-item
