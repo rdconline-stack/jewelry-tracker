@@ -66,7 +66,6 @@ const footer = (tooltipItems) => {
 	return `${$t('total')}: ` + sum + ' ' + $t('jw');
 };
 const chartConfig = computed(() => {
-	
 	let weightElement: any = {
 		label: $t('weight'),
 		data: [],

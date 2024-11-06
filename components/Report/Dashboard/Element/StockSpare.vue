@@ -364,7 +364,9 @@ const chartConfig = computed(() => {
 					<v-btn
 						v-for="entryCategoryId in entryCategories"
 						:value="entryCategoryId"
-					><span class="text-caption">{{ entryCategoryMap[entryCategoryId].title }}</span>
+					><span class="text-caption">{{
+							entryCategoryId > 0 ? entryCategoryMap[entryCategoryId].title : 'ចាក់ពុម្ភរួច'
+						}}</span>
 					</v-btn>
 				</v-btn-toggle>
 				<v-spacer/>

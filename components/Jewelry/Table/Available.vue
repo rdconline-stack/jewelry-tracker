@@ -24,6 +24,15 @@ const headers: Header[] = [
 	{title: $t('jewelryInfo'), align: 'start', key: 'code'},
 	{title: $t('photo'), align: 'center', key: 'photo', sortable: false},
 	{
+		title: $t('labourCost'),
+		align: 'center',
+		key: 'estimatedLaborCost',
+		sortable: false,
+		value: (item: any) => {
+			return item.estimatedLaborCost ? `${formatNumber(item.estimatedLaborCost)}$` : $t('unsettle')
+		}
+	},
+	{
 		title: $t('weightInit'),
 		align: 'start',
 		key: 'weight',
@@ -64,9 +73,9 @@ defineExpose({
 onMounted(() => {
 	useCustomer().list();
 })
-</script >
+</script>
 
-<template >
+<template>
 	<v-data-table-server
 		:headers="headers"
 		:height="(height || $vuetify.display.height - 185)"
@@ -83,24 +92,24 @@ onMounted(() => {
 		item-value="id"
 	>
 		<template #loading>
-			<v-skeleton-loader type="table-row@2"></v-skeleton-loader >
-		</template >
+			<v-skeleton-loader type="table-row@2"></v-skeleton-loader>
+		</template>
 		<!--    filter-->
 		<template #top>
-			<client-only >
+			<client-only>
 				<JewelryFilterAvailable
 					:loading="loading"
 					@search="onFetchData"
 				/>
-			</client-only >
-			<v-divider ></v-divider >
-		</template >
+			</client-only>
+			<v-divider></v-divider>
+		</template>
 		<!--    no data-->
 		<template #no-data>
 			<UtilEmpty
 				:title="$t('noData')"
 			/>
-		</template >
+		</template>
 		<!--    data-->
 		<template #item.type="{item}">
 			<v-badge
@@ -114,10 +123,10 @@ onMounted(() => {
 					:color="item.isManufacturing ? 'orange' : 'indigo'"
 				>
 					{{ item.isManufacturing ? $t('manufacturing') : $t('repairing') }}
-				</v-chip >
+				</v-chip>
 				{{ item.manufacturerData }}
-			</v-badge >
-		</template >
+			</v-badge>
+		</template>
 		<template #item.updatedAt="{value}">
 			<UtilDateView
 				class="text-caption"
@@ -125,22 +134,22 @@ onMounted(() => {
 				format="DD/MM/YY hh:mm A"
 				:show-day="true"
 			/>
-		</template >
+		</template>
 		<template #item.code="{item}">
 			<div class="d-flex flex-column ga-1">
-				<strong >{{ item.code }}</strong >
+				<strong>{{ item.code }}</strong>
 				<strong
 					v-if="item.referenceCode"
 					class="text-caption"
-				>Ref: {{ item.referenceCode }}</strong >
+				>Ref: {{ item.referenceCode }}</strong>
 				<LogicCustomer
 					:id="item.customerId"
 					#="{group, customerName, color}"
 				>
-					<span ><strong :class="`text-${color}`">{{ group }} </strong > - {{ customerName }}</span >
-				</LogicCustomer >
-			</div >
-		</template >
+					<span><strong :class="`text-${color}`">{{ group }} </strong> - {{ customerName }}</span>
+				</LogicCustomer>
+			</div>
+		</template>
 		<template #item.photo="{item}">
 			<div class="d-flex flex-row justify-center my-1">
 				<UtilPhotos
@@ -148,12 +157,12 @@ onMounted(() => {
 					:height="80"
 					:width="130"
 				/>
-			</div >
-		</template >
+			</div>
+		</template>
 		<template #item.weight="{item, value}">
 			<div class="d-flex flex-column ga-1">
-				<div >{{ $t('init') }}៖ <b class="text-indigo-darken-4">{{ value.initWeight }}</b ></div >
-				<div > {{ $t('current') }}៖ <b class="text-indigo-accent-4">{{ value.updatedWeight }}</b ></div >
+				<div>{{ $t('init') }}៖ <b class="text-indigo-darken-4">{{ value.initWeight }}</b></div>
+				<div> {{ $t('current') }}៖ <b class="text-indigo-accent-4">{{ value.updatedWeight }}</b></div>
 				<div v-if="item.manufacturingStage">
 					<v-icon icon="mdi-history"/>
 					៖
@@ -163,34 +172,34 @@ onMounted(() => {
 							#default="{title, color}"
 							v-if="item.entryCategoryId"
 						>
-							<span :class="[`text-${color}`, 'text-caption']">{{ title }}</span >
-						</LogicEntryCategory >
+							<span :class="[`text-${color}`, 'text-caption']">{{ title }}</span>
+						</LogicEntryCategory>
 						<span
 							v-else
 							class="text-primary"
-						>{{ $t(item.manufacturingStage) }}</span >
-					</b >
-				</div >
-			</div >
-		</template >
+						>{{ $t(item.manufacturingStage) }}</span>
+					</b>
+				</div>
+			</div>
+		</template>
 		<template #item.size="{item}">
 			<div class="d-flex flex-column align-center">
 				<UtilMaterialView
 					:code="item.materialCode"
 					:level="item.netLevel"
 				/>
-				<strong >{{ item.grade }} - {{ item.size }}</strong >
-			</div >
-		</template >
+				<strong>{{ item.grade }} - {{ item.size }}</strong>
+			</div>
+		</template>
 		<template #item.action="{item}">
 			<slot
 				name="action"
 				:item="item"
-			></slot >
-		</template >
-	</v-data-table-server >
-</template >
+			></slot>
+		</template>
+	</v-data-table-server>
+</template>
 
 <style scoped>
 
-</style >
+</style>

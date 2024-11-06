@@ -1,5 +1,6 @@
 {
   "en": {
+    "labourCost": "labour cost",
     "configuration": "configuration",
     "unsettle": "unsettle",
     "showLabel": "show label",
@@ -402,6 +403,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "labourCost": "តម្លៃឈ្នួល",
     "configuration": "ការកំណត់",
     "unsettle": "មិនទាន់កំណត់",
     "showLabel": "បង្ហាញស្លាក ",
