@@ -142,7 +142,7 @@ const chartConfig = computed(() => {
 		no-gutters
 	>
 		<v-col cols="4">
-			<ReportDashboardElement :height="350">
+			<ReportDashboardElement :height="381">
 				<template #top>
 					<v-card-title class="text-body-2 d-flex flex-row align-center ga-2">
 						<v-icon icon="mdi-safe-square"/>
