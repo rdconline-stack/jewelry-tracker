@@ -443,7 +443,7 @@ onMounted(() => {
 			<template #tfoot>
 				<tfoot v-if="summary">
 				<tr class="bg-white">
-					<td colspan="6" align="end" class="border-t-md border-b-md">សរុប</td>
+					<td colspan="6" align="right" class="border-t-md border-b-md">សរុប</td>
 					<td align="center" class="font-weight-bold border-t-md border-b-md text-red">{{ formatNumber(summary?.totalBroken) }}</td>
 					<td align="center" class="font-weight-bold border-t-md border-b-md">{{ formatNumber(summary?.totalCut) }}</td>
 					<td align="center" class="font-weight-bold border-t-md border-b-md">{{ formatNumber(summary?.totalFinished) }}</td>
