@@ -175,7 +175,9 @@ const progress = (color: number) => {
 			</div>
 		</teleport>
 	</client-only>
-	
+	<div class="pa-1">
+		<ReportDashboardElementCast v-model="filter.isNet"/>
+	</div>
 	<v-data-table
 		:height="$vuetify.display.height - height"
 		:headers="headerComputed"

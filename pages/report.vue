@@ -180,7 +180,7 @@ onMounted(() => {
 	useMaterial().list();
 	useStaff().positionList();
 	useStaff().list();
-	useJewelry().categories();
+	
 	const route = useRoute().name;
 	if (route !== 'report') {
 		selectedState.value = <ReportState>route;

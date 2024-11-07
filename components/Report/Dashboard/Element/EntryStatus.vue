@@ -57,11 +57,11 @@ const chartConfig = computed(() => {
 				datasets.push(
 					{
 						label: $t(st.toLowerCase()),
-						data: entryCategories.value.map(e => {
+						data: entryCategories.value ? entryCategories.value.map(e => {
 							return items.value.records
 								.filter(item => (item.categoryId == e.id) && (item.status == st))
 								.length
-						}),
+						}) : [],
 						borderColor: stIndex > 0 ? 'orange' : '#9575CD',
 						borderWidth: 1.5,
 						pointStyle: stIndex > 0 ? 'circle' : 'rectRot',
@@ -78,7 +78,7 @@ const chartConfig = computed(() => {
 	const config: any = {
 		type: 'line',
 		data: {
-			labels: entryCategories.value.map(c => c.title),
+			labels: entryCategories.value ? entryCategories.value.map(c => c.title) : [],
 			datasets
 		},
 		options: {
@@ -89,6 +89,16 @@ const chartConfig = computed(() => {
 				mode: 'index',
 			},
 			plugins: {
+				datalabels: {
+					display: true,
+					backgroundColor: function (context) {
+						return context.dataset.borderColor;
+					},
+					color: 'white',
+					font: useChart().label,
+					formatter: Math.round,
+					padding: 4
+				},
 				legend: {
 					display: true,
 					labels: {
@@ -97,14 +107,17 @@ const chartConfig = computed(() => {
 					}
 				},
 				tooltip: {
-					display: true
+					display: true,
+					titleFont: useChart().scaleFont,
+					bodyFont: useChart().scaleFont,
 				}
 				
 			},
 			scales: {
 				x: {
 					ticks: {
-						color: 'black'
+						color: 'black',
+						font: useChart().scaleFont
 					},
 					display: true,
 					title: {
@@ -117,7 +130,8 @@ const chartConfig = computed(() => {
 				y: {
 					display: true,
 					ticks: {
-						color: 'indigo'
+						color: 'indigo',
+						font: useChart().labelFont
 					},
 					title: {
 						display: true,
@@ -141,7 +155,8 @@ const chartConfig = computed(() => {
 	return config;
 });
 const barChartConfig = computed(() => {
-	let sortItems = items.value.records.sort((a: any, b: any) => new Date(a.progressUpdatedAt).getTime() - new Date(b.progressUpdatedAt).getTime());
+	let sortItems = items.value.records
+		.sort((a: any, b: any) => new Date(a.progressUpdatedAt).getTime() - new Date(b.progressUpdatedAt).getTime());
 	if (filter.value.categoryId) {
 		sortItems = sortItems.filter(item => item.categoryId == filter.value.categoryId);
 	}
@@ -170,7 +185,7 @@ const barChartConfig = computed(() => {
 	const config: any = {
 		type: 'bar',
 		data: {
-			labels: items.value.records.map(item => item.entryNumber),
+			labels: sortItems.map(item => item.entryNumber),
 			datasets
 		},
 		options: {
@@ -181,6 +196,9 @@ const barChartConfig = computed(() => {
 				mode: 'index',
 			},
 			plugins: {
+				datalabels: {
+					display: false,
+				},
 				legend: {
 					display: false,
 					labels: {

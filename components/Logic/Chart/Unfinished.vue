@@ -24,6 +24,8 @@ interface Filter {
 	customerId: number | null;
 }
 
+const showLabel = ref(true)
+
 const filter = shallowRef<Filter>({
 	activeCheck: -1,
 	customerGroup: null,
@@ -43,7 +45,7 @@ const {data: unfinished, refresh: unfinishedRefresh, status} = await useLazyAsyn
 	() => useReport().manufacturingUnfinished()
 );
 
-const statusColor = ref(['#00E676', '#3F51B5', '#B0BEC5', '#BF360C'])
+const statusColor = ref(['#00796B', '#3F51B5', '#B0BEC5', '#BF360C'])
 
 const filterJewelries = computed(() => {
 	let jewelries = (unfinished.value?.deadline || [])
@@ -190,33 +192,29 @@ const refresh = () => {
 	unfinishedRefresh();
 	// stageRefresh();
 }
-const radarConfig = computed(() => {
+const polarAreaConfig = computed(() => {
 	if (!currentStages.value) {
 		return {}
 	}
-	const labels = stageLabels.value;
-	const datasets = stageStatuses.value
-		.map((stageStatus, index) => {
-			return {
-				label: $t(<string>stageStatus.toLowerCase()),
-				backgroundColor: statusColor.value[index],
-				pointStyle: 'circle',
-				pointRadius: 2,
-				pointHoverRadius: 10,
-				
-				data: labels.map(
-					lb => useSum(
-						(currentStages?.value || [])
-							.filter(item => item.stage == lb && item.stageStatus == stageStatus)
-							.map(item => item.count)
-					).value
-				)
-			}
-		});
+	let DATA_COUNT = 4;
+	let labels = [];
+	for (let i = 0; i < DATA_COUNT; ++i) {
+		labels.push('' + i);
+	}
+	
+	
+	const datasets = []
+	labels.forEach((l, index) => {
+		datasets.push({
+			label: 'Label' + l,
+			backgroundColor: useChart().color(index),
+			data: useChart().randomArrayNumber(1, 58, labels.length).sort((a, b) => b - a),
+		})
+	})
 	const config: any = {
-		type: 'radar',
+		type: 'polarArea',
 		data: {
-			labels: labels.map((lb: string) => $t(lb)),
+			labels: labels,
 			datasets
 		},
 		options: {
@@ -227,6 +225,22 @@ const radarConfig = computed(() => {
 				mode: 'index',
 			},
 			plugins: {
+				datalabels: {
+					anchor: 'end',
+					backgroundColor: function (context) {
+						return context.dataset.backgroundColor;
+					},
+					borderColor: 'white',
+					borderRadius: 25,
+					borderWidth: 2,
+					color: 'white',
+					font: {
+						size: 12,
+						weight: 'bold'
+					},
+					formatter: Math.round,
+					padding: 6
+				},
 				title: {
 					display: true,
 					text: $t('title.jewelryRadar'),
@@ -244,10 +258,102 @@ const radarConfig = computed(() => {
 			scales: {
 				r: {
 					pointLabels: {
+						display: true,
+						centerPointLabels: true,
+						font: useChart().labelFont,
+					},
+					suggestedMin: 0,
+				},
+			},
+			elements: {
+				point: {
+					hoverRadius: 7,
+					radius: 5
+				}
+			},
+		},
+	};
+	return config;
+});
+const radarConfig = computed(() => {
+	if (!currentStages.value) {
+		return {}
+	}
+	const labels = stageLabels.value;
+	const datasets = stageStatuses.value
+		.map((stageStatus, index) => {
+			return {
+				label: $t(<string>stageStatus.toLowerCase()),
+				backgroundColor: useChart().transparentize((statusColor.value[index]), 0.8),
+				borderColor: statusColor.value[index],
+				borderWidth: 1,
+				pointStyle: 'circle',
+				pointRadius: 2,
+				pointHoverRadius: 5,
+				data: labels.map(
+					lb => useSum(
+						(currentStages?.value || [])
+							.filter(item => item.stage == lb && item.stageStatus == stageStatus)
+							.map(item => item.count)
+					).value
+				)
+			}
+		});
+	const config: any = {
+		type: 'polarArea',
+		data: {
+			labels: labels.map((lb: string) => $t(lb)),
+			datasets
+		},
+		options: {
+			
+			responsive: true,
+			maintainAspectRatio: false,
+			interaction: {
+				intersect: false,
+				mode: 'index',
+			},
+			plugins: {
+				datalabels: {
+					anchor: 'end',
+					display: showLabel.value,
+					backgroundColor: function (context) {
+						return context.dataset.borderColor;
+					},
+					borderRadius: 10,
+					color: 'white',
+					font: useChart().scaleFont,
+					formatter: Math.round,
+					padding: 4
+				},
+				title: {
+					display: true,
+					text: $t('title.jewelryRadar'),
+					font: useChart().titleFont
+				},
+				legend: {
+					labels: {
+						// This more specific font property overrides the global property
 						font: useChart().labelFont
 					},
+					
+				},
+				tooltip: useChart().tooltip
+			},
+			scales: {
+				r: {
+					pointLabels: {
+						font: {...useChart().scaleFont, weight: 'bold'},
+						color: 'indigo'
+					},
 				}
-			}
+			},
+			elements: {
+				point: {
+					hoverRadius: 7,
+					radius: 5
+				}
+			},
 		},
 	};
 	return config;
@@ -289,6 +395,10 @@ const deadlineConfig = computed(() => {
 				mode: 'index',
 			},
 			plugins: {
+				datalabels: {
+					display: false,
+					
+				},
 				title: {
 					display: true,
 					text: `${$t('title.jewelryDeadline')} ( ${filterJewelries.value.length} )`,
@@ -414,6 +524,8 @@ const deadlineConfig = computed(() => {
 
 <template>
 	<slot
+		:showLabel="showLabel"
+		:polarArea="polarAreaConfig"
 		:radar="radarConfig"
 		:deadlinebar="deadlineConfig"
 		:activeCounts="activeCounts"

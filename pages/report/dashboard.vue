@@ -15,6 +15,9 @@ watch(
 		filter.value = query;
 	}
 )
+// onMounted(async () => {
+// 	await useJewelry().categories();
+// })
 </script>
 
 <template>
@@ -23,14 +26,30 @@ watch(
 			dense
 			no-gutters
 		>
-			<v-col cols="12">
-				<ReportDashboardJewelryUnfinished/>
+			
+			<v-col
+				cols="12"
+				class="pb-1"
+			>
+				<ReportDashboardElementMaterialStock/>
+			</v-col>
+			<v-col
+				cols="12"
+			
+			>
+				<ReportDashboardElementHealth/>
 			</v-col>
 			<v-col
 				cols="12"
 				class="pt-1"
 			>
-				<ReportDashboardElementHealth/>
+				<ReportDashboardElementCast/>
+			</v-col>
+			<v-col
+				cols="12"
+				class="pt-1"
+			>
+				<ReportDashboardJewelryUnfinished/>
 			</v-col>
 			<v-col
 				cols="12"
@@ -39,11 +58,12 @@ watch(
 				<ReportDashboardElementEntryStatus/>
 			</v-col>
 			<v-col
-				cols="4"
+				cols="12"
 				class="pt-1"
 			>
 				<ReportDashboardElementJewellerJW/>
 			</v-col>
+		
 		</v-row>
 	
 	</div>

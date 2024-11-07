@@ -1,5 +1,11 @@
 {
   "en": {
+    "labourCost": "labour cost",
+    "configuration": "configuration",
+    "unsettle": "unsettle",
+    "showLabel": "show label",
+    "currentJewelryStock": "current jewelry stock",
+    "notFinished": "not finished",
     "jewellerJW": "Jeweller assembly",
     "entryFollowUp": "Entry follow up",
     "closable": "Closable",
@@ -397,6 +403,12 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "labourCost": "តម្លៃឈ្នួល",
+    "configuration": "ការកំណត់",
+    "unsettle": "មិនទាន់កំណត់",
+    "showLabel": "បង្ហាញស្លាក ",
+    "currentJewelryStock": "ស្តុកគ្រឿងបច្ចុប្បន្ន",
+    "notFinished": "មិនទាន់បញ្ចប់",
     "jewellerJW": "គ្រឿងនៅជាង",
     "entryFollowUp": "តាមដានបញ្ជីជាង",
     "closable": "ទទួលគ្រប់",
@@ -425,7 +437,7 @@
     "finish": "បញ្ចប់",
     "printing": "កំពុងព្រីន",
     "finishing": "ត្រៀមបញ្ចប់",
-    "setting": "ការកំណត់",
+    "setting": "ដាំ",
     "inactive": "អសកម្មភាព",
     "statusProgress": "កំពុងធ្វើ",
     "statusPending": "កំពុងរង់ចាំ",
