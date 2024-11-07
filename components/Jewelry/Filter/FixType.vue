@@ -50,7 +50,6 @@ const openCustomer = () => {
 	dialog.value = true;
 }
 const eventPickCustomer = (event: any) => {
-	console.log(event)
 	if (event) {
 		displayCustomer.value = `${event.group}-${event.name || ''}`;
 		filter.value.customerGroup = event.group;
@@ -174,7 +173,7 @@ const throttleFilter = useDebounceFn(onFilter, 1000);
 					hide-details
 					prepend-inner-icon="mdi-account"
 					clearable
-					:items="users"
+					:items="(users || [])"
 					item-value="id"
 					v-model="filter.createdBy"
 				>

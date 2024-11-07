@@ -60,7 +60,14 @@ export const useMenu = () => {
 						icon: 'mdi-finance',
 						link: '/follow',
 						authCheck: 'menu_pre_order_detail',
-						devOnly: false
+						devOnly: true
+					},
+					{
+						title: $t('transfer') + $t('jw'),
+						icon: 'mdi-transfer',
+						link: '/jewelry/transfer',
+						authCheck: 'menu_jewelry_transfer',
+						devOnly: true
 					},
 				]
 			},
