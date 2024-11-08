@@ -37,6 +37,11 @@ export default defineNuxtPlugin((nuxtApp) => {
                 density: 'comfortable',
                 variant: 'outlined'
             },
+            VTextarea: {
+                rows: 2,
+                density: 'comfortable',
+                variant: 'outlined'
+            },
             VSelect: {
                 density: 'comfortable',
                 variant: 'outlined'

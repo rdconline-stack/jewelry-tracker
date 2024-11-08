@@ -4,15 +4,19 @@
 >
 const routeValue = ref(null);
 const subRoute = (event: string) => {
-	console.log(event)
-	if (!event) {
+	
+	if (event === 'transaction') {
 		navigateTo({
-			name: 'jewelry-stock-currently'
+			name: 'jewelry-stock-transaction'
+		})
+	} else if (event === 'pending') {
+		navigateTo({
+			name: 'jewelry-stock-pending'
 		})
 	} else {
 		
 		navigateTo({
-			name: 'jewelry-stock-transaction'
+			name: 'jewelry-stock-currently'
 		})
 	}
 }
@@ -36,10 +40,15 @@ const subRoute = (event: string) => {
 				divided
 				density="compact"
 				class="text-white"
-				selected-class="font-weight-bold bg-secondary"
 				v-model="routeValue"
 				@update:model-value="subRoute"
 			>
+				<v-btn
+					color="indigo"
+					value="pending"
+					:text="$t('pending')"
+					append-icon="mdi-send-clock-outline"
+				></v-btn>
 				<v-btn
 					value="transaction"
 					:text="$t('transaction')"

@@ -2,6 +2,8 @@
 	setup
 	lang="ts"
 >
+import {JewelryStockExport} from "#components";
+
 const accounts = ref([
 	{
 		id: 1,
@@ -37,13 +39,41 @@ const accountMap = computed(() => {
 	}
 });
 
-const status = ref(['default', 'send', 'received']);
+const status = ref(['default', 'send']);
 
+const drawer = ref(false);
 const dialog = ref(false);
 
-const selectedItem = (item: any) => {
-	console.log(item)
+
+const selectedItem = ref()
+
+const selectedComponent = shallowRef();
+const componentEventAndProp = shallowRef({
+	event: {},
+	prop: {}
+})
+
+const onSelectedItem = (item: any) => {
+	drawer.value = true;
+	selectedItem.value = item;
+}
+const onExport = () => {
+	selectedComponent.value = JewelryStockExport;
+	componentEventAndProp.value = {
+		event: {
+			close: closeDialog
+		},
+		prop: {
+			item: selectedItem.value
+		}
+	}
 	dialog.value = true
+}
+const closeDialog = (event: any) => {
+	if (event) {
+		drawer.value = false
+	}
+	dialog.value = false
 }
 
 const items = ref([
@@ -78,7 +108,7 @@ const items = ref([
 		size: '36',
 		currentWeight: 125,
 		avatarUrl: 'https://i.pinimg.com/564x/b2/30/65/b230658e24ae255acc984473f020b925.jpg',
-		status: status.value[2]
+		status: null
 	},
 	{
 		jewelryId: 321,
@@ -89,7 +119,7 @@ const items = ref([
 		size: '36',
 		currentWeight: 216.35,
 		avatarUrl: 'https://i.pinimg.com/564x/30/99/57/3099577dff4164610b879666ba8b3c24.jpg',
-		status: status.value[2]
+		status: status.value[1]
 	}, {
 		jewelryId: 321,
 		jewelryCode: 'RDR-0287-SR-002',
@@ -99,7 +129,7 @@ const items = ref([
 		size: '25',
 		currentWeight: 265.35,
 		avatarUrl: 'https://i.pinimg.com/564x/c6/29/ab/c629abca7a53ff7f6d5dcb1675c5694f.jpg',
-		status: status.value[2]
+		status: status.value[1]
 	},
 	{
 		jewelryId: 304,
@@ -110,7 +140,7 @@ const items = ref([
 		size: '25',
 		currentWeight: 265.35,
 		avatarUrl: 'https://i.pinimg.com/736x/83/a3/1b/83a31b3416abe9f8cc2d26c007b2d151.jpg',
-		status: status.value[2]
+		status: null
 	},
 	{
 		jewelryId: 39,
@@ -121,7 +151,7 @@ const items = ref([
 		size: '25',
 		currentWeight: 265.35,
 		avatarUrl: 'https://i.pinimg.com/564x/58/f8/0e/58f80e44de146af44c5e9d640e7cc267.jpg',
-		status: status.value[2]
+		status: null
 	},
 	{
 		jewelryId: 345,
@@ -132,7 +162,7 @@ const items = ref([
 		size: '25',
 		currentWeight: 265.35,
 		avatarUrl: 'https://i.pinimg.com/564x/e7/09/3a/e7093a524ce66d9abe952302bc482fac.jpg',
-		status: status.value[2]
+		status: null
 	},
 	{
 		jewelryId: 368,
@@ -143,7 +173,7 @@ const items = ref([
 		size: '25',
 		currentWeight: 265.35,
 		avatarUrl: 'https://i.pinimg.com/564x/42/0c/41/420c419fc694fb58b73bb1a38d53a68a.jpg',
-		status: status.value[2]
+		status: null
 	}
 ])
 </script>
@@ -231,18 +261,18 @@ const items = ref([
 						<JewelryStockItem
 							v-for="item in items"
 							:item="item.raw"
-							@click="selectedItem(item.raw)"
+							@selected="onSelectedItem(item.raw)"
 						/>
 					</v-sheet>
 					<v-navigation-drawer
-						v-model="dialog"
+						v-model="drawer"
 						width="420"
 						location="right"
 						temporary
 					>
 						<div>
 							<div class="pa-1">
-								<v-btn-toggle
+								<v-btn-group
 									variant="flat"
 									mandatory
 									divided
@@ -252,10 +282,10 @@ const items = ref([
 										color="indigo"
 										append-icon="mdi-arrow-up"
 										:text="$t('export')"
-										value="export"
+										@click="onExport"
 									/>
 								
-								</v-btn-toggle>
+								</v-btn-group>
 							</div>
 							<v-divider></v-divider>
 							<JewelryStockTransaction/>
@@ -269,6 +299,17 @@ const items = ref([
 			</div>
 		</div>
 	</div>
+	<v-dialog
+		v-model="dialog"
+		width="auto"
+		persistent
+	>
+		<component
+			:is="selectedComponent"
+			v-bind="componentEventAndProp.prop"
+			v-on="componentEventAndProp.event"
+		/>
+	</v-dialog>
 
 </template>
 

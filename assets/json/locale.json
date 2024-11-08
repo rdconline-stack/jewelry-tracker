@@ -1,5 +1,7 @@
 {
   "en": {
+    "import": "import",
+    "export": "export",
     "send": "send",
     "received": "received",
     "labourCost": "labour cost",
@@ -405,6 +407,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "import": "ទទួលចូលស្តុក",
+    "export": "ផ្ទេរចេញ",
     "send": "បានផ្ញើរ",
     "received": "បានទទួល",
     "labourCost": "តម្លៃឈ្នួល",

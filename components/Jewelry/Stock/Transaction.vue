@@ -2,7 +2,12 @@
 	setup
 	lang="ts"
 >
-
+const item = ref([
+	{
+		id: 5,
+		
+	}
+])
 </script>
 
 <template>
