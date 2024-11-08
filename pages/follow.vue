@@ -134,7 +134,7 @@ onMounted(() => {
 				class="py-3"
 			>
 				<LogicUser
-					:user-ids="data?.summary.createdBys"
+					:user-ids="(data?.summary?.createdBys || [])"
 					#default="{filteredUsers}"
 				>
 					<v-select
@@ -153,7 +153,7 @@ onMounted(() => {
 								class="font-weight-bold"
 								v-bind="props"
 							>
-								{{ item.raw.profile.firstname }} {{ item.raw.profile.lastname }}
+								{{ item.raw.profile?.firstname }} {{ item.raw.profile?.lastname }}
 							</v-chip>
 						</template>
 						<template #item="{props, item}">
@@ -161,7 +161,7 @@ onMounted(() => {
 								v-bind="props"
 							>
 								<template #title>
-									{{ item.raw.profile.firstname }} {{ item.raw.profile.lastname }}
+									{{ item.raw.profile?.firstname }} {{ item.raw.profile?.lastname }}
 								</template>
 							</v-list-item>
 						</template>
@@ -175,7 +175,7 @@ onMounted(() => {
 			>
 				<v-select
 					:label="$t('stage')"
-					:items="data?.summary.stages"
+					:items="(data?.summary?.stages || [])"
 					hide-details
 					clearable
 					chips
@@ -209,7 +209,7 @@ onMounted(() => {
 			>
 				<v-select
 					:label="$t('group')"
-					:items="data?.summary.customerGroups"
+					:items="(data?.summary?.customerGroups || [])"
 					hide-details
 					clearable
 					v-model="filter.groupId"
@@ -222,7 +222,7 @@ onMounted(() => {
 			>
 				<v-select
 					:label="$t('customer')"
-					:items="data?.summary.customerIds"
+					:items="(data?.summary?.customerIds || [])"
 					hide-details
 					clearable
 					prepend-inner-icon="mdi-card-account-details"

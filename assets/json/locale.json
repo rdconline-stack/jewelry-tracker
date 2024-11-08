@@ -851,6 +851,8 @@
     "completedActivity": "សកម្មភាពរួចរាល់កន្លងមក",
     "fromCreatedAt": "ចាប់ពីថ្ងៃបង្កើត",
     "currently": "បច្ចុប្បន្ន",
-    "closableAt": "គ្រប់ចំនួន"
+    "closableAt": "គ្រប់ចំនួន",
+    "closeDate": "ថ្ងៃបិទ",
+    "receivedDate": "ថ្ងៃទទួល"
   }
 }
