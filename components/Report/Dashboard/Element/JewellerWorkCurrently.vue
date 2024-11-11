@@ -52,7 +52,6 @@ const config = computed(() => {
 	setJewellers = [...new Set(jewellers)].filter(j => j);
 	
 	const unsettledJewellers = itemsFiltered.filter(item => item.jewellerIds.length == 0);
-	console.log(unsettledJewellers)
 	jwCategoryIds.value.forEach((jwId, index) => {
 		datasets.push(
 			{
@@ -83,7 +82,6 @@ const config = computed(() => {
 		)
 	});
 	counts = counts.concat(unsettledJewellers);
-	console.log(datasets)
 	const toolsTipBody = (item: any) => {
 		const jw = setJewellers[item.dataIndex];
 		let jewelries = [];
