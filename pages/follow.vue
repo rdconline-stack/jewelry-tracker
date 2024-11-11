@@ -108,7 +108,12 @@ onMounted(() => {
 	)
 	componentType.value = JewelryUnfinishedTable;
 })
-
+const printable = computed(() => {
+	return (filter.value.createdBy || filter.value.groupId);
+})
+const onPrint = () => {
+	printElement('unfinishedPrint');
+}
 </script>
 
 <template>
@@ -276,6 +281,7 @@ onMounted(() => {
 				append-icon="mdi-restart"
 				@click="refresh"
 			/>
+			<v-btn @click="onPrint" v-if="printable" icon="mdi-printer"></v-btn>
 			<v-spacer/>
 			<v-btn-toggle
 				mandatory
@@ -301,6 +307,7 @@ onMounted(() => {
 			</v-btn-toggle>
 		</div>
 		<v-divider/>
+		<PrintUnfinishedJewelry v-if="printable":items="itemsComputed" />
 		<component
 			:is="componentType"
 			v-bind="propAndEvent.prop"
