@@ -132,11 +132,19 @@ const chartConfig = computed(() => {
 	};
 	return config;
 });
-
+const printDialog = ref(false);
+const printItems = ref<any[]>([]);
+const onPrintPreview = (items: any[]) => {
+	printItems.value = items;
+	printDialog.value = true;
+}
 </script>
 
 <template>
 	
+	<v-dialog v-model="printDialog" width="1000">
+		<PrintUnfinishedJewelry :items="printItems" />
+	</v-dialog>
 	<v-row
 		dense
 		no-gutters
@@ -214,6 +222,7 @@ const chartConfig = computed(() => {
 			<ReportDashboardElementStockSpare
 				v-if="status === 'success'"
 				:items="items.records"
+				@onPrint="onPrintPreview"
 			/>
 			<!--			<ReportDashboardElement :height="350">-->
 			<!--				<template #top>-->
