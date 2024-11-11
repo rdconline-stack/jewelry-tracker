@@ -42,14 +42,14 @@ onMounted(() => {
 								<tr>
 									<td width="20" class="text-center pa-1">{{ index + 1 }}
 									</td>
-									<td class="text-center" width="130">
+									<td class="text-center" >
 										<v-img v-if="item.avatarUrl" :width="120" :height="90"
 											:src="useImageUrl(item.avatarUrl, 300, 0)" />
 										<v-sheet height="90" v-else>
 
 										</v-sheet>
 									</td>
-									<td width="330">
+									<td >
 										<div class="d-flex flex-row justify-center">
 
 											<div class="flex-fill d-flex flex-column align-start justify-start">
@@ -87,7 +87,7 @@ onMounted(() => {
 										</div>
 
 									</td>
-									<td height="10" width="200">
+									<td height="10" >
 										<span v-if="item.createdByProfile">{{ item.createdByProfile.firstname }} {{ item.createdByProfile.lastname }}</span>
 									</td>
 									<td align="center">
