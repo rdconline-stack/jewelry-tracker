@@ -160,6 +160,9 @@ const headers = ref<Header[]>([
 					:code="item.materialCode"
 					:level="item.netLevel"
 				/>
+				<div>
+					<span>{{ $t('weight') }}</span>: <b :class="item.updatedWeight ? 'text-primary' : 'text-error'">{{ formatNumber(item.updatedWeight) }}</b>
+				</div>
 			</div>
 		</template>
 		<template #item.deadline="{value}">
