@@ -11,7 +11,7 @@ const map = useState<any>('StageJewelryMap')
 <template>
 	<v-hover #default="{props, isHovering}">
 		<v-card
-			:color="map[value].color"
+			:color="map[value]?.color"
 			width="180"
 			v-if="value"
 			v-bind="props"
@@ -19,11 +19,11 @@ const map = useState<any>('StageJewelryMap')
 			class="d-flex flex-column ga-1 align-center justify-center py-1 my-1 cursor-pointer"
 			:variant="isHovering ? 'flat' : 'tonal'"
 		>
-			<div>{{ $t(map[value].title) }}</div>
+			<div>{{ $t(map[value]?.title) }}</div>
 			<div>
 				<v-icon
 					size="30"
-					:icon="map[value].icon"
+					:icon="map[value]?.icon"
 				/>
 			</div>
 		</v-card>
