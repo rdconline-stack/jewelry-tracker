@@ -1,9 +1,6 @@
-<script
-	setup
-	lang="ts"
->
+<script setup lang="ts">
 
-import {JewelryUnfinishedChart, JewelryUnfinishedTable} from "#components";
+import { JewelryUnfinishedChart, JewelryUnfinishedTable } from "#components";
 
 const onlyMe = ref(true);
 
@@ -22,7 +19,7 @@ const {
 	data,
 	status,
 	refresh
-} = await useLazyAsyncData('unfinishedJw', () => useJewelry().unfinished({onlyMe: onlyMe.value}));
+} = await useLazyAsyncData('unfinishedJw', () => useJewelry().unfinished({ onlyMe: onlyMe.value }));
 
 const itemsComputed = computed(() => {
 	let items = data.value.records;
@@ -47,7 +44,7 @@ const itemsComputed = computed(() => {
 		return [];
 	}
 });
-
+const printDialog = ref(false);
 const componentType = shallowRef();
 const propAndEvent = shallowRef({
 	event: {},
@@ -85,7 +82,7 @@ const updateView = (event: string) => {
 			}
 			break;
 		}
-		
+
 	}
 }
 
@@ -108,58 +105,32 @@ onMounted(() => {
 	)
 	componentType.value = JewelryUnfinishedTable;
 })
+const printable = computed(() => {
+	return (filter.value.createdBy || filter.value.groupId);
+});
 
 </script>
 
 <template>
-	<div
-		v-if="status==='pending'"
-		class="pt-5 text-center"
-	>
+	<div v-if="status === 'pending'" class="pt-5 text-center">
 		Loading data!!
 	</div>
 	<div v-if="status === 'success'">
 		<div class="d-flex flex-row justify-start align-center ga-2 px-3">
-			<v-checkbox
-				color="indigo"
-				:label="$t('myEntry')"
-				hide-details
-				class="font-weight-bold"
-				v-model="onlyMe"
-				@update:model-value="refresh"
-			></v-checkbox>
-			<v-responsive
-				inline
-				min-width="200"
-				class="py-3"
-			>
-				<LogicUser
-					:user-ids="(data?.summary?.createdBys || [])"
-					#default="{filteredUsers}"
-				>
-					<v-select
-						:label="$t('createdBy')"
-						:items="filteredUsers"
-						item-value="id"
-						hide-details
-						clearable
-						prepend-inner-icon="mdi-account"
-						chips
-						v-model="filter.createdBy"
-						@update:model-value="updateData"
-					>
-						<template #chip="{props, item}">
-							<v-chip
-								class="font-weight-bold"
-								v-bind="props"
-							>
+			<v-checkbox color="indigo" :label="$t('myEntry')" hide-details class="font-weight-bold" v-model="onlyMe"
+				@update:model-value="refresh"></v-checkbox>
+			<v-responsive inline min-width="200" class="py-3">
+				<LogicUser :user-ids="(data?.summary?.createdBys || [])" #default="{ filteredUsers }">
+					<v-select :label="$t('createdBy')" :items="filteredUsers" item-value="id" hide-details clearable
+						prepend-inner-icon="mdi-account" chips v-model="filter.createdBy"
+						@update:model-value="updateData">
+						<template #chip="{ props, item }">
+							<v-chip class="font-weight-bold" v-bind="props">
 								{{ item.raw.profile?.firstname }} {{ item.raw.profile?.lastname }}
 							</v-chip>
 						</template>
-						<template #item="{props, item}">
-							<v-list-item
-								v-bind="props"
-							>
+						<template #item="{ props, item }">
+							<v-list-item v-bind="props">
 								<template #title>
 									{{ item.raw.profile?.firstname }} {{ item.raw.profile?.lastname }}
 								</template>
@@ -168,146 +139,68 @@ onMounted(() => {
 					</v-select>
 				</LogicUser>
 			</v-responsive>
-			<v-responsive
-				inline
-				min-width="230"
-				class="py-3"
-			>
-				<v-select
-					:label="$t('stage')"
-					:items="(data?.summary?.stages || [])"
-					hide-details
-					clearable
-					chips
-					multiple
-					v-model="filter.stages"
-					@update:model-value="updateData"
-				>
-					<template #chip="{props, item}">
-						<v-chip
-							class="font-weight-bold"
-							v-bind="props"
-							:color="stageMap[item.value].color"
-							:text="$t(stageMap[item.value].title)"
-							:append-icon="stageMap[item.value].icon"
-						>
+			<v-responsive inline min-width="230" class="py-3">
+				<v-select :label="$t('stage')" :items="(data?.summary?.stages || [])" hide-details clearable chips
+					multiple v-model="filter.stages" @update:model-value="updateData">
+					<template #chip="{ props, item }">
+						<v-chip class="font-weight-bold" v-bind="props" :color="stageMap[item.value].color"
+							:text="$t(stageMap[item.value].title)" :append-icon="stageMap[item.value].icon">
 						</v-chip>
 					</template>
-					<template #item="{props,item}">
-						<v-list-item
-							v-bind="props"
-							:base-color="stageMap[item.value].color"
+					<template #item="{ props, item }">
+						<v-list-item v-bind="props" :base-color="stageMap[item.value].color"
 							:append-icon="stageMap[item.value].icon"
-							:title="$t(stageMap[item.value].title)"
-						></v-list-item>
+							:title="$t(stageMap[item.value].title)"></v-list-item>
 					</template>
 				</v-select>
 			</v-responsive>
-			<v-responsive
-				max-width="230"
-				class="py-3"
-			>
-				<v-select
-					:label="$t('group')"
-					:items="(data?.summary?.customerGroups || [])"
-					hide-details
-					clearable
-					v-model="filter.groupId"
-					@update:model-value="updateData"
-				/>
+			<v-responsive max-width="230" class="py-3">
+				<v-select :label="$t('group')" :items="(data?.summary?.customerGroups || [])" hide-details clearable
+					v-model="filter.groupId" @update:model-value="updateData" />
 			</v-responsive>
-			<v-responsive
-				max-width="250"
-				class="py-3"
-			>
-				<v-select
-					:label="$t('customer')"
-					:items="(data?.summary?.customerIds || [])"
-					hide-details
-					clearable
-					prepend-inner-icon="mdi-card-account-details"
-					v-model="filter.customerId"
-					@update:model-value="updateData"
-				>
-					<template #selection="{item}">
-						<LogicCustomer
-							:id="item.value"
-							#default="{customerName}"
-						>
-							
+			<v-responsive max-width="250" class="py-3">
+				<v-select :label="$t('customer')" :items="(data?.summary?.customerIds || [])" hide-details clearable
+					prepend-inner-icon="mdi-card-account-details" v-model="filter.customerId"
+					@update:model-value="updateData">
+					<template #selection="{ item }">
+						<LogicCustomer :id="item.value" #default="{ customerName }">
+
 							<div>{{ customerName }}</div>
 						</LogicCustomer>
 					</template>
-					<template #item="{props, item}">
-						<LogicCustomer
-							:id="item.value"
-							#default="{customerName}"
-						>
-							
-							<v-list-item
-								v-bind="props"
-								:title="customerName"
-							>
-							
+					<template #item="{ props, item }">
+						<LogicCustomer :id="item.value" #default="{ customerName }">
+
+							<v-list-item v-bind="props" :title="customerName">
+
 							</v-list-item>
 						</LogicCustomer>
 					</template>
 				</v-select>
 			</v-responsive>
-			<v-responsive
-				max-width="220"
-				class="py-3"
-			>
-				<v-text-field
-					:label="$t('search')"
-					append-inner-icon="$search"
-					hide-details
-					clearable
-					v-model="filter.search"
-					@update:model-value="updateData"
-				/>
+			<v-responsive max-width="220" class="py-3">
+				<v-text-field :label="$t('search')" append-inner-icon="$search" hide-details clearable
+					v-model="filter.search" @update:model-value="updateData" />
 			</v-responsive>
-			<v-btn
-				variant="tonal"
-				color="error"
-				rounded
-				text="refresh"
-				:loading="status === 'pending'"
-				append-icon="mdi-restart"
-				@click="refresh"
-			/>
-			<v-spacer/>
-			<v-btn-toggle
-				mandatory
-				variant="flat"
-				border
-				divided
-				rounded
-				color="indigo"
-				v-model="view"
-				@update:model-value="updateView"
-			>
-				<v-btn
-					append-icon="$menu"
-					:text="$t('table')"
-					value="table"
-				>
+			<v-btn variant="tonal" color="error" rounded text="refresh" :loading="status === 'pending'"
+				append-icon="mdi-restart" @click="refresh" />
+			<v-dialog v-model="printDialog" width="1000">
+				<template v-slot:activator="{ props: activatorProps }">
+					<v-btn v-bind="activatorProps" v-if="printable" icon="mdi-printer"></v-btn>
+				</template>
+				<PrintUnfinishedJewelry :items="itemsComputed" />
+			</v-dialog>
+			<v-spacer />
+			<v-btn-toggle mandatory variant="flat" border divided rounded color="indigo" v-model="view"
+				@update:model-value="updateView">
+				<v-btn append-icon="$menu" :text="$t('table')" value="table">
 				</v-btn>
-				<v-btn
-					:text="$t('chart')+$t('inactive')"
-					append-icon="mdi-chart-bar"
-					value="chart"
-				></v-btn>
+				<v-btn :text="$t('chart') + $t('inactive')" append-icon="mdi-chart-bar" value="chart"></v-btn>
 			</v-btn-toggle>
 		</div>
-		<v-divider/>
-		<component
-			:is="componentType"
-			v-bind="propAndEvent.prop"
-		/>
+		<v-divider />
+		<component :is="componentType" v-bind="propAndEvent.prop" />
 	</div>
 </template>
 
-<style scoped>
-
-</style>
+<style scoped></style>

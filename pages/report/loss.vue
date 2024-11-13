@@ -44,6 +44,16 @@ const headerComputed = computed(() => {
 	const headers: any[] = [
 		{
 			title: $t('weight') + $t('jewelry'),
+			key: 'weightInit',
+			align: 'end'
+		},
+		{
+			title: $t('weightSpare'),
+			key: 'weightSpare',
+			align: 'end'
+		},
+		{
+			title: $t('weightJeweller'),
 			key: 'weightJeweller',
 			align: 'end'
 		},
@@ -121,7 +131,6 @@ const progress = (color: number) => {
 const fetchCastLoss = async () => {
 	loading.value = true;
 	const { summary } = await useReport().lossCastDaily(filter.value);
-	console.log(summary);
 	if (summary) {
 		castLoss.value = summary;
 		// items.value.push({
@@ -160,6 +169,8 @@ watch(
 			<div class="d-flex flex-row ga-2">
 				<v-btn-toggle border mandatory v-model="filter.dateFilter" @update:model-value="fetchData"
 					color="primary">
+					<v-btn value="created_at">{{ $t('createdAt') }}
+					</v-btn>
 					<v-btn value="closed_at">{{ $t('closeDate') }}
 					</v-btn>
 					<v-btn value="updated_at">{{ $t('receivedDate') }}</v-btn>
@@ -204,6 +215,12 @@ watch(
 			<b v-if="item.jewelryGrade">{{ item.jewelryGrade }}</b>
 		</template>
 
+		<template #item.weightInit="{ value }">
+			<ReportUtilWeight color="purple" :format="currentFormat" :weight="value" />
+		</template>
+		<template #item.weightSpare="{ value }">
+			<ReportUtilWeight color="purple" :format="currentFormat" :weight="value" />
+		</template>
 		<template #item.weightJeweller="{ value }">
 			<ReportUtilWeight color="black" :format="currentFormat" :weight="value" />
 		</template>
@@ -262,6 +279,20 @@ watch(
 							class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent">
 							<ReportUtilWeight class="font-weight-bold" :format="currentFormat"
 								:weight="summary.weightJeweller" :bold="true" />
+						</v-sheet>
+					</td>
+					<td class="pa-0 ma-0 bg-indigo-lighten-5">
+						<v-sheet
+							class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent">
+							<ReportUtilWeight class="font-weight-bold" :format="currentFormat"
+								:weight="summary.weightSpare" :bold="true" />
+						</v-sheet>
+					</td>
+					<td class="pa-0 ma-0 bg-indigo-lighten-5">
+						<v-sheet
+							class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent">
+							<ReportUtilWeight class="font-weight-bold" :format="currentFormat"
+								:weight="summary.weightInit" :bold="true" />
 						</v-sheet>
 					</td>
 					<td class="pa-0 ma-0 bg-indigo-lighten-5">
@@ -336,19 +367,18 @@ watch(
 						<span>{{ $t('actual') }}</span>
 					</td>
 					<td align="right">
-						<div class="d-flex flex-row justify-space-between align-center">
-							<div>
-								<ReportUtilWeight color="black" :format="currentFormat" :weight="castLoss?.weightRoot" />
-								<span>{{ $t('root') }}</span>
-							</div>
-							<span>+</span>
-							<div>
-								<ReportUtilWeight color="primary" :format="currentFormat" :weight="castLoss?.weightJewelry" />
-								<span>{{ $t('jewelry') }}</span>
-							</div>
+						<div>
+							<ReportUtilWeight color="black" :format="currentFormat" :weight="castLoss?.weightRoot" />
+							<span>{{ $t('root') }}</span>
 						</div>
 					</td>
-					<td colspan="4" ></td>
+					<td align="right">
+						<div>
+							<ReportUtilWeight color="primary" :format="currentFormat" :weight="castLoss?.weightJewelry" />
+							<span>{{ $t('jewelry') }}</span>
+						</div>
+					</td>
+					<td colspan="5" ></td>
 					<td align="right">
 						<ReportUtilWeight color="purple" :format="currentFormat"
 							:weight="(castLoss?.castWeightDebris)" />

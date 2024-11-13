@@ -9,6 +9,9 @@ import {Scatter} from "vue-chartjs";
 const prop = defineProps<{
 	items: any[]
 }>();
+const emit = defineEmits<{
+	(e: 'onPrint', items: any[]): void
+}>();
 
 const categories = ref([]);
 const categoryMap = useState<any[]>('jewelryCategoryMap');
@@ -31,35 +34,37 @@ const manufacturingStage = computed(() => [...new Set(prop.items.map(item => ite
 const entryCategories = computed(() => [...new Set(prop.items
 	.map(item => item.entryCategoryId))]
 	.filter(item => item).sort((a, b) => a - b))
+const itemFiltered = computed(() => {
+	let items = (prop.items || []);
+	if (filter.value.entryCategoryId) {
+		items = items.filter(item => item.entryCategoryId == filter.value.entryCategoryId);
+	}
+	if (filter.value.productionStep) {
+		items = items.filter(item => item.productionStep == filter.value.productionStep);
+	}
+	if (filter.value.categoryId) {
+		items = items.filter(item => item.categoryId == filter.value.categoryId);
+	}
+	if (filter.value.stage) {
+		items = items.filter(item => item.stage == filter.value.stage);
+	}
+	return items;
+});
+const jewellers = computed(() => itemFiltered.value.filter(item => item.isLocked));
+const unfinished = computed(() => itemFiltered.value.filter(item => !item.isLocked && item.productionStep != 'FINISHED'));
+const finished = computed(() => itemFiltered.value.filter(item => item.productionStep == 'FINISHED'));
 
 function generateData() {
 	const values = [];
-	let itemFiltered = prop.items;
 	categories.value = [...new Set(prop.items.map(item => item.categoryId).filter(item => item))];
-	if (filter.value.entryCategoryId) {
-		itemFiltered = itemFiltered.filter(item => item.entryCategoryId == filter.value.entryCategoryId);
-	}
-	if (filter.value.productionStep) {
-		itemFiltered = itemFiltered.filter(item => item.productionStep == filter.value.productionStep);
-	}
-	if (filter.value.categoryId) {
-		itemFiltered = itemFiltered.filter(item => item.categoryId == filter.value.categoryId);
-	}
-	if (filter.value.stage) {
-		itemFiltered = itemFiltered.filter(item => item.stage == filter.value.stage);
-	}
 	
-	const jewellers = itemFiltered.filter(item => item.isLocked);
-	const unfinished = itemFiltered.filter(item => !item.isLocked && item.productionStep != 'FINISHED');
-	const finished = itemFiltered.filter(item => item.productionStep == 'FINISHED');
-	
-	count.value.jeweller = jewellers.length;
-	count.value.unfinished = unfinished.length;
-	count.value.finished = finished.length;
+	count.value.jeweller = jewellers.value.length;
+	count.value.unfinished = unfinished.value.length;
+	count.value.finished = finished.value.length;
 	
 	let xJeweller = 6;
 	let yJeweller = 6;
-	jewellers.forEach(item => {
+	jewellers.value.forEach(item => {
 		values.push({
 			x: xJeweller,
 			y: yJeweller,
@@ -80,7 +85,7 @@ function generateData() {
 	})
 	let xUnfinished = 206;
 	let yUnfinished = 6;
-	unfinished.forEach(item => {
+	unfinished.value.forEach(item => {
 		values.push({
 			x: xUnfinished,
 			y: yUnfinished,
@@ -101,7 +106,7 @@ function generateData() {
 	})
 	let xFinished = 406;
 	let yFinished = 6;
-	finished.forEach(item => {
+	finished.value.forEach(item => {
 		values.push({
 			x: xFinished,
 			y: yFinished,
@@ -313,7 +318,9 @@ const chartConfig = computed(() => {
 		}
 	}
 })
-
+function onPrint(items: any[]) {
+	emit('onPrint', items);
+}
 </script>
 
 <template>
@@ -351,6 +358,13 @@ const chartConfig = computed(() => {
 				<!--					</v-btn>-->
 				<!--				</v-btn-toggle>-->
 				<v-spacer/>
+				<v-sheet class="bg-transparent position-absolute" width="900">
+					<div class="d-flex justify-space-between mt-14 px-5">
+						<v-btn variant="text" density="compact" icon="mdi-printer" @click="onPrint(jewellers)"></v-btn>
+						<v-btn variant="text" density="compact" icon="mdi-printer" @click="onPrint(unfinished)"></v-btn>
+						<v-btn variant="text" density="compact" icon="mdi-printer" @click="onPrint(finished)"></v-btn>
+					</div>
+				</v-sheet>
 				<v-btn-toggle
 					v-if="entryCategories && entryCategoryMap"
 					class="ml-1 mt-1"
