@@ -1,5 +1,6 @@
 {
   "en": {
+    "approved": "approved",
     "import": "import",
     "export": "export",
     "send": "send",
@@ -407,6 +408,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "approved": "បានត្រូតពិនិត្យ",
     "import": "ទទួលចូលស្តុក",
     "export": "ផ្ទេរចេញ",
     "send": "បានផ្ញើរ",

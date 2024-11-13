@@ -187,6 +187,13 @@ export const useEntry = () => {
     const toggleCloseProgress = async (body: any) => {
         return await useAuthFetch<any>('/api/entry/toggle_close_progress', {body, method: 'patch'});
     };
+    const createStatement = async (body: any) => {
+        return await useAuthFetch<any>('/api/entry/statement/create', {body, method: 'post'});
+    };
+    const upsertStatement = async (body: any) => {
+        return await useAuthFetch<any>('/api/entry/statement/update', {body, method: 'put'});
+    };
+
 
     return ({
         entryStatuses,
@@ -211,6 +218,8 @@ export const useEntry = () => {
         upsertJeweller,
         upsertDetail,
         upsertComplement,
-        add
+        add,
+        createStatement,
+        upsertStatement
     });
 }
