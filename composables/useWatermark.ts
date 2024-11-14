@@ -19,13 +19,14 @@ export const useWatermark = () => {
             img.src = url;
         });
     }
+
     const withText = async (originalImage: Blob, text: string) => {
         const canvasImage = await blobToImage(originalImage);
         const canvas = document.createElement("canvas");
         const context = canvas.getContext("2d");
         const userProfile = useState<any>('authProfile');
         const fullName = userProfile?.value.profile?.firstname + userProfile?.value.profile?.lastname;
-        text = `Date: ${useDateFormat(new Date, 'DD/MM/YYYY hh:mm a').value}, By: [${fullName}] ${text }`
+        text = `Date: ${useDateFormat(new Date, 'DD/MM/YYYY hh:mm a').value}, By: [${fullName}] ${text}`
         const canvasWidth = canvasImage.width;
         const canvasHeight = canvasImage.height;
 
@@ -33,21 +34,28 @@ export const useWatermark = () => {
         canvas.height = canvasHeight;
 
         // initializing the canvas with the original image
+        //@ts-ignore
         context.drawImage(canvasImage, 0, 0, canvasWidth, canvasHeight);
 
         // Set watermark style
+        //@ts-ignore
         context.font = '12px serif';
+        //@ts-ignore
         context.fillStyle = 'rgba(0, 0, 0, 0.5)'; // Background color and opacity
+        //@ts-ignore
         const textWidth = context.measureText(text).width;
         const textHeight = 14; // Approximate height of the text
         const padding = 10;
 
         // Draw background rectangle
+        //@ts-ignore
         context.fillRect(0, canvasImage.height - textHeight - padding, canvasImage.width, textHeight + padding);
 
         // Set text color and draw text
+        //@ts-ignore
         context.fillStyle = 'white';
-        context.fillText(text, padding/2, canvasImage.height - padding/2);
+        //@ts-ignore
+        context.fillText(text, padding / 2, canvasImage.height - padding / 2);
 
         return new Promise((resolve, reject) => {
             canvas.toBlob((blob) => {

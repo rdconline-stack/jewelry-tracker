@@ -193,6 +193,11 @@ export const useEntry = () => {
     const upsertStatement = async (body: any) => {
         return await useAuthFetch<any>('/api/entry/statement/update', {body, method: 'put'});
     };
+    const findStatementById = async (filter?: { id?: number }): Promise<any> => {
+        return await useAuthFetch<any>('/api/entry/statement/find_by_id', {
+            params: filter
+        });
+    };
 
 
     return ({
@@ -220,6 +225,7 @@ export const useEntry = () => {
         upsertComplement,
         add,
         createStatement,
-        upsertStatement
+        upsertStatement,
+        findStatementById
     });
 }

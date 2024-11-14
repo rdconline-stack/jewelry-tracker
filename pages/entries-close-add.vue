@@ -120,6 +120,7 @@ const headers = ref<Header[]>([
 ]);
 
 const currentPage = ref(1);
+const refButton = ref()
 const totalSelected = computed(() => {
 	let quantityJW = 0;
 	let weightInit = 0;
@@ -165,13 +166,17 @@ const onPreview = () => {
 		event: {
 			close: (event) => {
 				if (event) {
-					selectedItem.value = []
+					selectedItem.value = [];
+					onRefresh();
 				}
 				dialog.value = false
 			}
 		},
 	}
 	dialog.value = true;
+}
+const onRefresh = () => {
+	refButton.value.click()
 }
 
 </script>
@@ -216,7 +221,7 @@ const onPreview = () => {
 					:loading
 					:items-per-page-text="$t('itemsPerPageText')"
 					v-model:items-per-page="itemPerPage"
-					@update:page="page => {
+					@update:page="(page:any) => {
 						handlerPagination({page: page})
 					}"
 				>
@@ -355,6 +360,13 @@ const onPreview = () => {
 								:date="value"
 							/>
 						</div>
+					</template>
+					
+					<template #footer.prepend>
+						<button
+							ref="refButton"
+							@click="onFilter(filter)"
+						></button>
 					</template>
 				
 				</v-data-table-server>

@@ -107,6 +107,21 @@ const headers = ref<Header[]>([
 	}
 ]);
 
+const statues = ref([
+	{
+		icon: 'mdi-clock',
+		value: 'pending'
+	},
+	{
+		icon: 'mdi-check-decagram',
+		value: 'approved'
+	},
+	{
+		icon: 'mdi-delete-variant',
+		value: 'deleted'
+	}
+])
+
 const actions = ref<GroupsAction<any>[]>([
 	{
 		title: $t('approved'),
@@ -146,7 +161,15 @@ const actions = ref<GroupsAction<any>[]>([
 			dialog.value = true
 		},
 	}
-])
+]);
+const filter = ref({
+	status: null,
+	search: null,
+	startDate: null,
+	endDate: null
+})
+
+const refButton = ref()
 
 const dialog = ref(false)
 const dynamicComponent = shallowRef();
@@ -158,7 +181,7 @@ const dynamicEventAndProp = shallowRef({
 const itemsPerPage = ref(10);
 const closeDialog = (event: any) => {
 	if (event) {
-	
+		refButton.value.click();
 	}
 	dialog.value = false
 	
@@ -196,7 +219,7 @@ onMounted(() => {
 			:items
 			:items-length="pagination?.totalRecord || 0"
 			:items-per-page-text="$t('itemsPerPageText')"
-			@update:page="page => {
+			@update:page="(page: any) => {
 				handlerPagination({page: page})
 			}"
 			v-model:items-per-page="itemsPerPage"
@@ -211,6 +234,23 @@ onMounted(() => {
 			</template>
 			<template #top>
 				<div class="d-flex flex-row ga-2 align-center pb-2">
+					<div class="pt-2 pl-2">
+						<v-btn-toggle
+							border
+							divided
+							v-model="filter.status"
+							@update:model-value="onFilter(filter)"
+						>
+							<v-btn
+								v-for="status in statues"
+								:text="$t(status.value)"
+								:append-icon="status.icon"
+								:value="status.value"
+							>
+							
+							</v-btn>
+						</v-btn-toggle>
+					</div>
 					<v-responsive
 						max-width="220"
 						class="pt-2 pl-2"
@@ -218,13 +258,15 @@ onMounted(() => {
 						<v-text-field
 							hide-details
 							:label="$t('search')"
+							v-model="filter.search"
+							@keydown.enter="onFilter(filter)"
 						/>
 					</v-responsive>
 					<div class="pt-2">
 						<v-btn
 							:loading
 							:disabled="loading"
-							@click="onFilter({})"
+							@click="onFilter(filter)"
 							icon="$search"
 						/>
 					</div>
@@ -342,6 +384,12 @@ onMounted(() => {
 				>
 				
 				</UtilActionMenu>
+			</template>
+			<template #footer.prepend>
+				<button
+					ref="refButton"
+					@click="onFilter(filter)"
+				></button>
 			</template>
 		</v-data-table-server>
 	</UtilTableServer>

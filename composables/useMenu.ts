@@ -28,6 +28,13 @@ export const useMenu = () => {
                 devOnly: false,
                 children: [
                     {
+                        title: $t('entryRecap'),
+                        icon: 'mdi-poll',
+                        link: '/entry-recap',
+                        authCheck: 'view_check_assembly',
+                        devOnly: false,
+                    },
+                    {
                         title: $t('entry'),
                         icon: 'mdi-note-text-outline',
                         link: '/entry/list',

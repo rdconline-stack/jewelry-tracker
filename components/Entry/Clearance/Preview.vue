@@ -55,6 +55,7 @@ const totalSelected = computed(() => {
 	}
 })
 
+const responseId = ref(null)
 const print = () => {
 	printElement('paperCloses')
 };
@@ -65,10 +66,20 @@ const onSubmit = async () => {
 		photoUrls: photos.value.join(';'),
 		note: note.value
 	});
+	if (res) {
+		isPreview.value = false
+		responseId.value = res.id
+		await refresh();
+		dialog.value = false;
+	}
 	loading.value = false
 }
 
-
+const {
+	data: detail,
+	status,
+	refresh
+} = useLazyAsyncData('statementById', async () => await useEntry().findStatementById({id: responseId.value}))
 </script>
 
 <template>
@@ -91,14 +102,25 @@ const onSubmit = async () => {
 			<div id="paperCloses">
 				<div
 					class="d-flex flex-row justify-space-between text-body-2"
-					v-if="!isPreview"
+					v-if="!isPreview && detail"
 				>
-					<div class="text-caption">
-						<v-icon icon="mdi-printer"/>
-						: {{ useDateFormat(new Date(), 'DD/MM/YYYY hh:mm A').value }}
+					<div class="text-caption d-flex flex-column align-start">
+						<div>
+							<v-icon icon="mdi-printer"/>
+							: {{ useDateFormat(new Date(), 'DD/MM/YYYY hh:mm A').value }}
+						</div>
+						<div>
+							កាលបរិច្ឆេទបង្កើត៖
+							: {{ useDateFormat(detail?.createdAt, 'DD/MM/YYYY hh:mm A').value }}
+						</div>
 					</div>
-					<div class="text-caption">
-						បង្កើតដោយ៖ <b>ឈន សារុន</b>
+					<div class="text-caption d-flex flex-column align-end">
+						<div>{{ detail.statementNumber }}</div>
+						<div>
+							បង្កើតដោយ៖ <b>{{ detail.createdByProfile?.firstname }} {{
+								detail.createdByProfile?.lastname
+							}} </b>
+						</div>
 					</div>
 				</div>
 				<div class="text-center font-weight-bold text-body-2 py-2">បិទបញ្ជីជាង</div>
@@ -232,7 +254,7 @@ const onSubmit = async () => {
 		</v-card-text>
 		<v-divider/>
 		<v-card-actions>
-			<UtilBtnClose @close="emit('close', null)"/>
+			<UtilBtnClose @close="emit('close', responseId)"/>
 			<v-spacer/>
 			<UtilBtnSubmit
 				v-if="isPreview"
