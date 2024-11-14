@@ -7,13 +7,13 @@ export type Header = {
     width?: number;
     maxWidth?: string;
     minWidth?: string;
-    align?: 'start' | 'center' | 'end';
+    align?: Align;
     sortable?: boolean;
     fixed?: boolean;
     filter?: () => any;
     children?: Header[],
 }
-
+type Align = 'start' | 'center' | 'end' | string;
 export type ActionButton = {
     title: string;
     icon?: string;
