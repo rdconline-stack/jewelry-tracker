@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 interface Props {
 	width?: number,
 	height?: number,
@@ -16,7 +19,7 @@ const srcArray = computed(() => {
 		return [];
 	}
 	if (Array.isArray(props.src)) {
-
+		
 		return props.src.filter((s: string) => !!s);
 	}
 	const arr = props.src.split(';').filter((s: string) => !!s);
@@ -38,7 +41,7 @@ const srcArray = computed(() => {
 				:disabled="srcArray.length < 1"
 			>
 				<UtilImage
-					aspect-ratio="1"
+					aspect-ratio="1/2"
 					:cover="true"
 					:width="width"
 					:height="height"
@@ -59,7 +62,10 @@ const srcArray = computed(() => {
 							:lazy-src="useImageUrl(s, <number>width, <number>height)"
 						>
 							<template #default>
-								<slot name="action" :url="s"></slot>
+								<slot
+									name="action"
+									:url="s"
+								></slot>
 							</template>
 						</v-carousel-item>
 					</template>

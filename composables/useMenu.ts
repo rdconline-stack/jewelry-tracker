@@ -25,7 +25,30 @@ export const useMenu = () => {
                 icon: 'mdi-note-text-outline',
                 link: '/entry/list',
                 authCheck: 'view_check_assembly',
-                devOnly: false
+                devOnly: false,
+                children: [
+                    {
+                        title: $t('entryRecap'),
+                        icon: 'mdi-poll',
+                        link: '/entry-recap',
+                        authCheck: 'view_check_assembly',
+                        devOnly: false,
+                    },
+                    {
+                        title: $t('entry'),
+                        icon: 'mdi-note-text-outline',
+                        link: '/entry/list',
+                        authCheck: 'view_check_assembly',
+                        devOnly: false,
+                    },
+                    {
+                        title: $t('closeEntry'),
+                        icon: 'mdi-check-decagram',
+                        link: '/entries-close',
+                        authCheck: 'view_check_assembly',
+                        devOnly: true,
+                    }
+                ]
             },
             {
                 title: $t('jewelry'),

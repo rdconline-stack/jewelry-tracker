@@ -1,5 +1,11 @@
 {
   "en": {
+    "entryRecap": "entry recap",
+    "approved": "approved",
+    "import": "import",
+    "export": "export",
+    "send": "send",
+    "received": "received",
     "labourCost": "labour cost",
     "configuration": "configuration",
     "unsettle": "unsettle",
@@ -403,6 +409,12 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "entryRecap": "សង្ខេបការងារបញ្ជី",
+    "approved": "បានត្រូតពិនិត្យ",
+    "import": "ទទួលចូលស្តុក",
+    "export": "ផ្ទេរចេញ",
+    "send": "បានផ្ញើរ",
+    "received": "បានទទួល",
     "labourCost": "តម្លៃឈ្នួល",
     "configuration": "ការកំណត់",
     "unsettle": "មិនទាន់កំណត់",
