@@ -4,28 +4,7 @@
 >
 import {JewelryStockExport} from "#components";
 
-const accounts = ref([
-	{
-		id: 1,
-		fullName: 'ACCOUNT@1',
-		avatarUrl: 'https://i.pinimg.com/564x/62/eb/58/62eb58aa76328b0ff524d6a7c21a3193.jpg'
-	},
-	{
-		id: 2,
-		fullName: 'ACCOUNT@2',
-		avatarUrl: 'https://i.pinimg.com/564x/85/cc/6f/85cc6f5b64aed0e13ebe2e090a2d0f9c.jpg'
-	},
-	{
-		id: 3,
-		fullName: 'ACCOUNT@3',
-		avatarUrl: 'https://i.pinimg.com/564x/0c/5d/e6/0c5de68c8df9bdf311baa712103d7a8b.jpg'
-	},
-	{
-		id: 4,
-		fullName: 'ACCOUNT@4',
-		avatarUrl: 'https://i.pinimg.com/564x/4f/a9/f9/4fa9f9916731730fa5530958d3082548.jpg'
-	}
-]);
+const accounts = useState<any[]>('jewelryHolders', () => []);
 const selectAccount = ref(['all']);
 const accountMap = computed(() => {
 	if (selectAccount.value[0] === 'all') {
@@ -33,7 +12,7 @@ const accountMap = computed(() => {
 	} else {
 		let map = {};
 		accounts.value.forEach(acc => {
-			map[acc.id] = acc
+			map[acc.holderId] = acc
 		})
 		return map
 	}
@@ -175,7 +154,23 @@ const items = ref([
 		avatarUrl: 'https://i.pinimg.com/564x/42/0c/41/420c419fc694fb58b73bb1a38d53a68a.jpg',
 		status: null
 	}
-])
+]);
+const serverItems = ref<any[]>([]);
+const serverPagination = ref<any>({});
+const itemsPerPage = ref(25);
+const onAccountSelect = async (selecteds: number[]) => {
+	if(selecteds?.length) {
+		const data = await useInventory().jewelries({holderId: selecteds[0]});
+		console.log(data);
+		serverItems.value = (data.records || []);
+		serverPagination.value = (data.pagination || []);
+	}
+	
+}
+onMounted(() => {
+	console.log(accounts.value);
+	
+})
 </script>
 
 <template>
@@ -190,6 +185,7 @@ const items = ref([
 			select-strategy="single-independent"
 			mandatory
 			v-model:selected="selectAccount"
+			@update:selected="onAccountSelect"
 		>
 			<v-list-item
 				class="font-weight-bold"
@@ -207,15 +203,20 @@ const items = ref([
 					class="font-weight-bold"
 					:title="account.fullName"
 					:append-avatar="account.avatarUrl"
-					:value="account.id"
+					:value="account.holderId"
 				>
 					<template #title>
-						<span>{{ account.fullName }}</span>
+						<span>{{ account.fullname }}</span>
 					</template>
 					<template #append>
-						<v-avatar size="50">
-							<v-img :src="account.avatarUrl"></v-img>
-						</v-avatar>
+						<v-badge color="primary" :model-value="!!account.jewelryCount" offset-x="60">
+							<v-avatar size="50">
+								<UtilImage :src="account.coverbackground" size="64"/>
+							</v-avatar>
+							<template #badge>
+								{{ account.jewelryCount }} <v-chip class="mr-n1" size="small" color="orange" density="compact" variant="elevated">{{ formatNumber(account.jewelryWeight) }}</v-chip>
+							</template>
+						</v-badge>
 					</template>
 				</v-list-item>
 				<v-divider/>
@@ -242,7 +243,7 @@ const items = ref([
 					<v-breadcrumbs-divider>/</v-breadcrumbs-divider>
 					<v-breadcrumbs-item>
 						{{
-							selectAccount[0] === 'all' ? accountMap : accountMap[selectAccount[0]].fullName
+							selectAccount[0] === 'all' ? accountMap : accountMap[selectAccount[0]].fullname
 						}}
 					</v-breadcrumbs-item>
 				</v-breadcrumbs>
@@ -250,8 +251,8 @@ const items = ref([
 			<v-divider></v-divider>
 			
 			<v-data-iterator
-				:items="items"
-				:items-per-page="items.length"
+				:items="(serverItems || [])"
+				:items-per-page="itemsPerPage"
 			>
 				<template #default="{items}">
 					<v-sheet

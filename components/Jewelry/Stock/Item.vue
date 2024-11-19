@@ -21,11 +21,12 @@ const emit = defineEmits<{
 			:elevation="isHovering ? 5 : 0"
 			@click="emit('selected')"
 		>
-			<v-img
-				height="150px"
+			<UtilImage
+				:height="150"
+				:width="250"
 				:src="item.avatarUrl"
 				cover
-			></v-img>
+			/>
 			
 			<v-card-title class="pa-1 text-body-1 d-flex flex-row">
 				<div>{{ item.jewelryCode }}</div>
@@ -52,18 +53,11 @@ const emit = defineEmits<{
 				/>
 				<v-spacer/>
 				<v-chip
+					v-if="item.movementStatus"
 					class="text-body-2 font-weight-bold"
-					:text="$t(item.status)"
-					:append-icon="
-					item.status == 'send' ? 'mdi-send-clock-outline' :
-				                item.status == 'pending' ? 'mdi-clock-alert-outline' :
-				                 ''
-				"
-					:color="
-					item.status == 'send' ? 'warning' :
-				                item.status == 'pending' ? 'error' :
-				                 ''
-				"
+					:text="$t(item.movementStatus)"
+					:append-icon="item.movementStatus == 'pending' ? 'mdi-clock-alert-outline' : ''"
+					:color="item.movementStatus == 'pending' ? 'warning' : ''"
 				/>
 			</v-card-actions>
 		
