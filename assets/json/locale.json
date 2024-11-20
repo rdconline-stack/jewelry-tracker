@@ -1,5 +1,12 @@
 {
   "en": {
+    "generateInvoice": "generate invoice",
+    "biggerThan": "bigger than",
+    "carats": "carats",
+    "sellState": "sell state",
+    "currentStock": "current stock",
+    "pickUnit": "pick unit",
+    "pricePriceUnit": "price per unit",
     "entryRecap": "entry recap",
     "approved": "approved",
     "import": "import",
@@ -409,6 +416,13 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "generateInvoice": "ចេញវក្កយបត្រ",
+    "biggerThan": "ធំជាង",
+    "carats": "ទម្ងន់ការ៉ាត់",
+    "sellState": "កំណត់លក់",
+    "currentStock": "ស្តុកបច្ចុប្បន្ន",
+    "pickUnit": "រើសខ្នាត",
+    "pricePerUnit": "តម្លៃក្នុងមួយខ្នាត",
     "entryRecap": "សង្ខេបការងារបញ្ជី",
     "approved": "បានត្រូតពិនិត្យ",
     "import": "ទទួលចូលស្តុក",
