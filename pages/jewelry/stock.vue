@@ -20,7 +20,11 @@ const subRoute = (event: string) => {
 		})
 	}
 }
-
+onMounted(async () => {
+	const holders = await useInventory().jewelryHolder();
+	console.log(holders);
+	
+});
 </script>
 
 <template>

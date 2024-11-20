@@ -16,6 +16,27 @@ export const useInventory = () => {
         })
         return categories.value;
     }
+    const jewelryHolder = async () => {
+        const holders = useState<any>('jewelryHolders');
+        holders.value = (await useAuthFetch<any[]>(
+            '/api/inventory/holder/jewelry',
+            {key: 'inventory_jewelry_holder'}
+        ) || []).map(h => {
+            return {
+                ...h,
+                fullname: `${h.firstname || 'Not'} ${h.lastname || 'Found'}`
+            }
+        });
+        return holders.value;
+    }
+    const jewelries = async (params: any) => {
+        const jewelries = ref<any>({});
+        jewelries.value = (await useAuthFetch<PaginatedData<any>>(
+            '/api/inventory/jewelry/list',
+            {key: 'inventory_jewelry_list', params}
+        ) || {});
+        return jewelries.value;
+    }
     const type = async () => {
         const types = useState<any>('inventoryTypes');
         const typeMap = useState<any>('typeMapInventoryProduct', () => {
@@ -71,6 +92,8 @@ export const useInventory = () => {
         list,
         findById,
         importStock,
-        movementById
+        movementById,
+        jewelryHolder,
+        jewelries
     }
 }
