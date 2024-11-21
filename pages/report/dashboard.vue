@@ -49,6 +49,12 @@ watch(
 				cols="12"
 				class="pt-1"
 			>
+				<ReportDashboardElementEntityProgress/>
+			</v-col>
+			<v-col
+				cols="12"
+				class="pt-1"
+			>
 				<ReportDashboardJewelryUnfinished/>
 			</v-col>
 			<v-col

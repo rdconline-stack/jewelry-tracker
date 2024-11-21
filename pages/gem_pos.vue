@@ -12,18 +12,27 @@ const componentType = shallowRef();
 const propAndEvent = shallowRef({
 	event: {},
 	prop: {}
+});
+const customer = ref({
+	group: null,
+	name: null,
 })
 
 const generateInvoice = () => {
 	componentType.value = GemStonePosInvoiceGenerated;
 	propAndEvent.value = {
-		event: {},
+		event: {
+			close: () => {
+				dialog.value = false
+			}
+		},
 		prop: {
 			items: selectableItems.value
 		}
 	}
 	dialog.value = true
-}
+};
+
 
 const getTotalPrice = computed(() => {
 	return formatNumber(selectableItems.value.reduce((acc, next) => acc + next.totalPrice, 0), 'standard', 2);
@@ -78,7 +87,8 @@ onMounted(() => {
 			:is="componentType"
 			v-bind="propAndEvent.prop"
 			v-on="propAndEvent.event"
-		/>
+		>
+		</component>
 	</v-dialog>
 </template>
 

@@ -78,7 +78,11 @@ const {data, status, refresh} = useAsyncData('gem_stock', () => useStone().listS
 
 const items = computed(() => {
 	if (status.value == 'success') {
-		return data.value
+		let filterData = data.value
+		if (filter.value.search) {
+			filterData = filterData?.filter(item => item.code.includes(filter.value.search.toUpperCase()));
+		}
+		return filterData
 	}
 	return []
 });

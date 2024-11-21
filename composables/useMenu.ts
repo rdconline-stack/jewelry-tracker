@@ -128,6 +128,13 @@ export const useMenu = () => {
                     },
                 ]
             },
+
+            {
+                title: $t('sellStone'),
+                icon: 'mdi-point-of-sale',
+                link: '/gem_pos',
+                authCheck: 'gem_pos',
+            },
             {
                 title: $t('report'),
                 icon: 'mdi-chart-bar-stacked',

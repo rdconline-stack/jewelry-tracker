@@ -1,5 +1,11 @@
 {
   "en": {
+    "afterCut": "after cut",
+    "sellStone": "sell stone",
+    "prepaid": "prePaid",
+    "stillBalance": "balance",
+    "unit": "unit",
+    "pricePerPiece": "price/unit",
     "generateInvoice": "generate invoice",
     "biggerThan": "bigger than",
     "carats": "carats",
@@ -416,6 +422,12 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "afterCut": "ដំណើរបន្ទាប់ពីកាត់",
+    "sellStone": "លក់ត្បូង",
+    "prepaid": "ប្រាក់កក់",
+    "stillBalance": "នៅខ្វះ",
+    "unit": "ខ្នាត",
+    "pricePerPiece": "តម្លៃរាយ",
     "generateInvoice": "ចេញវក្កយបត្រ",
     "biggerThan": "ធំជាង",
     "carats": "ទម្ងន់ការ៉ាត់",
