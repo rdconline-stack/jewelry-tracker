@@ -1,5 +1,6 @@
 {
   "en": {
+    "transferBy": "transfer by",
     "afterCut": "after cut",
     "sellStone": "sell stone",
     "prepaid": "prePaid",
@@ -422,6 +423,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "transferBy": "ផ្ទេរដោយ",
     "afterCut": "ដំណើរបន្ទាប់ពីកាត់",
     "sellStone": "លក់ត្បូង",
     "prepaid": "ប្រាក់កក់",

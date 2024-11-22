@@ -13,10 +13,12 @@ const refInput = ref()
 const loading = ref(false);
 const photoList = ref([])
 const submitData = ref({
-	id: prop.item.jewelryId,
-	weight: prop.item.currentWeight,
+	id: prop.item.id,
+	action: 'accept',
+	jewelryId: prop.item.jewelryId,
+	weight: prop.item.updatedWeight,
 	photoUrls: '',
-	description: null,
+	note: null,
 })
 const uploadedImg = (event: any) => {
 	photoList.value.push(event);
@@ -25,14 +27,15 @@ const uploadedImg = (event: any) => {
 const onRemovePhoto = (event: string) => {
 	photoList.value.splice(photoList.value.indexOf(event), 1)
 }
-const onSubmit = () => {
+const onSubmit = async () => {
 	loading.value = true;
-	submitData.value.photoUrls = photoList.value.join(';')
-	setTimeout(() => {
-		loading.value = false;
-		useUtil().testJson(submitData.value);
+	submitData.value.photoUrls = photoList.value.join(';');
+	console.log(prop.item)
+	const res = await useInventory().upsertMovement(submitData.value);
+	if (res) {
 		emit('close', {res: 'null'})
-	}, 1000)
+	}
+	loading.value = false;
 };
 const warningWeight = computed(() => {
 	const balance = submitData.value.weight - prop.item.currentWeight;
@@ -65,7 +68,7 @@ onMounted(() => {
 		>
 			<v-col cols="6">
 				<div class="pa-3 d-flex flex-row justify-space-between align-center">
-					<span>{{ item.jewelryCode }}</span>
+					<span>{{ item.code }}</span>
 					<v-spacer></v-spacer>
 					<UtilMaterialView
 						:code="item.materialCode"
@@ -75,10 +78,10 @@ onMounted(() => {
 				<div class="pa-3 d-flex flex-row justify-space-between align-center">
 					<span>{{ $t('weight') + $t('export') }}:</span>
 					<v-spacer></v-spacer>
-					<b>{{ item.currentWeight }}</b>
+					<b>{{ item.updatedWeight }}</b>
 				</div>
 				<h4 class="pa-3">{{ $t('photo') + $t('export') }}</h4>
-				<UtilImgGrid/>
+				<UtilImgGrid :photo-urls="item.photoUrls"/>
 			</v-col>
 			<v-col cols="6">
 				<v-card-text class="pa-3 pl-0">
@@ -92,9 +95,10 @@ onMounted(() => {
 					</div>
 					<v-text-field
 						ref="refInput"
-						:label="$t('weight') +$t('export')"
+						:label="$t('weight') +$t('import')"
 						type="number"
 						hide-spin-buttons
+						@focusin="$event.target.select()"
 						v-model="submitData.weight"
 						hide-details
 					>
@@ -106,6 +110,7 @@ onMounted(() => {
 						v-if="warningWeight"
 						class="my-2 text-body-2"
 						density="compact"
+					
 					>{{ warningWeight }}
 					</v-alert>
 					<div
@@ -113,7 +118,7 @@ onMounted(() => {
 						class="my-2"
 					></div>
 					<v-textarea
-						v-model="submitData.description"
+						v-model="submitData.note"
 						:label="$t('note')"
 						hide-details
 					/>

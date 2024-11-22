@@ -22,8 +22,9 @@ const emit = defineEmits<{
 			@click="emit('selected')"
 		>
 			<UtilImage
+				:border="false"
 				:height="150"
-				:width="250"
+				:width="257"
 				:src="item.avatarUrl"
 				cover
 			/>

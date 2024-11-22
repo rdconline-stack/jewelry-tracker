@@ -12,7 +12,7 @@ const selectableItems = defineModel('selected', {
 })
 
 const isGrid = ref(false);
-const filter = ref({
+const filter = ref<any>({
 	search: null,
 });
 
@@ -77,7 +77,7 @@ const {data, status, refresh} = useAsyncData('gem_stock', () => useStone().listS
 
 
 const items = computed(() => {
-	if (status.value == 'success') {
+	if (status.value == 'success' && data.value) {
 		let filterData = data.value
 		if (filter.value.search) {
 			filterData = filterData?.filter(item => item.code.includes(filter.value.search.toUpperCase()));
@@ -87,7 +87,7 @@ const items = computed(() => {
 	return []
 });
 
-const onRow = (a, b) => {
+const onRow = (a: any, b: any) => {
 	console.log(a.type)
 	componentPickable.value = GemStonePosCustomPickable;
 	propAndEvent.value = {

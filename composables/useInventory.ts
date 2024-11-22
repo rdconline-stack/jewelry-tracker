@@ -21,7 +21,7 @@ export const useInventory = () => {
         holders.value = (await useAuthFetch<any[]>(
             '/api/inventory/holder/jewelry',
             {key: 'inventory_jewelry_holder'}
-        ) || []).map(h => {
+        ) || []).map((h: any) => {
             return {
                 ...h,
                 fullname: `${h.firstname || 'Not'} ${h.lastname || 'Found'}`
@@ -57,6 +57,12 @@ export const useInventory = () => {
             {key: 'inventory', params: filter}
         );
     }
+    const movementStock = async (filter: any) => {
+        return await useAuthFetch<PaginatedData<any>[]>(
+            '/api/inventory/jewelry/movement',
+            {key: 'jewelry', params: filter}
+        );
+    }
     const upsert = async (body: any) => {
         return await useAuthFetch<any>(
             '/api/inventory/item/upsert',
@@ -79,6 +85,15 @@ export const useInventory = () => {
             }
         );
     };
+
+    const upsertMovement = async (body: any) => {
+        return await useAuthFetch<any>(
+            '/api/inventory/jewelry/movement',
+            {body, method: 'put'}
+        );
+    };
+
+
     const importStock = async (body: any) => {
         return await useAuthFetch<any>(
             '/api/inventory/item/import',
@@ -94,6 +109,8 @@ export const useInventory = () => {
         importStock,
         movementById,
         jewelryHolder,
-        jewelries
+        jewelries,
+        movementStock,
+        upsertMovement
     }
 }
