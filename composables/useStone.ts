@@ -1,12 +1,14 @@
-export const useStone =  () => {
+export const useStone = () => {
     const list = async (forceFetch: boolean = false) => {
         const stoneTypes = useState<any[]>('stoneTypes');
-        if(!stoneTypes.value || forceFetch){
+        if (!stoneTypes.value || forceFetch) {
             const data = await useAuthFetch<any[]>('/api/stone/type', {key: 'stone_type'});
             // @ts-ignore
             stoneTypes.value = (data ?? []);
         }
-        const stoneMap = useState<any>('stoneMap', () => { return {}});
+        const stoneMap = useState<any>('stoneMap', () => {
+            return {}
+        });
         stoneTypes.value.forEach(l => {
             stoneMap.value[l.id] = l;
         })
@@ -14,30 +16,36 @@ export const useStone =  () => {
     }
     const listShape = async (forceFetch: boolean = false) => {
         const shapes = useState<any[]>('stoneShape');
-        if(!shapes.value || forceFetch){
+        if (!shapes.value || forceFetch) {
             const data = await useAuthFetch<any[]>('/api/stone/shape', {key: 'stone_shape'});
             // @ts-ignore
             shapes.value = (data ?? []);
         }
-        const shapeMap = useState<any>('shapeMap', () => { return {}});
+        const shapeMap = useState<any>('shapeMap', () => {
+            return {}
+        });
+        const shapeMapById = useState<any>('shapeMapById', () => {
+            return {}
+        });
         shapes.value.forEach(l => {
             shapeMap.value[l.shapeName] = l;
+            shapeMapById.value[l.id] = l;
         })
         return shapes;
     }
     const listSizeChart = async () => {
         const sizeCharts = useState<any[]>('sizeChart');
-        if(!sizeCharts.value){
+        if (!sizeCharts.value) {
             const data = await useAuthFetch<any[]>('/api/stone/size_chart', {key: 'size_chart'});
-            sizeCharts.value  = (data ?? []);
+            sizeCharts.value = (data ?? []);
         }
         return sizeCharts.value;
     }
     const listStock = async (force: boolean = false) => {
         const stoneStocks = useState<any[]>('stoneStocks');
-        if(!stoneStocks.value || force){
+        if (!stoneStocks.value || force) {
             const data = await useAuthFetch<any[]>('/api/stone/stock', {key: 'stone_stock'});
-            stoneStocks.value  = (data ?? []);
+            stoneStocks.value = (data ?? []);
         }
         return stoneStocks.value;
     }
@@ -53,7 +61,13 @@ export const useStone =  () => {
             method: 'post'
         });
     }
-    const upsertSizeChart = async (body: {typeId: number, shapeName: string, width: number, length: number, weightCt: number}) => {
+    const upsertSizeChart = async (body: {
+        typeId: number,
+        shapeName: string,
+        width: number,
+        length: number,
+        weightCt: number
+    }) => {
         return await useAuthFetch<any[]>('/api/stone/size_chart',
             {
                 key: 'size_chart',
@@ -63,8 +77,8 @@ export const useStone =  () => {
     }
     const map = async () => {
         const map = useState<any>('stoneMap');
-        if (!map.value){
-            map.value ={};
+        if (!map.value) {
+            map.value = {};
             await list();
         }
         return map;
