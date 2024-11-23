@@ -22,13 +22,12 @@ const accountMap = computed(() => {
 	}
 });
 
-const status = ref(['default', 'send']);
 
 const drawer = ref(false);
 const dialog = ref(false);
 
 
-const selectedItem = ref()
+const selectedItem = ref<any>()
 
 const selectedComponent = shallowRef();
 const componentEventAndProp = shallowRef({
@@ -40,7 +39,12 @@ const onSelectedItem = (item: any) => {
 	drawer.value = true;
 	selectedItem.value = item;
 }
-
+const disableExport = computed(() => {
+	if (selectedItem.value?.movementStatus == 'pending') {
+		return true
+	}
+	return false
+})
 
 const onExport = () => {
 	selectedComponent.value = JewelryStockExport;
@@ -217,20 +221,14 @@ const onAccountSelect = (selected: number[]) => {
 						>
 							<div>
 								<div class="pa-1">
-									<v-btn-group
-										variant="flat"
-										mandatory
-										divided
-										border
-									>
-										<v-btn
-											color="indigo"
-											append-icon="mdi-arrow-up"
-											:text="$t('export')"
-											@click="onExport"
-										/>
-									
-									</v-btn-group>
+									<v-btn
+										:disabled="disableExport"
+										color="indigo"
+										append-icon="mdi-arrow-up"
+										:text="$t('export')"
+										@click="onExport"
+									/>
+								
 								</div>
 								<v-divider></v-divider>
 								<JewelryStockTransaction :jewelry="selectedItem"/>

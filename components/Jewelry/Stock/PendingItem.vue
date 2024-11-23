@@ -2,6 +2,8 @@
 	setup
 	lang="ts"
 >
+import {useTimeAgo} from "@vueuse/core";
+
 const prop = defineProps<{
 	item: any
 }>();
@@ -15,7 +17,7 @@ const emit = defineEmits<{
 <template>
 	<v-hover #default="{props, isHovering}">
 		<v-card
-			
+			class="text-body-2"
 			width="300"
 			v-bind="props"
 			:elevation="isHovering ? 5 : 0"
@@ -70,13 +72,9 @@ const emit = defineEmits<{
 					:level="item.netLevel"
 				/>
 				<v-spacer/>
-				<v-chip
-					v-if="item.status"
-					class="text-body-2 font-weight-bold"
-					:text="$t(item.status)"
-					:append-icon="item.status == 'pending' ? 'mdi-clock-alert-outline' : ''"
-					:color="item.status == 'pending' ? 'warning' : ''"
-				/>
+				<div class="text-capitalize">
+					{{ useTimeAgo(item.createdAt).value }}
+				</div>
 			</v-card-actions>
 		
 		</v-card>

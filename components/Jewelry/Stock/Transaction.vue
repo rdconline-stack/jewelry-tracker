@@ -2,9 +2,41 @@
 	setup
 	lang="ts"
 >
+import ImgGrid from "~/components/Util/ImgGrid.vue";
+
 const prop = defineProps<{
 	jewelry: any,
 }>();
+
+const statues = ref([
+	{
+		title: $t('export'),
+		icon: 'mdi-arrow-top-right-bold-outline',
+		color: 'grey',
+		value: 'pending',
+	},
+	{
+		title: $t('import'),
+		icon: 'mdi-arrow-bottom-left-bold-outline',
+		color: 'success',
+		value: 'accepted',
+	},
+	{
+		title: $t('cancel'),
+		icon: 'mdi-arrow-bottom-down-bold-outline',
+		color: 'error',
+		value: 'mdi-delete-variant',
+	}
+]);
+const statusMap = computed(() => {
+	let map: any = {}
+	statues.value.forEach(st => {
+		map[st.value] = st
+	})
+	return map
+})
+
+
 const jewelryId = computed(() => {
 	if (prop.jewelry) {
 		return prop.jewelry.jewelryId
@@ -17,6 +49,7 @@ const {data, status} = await useLazyAsyncData('transaction-stock', () => useInve
 }), {
 	watch: [jewelryId]
 });
+const reverseData = computed(() => data.value.records.reverse())
 </script>
 
 <template>
@@ -39,39 +72,86 @@ const {data, status} = await useLazyAsyncData('transaction-stock', () => useInve
 		v-if="status == 'success' && data"
 		density="comfortable"
 		class="bg-indigo-lighten-5 pl-4"
-		align="center"
+		align="start"
 		side="end"
+		truncate-line="end"
 	>
-		<v-timeline-item
-			dot-color="white"
-			v-for="item in data.records"
-			icon="mdi-printer"
-			icon-color="pink"
-		>
-			<template #opposite>
-				<v-sheet
-					class="bg-transparent"
-					width="70"
-				>
-					<v-chip
-						size="small"
-						class="text-uppercase"
-						:text="$t(item.status)"
-					/>
-				</v-sheet>
-			</template>
-			<div class="d-flex">
-				<strong class="me-4">
-					<UtilDateView
-						:date="item.createdAt"
-						format="DD/MM/YYYY hh:mm A"
-					/>
-				</strong>
-				<div>
-					<UtilUserCreatedByProfile :item="item.createdByProfile"/>
+		<template v-for="item in reverseData">
+			<v-timeline-item
+				dot-color="white"
+				:icon="statusMap['pending'].icon"
+				icon-color="indigo"
+			>
+				<template #opposite>
+					<v-sheet
+						class="bg-transparent"
+						width="100"
+					>
+						<v-chip
+							size="small"
+							class="text-uppercase text-indigo font-weight-bold"
+							:text="$t('export')"
+						/>
+					</v-sheet>
+				</template>
+				<div class="d-flex">
+					<strong class="me-4">
+						<UtilDateView
+							:date="item.createdAt"
+							format="DD/MM/YYYY hh:mm A"
+						/>
+					</strong>
+					<div>
+						<UtilUserCreatedByProfile :item="item.createdByProfile"/>
+					</div>
 				</div>
-			</div>
-		</v-timeline-item>
+				<div class="py-1">
+					<ImgGrid
+						:photo-urls="item.photoUrls"
+						:height-contain="75"
+						:width-contain="320"
+						:width-img="75"
+						:height-img="70"
+					/>
+				</div>
+			</v-timeline-item>
+			
+			<v-timeline-item
+				v-if="item.status=='accepted'"
+				:dot-color="statusMap[item.status].color"
+				:icon="statusMap[item.status].icon"
+				fill-dot
+				rounded
+			>
+				<template #opposite>
+					<v-sheet
+						class="bg-transparent"
+						width="100"
+					>
+						<v-chip
+							size="small"
+							class="text-uppercase text-indigo font-weight-bold"
+							:class="`text-${statusMap[item.status].color}`"
+							:text="statusMap[item.status].title"
+						/>
+					</v-sheet>
+				</template>
+				<div class="d-flex pb-2">
+					<strong class="me-4">
+						<UtilDateView
+							:date="item.acceptedAt"
+							format="DD/MM/YYYY hh:mm A"
+						/>
+					</strong>
+					<div>
+						<UtilUserCreatedByProfile
+							v-if="item.updatedByProfile"
+							:item="item.updatedByProfile"
+						/>
+					</div>
+				</div>
+			</v-timeline-item>
+		</template>
 	
 	</v-timeline>
 </template>
