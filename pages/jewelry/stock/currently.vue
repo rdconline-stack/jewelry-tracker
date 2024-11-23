@@ -4,15 +4,19 @@
 >
 import {JewelryStockExport} from "#components";
 
+const roleState = computed(() => useAuthCheck('global_inventory'));
 const accounts = useState<any[]>('jewelryHolders', () => []);
 const selectAccount = ref(['all']);
 const filterItem = ref<any>({
+	onlyMe: false,
+	movementStatus: null,
 	holderId: null,
 	search: null
 })
 const accountMap = computed(() => {
 	if (selectAccount.value[0] === 'all') {
 		return 'All';
+		
 	} else {
 		let map: any = {};
 		accounts.value.forEach(acc => {
@@ -26,25 +30,34 @@ const accountMap = computed(() => {
 const drawer = ref(false);
 const dialog = ref(false);
 
-
 const selectedItem = ref<any>()
 
+const disableExport = computed(() => {
+	return selectedItem.value?.movementStatus == 'pending';
+})
 const selectedComponent = shallowRef();
 const componentEventAndProp = shallowRef({
 	event: {},
 	prop: {}
-})
+});
+const currentStatusFilter = ref('all')
+const itemsPerPage = ref<number>(30);
+const refBtn = ref();
 
 const onSelectedItem = (item: any) => {
 	drawer.value = true;
 	selectedItem.value = item;
 }
-const disableExport = computed(() => {
-	if (selectedItem.value?.movementStatus == 'pending') {
-		return true
+
+const filter = () => {
+	if (currentStatusFilter.value == 'all') {
+		filterItem.value.movementStatus = null
+	} else {
+		filterItem.value.movementStatus = currentStatusFilter.value
 	}
-	return false
-})
+	filterItem.value.onlyMe = !roleState.value
+	refBtn.value.click()
+}
 
 const onExport = () => {
 	selectedComponent.value = JewelryStockExport;
@@ -67,15 +80,14 @@ const closeDialog = (event: any) => {
 }
 
 
-const itemsPerPage = ref<number>(30);
-const refBtn = ref();
-
 const onAccountSelect = (selected: number[]) => {
-	if (selected?.length) {
-		filterItem.value.holderId = selected[0]
-		refBtn.value.click()
+	const selectedAccId: any = selected[0];
+	if (selectedAccId === 'all') {
+		filterItem.value.holderId = null
+	} else {
+		filterItem.value.holderId = selectedAccId
 	}
-	
+	refBtn.value.click()
 }
 </script>
 
@@ -83,6 +95,7 @@ const onAccountSelect = (selected: number[]) => {
 	<div class="d-flex flex-row ">
 		<!--<editor-fold desc="List Account">-->
 		<v-list
+			v-if="roleState"
 			variant="flat"
 			:height="$vuetify.display.height -98"
 			width="330"
@@ -140,6 +153,25 @@ const onAccountSelect = (selected: number[]) => {
 			>
 				<div class="d-flex flex-row ga-2 bg-white pb-2">
 					<v-responsive
+						max-width="200"
+						class="pt-2 pl-2"
+					>
+						<v-btn-toggle
+							mandatory
+							border
+							divided
+							v-model="currentStatusFilter"
+							@update:model-value="filter"
+						>
+							<v-btn value="all">{{ $t('all') }}</v-btn>
+							<v-btn
+								value="pending"
+								append-icon="mdi-timer-lock-outline"
+							>{{ $t('export') }}
+							</v-btn>
+						</v-btn-toggle>
+					</v-responsive>
+					<v-responsive
 						max-width="240"
 						class="pt-2 pl-2"
 					>
@@ -159,7 +191,7 @@ const onAccountSelect = (selected: number[]) => {
 							icon="$search"
 							:loading
 							:disabled="loading"
-							@click="onFilter(filterItem)"
+							@click="filter"
 						/>
 					</v-responsive>
 				</div>
@@ -231,7 +263,15 @@ const onAccountSelect = (selected: number[]) => {
 								
 								</div>
 								<v-divider></v-divider>
-								<JewelryStockTransaction :jewelry="selectedItem"/>
+								<v-sheet
+									class="overflow-y-auto"
+									:max-height="$vuetify.display.height - 95"
+								>
+									<JewelryStockTransaction
+										v-if="selectedItem"
+										:jewelry="selectedItem"
+									/>
+								</v-sheet>
 							</div>
 						
 						</v-navigation-drawer>
@@ -270,7 +310,7 @@ const onAccountSelect = (selected: number[]) => {
 								</div>
 								
 								<v-btn
-									:disabled="pagination?.page === pagination?.totalPage"
+									:disabled="pagination?.page === pagination?.totalPage || pagination?.page === 1"
 									density="comfortable"
 									icon="mdi-arrow-right"
 									variant="tonal"

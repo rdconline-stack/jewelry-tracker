@@ -16,7 +16,7 @@ const submitData = ref({
 	id: prop.item.id,
 	action: 'accept',
 	jewelryId: prop.item.jewelryId,
-	weight: prop.item.updatedWeight,
+	weight: prop.item.weight,
 	photoUrls: '',
 	note: null,
 })
@@ -30,7 +30,6 @@ const onRemovePhoto = (event: string) => {
 const onSubmit = async () => {
 	loading.value = true;
 	submitData.value.photoUrls = photoList.value.join(';');
-	console.log(prop.item)
 	const res = await useInventory().upsertMovement(submitData.value);
 	if (res) {
 		emit('close', {res: 'null'})
@@ -78,7 +77,7 @@ onMounted(() => {
 				<div class="pa-3 d-flex flex-row justify-space-between align-center">
 					<span>{{ $t('weight') + $t('export') }}:</span>
 					<v-spacer></v-spacer>
-					<b>{{ item.updatedWeight }}</b>
+					<b>{{ item.weight }}</b>
 				</div>
 				<h4 class="pa-3">{{ $t('photo') + $t('export') }}</h4>
 				<UtilImgGrid :photo-urls="item.photoUrls"/>
@@ -94,6 +93,7 @@ onMounted(() => {
 						/>
 					</div>
 					<v-text-field
+						readonly
 						ref="refInput"
 						:label="$t('weight') +$t('import')"
 						type="number"

@@ -79,6 +79,7 @@ onMounted(() => {
 				/>
 			</div>
 			<v-text-field
+				readonly
 				ref="refInput"
 				:label="$t('weight') +$t('export')"
 				type="number"
