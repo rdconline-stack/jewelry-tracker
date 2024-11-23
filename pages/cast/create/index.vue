@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import type {Header} from '~/types/type';
 import {CastFormCreateWax, CastUtilEditCheck} from "#components";
 import {useArrayMap, useToNumber} from "@vueuse/core";
@@ -103,7 +106,7 @@ const remove = (index: number, item: any) => {
 			}
 		}
 		dialog.value = true;
-	} else  {
+	} else {
 		selectedItems.value.splice(index, 1);
 	}
 }
@@ -163,7 +166,7 @@ const onUpsert = async () => {
 		dialog.value = false
 		if (!isAdd.value && selectedIndex.value != null) {
 			selectedItems.value.splice(selectedIndex.value, 1);
-		} else if(isAdd.value) {
+		} else if (isAdd.value) {
 			selectedItems.value.push({...selectedItem.value});
 		}
 		await refObtainComponent.value.fetchItem();
@@ -251,9 +254,16 @@ useAsyncData('castEstimate', () => useCast().listEstimate());
 						/>
 						<strong class=" text-body-1 font-weight-bold"> x {{ selectedItems.length }}</strong>
 						<v-spacer/>
-						<v-alert density="compact" v-if="selectedItems.length > 0">
+						<v-alert
+							density="compact"
+							v-if="selectedItems.length > 0"
+						>
 							<template #prepend>
-								<v-icon icon="mdi-alert-box-outline" color="error" class="pr-2"/>
+								<v-icon
+									icon="mdi-alert-box-outline"
+									color="error"
+									class="pr-2"
+								/>
 								<div class="text-error">
 									{{ $t('canAddOnlyMaterial') }}:
 								</div>
@@ -299,6 +309,7 @@ useAsyncData('castEstimate', () => useCast().listEstimate());
 				</template>
 				<template #item.action="{index, item}">
 					<v-btn
+						:disabled="isEdited && selectedItems.length === 1"
 						variant="text"
 						icon="mdi-close-circle-outline"
 						@click="remove(index , item)"

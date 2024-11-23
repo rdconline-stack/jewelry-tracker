@@ -49,7 +49,12 @@ const {data, status} = await useLazyAsyncData('transaction-stock', () => useInve
 }), {
 	watch: [jewelryId]
 });
-const reverseData = computed(() => data.value.records.reverse())
+const reverseData = computed(() => {
+	if (data.value) {
+		return data.value.records.reverse()
+	}
+	return []
+})
 </script>
 
 <template>
@@ -93,6 +98,11 @@ const reverseData = computed(() => data.value.records.reverse())
 							:text="$t('export')"
 						/>
 					</v-sheet>
+					<div
+						class="text-body-2 pa-2"
+						v-if="item.weight"
+					>{{ $t('weight') }}: <b>{{ item.weight }}</b>
+					</div>
 				</template>
 				<div class="d-flex">
 					<strong class="me-4">

@@ -3,6 +3,8 @@
 	lang="ts"
 >
 const routeValue = ref(null);
+
+const roleState = computed(() => useAuthCheck('global_inventory'))
 const subRoute = (event: string) => {
 	
 	if (event === 'transaction') {
@@ -21,8 +23,7 @@ const subRoute = (event: string) => {
 	}
 }
 onMounted(async () => {
-	const holders = await useInventory().jewelryHolder();
-	console.log(holders);
+	await useInventory().jewelryHolder();
 	
 });
 </script>
@@ -39,6 +40,7 @@ onMounted(async () => {
 			</div>
 		</template>
 		<template #append>
+			
 			<v-btn-toggle
 				border
 				divided
@@ -50,10 +52,11 @@ onMounted(async () => {
 				<v-btn
 					color="indigo"
 					value="pending"
-					:text="$t('pending')"
-					append-icon="mdi-send-clock-outline"
+					:text="$t('import')"
+					append-icon="mdi-arrow-bottom-left-bold-box-outline"
 				></v-btn>
 				<v-btn
+					v-if="roleState"
 					value="transaction"
 					:text="$t('transaction')"
 					append-icon="mdi-swap-horizontal"
