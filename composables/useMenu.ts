@@ -92,6 +92,13 @@ export const useMenu = () => {
                         authCheck: 'menu_pre_order_detail',
                         devOnly: true
                     },
+                    {
+                        title: $t('stone'),
+                        icon: 'mdi-diamond-stone',
+                        link: '/gem_stone',
+                        authCheck: 'menu_pre_order_detail',
+                        devOnly: true
+                    },
                 ]
             },
             {
@@ -120,6 +127,13 @@ export const useMenu = () => {
                         devOnly: true
                     },
                 ]
+            },
+
+            {
+                title: $t('sellStone'),
+                icon: 'mdi-point-of-sale',
+                link: '/gem_pos',
+                authCheck: 'gem_pos',
             },
             {
                 title: $t('report'),

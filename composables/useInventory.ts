@@ -16,6 +16,27 @@ export const useInventory = () => {
         })
         return categories.value;
     }
+    const jewelryHolder = async () => {
+        const holders = useState<any>('jewelryHolders');
+        holders.value = (await useAuthFetch<any[]>(
+            '/api/inventory/holder/jewelry',
+            {key: 'inventory_jewelry_holder'}
+        ) || []).map((h: any) => {
+            return {
+                ...h,
+                fullname: `${h.firstname || 'Not'} ${h.lastname || 'Found'}`
+            }
+        });
+        return holders.value;
+    }
+    const jewelries = async (params: any) => {
+        const jewelries = ref<any>({});
+        jewelries.value = (await useAuthFetch<PaginatedData<any>>(
+            '/api/inventory/jewelry/list',
+            {key: 'inventory_jewelry_list', params}
+        ) || {});
+        return jewelries.value;
+    }
     const type = async () => {
         const types = useState<any>('inventoryTypes');
         const typeMap = useState<any>('typeMapInventoryProduct', () => {
@@ -34,6 +55,12 @@ export const useInventory = () => {
         return await useAuthFetch<PaginatedData<any>[]>(
             '/api/inventory/item/list',
             {key: 'inventory', params: filter}
+        );
+    }
+    const movementStock = async (filter: any) => {
+        return await useAuthFetch<PaginatedData<any>[]>(
+            '/api/inventory/jewelry/movement',
+            {key: 'jewelry', params: filter}
         );
     }
     const upsert = async (body: any) => {
@@ -58,6 +85,15 @@ export const useInventory = () => {
             }
         );
     };
+
+    const upsertMovement = async (body: any) => {
+        return await useAuthFetch<any>(
+            '/api/inventory/jewelry/movement',
+            {body, method: 'put'}
+        );
+    };
+
+
     const importStock = async (body: any) => {
         return await useAuthFetch<any>(
             '/api/inventory/item/import',
@@ -71,6 +107,10 @@ export const useInventory = () => {
         list,
         findById,
         importStock,
-        movementById
+        movementById,
+        jewelryHolder,
+        jewelries,
+        movementStock,
+        upsertMovement
     }
 }

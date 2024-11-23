@@ -2,77 +2,167 @@
 	setup
 	lang="ts"
 >
-const item = ref([
+import ImgGrid from "~/components/Util/ImgGrid.vue";
+
+const prop = defineProps<{
+	jewelry: any,
+}>();
+
+const statues = ref([
 	{
-		id: 5,
-		
+		title: $t('export'),
+		icon: 'mdi-arrow-top-right-bold-outline',
+		color: 'grey',
+		value: 'pending',
+	},
+	{
+		title: $t('import'),
+		icon: 'mdi-arrow-bottom-left-bold-outline',
+		color: 'success',
+		value: 'accepted',
+	},
+	{
+		title: $t('cancel'),
+		icon: 'mdi-arrow-bottom-down-bold-outline',
+		color: 'error',
+		value: 'mdi-delete-variant',
 	}
-])
+]);
+const statusMap = computed(() => {
+	let map: any = {}
+	statues.value.forEach(st => {
+		map[st.value] = st
+	})
+	return map
+})
+
+
+const jewelryId = computed(() => {
+	if (prop.jewelry) {
+		return prop.jewelry.jewelryId
+	}
+	return null
+})
+
+const {data, status} = await useLazyAsyncData('transaction-stock', () => useInventory().movementStock({
+	jewelryId: jewelryId.value
+}), {
+	watch: [jewelryId]
+});
+const reverseData = computed(() => {
+	if (data.value) {
+		return data.value.records.reverse()
+	}
+	return []
+})
 </script>
 
 <template>
-	<v-timeline
-		density="comfortable"
-		class="bg-indigo-lighten-5"
-		align="center"
-		side="end"
+	
+	<div
+		v-if="status == 'pending'"
+		class="text-center pt-5"
 	>
-		<v-timeline-item
-			dot-color="pink"
-			size="small"
-		>
-			<div class="d-flex">
-				<strong class="me-4">5pm</strong>
-				<div>
-					<strong>New Icon</strong>
-					<div class="text-caption">
-						Mobile App
+		Loading data!
+	</div>
+	<div
+		
+		class="text-center pt-5 text-body-2"
+		v-if="status== 'success' && data.records.length == 0"
+	>
+		<div>{{ $t('noTransaction') }}!</div>
+		<v-icon icon="mdi-timeline-remove-outline"></v-icon>
+	</div>
+	<v-timeline
+		v-if="status == 'success' && data"
+		density="comfortable"
+		class="bg-indigo-lighten-5 pl-4"
+		align="start"
+		side="end"
+		truncate-line="end"
+	>
+		<template v-for="item in reverseData">
+			<v-timeline-item
+				dot-color="white"
+				:icon="statusMap['pending'].icon"
+				icon-color="indigo"
+			>
+				<template #opposite>
+					<v-sheet
+						class="bg-transparent"
+						width="100"
+					>
+						<v-chip
+							size="small"
+							class="text-uppercase text-indigo font-weight-bold"
+							:text="$t('export')"
+						/>
+					</v-sheet>
+					<div
+						class="text-body-2 pa-2"
+						v-if="item.weight"
+					>{{ $t('weight') }}: <b>{{ item.weight }}</b>
+					</div>
+				</template>
+				<div class="d-flex">
+					<strong class="me-4">
+						<UtilDateView
+							:date="item.createdAt"
+							format="DD/MM/YYYY hh:mm A"
+						/>
+					</strong>
+					<div>
+						<UtilUserCreatedByProfile :item="item.createdByProfile"/>
 					</div>
 				</div>
-			</div>
-		</v-timeline-item>
-		
-		<v-timeline-item
-			dot-color="teal-lighten-3"
-			size="small"
-		>
-			<div class="d-flex">
-				<strong class="me-4">3-4pm</strong>
-				<div>
-					<strong>Design Stand Up</strong>
-					<div class="text-caption mb-2">
-						Hangouts
+				<div class="py-1">
+					<ImgGrid
+						:photo-urls="item.photoUrls"
+						:height-contain="75"
+						:width-contain="320"
+						:width-img="75"
+						:height-img="70"
+					/>
+				</div>
+			</v-timeline-item>
+			
+			<v-timeline-item
+				v-if="item.status=='accepted'"
+				:dot-color="statusMap[item.status].color"
+				:icon="statusMap[item.status].icon"
+				fill-dot
+				rounded
+			>
+				<template #opposite>
+					<v-sheet
+						class="bg-transparent"
+						width="100"
+					>
+						<v-chip
+							size="small"
+							class="text-uppercase text-indigo font-weight-bold"
+							:class="`text-${statusMap[item.status].color}`"
+							:text="statusMap[item.status].title"
+						/>
+					</v-sheet>
+				</template>
+				<div class="d-flex pb-2">
+					<strong class="me-4">
+						<UtilDateView
+							:date="item.acceptedAt"
+							format="DD/MM/YYYY hh:mm A"
+						/>
+					</strong>
+					<div>
+						<UtilUserCreatedByProfile
+							v-if="item.updatedByProfile"
+							:item="item.updatedByProfile"
+						/>
 					</div>
 				</div>
-			</div>
-		</v-timeline-item>
-		
-		<v-timeline-item
-			dot-color="pink"
-			size="small"
-		>
-			<div class="d-flex">
-				<strong class="me-4">12pm</strong>
-				<div>
-					<strong>Lunch break</strong>
-				</div>
-			</div>
-		</v-timeline-item>
-		
-		<v-timeline-item
-			dot-color="teal-lighten-3"
-			size="small"
-		>
-			<div class="d-flex">
-				<strong class="me-4">9-11am</strong>
-				<div>
-					<strong>Finish Home Screen</strong>
-					<div class="text-caption">
-						Web App
-					</div>
-				</div>
-			</div>
-		</v-timeline-item>
+			</v-timeline-item>
+		</template>
+	
 	</v-timeline>
 </template>
 

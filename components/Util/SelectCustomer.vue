@@ -29,17 +29,17 @@ const selectCustomer = (event: any) => {
 	customerSelect.value = {...(event[0] || {}), group: filter.value.group};
 }
 const onPickCustomer = () => {
-	console.log('pick', filter.value.group)
 	emit('close', {...(customerSelect.value || {}), group: filter.value.group});
+	
 }
-</script >
-<template >
+</script>
+<template>
 	<v-card width="500">
 		<v-card-title class="d-flex align-center ga-2 text-body-1 font-weight-light">
-			<v-icon >mdi-account-question</v-icon >
-			<span >{{ title || '' }}</span >
-		</v-card-title >
-		<v-divider ></v-divider >
+			<v-icon>mdi-account-question</v-icon>
+			<span>{{ title || '' }}</span>
+		</v-card-title>
+		<v-divider></v-divider>
 		<v-card-text class="pa-0">
 			<div class="pa-2 d-flex flex-row align-center ga-2">
 				<v-sheet width="200">
@@ -52,17 +52,17 @@ const onPickCustomer = () => {
 						v-model="filter.group"
 						clearable
 						hide-details
-					></v-select >
-				</v-sheet >
+					></v-select>
+				</v-sheet>
 				<v-text-field
 					variant="outlined"
 					:label="$t('search')"
 					hide-details
 					v-model="filter.search"
 					clearable
-				></v-text-field >
-			</div >
-			<v-divider ></v-divider >
+				></v-text-field>
+			</div>
+			<v-divider></v-divider>
 			<v-list
 				select-strategy="single-independent"
 				@update:selected="selectCustomer"
@@ -81,25 +81,25 @@ const onPickCustomer = () => {
 							:value="item"
 						>
 							<template #title>
-								<div ><b >{{ item.group }}</b >-{{ item.name }}</div >
-							</template >
+								<div><b>{{ item.group }}</b>-{{ item.name }}</div>
+							</template>
 							<template #append="{isActive}">
-								<v-checkbox-btn :model-value="isActive"></v-checkbox-btn >
-							</template >
-						</v-list-item >
-						<v-divider ></v-divider >
-					</template >
+								<v-checkbox-btn :model-value="isActive"></v-checkbox-btn>
+							</template>
+						</v-list-item>
+						<v-divider></v-divider>
+					</template>
 				
 				
-				</v-virtual-scroll >
-			</v-list >
-		</v-card-text >
-		<v-divider ></v-divider >
-		<v-card-actions >
+				</v-virtual-scroll>
+			</v-list>
+		</v-card-text>
+		<v-divider></v-divider>
+		<v-card-actions>
 			<UtilBtnClose
 				@click="emit('close', null)"
 			/>
-			<v-spacer ></v-spacer >
+			<v-spacer></v-spacer>
 			<v-btn
 				variant="elevated"
 				elevation="5"
@@ -107,8 +107,8 @@ const onPickCustomer = () => {
 				:disabled="!customerSelect"
 				:text="$t('pick')"
 				@click="onPickCustomer"
-			></v-btn >
-		</v-card-actions >
-	</v-card >
-</template >
-<style scoped></style >
+			></v-btn>
+		</v-card-actions>
+	</v-card>
+</template>
+<style scoped></style>

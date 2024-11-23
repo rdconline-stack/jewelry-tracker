@@ -13,10 +13,11 @@ const refInput = ref()
 const loading = ref(false);
 const photoList = ref([])
 const submitData = ref({
-	id: prop.item.jewelryId,
+	action: 'insert',
+	jewelryId: prop.item.jewelryId,
 	weight: prop.item.currentWeight,
 	photoUrls: '',
-	description: null,
+	note: null,
 })
 const uploadedImg = (event: any) => {
 	photoList.value.push(event);
@@ -25,14 +26,14 @@ const uploadedImg = (event: any) => {
 const onRemovePhoto = (event: string) => {
 	photoList.value.splice(photoList.value.indexOf(event), 1)
 }
-const onSubmit = () => {
+const onSubmit = async () => {
 	loading.value = true;
 	submitData.value.photoUrls = photoList.value.join(';')
-	setTimeout(() => {
-		loading.value = false;
-		useUtil().testJson(submitData.value);
+	const res = await useInventory().upsertMovement(submitData.value);
+	if (res) {
 		emit('close', {res: 'null'})
-	}, 1000)
+	}
+	loading.value = false
 };
 const warningWeight = computed(() => {
 	const balance = submitData.value.weight - prop.item.currentWeight;
@@ -78,11 +79,13 @@ onMounted(() => {
 				/>
 			</div>
 			<v-text-field
+				readonly
 				ref="refInput"
 				:label="$t('weight') +$t('export')"
 				type="number"
 				hide-spin-buttons
 				v-model="submitData.weight"
+				@focusin="$event.target.select()"
 				hide-details
 			>
 			
@@ -101,7 +104,7 @@ onMounted(() => {
 				class="my-2"
 			></div>
 			<v-textarea
-				v-model="submitData.description"
+				v-model="submitData.note"
 				:label="$t('note')"
 				hide-details
 			/>

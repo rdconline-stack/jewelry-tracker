@@ -2,24 +2,32 @@
 	setup
 	lang="ts"
 >
-const photoUrls = [
-	'https://i.pinimg.com/564x/b4/ce/b8/b4ceb8168492b7fde31ddf2f8693ccc3.jpg',
-	'https://i.pinimg.com/564x/62/1f/cb/621fcbc575f450c3b12d8760b6532a34.jpg',
-	'https://i.pinimg.com/564x/64/fe/2e/64fe2e8b24b49e3610243b9f1f8f5c63.jpg',
-	'https://i.pinimg.com/564x/ff/d1/d5/ffd1d5fc553f327d93a9d623fb4ae719.jpg'
-]
+const prop = withDefaults(defineProps<{
+	photoUrls: string,
+	widthContain?: number,
+	heightContain?: number,
+	widthImg?: number,
+	heightImg?: number,
+}>(), {
+	widthContain: 400,
+	heightContain: 200,
+	heightImg: 100,
+	widthImg: 125
+});
+
+const viewPhotos = computed(() => prop.photoUrls.split(';'))
 </script>
 
 <template>
 	<v-sheet
-		width="400"
+		:width="widthContain"
+		:min-height="heightContain"
 		class="d-flex flex-row flex-wrap align-content-start align-start ga-1  pa-1"
 	>
-		<template v-for="src in photoUrls">
-			
+		<template v-for="src in viewPhotos">
 			<UtilImage
-				:height="100"
-				:width="125"
+				:height="heightImg"
+				:width="widthImg"
 				:src="src"
 				:dialog="true"
 			/>
