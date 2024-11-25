@@ -8,6 +8,8 @@ const prop = defineProps<{
 	jewelry: any,
 }>();
 
+const movementPending = defineModel('pending', {default: []});
+
 const statues = ref([
 	{
 		title: $t('export'),
@@ -22,10 +24,10 @@ const statues = ref([
 		value: 'accepted',
 	},
 	{
-		title: $t('cancel'),
-		icon: 'mdi-arrow-bottom-down-bold-outline',
+		title: $t('deleted'),
+		icon: 'mdi-delete-variant',
 		color: 'error',
-		value: 'mdi-delete-variant',
+		value: 'deleted',
 	}
 ]);
 const statusMap = computed(() => {
@@ -51,6 +53,7 @@ const {data, status} = await useLazyAsyncData('transaction-stock', () => useInve
 });
 const reverseData = computed(() => {
 	if (data.value) {
+		movementPending.value = data.value.records.filter((item: any) => item.status == 'pending')
 		return data.value.records.reverse()
 	}
 	return []
@@ -150,6 +153,41 @@ const reverseData = computed(() => {
 					<strong class="me-4">
 						<UtilDateView
 							:date="item.acceptedAt"
+							format="DD/MM/YYYY hh:mm A"
+						/>
+					</strong>
+					<div>
+						<UtilUserCreatedByProfile
+							v-if="item.updatedByProfile"
+							:item="item.updatedByProfile"
+						/>
+					</div>
+				</div>
+			</v-timeline-item>
+			<v-timeline-item
+				v-if="item.status=='deleted'"
+				:dot-color="statusMap[item.status].color"
+				:icon="statusMap[item.status].icon"
+				fill-dot
+				rounded
+			>
+				<template #opposite>
+					<v-sheet
+						class="bg-transparent"
+						width="100"
+					>
+						<v-chip
+							size="small"
+							class="text-uppercase text-indigo font-weight-bold"
+							:class="`text-${statusMap[item.status].color}`"
+							:text="statusMap[item.status].title"
+						/>
+					</v-sheet>
+				</template>
+				<div class="d-flex pb-2">
+					<strong class="me-4">
+						<UtilDateView
+							:date="item.deletedAt"
 							format="DD/MM/YYYY hh:mm A"
 						/>
 					</strong>

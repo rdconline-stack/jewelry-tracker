@@ -2,25 +2,32 @@
 	setup
 	lang="ts"
 >
-const routeValue = ref(null);
+const roleState = computed(() => useAuthCheck('global_inventory'));
 
-const roleState = computed(() => useAuthCheck('global_inventory'))
-const subRoute = (event: string) => {
+const routeValue = ref<string>('jewelry-stock-currently');
+
+const menus = ref<any[]>([
+	{
+		title: $t('current') + $t('stock'),
+		icon: 'mdi-store-check',
+		value: 'jewelry-stock-currently',
+		color: 'indigo',
+	},
+	{
+		title: $t('import'),
+		icon: 'mdi-application-export',
+		value: 'jewelry-stock-pending',
+		color: '',
+	},
+
+])
+
+
+const updateSubRoute = (event: string) => {
+	navigateTo({
+		name: event
+	})
 	
-	if (event === 'transaction') {
-		navigateTo({
-			name: 'jewelry-stock-transaction'
-		})
-	} else if (event === 'pending') {
-		navigateTo({
-			name: 'jewelry-stock-pending'
-		})
-	} else {
-		
-		navigateTo({
-			name: 'jewelry-stock-currently'
-		})
-	}
 }
 onMounted(async () => {
 	await useInventory().jewelryHolder();
@@ -47,19 +54,24 @@ onMounted(async () => {
 				density="compact"
 				class="text-white"
 				v-model="routeValue"
-				@update:model-value="subRoute"
+				@update:model-value="updateSubRoute"
 			>
-				<v-btn
-					color="indigo"
-					value="pending"
-					:text="$t('import')"
-					append-icon="mdi-arrow-bottom-left-bold-box-outline"
-				></v-btn>
+				<template v-for="route in menus">
+					<v-btn
+						class="text-caption"
+						color="red"
+						:value="route.value"
+						:text="route.title"
+						:append-icon="route.icon"
+					></v-btn>
+				</template>
 				<v-btn
 					v-if="roleState"
-					value="transaction"
-					:text="$t('transaction')"
-					append-icon="mdi-swap-horizontal"
+					class="text-caption"
+					color="red"
+					value="jewelry-stock-transaction"
+					append-icon="mdi-file-arrow-up-down"
+					:text="$t('transaction') + $t('stock')"
 				></v-btn>
 			</v-btn-toggle>
 		</template>
