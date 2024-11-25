@@ -5,7 +5,7 @@
 import {useDateFormat} from "@vueuse/core";
 
 const prop = defineProps<{
-	items: any[]
+	items: any[];
 }>();
 
 const emit = defineEmits<{
@@ -77,9 +77,9 @@ const onSubmit = async () => {
 
 const {
 	data: detail,
-	status,
 	refresh
-} = useLazyAsyncData('statementById', async () => await useEntry().findStatementById({id: responseId.value}))
+} = useLazyAsyncData('statementById', async () => await useEntry().findStatementById({id: responseId.value}));
+
 </script>
 
 <template>
@@ -181,14 +181,20 @@ const {
 							</LogicEntryCategory>
 						</td>
 						<td class="text-center">{{ item.totalCount }}</td>
-						<td class="font-weight-bold">{{ item.weightInit }}</td>
-						<td class="text-center">{{ item.weightSpare }}</td>
-						<td class="text-center">{{ item.weightAddedMaterial + item.weightAddedStone }}</td>
-						<td class="text-center">{{ item.weightRemainingMaterial + item.weightRemainingStone }}</td>
-						<td class="text-center">{{ item.weightRemainingMaterialAudit }}</td>
-						<td class="text-end font-weight-bold">{{ item.weightUpdate }}</td>
+						<td class="font-weight-bold">{{ formatNumber(item.weightInit) }}</td>
+						<td class="text-center">{{ formatNumber(item.weightSpare) }}</td>
+						<td class="text-center">{{
+								formatNumber(item.weightAddedMaterial + item.weightAddedStone)
+							}}
+						</td>
+						<td class="text-center">{{
+								formatNumber(item.weightRemainingMaterial + item.weightRemainingStone)
+							}}
+						</td>
+						<td class="text-center">{{ formatNumber(item.weightRemainingMaterialAudit) }}</td>
+						<td class="text-end font-weight-bold">{{ formatNumber(item.weightUpdate) }}</td>
 						<td class="text-end"><span v-if="item.weightLoss < 0">{{ $t('over') }}</span>
-							<span class="text-red font-weight-bold">{{ Math.abs(item.weightLoss) }}</span>
+							<span class="text-red font-weight-bold">{{ formatNumber(Math.abs(item.weightLoss)) }}</span>
 						</td>
 					</tr>
 				</table>
@@ -224,28 +230,55 @@ const {
 					</tr>
 					<tr>
 						<td class="text-center">{{ totalSelected.quantityJW }}</td>
-						<td class="text-center font-weight-bold">{{ totalSelected.weightInit }}</td>
-						<td class="text-center">{{ totalSelected.weightSpare }}</td>
+						<td class="text-center font-weight-bold">{{ formatNumber(totalSelected.weightInit) }}</td>
+						<td class="text-center">{{ formatNumber(totalSelected.weightSpare) }}</td>
 						<td class="text-center">{{
-								totalSelected.weightAddedMaterial + totalSelected.weightAddedStone
+								formatNumber(totalSelected.weightAddedMaterial + totalSelected.weightAddedStone)
 							}}
 						</td>
 						<td class="text-center">{{
-								totalSelected.weightRemainingMaterial + totalSelected.weightRemainingStone
+								formatNumber(totalSelected.weightRemainingMaterial + totalSelected.weightRemainingStone)
 							}}
 						</td>
 						<td class="text-center">{{
-								totalSelected.weightRemainingMaterialAudit
+								formatNumber(totalSelected.weightRemainingMaterialAudit)
 							}}
 						</td>
 						<td class="text-center font-weight-bold">{{
-								totalSelected.weightUpdate
+								formatNumber(totalSelected.weightUpdate)
 							}}
 						</td>
 						<td class="text-center">
 							<span v-if="totalSelected.weightLoss < 0">{{ $t('over') }}</span>
 							<span class="text-red font-weight-bold">{{
-									Math.abs(totalSelected.weightLoss)
+									formatNumber(Math.abs(totalSelected.weightLoss))
+								}}</span>
+						</td>
+					</tr>
+					<tr v-if="detail">
+						<td class="text-center">គិតសុទ្ធ(24k)</td>
+						<td class="text-center font-weight-bold">{{ formatNumber(detail.weightNetInit) }}</td>
+						<td class="text-center">{{ formatNumber(detail.weightNetSpare) }}</td>
+						<td class="text-center">{{
+								formatNumber(detail.weightNetAddedMaterial)
+							}}
+						</td>
+						<td class="text-center">{{
+								formatNumber(detail.weightNetRemainingMaterial)
+							}}
+						</td>
+						<td class="text-center">{{
+								formatNumber(detail.weightNetRemainingMaterialAudit)
+							}}
+						</td>
+						<td class="text-center font-weight-bold">{{
+								formatNumber(detail.weightNetUpdate)
+							}}
+						</td>
+						<td class="text-center">
+							<span v-if="detail.weightLoss < 0">{{ $t('over') }}</span>
+							<span class="text-red font-weight-bold">{{
+									formatNumber(Math.abs(detail.weightNetLoss))
 								}}</span>
 						</td>
 					</tr>
