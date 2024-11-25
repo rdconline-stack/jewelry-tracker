@@ -1,5 +1,8 @@
 {
   "en": {
+    "at": "at",
+    "by": "by",
+    "execute": "execute",
     "transferBy": "transfer by",
     "afterCut": "after cut",
     "sellStone": "sell stone",
@@ -423,6 +426,9 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "at": "នៅ",
+    "by": "ដោយ",
+    "execute": "ប្រតិបត្តិការណ៍",
     "transferBy": "ផ្ទេរដោយ",
     "afterCut": "ដំណើរបន្ទាប់ពីកាត់",
     "sellStone": "លក់ត្បូង",
