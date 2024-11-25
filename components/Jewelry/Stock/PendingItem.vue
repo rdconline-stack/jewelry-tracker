@@ -43,7 +43,7 @@ const emit = defineEmits<{
 				class="text-body-2 pa-1"
 			>
 				<v-col>{{ $t('weight') + $t('transferOut') }}: <b class="text-indigo-accent-4">{{
-						formatNumber(item.updatedWeight)
+						formatNumber(item.weight)
 					}}</b>
 				</v-col>
 				<v-col

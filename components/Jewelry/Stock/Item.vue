@@ -56,9 +56,9 @@ const emit = defineEmits<{
 				<v-chip
 					v-if="item.movementStatus"
 					class="text-body-2 font-weight-bold"
-					:text="$t(item.movementStatus)"
-					:append-icon="item.movementStatus == 'pending' ? 'mdi-clock-alert-outline' : ''"
-					:color="item.movementStatus == 'pending' ? 'warning' : ''"
+					:text="$t('export')"
+					:append-icon="item.movementStatus == 'pending' ? 'mdi-timer-lock-outline' : ''"
+					:color="item.movementStatus == 'pending' ? 'indigo' : ''"
 				/>
 			</v-card-actions>
 		
