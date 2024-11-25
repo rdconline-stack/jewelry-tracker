@@ -43,6 +43,11 @@ const filter = ref<any>({
 const headerComputed = computed(() => {
 	const headers: any[] = [
 		{
+			title: $t('quantity') + $t('entry'),
+			key: 'entryCount',
+			align: 'end'
+		},
+		{
 			title: $t('weight') + $t('jewelry'),
 			key: 'weightInit',
 			align: 'end'
@@ -277,6 +282,12 @@ watch(
 					<td class="pa-0 ma-0 bg-indigo-lighten-5">
 						<v-sheet
 							class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent">
+							{{ summary.entryCount }}
+						</v-sheet>
+					</td>
+					<td class="pa-0 ma-0 bg-indigo-lighten-5">
+						<v-sheet
+							class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent">
 							<ReportUtilWeight class="font-weight-bold" :format="currentFormat"
 								:weight="summary.weightJeweller" :bold="true" />
 						</v-sheet>
@@ -362,6 +373,9 @@ watch(
 				</tr>
 				<tr class="bg-indigo-lighten-4">
 					<td align="right">{{ $t('cast') }}</td>
+					<td align="right">
+						{{ castLoss?.castCount }}
+					</td>
 					<td align="right">
 						<ReportUtilWeight color="black" :format="currentFormat" :weight="castLoss?.weightActual" />
 						<span>{{ $t('actual') }}</span>
