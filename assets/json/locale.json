@@ -1,5 +1,8 @@
 {
   "en": {
+    "tableSellStone": "table sell stone",
+    "overdueDate": "overdue date",
+    "invoiceManagement": "invoice management",
     "at": "at",
     "by": "by",
     "execute": "execute",
@@ -426,6 +429,9 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "tableSellStone": "តារាងលក់ត្បូង",
+    "overdueDate": "ថ្ងៃកំណត់បង់ប្រាក់",
+    "invoiceManagement": "គ្រប់គ្រងវក្កយបត្រលក់",
     "at": "នៅ",
     "by": "ដោយ",
     "execute": "ប្រតិបត្តិការណ៍",

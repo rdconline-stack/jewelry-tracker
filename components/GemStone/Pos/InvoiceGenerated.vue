@@ -22,13 +22,14 @@ const eventAndProp = shallowRef({
 	prop: {}
 })
 
+const discount = ref(0)
+
 const submitData = ref({
+	prefix: 'INV-',
 	customerId: null,
 	total: total.value,
-	prePaid: 0,
-	discount: 0,
-	details: prop.items,
-	
+	paidAmount: 0,
+	items: [],
 })
 const onCustomer = () => {
 	componentType.value = UtilSelectCustomer;
@@ -46,14 +47,105 @@ const onCustomer = () => {
 	dialog.value = true
 };
 
-const balance = computed(() => parseFloat(total.value) - (parseFloat(submitData.value.prePaid) + parseFloat(submitData.value.discount)))
+const balance = computed(() => parseFloat(total.value) - (parseFloat(submitData.value.paidAmount) + parseFloat(discount.value)))
 
 const isPreview = ref(true);
 
-
-const submitInvoice = () => {
-	isPreview.value = false
+const loading = ref(false);
+const responseObj = ref()
+const submitInvoice = async () => {
+	loading.value = true
+	prop.items.forEach(item => {
+		const weightRate = item.weight / item.quantity;
+		if (item.weightSell) {
+			submitData.value.items.push({
+				description: `${stoneMap.value[item.typeId].name} ,${shapeMapById.value[item.shapeId].shapeName}, ${item.color} (${item.length}mm X ${item.width})`,
+				quantity: item.weightSell,
+				unitPrice: item.priceAsWeightSell,
+				components: [
+					{
+						componentType: 'weight',
+						description: 'weight stone ct',
+						unitPrice: item.priceAsWeightSell,
+						quantity: item.weightSell,
+					},
+				],
+				details: [
+					{
+						description: '',
+						stockId: item.id,
+						sku: item.code,
+						ski: 'STONE_WEIGHT_CT',
+						quantity: item.weightSell,
+						metadata: {}
+					},
+					{
+						description: '',
+						stockId: item.id,
+						sku: item.code,
+						ski: 'STONE_QUANTITY',
+						quantity: Math.round(item.weightSell / weightRate),
+						metadata: {}
+					},
+				]
+			})
+		} else if (item.quantitySell) {
+			submitData.value.items.push({
+				description: `${stoneMap.value[item.typeId].name} ,${shapeMapById.value[item.shapeId].shapeName}, ${item.color} (${item.length}mm X ${item.width})`,
+				quantity: item.quantitySell,
+				unitPrice: item.priceAsQuantitySell,
+				components: [
+					{
+						componentType: 'quantity',
+						description: 'quantity stone',
+						unitPrice: item.priceAsQuantitySell,
+						quantity: item.quantitySell,
+					}
+				],
+				details: [
+					{
+						description: '',
+						stockId: item.id,
+						sku: item.code,
+						ski: 'STONE_WEIGHT_CT',
+						quantity: item.quantitySell * weightRate,
+						metadata: {}
+					},
+					{
+						description: '',
+						stockId: item.id,
+						sku: item.code,
+						ski: 'STONE_QUANTITY',
+						quantity: item.quantitySell,
+						metadata: {}
+					},
+				]
+			})
+		}
+	});
+	if (discount.value > 0) {
+		submitData.value.items.push({
+			description: 'Discount',
+			quantity: -1,
+			unitPrice: discount.value,
+		});
+	}
+	const res = await useInvoiceCheck().createInvoice(submitData.value);
+	if (res) {
+		responseObj.value = res;
+		isPreview.value = false
+	}
+	submitData.value.items = []
+	loading.value = false
 }
+const {
+	data,
+	status,
+	refresh
+} = await useLazyAsyncData('invoiceFindById', () => useInvoiceCheck().findById(responseObj.value.id), {
+	watch: [responseObj]
+})
+
 const print = () => {
 	printElement('stoneInvoice')
 };
@@ -87,24 +179,26 @@ const emit = defineEmits<{
 			<div id="stoneInvoice">
 				<div class="text-center font-weight-bold text-body-2 py-2">Invoice</div>
 				<div class="d-flex flex-row justify-space-between text-body-2 ga-2 align-center">
-					<template v-if="!isPreview">
+					<template v-if="!isPreview && data">
 						<div class="d-flex flex-column">
 							<div>
-								អ្នកលក់៖ <b>ឈន សារុន</b>
+								អ្នកលក់៖ <b>{{ data.createdByProfile.firstname }} {{
+									data.createdByProfile.lastname
+								}}</b>
 							</div>
 						</div>
 						<div class="d-flex flex-column align-end">
 							<div>
-								No: <b class="text-uppercase">pos243598</b>
+								No: <b class="text-uppercase">{{ data.invoiceNumber }}</b>
 							</div>
 							<div>
 								កាលបរិច្ឆេទ: <b class="text-uppercase">
 								{{
-									useDateFormat(new Date(), 'DD/MM/YYYY hh:mm A').value
+									useDateFormat(data.createdAt, 'DD/MM/YYYY hh:mm A').value
 								}}</b>
 							</div>
 							<LogicCustomer
-								:id="submitData.customerId"
+								:id="data.customerId"
 								#default="{customerName, group, phone}"
 							>
 								<div>
@@ -259,9 +353,9 @@ const emit = defineEmits<{
 									hide-spin-buttons
 									hide-details
 									@focusin="$event.target.select()"
-									v-model="submitData.discount"
+									v-model="discount"
 								/>
-								<span v-else>${{ formatNumber(submitData.discount, 'standard', 2) }}</span>
+								<span v-else>${{ formatNumber(discount, 'standard', 2) }}</span>
 							</th>
 						</tr>
 						<tr>
@@ -275,10 +369,10 @@ const emit = defineEmits<{
 									hide-spin-buttons
 									@focusin="$event.target.select()"
 									hide-details
-									v-model="submitData.prePaid"
+									v-model="submitData.paidAmount"
 								/>
-								<span v-else>
-									${{ formatNumber(submitData.prePaid, 'standard', 2) }}
+								<span v-else-if="!isPreview && data">
+									${{ formatNumber(data.paidAmount, 'standard', 2) }}
 								</span>
 							</th>
 						</tr>
@@ -298,6 +392,8 @@ const emit = defineEmits<{
 			<v-spacer/>
 			<UtilBtnSubmit
 				v-if="isPreview"
+				:loading
+				:disabled="loading"
 				@submit="submitInvoice"
 			/>
 			<v-btn
