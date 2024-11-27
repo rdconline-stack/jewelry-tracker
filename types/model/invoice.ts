@@ -3,7 +3,7 @@ export type InvoiceStatus = 'submit' | 'send' | 'paid' | 'overdue' | 'rejected' 
 export type InvoiceStatusDetail = {
     title: string;
     icon: string;
-    value: Invo
+    value: InvoiceStatus
 }
 
 export type Invoice = {

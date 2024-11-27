@@ -3,7 +3,6 @@
 	lang="ts"
 >
 
-import {useDateFormat} from "@vueuse/core";
 import {UtilSelectCustomer} from "#components";
 
 const prop = defineProps<{
@@ -24,7 +23,9 @@ const eventAndProp = shallowRef({
 
 const discount = ref(0)
 
-const submitData = ref({
+const submitData = ref<any>({
+	dueDate: null,
+	storeId: 1,
 	prefix: 'INV-',
 	customerId: null,
 	total: total.value,
@@ -47,7 +48,7 @@ const onCustomer = () => {
 	dialog.value = true
 };
 
-const balance = computed(() => parseFloat(total.value) - (parseFloat(submitData.value.paidAmount) + parseFloat(discount.value)))
+const balance = computed(() => parseFloat(total.value) - (parseFloat(submitData.value.paidAmount) + parseFloat(String(discount.value))))
 
 const isPreview = ref(true);
 
@@ -62,6 +63,10 @@ const submitInvoice = async () => {
 				description: `${stoneMap.value[item.typeId].name} ,${shapeMapById.value[item.shapeId].shapeName}, ${item.color} (${item.length}mm X ${item.width})`,
 				quantity: item.weightSell,
 				unitPrice: item.priceAsWeightSell,
+				metadata: {
+					code: item.code,
+					unit: 'ក៉ារ៉ាត់'
+				},
 				components: [
 					{
 						componentType: 'weight',
@@ -94,6 +99,10 @@ const submitInvoice = async () => {
 				description: `${stoneMap.value[item.typeId].name} ,${shapeMapById.value[item.shapeId].shapeName}, ${item.color} (${item.length}mm X ${item.width})`,
 				quantity: item.quantitySell,
 				unitPrice: item.priceAsQuantitySell,
+				metadata: {
+					code: item.code,
+					unit: 'គ្រាប់'
+				},
 				components: [
 					{
 						componentType: 'quantity',
@@ -138,17 +147,7 @@ const submitInvoice = async () => {
 	submitData.value.items = []
 	loading.value = false
 }
-const {
-	data,
-	status,
-	refresh
-} = await useLazyAsyncData('invoiceFindById', () => useInvoiceCheck().findById(responseObj.value.id), {
-	watch: [responseObj]
-})
 
-const print = () => {
-	printElement('stoneInvoice')
-};
 
 const emit = defineEmits<{
 	(e: 'close', item: any | null): void
@@ -157,8 +156,9 @@ const emit = defineEmits<{
 
 <template>
 	<v-card
-		min-width="800"
+		min-width="1000"
 		min-height="700"
+		class="pa-2"
 	>
 		<v-card-title class="text-body-2 d-flex flex-row align-center ga-2">
 			<template v-if="isPreview">
@@ -175,87 +175,56 @@ const emit = defineEmits<{
 		
 		</v-card-title>
 		<v-divider/>
-		<v-card-text class="pa-2">
-			<div id="stoneInvoice">
+		<v-card-text
+			class="pa-0"
+			v-if="isPreview"
+		>
+			<div>
 				<div class="text-center font-weight-bold text-body-2 py-2">Invoice</div>
 				<div class="d-flex flex-row justify-space-between text-body-2 ga-2 align-center">
-					<template v-if="!isPreview && data">
-						<div class="d-flex flex-column">
-							<div>
-								អ្នកលក់៖ <b>{{ data.createdByProfile.firstname }} {{
-									data.createdByProfile.lastname
-								}}</b>
-							</div>
-						</div>
-						<div class="d-flex flex-column align-end">
-							<div>
-								No: <b class="text-uppercase">{{ data.invoiceNumber }}</b>
-							</div>
-							<div>
-								កាលបរិច្ឆេទ: <b class="text-uppercase">
-								{{
-									useDateFormat(data.createdAt, 'DD/MM/YYYY hh:mm A').value
-								}}</b>
-							</div>
-							<LogicCustomer
-								:id="data.customerId"
-								#default="{customerName, group, phone}"
+					
+					<div class="d-flex flex-column">
+					
+					</div>
+					<v-spacer/>
+					<v-btn
+						v-if="submitData.customerId"
+						variant="tonal"
+						color="error"
+						icon="mdi-close-box"
+						@click="submitData.customerId=null"
+					></v-btn>
+					<div class="d-flex flex-column align-end">
+						<v-hover #default="{isHovering, props}">
+							<v-card
+								@click="onCustomer"
+								v-bind="props"
+								width="220"
+								border
+								class="border-dashed d-flex flex-column align-center justify-center "
+								:class="{'font-weight-bold': isHovering}"
+								height="100"
 							>
-								<div>
-									អតិថិជន:
-									<b>{{ group }}-{{ customerName }}</b>
-								</div>
-								<div>
-									លេខទូរស័ព្ទ:
-									<b>{{ phone }}</b>
-								</div>
-							</LogicCustomer>
-						</div>
-					</template>
-					<template v-if="isPreview">
-						<div class="d-flex flex-column">
-						
-						</div>
-						<v-spacer/>
-						<v-btn
-							v-if="submitData.customerId"
-							variant="tonal"
-							color="error"
-							icon="mdi-close-box"
-							@click="submitData.customerId=null"
-						></v-btn>
-						<div class="d-flex flex-column align-end">
-							<v-hover #default="{isHovering, props}">
-								<v-card
-									@click="onCustomer"
-									v-bind="props"
-									width="220"
-									border
-									class="border-dashed d-flex flex-column align-center justify-center "
-									:class="{'font-weight-bold': isHovering}"
-									height="100"
-								>
-									<template v-if="!submitData.customerId">
-										<div class="text-error">{{ $t('pick') + $t('customer') }}</div>
-										<v-icon
-											icon="mdi-account-remove-outline"
-											color="error"
-										/>
-									</template>
-									<template v-else>
-										<LogicCustomer
-											:id="submitData.customerId"
-											#default="{customerName, group, phone}"
-										>
-											<div><b>{{ group }}</b> <span>-{{ customerName }}</span></div>
-											<div>{{ phone }}</div>
-										</LogicCustomer>
-									</template>
-								</v-card>
-							</v-hover>
-						
-						</div>
-					</template>
+								<template v-if="!submitData.customerId">
+									<div class="text-error">{{ $t('pick') + $t('customer') }}</div>
+									<v-icon
+										icon="mdi-account-remove-outline"
+										color="error"
+									/>
+								</template>
+								<template v-else>
+									<LogicCustomer
+										:id="submitData.customerId"
+										#default="{customerName, group, phone}"
+									>
+										<div><b>{{ group }}</b> <span>-{{ customerName }}</span></div>
+										<div>{{ phone }}</div>
+									</LogicCustomer>
+								</template>
+							</v-card>
+						</v-hover>
+					
+					</div>
 				</div>
 				<table class="w-100 text-body-2 mt-2">
 					<tr>
@@ -337,7 +306,10 @@ const emit = defineEmits<{
 					<table class="w-33">
 						<tr>
 							<th>{{ $t('total') }}</th>
-							<th class="text-end pr-2">${{ formatNumber(total, 'standard', 2) }}</th>
+							<th class="text-end pr-2">
+								<div>${{ formatNumber(total, 'standard', 2) }}</div>
+							
+							</th>
 						</tr>
 						<tr>
 							<th width="120">{{ $t('discount') }}</th>
@@ -346,7 +318,6 @@ const emit = defineEmits<{
 								width="120"
 							>
 								<v-text-field
-									v-if="isPreview"
 									type="number"
 									suffix="$"
 									density="compact"
@@ -355,14 +326,12 @@ const emit = defineEmits<{
 									@focusin="$event.target.select()"
 									v-model="discount"
 								/>
-								<span v-else>${{ formatNumber(discount, 'standard', 2) }}</span>
 							</th>
 						</tr>
 						<tr>
 							<th width="120">{{ $t('prepaid') }}</th>
 							<th class="text-end pr-1">
 								<v-text-field
-									v-if="isPreview"
 									type="number"
 									suffix="$"
 									density="compact"
@@ -371,39 +340,45 @@ const emit = defineEmits<{
 									hide-details
 									v-model="submitData.paidAmount"
 								/>
-								<span v-else-if="!isPreview && data">
-									${{ formatNumber(data.paidAmount, 'standard', 2) }}
-								</span>
 							</th>
 						</tr>
 						<tr>
 							<th width="120">{{ $t('stillBalance') }}</th>
 							<th class="text-end pr-1">
-								${{ formatNumber(balance, 'standard', 2) }}
+								<div>${{ formatNumber(balance, 'standard', 2) }}</div>
 							</th>
 						</tr>
 					</table>
 				</div>
 			</div>
 		</v-card-text>
-		<v-divider/>
-		<v-card-actions>
-			<UtilBtnClose @close="emit('close', null)"/>
+		<v-divider v-if="isPreview"/>
+		<v-card-actions v-if="isPreview">
+			<UtilBtnClose @close="emit('close', responseObj)"/>
 			<v-spacer/>
 			<UtilBtnSubmit
-				v-if="isPreview"
 				:loading
-				:disabled="loading"
+				:disabled="loading || balance < 0"
 				@submit="submitInvoice"
 			/>
-			<v-btn
-				v-else
-				variant="tonal"
-				append-icon="mdi-printer"
-				text="print"
-				@click="print"
-			/>
 		</v-card-actions>
+		<GemStonePosPrintTemplate
+			v-if="responseObj"
+			:id="responseObj.id"
+			#default="{print}"
+		>
+			<v-spacer/>
+			<v-divider/>
+			<v-card-actions>
+				<UtilBtnClose @close="emit('close', responseObj)"/>
+				<v-spacer/>
+				<UtilBtnSubmit
+					text="print"
+					append-icon="mdi-printer"
+					@submit="print"
+				/>
+			</v-card-actions>
+		</GemStonePosPrintTemplate>
 	</v-card>
 	<v-dialog
 		v-model="dialog"

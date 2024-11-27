@@ -1,5 +1,13 @@
 {
   "en": {
+    "overDueDate": "over due date",
+    "voidedPayment": "voided payment",
+    "partiallyPaid": "partially paid",
+    "payment": "payment",
+    "pendingPayment": "pending payment",
+    "issued": "issued",
+    "adjusted": "adjusted",
+    "voided": "void",
     "tableSellStone": "table sell stone",
     "overdueDate": "overdue date",
     "invoiceManagement": "invoice management",
@@ -429,6 +437,14 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "overDueDate": "លើសថ្ងៃទូទាត់",
+    "voidedPayment": "បានលុបទូទាត់",
+    "partiallyPaid": "បង់បានខ្លះ",
+    "payment": "ទូទាត់ប្រាក់",
+    "pendingPayment": "រង់ចាំបង់",
+    "issued": "បានចេញ",
+    "adjusted": "បានកែប្រែ",
+    "voided": "បានលុប",
     "tableSellStone": "តារាងលក់ត្បូង",
     "overdueDate": "ថ្ងៃកំណត់បង់ប្រាក់",
     "invoiceManagement": "គ្រប់គ្រងវក្កយបត្រលក់",

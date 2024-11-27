@@ -2,46 +2,114 @@ import type {InvoiceStatusDetail} from "~/types/model/invoice";
 
 export const useInvoiceCheck = () => {
     const statues = () => {
-        const statusMap = useState(
+        const statusMap = useState<any>(
             'statusInvoiceMap',
             () => {
+                return {}
             }
         )
 
+        // @ts-ignore
         const status = useState<InvoiceStatusDetail[]>('statusInvoices', () => [
             {
-                value: 'submit',
+                title: 'issued',
+                value: 'issued',
                 color: 'indigo',
-                icon: 'mdi-progress-upload'
+                icon: 'mdi-tag-check'
             },
             {
-                value: 'send',
+                title: 'adjusted',
+                value: 'adjusted',
                 color: 'orange-lighten-2',
-                icon: 'mdi-send-outline'
+                icon: 'mdi-tag-edit'
             },
             {
-                value: 'return',
+                title: 'voided',
+                value: 'voided',
                 color: 'red-accent-2',
-                icon: 'mdi-undo-variant'
+                icon: 'mdi-tag-remove-outline'
+            },
+            // {
+            //     value: 'submit',
+            //     color: 'indigo',
+            //     icon: 'mdi-progress-upload'
+            // },
+            // {
+            //     value: 'send',
+            //     color: 'orange-lighten-2',
+            //     icon: 'mdi-send-outline'
+            // },
+            // {
+            //     value: 'return',
+            //     color: 'red-accent-2',
+            //     icon: 'mdi-undo-variant'
+            // },
+            // {
+            //     value: 'rejected',
+            //     color: 'red-darken-4',
+            //     icon: 'mdi-close-octagon-outline'
+            // },
+            // {
+            //     value: 'overdue',
+            //     color: 'deep-orange-lighten-1',
+            //     icon: 'mdi-calendar-question'
+            // },
+            // {
+            //     value: 'paid',
+            //     color: 'green',
+            //     icon: 'mdi-check-decagram-outline'
+            // }
+        ]);
+        status.value.forEach((st: any) => {
+            statusMap.value[st.value] = st
+        })
+        return status
+    };
+    const paymentStatues = () => {
+        const statusMap = useState<any>(
+            'statusPaymentMap',
+            () => {
+                return {}
+            }
+        )
+
+        // @ts-ignore
+        const status = useState<InvoiceStatusDetail[]>('statusPayments', () => [
+            {
+                title: 'pendingPayment',
+                value: 'pending',
+                color: 'indigo',
+                icon: 'mdi-clipboard-outline'
             },
             {
-                value: 'rejected',
-                color: 'red-darken-4',
-                icon: 'mdi-close-octagon-outline'
+                title: 'partiallyPaid',
+                value: 'partially_paid',
+                color: 'orange',
+                icon: 'mdi-clipboard-clock-outline'
+            },
+
+            {
+                title: 'voidedPayment',
+                value: 'voided',
+                color: 'red',
+                icon: 'mdi-clipboard-remove-outline'
             },
             {
+                title: 'overDueDate',
                 value: 'overdue',
-                color: 'deep-orange-lighten-1',
-                icon: 'mdi-calendar-question'
+                color: 'orange',
+                icon: 'mdi-calendar-alert'
             },
             {
+                title: 'paid',
                 value: 'paid',
                 color: 'green',
-                icon: 'mdi-check-decagram-outline'
-            }
+                icon: 'mdi-clipboard-check-outline'
+            },
+
         ]);
-        status.value.forEach(st => {
-            // statusMap.value[st.value] = st
+        status.value.forEach((st: any) => {
+            statusMap.value[st.value] = st
         })
         return status
     };
@@ -58,6 +126,7 @@ export const useInvoiceCheck = () => {
 
     return {
         statues,
+        paymentStatues,
         createInvoice,
         findById
     }

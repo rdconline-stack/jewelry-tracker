@@ -6,7 +6,8 @@
 
 const {back} = useRouter();
 onMounted(() => {
-	useInvoiceCheck().statues()
+	useInvoiceCheck().statues();
+	useInvoiceCheck().paymentStatues();
 })
 </script>
 
@@ -22,7 +23,7 @@ onMounted(() => {
 				:text="$t('back')"
 				@click="back"
 			/>
-			<div class="pl-2">{{ $t('invoiceManagement') }}</div>
+			<div class="pl-2 text-body-1 font-weight-bold">{{ $t('invoiceManagement') }}</div>
 		</template>
 		<template #append>
 		
