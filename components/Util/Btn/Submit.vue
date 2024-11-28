@@ -3,6 +3,7 @@
 	lang="ts"
 >
 withDefaults(defineProps<{
+	disabled?: boolean,
 	text?: string;
 	appendIcon?: string;
 	loading?: boolean;
@@ -11,7 +12,8 @@ withDefaults(defineProps<{
 	text: $t('submit'),
 	appendIcon: 'mdi-arrow-down-circle',
 	loading: false,
-	color: 'indigo'
+	color: 'indigo',
+	disabled: false
 })
 const emit = defineEmits<{
 	(e: 'submit'): void
@@ -23,7 +25,7 @@ const emit = defineEmits<{
 		variant="flat"
 		:color
 		:loading
-		:disabled="loading"
+		:disabled
 		:append-icon="appendIcon"
 		:text
 		@click="emit('submit')"

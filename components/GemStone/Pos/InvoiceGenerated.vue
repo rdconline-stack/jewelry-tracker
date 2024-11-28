@@ -3,7 +3,8 @@
 	lang="ts"
 >
 
-import {UtilSelectCustomer} from "#components";
+import {UtilDateSingleDate, UtilSelectCustomer} from "#components";
+import {useDateFormat} from "@vueuse/core";
 
 const prop = defineProps<{
 	items: any[]
@@ -47,6 +48,25 @@ const onCustomer = () => {
 	}
 	dialog.value = true
 };
+const setDueDate = () => {
+	componentType.value = UtilDateSingleDate;
+	eventAndProp.value = {
+		event: {
+			close: (event: any) => {
+				if (event) {
+					submitData.value.dueDate = useDateFormat(event, 'YYYY-MM-DD').value
+				}
+				dialog.value = false
+			}
+		},
+		prop: {
+			title: $t('setDueDatePayment'),
+			icon: 'mdi-calendar-end-outline'
+		},
+		
+	}
+	dialog.value = true
+}
 
 const balance = computed(() => parseFloat(total.value) - (parseFloat(submitData.value.paidAmount) + parseFloat(String(discount.value))))
 
@@ -184,6 +204,21 @@ const emit = defineEmits<{
 				<div class="d-flex flex-row justify-space-between text-body-2 ga-2 align-center">
 					
 					<div class="d-flex flex-column">
+						<v-sheet
+							rounded
+							border
+							class="border-dashed cursor-pointer pa-2 text-body-2 d-flex flex-row ga-2"
+							@click="setDueDate"
+						
+						>
+							<template v-if="!submitData.dueDate">
+								<v-icon icon="mdi-calendar-end-outline"/>
+								<div>{{ $t('setDueDatePayment') }}</div>
+							</template>
+							<template v-else>
+								ថ្ងៃបង់ប្រាក់: {{ useDateFormat(submitData.dueDate, 'DD/MM/YYYY').value }}
+							</template>
+						</v-sheet>
 					
 					</div>
 					<v-spacer/>

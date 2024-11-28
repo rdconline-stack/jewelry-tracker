@@ -124,10 +124,15 @@ export const useInvoiceCheck = () => {
         });
     };
 
+    const createPaymentInvoice = async (body: any) => {
+        return await useAuthFetch<any>('/api/pos_v2/payment/invoice_create', {body, method: 'post'});
+    }
+
     return {
         statues,
         paymentStatues,
         createInvoice,
-        findById
+        findById,
+        createPaymentInvoice
     }
 }

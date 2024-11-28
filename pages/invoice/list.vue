@@ -83,7 +83,7 @@ const headers = ref<Header[]>([
 		key: 'prePaid',
 		sortable: false,
 		width: 100,
-		value: (item: any) => '$' + formatNumber(item.paidAmount)
+		value: (item: any) => '$' + formatNumber(item.prepaid)
 	},
 	// {
 	// 	title: $t('discount'),
@@ -131,7 +131,7 @@ const headers = ref<Header[]>([
 const itemsPerPage = ref(15);
 
 const detail = (id: number) => {
-	useUtil().testJson(id);
+	
 	navigateTo({
 		name: 'invoice-detail-id',
 		params: {
@@ -338,8 +338,8 @@ onMounted(() => {
 			<template #item.paid="{value}">
 				<span class="text-indigo">{{ value }}</span>
 			</template>
-			<template #item.balance="{value}">
-				<b class="text-error">{{ value }}</b>
+			<template #item.balance="{value, item}">
+				<b :class="item.paidAmount > 0 ? 'text-error': ''">{{ value }}</b>
 			</template>
 			<template #item.createdAt="{value}">
 				<div class="d-flex justify-center ">
