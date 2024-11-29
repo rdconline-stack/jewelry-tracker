@@ -28,7 +28,8 @@ const filter = ref({
 	paymentStatus: null,
 	search: null
 });
-const btnRef = ref()
+const btnRef = ref();
+
 const headers = ref<Header[]>([
 	{
 		title: $t('index'),
@@ -78,25 +79,20 @@ const headers = ref<Header[]>([
 		width: 100,
 		value: (item: any) => '$' + formatNumber(item.totalAmount)
 	},
-	{
-		title: $t('prepaid'),
-		key: 'prePaid',
-		sortable: false,
-		width: 100,
-		value: (item: any) => '$' + formatNumber(item.prepaid)
-	},
 	// {
-	// 	title: $t('discount'),
-	// 	key: 'discount',
+	// 	title: $t('prepaid'),
+	// 	key: 'prePaid',
 	// 	sortable: false,
-	// 	width: 100
+	// 	width: 100,
+	// 	value: (item: any) => '$' + formatNumber(item.prepaid)
 	// },
 	{
 		title: $t('paid'),
 		key: 'paid',
 		sortable: false,
 		width: 100,
-		value: (item: any) => '$' + formatNumber(item.paidAmount)
+		align: 'end',
+		value: (item: any) => ' $' + formatNumber(item.paidAmount)
 	},
 	{
 		title: $t('balance'),
@@ -131,7 +127,6 @@ const headers = ref<Header[]>([
 const itemsPerPage = ref(15);
 
 const detail = (id: number) => {
-	
 	navigateTo({
 		name: 'invoice-detail-id',
 		params: {
@@ -140,6 +135,8 @@ const detail = (id: number) => {
 	})
 	
 }
+
+
 onMounted(() => {
 	btnRef.value.click();
 })
@@ -332,14 +329,11 @@ onMounted(() => {
 			<template #item.total="{value}">
 				<b>{{ value }}</b>
 			</template>
-			<template #item.prePaid="{value}">
-				<span class="text-indigo">{{ value }}</span>
-			</template>
-			<template #item.paid="{value}">
-				<span class="text-indigo">{{ value }}</span>
+			<template #item.paid="{value, item}">
+				<b :class="item.totalAmount == item.paidAmount ? 'text-success':''">{{ value }}</b>
 			</template>
 			<template #item.balance="{value, item}">
-				<b :class="item.paidAmount > 0 ? 'text-error': ''">{{ value }}</b>
+				<span :class="item.remainAmount > 0 ? 'text-error': 'text-success'">{{ value }}</span>
 			</template>
 			<template #item.createdAt="{value}">
 				<div class="d-flex justify-center ">

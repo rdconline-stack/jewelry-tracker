@@ -12,6 +12,7 @@ const prop = defineProps<{
 const emit = defineEmits<{
 	(e: 'close', item: any | null): void
 }>();
+const refInput = ref()
 
 const submitData = ref<any>({
 	invoiceId: prop.item.id,
@@ -70,6 +71,9 @@ const onSubmit = async () => {
 	}
 	loading.value = false
 }
+onMounted(() => {
+	refInput.value.focus()
+})
 </script>
 
 <template>
@@ -117,6 +121,7 @@ const onSubmit = async () => {
 							type="number"
 							hide-spin-buttons
 							width="220"
+							ref="refInput"
 							v-model="submitData.paymentAmount"
 							@focusin="$event.target.select()"
 							:rules="[

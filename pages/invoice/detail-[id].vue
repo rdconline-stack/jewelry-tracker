@@ -54,8 +54,8 @@ const addPayment = () => {
 	>
 		<v-sheet
 			:height="$vuetify.display.height - 105"
-			min-width="800"
-			max-width="800"
+			min-width="900"
+			max-width="900"
 			border
 			rounded
 			class=" d-flex flex-column justify-space-between text-body-2"
@@ -109,7 +109,6 @@ const addPayment = () => {
 						</div>
 						<div
 							class="d-flex flex-row"
-							v-if="phone"
 						>
 							<div>{{ $t('phoneNumber') }}:</div>
 							<span>{{ phone }}</span>
@@ -117,8 +116,10 @@ const addPayment = () => {
 					</LogicCustomer>
 				</div>
 			</div>
-			
-			
+			<GemStonePosPreviewAndEdit
+				v-model:edited="isEdit"
+				v-model:invoice="invoice"
+			/>
 			<v-spacer/>
 			<v-divider/>
 			<div class="d-flex flex-row justify-space-between pa-2">

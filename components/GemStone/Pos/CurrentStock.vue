@@ -35,12 +35,14 @@ const headers = ref<Header[]>([
 		key: 'code',
 		sortable: false,
 		value: (item: any) => item.code.toUpperCase(),
+		width: 120
 	},
 	{
 		title: $t('shape'),
 		key: 'shapeId',
 		sortable: false,
-		value: (item: any) => shapeMapById.value ? shapeMapById.value[item.shapeId].shapeName.toUpperCase() : 'NA'
+		value: (item: any) => shapeMapById.value ? shapeMapById.value[item.shapeId].shapeName.toUpperCase() : 'NA',
+		width: 120
 	},
 	{
 		title: $t('type'),
@@ -73,13 +75,14 @@ const headers = ref<Header[]>([
 
 ])
 
-const {data, status, refresh} = useAsyncData('gem_stock', () => useStone().listStock(true));
+const {data, status, refresh} = await useLazyAsyncData('gem_stock', () => useStone().listStock(true));
 
 
 const items = computed(() => {
 	if (status.value == 'success' && data.value) {
 		let filterData = data.value
 		if (filter.value.search) {
+			//@ts-ignore
 			filterData = filterData?.filter(item => item.code.includes(filter.value.search.toUpperCase()));
 		}
 		return filterData
