@@ -3,7 +3,7 @@
 	lang="ts"
 >
 import {useDateFormat} from "@vueuse/core";
-import {GemStonePosPaymentForm} from "#components";
+import {GemStonePosPaymentForm, GemStonePosPrintCart} from "#components";
 
 const invoiceId = computed<number>(() => Number(useRouter().currentRoute.value.params.id));
 
@@ -33,6 +33,21 @@ const addPayment = () => {
 				if (event) {
 					refresh()
 				}
+				dialog.value = false
+			}
+		}
+	};
+	dialog.value = true
+}
+const onPrint = () => {
+	componentType.value = GemStonePosPrintCart;
+	propAndEvent.value = {
+		prop: {
+			item: invoice.value
+		},
+		event: {
+			close: () => {
+				
 				dialog.value = false
 			}
 		}
@@ -128,6 +143,7 @@ const addPayment = () => {
 					v-if="!isEdit"
 					text="print"
 					append-icon="mdi-printer"
+					@click="onPrint"
 				/>
 				<UtilBtnSubmit
 					color="warning"

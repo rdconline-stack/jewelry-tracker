@@ -17,15 +17,21 @@ const headers = ref<Header[]>([
 		width: 20
 	},
 	{
+		title: $t('paymentType'),
+		sortable: false,
+		key: 'paymentType',
+		width: 120
+	},
+	{
 		title: $t('createdAt'),
 		sortable: false,
 		key: 'createdAt'
 	},
-	{
-		title: $t('createdBy'),
-		sortable: false,
-		key: 'createdByProfile'
-	},
+	// {
+	// 	title: $t('createdBy'),
+	// 	sortable: false,
+	// 	key: 'createdByProfile'
+	// },
 	{
 		title: $t('photo'),
 		sortable: false,
@@ -33,17 +39,24 @@ const headers = ref<Header[]>([
 		align: 'center'
 	},
 	{
+		title: $t('paymentMethod'),
+		sortable: false,
+		key: 'paymentMethod',
+		align: 'center'
+	},
+	{
+		title: $t('paymentDate'),
+		sortable: false,
+		key: 'paymentDate',
+		align: 'center'
+	},
+	{
 		title: $t('description'),
 		sortable: false,
 		key: 'description',
-		width: 220
+		width: 150
 	},
-	{
-		title: $t('paymentType'),
-		sortable: false,
-		key: 'paymentType',
-		width: 120
-	},
+	
 	{
 		title: $t('paymentAmount'),
 		sortable: false,
@@ -94,12 +107,16 @@ const headers = ref<Header[]>([
 			<div
 				class="d-flex justify-center py-1"
 			>
-				<UtilImage :src="value"/>
+				<UtilPhotos
+					:width="100"
+					:height="60"
+					:src="value"
+				/>
 			</div>
 		</template>
 		<template #item.description="{value}">
 			<UtilNoteView
-				:width="220"
+				:width="150"
 				:note="value"
 			/>
 		</template>

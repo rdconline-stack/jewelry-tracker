@@ -16,7 +16,7 @@ const refInput = ref()
 
 const submitData = ref<any>({
 	invoiceId: prop.item.id,
-	paymentAmount: null,
+	paymentAmount: prop.item.remainAmount,
 	paymentMethod: null,
 	paymentDate: null,
 	paymentType: 'paid',
@@ -53,7 +53,7 @@ const pickDate = () => {
 		event: {
 			close: (event: any) => {
 				if (event) {
-					submitData.value.paymentDate = event;
+					submitData.value.paymentDate = useDateFormat(event, 'YYYY-MM-DD').value;
 				}
 				dialog.value = false
 			}
@@ -67,7 +67,6 @@ const onSubmit = async () => {
 	const res = await useInvoiceCheck().createPaymentInvoice(submitData.value);
 	if (res) {
 		emit('close', res)
-		useUtil().testJson(res)
 	}
 	loading.value = false
 }
@@ -108,7 +107,7 @@ onMounted(() => {
 							hide-spin-buttons
 							hide-details
 							width="220"
-							v-model="item.remainAmount"
+							:model-value="formatNumber(item.remainAmount, 'standard', 2)"
 							readonly
 							class="font-weight-bold text-indigo"
 						/>
