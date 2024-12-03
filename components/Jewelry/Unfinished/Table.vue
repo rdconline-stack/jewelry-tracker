@@ -3,12 +3,14 @@
 	lang="ts"
 >
 import type {Header} from "~/types/type";
+import {JewelryProgressAssembly} from "#components";
 
 defineProps<{
 	items: any[]
 }>()
 const currentPage = ref(1);
 const itemPerPage = ref(25);
+
 
 const headers = ref<Header[]>([
 	{
@@ -89,7 +91,29 @@ const headers = ref<Header[]>([
 		sortable: false,
 		align: 'end'
 	}
-])
+]);
+const dialog = ref()
+const componentDialog = shallowRef()
+const eventAndPropDialog = shallowRef({
+	event: {},
+	prop: {}
+})
+
+const timeline = (item: any) => {
+	componentDialog.value = JewelryProgressAssembly;
+	eventAndPropDialog.value = {
+		prop: {
+			item: item
+		},
+		event: {
+			close: () => {
+				dialog.value = false
+			}
+		}
+	}
+	dialog.value = true
+}
+
 
 </script>
 
@@ -161,7 +185,9 @@ const headers = ref<Header[]>([
 					:level="item.netLevel"
 				/>
 				<div>
-					<span>{{ $t('weight') }}</span>: <b :class="item.updatedWeight ? 'text-primary' : 'text-error'">{{ formatNumber(item.updatedWeight) }}</b>
+					<span>{{ $t('weight') }}</span>: <b :class="item.updatedWeight ? 'text-primary' : 'text-error'">{{
+						formatNumber(item.updatedWeight)
+					}}</b>
 				</div>
 			</div>
 		</template>
@@ -204,8 +230,11 @@ const headers = ref<Header[]>([
 			<div class="fill-height border-e border-s d-flex align-center justify-center"><b>{{ column.title }}</b>
 			</div>
 		</template>
-		<template #item.stage="{value}">
-			<div class="d-flex justify-center border-e border-s fill-height">
+		<template #item.stage="{value, item}">
+			<div
+				class="d-flex justify-center border-e border-s fill-height"
+				@click="timeline(item)"
+			>
 				<JewelryStageStatus :value/>
 			</div>
 		</template>
@@ -213,6 +242,16 @@ const headers = ref<Header[]>([
 			<JewelryStageCurrent :value/>
 		</template>
 	</v-data-table>
+	<v-dialog
+		v-model="dialog"
+		width="auto"
+	>
+		<component
+			:is="componentDialog"
+			v-bind="eventAndPropDialog.prop"
+			v-on="eventAndPropDialog.event"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped>

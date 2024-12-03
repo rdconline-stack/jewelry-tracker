@@ -60,11 +60,12 @@ const onFilter = (newFilter: any = {}) => {
 }
 defineExpose({
 	onFilter
-})
+});
 </script>
 
 <template>
 	<slot
+		name="default"
 		:items="serverItems"
 		:loading="loading"
 		:pagination="serverPagination"
@@ -75,6 +76,7 @@ defineExpose({
 		:filter="filterComputed"
 		:onFilter="onFilter"
 	/>
+
 </template>
 
 <style scoped>

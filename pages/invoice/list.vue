@@ -5,29 +5,11 @@
 
 import type {Header} from "~/types/type";
 
-const status = computed(() => {
-	const statuses = useState<any>('statusInvoices')
-	if (statuses.value && statuses.value.length > 0) {
-		return statuses.value
-	}
-	return []
-});
-const statusPayment = computed(() => {
-	const statuses = useState<any>('statusPayments')
-	if (statuses.value && statuses.value.length > 0) {
-		return statuses.value
-	}
-	return []
-});
 
 const statusMap = useState<any>('statusInvoiceMap')
 const statusPaymentMap = useState<any>('statusPaymentMap')
 
-const filter = ref({
-	status: null,
-	paymentStatus: null,
-	search: null
-});
+const filter = ref({});
 const btnRef = ref();
 
 const headers = ref<Header[]>([
@@ -161,109 +143,24 @@ onMounted(() => {
 			:height="$vuetify.display.height - 210"
 		>
 			<template #top>
-				<div class="pl-2 pb-2 ga-2 d-flex flex-row align-center">
-					<button
-						class="d-none"
-						ref="btnRef"
-						@click="onFilter(filter)"
-					></button>
-					<v-responsive
-						max-width="220"
-						class="pt-2"
-					>
-						<v-select
-							:label="$t('status')"
-							:items="status"
-							hide-details
-							clearable
-							v-model="filter.status"
-						>
-							<template #selection="{item}">
-								<div
-									class="d-flex flex-row justify-space-between ga-3 "
-									:class="`text-${item.raw.color}`"
-								>
-									<span>{{ $t(item.raw.value) }}</span>
-									<v-icon :icon="item.raw.icon"/>
-								</div>
-							</template>
-							<template #item="{item, props}">
-								<v-list-item
-									v-bind="props"
-									:append-icon="item.raw.icon"
-								>
-									<template #title>
-										<div>{{ $t(item.raw.title) }}</div>
-									</template>
-									<template #append>
-										<v-icon
-											:color="item.raw.color"
-											:icon="item.raw.icon"
-										/>
-									</template>
-								</v-list-item>
-							</template>
-						</v-select>
-					</v-responsive>
-					<v-responsive
-						max-width="240"
-						class="pt-2"
-					>
-						<v-select
-							:label="$t('payment')"
-							:items="statusPayment"
-							hide-details
-							clearable
-							v-model="filter.paymentStatus"
-						>
-							<template #selection="{item}">
-								<div
-									class="d-flex flex-row justify-space-between ga-3 "
-									:class="`text-${item.raw.color}`"
-								>
-									<span class="font-weight-bold">{{ $t(item.raw.title) }}</span>
-									<v-icon :icon="item.raw.icon"/>
-								</div>
-							</template>
-							<template #item="{item, props}">
-								<v-list-item
-									v-bind="props"
-									:append-icon="item.raw.icon"
-								>
-									<template #title>
-										<div>{{ $t(item.raw.title) }}</div>
-									</template>
-									<template #append>
-										<v-icon
-											:color="item.raw.color"
-											:icon="item.raw.icon"
-										/>
-									</template>
-								</v-list-item>
-							</template>
-						</v-select>
-					</v-responsive>
-					<v-responsive
-						max-width="220"
-						class="pt-2"
-					>
-						<v-text-field
-							:label="$t('search')"
-							append-inner-icon="$search"
-							hide-details
-							v-model="filter.search"
-							@keydown.enter="onFilter(filter)"
-						/>
-					</v-responsive>
-					<v-responsive class="pt-2">
+				<button
+					ref="btnRef"
+					@click="onFilter(filter)"
+					class="d-none"
+				></button>
+				<GemStoneFilterInvoice
+					v-model:filter="filter"
+					@update:filtered="onFilter(filter)"
+				>
+					<template #extend>
 						<v-btn
 							:loading
 							:disabled="loading"
 							icon="$search"
 							@click="onFilter(filter)"
 						/>
-					</v-responsive>
-				</div>
+					</template>
+				</GemStoneFilterInvoice>
 				<v-divider/>
 			</template>
 			<template #no-data>

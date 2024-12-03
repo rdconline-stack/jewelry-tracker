@@ -12,7 +12,7 @@ const emit = defineEmits<{
 
 <template>
 	<v-card>
-		<v-card-title class="text-body-2">{{ item.code }}</v-card-title>
+		<v-card-title class="text-body-2">{{ item.code || item.jewelryCode }}</v-card-title>
 		<v-card-text class="pa-1">
 			<EntryUtilDetailHistory
 				:jewelry-id="item.id"
