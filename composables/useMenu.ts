@@ -144,8 +144,8 @@ export const useMenu = () => {
                         devOnly: true,
                     },
                     {
-                        title: $t('invoice'),
-                        icon: 'mdi-list',
+                        title: $t('invoiceManagement'),
+                        icon: 'mdi-playlist-star',
                         link: '/invoice/list',
                         authCheck: 'invoice',
                         devOnly: true
