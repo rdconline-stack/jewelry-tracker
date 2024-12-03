@@ -93,6 +93,7 @@ const updateView = (event: string) => {
 const view = ref<'table' | 'chart'>('table')
 
 onMounted(() => {
+	useStaff().list()
 	useJewelry().stages();
 	useJewelry().currenStatus();
 	watch(
