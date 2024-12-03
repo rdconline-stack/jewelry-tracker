@@ -11,6 +11,8 @@ const emit = defineEmits<{
 	(e: 'close'): void;
 }>()
 
+const refInput = ref()
+
 const stoneMap = useState<any>('stoneMap');
 const shapeMapById = useState<any>('shapeMapById');
 
@@ -56,6 +58,7 @@ const updateStateInput = (event: any) => {
 			break;
 		}
 	}
+	refInput.value.focus()
 }
 const validateTotal = computed(() => {
 	switch (state.value.pickUnit) {
@@ -70,6 +73,7 @@ const validateTotal = computed(() => {
 	}
 	return 0
 })
+
 
 const onSelectable = () => {
 	switch (state.value.pickUnit) {
@@ -90,6 +94,9 @@ const onSelectable = () => {
 	}
 	emit('selected', selectableItem.value)
 }
+onMounted(() => {
+	refInput.value.focus()
+})
 </script>
 
 <template>
@@ -167,9 +174,6 @@ const onSelectable = () => {
 							</div>
 						</div>
 					</v-col>
-					<v-divider
-						vertical
-					/>
 					<v-col
 						cols="7"
 						class="pa-2"
@@ -197,7 +201,7 @@ const onSelectable = () => {
 							</v-btn-toggle>
 						</div>
 						<div class="d-flex flex-row justify-space-between align-center pt-2">
-							<div>{{ $t('pricePerUnit') }}</div>
+							<div class="text-indigo font-weight-bold">{{ $t('pricePerUnit') }}</div>
 							<div>
 								<v-text-field
 									type="number"
@@ -206,6 +210,8 @@ const onSelectable = () => {
 									active
 									suffix="$"
 									hide-spin-buttons
+									ref="refInput"
+									class="text-indigo font-weight-bold"
 									@focusin="$event.target.select()"
 									v-model="state.pricePerUnit"
 									:rules="[
