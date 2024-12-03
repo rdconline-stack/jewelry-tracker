@@ -186,6 +186,7 @@ const {
 												#default="{avatarUrl, fullName}"
 											>
 												<v-avatar
+													
 													class="border"
 													v-tooltip="fullName"
 													:image="avatarUrl"
