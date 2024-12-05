@@ -101,11 +101,26 @@ const reverseData = computed(() => {
 							:text="$t('export')"
 						/>
 					</v-sheet>
+					
 					<div
 						class="text-body-2 pa-2"
 						v-if="item.weight"
 					>{{ $t('weight') }}: <b>{{ item.weight }}</b>
 					</div>
+					<v-sheet
+						class="bg-transparent"
+						width="120"
+					>
+						<v-icon color="orange">mdi-chevron-right-circle</v-icon>
+						<v-chip
+							label
+							v-if="item.metadata"
+							size="small"
+							color="orange"
+							
+							:text="item.metadata.targetTransfer.fullName"
+						/>
+					</v-sheet>
 				</template>
 				<div class="d-flex">
 					<strong class="me-4">
@@ -148,6 +163,9 @@ const reverseData = computed(() => {
 							:text="statusMap[item.status].title"
 						/>
 					</v-sheet>
+					<v-chip>
+						Hell
+					</v-chip>
 				</template>
 				<div class="d-flex pb-2">
 					<strong class="me-4">
