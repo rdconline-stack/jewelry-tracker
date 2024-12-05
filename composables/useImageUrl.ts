@@ -1,5 +1,5 @@
 export const useImageUrl = (src: string, width: number | string, height: number | string) => {
-    if(!src || src.startsWith('http://') || src.startsWith('https://')) {
+    if (!src || src.startsWith('http://') || src.startsWith('https://')) {
         return src;
     }
     // @ts-ignore
@@ -7,8 +7,8 @@ export const useImageUrl = (src: string, width: number | string, height: number 
     if (!width || !height) {
         return baseUrl
             .replace('[SRC]', src)
-            .replace('[WIDTH]', '')
-            .replace('[HEIGHT]', '');
+            .replace('[WIDTH]', width || '')
+            .replace('[HEIGHT]', height || '');
     } else {
         try {
             const ratio = width / height;

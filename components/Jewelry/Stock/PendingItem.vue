@@ -57,14 +57,34 @@ const emit = defineEmits<{
 				dense
 				justify="space-between"
 				class="text-body-2 pa-1"
+				align="center"
 			>
-				<v-col>{{ $t('transferBy') }}:</v-col>
+				<v-col cols="5">
+					<v-chip
+						label
+						color="primary"
+						class="font-weight-bold"
+					>{{ item.createdByProfile.firstname }} {{ item.createdByProfile.lastname }}
+					</v-chip>
+				</v-col>
 				<v-col
+					cols="2"
+					align-self="center"
+					align="center"
+				>
+					<v-icon
+						color="orange"
+						icon="mdi-chevron-right-circle-outline"
+					/>
+				</v-col>
+				<v-col
+					cols="5"
 					align="end"
 				>
-					<UtilUserCreatedByProfile :item="item.createdByProfile "/>
+					<b v-if="item.metadata">{{ item.metadata.targetTransfer.fullName }}</b>
 				</v-col>
 			</v-row>
+			
 			<v-divider/>
 			<v-card-actions class="py-0">
 				<UtilMaterialView
