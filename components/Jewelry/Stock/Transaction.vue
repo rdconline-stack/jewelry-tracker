@@ -110,16 +110,14 @@ const reverseData = computed(() => {
 					<v-sheet
 						class="bg-transparent"
 						width="120"
+						v-if="item.metadata"
 					>
 						<v-icon color="orange">mdi-chevron-right-circle</v-icon>
-						<v-chip
-							label
-							v-if="item.metadata"
-							size="small"
-							color="orange"
-							
-							:text="item.metadata.targetTransfer.fullName"
-						/>
+						<span
+							class="text-body-2 pl-1"
+						>
+							{{ item.metadata[0].targetTransfer.fullName ?? item.metadata.targetTransfer.fullName }}
+						</span>
 					</v-sheet>
 				</template>
 				<div class="d-flex">
@@ -163,9 +161,6 @@ const reverseData = computed(() => {
 							:text="statusMap[item.status].title"
 						/>
 					</v-sheet>
-					<v-chip>
-						Hell
-					</v-chip>
 				</template>
 				<div class="d-flex pb-2">
 					<strong class="me-4">
