@@ -14,7 +14,8 @@ const itemsPerPage = ref(25);
 const currentPage = ref(1);
 const refBtn = ref()
 
-const unit = ref('li')
+const unit = ref('li');
+
 const showGram = (quantityAsLi: number) => {
 	if (quantityAsLi > 0) {
 		return formatNumber(quantityAsLi / 26.666, "standard", 3) + 'g'
@@ -25,6 +26,7 @@ const showGram = (quantityAsLi: number) => {
 };
 const filter = ref<any>(
 	{
+		dateFilter: 'updatedAt',
 		search: null,
 		entryCategoryIds: null,
 		jewellerIds: [],
@@ -247,6 +249,25 @@ onMounted(() => {
 	<client-only>
 		<teleport to="#report-detail">
 			<div class="d-flex flex-row ga-1 align-center">
+				<v-btn-toggle
+					density="compact"
+					border
+					divided
+					variant="flat"
+					v-model="filter.dateFilter"
+					@update:model-value="refresh"
+				>
+					<v-btn
+						color="orange-darken-1"
+						:text="$t('acceptedAt')"
+						value="updated_at"
+					></v-btn>
+					<v-btn
+						color="success"
+						:text="$t('closedAt')"
+						value="closed_at"
+					></v-btn>
+				</v-btn-toggle>
 				<v-btn-toggle
 					density="compact"
 					border
