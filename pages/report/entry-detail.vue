@@ -26,7 +26,7 @@ const showGram = (quantityAsLi: number) => {
 };
 const filter = ref<any>(
 	{
-		dateFilter: 'updatedAt',
+		dateFilter: 'created_at',
 		search: null,
 		entryCategoryIds: null,
 		jewellerIds: [],
@@ -254,9 +254,15 @@ onMounted(() => {
 					border
 					divided
 					variant="flat"
+					mandatory
 					v-model="filter.dateFilter"
 					@update:model-value="refresh"
 				>
+					<v-btn
+						color="orange-darken-1"
+						:text="$t('createdAt')"
+						value="created_at"
+					></v-btn>
 					<v-btn
 						color="orange-darken-1"
 						:text="$t('acceptedAt')"
