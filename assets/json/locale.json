@@ -1,5 +1,7 @@
 {
   "en": {
+    "acceptedAt": "accepted at",
+    "closedAt": "closed at",
     "paymentDate": "payment date",
     "paymentMethod": "payment method",
     "addPayment": "add payment",
@@ -447,6 +449,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "acceptedAt": "ថ្ងៃទទួល",
+    "closedAt": "ថ្ងៃបិទ",
     "paymentDate": "កាលបរិច្ឆេទបង់ប្រាក់",
     "paymentMethod": "បង់តាមរយះ",
     "addPayment": "បន្ថែមបង់ប្រាក់",
