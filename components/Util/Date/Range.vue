@@ -29,8 +29,8 @@ const active = () => {
 const onPicked = () => {
 	fullDateRange.value = `${useDateFormat(start, 'DD/MM/YYYY').value} - ${useDateFormat(end, 'DD/MM/YYYY').value}`;
 	emit('select', {
-		start,
-		end
+		start: useDateFormat(start, 'YYYY-MM-DD').value,
+		end: useDateFormat(end, 'YYYY-MM-DD').value
 	});
 	dialog.value = false
 }
