@@ -22,6 +22,9 @@ const serverPagination = ref<Pagination>();
 const serverSummary = ref<any>();
 const currentPage = ref<number>(1);
 
+const totalRecords = defineModel('total', {
+	default: 0
+})
 const fetchData = async () => {
 	loading.value = true;
 	const {records, pagination, summary} = await useAuthFetch<PaginatedData<any>>(prop.url, {
@@ -32,6 +35,7 @@ const fetchData = async () => {
 	}
 	if (pagination) {
 		serverPagination.value = pagination;
+		totalRecords.value = pagination.totalRecord
 	}
 	if (summary) {
 		serverSummary.value = summary
@@ -52,6 +56,7 @@ const movePage = (isForward: boolean) => {
 		currentPage.value = currentPage.value - 1;
 	}
 }
+
 
 const onFilter = (newFilter: any = {}) => {
 	filter.value = {...filter.value, ...newFilter}

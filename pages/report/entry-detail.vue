@@ -3,7 +3,7 @@
 	lang="ts"
 >
 import type {Header} from "~/types/type";
-import {PrintEntry, ReportFilterDetail, ReportUtilPickJewellers} from "#components";
+import {PrintEntry, ReportFilterDetail, ReportPrintEntryDetail, ReportUtilPickJewellers} from "#components";
 import {useDebounceFn} from "@vueuse/core";
 
 const route = useRoute();
@@ -16,14 +16,7 @@ const refBtn = ref()
 
 const unit = ref('li');
 
-const showGram = (quantityAsLi: number) => {
-	if (quantityAsLi > 0) {
-		return formatNumber(quantityAsLi / 26.666, "standard", 3) + 'g'
-	}
-	return formatNumber(quantityAsLi / 26.666, "standard", 3)
-	
-	
-};
+
 const filter = ref<any>(
 	{
 		dateFilter: 'created_at',
@@ -155,7 +148,17 @@ const componentType = shallowRef();
 const eventAndProp = shallowRef({
 	prop: {},
 	event: {}
-})
+});
+
+const totalRecords = ref<number>(0)
+const showGram = (quantityAsLi: number) => {
+	if (quantityAsLi > 0) {
+		return formatNumber(quantityAsLi / 26.666, "standard", 3) + 'g'
+	}
+	return formatNumber(quantityAsLi / 26.666, "standard", 3)
+	
+	
+};
 
 const refresh = () => {
 	if (refBtn.value) {
@@ -234,6 +237,21 @@ const viewEntry = (item: any) => {
 	// useUtil().testJson(item)
 	onDetailEntry(item.entryId)
 }
+const printReport = () => {
+	componentType.value = ReportPrintEntryDetail;
+	eventAndProp.value = {
+		prop: {
+			filter: filter.value,
+			limit: totalRecords.value
+		},
+		event: {
+			close: () => {
+				dialog.value = false
+			}
+		}
+	}
+	dialog.value = true
+}
 onMounted(() => {
 	watch(
 		() => route.query || currentRoute.value.name === 'report-entry-detail',
@@ -278,6 +296,7 @@ onMounted(() => {
 					density="compact"
 					border
 					divided
+					mandatory
 					v-model="unit"
 				>
 					<v-btn
@@ -348,12 +367,18 @@ onMounted(() => {
 					variant="text"
 					icon="mdi-sort-variant"
 				/>
+				<v-btn
+					@click="printReport"
+					variant="text"
+					icon="mdi-printer"
+				/>
 			</div>
 		</teleport>
 	</client-only>
 	<UtilTableServer
 		:item-per-page="itemsPerPage"
 		:url
+		v-model:total="totalRecords"
 		#default="{items, loading, pagination, handlerPagination, summary, onFilter}"
 	>
 		<v-data-table-server
@@ -363,6 +388,7 @@ onMounted(() => {
 			fixed-header
 			hover
 			density="compact"
+			class="text-body-2"
 			:headers
 			:items-per-page-text="$t('itemsPerPageText')"
 			:loading
@@ -644,7 +670,7 @@ onMounted(() => {
 			<template #footer.prepend>
 				<div
 					v-if="summary"
-					class="d-flex flex-row align-center ga-3"
+					class="d-flex flex-row align-center"
 				>
 					<template v-if="unit=='li'">
 						<div>{{ $t('jeweller') }} :
@@ -724,7 +750,7 @@ onMounted(() => {
 					</template>
 				</div>
 				<v-spacer/>
-				<div class="d-flex flex-row align-center justify-end ga-2">
+				<div class="d-flex flex-row align-center justify-end ga-1">
 					<div>{{ $t('debris') + $t('average') }}:</div>
 					<ReportUtilWeight
 						v-model:unit="unit"
@@ -761,15 +787,15 @@ onMounted(() => {
 			v-on="eventAndProp.event"
 		>
 			<!--			in case entry component-->
-			<template #entry>
-				<div
-					class="pl-5 text-error"
-					v-if="selectedItem"
-				>
-					<v-icon icon="mdi-timetable"/>
-					{{ selectedItem.entryNumber }}
-				</div>
-			</template>
+			<!--			<template #entry>-->
+			<!--				<div-->
+			<!--					class="pl-5 text-error"-->
+			<!--					v-if="selectedItem"-->
+			<!--				>-->
+			<!--					<v-icon icon="mdi-timetable"/>-->
+			<!--					{{ selectedItem.entryNumber }}-->
+			<!--				</div>-->
+			<!--			</template>-->
 		</component>
 	</v-dialog>
 </template>

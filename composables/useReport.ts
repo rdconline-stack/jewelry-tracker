@@ -1,3 +1,5 @@
+import type {PaginatedData} from "~/types/pagination";
+
 export const useReport = () => {
     const entryActive = async () => await useAuthFetch('/api/report/dashboard/entry_active');
     const byJewelry = async () => await useAuthFetch('/api/report/dashboard/by_jewelry');
@@ -23,6 +25,16 @@ export const useReport = () => {
 
     const jewelryStock = async () => await useAuthFetch('/api/report/jewelry/list_stock');
 
+
+    const entryDetail = async (filter: any): Promise<PaginatedData<any>> => {
+        if (filter.jewellerIds && filter.jewellerIds.length) {
+            filter.jewellerIds = filter.jewellerIds.join(',');
+        }
+        return await useAuthFetch<PaginatedData<any>>('/api/report/service/entry_detail_loss', {
+            params: filter
+        });
+    };
+
     return ({
         entryActive,
         byJewelry,
@@ -37,6 +49,7 @@ export const useReport = () => {
         lossCastDaily,
         entryInProgress,
         entryUnfinished,
-        jewelryStock
+        jewelryStock,
+        entryDetail
     })
 }

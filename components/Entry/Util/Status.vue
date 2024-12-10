@@ -4,6 +4,9 @@
 >
 const statuses = useEntry().entryStatuses();
 const status = defineModel<string>('status');
+const emit = defineEmits<{
+	(e: 'update:model-value'): void
+}>()
 </script>
 
 <template>
@@ -15,6 +18,7 @@ const status = defineModel<string>('status');
 		v-model="status"
 		hide-details
 		clearable
+		@update:model-value="emit('update:model-value')"
 	>
 		<template #selection="{item}">
 			<v-icon
