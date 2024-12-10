@@ -5,7 +5,7 @@
 import type {Header} from "~/types/type";
 import CreatedByProfile from "~/components/Util/User/CreatedByProfile.vue";
 import type {GroupsAction} from "~/types/action";
-import {EntryClearanceAskApproved, EntryClearanceAskDeleted} from "#components";
+import {EntryClearanceAskApproved, EntryClearanceAskDeleted, EntryClearanceDetail} from "#components";
 
 const routeToAdd = () => {
 	navigateTo({
@@ -124,6 +124,25 @@ const statues = ref([
 
 const actions = ref<GroupsAction<any>[]>([
 	{
+		title: $t('detail'),
+		color: 'indigo',
+		icon: 'mdi-certificate',
+		disable: (item: any) => false,
+		show: (item: any) => true,
+		onClick: (item: any) => {
+			dynamicComponent.value = EntryClearanceDetail;
+			dynamicEventAndProp.value = {
+				event: {
+					close: closeDialog
+				},
+				prop: {
+					id: item.id
+				}
+			}
+			dialog.value = true
+		},
+	},
+	{
 		title: $t('approved'),
 		color: 'success',
 		icon: 'mdi-check-decagram-outline',
@@ -188,6 +207,7 @@ const closeDialog = (event: any) => {
 }
 onMounted(() => {
 	useEntryCategory().list()
+	refButton.value.click()
 })
 
 </script>
@@ -213,6 +233,7 @@ onMounted(() => {
 		#default="{items, loading, onFilter, pagination, handlerPagination}"
 	>
 		<v-data-table-server
+			fixed-header
 			density="compact"
 			:headers
 			:height="$vuetify.display.height - 225"
@@ -377,7 +398,6 @@ onMounted(() => {
 			</template>
 			<template #item.action="{item}">
 				<UtilActionMenu
-					v-if="item.status== 'pending'"
 					:actions
 					:item
 					icon="mdi-dots-vertical-circle-outline"

@@ -145,7 +145,7 @@ onMounted(() => {
 						</div>
 						
 						<v-btn
-							:disabled="pagination?.page === pagination?.totalPage || pagination?.page == 1"
+							:disabled="pagination?.page === pagination?.totalPage || pagination?.totalPage == 1"
 							density="comfortable"
 							icon="mdi-arrow-right"
 							variant="tonal"

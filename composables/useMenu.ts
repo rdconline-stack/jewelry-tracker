@@ -134,6 +134,23 @@ export const useMenu = () => {
                 icon: 'mdi-point-of-sale',
                 link: '/gem_pos',
                 authCheck: 'gem_pos',
+                devOnly: true,
+                children: [
+                    {
+                        title: $t('sellStone'),
+                        icon: 'mdi-point-of-sale',
+                        link: '/gem_pos',
+                        authCheck: 'gem_pos',
+                        devOnly: true,
+                    },
+                    {
+                        title: $t('invoiceManagement'),
+                        icon: 'mdi-playlist-star',
+                        link: '/invoice/list',
+                        authCheck: 'invoice',
+                        devOnly: true
+                    }
+                ]
             },
             {
                 title: $t('report'),

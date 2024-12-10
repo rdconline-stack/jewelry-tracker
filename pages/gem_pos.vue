@@ -22,7 +22,10 @@ const generateInvoice = () => {
 	componentType.value = GemStonePosInvoiceGenerated;
 	propAndEvent.value = {
 		event: {
-			close: () => {
+			close: (event: any) => {
+				if (event) {
+					selectableItems.value = []
+				}
 				dialog.value = false
 			}
 		},

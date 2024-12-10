@@ -2,7 +2,8 @@
 	setup
 	lang="ts"
 >
-import {JewelryStockExport} from "#components";
+import {JewelryStockCancel, JewelryStockExport} from "#components";
+
 
 const roleState = computed(() => useAuthCheck('global_inventory'));
 const accounts = useState<any[]>('jewelryHolders', () => []);
@@ -44,6 +45,8 @@ const currentStatusFilter = ref('all')
 const itemsPerPage = ref<number>(30);
 const refBtn = ref();
 
+const movementDetail = ref<any[]>([])
+
 const onSelectedItem = (item: any) => {
 	drawer.value = true;
 	selectedItem.value = item;
@@ -67,6 +70,19 @@ const onExport = () => {
 		},
 		prop: {
 			item: selectedItem.value
+		}
+	}
+	dialog.value = true
+}
+const onRewind = () => {
+	selectedComponent.value = JewelryStockCancel;
+	componentEventAndProp.value = {
+		event: {
+			close: closeDialog
+		},
+		prop: {
+			item: selectedItem.value,
+			id: movementDetail.value[0].id
 		}
 	}
 	dialog.value = true
@@ -254,13 +270,20 @@ const onAccountSelect = (selected: number[]) => {
 							<div>
 								<div class="pa-1">
 									<v-btn
-										:disabled="disableExport"
+										v-if="!disableExport"
 										color="indigo"
 										append-icon="mdi-arrow-up"
 										:text="$t('export')"
 										@click="onExport"
 									/>
-								
+									<v-btn
+										v-if="disableExport && movementDetail.length > 0"
+										color="error"
+										variant="tonal"
+										append-icon="mdi-delete-variant"
+										:text="$t('delete') + $t('transferOut')"
+										@click="onRewind"
+									/>
 								</div>
 								<v-divider></v-divider>
 								<v-sheet
@@ -270,6 +293,7 @@ const onAccountSelect = (selected: number[]) => {
 									<JewelryStockTransaction
 										v-if="selectedItem"
 										:jewelry="selectedItem"
+										v-model:pending="movementDetail"
 									/>
 								</v-sheet>
 							</div>
@@ -310,7 +334,7 @@ const onAccountSelect = (selected: number[]) => {
 								</div>
 								
 								<v-btn
-									:disabled="pagination?.page === pagination?.totalPage || pagination?.page === 1"
+									:disabled="pagination?.page === pagination?.totalPage || pagination?.totalPage === 1"
 									density="comfortable"
 									icon="mdi-arrow-right"
 									variant="tonal"

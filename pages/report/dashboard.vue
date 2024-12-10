@@ -49,7 +49,9 @@ watch(
 				cols="12"
 				class="pt-1"
 			>
-				<ReportDashboardElementEntityProgress/>
+				<dev-only>
+					<ReportDashboardElementEntityProgress/>
+				</dev-only>
 			</v-col>
 			<v-col
 				cols="12"

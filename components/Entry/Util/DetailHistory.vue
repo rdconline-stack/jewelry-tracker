@@ -4,19 +4,24 @@
 >
 const prop = withDefaults(defineProps<{
 	jewelryId: number;
-	height: number;
+	height?: number;
 	showEntry?: boolean
 }>(), {
-	showEntry: true
+	showEntry: true,
+	height: 600
 });
+const id = computed(() => prop.jewelryId);
+
 const {
 	data: detail,
 	status,
 	refresh
-} = await useLazyAsyncData('progressJW', () => useJewelry().historyById(prop.jewelryId));
-</script >
+} = await useLazyAsyncData('progressJW', () => useJewelry().historyById(prop.jewelryId), {
+	watch: [id]
+});
+</script>
 
-<template >
+<template>
 	<v-sheet
 		min-width="480"
 		border
@@ -29,7 +34,7 @@ const {
 			class="text-center pt-5"
 		>
 			Loading
-		</div >
+		</div>
 		<div v-if="status==='success'">
 			<slot :progress="detail?.timelines"/>
 			<v-timeline
@@ -57,17 +62,17 @@ const {
 								class="font-weight-bold"
 								size="small"
 							>{{ detail?.cast.remark }}
-							</v-chip >
+							</v-chip>
 							#{{ detail?.cast.entryNumber }}
-						</div >
-					</template >
+						</div>
+					</template>
 					<template #icon>
 						<v-icon
 							size="35"
 							color="purple"
 							icon="mdi-fire"
 						/>
-					</template >
+					</template>
 					<div class="d-flex">
 						<v-sheet
 							width="100"
@@ -77,22 +82,22 @@ const {
 								:date="detail?.cast.updatedAt"
 								format="DD/MM/YYYY hh:mm A"
 							/>
-						</v-sheet >
+						</v-sheet>
 						<v-sheet
 							min-width="100"
 							class="d-flex flex-column ga-1"
 						>
-							<strong >{{ $t('cast') }}</strong >
-							<div >{{ $t('weight') + $t('cut') }}៖
+							<strong>{{ $t('cast') }}</strong>
+							<div>{{ $t('weight') + $t('cut') }}៖
 								<v-chip
 									size="small"
 									class="font-weight-bold text-purple "
 								>{{ detail?.cast.weightResult }}
-								</v-chip >
-							</div >
-						</v-sheet >
-					</div >
-				</v-timeline-item >
+								</v-chip>
+							</div>
+						</v-sheet>
+					</div>
+				</v-timeline-item>
 				<!--</editor-fold>-->
 				<LogicEntryCategory
 					v-for="record in (detail?.entries || [])"
@@ -106,15 +111,15 @@ const {
 						<template #opposite>
 							<div class="d-flex flex-column align-start ml-5 text-caption">
 								#{{ record.entryNumber }}
-							</div >
-						</template >
+							</div>
+						</template>
 						<template #icon>
 							<v-icon
 								size="25"
 								color="warning"
 								icon="mdi-arrow-right-circle-outline"
 							/>
-						</template >
+						</template>
 						<div class="d-flex">
 							<v-sheet
 								width="100"
@@ -125,7 +130,7 @@ const {
 									:date="record.createdAt"
 									format="DD/MM/YYYY hh:mm A"
 								/>
-							</v-sheet >
+							</v-sheet>
 							<v-sheet
 								width="140"
 								class="d-flex flex-column ga-1"
@@ -133,51 +138,88 @@ const {
 								<div
 									:class="`text-${color}`"
 									class="d-flex flex-row ga-2"
-								><strong >{{ $t(title) }}</strong >
+								><strong>{{ $t(title) }}</strong>
 									<v-icon
 										size="20"
 										:icon
 									/>
-								</div >
+								</div>
 								<div class="d-flex flex-row justify-space-between">{{ $t('weight') + $t('give') }}៖
 									<v-chip
 										color="warning"
 										size="small"
 										class="font-weight-bold text-indigo "
 									>{{ record.weightJeweller }}
-									</v-chip >
-								</div >
-								<div >
+									</v-chip>
+								</div>
+								<div>
 									<v-chip
 										color="primary"
 										size="x-small"
 										class="font-weight-bold text-indigo "
 										v-if="record.weightComplement"
 									>{{ $t('complement') }} {{ record.weightComplement }}
-									</v-chip >
+									</v-chip>
 									<v-chip
 										color="primary"
 										size="x-small"
 										class="font-weight-bold text-indigo "
 										v-if="record.weightSpare"
 									>{{ $t('spare') }} {{ record.weightSpare }}
-									</v-chip >
-								</div >
-							</v-sheet >
-						</div >
-					</v-timeline-item >
+									</v-chip>
+								</div>
+								<div>
+									<v-sheet
+										rounded
+										border="dashed thin"
+										min-width="120"
+										max-width="300"
+										v-if="record.jewellers?.length > 0"
+										class="pa-1 d-flex flex-row ga-1"
+									>
+										<template
+											v-for="jewelerId in record.jewellers"
+											:key="jewelerId"
+										>
+											<LogicStaff
+												:id="jewelerId"
+												#default="{avatarUrl, fullName}"
+											>
+												<v-avatar
+													
+													class="border"
+													v-tooltip="fullName"
+													:image="avatarUrl"
+												>
+													<UtilImage
+														v-if="avatarUrl"
+														:src="avatarUrl"
+													/>
+													<v-icon
+														icon="mdi-account"
+														v-if="!avatarUrl"
+													/>
+												</v-avatar>
+											</LogicStaff>
+										</template>
+									
+									</v-sheet>
+								</div>
+							</v-sheet>
+						</div>
+					</v-timeline-item>
 					<!--			</editor-fold>-->
 					
 					<!--			<editor-fold desc="Return">-->
 					
-					<v-timeline-item >
+					<v-timeline-item>
 						<template #icon>
 							<v-icon
 								size="25"
 								:color="record.status === 'finished' ? 'success' : 'grey'"
 								:icon="record.status === 'finished' ? 'mdi-arrow-left-circle-outline' : 'mdi-clock-time-one-outline'"
 							/>
-						</template >
+						</template>
 						<div
 							class="d-flex"
 							v-if="record.status === 'finished'"
@@ -191,7 +233,7 @@ const {
 									:date="record.updatedAt"
 									format="DD/MM/YYYY hh:mm A"
 								/>
-							</v-sheet >
+							</v-sheet>
 							<v-sheet
 								min-width="140"
 								class="d-flex flex-column ga-1"
@@ -202,8 +244,8 @@ const {
 										size="small"
 										class="font-weight-bold text-indigo "
 									>{{ record.weightUpdate }}
-									</v-chip >
-								</div >
+									</v-chip>
+								</div>
 								<div class="text-caption">
 									<v-chip
 										size="x-small"
@@ -211,7 +253,7 @@ const {
 									>
 										{{ $t('debris') }}
 										{{ record.weightRemainingMaterialAudit }}
-									</v-chip >
+									</v-chip>
 									<v-chip
 										size="x-small"
 										color="primary"
@@ -219,11 +261,11 @@ const {
 									>
 										{{ $t('loss') }}៖
 										{{ record.weightLoss }}
-									</v-chip >
-								</div >
-							</v-sheet >
-						</div >
-					</v-timeline-item >
+									</v-chip>
+								</div>
+							</v-sheet>
+						</div>
+					</v-timeline-item>
 					<v-timeline-item
 						dot-color="red"
 						v-if="record.status === 'deleted'"
@@ -234,7 +276,7 @@ const {
 								color="white"
 								icon="mdi-delete-variant"
 							/>
-						</template >
+						</template>
 						<div class="d-flex">
 							<v-sheet
 								width="100"
@@ -245,15 +287,15 @@ const {
 									:date="record.updatedAt"
 									format="DD/MM/YYYY hh:mm A"
 								/>
-							</v-sheet >
+							</v-sheet>
 							<v-sheet
 								min-width="140"
 								class="d-flex flex-column ga-1 text-error"
 							>
-								<strong >{{ $t('deleted') }}</strong >
-							</v-sheet >
-						</div >
-					</v-timeline-item >
+								<strong>{{ $t('deleted') }}</strong>
+							</v-sheet>
+						</div>
+					</v-timeline-item>
 					<v-timeline-item
 						dot-color="grey"
 						v-if="record.status === 'frozen'"
@@ -264,7 +306,7 @@ const {
 								color="white"
 								icon="mdi-pause-box-outline"
 							/>
-						</template >
+						</template>
 						<div class="d-flex">
 							<v-sheet
 								width="100"
@@ -275,26 +317,26 @@ const {
 									:date="record.updatedAt"
 									format="DD/MM/YYYY hh:mm A"
 								/>
-							</v-sheet >
+							</v-sheet>
 							<v-sheet
 								min-width="140"
 								class="d-flex flex-column ga-1 text-grey"
 							>
-								<strong >{{ $t('freeze') }}</strong >
-							</v-sheet >
-						</div >
-					</v-timeline-item >
+								<strong>{{ $t('freeze') }}</strong>
+							</v-sheet>
+						</div>
+					</v-timeline-item>
 					<!--			</editor-fold>-->
-				</LogicEntryCategory >
+				</LogicEntryCategory>
 			
-			</v-timeline >
-		</div >
+			</v-timeline>
+		</div>
 		<div v-if="status=== 'error'">
 			Fetch error!
-		</div >
-	</v-sheet >
-</template >
+		</div>
+	</v-sheet>
+</template>
 
 <style scoped>
 
-</style >
+</style>

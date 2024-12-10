@@ -14,8 +14,19 @@ const itemsPerPage = ref(25);
 const currentPage = ref(1);
 const refBtn = ref()
 
+const unit = ref('li');
+
+const showGram = (quantityAsLi: number) => {
+	if (quantityAsLi > 0) {
+		return formatNumber(quantityAsLi / 26.666, "standard", 3) + 'g'
+	}
+	return formatNumber(quantityAsLi / 26.666, "standard", 3)
+	
+	
+};
 const filter = ref<any>(
 	{
+		dateFilter: 'created_at',
 		search: null,
 		entryCategoryIds: null,
 		jewellerIds: [],
@@ -232,12 +243,52 @@ onMounted(() => {
 		}
 	)
 })
-</script >
+</script>
 
-<template >
-	<client-only >
+<template>
+	<client-only>
 		<teleport to="#report-detail">
 			<div class="d-flex flex-row ga-1 align-center">
+				<v-btn-toggle
+					density="compact"
+					border
+					divided
+					variant="flat"
+					mandatory
+					v-model="filter.dateFilter"
+					@update:model-value="refresh"
+				>
+					<v-btn
+						color="orange-darken-1"
+						:text="$t('createdAt')"
+						value="created_at"
+					></v-btn>
+					<v-btn
+						color="orange-darken-1"
+						:text="$t('acceptedAt')"
+						value="updated_at"
+					></v-btn>
+					<v-btn
+						color="success"
+						:text="$t('closedAt')"
+						value="closed_at"
+					></v-btn>
+				</v-btn-toggle>
+				<v-btn-toggle
+					density="compact"
+					border
+					divided
+					v-model="unit"
+				>
+					<v-btn
+						text="gram"
+						value="gram"
+					></v-btn>
+					<v-btn
+						text="li"
+						value="li"
+					></v-btn>
+				</v-btn-toggle>
 				<v-checkbox
 					v-model="filter.isNet"
 					@update:model-value="refresh"
@@ -246,7 +297,7 @@ onMounted(() => {
 					color="indigo"
 					density="comfortable"
 					hide-details
-				></v-checkbox >
+				></v-checkbox>
 				<v-responsive
 					min-width="200"
 				>
@@ -266,8 +317,8 @@ onMounted(() => {
 							multiple
 							@focusout="refresh"
 						/>
-					</LogicEntryCategory >
-				</v-responsive >
+					</LogicEntryCategory>
+				</v-responsive>
 				<v-responsive
 					min-width="180"
 				>
@@ -277,7 +328,7 @@ onMounted(() => {
 						class="text-caption cursor-pointer"
 						:jeweller-ids="(filter.jewellerIds || [])"
 					/>
-				</v-responsive >
+				</v-responsive>
 				<v-responsive
 					min-width="200"
 				>
@@ -291,15 +342,15 @@ onMounted(() => {
 						hide-details
 						@update:model-value="throttleSearch"
 					/>
-				</v-responsive >
+				</v-responsive>
 				<v-btn
 					@click="onFiltered"
 					variant="text"
 					icon="mdi-sort-variant"
 				/>
-			</div >
-		</teleport >
-	</client-only >
+			</div>
+		</teleport>
+	</client-only>
 	<UtilTableServer
 		:item-per-page="itemsPerPage"
 		:url
@@ -323,21 +374,21 @@ onMounted(() => {
 			@update:sortBy="handlerPagination({sortBy: $event})"
 		>
 			<template #loading>
-				<v-skeleton-loader type="list-item-two-line@3"></v-skeleton-loader >
-			</template >
+				<v-skeleton-loader type="list-item-two-line@3"></v-skeleton-loader>
+			</template>
 			<template #no-data>
 				<UtilEmpty :text="$t('noData')"/>
-			</template >
+			</template>
 			<template #item.index="{value}">
-				<b >{{ value }}.</b >
-			</template >
+				<b>{{ value }}.</b>
+			</template>
 			
 			<template #header.entryCategoryId="{column}">
 				<div class="d-flex flex-row ga-1 align-center">
-					<div >{{ column.title }}</div >
+					<div>{{ column.title }}</div>
 					<v-icon icon="mdi-list-box"/>
-				</div >
-			</template >
+				</div>
+			</template>
 			<template #item.entryCategoryId="{value,item}">
 				<v-hover #default="{isHovering, props}">
 					<v-card
@@ -356,29 +407,29 @@ onMounted(() => {
 								:class="`text-${color}-darken-2`"
 								class="text-body-2 font-weight-bold"
 							>{{ title }}
-							</div >
-						</LogicEntryCategory >
+							</div>
+						</LogicEntryCategory>
 						<div
 							
 							class="text-caption"
 							:class="{' text-indigo text-decoration-underline font-weight-bold': isHovering}"
 						
 						>#{{ item.entryNumber }}
-						</div >
-					</v-card >
-				</v-hover >
-			</template >
+						</div>
+					</v-card>
+				</v-hover>
+			</template>
 			
 			<template #item.jewelryCode="{value, item}">
-				<div class="text-indigo font-weight-bold">{{ value }}</div >
+				<div class="text-indigo font-weight-bold">{{ value }}</div>
 				<div class="text-caption">
-					{{ $t('grade') }}: <b >{{ item.grade }}</b >
+					{{ $t('grade') }}: <b>{{ item.grade }}</b>
 					<UtilMaterialView
 						:code="item.materialCode"
 						:level="item.netLevel"
 					/>
-				</div >
-			</template >
+				</div>
+			</template>
 			
 			<!--			<template #item.material="{item}">-->
 			<!--				<UtilMaterialView-->
@@ -389,156 +440,197 @@ onMounted(() => {
 			
 			<template #header.jewellerIds="{column}">
 				<div class="d-flex flex-row justify-center">
-					<div >{{ column.title }}</div >
+					<div>{{ column.title }}</div>
 					<v-icon icon="mdi-account-wrench-outline"/>
-				</div >
-			</template >
+				</div>
+			</template>
 			<template #item.jewellerIds="{value}">
 				<ReportUtilJewellers
 					class="my-1"
 					:jeweller-ids="(value || [])"
 				/>
-			</template >
+			</template>
 			
 			<template #header.weightJeweller="{column}">
 				<div class="d-flex flex-row">
-					<div >{{ column.title }}</div >
+					<div>{{ column.title }}</div>
 					<v-icon icon="mdi-arrow-top-right-thin-circle-outline"/>
-				</div >
-			</template >
+				</div>
+			</template>
 			<template #item.weightJeweller="{value}">
-				<div >{{ formatNumber(value) }}</div >
-			</template >
+				<div v-if="unit==='li'">{{ formatNumber(value) }}</div>
+				<div v-else>{{ showGram(value) }}</div>
+			</template>
 			
 			<template #header.weightUpdate="{column}">
 				<div class="fill-height d-flex flex-row align-center border-e font-weight-bold text-indigo justify-center">
-					<div >{{ column.title }}</div >
+					<div>{{ column.title }}</div>
 					<v-icon icon="mdi-arrow-left-bottom"/>
-				</div >
-			</template >
+				</div>
+			</template>
 			<template #item.weightUpdate="{value,item}">
-				<div class="d-flex align-center justify-center border-e fill-height">
-					<v-badge
-						color="white"
-						floating
+				<div
+					class="d-flex flex-column align-end justify-center border-e fill-height px-2"
+					v-if="unit=='li'"
+				>
+					<div class="text-indigo font-weight-bold text-body-1">{{ formatNumber(value) }}</div>
+					<div
+						v-if="balance(item.weightJeweller, value).num != 0"
+						class="text-caption"
 					>
-						<template #badge>
-							<b > {{ formatNumber(Math.abs(balance(item.weightJeweller, value).num)) }}</b >
-						</template >
-						<div >
-										<span
-											v-if="balance(item.weightJeweller, value).num != 0"
-											:class="`text-${balance(item.weightJeweller, value).color}`"
-										>({{ balance(item.weightJeweller, value).status }})
-										</span >
-							<span class="text-indigo font-weight-bold">{{ formatNumber(value) }}</span >
-						</div >
-					</v-badge >
-				</div >
-			</template >
+						<span>{{ balance(item.weightJeweller, value).status }}:</span>
+						<span :class="`text-${balance(item.weightJeweller, value).color}`">
+							{{ formatNumber(Math.abs(balance(item.weightJeweller, value).num)) }}
+						</span>
+					</div>
+				</div>
+				<div
+					class="d-flex flex-column align-end justify-center border-e fill-height px-2"
+					v-else
+				>
+					<div class="text-indigo font-weight-bold text-body-1">{{ showGram(value) }}</div>
+					<div
+						v-if="balance(item.weightJeweller, value).num != 0"
+						class="text-caption"
+					>
+						<span>{{ balance(item.weightJeweller, value).status }}:</span>
+						<span :class="`text-${balance(item.weightJeweller, value).color}`">
+							{{ showGram(Math.abs(balance(item.weightJeweller, value).num)) }}
+						</span>
+					</div>
+				</div>
+			</template>
 			
 			<template #header.weightAddedStone="{column}">
 				<div class="d-flex flex-row justify-center ">
-					<div >{{ column.title }}</div >
+					<div>{{ column.title }}</div>
 					<v-icon icon="mdi-arrow-top-right-thin-circle-outline"/>
-				</div >
-			</template >
+				</div>
+			</template>
 			<template #item.weightAddedStone="{value}">
-				<div >{{ formatNumber(value) }}</div >
-			</template >
+				<div v-if="unit==='li'">{{ formatNumber(value) }}</div>
+				<div v-else>{{ showGram(value) }}</div>
+			</template>
 			
 			<template #header.weightRemainingStone="{column}">
 				<div class="d-flex flex-row font-weight-bold justify-center">
-					<div class="text-indigo">{{ column.title }}</div >
+					<div class="text-indigo">{{ column.title }}</div>
 					<v-icon
 						color="indigo"
 						icon="mdi-arrow-left-bottom"
 					/>
-				</div >
-			</template >
+				</div>
+			</template>
 			<template #item.weightRemainingStone="{value}">
-				<b class="text-indigo">{{ value }}</b >
-			</template >
+				<b
+					class="text-indigo"
+					v-if="unit=='li'"
+				>{{ value }}</b>
+				<b
+					class="text-indigo"
+					v-else
+				>{{ showGram(value) }}</b>
+			</template>
 			
 			<template #header.weightAddedMaterial="{column}">
 				<div class="d-flex flex-row justify-center border-s">
-					<span >{{ column.title }}</span >
+					<span>{{ column.title }}</span>
 					<v-icon icon="mdi-arrow-top-right-thin-circle-outline"/>
-				</div >
-			</template >
+				</div>
+			</template>
 			<template #item.weightAddedMaterial="{value}">
-				<div class="d-flex justify-end">{{ formatNumber(value) }}</div >
-			</template >
+				<div
+					class="d-flex justify-end"
+					v-if="unit=='li'"
+				>{{ formatNumber(value) }}
+				</div>
+				<div
+					class="d-flex justify-end"
+					v-else
+				>{{ showGram(value) }}
+				</div>
+			</template>
 			
 			<template #header.weightRemainingMaterial="{column}">
 				<div class="d-flex flex-row font-weight-bold justify-center">
-					<div class="text-indigo">{{ column.title }}</div >
+					<div class="text-indigo">{{ column.title }}</div>
 					<v-icon
 						color="indigo"
 						icon="mdi-arrow-left-bottom"
 					/>
-				</div >
-			</template >
+				</div>
+			</template>
 			<template #item.weightRemainingMaterial="{value}">
-				<b class="text-indigo">{{ value }}</b >
-			</template >
+				<b
+					class="text-indigo"
+					v-if="unit=='li'"
+				>{{ value }}</b>
+				<b
+					class="text-indigo"
+					v-else
+				>{{ showGram(value) }}</b>
+			</template>
 			
 			<template #header.weightRemainingMaterialAudit="{column}">
 				<div class="border-e fill-height d-flex align-center justify-center">
-					<span class="text-purple">{{ column.title }}</span >
+					<span class="text-purple">{{ column.title }}</span>
 					<v-icon
 						color="purple"
 						icon="mdi-dots-hexagon"
 					/>
-				</div >
-			</template >
+				</div>
+			</template>
 			<template #item.weightRemainingMaterialAudit="{value, item}">
 				<div class="border-e fill-height">
 					<ReportUtilWeight
+						v-model:unit="unit"
 						color="purple"
 						:bold="true"
 						:weight="value"
 						:percent="item.remainingAuditPercent"
 					/>
-				</div >
-			</template >
+				</div>
+			</template>
 			
 			<template #header.jewellerAverage>
 				<div class="d-flex flex-row justify-center fill-height border-e">
-					<div >{{ $t('jeweller') }}</div >
-				</div >
-			</template >
+					<div>{{ $t('jeweller') }}</div>
+				</div>
+			</template>
 			<template #item.jewellerAverage="{item}">
 				<div class="border-e fill-height">
 					<ReportUtilWeight
+						v-model:unit="unit"
 						color="purple"
 						:bold="true"
 						:weight="item.weightLossActual / item.jewellerCount"
 						:percent="(item.weightLossActual / item.weightRemainingMaterialAudit / item.jewellerCount)"
 					/>
-				</div >
-			</template >
+				</div>
+			</template>
 			
 			<template #header.loss="{column}">
 				<div class="d-flex flex-row justify-center fill-height align-center">
-					<div >{{ column.title }}</div >
+					<div>{{ column.title }}</div>
 					<v-icon
 						icon="mdi-calculator-variant-outline"
 					/>
-				</div >
-			</template >
+				</div>
+			</template>
 			<template #item.weightLoss="{value, item}">
 				<ReportUtilWeight
+					v-model:unit="unit"
 					:weight="value"
 					:percent="item.lossPercent"
 				/>
-			</template >
+			</template>
 			<template #item.weightLossActual="{value, item}">
 				<ReportUtilWeight
+					v-model:unit="unit"
 					:weight="value"
 					:percent="item.lossActualPercent"
 				/>
-			</template >
+			</template>
 			
 			<template #item.updatedAt="{value}">
 				<div class="d-flex justify-end">
@@ -546,76 +638,118 @@ onMounted(() => {
 						format="DD/MM/YY hh:mm A"
 						:date="value"
 					/>
-				</div >
-			</template >
+				</div>
+			</template>
 			
 			<template #footer.prepend>
 				<div
 					v-if="summary"
 					class="d-flex flex-row align-center ga-3"
 				>
-					<div >{{ $t('jeweller') }} :
-						<v-chip > {{ formatNumber(summary.weightJeweller) }}</v-chip >
-					</div >
-					<div >,{{ $t('return') }} :
-						<v-chip
-							variant="elevated"
-							color="indigo"
-						> {{ formatNumber(summary.weightUpdate) }}
-						</v-chip >
-					</div >
-					<div >,{{ $t('add') + $t('stone') }} :
-						<v-chip
-							density="comfortable"
-						> {{ formatNumber(summary.weightAddedStone) }}
-						</v-chip >
-					</div >
-					<div >,{{ $t('return') + $t('stone') }} :
-						<v-chip
-							variant="elevated"
-							color="indigo"
-						> {{ formatNumber(summary.weightRemainingStone) }}
-						</v-chip >
-					</div >
-					<div >,{{ $t('add') + $t('material') + $t('average') }} :
-						<v-chip
-							density="comfortable"
-						> {{ formatNumber(summary.weightAddedStone) }}
-						</v-chip >
-					</div >
-					<div >,{{ $t('return') + $t('material') + $t('average') }} :
-						<v-chip
-							variant="elevated"
-							color="indigo"
-						> {{ formatNumber(summary.weightRemainingStone) }}
-						</v-chip >
-					</div >
-				</div >
-				<v-spacer />
+					<template v-if="unit=='li'">
+						<div>{{ $t('jeweller') }} :
+							<v-chip> {{ formatNumber(summary.weightJeweller) }}</v-chip>
+						</div>
+						<div>,{{ $t('return') }} :
+							<v-chip
+								variant="elevated"
+								color="indigo"
+							> {{ formatNumber(summary.weightUpdate) }}
+							</v-chip>
+						</div>
+						<div>,{{ $t('add') + $t('stone') }} :
+							<v-chip
+								density="comfortable"
+							> {{ formatNumber(summary.weightAddedStone) }}
+							</v-chip>
+						</div>
+						<div>,{{ $t('return') + $t('stone') }} :
+							<v-chip
+								variant="elevated"
+								color="indigo"
+							> {{ formatNumber(summary.weightRemainingStone) }}
+							</v-chip>
+						</div>
+						<div>,{{ $t('add') + $t('material') + $t('average') }} :
+							<v-chip
+								density="comfortable"
+							> {{ formatNumber(summary.weightAddedStone) }}
+							</v-chip>
+						</div>
+						<div>,{{ $t('return') + $t('material') + $t('average') }} :
+							<v-chip
+								variant="elevated"
+								color="indigo"
+							> {{ formatNumber(summary.weightRemainingStone) }}
+							</v-chip>
+						</div>
+					</template>
+					<template v-if="unit=='gram'">
+						<div>{{ $t('jeweller') }} :
+							<v-chip> {{ showGram(summary.weightJeweller) }}</v-chip>
+						</div>
+						<div>,{{ $t('return') }} :
+							<v-chip
+								variant="elevated"
+								color="indigo"
+							> {{ showGram(summary.weightUpdate) }}
+							</v-chip>
+						</div>
+						<div>,{{ $t('add') + $t('stone') }} :
+							<v-chip
+								density="comfortable"
+							> {{ showGram(summary.weightAddedStone) }}
+							</v-chip>
+						</div>
+						<div>,{{ $t('return') + $t('stone') }} :
+							<v-chip
+								variant="elevated"
+								color="indigo"
+							> {{ showGram(summary.weightRemainingStone) }}
+							</v-chip>
+						</div>
+						<div>,{{ $t('add') + $t('material') + $t('average') }} :
+							<v-chip
+								density="comfortable"
+							> {{ showGram(summary.weightAddedStone) }}
+							</v-chip>
+						</div>
+						<div>,{{ $t('return') + $t('material') + $t('average') }} :
+							<v-chip
+								variant="elevated"
+								color="indigo"
+							> {{ showGram(summary.weightRemainingStone) }}
+							</v-chip>
+						</div>
+					</template>
+				</div>
+				<v-spacer/>
 				<div class="d-flex flex-row align-center justify-end ga-2">
-					<div >{{ $t('debris') + $t('average') }}:</div >
+					<div>{{ $t('debris') + $t('average') }}:</div>
 					<ReportUtilWeight
+						v-model:unit="unit"
 						:weight="summary?.weightRemainingMaterialAudit"
 						:percent="summary?.remainingAuditPercent"
 						:bold="true"
 						color="purple"
 					/>
-					<div >{{ $t('loss') + $t('average') }}:</div >
+					<div>{{ $t('loss') + $t('average') }}:</div>
 					<ReportUtilWeight
+						v-model:unit="unit"
 						:weight="summary?.weightLoss"
 						:percent="summary?.lossPercent"
 						:bold="true"
 					/>
-				</div >
-				<v-spacer />
-			</template >
-		</v-data-table-server >
+				</div>
+				<v-spacer/>
+			</template>
+		</v-data-table-server>
 		<button
 			class="d-none"
 			ref="refBtn"
 			@click="onFilter(filter)"
-		></button >
-	</UtilTableServer >
+		></button>
+	</UtilTableServer>
 	<v-dialog
 		v-model="dialog"
 		persistent
@@ -634,12 +768,12 @@ onMounted(() => {
 				>
 					<v-icon icon="mdi-timetable"/>
 					{{ selectedItem.entryNumber }}
-				</div >
-			</template >
-		</component >
-	</v-dialog >
-</template >
+				</div>
+			</template>
+		</component>
+	</v-dialog>
+</template>
 
 <style scoped>
 
-</style >
+</style>
