@@ -14,7 +14,7 @@ const emit = defineEmits<{
 	(e: 'close'): void
 }>();
 const {
-	data: items,
+	data,
 	status,
 } = await useLazyAsyncData('entry-detail-loss', () => useReport().entryDetail({...prop.filter, limit: prop.limit}))
 
@@ -41,6 +41,7 @@ const print = () => {
 					class="text-center"
 				>Loading data!
 				</div>
+				
 				<div
 					v-if="status=='success'"
 					id="paperEntryLossDetail"
@@ -95,7 +96,7 @@ const print = () => {
 									</th>
 								</tr>
 								</thead>
-								<template v-for="item in items?.records">
+								<template v-for="item in data?.records">
 									<tr>
 										<td
 											class="text-center"
@@ -175,6 +176,43 @@ const print = () => {
 										</td>
 									</tr>
 								</template>
+								<tfoot>
+								<tr>
+									<td colspan="3">សរុប</td>
+									<td class="text-end pr-1">
+										<div>{{ formatNumber(data?.summary.weightJeweller) }}</div>
+										<div class="font-weight-bold text-body-2">
+											{{
+												formatNumber(data?.summary.weightJeweller / 26.666, 'standard', 3)
+											}}g
+										</div>
+									</td>
+									<td class="text-end pr-1">
+										
+										<div>{{ formatNumber(data?.summary.weightUpdate) }}</div>
+										<div class="font-weight-bold text-body-2">
+											{{
+												formatNumber(data?.summary.weightUpdate / 26.666, 'standard', 3)
+											}}g
+										</div>
+									</td>
+									<td
+										width="70"
+										class="text-end pr-1"
+									>
+										<div><span v-if="data?.summary.weightUpdate-data?.summary.weightJeweller > 0">លើស</span>
+											{{
+												formatNumber(Math.abs(data?.summary.weightUpdate - data?.summary.weightJeweller))
+											}}
+										</div>
+										<div class="font-weight-bold text-body-2">
+											{{
+												formatNumber((Math.abs(data?.summary.weightUpdate - data?.summary.weightJeweller)) / 26.666, 'standard', 3)
+											}}g
+										</div>
+									</td>
+								</tr>
+								</tfoot>
 							</table>
 						</div>
 						<!--</editor-fold>-->
