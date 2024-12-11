@@ -42,20 +42,14 @@ const headers = ref<Header[]>([
 		title: $t('entry'),
 		key: 'entryCategoryId',
 		sortable: false,
-		width: 200
+		width: 170
 	},
-	// {
-	// 	title: $t('material'),
-	// 	key: 'material',
-	// 	sortable: false,
-	// 	align: 'center'
-	// },
 	
 	{
 		key: 'jewelryCode',
 		title: $t('jewelry'),
 		sortable: false,
-		width: 200
+		width: 220
 	},
 	{
 		title: $t('jeweller'),

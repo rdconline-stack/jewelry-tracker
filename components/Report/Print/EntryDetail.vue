@@ -3,6 +3,9 @@
 	lang="ts"
 >
 
+import {useDateFormat} from "@vueuse/core";
+import {calculateDuration} from "~/types/util";
+
 const prop = defineProps<{
 	filter: any,
 	limit: number
@@ -42,28 +45,57 @@ const print = () => {
 					v-if="status=='success'"
 					id="paperEntryLossDetail"
 				>
+					<div class="d-flex flex-row align-center text-body-2">
+						<v-icon icon="mdi-calendar-end"/>
+						:
+						<span>{{ useDateFormat(filter.startDate, 'DD/MM/YYYY').value }}-</span>
+						<span>{{ useDateFormat(filter.endDate, 'DD/MM/YYYY').value }}</span>
+						,
+						<v-checkbox
+							readonly
+							:model-value="filter.isNet"
+							label="24k"
+							color="orange"
+							density="compact"
+							hide-details
+						/>
+					</div>
 					<div class="text-caption">
 						
 						<!--<editor-fold desc="Detail">-->
 						<div class="mt-2">
-							<table class="w-100">
+							<table
+								class="w-100"
+							>
+								<thead>
 								<tr>
 									<th>Nº</th>
 									<th>ពត៏មានគ្រឿង</th>
-									<th>ទម្ងន់ផ្តល់
+									<th>កាលបរិច្ឆេទ/រយះពេល</th>
+									<th>
+										<span>ទម្ងន់ផ្តល់</span>
 										<v-icon
 											size="x-small"
 											icon="mdi-arrow-top-right"
 										/>
 									</th>
-									<th>ទទួលបាន
+									<th>
+										<span>ទទួលបាន</span>
 										<v-icon
 											size="x-small"
 											icon="mdi-arrow-bottom-left"
 										/>
 									</th>
+									<th>
+										<span>balance</span>
+										<v-icon
+											size="x-small"
+											icon="mdi-plus-minus-box"
+										/>
+									</th>
 								</tr>
-								<template v-for="item in items.records">
+								</thead>
+								<template v-for="item in items?.records">
 									<tr>
 										<td
 											class="text-center"
@@ -81,8 +113,66 @@ const print = () => {
 												</v-chip>
 											</div>
 										</td>
-										<td>{{ item.weightJeweller }}</td>
-										<td>{{ item.weightUpdate }}</td>
+										<td width="130">
+											<div class="d-flex flex-row align-center text-caption">
+												<v-sheet
+													width="80"
+													class="d-flex flex-column"
+												>
+													<div class="font-weight-bold">{{
+															useDateFormat(item.createdAt, 'DD/MM HH:mm ').value
+														}}
+													</div>
+													<div>{{
+															useDateFormat(item.updatedAt, 'DD/MM HH:mm').value
+														}}
+													</div>
+												</v-sheet>
+												<v-sheet
+													width="45"
+													class="font-weight-bold"
+												>{{
+														calculateDuration(new Date(item.createdAt), new Date(item.updatedAt)).displayDate.value
+													}}
+												</v-sheet>
+											</div>
+										</td>
+										<td
+											width="70"
+											class="text-end pr-1"
+										>
+											<div>{{ formatNumber(item.weightJeweller) }}</div>
+											<div class="font-weight-bold text-body-2">
+												{{
+													formatNumber(item.weightJeweller / 26.666, 'standard', 3)
+												}}g
+											</div>
+										</td>
+										<td
+											width="70"
+											class="text-end pr-1"
+										>
+											<div>{{ formatNumber(item.weightUpdate) }}</div>
+											<div class="font-weight-bold text-body-2">
+												{{
+													formatNumber(item.weightUpdate / 26.666, 'standard', 3)
+												}}g
+											</div>
+										</td>
+										<td
+											width="70"
+											class="text-end pr-1"
+										>
+											<div><span v-if="item.weightUpdate-item.weightJeweller > 0">លើស</span> {{
+													formatNumber(Math.abs(item.weightUpdate - item.weightJeweller))
+												}}
+											</div>
+											<div class="font-weight-bold text-body-2">
+												{{
+													formatNumber((Math.abs(item.weightUpdate - item.weightJeweller)) / 26.666, 'standard', 3)
+												}}g
+											</div>
+										</td>
 									</tr>
 								</template>
 							</table>

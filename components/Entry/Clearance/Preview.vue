@@ -99,7 +99,10 @@ const {
 		</v-card-title>
 		<v-divider/>
 		<v-card-text class="pa-2 overflow-y-auto">
-			<div id="paperCloses">
+			<div
+				id="paperCloses"
+				class="text-body-2"
+			>
 				<div
 					class="d-flex flex-row justify-space-between text-body-2"
 					v-if="!isPreview && detail"
@@ -171,7 +174,12 @@ const {
 							class="text-center"
 						>{{ index + 1 }}.
 						</td>
-						<td>{{ item.entryNumber }}</td>
+						<td>
+							<div>{{ item.entryNumber }}</div>
+							<div class="text-caption font-weight-bold">
+								{{ useDateFormat(item.closableUpdatedAt, 'DD/MM/YY').value }}
+							</div>
+						</td>
 						<td>
 							<LogicEntryCategory
 								:id="item.categoryId"

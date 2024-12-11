@@ -1,0 +1,1721 @@
+{
+  "errorCode": "200",
+  "message": "SUCCESS",
+  "data": {
+    "records": [
+      {
+        "id": 10828,
+        "entryNumber": "ENT2410763",
+        "remark": null,
+        "categoryId": 1,
+        "photoUrls": "2024/jewelry/jewelry1732353281397.jpg;2024/jewelry/jewelry1732353281436.jpg",
+        "materials": [
+          {
+            "netLevel": 45,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": null,
+        "netLevel": null,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 10,
+        "createdAt": "2024-11-23T16:14:43.401168",
+        "updatedAt": "2024-11-25T14:16:00.398803",
+        "updatedBy": 10,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 2,
+        "totalProgress": 2,
+        "progressUpdatedAt": "2024-11-25T14:16:00.398803",
+        "closableUpdatedAt": "2024-11-25T14:16:00.398803",
+        "isFrozen": false,
+        "jewellerIds": [
+          127
+        ],
+        "weightInit": 421,
+        "weightJeweller": 421,
+        "weightSpare": 0,
+        "weightUpdate": 440,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 24.58,
+        "weightRemainingStone": 0,
+        "weightComplement": 0,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": 5.58,
+        "lossPercent": 1.33,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 1,
+        "createdByProfile": {
+          "firstname": "unknown"
+        },
+        "updatedByProfile": {
+          "firstname": "unknown"
+        }
+      },
+      {
+        "id": 10827,
+        "entryNumber": "ENT2410762",
+        "remark": null,
+        "categoryId": 1,
+        "photoUrls": "2024/jewelry/jewelry1732353235004.jpg;2024/jewelry/jewelry1732353235068.jpg",
+        "materials": [
+          {
+            "netLevel": 35,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": null,
+        "netLevel": null,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 10,
+        "createdAt": "2024-11-23T16:13:56.291564",
+        "updatedAt": "2024-11-25T14:12:41.468997",
+        "updatedBy": 10,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 2,
+        "totalProgress": 2,
+        "progressUpdatedAt": "2024-11-25T14:12:41.468997",
+        "closableUpdatedAt": "2024-11-25T14:12:41.468997",
+        "isFrozen": false,
+        "jewellerIds": [
+          136,
+          265
+        ],
+        "weightInit": 235,
+        "weightJeweller": 235,
+        "weightSpare": 0,
+        "weightUpdate": 264,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 31.349998,
+        "weightRemainingStone": 0,
+        "weightComplement": 0,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": 2.35,
+        "lossPercent": 1,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 2,
+        "createdByProfile": {
+          "firstname": "unknown"
+        },
+        "updatedByProfile": {
+          "firstname": "unknown"
+        }
+      },
+      {
+        "id": 10808,
+        "entryNumber": "ENT2410743",
+        "remark": null,
+        "categoryId": 2,
+        "photoUrls": "2024/jewelry/jewelry1732340504834.jpg",
+        "materials": [
+          {
+            "netLevel": 45,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": null,
+        "netLevel": null,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 39,
+        "createdAt": "2024-11-23T12:41:50.661186",
+        "updatedAt": "2024-11-23T21:30:58.674317",
+        "updatedBy": 39,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 1,
+        "totalProgress": 1,
+        "progressUpdatedAt": "2024-11-23T21:30:58.674317",
+        "closableUpdatedAt": "2024-11-23T21:30:58.674317",
+        "isFrozen": false,
+        "jewellerIds": [
+          121
+        ],
+        "weightInit": 534,
+        "weightJeweller": 534,
+        "weightSpare": 0,
+        "weightUpdate": 317,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 0,
+        "weightRemainingStone": 0,
+        "weightComplement": 0,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": 217,
+        "lossPercent": 40.64,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 3,
+        "createdByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        },
+        "updatedByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        }
+      },
+      {
+        "id": 10806,
+        "entryNumber": "ENT2410741",
+        "remark": null,
+        "categoryId": 1,
+        "photoUrls": "2024/jewelry/jewelry1732338258991.jpg",
+        "materials": [
+          {
+            "netLevel": 45,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": null,
+        "netLevel": null,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 10,
+        "createdAt": "2024-11-23T12:04:21.036222",
+        "updatedAt": "2024-11-23T18:58:12.354601",
+        "updatedBy": 10,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 1,
+        "totalProgress": 1,
+        "progressUpdatedAt": "2024-11-23T18:58:12.354601",
+        "closableUpdatedAt": "2024-11-23T18:58:12.354601",
+        "isFrozen": false,
+        "jewellerIds": [
+          95
+        ],
+        "weightInit": 377,
+        "weightJeweller": 377,
+        "weightSpare": 0,
+        "weightUpdate": 420,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 0,
+        "weightRemainingStone": 0,
+        "weightComplement": 0,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": -43,
+        "lossPercent": -11.41,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 4,
+        "createdByProfile": {
+          "firstname": "unknown"
+        },
+        "updatedByProfile": {
+          "firstname": "unknown"
+        }
+      },
+      {
+        "id": 10805,
+        "entryNumber": "ENT2410740",
+        "remark": null,
+        "categoryId": 2,
+        "photoUrls": "2024/jewelry/jewelry1732337274926.jpg",
+        "materials": [
+          {
+            "netLevel": 70,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": null,
+        "netLevel": null,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 39,
+        "createdAt": "2024-11-23T11:48:04.240374",
+        "updatedAt": "2024-11-25T12:18:58.471987",
+        "updatedBy": 39,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 4,
+        "totalProgress": 4,
+        "progressUpdatedAt": "2024-11-25T12:18:58.471987",
+        "closableUpdatedAt": "2024-11-25T12:18:58.471987",
+        "isFrozen": false,
+        "jewellerIds": [
+          125
+        ],
+        "weightInit": 952,
+        "weightJeweller": 952,
+        "weightSpare": 0,
+        "weightUpdate": 1018,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 0,
+        "weightRemainingStone": 0,
+        "weightComplement": 0,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": -66,
+        "lossPercent": -6.93,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 5,
+        "createdByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        },
+        "updatedByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        }
+      },
+      {
+        "id": 10803,
+        "entryNumber": "ENT2410738",
+        "remark": null,
+        "categoryId": 1,
+        "photoUrls": "2024/jewelry/jewelry1732335931713.jpg;2024/jewelry/jewelry1732335932115.jpg;2024/jewelry/jewelry1732335932118.jpg;2024/jewelry/jewelry1732335932141.jpg;2024/jewelry/jewelry1732335932151.jpg;2024/jewelry/jewelry1732335932152.jpg",
+        "materials": [
+          {
+            "netLevel": 65,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": null,
+        "netLevel": null,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 10,
+        "createdAt": "2024-11-23T11:25:33.669583",
+        "updatedAt": "2024-11-25T14:19:59.357952",
+        "updatedBy": 10,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 6,
+        "totalProgress": 6,
+        "progressUpdatedAt": "2024-11-25T14:19:59.357952",
+        "closableUpdatedAt": "2024-11-25T14:19:59.357952",
+        "isFrozen": false,
+        "jewellerIds": [
+          83,
+          127,
+          141,
+          264
+        ],
+        "weightInit": 695,
+        "weightJeweller": 695,
+        "weightSpare": 0,
+        "weightUpdate": 712,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 18.16,
+        "weightRemainingStone": 0,
+        "weightComplement": 0,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": 1.16,
+        "lossPercent": 0.17,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 6,
+        "createdByProfile": {
+          "firstname": "unknown"
+        },
+        "updatedByProfile": {
+          "firstname": "unknown"
+        }
+      },
+      {
+        "id": 10801,
+        "entryNumber": "ENT2410736",
+        "remark": null,
+        "categoryId": 1,
+        "photoUrls": "2024/jewelry/jewelry1732334899292.jpg;2024/jewelry/jewelry1732334899420.jpg;2024/jewelry/jewelry1732334899802.jpg;2024/jewelry/jewelry1732334899802.jpg;2024/jewelry/jewelry1732334899944.jpg",
+        "materials": [
+          {
+            "netLevel": 45,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": null,
+        "netLevel": null,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 10,
+        "createdAt": "2024-11-23T11:08:23.709019",
+        "updatedAt": "2024-11-25T14:14:51.22154",
+        "updatedBy": 10,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 4,
+        "totalProgress": 4,
+        "progressUpdatedAt": "2024-11-25T14:14:51.22154",
+        "closableUpdatedAt": "2024-11-25T14:14:51.22154",
+        "isFrozen": false,
+        "jewellerIds": [
+          127,
+          264,
+          396
+        ],
+        "weightInit": 301,
+        "weightJeweller": 301,
+        "weightSpare": 0,
+        "weightUpdate": 312,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 15.69,
+        "weightRemainingStone": 0,
+        "weightComplement": 0,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": 4.69,
+        "lossPercent": 1.56,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 7,
+        "createdByProfile": {
+          "firstname": "unknown"
+        },
+        "updatedByProfile": {
+          "firstname": "unknown"
+        }
+      },
+      {
+        "id": 10800,
+        "entryNumber": "ENT2410735",
+        "remark": null,
+        "categoryId": 5,
+        "photoUrls": ";",
+        "materials": [
+          {
+            "netLevel": 60,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": null,
+        "netLevel": null,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 39,
+        "createdAt": "2024-11-23T10:35:38.964118",
+        "updatedAt": "2024-11-23T10:41:40.196121",
+        "updatedBy": 39,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 1,
+        "totalProgress": 1,
+        "progressUpdatedAt": "2024-11-23T10:41:40.196121",
+        "closableUpdatedAt": "2024-11-23T10:41:40.196121",
+        "isFrozen": false,
+        "jewellerIds": null,
+        "weightInit": 222,
+        "weightJeweller": 222,
+        "weightSpare": 0,
+        "weightUpdate": 219,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 0,
+        "weightRemainingStone": 0,
+        "weightComplement": 0,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": 3,
+        "lossPercent": 1.35,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 8,
+        "createdByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        },
+        "updatedByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        }
+      },
+      {
+        "id": 10753,
+        "entryNumber": "ENT2410688",
+        "remark": null,
+        "categoryId": 10,
+        "photoUrls": "",
+        "materials": [
+          {
+            "netLevel": 70,
+            "materialCode": "KW"
+          }
+        ],
+        "materialCode": "KW",
+        "netLevel": 70,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 39,
+        "createdAt": "2024-11-22T19:44:10.092229",
+        "updatedAt": "2024-11-23T18:24:52.033605",
+        "updatedBy": 39,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 2,
+        "totalProgress": 2,
+        "progressUpdatedAt": "2024-11-23T18:24:52.033605",
+        "closableUpdatedAt": "2024-11-23T18:24:52.033605",
+        "isFrozen": false,
+        "jewellerIds": [
+          76
+        ],
+        "weightInit": 875,
+        "weightJeweller": 875,
+        "weightSpare": 0,
+        "weightUpdate": 861,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 0,
+        "weightRemainingStone": 0,
+        "weightComplement": 0,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": 14,
+        "lossPercent": 1.6,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 9,
+        "createdByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        },
+        "updatedByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        }
+      },
+      {
+        "id": 10751,
+        "entryNumber": "ENT2410686",
+        "remark": null,
+        "categoryId": 10,
+        "photoUrls": "",
+        "materials": [
+          {
+            "netLevel": 35,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": "K",
+        "netLevel": 35,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 39,
+        "createdAt": "2024-11-22T19:25:38.517454",
+        "updatedAt": "2024-11-25T16:06:29.877489",
+        "updatedBy": 39,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 4,
+        "totalProgress": 4,
+        "progressUpdatedAt": "2024-11-25T16:06:29.877489",
+        "closableUpdatedAt": "2024-11-25T16:06:29.877489",
+        "isFrozen": false,
+        "jewellerIds": [
+          76
+        ],
+        "weightInit": 513,
+        "weightJeweller": 513,
+        "weightSpare": 0,
+        "weightUpdate": 497,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 0,
+        "weightRemainingStone": 0,
+        "weightComplement": 0,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": 16,
+        "lossPercent": 3.12,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 10,
+        "createdByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        },
+        "updatedByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        }
+      },
+      {
+        "id": 10750,
+        "entryNumber": "ENT2410685",
+        "remark": null,
+        "categoryId": 10,
+        "photoUrls": "",
+        "materials": [
+          {
+            "netLevel": 45,
+            "materialCode": "K"
+          },
+          {
+            "netLevel": 50,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": "K",
+        "netLevel": 50,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 39,
+        "createdAt": "2024-11-22T19:19:44.615085",
+        "updatedAt": "2024-11-23T10:31:28.256832",
+        "updatedBy": 39,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 9,
+        "totalProgress": 9,
+        "progressUpdatedAt": "2024-11-23T10:31:28.256832",
+        "closableUpdatedAt": "2024-11-23T10:31:28.256832",
+        "isFrozen": false,
+        "jewellerIds": [
+          76
+        ],
+        "weightInit": 1935,
+        "weightJeweller": 1935,
+        "weightSpare": 0,
+        "weightUpdate": 1836,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 0,
+        "weightRemainingStone": 0,
+        "weightComplement": 0,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": 99,
+        "lossPercent": 5.12,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 11,
+        "createdByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        },
+        "updatedByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        }
+      },
+      {
+        "id": 10695,
+        "entryNumber": "ENT2410630",
+        "remark": null,
+        "categoryId": 2,
+        "photoUrls": "2024/jewelry/jewelry1732268543306.jpg",
+        "materials": [
+          {
+            "netLevel": 45,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": null,
+        "netLevel": null,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 39,
+        "createdAt": "2024-11-22T16:42:26.624223",
+        "updatedAt": "2024-11-23T21:24:42.493806",
+        "updatedBy": 39,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 11,
+        "totalProgress": 11,
+        "progressUpdatedAt": "2024-11-23T21:24:42.493806",
+        "closableUpdatedAt": "2024-11-23T21:24:42.493806",
+        "isFrozen": false,
+        "jewellerIds": [
+          116
+        ],
+        "weightInit": 3146,
+        "weightJeweller": 3146,
+        "weightSpare": 0,
+        "weightUpdate": 2893,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 0,
+        "weightRemainingStone": 0,
+        "weightComplement": 0,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": 253,
+        "lossPercent": 8.04,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 12,
+        "createdByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        },
+        "updatedByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        }
+      },
+      {
+        "id": 10686,
+        "entryNumber": "ENT2410621",
+        "remark": null,
+        "categoryId": 10,
+        "photoUrls": "",
+        "materials": [
+          {
+            "netLevel": 45,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": "K",
+        "netLevel": 45,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 39,
+        "createdAt": "2024-11-22T15:05:37.875848",
+        "updatedAt": "2024-11-25T15:09:27.116931",
+        "updatedBy": 39,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 7,
+        "totalProgress": 7,
+        "progressUpdatedAt": "2024-11-25T15:09:27.116931",
+        "closableUpdatedAt": "2024-11-25T15:09:27.116931",
+        "isFrozen": false,
+        "jewellerIds": [
+          76
+        ],
+        "weightInit": 3016,
+        "weightJeweller": 3016,
+        "weightSpare": 0,
+        "weightUpdate": 2863,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 0,
+        "weightRemainingStone": 0,
+        "weightComplement": 0,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": 153,
+        "lossPercent": 5.07,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 13,
+        "createdByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        },
+        "updatedByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        }
+      },
+      {
+        "id": 10680,
+        "entryNumber": "ENT2410615",
+        "remark": null,
+        "categoryId": 2,
+        "photoUrls": "2024/jewelry/jewelry1732248015084.jpg",
+        "materials": [
+          {
+            "netLevel": 70,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": null,
+        "netLevel": null,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 39,
+        "createdAt": "2024-11-22T11:00:16.146651",
+        "updatedAt": "2024-11-25T16:41:24.203716",
+        "updatedBy": 39,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 1,
+        "totalProgress": 1,
+        "progressUpdatedAt": "2024-11-25T16:41:24.203716",
+        "closableUpdatedAt": "2024-11-25T16:41:24.203716",
+        "isFrozen": false,
+        "jewellerIds": [
+          118
+        ],
+        "weightInit": 2038,
+        "weightJeweller": 1788,
+        "weightSpare": 250,
+        "weightUpdate": 1791,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 0,
+        "weightRemainingStone": 0,
+        "weightComplement": 250,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": -3,
+        "lossPercent": -0.17,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 14,
+        "createdByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        },
+        "updatedByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        }
+      },
+      {
+        "id": 10678,
+        "entryNumber": "ENT2410613",
+        "remark": null,
+        "categoryId": 1,
+        "photoUrls": "2024/jewelry/jewelry1732246766228.jpg;2024/jewelry/jewelry1732246766770.jpg;2024/jewelry/jewelry1732246766780.jpg",
+        "materials": [
+          {
+            "netLevel": 45,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": null,
+        "netLevel": null,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 10,
+        "createdAt": "2024-11-22T10:39:28.363995",
+        "updatedAt": "2024-11-25T14:11:15.984887",
+        "updatedBy": 10,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 3,
+        "totalProgress": 3,
+        "progressUpdatedAt": "2024-11-25T14:11:15.984887",
+        "closableUpdatedAt": "2024-11-25T14:11:15.984887",
+        "isFrozen": false,
+        "jewellerIds": [
+          136,
+          141
+        ],
+        "weightInit": 906,
+        "weightJeweller": 906,
+        "weightSpare": 0,
+        "weightUpdate": 941,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 76.869995,
+        "weightRemainingStone": 0,
+        "weightComplement": 0,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": 41.87,
+        "lossPercent": 4.62,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 15,
+        "createdByProfile": {
+          "firstname": "unknown"
+        },
+        "updatedByProfile": {
+          "firstname": "unknown"
+        }
+      },
+      {
+        "id": 10674,
+        "entryNumber": "ENT2410609",
+        "remark": null,
+        "categoryId": 2,
+        "photoUrls": "2024/jewelry/jewelry1732209023503.jpg",
+        "materials": [
+          {
+            "netLevel": 45,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": null,
+        "netLevel": null,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 39,
+        "createdAt": "2024-11-22T00:10:24.810414",
+        "updatedAt": "2024-11-23T21:34:49.435181",
+        "updatedBy": 39,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 2,
+        "totalProgress": 2,
+        "progressUpdatedAt": "2024-11-23T21:34:49.435181",
+        "closableUpdatedAt": "2024-11-23T21:34:49.435181",
+        "isFrozen": false,
+        "jewellerIds": [
+          135
+        ],
+        "weightInit": 1075,
+        "weightJeweller": 1075,
+        "weightSpare": 0,
+        "weightUpdate": 846,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 0,
+        "weightRemainingStone": 0,
+        "weightComplement": 0,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": 229,
+        "lossPercent": 21.3,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 16,
+        "createdByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        },
+        "updatedByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        }
+      },
+      {
+        "id": 10623,
+        "entryNumber": "ENT2410564",
+        "remark": null,
+        "categoryId": 10,
+        "photoUrls": "",
+        "materials": [
+          {
+            "netLevel": 60,
+            "materialCode": "K"
+          },
+          {
+            "netLevel": 65,
+            "materialCode": "K"
+          },
+          {
+            "netLevel": 70,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": "K",
+        "netLevel": 65,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 39,
+        "createdAt": "2024-11-21T16:11:35.795806",
+        "updatedAt": "2024-11-21T22:54:42.166873",
+        "updatedBy": 39,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 4,
+        "totalProgress": 4,
+        "progressUpdatedAt": "2024-11-21T22:54:42.166873",
+        "closableUpdatedAt": "2024-11-21T22:54:42.166873",
+        "isFrozen": false,
+        "jewellerIds": [
+          76
+        ],
+        "weightInit": 1655,
+        "weightJeweller": 1655,
+        "weightSpare": 0,
+        "weightUpdate": 1608,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 0,
+        "weightRemainingStone": 0,
+        "weightComplement": 0,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": 47,
+        "lossPercent": 2.84,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 17,
+        "createdByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        },
+        "updatedByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        }
+      },
+      {
+        "id": 10619,
+        "entryNumber": "ENT2410560",
+        "remark": null,
+        "categoryId": 10,
+        "photoUrls": "",
+        "materials": [
+          {
+            "netLevel": 60,
+            "materialCode": "K"
+          },
+          {
+            "netLevel": 70,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": "K",
+        "netLevel": 70,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 39,
+        "createdAt": "2024-11-21T15:21:26.011002",
+        "updatedAt": "2024-11-21T22:54:12.783813",
+        "updatedBy": 39,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 6,
+        "totalProgress": 6,
+        "progressUpdatedAt": "2024-11-21T22:54:12.783813",
+        "closableUpdatedAt": "2024-11-21T22:54:12.783813",
+        "isFrozen": false,
+        "jewellerIds": [
+          76
+        ],
+        "weightInit": 791,
+        "weightJeweller": 791,
+        "weightSpare": 0,
+        "weightUpdate": 763,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 0,
+        "weightRemainingStone": 0,
+        "weightComplement": 0,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": 28,
+        "lossPercent": 3.54,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 18,
+        "createdByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        },
+        "updatedByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        }
+      },
+      {
+        "id": 10580,
+        "entryNumber": "ENT2410521",
+        "remark": null,
+        "categoryId": 2,
+        "photoUrls": "2024/jewelry/jewelry1732162506833.jpg",
+        "materials": [
+          {
+            "netLevel": 70,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": null,
+        "netLevel": null,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 39,
+        "createdAt": "2024-11-21T11:15:13.156067",
+        "updatedAt": "2024-11-25T12:31:53.728583",
+        "updatedBy": 39,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 7,
+        "totalProgress": 7,
+        "progressUpdatedAt": "2024-11-25T12:31:53.728583",
+        "closableUpdatedAt": "2024-11-25T12:31:53.728583",
+        "isFrozen": false,
+        "jewellerIds": [
+          115
+        ],
+        "weightInit": 1256,
+        "weightJeweller": 1256,
+        "weightSpare": 0,
+        "weightUpdate": 1194,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 0,
+        "weightRemainingStone": 0,
+        "weightComplement": 0,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": 62,
+        "lossPercent": 4.94,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 19,
+        "createdByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        },
+        "updatedByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        }
+      },
+      {
+        "id": 10563,
+        "entryNumber": "ENT2410504",
+        "remark": null,
+        "categoryId": 2,
+        "photoUrls": "2024/jewelry/jewelry1732118912917.jpg",
+        "materials": [
+          {
+            "netLevel": 70,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": null,
+        "netLevel": null,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 39,
+        "createdAt": "2024-11-20T23:08:37.46419",
+        "updatedAt": "2024-11-20T23:13:07.375987",
+        "updatedBy": 39,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 1,
+        "totalProgress": 1,
+        "progressUpdatedAt": "2024-11-20T23:13:07.375987",
+        "closableUpdatedAt": "2024-11-20T23:13:07.375987",
+        "isFrozen": false,
+        "jewellerIds": [
+          114
+        ],
+        "weightInit": 186,
+        "weightJeweller": 186,
+        "weightSpare": 0,
+        "weightUpdate": 170,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 0,
+        "weightRemainingStone": 0,
+        "weightComplement": 0,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": 16,
+        "lossPercent": 8.6,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 20,
+        "createdByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        },
+        "updatedByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        }
+      },
+      {
+        "id": 10500,
+        "entryNumber": "ENT2410441",
+        "remark": null,
+        "categoryId": 2,
+        "photoUrls": "2024/jewelry/jewelry1732083548964.jpg",
+        "materials": [
+          {
+            "netLevel": 60,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": null,
+        "netLevel": null,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 39,
+        "createdAt": "2024-11-20T13:19:10.12922",
+        "updatedAt": "2024-11-20T22:18:14.739735",
+        "updatedBy": 39,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 2,
+        "totalProgress": 2,
+        "progressUpdatedAt": "2024-11-20T22:18:14.739735",
+        "closableUpdatedAt": "2024-11-20T22:18:14.739735",
+        "isFrozen": false,
+        "jewellerIds": [
+          134
+        ],
+        "weightInit": 210,
+        "weightJeweller": 210,
+        "weightSpare": 0,
+        "weightUpdate": 157,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 0,
+        "weightRemainingStone": 0,
+        "weightComplement": 0,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": 53,
+        "lossPercent": 25.24,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 21,
+        "createdByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        },
+        "updatedByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        }
+      },
+      {
+        "id": 10461,
+        "entryNumber": "ENT2410402",
+        "remark": null,
+        "categoryId": 2,
+        "photoUrls": "2024/jewelry/jewelry1732032122854.jpg",
+        "materials": [
+          {
+            "netLevel": 65,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": null,
+        "netLevel": null,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 39,
+        "createdAt": "2024-11-19T23:02:10.377821",
+        "updatedAt": "2024-11-25T12:33:47.653507",
+        "updatedBy": 39,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 1,
+        "totalProgress": 1,
+        "progressUpdatedAt": "2024-11-25T12:33:47.653507",
+        "closableUpdatedAt": "2024-11-25T12:33:47.653507",
+        "isFrozen": false,
+        "jewellerIds": [
+          169
+        ],
+        "weightInit": 2036,
+        "weightJeweller": 1982,
+        "weightSpare": 54,
+        "weightUpdate": 1773,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 0,
+        "weightRemainingStone": 0,
+        "weightComplement": 54,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": 209,
+        "lossPercent": 10.54,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 22,
+        "createdByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        },
+        "updatedByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        }
+      },
+      {
+        "id": 10443,
+        "entryNumber": "ENT2410384",
+        "remark": null,
+        "categoryId": 2,
+        "photoUrls": "2024/jewelry/jewelry1732007507606.jpg",
+        "materials": [
+          {
+            "netLevel": 65,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": null,
+        "netLevel": null,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 39,
+        "createdAt": "2024-11-19T16:12:01.028801",
+        "updatedAt": "2024-11-20T15:24:42.403538",
+        "updatedBy": 39,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 1,
+        "totalProgress": 1,
+        "progressUpdatedAt": "2024-11-20T15:24:42.403538",
+        "closableUpdatedAt": "2024-11-20T15:24:42.403538",
+        "isFrozen": false,
+        "jewellerIds": [
+          129
+        ],
+        "weightInit": 2126,
+        "weightJeweller": 2126,
+        "weightSpare": 0,
+        "weightUpdate": 2010,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 0,
+        "weightRemainingStone": 0,
+        "weightComplement": 0,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": 116,
+        "lossPercent": 5.46,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 23,
+        "createdByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        },
+        "updatedByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        }
+      },
+      {
+        "id": 10385,
+        "entryNumber": "ENT2410326",
+        "remark": null,
+        "categoryId": 2,
+        "photoUrls": "2024/jewelry/jewelry1731946714677.jpg",
+        "materials": [
+          {
+            "netLevel": 50,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": null,
+        "netLevel": null,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 39,
+        "createdAt": "2024-11-18T23:18:36.42206",
+        "updatedAt": "2024-11-23T21:28:06.402207",
+        "updatedBy": 39,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 1,
+        "totalProgress": 1,
+        "progressUpdatedAt": "2024-11-23T21:28:06.402207",
+        "closableUpdatedAt": "2024-11-23T21:28:06.402207",
+        "isFrozen": false,
+        "jewellerIds": [
+          122
+        ],
+        "weightInit": 5702,
+        "weightJeweller": 5404,
+        "weightSpare": 298,
+        "weightUpdate": 3924,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 0,
+        "weightRemainingStone": 0,
+        "weightComplement": 298,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": 1480,
+        "lossPercent": 27.39,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 24,
+        "createdByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        },
+        "updatedByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        }
+      },
+      {
+        "id": 10383,
+        "entryNumber": "ENT2410324",
+        "remark": null,
+        "categoryId": 2,
+        "photoUrls": "2024/jewelry/jewelry1731938911107.jpg;2024/jewelry/jewelry1731938911297.jpg",
+        "materials": [
+          {
+            "netLevel": 60,
+            "materialCode": "K"
+          }
+        ],
+        "materialCode": null,
+        "netLevel": null,
+        "reference": null,
+        "parentId": null,
+        "createdBy": 39,
+        "createdAt": "2024-11-18T21:08:32.600717",
+        "updatedAt": "2024-11-20T21:14:21.385532",
+        "updatedBy": 39,
+        "isDeleted": false,
+        "status": "closable",
+        "isDeletable": false,
+        "isClosable": true,
+        "isClosed": false,
+        "totalCount": 1,
+        "totalProgress": 1,
+        "progressUpdatedAt": "2024-11-20T21:14:21.385532",
+        "closableUpdatedAt": "2024-11-20T21:14:21.385532",
+        "isFrozen": false,
+        "jewellerIds": [
+          124
+        ],
+        "weightInit": 4199,
+        "weightJeweller": 2941,
+        "weightSpare": 1258,
+        "weightUpdate": 2508,
+        "weightAddedMaterial": 0,
+        "weightRemainingMaterial": 0,
+        "weightAddedStone": 0,
+        "weightRemainingStone": 0,
+        "weightComplement": 0,
+        "weightRemainingMaterialAudit": 0,
+        "weightLoss": 433,
+        "lossPercent": 14.72,
+        "remainingAuditPercent": 0,
+        "lossRemainingAuditPercent": null,
+        "index": 25,
+        "createdByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        },
+        "updatedByProfile": {
+          "dob": "2020-09-15",
+          "sex": "F",
+          "phones": [
+            "16505179"
+          ],
+          "lastname": "Sorng-dev",
+          "firstname": "leng",
+          "avatarUrl": null,
+          "coverbackground": "testjw1704181199623.jpg"
+        }
+      }
+    ],
+    "pagination": {
+      "totalRecord": 96,
+      "totalPage": 4,
+      "limit": 25,
+      "page": 1,
+      "orderBy": "created_at",
+      "orderDir": "desc"
+    },
+    "summary": {
+      "totalCount": 693,
+      "totalOutEntry": 603,
+      "totalInEntry": 90
+    }
+  }
+}
