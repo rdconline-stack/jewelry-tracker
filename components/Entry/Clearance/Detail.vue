@@ -8,7 +8,7 @@ const prop = defineProps<{
 	id: number
 }>();
 const emit = defineEmits<{
-	(e: 'close');
+	(e: 'close'): void;
 }>()
 const {
 	data,
@@ -27,7 +27,7 @@ const print = () => {
 
 <template>
 	<v-card>
-		<v-card-text class="pa-2 overflow-y-auto">
+		<v-card-text class="pa-2 overflow-y-auto text-body-2">
 			<div id="paperClosesDetail">
 				<div
 					v-if="status === 'success' && data"
@@ -100,7 +100,14 @@ const print = () => {
 							class="text-center"
 						>{{ index + 1 }}.
 						</td>
-						<td>{{ item.entryNumber }}</td>
+						<td>
+							<div>{{ item.entryNumber }}</div>
+							<div class="text-caption font-weight-bold">
+								<div class="text-caption font-weight-bold">
+									{{ useDateFormat(item.closableUpdatedAt, 'DD/MM/YY').value }}
+								</div>
+							</div>
+						</td>
 						<td>
 							<LogicEntryCategory
 								:id="item.entryCategoryId"
