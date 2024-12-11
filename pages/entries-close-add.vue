@@ -8,7 +8,7 @@ import {EntryClearancePreview} from "#components";
 const {back} = useRouter();
 
 const categories = computed(() => {
-	const cats = useState('entryCategories')
+	const cats = useState('entryCategories');
 	return cats.value ? cats.value : [];
 })
 
@@ -44,7 +44,7 @@ const headers = ref<Header[]>([
 		title: $t('category'),
 		key: 'categoryId',
 		sortable: false,
-		width: 200,
+		width: 180,
 	},
 	{
 		title: $t('entryNumber'),
@@ -111,8 +111,8 @@ const headers = ref<Header[]>([
 		align: 'end'
 	},
 	{
-		title: $t('updatedAt'),
-		sortable: false,
+		title: $t('acceptedAt'),
+		sortable: true,
 		align: 'center',
 		key: 'closableUpdatedAt'
 	}
