@@ -96,7 +96,7 @@ const print = () => {
 									</th>
 								</tr>
 								<template v-for="item in data?.records">
-									<tr>
+									<tr :class="item.status=== 'finished' ? 'bg-green-lighten-5' : ''">
 										<td
 											class="text-center"
 											width="30"
@@ -117,20 +117,21 @@ const print = () => {
 											<div class="d-flex flex-row align-center text-caption">
 												<v-sheet
 													width="80"
-													class="d-flex flex-column"
+													class="d-flex flex-column bg-transparent"
 												>
 													<div class="font-weight-bold">{{
 															useDateFormat(item.createdAt, 'DD/MM HH:mm ').value
 														}}
 													</div>
-													<div>{{
+													<div v-if="item.status==='finished'">{{
 															useDateFormat(item.updatedAt, 'DD/MM HH:mm').value
 														}}
 													</div>
 												</v-sheet>
 												<v-sheet
 													width="45"
-													class="font-weight-bold"
+													class="font-weight-bold bg-transparent"
+													v-if="item.status==='finished'"
 												>{{
 														calculateDuration(new Date(item.createdAt), new Date(item.updatedAt)).displayDate.value
 													}}
@@ -141,36 +142,44 @@ const print = () => {
 											width="70"
 											class="text-end pr-1"
 										>
-											<div>{{ formatNumber(item.weightJeweller) }}</div>
-											<div class="font-weight-bold text-body-2">
+											<div>
 												{{
 													formatNumber(item.weightJeweller / 26.666, 'standard', 3)
 												}}g
 											</div>
+											<div class="font-weight-bold text-body-2">{{
+													formatNumber(item.weightJeweller)
+												}}
+											</div>
 										</td>
 										<td
 											width="70"
 											class="text-end pr-1"
 										>
-											<div>{{ formatNumber(item.weightUpdate) }}</div>
-											<div class="font-weight-bold text-body-2">
+											<div>
 												{{
 													formatNumber(item.weightUpdate / 26.666, 'standard', 3)
 												}}g
 											</div>
+											<div class="font-weight-bold text-body-2">{{
+													formatNumber(item.weightUpdate)
+												}}
+											</div>
 										</td>
 										<td
 											width="70"
 											class="text-end pr-1"
 										>
-											<div><span v-if="item.weightUpdate-item.weightJeweller > 0">លើស</span> {{
-													formatNumber(Math.abs(item.weightUpdate - item.weightJeweller))
-												}}
-											</div>
-											<div class="font-weight-bold text-body-2">
+											<div><span v-if="item.weightUpdate-item.weightJeweller > 0">លើស</span>
 												{{
 													formatNumber((Math.abs(item.weightUpdate - item.weightJeweller)) / 26.666, 'standard', 3)
 												}}g
+											
+											</div>
+											<div class="font-weight-bold text-body-2">
+												{{
+													formatNumber(Math.abs(item.weightUpdate - item.weightJeweller))
+												}}
 											</div>
 										</td>
 									</tr>
@@ -179,20 +188,26 @@ const print = () => {
 								<tr>
 									<td colspan="3">សរុប</td>
 									<td class="text-end pr-1">
-										<div>{{ formatNumber(data?.summary.weightJeweller) }}</div>
-										<div class="font-weight-bold text-body-2">
+										<div>
 											{{
 												formatNumber(data?.summary.weightJeweller / 26.666, 'standard', 3)
 											}}g
 										</div>
+										<div class="font-weight-bold text-body-2">{{
+												formatNumber(data?.summary.weightJeweller)
+											}}
+										</div>
 									</td>
 									<td class="text-end pr-1">
 										
-										<div>{{ formatNumber(data?.summary.weightUpdate) }}</div>
-										<div class="font-weight-bold text-body-2">
+										<div>
 											{{
 												formatNumber(data?.summary.weightUpdate / 26.666, 'standard', 3)
 											}}g
+										</div>
+										<div class="font-weight-bold text-body-2">{{
+												formatNumber(data?.summary.weightUpdate)
+											}}
 										</div>
 									</td>
 									<td
@@ -201,13 +216,14 @@ const print = () => {
 									>
 										<div><span v-if="data?.summary.weightUpdate-data?.summary.weightJeweller > 0">លើស</span>
 											{{
-												formatNumber(Math.abs(data?.summary.weightUpdate - data?.summary.weightJeweller))
-											}}
+												formatNumber((Math.abs(data?.summary.weightUpdate - data?.summary.weightJeweller)) / 26.666, 'standard', 3)
+											}}g
 										</div>
 										<div class="font-weight-bold text-body-2">
 											{{
-												formatNumber((Math.abs(data?.summary.weightUpdate - data?.summary.weightJeweller)) / 26.666, 'standard', 3)
-											}}g
+												formatNumber(Math.abs(data?.summary.weightUpdate - data?.summary.weightJeweller))
+											}}
+										
 										</div>
 									</td>
 								</tr>
@@ -250,6 +266,7 @@ th, td {
 	
 	
 }
+
 
 tr {
 	@media print {
