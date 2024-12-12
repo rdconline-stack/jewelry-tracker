@@ -5,6 +5,7 @@
 
 import {useDateFormat} from "@vueuse/core";
 import {calculateDuration} from "~/types/util";
+import {useDate} from "vuetify";
 
 const prop = defineProps<{
 	filter: any,
@@ -49,8 +50,8 @@ const print = () => {
 					<div class="d-flex flex-row align-center text-body-2">
 						<v-icon icon="mdi-calendar-end"/>
 						:
-						<span>{{ useDateFormat(filter.startDate, 'DD/MM/YYYY').value }}-</span>
-						<span>{{ useDateFormat(filter.endDate, 'DD/MM/YYYY').value }}</span>
+						<span>{{ useDate().format(filter.startDate, 'fullDateWithWeekday') }}-</span>
+						<span>{{ useDate().format(filter.endDate, 'fullDateWithWeekday') }}</span>
 						,
 						<v-checkbox
 							readonly
@@ -68,7 +69,6 @@ const print = () => {
 							<table
 								class="w-100"
 							>
-								<thead>
 								<tr>
 									<th>Nº</th>
 									<th>ពត៏មានគ្រឿង</th>
@@ -95,7 +95,6 @@ const print = () => {
 										/>
 									</th>
 								</tr>
-								</thead>
 								<template v-for="item in data?.records">
 									<tr>
 										<td
@@ -176,7 +175,7 @@ const print = () => {
 										</td>
 									</tr>
 								</template>
-								<tfoot>
+								
 								<tr>
 									<td colspan="3">សរុប</td>
 									<td class="text-end pr-1">
@@ -212,7 +211,6 @@ const print = () => {
 										</div>
 									</td>
 								</tr>
-								</tfoot>
 							</table>
 						</div>
 						<!--</editor-fold>-->
