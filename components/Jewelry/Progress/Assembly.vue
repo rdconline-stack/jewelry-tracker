@@ -2,28 +2,68 @@
 	setup
 	lang="ts"
 >
-defineProps<{
+const prop = defineProps<{
 	item: any;
 }>();
 const emit = defineEmits<{
 	(e: 'close'): void
-}>()
+}>();
+const closeDialog = () => {
+	emit('close')
+};
+const currentId = ref<number>()
+const updateJewelryId = (id: number) => {
+	currentId.value = id
+};
+onMounted(() => {
+	currentId.value = prop.item.id
+})
 </script>
 
 <template>
 	<v-card>
 		<v-card-title class="text-body-2">{{ item.code || item.jewelryCode }}</v-card-title>
+		<template v-if="item.complements && item.complements.length > 0">
+			<v-divider/>
+			<div
+				class="pa-1 pb-0"
+			>
+				<v-btn-toggle
+					border
+					divided
+					mandatory
+					density="compact"
+					@update:model-value="updateJewelryId"
+				>
+					<v-btn
+						color="indigo"
+						size="small"
+						class="font-weight-bold"
+						:value="item.id"
+					>{{ item.jewelryCode }}
+					</v-btn>
+					<v-btn
+						color="red"
+						v-for="complement in item.complements"
+						size="small"
+						:value="complement.id"
+					>
+						{{ complement.code }}
+					</v-btn>
+				</v-btn-toggle>
+			</div>
+		</template>
 		<v-card-text class="pa-1">
 			<EntryUtilDetailHistory
-				:jewelry-id="item.id"
+				:jewelry-id="currentId"
 				:height="600"
 				:show-entry="true"
+				:show-filter="true"
 				#default="{progress}"
 			>
 				<dev-only>
 					<v-timeline
 						density="comfortable"
-						
 						align="start"
 						side="end"
 					>
@@ -75,7 +115,7 @@ const emit = defineEmits<{
 			</EntryUtilDetailHistory>
 		</v-card-text>
 		<v-card-actions>
-			<UtilBtnClose @close="emit('close')"/>
+			<UtilBtnClose @close="closeDialog"/>
 		</v-card-actions>
 	</v-card>
 

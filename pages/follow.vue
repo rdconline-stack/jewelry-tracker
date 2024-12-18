@@ -10,6 +10,7 @@ const onlyMe = ref(true);
 const stageMap = useState<any>('StageJewelryMap');
 
 const filter = ref({
+	isComplement: false,
 	createdBy: null,
 	stages: [],
 	groupId: null,
@@ -27,6 +28,9 @@ const {
 const itemsComputed = computed(() => {
 	let items = data.value.records;
 	if (status.value === 'success') {
+		if (filter.value.isComplement == true) {
+			items = items.filter(item => item.complements.length > 0)
+		}
 		if (filter.value.stages && filter.value.stages.length > 0) {
 			items = items.filter(item => filter.value.stages.includes(item.stage))
 		}
@@ -138,6 +142,14 @@ const printable = computed(() => {
 				class="font-weight-bold"
 				v-model="onlyMe"
 				@update:model-value="refresh"
+			></v-checkbox>
+			<v-checkbox
+				color="error"
+				:label="$t('complement')"
+				hide-details
+				class="font-weight-bold"
+				v-model="filter.isComplement"
+				@update:model-value="updateData"
 			></v-checkbox>
 			<v-responsive
 				inline

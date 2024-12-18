@@ -24,7 +24,7 @@ const headers = ref<Header[]>([
 		title: $t('jw') + $t('type'),
 		key: 'categoryId',
 		sortable: false,
-		width: 170,
+		width: 150,
 		
 	},
 	{
@@ -44,7 +44,14 @@ const headers = ref<Header[]>([
 		title: $t('jw') + $t('info'),
 		key: 'jewelry',
 		sortable: false,
-		width: 300
+		width: 200
+	},
+	{
+		title: $t('complement'),
+		key: 'complements',
+		sortable: false,
+		align: 'center',
+		width: 120
 	},
 	{
 		title: $t('deadline'),
@@ -59,13 +66,6 @@ const headers = ref<Header[]>([
 		sortable: false,
 		align: 'start'
 	},
-	// {
-	// 	title: $t('createdAt'),
-	// 	key: 'createdAt',
-	// 	sortable: false,
-	// 	align: 'end',
-	// 	width: 180
-	// },
 	{
 		title: $t('currentWork'),
 		key: 'stage',
@@ -77,12 +77,13 @@ const headers = ref<Header[]>([
 		title: $t('status'),
 		key: 'stageStatus',
 		sortable: false,
+		align: 'center'
 	},
 	{
 		title: $t('updatedAt'),
 		key: 'updatedAt',
 		sortable: true,
-		width: 180
+		width: 190
 	},
 	{
 		title: $t('updatedBy'),
@@ -114,14 +115,12 @@ const timeline = (item: any) => {
 	dialog.value = true
 }
 
-
 </script>
 
 <template>
 	<v-data-table
 		v-model:items-per-page="itemPerPage"
 		v-model:page="currentPage"
-		:items-per-page="25"
 		:headers
 		:items
 		:height="$vuetify.display.height - 184"
@@ -140,7 +139,7 @@ const timeline = (item: any) => {
 			<LogicJewelryCategory
 				v-if="value"
 				:id="value"
-				#default="{title,code}"
+				#default="{title}"
 			>
 				<b>{{ title }}</b>
 			</LogicJewelryCategory>
@@ -190,6 +189,19 @@ const timeline = (item: any) => {
 					}}</b>
 				</div>
 			</div>
+		</template>
+		<template #item.complements="{value}">
+			<v-badge
+				v-if="value.length>0"
+				:content="value.length"
+				color="error"
+			>
+				<v-icon
+					color="indigo"
+					icon="mdi-lock"
+					size="x-large"
+				></v-icon>
+			</v-badge>
 		</template>
 		<template #item.deadline="{value}">
 			<UtilDateView
