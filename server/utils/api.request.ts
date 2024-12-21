@@ -10,7 +10,7 @@ const buildHeader = (event: any, component: string, permission: string) => {
     userId = userId ? decryptAES(userId) : '';
     const config = useRuntimeConfig();
     return {
-        'Authorization': config.gatewayAuth,
+        'Authorization': `Bearer ${cookie.token}`,
         'MerchantKey': config.merchantKey,
         // 'Content-Type': 'application/json',
         'ts': new Date().getTime(),
