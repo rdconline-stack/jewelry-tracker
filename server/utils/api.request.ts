@@ -35,6 +35,7 @@ export default async function requestAPI(event: any, path: string, component: st
         if (query.only_me === 'true') {
             const onlyProp = customParams?.onlyMeProp || 'created_by';
             query[onlyProp] = userId;
+            query.onlyMeProp = onlyProp;
         }
         const options = {
             method: event.node.req.method,
@@ -93,14 +94,9 @@ export const formatError = (e: any) => {
         error: e
     }
 }
-export const getUserActions = async (event: any, userIds: number[]) => {
+
+export const getUserActions = defineCachedFunction(async (event: any) => {
     try {
-        userIds = [...new Set(userIds.filter(ui => ui && Number.isInteger(ui)))];
-        if (userIds.length === 0) {
-            return {
-                data: []
-            }
-        }
         const config = useRuntimeConfig();
         const headers = {
             ...event.node.req.headers,
@@ -108,12 +104,9 @@ export const getUserActions = async (event: any, userIds: number[]) => {
         };
         // @ts-ignore
         const url: string = config.gatewayApi + 'mg/list/user_action';
-        const joins = userIds.join(",");
-        const query = {user_ids: joins};
         const options = {
             method: 'get',
-            headers: headers,
-            params: query
+            headers: headers
         };
         const res: any = await $fetch(
             url,
@@ -124,12 +117,16 @@ export const getUserActions = async (event: any, userIds: number[]) => {
     } catch (e) {
         return formatError(e);
     }
-}
+}, {
+    maxAge: 60,
+    name: 'user_actions',
+    getKey: () => 'default'
+});
 export const setUpUserAction = async (records: any[], event: any) => {
     records = records.filter(rc => rc);
     if (records && records.length) {
-        const userIds = records.map((rc: any) => rc?.createdBy).concat(records.map((rc: any) => rc?.updatedBy));
-        const users = await getUserActions(event, userIds);
+        // const userIds = records.map((rc: any) => rc?.createdBy).concat(records.map((rc: any) => rc?.updatedBy));
+        const users = await getUserActions(event);
         const map: any = {};
         if (users.data && users.data.length) {
             users.data.forEach((u: any) => {
