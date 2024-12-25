@@ -275,7 +275,7 @@ const actions: GroupAction<ListCast>[] = [
 		color: 'warning',
 		devOnly: false,
 		icon: 'mdi-arrow-left-thin-circle-outline',
-		title: $t('returnDebris'),
+		title: $t('edit') + $t('weight'),
 		onChange(item: ListCast) {
 			componentType.value = CastFormDebris;
 			propAndEvent.value = {

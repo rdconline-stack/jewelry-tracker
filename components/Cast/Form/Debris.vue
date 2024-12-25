@@ -17,16 +17,23 @@ const loading = ref(false)
 const submitData = ref<{
 	id: number;
 	photoUrls: string | null;
-	weightDebris: number | null;
-	weightRoot: number | null;
-	weightJewelry: number | null;
+    weightResult: null | number,
+    weightActual: null | number,
+    weightClean: null | number,
+    weightRoot: null | number,
+    weightShake: null | number,
+    weightJewelry: null | number,
 	note: string | null;
 }>({
 	id: prop.item.id,
 	photoUrls: null,
-	weightDebris: null,
-	weightJewelry: null,
-	weightRoot: null,
+    weightResult: null,
+    weightActual: null,
+    weightClean: null,
+    weightRoot: null,
+    weightShake: null,
+    weightJewelry: null,
+    weightDebris: 0,
 	note: null,
 });
 const Ref = ref();
@@ -42,8 +49,11 @@ const submit = async () => {
 onMounted(() => {
 	Ref.value.focus();
 	submitData.value.weightJewelry = prop.item.weightJewelry
-	submitData.value.weightDebris = prop.item.weightDebris
 	submitData.value.weightRoot = prop.item.weightRoot
+	submitData.value.weightResult = prop.item.weightResult
+	submitData.value.weightActual = prop.item.weightActual
+	submitData.value.weightClean = prop.item.weightClean
+	submitData.value.weightShake = prop.item.weightShake
 })
 </script>
 
@@ -74,19 +84,72 @@ onMounted(() => {
 						"
 					/>
 				</div>
-				<v-text-field
-					variant="outlined"
-					:label="$t('weight') + $t('debris')"
-					type="number"
-					hide-spin-buttons
-					ref="Ref"
-					@focusin="$event.target.select()"
-					:rules="[
-						v => !!v || $t('needToFill'),
-						v => v >= 0 || $t('cannotSmallerThan') + '1'
-					]"
-					v-model="submitData.weightDebris"
-				/>
+<!--				<v-text-field-->
+<!--					variant="outlined"-->
+<!--					:label="$t('weight') + $t('debris')"-->
+<!--					type="number"-->
+<!--					hide-spin-buttons-->
+<!--					ref="Ref"-->
+<!--					@focusin="$event.target.select()"-->
+<!--					:rules="[-->
+<!--						v => !!v || $t('needToFill'),-->
+<!--						v => v >= 0 || $t('cannotSmallerThan') + '1'-->
+<!--					]"-->
+<!--					v-model="submitData.weightDebris"-->
+<!--				/>-->
+				<div class="d-flex flex-row ga-2 align-center pb-4">
+					<v-text-field
+						variant="outlined"
+						:label="$t('weight') + $t('root')"
+						type="number"
+						hide-spin-buttons
+                        ref="Ref"
+						@focusin="$event.target.select()"
+						:rules="[
+							v => !!v || $t('needToFill'),
+							v => v >= 0 || $t('cannotSmallerThan') + '1'
+						]"
+						v-model="submitData.weightActual"
+					/>
+					<v-text-field
+						variant="outlined"
+						:label="$t('weight') + $t('jewelry')"
+						type="number"
+						hide-spin-buttons
+						@focusin="$event.target.select()"
+						:rules="[
+							v => !!v || $t('needToFill'),
+							v => v >= 0 || $t('cannotSmallerThan') + '1'
+						]"
+						v-model="submitData.weightResult"
+					/>
+				</div>
+				<div class="d-flex flex-row ga-2 align-center pb-4">
+					<v-text-field
+						variant="outlined"
+						:label="$t('weight') + $t('root')"
+						type="number"
+						hide-spin-buttons
+						@focusin="$event.target.select()"
+						:rules="[
+							v => !!v || $t('needToFill'),
+							v => v >= 0 || $t('cannotSmallerThan') + '1'
+						]"
+						v-model="submitData.weightClean"
+					/>
+					<v-text-field
+						variant="outlined"
+						:label="$t('weight') + $t('jewelry')"
+						type="number"
+						hide-spin-buttons
+						@focusin="$event.target.select()"
+						:rules="[
+							v => !!v || $t('needToFill'),
+							v => v >= 0 || $t('cannotSmallerThan') + '1'
+						]"
+						v-model="submitData.weightShake"
+					/>
+				</div>
 				<div class="d-flex flex-row ga-2 align-center pb-4">
 					<v-text-field
 						variant="outlined"

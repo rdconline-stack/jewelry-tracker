@@ -146,7 +146,7 @@ export const useCast = () => {
         return await useAuthFetch<any>('/api/cast/detail_backward', {body: {id}, method: 'patch'});
     }
     const modifyWeightDebris = async (body: any) => {
-        return await useAuthFetch<any>('/api/cast/modify_weight_debris', {body, method: 'patch'});
+        return await useAuthFetch<any>('/api/cast/modify_weight', {body, method: 'patch'});
     }
     const closableCast = async (body: any) => {
         return await useAuthFetch<any>('/api/cast/close_cast', {body, method: 'patch'});
