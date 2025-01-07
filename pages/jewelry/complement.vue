@@ -3,8 +3,6 @@
 	lang="ts"
 >
 import type {Header, Jewelry, Util, Weight} from '~/types/type';
-import {useDebounceFn} from "@vueuse/core";
-import type {Pagination} from "~/types/pagination";
 
 const filter = ref<any>({
 	status: null,
@@ -14,7 +12,6 @@ const filter = ref<any>({
 })
 type WeightType = Pick<Weight, 'weightInit'>;
 type ItemType = Omit<Jewelry & Util & WeightType, 'jewellerIds' | 'categoryId' | 'isManufacturing'>;
-const loading = ref(false);
 const overlay = ref(false);
 const dialog = ref({
 	value: false,
@@ -42,24 +39,33 @@ const headers = ref<Header[]>([
 		sortable: false,
 	},
 	{
-		title: $t('jewelryInfo'),
-		key: 'jwInfo',
-		align: 'center',
-		sortable: false
+		title: $t('customer'),
+		key: 'customerId',
+		sortable: false,
+		align: 'start',
+		width: 180,
 	},
 	{
-		title: $t('material'),
-		key: 'material',
-		width: 220,
-		align: 'start',
+		title: $t('jewelryInfo') + $t('init'),
+		key: 'parent',
+		align: 'center',
 		sortable: false,
+		width: 280
 	},
 	{
 		title: $t('description'),
 		key: 'description',
-		width: 220,
-		align: 'start',
+		align: 'center',
 		sortable: false,
+		width: 200,
+		fixed: true
+	},
+	{
+		title: $t('complement'),
+		key: 'child',
+		align: 'center',
+		sortable: false,
+		width: 280
 	},
 	{
 		title: $t('cast'),
@@ -91,27 +97,12 @@ const headers = ref<Header[]>([
 		width: 200
 	},
 ])
-const serverItems = ref<ItemType[]>();
-const itemPerPage = ref<number>(10);
-const serverPagination = ref<Partial<Pagination>>()
-const fetchData = async () => {
-	loading.value = true;
-	filter.value.limit = itemPerPage.value;
-	const {records, pagination} = await useJewelry().list(filter.value);
-	serverItems.value = records;
-	serverPagination.value = pagination;
-	loading.value = false;
-}
+const itemPerPage = ref(25);
 
-const handlerPagination = (event: any) => {
-	filter.value = {...filter.value, ...useUtil().handlePageChange(event, filter.value)};
-	fetchData();
+const btnRef = ref()
+const refreshTable = () => {
+	btnRef.value.click()
 }
-const updateItemPerPage = (event: number) => {
-	itemPerPage.value = event;
-	handlerPagination({limit: itemPerPage.value});
-}
-const debounceFetch = useDebounceFn(fetchData, 1200)
 
 const openAction = async (item: ItemType, type: 'merge' | 'delete' | 'removeCast' | 'edit') => {
 	dialog.value.loading = false;
@@ -148,207 +139,274 @@ const removeCast = async () => {
 	});
 	dialog.value.loading = false;
 	if (res) {
-		fetchData();
 		dialog.value.value = false;
 	}
 }
 onMounted(() => {
-	fetchData();
+	btnRef.value.click()
 	useEntryCategory().list();
 	useStaff().list();
 })
-</script >
+</script>
 
-<template >
-	<v-data-table-server
-		v-model:items-per-page="itemPerPage"
-		:headers="headers"
-		:loading="loading"
-		:height="$vuetify.display.height - 184"
-		:items="serverItems"
-		:items-length="serverPagination?.totalRecord || 0"
-		:items-per-page-text="$t('itemsPerPageText')"
-		@update:items-per-page="updateItemPerPage"
-		@update:page="handlerPagination({page: $event})"
-		@update:sortBy="handlerPagination({sortBy: $event})"
-		fixed-header
-		hover
+<template>
+	
+	<UtilTableServer
+		url="/api/jewelry_list"
+		:item-per-page="itemPerPage"
+		:filter
+		#default="{loading, items, pagination, handlerPagination, movePage, currentPage, onFilter}"
 	>
-		<template #top>
-			<div class="pa-3 d-flex flex-row align-center ga-2">
-				<v-sheet width="200">
-					<v-select
-						:label="$t('status')"
-						prepend-inner-icon="mdi-strategy"
-						variant="outlined"
-						density="comfortable"
-						hide-details
-						:items="status"
-						v-model="filter.isFinished"
-						@update:model-value="fetchData"
-					>
+		
+		<v-data-table-server
+			density="comfortable"
+			:headers
+			:loading="loading"
+			:height="$vuetify.display.height - 170"
+			:items
+			:items-length="pagination?.totalRecords || 0"
+			:items-per-page-text="$t('itemsPerPageText')"
+			fixed-header
+			hover
+		>
+			<!--<editor-fold desc="Table Feature">-->
+			<template #top>
+				<div class="pa-3 d-flex flex-row align-center ga-2">
+					<v-sheet width="200">
+						<v-select
+							:label="$t('status')"
+							prepend-inner-icon="mdi-strategy"
+							
+							variant="outlined"
+							density="comfortable"
+							hide-details
+							:items="status"
+							v-model="filter.isFinished"
+							@update:model-value="onFilter(filter)"
+						/>
 					
-					</v-select >
-				</v-sheet >
-				<v-sheet width="250">
-					<v-text-field
-						:label="$t('search')"
-						variant="outlined"
-						density="comfortable"
-						hide-details
-						@update:model-value="debounceFetch"
-						v-model.lazy="filter.search"
-						clearable
-					></v-text-field >
-				</v-sheet >
-				<v-btn
-					:loading="loading"
-					:disabled="loading"
-					@click="fetchData"
-					icon="mdi-magnify"
-				></v-btn >
-			</div >
-			<v-divider ></v-divider >
-		</template >
-		<template #loading>
-			<v-skeleton-loader type="list-item-two-line@2"/>
-		</template >
-		<template #no-data>
-			<UtilEmpty
-				:title="$t('noData')"
-			/>
-		</template >
-		<template #item.castEntryNumber="{item}">
-			<template v-if="item.castStatus">
-				<div class="d-flex ga-2 align-center">
-					<UtilPhotos :src="item.castPhotoUrls"/>
-					<v-sheet width="150">
-						<LogicCastColor
-							:status="item.castStatus"
-							#="{color}"
-						>
-							<v-chip
-								class="font-weight-bold"
-								:color="color"
-							>
-								{{ item.castRemark }}
-							</v-chip >
-						</LogicCastColor >
-						{{ item.castEntryNumber }}
-						<div class="d-flex align-center">
-							<CastUtilStatus
-								:value="item.castStatus"
-								class="d-flex mt-1"
-							/>
-							<v-btn
-								v-if="item.castStatus == 'wax' && useAuthCheck('view_check_casting')"
-								color="error"
-								size="x-small"
-								@click="openAction(item, 'removeCast')"
-								prepend-icon="mdi-close"
-							>{{ $t('remove') }}
-							</v-btn >
-						</div >
-					</v-sheet >
-				</div >
-			</template >
-			<v-chip
-				size="small"
-				class="font-weight-bold"
-				color="warning"
-				:text="$t('noData')"
-				append-icon="mdi-sync-alert"
-				v-else
-			/>
-		</template >
-		<template #item.entryInfo="{ item }">
-			<div
-				class="d-flex flex-column align-baseline ga-1 py-2"
-			>
-				<LogicEntryCategory
-					v-if="item.entryCategoryId"
-					:id="parseInt(item.entryCategoryId)"
-					#="{icon,color,title}"
-				>
-					{{ item.entryNumber }}
-					<v-chip
-						size="small"
-						label
-						variant="tonal"
-						:text="title"
-						:color="color"
-						:prepend-icon="icon"
-					/>
+					</v-sheet>
+					<v-sheet width="250">
+						<v-text-field
+							class="font-weight-bold"
+							placeholder="លេខកូដគ្រឿង....."
+							:label="$t('search')"
+							@keydown.enter="onFilter(filter)"
+							v-model="filter.search"
+							clearable
+							hide-details
+						></v-text-field>
+					</v-sheet>
 					<v-btn
-						v-if="item.castStatus == 'cut'"
-						@click="openAction(item, 'merge')"
-						variant="elevated"
-						size="small"
-						:text="$t('merge')"
-						color="primary"
-						append-icon="mdi-merge"
-						class="font-weight-bold"
-					/>
-				</LogicEntryCategory >
+						:loading
+						:disabled="loading"
+						@click="onFilter(filter)"
+						icon="mdi-magnify"
+					></v-btn>
+					<button
+						ref="btnRef"
+						class="d-none"
+						@click="onFilter(filter)"
+					></button>
+				</div>
+				<v-divider></v-divider>
+			</template>
+			<template #loading>
+				<v-skeleton-loader type="list-item-two-line@2"/>
+			</template>
+			<template #no-data>
+				<UtilEmpty
+					:title="$t('noData')"
+				/>
+			</template>
+			<!--</editor-fold>-->
+			
+			<template #item.customerId="{value}">
+				<LogicCustomer
+					:id="value"
+					#default="{color, group, customerName, phone}"
+				>
+					<div class="d-flex flex-column">
+						<div :class="`text-${color}`">{{ group }}</div>
+						<div class="font-weight-bold">{{ customerName }}</div>
+						<div
+							v-if="phone"
+							class="text-caption"
+						>{{ phone }}
+						</div>
+					</div>
+				</LogicCustomer>
+			</template>
+			<template #item.parent="{item}">
+				<JewelryComplementParent :item/>
+			</template>
+			
+			<template #item.description="{value}">
+				<UtilNoteView
+					:note="value"
+					:width="200"
+					:height="75"
+				/>
+			</template>
+			<template #item.castEntryNumber="{item}">
+				<template v-if="item.castStatus">
+					<div class="d-flex ga-2 align-center">
+						<UtilPhotos :src="item.castPhotoUrls"/>
+						<v-sheet width="150">
+							<LogicCastColor
+								:status="item.castStatus"
+								#="{color}"
+							>
+								<v-chip
+									class="font-weight-bold"
+									:color="color"
+								>
+									{{ item.castRemark }}
+								</v-chip>
+							</LogicCastColor>
+							{{ item.castEntryNumber }}
+							<div class="d-flex align-center">
+								<CastUtilStatus
+									:value="item.castStatus"
+									class="d-flex mt-1"
+								/>
+								<v-btn
+									v-if="item.castStatus == 'wax' && useAuthCheck('view_check_casting')"
+									color="error"
+									size="x-small"
+									@click="openAction(item, 'removeCast')"
+									prepend-icon="mdi-close"
+								>{{ $t('remove') }}
+								</v-btn>
+							</div>
+						</v-sheet>
+					</div>
+				</template>
 				<v-chip
 					size="small"
 					class="font-weight-bold"
 					color="warning"
 					:text="$t('noData')"
-					v-if="!item.entryCategoryId"
 					append-icon="mdi-sync-alert"
+					v-else
 				/>
-			</div >
-		</template >
-		<template #item.jwInfo="{item}">
-			<div class="d-flex justify-center py-1">
-				<UtilJewelryInformation
-					:show-material="false"
-					:elevation="1"
-					:width="320"
-					:item="item"
-					:dialog-image="true"
+			</template>
+			<template #item.entryInfo="{ item }">
+				<div
+					class="d-flex flex-column align-baseline ga-1 py-2"
+				>
+					<LogicEntryCategory
+						v-if="item.entryCategoryId"
+						:id="parseInt(item.entryCategoryId)"
+						#="{icon,color,title}"
+					>
+						{{ item.entryNumber }}
+						<v-chip
+							size="small"
+							label
+							variant="tonal"
+							:text="title"
+							:color="color"
+							:prepend-icon="icon"
+						/>
+						<v-btn
+							v-if="item.castStatus == 'cut'"
+							@click="openAction(item, 'merge')"
+							variant="elevated"
+							size="small"
+							:text="$t('merge')"
+							color="primary"
+							append-icon="mdi-merge"
+							class="font-weight-bold"
+						/>
+					</LogicEntryCategory>
+					<v-chip
+						size="small"
+						class="font-weight-bold"
+						color="warning"
+						:text="$t('noData')"
+						v-if="!item.entryCategoryId"
+						append-icon="mdi-sync-alert"
+					/>
+				</div>
+			</template>
+			<template #item.material="{item}">
+				<UtilMaterialView
+					:code="item.materialCode"
+					:level="item.netLevel"
 				/>
-			</div >
-		</template >
-		<template #item.material="{item}">
-			<UtilMaterialView
-				:code="item.materialCode"
-				:level="item.netLevel"
-			/>
-		</template >
-		<template #item.updatedByProfile="{item}">
-			<UtilCreateUpdateMerge
-				:created-at="item.createdAt"
-				:created-by-profile="item.createdByProfile"
-				:updated-at="item.updatedAt || ''"
-				:updated-by-profile="item.updatedByProfile"
-			/>
-		</template >
-		<template #item.action="{item}">
-			<v-icon
-				v-if="item.isLocked"
-				color="grey"
-			>mdi-lock
-			</v-icon >
-			<v-btn
-				@click="openAction(item, 'delete')"
-				variant="text"
-				:title="$t('delete')"
-				icon="mdi-delete"
-				color="error"
-				class="font-weight-bold"
-				:disabled="item.isLocked"
-			/>
-			<v-btn
-				@click="openAction(item, 'edit')"
-				variant="text"
-				:title="$t('edit')"
-				icon="$edit"
-				class="font-weight-bold"
-			/>
-		</template >
-	</v-data-table-server >
+			</template>
+			<template #item.updatedByProfile="{item}">
+				<UtilCreateUpdateMerge
+					:created-at="item.createdAt"
+					:created-by-profile="item.createdByProfile"
+					:updated-at="item.updatedAt || ''"
+					:updated-by-profile="item.updatedByProfile"
+				/>
+			</template>
+			<template #item.action="{item}">
+				<v-icon
+					v-if="item.isLocked"
+					color="grey"
+				>mdi-lock
+				</v-icon>
+				<v-btn
+					@click="openAction(item, 'delete')"
+					variant="text"
+					:title="$t('delete')"
+					icon="mdi-delete"
+					color="error"
+					class="font-weight-bold"
+					:disabled="item.isLocked"
+				/>
+				<v-btn
+					@click="openAction(item, 'edit')"
+					variant="text"
+					:title="$t('edit')"
+					icon="$edit"
+					class="font-weight-bold"
+				/>
+			</template>
+			<template #bottom>
+				<v-divider/>
+				<div class="d-flex text-body-2 align-center justify-end pa-2 ga-2 py-1">
+					<div>{{ $t('itemsPerPageText') }}:</div>
+					<v-sheet width="95">
+						<v-select
+							v-model="itemPerPage"
+							variant="outlined"
+							density="compact"
+							hide-details
+							:items="[15,25,30,50,100]"
+							@update:model-value="handlerPagination({limit: $event})"
+						/>
+					</v-sheet>
+					<v-btn
+						:disabled="currentPage ===  1"
+						density="comfortable"
+						icon="mdi-arrow-left"
+						variant="tonal"
+						rounded
+						@click="movePage(false)"
+					></v-btn>
+					
+					<div class="mx-2 text-caption">
+						{{ $t('pageNumber') }} {{ pagination?.page }} - {{ pagination?.totalPage }} of
+						{{ pagination?.totalRecord }}
+					</div>
+					
+					<v-btn
+						:disabled="pagination?.page === pagination?.totalPage || pagination?.totalPage === 1"
+						density="comfortable"
+						icon="mdi-arrow-right"
+						variant="tonal"
+						rounded
+						@click="movePage(true)"
+					></v-btn>
+				</div>
+			</template>
+		</v-data-table-server>
+	</UtilTableServer>
 	<v-overlay
 		:model-value="overlay"
 		class="align-center justify-center"
@@ -357,9 +415,9 @@ onMounted(() => {
 			color="primary"
 			size="64"
 			indeterminate
-		></v-progress-circular >
-	</v-overlay >
-	<div >
+		></v-progress-circular>
+	</v-overlay>
+	<div>
 		<v-dialog
 			v-model="dialog.value"
 			persistent
@@ -368,7 +426,6 @@ onMounted(() => {
 			<EntryFormAddComplement
 				v-bind="selectedItem"
 				@close="dialog.value = false"
-				@updated="fetchData"
 				v-if="dialog.type == 'merge'"
 			/>
 			<v-card
@@ -379,13 +436,13 @@ onMounted(() => {
 					lines="one"
 				>
 					<template v-slot:text>
-						{{ $t('remove') }}? {{ selectedItem?.complement?.code }}<br >
-					</template >
+						{{ $t('remove') }}? {{ selectedItem?.complement?.code }}<br>
+					</template>
 					
 					<template v-slot:actions>
 						<v-btn @click="dialog.value = false">
 							{{ $t('cancel') }}
-						</v-btn >
+						</v-btn>
 						
 						<v-btn
 							@click="removeCast"
@@ -393,15 +450,14 @@ onMounted(() => {
 							:disabled="dialog.loading"
 						>
 							{{ $t('confirm') }}
-						</v-btn >
-					</template >
-				</v-banner >
-			</v-card >
+						</v-btn>
+					</template>
+				</v-banner>
+			</v-card>
 			<JewelryFormAdd
 				:edit="selectedItem?.complement"
 				@close="(result) => {
 					if(result) {
-						fetchData();
 					}
 					dialog.value = false;
 				}"
@@ -411,16 +467,15 @@ onMounted(() => {
 				:edit="selectedItem?.complement"
 				@close="(result) => {
 					if(result) {
-						fetchData();
 					}
 					dialog.value = false;
 				}"
 				v-if="dialog.type == 'delete'"
 			/>
-		</v-dialog >
-	</div >
-</template >
+		</v-dialog>
+	</div>
+</template>
 
 <style scoped>
 
-</style >
+</style>
