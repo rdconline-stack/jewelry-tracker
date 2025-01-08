@@ -53,6 +53,13 @@ const headers = ref<Header[]>([
 		width: 280
 	},
 	{
+		title: $t('complement'),
+		key: 'complement',
+		align: 'center',
+		sortable: false,
+		width: 280
+	},
+	{
 		title: $t('description'),
 		key: 'description',
 		align: 'center',
@@ -61,17 +68,11 @@ const headers = ref<Header[]>([
 		fixed: true
 	},
 	{
-		title: $t('complement'),
-		key: 'child',
+		title: $t('complementResource'),
+		key: 'cast',
 		align: 'center',
 		sortable: false,
-		width: 280
-	},
-	{
-		title: $t('cast'),
-		key: 'castEntryNumber',
-		align: 'start',
-		sortable: false,
+		width: 200
 	},
 	{
 		title: $t('entryInfo'),
@@ -81,14 +82,14 @@ const headers = ref<Header[]>([
 		sortable: false,
 		value: (item: ItemType) => item.entryId,
 	},
-	
-	{
-		title: $t('createdBy'),
-		key: 'updatedByProfile',
-		sortable: false,
-		align: 'end',
-		width: 150
-	},
+	//
+	// {
+	// 	title: $t('createdBy'),
+	// 	key: 'updatedByProfile',
+	// 	sortable: false,
+	// 	align: 'end',
+	// 	width: 150
+	// },
 	{
 		title: $t('action'),
 		key: 'action',
@@ -248,48 +249,56 @@ onMounted(() => {
 					:height="75"
 				/>
 			</template>
-			<template #item.castEntryNumber="{item}">
-				<template v-if="item.castStatus">
-					<div class="d-flex ga-2 align-center">
-						<UtilPhotos :src="item.castPhotoUrls"/>
-						<v-sheet width="150">
-							<LogicCastColor
-								:status="item.castStatus"
-								#="{color}"
-							>
-								<v-chip
-									class="font-weight-bold"
-									:color="color"
-								>
-									{{ item.castRemark }}
-								</v-chip>
-							</LogicCastColor>
-							{{ item.castEntryNumber }}
-							<div class="d-flex align-center">
-								<CastUtilStatus
-									:value="item.castStatus"
-									class="d-flex mt-1"
-								/>
-								<v-btn
-									v-if="item.castStatus == 'wax' && useAuthCheck('view_check_casting')"
-									color="error"
-									size="x-small"
-									@click="openAction(item, 'removeCast')"
-									prepend-icon="mdi-close"
-								>{{ $t('remove') }}
-								</v-btn>
-							</div>
-						</v-sheet>
-					</div>
-				</template>
-				<v-chip
-					size="small"
-					class="font-weight-bold"
-					color="warning"
-					:text="$t('noData')"
-					append-icon="mdi-sync-alert"
-					v-else
+			<template #item.complement="{item}">
+				<JewelryComplementChild :item/>
+			</template>
+			
+			<template #item.cast="{item}">
+				<JewelryComplementCast
+					v-if="item.castStatus"
+					:item
 				/>
+				<!--				<template v-if="item.castStatus">-->
+				<!--					<div class="d-flex ga-2 align-center">-->
+				<!--						<UtilPhotos :src="item.castPhotoUrls"/>-->
+				<!--						<v-sheet width="150">-->
+				<!--							<LogicCastColor-->
+				<!--								:status="item.castStatus"-->
+				<!--								#="{color}"-->
+				<!--							>-->
+				<!--								<v-chip-->
+				<!--									class="font-weight-bold"-->
+				<!--									:color="color"-->
+				<!--								>-->
+				<!--									{{ item.castRemark }}-->
+				<!--								</v-chip>-->
+				<!--							</LogicCastColor>-->
+				<!--							{{ item.castEntryNumber }}-->
+				<!--							<div class="d-flex align-center">-->
+				<!--								<CastUtilStatus-->
+				<!--									:value="item.castStatus"-->
+				<!--									class="d-flex mt-1"-->
+				<!--								/>-->
+				<!--								<v-btn-->
+				<!--									v-if="item.castStatus == 'wax' && useAuthCheck('view_check_casting')"-->
+				<!--									color="error"-->
+				<!--									size="x-small"-->
+				<!--									@click="openAction(item, 'removeCast')"-->
+				<!--									prepend-icon="mdi-close"-->
+				<!--								>{{ $t('remove') }}-->
+				<!--								</v-btn>-->
+				<!--							</div>-->
+				<!--						</v-sheet>-->
+				<!--					</div>-->
+				<!--				</template>-->
+				<!--				<v-chip-->
+				<!--					size="small"-->
+				<!--					class="font-weight-bold"-->
+				<!--					color="warning"-->
+				<!--					:text="$t('noData')"-->
+				<!--					append-icon="mdi-sync-alert"-->
+				<!--					v-else-->
+				<!--				/>-->
 			</template>
 			<template #item.entryInfo="{ item }">
 				<div
@@ -330,12 +339,7 @@ onMounted(() => {
 					/>
 				</div>
 			</template>
-			<template #item.material="{item}">
-				<UtilMaterialView
-					:code="item.materialCode"
-					:level="item.netLevel"
-				/>
-			</template>
+			
 			<template #item.updatedByProfile="{item}">
 				<UtilCreateUpdateMerge
 					:created-at="item.createdAt"

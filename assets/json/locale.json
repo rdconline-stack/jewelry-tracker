@@ -1,5 +1,6 @@
 {
   "en": {
+    "complementResource": "complement resource",
     "acceptedAt": "accepted at",
     "closedAt": "closed at",
     "paymentDate": "payment date",
@@ -449,6 +450,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "complementResource": "ប្រភពពុម្ភ",
     "acceptedAt": "ថ្ងៃទទួល",
     "closedAt": "ថ្ងៃបិទ",
     "paymentDate": "កាលបរិច្ឆេទបង់ប្រាក់",
