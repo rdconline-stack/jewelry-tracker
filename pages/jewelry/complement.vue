@@ -13,13 +13,12 @@ const filter = ref<any>({
 type WeightType = Pick<Weight, 'weightInit'>;
 type ItemType = Omit<Jewelry & Util & WeightType, 'jewellerIds' | 'categoryId' | 'isManufacturing'>;
 const overlay = ref(false);
-const dialog = ref({
-	value: false,
-	loading: false,
-	message: '',
-	type: ''
-});
-const selectedItem = ref<{ complement: ItemType, entry: any, parentItem: any }>();
+// const dialog = ref({
+// 	value: false,
+// 	loading: false,
+// 	message: '',
+// 	type: ''
+// });
 const status = ref<any[]>([
 	{
 		title: $t('merged'),
@@ -77,8 +76,8 @@ const headers = ref<Header[]>([
 	{
 		title: $t('entryInfo'),
 		key: 'entryInfo',
-		width: 220,
-		align: 'start',
+		width: 180,
+		align: 'center',
 		sortable: false,
 		value: (item: ItemType) => item.entryId,
 	},
@@ -99,42 +98,42 @@ const headers = ref<Header[]>([
 	},
 ])
 const itemPerPage = ref(25);
+const selectedItem = ref<any>();
+
+const dialog = ref(false)
 
 const btnRef = ref()
-const refreshTable = () => {
-	btnRef.value.click()
-}
 
-const openAction = async (item: ItemType, type: 'merge' | 'delete' | 'removeCast' | 'edit') => {
-	dialog.value.loading = false;
-	dialog.value.message = '';
-	if (type == 'merge') {
-		overlay.value = true;
-		const entry = await useEntry().findById({entryId: item.entryId});
-		const details = await useEntry().detail({entryId: item.entryId});
-		const parentItem = details.find(dt => dt.jewelryCode === item.parentCode);
-		overlay.value = false;
-		selectedItem.value = {
-			complement: item,
-			entry,
-			parentItem
-		};
-	} else {
-		selectedItem.value = {
-			complement: item,
-			entry: null,
-			parentItem: null
-		};
-	}
-	dialog.value.value = true;
-	dialog.value.type = type;
-	
-}
+// const openAction = async (item: ItemType, type: 'merge' | 'delete' | 'removeCast' | 'edit') => {
+// 	dialog.value.loading = false;
+// 	dialog.value.message = '';
+// 	if (type == 'merge') {
+// 		overlay.value = true;
+// 		const entry = await useEntry().findById({entryId: item.entryId});
+// 		const details = await useEntry().detail({entryId: item.entryId});
+// 		const parentItem = details.find(dt => dt.jewelryCode === item.parentCode);
+// 		overlay.value = false;
+// 		selectedItem.value = {
+// 			complement: item,
+// 			entry,
+// 			parentItem
+// 		};
+// 	} else {
+// 		selectedItem.value = {
+// 			complement: item,
+// 			entry: null,
+// 			parentItem: null
+// 		};
+// 	}
+// 	dialog.value.value = true;
+// 	dialog.value.type = type;
+//
+// }
 const removeCast = async () => {
 	dialog.value.loading = true;
 	const res = await useCast().upsertDetail({
-		castId: selectedItem.value?.complement.castId,
-		jewelryId: selectedItem.value?.complement.id,
+		castId: selectedItem.value?.castId,
+		jewelryId: selectedItem.value?.id,
 		status: 'deleted',
 		isJewelryCancel: true
 	});
@@ -143,6 +142,28 @@ const removeCast = async () => {
 		dialog.value.value = false;
 	}
 }
+
+const onCast = (item: any) => {
+	selectedItem.value = item;
+	if (selectedItem.value) {
+		switch (selectedItem.value.castStatus) {
+			case 'wax':
+				
+				
+				break;
+			case 'cast':
+				navigateTo({
+					name: `cast-detail-id`,
+					params: {
+						id: selectedItem.value.castId,
+					}
+				})
+				break;
+		}
+		console.log('on cast event!', selectedItem.value.castStatus)
+	}
+}
+
 onMounted(() => {
 	btnRef.value.click()
 	useEntryCategory().list();
@@ -244,7 +265,7 @@ onMounted(() => {
 			
 			<template #item.description="{value}">
 				<UtilNoteView
-					:note="value"
+					:note="value || ''"
 					:width="200"
 					:height="75"
 				/>
@@ -257,87 +278,62 @@ onMounted(() => {
 				<JewelryComplementCast
 					v-if="item.castStatus"
 					:item
+					@click-cast="onCast(item)"
 				/>
-				<!--				<template v-if="item.castStatus">-->
-				<!--					<div class="d-flex ga-2 align-center">-->
-				<!--						<UtilPhotos :src="item.castPhotoUrls"/>-->
-				<!--						<v-sheet width="150">-->
-				<!--							<LogicCastColor-->
-				<!--								:status="item.castStatus"-->
-				<!--								#="{color}"-->
-				<!--							>-->
-				<!--								<v-chip-->
-				<!--									class="font-weight-bold"-->
-				<!--									:color="color"-->
-				<!--								>-->
-				<!--									{{ item.castRemark }}-->
-				<!--								</v-chip>-->
-				<!--							</LogicCastColor>-->
-				<!--							{{ item.castEntryNumber }}-->
-				<!--							<div class="d-flex align-center">-->
-				<!--								<CastUtilStatus-->
-				<!--									:value="item.castStatus"-->
-				<!--									class="d-flex mt-1"-->
-				<!--								/>-->
-				<!--								<v-btn-->
-				<!--									v-if="item.castStatus == 'wax' && useAuthCheck('view_check_casting')"-->
-				<!--									color="error"-->
-				<!--									size="x-small"-->
-				<!--									@click="openAction(item, 'removeCast')"-->
-				<!--									prepend-icon="mdi-close"-->
-				<!--								>{{ $t('remove') }}-->
-				<!--								</v-btn>-->
-				<!--							</div>-->
-				<!--						</v-sheet>-->
-				<!--					</div>-->
-				<!--				</template>-->
-				<!--				<v-chip-->
-				<!--					size="small"-->
-				<!--					class="font-weight-bold"-->
-				<!--					color="warning"-->
-				<!--					:text="$t('noData')"-->
-				<!--					append-icon="mdi-sync-alert"-->
-				<!--					v-else-->
-				<!--				/>-->
+				<div v-else>
+					<span class="text-error font-weight-bold">មិនទាន់ចាប់ពុម្ភ</span>
+				</div>
+			
 			</template>
 			<template #item.entryInfo="{ item }">
+				<JewelryComplementEntry
+					@click-to-merge="openAction(item,'merge')"
+					v-if="item.entryId"
+					:item
+				/>
 				<div
-					class="d-flex flex-column align-baseline ga-1 py-2"
+					class="font-weight-bold text-error"
+					v-else
 				>
-					<LogicEntryCategory
-						v-if="item.entryCategoryId"
-						:id="parseInt(item.entryCategoryId)"
-						#="{icon,color,title}"
-					>
-						{{ item.entryNumber }}
-						<v-chip
-							size="small"
-							label
-							variant="tonal"
-							:text="title"
-							:color="color"
-							:prepend-icon="icon"
-						/>
-						<v-btn
-							v-if="item.castStatus == 'cut'"
-							@click="openAction(item, 'merge')"
-							variant="elevated"
-							size="small"
-							:text="$t('merge')"
-							color="primary"
-							append-icon="mdi-merge"
-							class="font-weight-bold"
-						/>
-					</LogicEntryCategory>
-					<v-chip
-						size="small"
-						class="font-weight-bold"
-						color="warning"
-						:text="$t('noData')"
-						v-if="!item.entryCategoryId"
-						append-icon="mdi-sync-alert"
-					/>
+					ត្រូវការបញ្ជីដើម្បីផ្គុំ
 				</div>
+				<!--				<div-->
+				<!--					class="d-flex flex-column align-baseline ga-1 py-2"-->
+				<!--				>-->
+				<!--					<LogicEntryCategory-->
+				<!--						v-if="item.entryCategoryId"-->
+				<!--						:id="parseInt(item.entryCategoryId)"-->
+				<!--						#="{icon,color,title}"-->
+				<!--					>-->
+				<!--						{{ item.entryNumber }}-->
+				<!--						<v-chip-->
+				<!--							size="small"-->
+				<!--							label-->
+				<!--							variant="tonal"-->
+				<!--							:text="title"-->
+				<!--							:color="color"-->
+				<!--							:prepend-icon="icon"-->
+				<!--						/>-->
+				<!--						<v-btn-->
+				<!--							v-if="item.castStatus == 'cut'"-->
+				<!--							@click="openAction(item, 'merge')"-->
+				<!--							variant="elevated"-->
+				<!--							size="small"-->
+				<!--							:text="$t('merge')"-->
+				<!--							color="primary"-->
+				<!--							append-icon="mdi-merge"-->
+				<!--							class="font-weight-bold"-->
+				<!--						/>-->
+				<!--					</LogicEntryCategory>-->
+				<!--					<v-chip-->
+				<!--						size="small"-->
+				<!--						class="font-weight-bold"-->
+				<!--						color="warning"-->
+				<!--						:text="$t('noData')"-->
+				<!--						v-if="!item.entryCategoryId"-->
+				<!--						append-icon="mdi-sync-alert"-->
+				<!--					/>-->
+				<!--				</div>-->
 			</template>
 			
 			<template #item.updatedByProfile="{item}">
@@ -478,6 +474,7 @@ onMounted(() => {
 			/>
 		</v-dialog>
 	</div>
+
 </template>
 
 <style scoped>

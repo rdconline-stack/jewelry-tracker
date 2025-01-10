@@ -30,14 +30,19 @@ const progress = (status: string): number => {
 const statusMap = ref<any>({})
 statuesWax.map((item: any) => {
 	statusMap.value[item.value] = item;
-})
+});
+const emit = defineEmits<{
+	(e: 'clickCast'): void
+}>()
 </script>
 
 <template>
 	<v-card
-		width="300"
+		width="280"
 		border
 		class="d-flex flex-row ga-1 align-center pa-1"
+		:class="item.castStatus == 'broken' ? 'bg-red-lighten-5':''"
+		@click="emit('clickCast')"
 	>
 		<div>
 			<UtilPhotos
@@ -46,14 +51,34 @@ statuesWax.map((item: any) => {
 			/>
 		</div>
 		<div class="d-flex flex-column align-start flex-fill">
-			<div>{{ statusMap[item.castStatus].title }}</div>
+			<strong class="text-indigo">{{ item.castEntryNumber }}</strong>
+			<div>{{ $t('castNumber') }}:
+				<v-chip
+					color="indigo"
+					rounded
+					size="small"
+					class="font-weight-bold"
+					variant="tonal"
+				>{{ item.castRemark }}
+				</v-chip>
+			</div>
+			<v-chip
+				label
+				size="small"
+				class="font-weight-bold"
+				:class="`text-${statusMap[item.castStatus].color}`"
+			>{{ statusMap[item.castStatus].title }}
+			</v-chip>
 		</div>
 		<JewelryComplementProgress
 			:color
 			:value="progress(item.castStatus)"
 		>
 			<template #default>
-				<v-icon :icon="statusMap[item.castStatus].icon"></v-icon>
+				<v-icon
+					size="18"
+					:icon="statusMap[item.castStatus].icon"
+				></v-icon>
 			</template>
 		</JewelryComplementProgress>
 	</v-card>

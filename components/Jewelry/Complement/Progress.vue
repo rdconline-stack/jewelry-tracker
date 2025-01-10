@@ -14,7 +14,7 @@ defineProps<{
 		:model-value="value"
 		:rotate="360"
 		:size="60"
-		:width="10"
+		:width="9"
 	>
 		<template #default>
 			<slot></slot>
