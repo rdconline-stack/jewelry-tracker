@@ -2,7 +2,8 @@
 	setup
 	lang="ts"
 >
-import type {Header, Jewelry, Util, Weight} from '~/types/type';
+import type {Header} from '~/types/type';
+import {JewelryComplementConfirmRemoveWax, JewelryComplementMergeIntoEntry} from "#components";
 
 const filter = ref<any>({
 	status: null,
@@ -10,15 +11,6 @@ const filter = ref<any>({
 	isFinished: false,
 	search: null,
 })
-type WeightType = Pick<Weight, 'weightInit'>;
-type ItemType = Omit<Jewelry & Util & WeightType, 'jewellerIds' | 'categoryId' | 'isManufacturing'>;
-const overlay = ref(false);
-// const dialog = ref({
-// 	value: false,
-// 	loading: false,
-// 	message: '',
-// 	type: ''
-// });
 const status = ref<any[]>([
 	{
 		title: $t('merged'),
@@ -100,7 +92,12 @@ const headers = ref<Header[]>([
 const itemPerPage = ref(25);
 const selectedItem = ref<any>();
 
-const dialog = ref(false)
+const dialog = ref(false);
+const componentPickable = shallowRef();
+const eventAndProp = shallowRef({
+	event: {},
+	prop: {}
+})
 
 const btnRef = ref()
 
@@ -129,26 +126,22 @@ const btnRef = ref()
 // 	dialog.value.type = type;
 //
 // }
-const removeCast = async () => {
-	dialog.value.loading = true;
-	const res = await useCast().upsertDetail({
-		castId: selectedItem.value?.castId,
-		jewelryId: selectedItem.value?.id,
-		status: 'deleted',
-		isJewelryCancel: true
-	});
-	dialog.value.loading = false;
-	if (res) {
-		dialog.value.value = false;
-	}
-}
 
 const onCast = (item: any) => {
 	selectedItem.value = item;
 	if (selectedItem.value) {
 		switch (selectedItem.value.castStatus) {
 			case 'wax':
-				
+				componentPickable.value = JewelryComplementConfirmRemoveWax;
+				eventAndProp.value = {
+					prop: {
+						item: selectedItem.value
+					},
+					event: {
+						close: closeDialog
+					}
+				}
+				dialog.value = true
 				
 				break;
 			case 'cast':
@@ -162,6 +155,24 @@ const onCast = (item: any) => {
 		}
 		console.log('on cast event!', selectedItem.value.castStatus)
 	}
+}
+const mergeJewelry = (selectedItem: any) => {
+	componentPickable.value = JewelryComplementMergeIntoEntry;
+	eventAndProp.value = {
+		prop: {
+			item: selectedItem
+		},
+		event: {
+			close: closeDialog
+		}
+	}
+	dialog.value = true
+}
+const closeDialog = (event: any) => {
+	if (event) {
+		btnRef.value.click()
+	}
+	dialog.value = false
 }
 
 onMounted(() => {
@@ -287,7 +298,7 @@ onMounted(() => {
 			</template>
 			<template #item.entryInfo="{ item }">
 				<JewelryComplementEntry
-					@click-to-merge="openAction(item,'merge')"
+					@click-to-merge="mergeJewelry(item)"
 					v-if="item.entryId"
 					:item
 				/>
@@ -345,27 +356,27 @@ onMounted(() => {
 				/>
 			</template>
 			<template #item.action="{item}">
-				<v-icon
-					v-if="item.isLocked"
-					color="grey"
-				>mdi-lock
-				</v-icon>
-				<v-btn
-					@click="openAction(item, 'delete')"
-					variant="text"
-					:title="$t('delete')"
-					icon="mdi-delete"
-					color="error"
-					class="font-weight-bold"
-					:disabled="item.isLocked"
-				/>
-				<v-btn
-					@click="openAction(item, 'edit')"
-					variant="text"
-					:title="$t('edit')"
-					icon="$edit"
-					class="font-weight-bold"
-				/>
+				<!--				<v-icon-->
+				<!--					v-if="item.isLocked"-->
+				<!--					color="grey"-->
+				<!--				>mdi-lock-->
+				<!--				</v-icon>-->
+				<!--				<v-btn-->
+				<!--					@click="openAction(item, 'delete')"-->
+				<!--					variant="text"-->
+				<!--					:title="$t('delete')"-->
+				<!--					icon="mdi-delete"-->
+				<!--					color="error"-->
+				<!--					class="font-weight-bold"-->
+				<!--					:disabled="item.isLocked"-->
+				<!--				/>-->
+				<!--				<v-btn-->
+				<!--					@click="openAction(item, 'edit')"-->
+				<!--					variant="text"-->
+				<!--					:title="$t('edit')"-->
+				<!--					icon="$edit"-->
+				<!--					class="font-weight-bold"-->
+				<!--				/>-->
 			</template>
 			<template #bottom>
 				<v-divider/>
@@ -407,74 +418,49 @@ onMounted(() => {
 			</template>
 		</v-data-table-server>
 	</UtilTableServer>
-	<v-overlay
-		:model-value="overlay"
-		class="align-center justify-center"
+	
+	<!--	<div>-->
+	<!--		<v-dialog-->
+	<!--			v-model="dialog.value"-->
+	<!--			persistent-->
+	<!--			width="auto"-->
+	<!--		>-->
+	<!--			<EntryFormAddComplement-->
+	<!--				v-bind="selectedItem"-->
+	<!--				@close="dialog.value = false"-->
+	<!--				v-if="dialog.type == 'merge'"-->
+	<!--			/>-->
+	<!--			<JewelryFormAdd-->
+	<!--				:edit="selectedItem?.complement"-->
+	<!--				@close="(result) => {-->
+	<!--					if(result) {-->
+	<!--					}-->
+	<!--					dialog.value = false;-->
+	<!--				}"-->
+	<!--				v-if="dialog.type == 'edit'"-->
+	<!--			/>-->
+	<!--			<JewelryFormCancel-->
+	<!--				:edit="selectedItem?.complement"-->
+	<!--				@close="(result) => {-->
+	<!--					if(result) {-->
+	<!--					}-->
+	<!--					dialog.value = false;-->
+	<!--				}"-->
+	<!--				v-if="dialog.type == 'delete'"-->
+	<!--			/>-->
+	<!--		</v-dialog>-->
+	<!--	</div>-->
+	<v-dialog
+		v-model="dialog"
+		width="auto"
+		persistent
 	>
-		<v-progress-circular
-			color="primary"
-			size="64"
-			indeterminate
-		></v-progress-circular>
-	</v-overlay>
-	<div>
-		<v-dialog
-			v-model="dialog.value"
-			persistent
-			width="auto"
-		>
-			<EntryFormAddComplement
-				v-bind="selectedItem"
-				@close="dialog.value = false"
-				v-if="dialog.type == 'merge'"
-			/>
-			<v-card
-				v-if="dialog.type == 'removeCast'"
-			>
-				<v-banner
-					color="warning"
-					lines="one"
-				>
-					<template v-slot:text>
-						{{ $t('remove') }}? {{ selectedItem?.complement?.code }}<br>
-					</template>
-					
-					<template v-slot:actions>
-						<v-btn @click="dialog.value = false">
-							{{ $t('cancel') }}
-						</v-btn>
-						
-						<v-btn
-							@click="removeCast"
-							:loading="dialog.loading"
-							:disabled="dialog.loading"
-						>
-							{{ $t('confirm') }}
-						</v-btn>
-					</template>
-				</v-banner>
-			</v-card>
-			<JewelryFormAdd
-				:edit="selectedItem?.complement"
-				@close="(result) => {
-					if(result) {
-					}
-					dialog.value = false;
-				}"
-				v-if="dialog.type == 'edit'"
-			/>
-			<JewelryFormCancel
-				:edit="selectedItem?.complement"
-				@close="(result) => {
-					if(result) {
-					}
-					dialog.value = false;
-				}"
-				v-if="dialog.type == 'delete'"
-			/>
-		</v-dialog>
-	</div>
-
+		<component
+			:is="componentPickable"
+			v-bind="eventAndProp.prop"
+			v-on="eventAndProp.event"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped>
