@@ -1,5 +1,7 @@
 {
   "en": {
+    "mergeJewelryIntoEntry": "merge jewelry into entry",
+    "complementResource": "complement resource",
     "acceptedAt": "accepted at",
     "closedAt": "closed at",
     "paymentDate": "payment date",
@@ -449,6 +451,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "mergeJewelryIntoEntry": "ផ្គុំគ្រឿងទៅក្នុងបញ្ជីជាង",
+    "complementResource": "ប្រភពពុម្ភ",
     "acceptedAt": "ថ្ងៃទទួល",
     "closedAt": "ថ្ងៃបិទ",
     "paymentDate": "កាលបរិច្ឆេទបង់ប្រាក់",

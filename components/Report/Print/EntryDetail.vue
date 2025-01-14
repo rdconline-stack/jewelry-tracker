@@ -17,7 +17,10 @@ const emit = defineEmits<{
 const {
 	data,
 	status,
-} = await useLazyAsyncData('entry-detail-loss', () => useReport().entryDetail({...prop.filter, limit: prop.limit}))
+} = await useLazyAsyncData('entry-detail-loss', () => useReport().entryDetail({
+	...prop.filter,
+	limit: prop.limit,
+}))
 
 const print = () => {
 	printElement('paperEntryLossDetail')

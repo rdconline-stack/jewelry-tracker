@@ -35,63 +35,74 @@ onMounted(() => {
 	}
 })
 
-</script >
+</script>
 
-<template >
-	<v-card width="400">
+<template>
+	<v-card>
 		<v-form
 			v-model="form"
 			@submit.prevent="onSubmit"
 		>
-			<v-card-title class="d-flex align-center ga-3 text-body-2 font-weight-bold text-indigo">
-				<v-icon >mdi-tag-plus-outline</v-icon >
-				<span >{{ $t('cancelJewelry') }}</span >
-			</v-card-title >
-			<v-divider ></v-divider >
-			<v-sheet class="pa-1 d-flex flex-column ga-5 align-center">
-				<v-sheet
-					class="text-center d-flex flex-column align-center ga-3 justify-center"
+			<v-card-title class="d-flex align-center ga-3 text-body-2 font-weight-bold text-error">
+				<v-icon>mdi-close-circle</v-icon>
+				<span>{{ $t('delete') + $t('complement') }}</span>
+			</v-card-title>
+			<v-divider></v-divider>
+			<v-sheet class="pa-1 d-flex flex-column ga-3 align-center">
+				<v-alert
+					density="compact"
+					border="end"
+					type="warning"
+					variant="tonal"
+					prominent
+					width="320"
 				>
-					<h4 >{{ $t('photo') }}</h4 >
-					<UtilViewUpload
-						:width="300"
-						:height="250"
-						:crop="true"
-						watermarkText=" "
-						@uploaded="args => {
+					<template #title>
+						<strong class="text-body-1 font-weight-bold">{{ $t('note') }}</strong>
+					</template>
+					<span class="text-body-2">ស្តុកទម្ងន់គ្រឿងខ្វះនេះនឹងត្រូវលុបចេញ!</span>
+				</v-alert>
+				<UtilViewUpload
+					:width="250"
+					:height="200"
+					:crop="true"
+					watermarkText=" "
+					@uploaded="args => {
                              submitData.photoUrls = args
-                        }"
-					/>
-				</v-sheet >
-				<v-sheet width="300">
-					<v-textarea
-						rows="3"
-						:label="$t('remark')"
-						variant="outlined"
-						hide-details
-						v-model="submitData.note"
-					></v-textarea >
-				</v-sheet >
-			</v-sheet >
-			<v-divider ></v-divider >
-			<v-card-actions >
+                      }"
+				/>
+				<v-textarea
+					active
+					placeholder="មូលហេតុខូច"
+					width="320"
+					rows="2"
+					:label="$t('remark')"
+					v-model="submitData.note"
+					:rules="[
+						(v: any) =>  !!v || $t('needToFill')
+					]"
+				></v-textarea>
+			</v-sheet>
+			<v-divider></v-divider>
+			<v-card-actions>
 				<UtilBtnClose @close="emit('close')"/>
-				<v-spacer ></v-spacer >
+				<v-spacer></v-spacer>
 				<v-btn
 					variant="elevated"
 					elevation="5"
 					color="success"
-					:text="$t('submit')"
 					append-icon="mdi-arrow-down"
+					:text="$t('submit')"
 					:loading="loading"
+					:disabled="!form || loading"
 					type="submit"
-				></v-btn >
-			</v-card-actions >
-		</v-form >
-	</v-card >
+				></v-btn>
+			</v-card-actions>
+		</v-form>
+	</v-card>
 
-</template >
+</template>
 
 <style scoped>
 
-</style >
+</style>

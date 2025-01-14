@@ -3,7 +3,7 @@
 	lang="ts"
 >
 interface Props {
-	note: string | null;
+	note: string;
 	height?: number;
 	width?: number;
 }
