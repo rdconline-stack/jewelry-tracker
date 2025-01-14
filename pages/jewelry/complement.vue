@@ -3,7 +3,12 @@
 	lang="ts"
 >
 import type {Header} from '~/types/type';
-import {JewelryComplementConfirmRemoveWax, JewelryComplementMergeIntoEntry} from "#components";
+import {
+	JewelryComplementConfirmRemoveWax,
+	JewelryComplementMergeIntoEntry,
+	JewelryFormAdd,
+	JewelryFormCancel
+} from "#components";
 
 const filter = ref<any>({
 	status: null,
@@ -13,12 +18,16 @@ const filter = ref<any>({
 })
 const status = ref<any[]>([
 	{
-		title: $t('merged'),
-		value: true
+		title: $t('unmerged'),
+		value: false,
+		icon: 'mdi-lock-pattern',
+		color: 'error'
 	},
 	{
-		title: $t('unmerged'),
-		value: false
+		title: $t('merged'),
+		value: true,
+		icon: 'mdi-checkbox-multiple-marked-circle-outline',
+		color: 'success'
 	},
 ])
 const headers = ref<Header[]>([
@@ -55,7 +64,7 @@ const headers = ref<Header[]>([
 		key: 'description',
 		align: 'center',
 		sortable: false,
-		width: 200,
+		width: 160,
 		fixed: true
 	},
 	{
@@ -63,24 +72,23 @@ const headers = ref<Header[]>([
 		key: 'cast',
 		align: 'center',
 		sortable: false,
-		width: 200
+		width: 210
 	},
 	{
 		title: $t('entryInfo'),
 		key: 'entryInfo',
-		width: 180,
+		width: 200,
 		align: 'center',
 		sortable: false,
-		value: (item: ItemType) => item.entryId,
+		value: (item: any) => item.entryId,
 	},
-	//
-	// {
-	// 	title: $t('createdBy'),
-	// 	key: 'updatedByProfile',
-	// 	sortable: false,
-	// 	align: 'end',
-	// 	width: 150
-	// },
+	{
+		title: $t('createdBy'),
+		key: 'byProfile',
+		sortable: false,
+		align: 'end',
+		width: 150
+	},
 	{
 		title: $t('action'),
 		key: 'action',
@@ -99,7 +107,8 @@ const eventAndProp = shallowRef({
 	prop: {}
 })
 
-const btnRef = ref()
+const btnRef = ref();
+const userState = ref<'created' | 'updated'>('created')
 
 // const openAction = async (item: ItemType, type: 'merge' | 'delete' | 'removeCast' | 'edit') => {
 // 	dialog.value.loading = false;
@@ -168,6 +177,30 @@ const mergeJewelry = (selectedItem: any) => {
 	}
 	dialog.value = true
 }
+const onEdit = (item: any) => {
+	componentPickable.value = JewelryFormAdd
+	eventAndProp.value = {
+		event: {
+			close: closeDialog
+		},
+		prop: {
+			edit: item
+		}
+	}
+	dialog.value = true
+}
+const onDelete = (item: any) => {
+	componentPickable.value = JewelryFormCancel
+	eventAndProp.value = {
+		event: {
+			close: closeDialog
+		},
+		prop: {
+			edit: item
+		}
+	}
+	dialog.value = true
+}
 const closeDialog = (event: any) => {
 	if (event) {
 		btnRef.value.click()
@@ -205,20 +238,26 @@ onMounted(() => {
 			<!--<editor-fold desc="Table Feature">-->
 			<template #top>
 				<div class="pa-3 d-flex flex-row align-center ga-2">
-					<v-sheet width="200">
-						<v-select
-							:label="$t('status')"
-							prepend-inner-icon="mdi-strategy"
-							
-							variant="outlined"
-							density="comfortable"
-							hide-details
+					<div>
+						<v-btn-toggle
+							mandatory
+							border
+							divided
 							:items="status"
 							v-model="filter.isFinished"
 							@update:model-value="onFilter(filter)"
-						/>
+						>
+							<v-btn
+								v-for="st in status"
+								:append-icon="st.icon"
+								:color="st.color"
+								:value="st.value"
+							>
+								{{ st.title }}
+							</v-btn>
+						</v-btn-toggle>
 					
-					</v-sheet>
+					</div>
 					<v-sheet width="250">
 						<v-text-field
 							class="font-weight-bold"
@@ -277,7 +316,7 @@ onMounted(() => {
 			<template #item.description="{value}">
 				<UtilNoteView
 					:note="value || ''"
-					:width="200"
+					:width="160"
 					:height="75"
 				/>
 			</template>
@@ -308,75 +347,69 @@ onMounted(() => {
 				>
 					ត្រូវការបញ្ជីដើម្បីផ្គុំ
 				</div>
-				<!--				<div-->
-				<!--					class="d-flex flex-column align-baseline ga-1 py-2"-->
-				<!--				>-->
-				<!--					<LogicEntryCategory-->
-				<!--						v-if="item.entryCategoryId"-->
-				<!--						:id="parseInt(item.entryCategoryId)"-->
-				<!--						#="{icon,color,title}"-->
-				<!--					>-->
-				<!--						{{ item.entryNumber }}-->
-				<!--						<v-chip-->
-				<!--							size="small"-->
-				<!--							label-->
-				<!--							variant="tonal"-->
-				<!--							:text="title"-->
-				<!--							:color="color"-->
-				<!--							:prepend-icon="icon"-->
-				<!--						/>-->
-				<!--						<v-btn-->
-				<!--							v-if="item.castStatus == 'cut'"-->
-				<!--							@click="openAction(item, 'merge')"-->
-				<!--							variant="elevated"-->
-				<!--							size="small"-->
-				<!--							:text="$t('merge')"-->
-				<!--							color="primary"-->
-				<!--							append-icon="mdi-merge"-->
-				<!--							class="font-weight-bold"-->
-				<!--						/>-->
-				<!--					</LogicEntryCategory>-->
-				<!--					<v-chip-->
-				<!--						size="small"-->
-				<!--						class="font-weight-bold"-->
-				<!--						color="warning"-->
-				<!--						:text="$t('noData')"-->
-				<!--						v-if="!item.entryCategoryId"-->
-				<!--						append-icon="mdi-sync-alert"-->
-				<!--					/>-->
-				<!--				</div>-->
 			</template>
-			
-			<template #item.updatedByProfile="{item}">
-				<UtilCreateUpdateMerge
-					:created-at="item.createdAt"
-					:created-by-profile="item.createdByProfile"
-					:updated-at="item.updatedAt || ''"
-					:updated-by-profile="item.updatedByProfile"
+			<template #header.byProfile>
+				<div>
+					<v-btn-toggle
+						density="compact"
+						border
+						mandatory
+						v-model="userState"
+					>
+						<v-btn
+							value="created"
+							:text="$t('create')"
+						/>
+						<v-btn
+							value="updated"
+							:text="$t('update')"
+						/>
+					</v-btn-toggle>
+				</div>
+			</template>
+			<template #item.byProfile="{item}">
+				<UtilUserCreatedByProfile
+					v-if="item[userState+'ByProfile']"
+					:item="item[userState+'ByProfile']"
+					:date="item[userState+'At']"
 				/>
 			</template>
 			<template #item.action="{item}">
-				<!--				<v-icon-->
-				<!--					v-if="item.isLocked"-->
-				<!--					color="grey"-->
-				<!--				>mdi-lock-->
-				<!--				</v-icon>-->
-				<!--				<v-btn-->
-				<!--					@click="openAction(item, 'delete')"-->
-				<!--					variant="text"-->
-				<!--					:title="$t('delete')"-->
-				<!--					icon="mdi-delete"-->
-				<!--					color="error"-->
-				<!--					class="font-weight-bold"-->
-				<!--					:disabled="item.isLocked"-->
-				<!--				/>-->
-				<!--				<v-btn-->
-				<!--					@click="openAction(item, 'edit')"-->
-				<!--					variant="text"-->
-				<!--					:title="$t('edit')"-->
-				<!--					icon="$edit"-->
-				<!--					class="font-weight-bold"-->
-				<!--				/>-->
+				<v-icon
+					icon="mdi-lock-alert-outline"
+					v-if="item.isLocked"
+					color="error"
+				>
+				</v-icon>
+				<v-menu location="left">
+					<template #activator="{props}">
+						<v-btn
+							:disabled="item.isLocked"
+							variant="text"
+							icon="mdi-dots-vertical-circle-outline"
+							v-bind="props"
+						></v-btn>
+					</template>
+					<v-list
+						density="compact"
+						class="pa-0 text-body-2"
+					>
+						<v-list-item
+							base-color="error"
+							@click="onDelete(item)"
+							class="border-b"
+							append-icon="mdi-delete"
+						>{{ $t('delete') }}
+						</v-list-item>
+						<v-list-item
+							disabled
+							base-color="indigo"
+							@click="onEdit(item)"
+							append-icon="mdi-pencil"
+						>{{ $t('edit') }}
+						</v-list-item>
+					</v-list>
+				</v-menu>
 			</template>
 			<template #bottom>
 				<v-divider/>
