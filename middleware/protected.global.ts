@@ -4,24 +4,25 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
     //@ts-ignore
     const user_id = useCookie('user_id').value;
     const isValidCookie =
-        token &&
-        user_id
+        token
     ;
     switch (to.name) {
-        case 'login-options':{
-            if(isValidCookie) {
+        case 'login-options': {
+            if (isValidCookie) {
                 return navigateTo('/');
             }
             break;
         }
         case 'login': {
-            if(isValidCookie) {
+            if (isValidCookie) {
                 return navigateTo('/');
             }
             return;
         }
         case 'login-qr': {
+            //@ts-ignore
             useCookie('token').value = to.query.token;
+            //@ts-ignore
             useCookie('user_id').value = to.query.user_id;
             return navigateTo('/');
         }
