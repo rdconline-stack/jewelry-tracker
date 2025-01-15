@@ -58,6 +58,11 @@ const castStatusMap = computed(() => {
 			value="entry"
 		>{{ $t('jeweller') }}
 		</v-btn>
+		<v-btn
+			append-icon="mdi-clock"
+			value="timeline"
+		>{{ $t('step') + $t('all') + $t('jw') }}
+		</v-btn>
 	</v-btn-toggle>
 	<v-sheet
 		min-width="480"
@@ -87,7 +92,6 @@ const castStatusMap = computed(() => {
 				
 				<template v-if="filterState=='cast' || filterState == 'all'">
 					<v-timeline-item
-						
 						rounded
 						min-height="100"
 						size="small"
@@ -376,6 +380,10 @@ const castStatusMap = computed(() => {
 				</template>
 			
 			</v-timeline>
+			<JewelryProgressTimeline
+				v-if="filterState == 'timeline'"
+				:timelines="detail.timeline"
+			/>
 		</div>
 		<div v-if="status=== 'error'">
 			Fetch error!
