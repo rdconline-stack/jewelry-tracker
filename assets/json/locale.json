@@ -1,5 +1,7 @@
 {
   "en": {
+    "step": "step",
+    "reasonToDelete": "reason to delete",
     "mergeJewelryIntoEntry": "merge jewelry into entry",
     "complementResource": "complement resource",
     "acceptedAt": "accepted at",
@@ -451,6 +453,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "step": "ជំហាន",
+    "reasonToDelete": "មូលហេតុលុប",
     "mergeJewelryIntoEntry": "ផ្គុំគ្រឿងទៅក្នុងបញ្ជីជាង",
     "complementResource": "ប្រភពពុម្ភ",
     "acceptedAt": "ថ្ងៃទទួល",

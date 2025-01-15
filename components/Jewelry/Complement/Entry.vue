@@ -29,7 +29,7 @@ const emit = defineEmits<{
 				>{{ title }}
 				</div>
 				<v-chip
-					v-if="item.castStatus == 'cut'"
+					v-if="item.castStatus == 'cut' && item.productionStep !== 'MERGED'"
 					label
 					size="small"
 					prepend-icon="mdi-alert-box-outline"
@@ -38,13 +38,29 @@ const emit = defineEmits<{
 					class="text-caption"
 					color="indigo"
 				/>
+				<v-chip
+					v-if="item.productionStep == 'MERGED'"
+					label
+					size="small"
+					text="បានផ្គុំ"
+					variant="tonal"
+					class="text-caption font-weight-bold"
+					color="success"
+				/>
 			</div>
 			<div>
 				<v-icon
+					v-if="item.productionStep !== 'MERGED'"
 					:color="item.isLocked ? 'error' : 'indigo'"
 					:size="item.isLocked?25 : 30"
 					:icon="item.castStatus == 'cut' ? 'mdi-layers-plus' : 'mdi-clock-alert' "
 				></v-icon>
+				<v-icon
+					size="30"
+					color="success"
+					v-if="item.productionStep == 'MERGED'"
+					icon="mdi-book-check"
+				/>
 			</div>
 		</LogicEntryCategory>
 	</v-card>

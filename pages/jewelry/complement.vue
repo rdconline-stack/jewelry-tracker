@@ -11,9 +11,10 @@ import {
 } from "#components";
 
 const filter = ref<any>({
-	status: null,
+	isDeleted: false,
 	isComplement: true,
 	isFinished: false,
+	status: null,
 	search: null,
 })
 const status = ref<any[]>([
@@ -228,7 +229,7 @@ onMounted(() => {
 			density="comfortable"
 			:headers
 			:loading="loading"
-			:height="$vuetify.display.height - 170"
+			:height="$vuetify.display.height - 163"
 			:items
 			:items-length="pagination?.totalRecords || 0"
 			:items-per-page-text="$t('itemsPerPageText')"
@@ -237,7 +238,18 @@ onMounted(() => {
 		>
 			<!--<editor-fold desc="Table Feature">-->
 			<template #top>
-				<div class="pa-3 d-flex flex-row align-center ga-2">
+				<div class="pa-2 d-flex flex-row align-center ga-2">
+					<div>
+						<v-checkbox
+							class="font-weight-bold"
+							color="indigo"
+							hide-details
+							density="compact"
+							:label="$t('deleted')"
+							v-model="filter.isDeleted"
+							@update:model-value="onFilter(filter)"
+						></v-checkbox>
+					</div>
 					<div>
 						<v-btn-toggle
 							mandatory
@@ -256,10 +268,10 @@ onMounted(() => {
 								{{ st.title }}
 							</v-btn>
 						</v-btn-toggle>
-					
 					</div>
-					<v-sheet width="250">
+					<div>
 						<v-text-field
+							width="250"
 							class="font-weight-bold"
 							placeholder="លេខកូដគ្រឿង....."
 							:label="$t('search')"
@@ -268,7 +280,7 @@ onMounted(() => {
 							clearable
 							hide-details
 						></v-text-field>
-					</v-sheet>
+					</div>
 					<v-btn
 						:loading
 						:disabled="loading"
@@ -335,6 +347,15 @@ onMounted(() => {
 				</div>
 			
 			</template>
+			<template #header.entryInfo="{column}">
+				<b
+					v-if="filter.isDeleted && !filter.isFinished"
+					class="text-error"
+				>
+					{{ $t('reasonToDelete') }}
+				</b>
+				<span v-else>{{ column.title }}</span>
+			</template>
 			<template #item.entryInfo="{ item }">
 				<JewelryComplementEntry
 					@click-to-merge="mergeJewelry(item)"
@@ -343,9 +364,19 @@ onMounted(() => {
 				/>
 				<div
 					class="font-weight-bold text-error"
-					v-else
+					v-else-if="item.stepProduction !== 'MERGED' && !item.isDeleted"
 				>
 					ត្រូវការបញ្ជីដើម្បីផ្គុំ
+				</div>
+				<div
+					class="d-flex flex-row align-center ga-1"
+					v-else-if="item.stepProduction !== 'MERGED' && item.isDeleted"
+				>
+					<UtilImage :height="70"/>
+					<UtilNoteView
+						:height="70"
+						note="h"
+					/>
 				</div>
 			</template>
 			<template #header.byProfile>
@@ -376,11 +407,18 @@ onMounted(() => {
 			</template>
 			<template #item.action="{item}">
 				<v-icon
-					icon="mdi-lock-alert-outline"
 					v-if="item.isLocked"
+					icon="mdi-lock-alert-outline"
 					color="error"
-				>
-				</v-icon>
+				/>
+				<v-chip
+					variant="elevated"
+					color="error"
+					size="small"
+					v-if="item.isDeleted"
+					:text="$t('deleted')"
+					append-icon="mdi-delete-variant"
+				></v-chip>
 				<v-menu location="left">
 					<template #activator="{props}">
 						<v-btn
@@ -395,6 +433,7 @@ onMounted(() => {
 						class="pa-0 text-body-2"
 					>
 						<v-list-item
+							:disabled="item.isDeleted"
 							base-color="error"
 							@click="onDelete(item)"
 							class="border-b"
@@ -452,37 +491,6 @@ onMounted(() => {
 		</v-data-table-server>
 	</UtilTableServer>
 	
-	<!--	<div>-->
-	<!--		<v-dialog-->
-	<!--			v-model="dialog.value"-->
-	<!--			persistent-->
-	<!--			width="auto"-->
-	<!--		>-->
-	<!--			<EntryFormAddComplement-->
-	<!--				v-bind="selectedItem"-->
-	<!--				@close="dialog.value = false"-->
-	<!--				v-if="dialog.type == 'merge'"-->
-	<!--			/>-->
-	<!--			<JewelryFormAdd-->
-	<!--				:edit="selectedItem?.complement"-->
-	<!--				@close="(result) => {-->
-	<!--					if(result) {-->
-	<!--					}-->
-	<!--					dialog.value = false;-->
-	<!--				}"-->
-	<!--				v-if="dialog.type == 'edit'"-->
-	<!--			/>-->
-	<!--			<JewelryFormCancel-->
-	<!--				:edit="selectedItem?.complement"-->
-	<!--				@close="(result) => {-->
-	<!--					if(result) {-->
-	<!--					}-->
-	<!--					dialog.value = false;-->
-	<!--				}"-->
-	<!--				v-if="dialog.type == 'delete'"-->
-	<!--			/>-->
-	<!--		</v-dialog>-->
-	<!--	</div>-->
 	<v-dialog
 		v-model="dialog"
 		width="auto"

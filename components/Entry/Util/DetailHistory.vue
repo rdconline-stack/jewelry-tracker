@@ -32,10 +32,10 @@ const castStatusMap = computed(() => {
 	return map
 })
 
-</script >
+</script>
 
-<template >
-	<v-divider />
+<template>
+	<v-divider/>
 	<v-btn-toggle
 		border
 		divided
@@ -47,23 +47,23 @@ const castStatusMap = computed(() => {
 		v-model="filterState"
 		v-if="showFilter"
 	>
-		<v-btn value="all">{{ $t('all') }}</v-btn >
+		<v-btn value="all">{{ $t('all') }}</v-btn>
 		<v-btn
 			append-icon="mdi-fire"
 			value="cast"
 		>{{ $t('cast') }}
-		</v-btn >
+		</v-btn>
 		<v-btn
 			append-icon="mdi-account"
 			value="entry"
 		>{{ $t('jeweller') }}
-		</v-btn >
+		</v-btn>
 		<v-btn
 			append-icon="mdi-clock"
 			value="timeline"
-		>{{ $t('timeline') }}
-		</v-btn >
-	</v-btn-toggle >
+		>{{ $t('step') + $t('all') + $t('jw') }}
+		</v-btn>
+	</v-btn-toggle>
 	<v-sheet
 		min-width="480"
 		border
@@ -76,7 +76,7 @@ const castStatusMap = computed(() => {
 			class="text-center pt-5"
 		>
 			Loading
-		</div >
+		</div>
 		<div v-if="status==='success'">
 			<slot :progress="detail?.timelines"/>
 			<v-timeline
@@ -92,7 +92,6 @@ const castStatusMap = computed(() => {
 				
 				<template v-if="filterState=='cast' || filterState == 'all'">
 					<v-timeline-item
-						
 						rounded
 						min-height="100"
 						size="small"
@@ -106,17 +105,17 @@ const castStatusMap = computed(() => {
 									class="font-weight-bold"
 									size="small"
 								>{{ cast.remark }}
-								</v-chip >
+								</v-chip>
 								#{{ cast.entryNumber }}
-							</div >
-						</template >
+							</div>
+						</template>
 						<template #icon>
 							<v-icon
 								size="25"
 								:color="castStatusMap[cast.status].color"
 								:icon="castStatusMap[cast.status].icon"
 							/>
-						</template >
+						</template>
 						<div class="d-flex">
 							<v-sheet
 								width="130"
@@ -126,24 +125,24 @@ const castStatusMap = computed(() => {
 									:date="cast.updatedAt"
 									format="DD/MM/YYYY hh:mm A"
 								/>
-							</v-sheet >
+							</v-sheet>
 							<v-sheet
 								min-width="100"
 								class="d-flex flex-column ga-1"
 							>
-								<strong > {{ castStatusMap[cast.status].title }}</strong >
+								<strong> {{ castStatusMap[cast.status].title }}</strong>
 								<div v-if="cast.status=='cut'">{{ $t('weight') + $t('cut') }}៖
 									<v-chip
 										size="small"
 										class="font-weight-bold text-purple"
 									
 									>{{ cast.weightResult }}
-									</v-chip >
-								</div >
-							</v-sheet >
-						</div >
-					</v-timeline-item >
-				</template >
+									</v-chip>
+								</div>
+							</v-sheet>
+						</div>
+					</v-timeline-item>
+				</template>
 				<!--</editor-fold>-->
 				<template v-if="filterState == 'entry' || filterState == 'all'">
 					<LogicEntryCategory
@@ -161,15 +160,15 @@ const castStatusMap = computed(() => {
 							<template #opposite>
 								<div class="d-flex flex-column align-start ml-5 text-caption">
 									#{{ record.entryNumber }}
-								</div >
-							</template >
+								</div>
+							</template>
 							<template #icon>
 								<v-icon
 									size="25"
 									color="warning"
 									icon="mdi-arrow-right-circle-outline"
 								/>
-							</template >
+							</template>
 							<div class="d-flex">
 								<v-sheet
 									width="130"
@@ -180,7 +179,7 @@ const castStatusMap = computed(() => {
 										:date="record.createdAt"
 										format="DD/MM/YYYY hh:mm A"
 									/>
-								</v-sheet >
+								</v-sheet>
 								<v-sheet
 									width="140"
 									class="d-flex flex-column ga-1"
@@ -188,37 +187,37 @@ const castStatusMap = computed(() => {
 									<div
 										:class="`text-${color}`"
 										class="d-flex flex-row ga-2"
-									><strong >{{ $t(title) }}</strong >
+									><strong>{{ $t(title) }}</strong>
 										<v-icon
 											size="20"
 											:icon
 										/>
-									</div >
+									</div>
 									<div class="d-flex flex-row justify-space-between">{{ $t('weight') + $t('give') }}៖
 										<v-chip
 											color="warning"
 											size="small"
 											class="font-weight-bold text-indigo "
 										>{{ record.weightJeweller }}
-										</v-chip >
-									</div >
-									<div >
+										</v-chip>
+									</div>
+									<div>
 										<v-chip
 											color="primary"
 											size="x-small"
 											class="font-weight-bold text-indigo "
 											v-if="record.weightComplement"
 										>{{ $t('complement') }} {{ record.weightComplement }}
-										</v-chip >
+										</v-chip>
 										<v-chip
 											color="primary"
 											size="x-small"
 											class="font-weight-bold text-indigo "
 											v-if="record.weightSpare"
 										>{{ $t('spare') }} {{ record.weightSpare }}
-										</v-chip >
-									</div >
-									<div >
+										</v-chip>
+									</div>
+									<div>
 										<v-sheet
 											rounded
 											border="dashed thin"
@@ -249,15 +248,15 @@ const castStatusMap = computed(() => {
 															icon="mdi-account"
 															v-if="!avatarUrl"
 														/>
-													</v-avatar >
-												</LogicStaff >
-											</template >
+													</v-avatar>
+												</LogicStaff>
+											</template>
 										
-										</v-sheet >
-									</div >
-								</v-sheet >
-							</div >
-						</v-timeline-item >
+										</v-sheet>
+									</div>
+								</v-sheet>
+							</div>
+						</v-timeline-item>
 						<!--			</editor-fold>-->
 						<!--			<editor-fold desc="Return">-->
 						<v-timeline-item v-if="record.status === 'finished'">
@@ -267,7 +266,7 @@ const castStatusMap = computed(() => {
 									:color="record.status === 'finished' ? 'success' : 'grey'"
 									:icon="record.status === 'finished' ? 'mdi-arrow-left-circle-outline' : 'mdi-clock-time-one-outline'"
 								/>
-							</template >
+							</template>
 							<div
 								class="d-flex"
 							
@@ -281,21 +280,21 @@ const castStatusMap = computed(() => {
 										:date="record.updatedAt"
 										format="DD/MM/YYYY hh:mm A"
 									/>
-								</v-sheet >
+								</v-sheet>
 								<v-sheet
 									min-width="140"
 									class="d-flex flex-column ga-1"
 								>
 									<div class="d-flex flex-row justify-space-between">{{
 											$t('weight') + $t('return')
-																					   }}៖
+										}}៖
 										<v-chip
 											color="success"
 											size="small"
 											class="font-weight-bold text-indigo "
 										>{{ record.weightUpdate }}
-										</v-chip >
-									</div >
+										</v-chip>
+									</div>
 									<div class="text-caption">
 										<v-chip
 											size="x-small"
@@ -303,7 +302,7 @@ const castStatusMap = computed(() => {
 										>
 											{{ $t('debris') }}
 											{{ record.weightRemainingMaterialAudit }}
-										</v-chip >
+										</v-chip>
 										<v-chip
 											size="x-small"
 											color="primary"
@@ -311,11 +310,11 @@ const castStatusMap = computed(() => {
 										>
 											{{ $t('loss') }}៖
 											{{ record.weightLoss }}
-										</v-chip >
-									</div >
-								</v-sheet >
-							</div >
-						</v-timeline-item >
+										</v-chip>
+									</div>
+								</v-sheet>
+							</div>
+						</v-timeline-item>
 						<v-timeline-item
 							v-if="record.status === 'deleted'"
 							dot-color="red"
@@ -326,7 +325,7 @@ const castStatusMap = computed(() => {
 									color="white"
 									icon="mdi-delete-variant"
 								/>
-							</template >
+							</template>
 							<div class="d-flex">
 								<v-sheet
 									width="130"
@@ -337,15 +336,15 @@ const castStatusMap = computed(() => {
 										:date="record.updatedAt"
 										format="DD/MM/YYYY hh:mm A"
 									/>
-								</v-sheet >
+								</v-sheet>
 								<v-sheet
 									min-width="140"
 									class="d-flex flex-column ga-1 text-error"
 								>
-									<strong >{{ $t('deleted') }}</strong >
-								</v-sheet >
-							</div >
-						</v-timeline-item >
+									<strong>{{ $t('deleted') }}</strong>
+								</v-sheet>
+							</div>
+						</v-timeline-item>
 						<v-timeline-item
 							dot-color="grey"
 							v-if="record.status === 'frozen'"
@@ -356,7 +355,7 @@ const castStatusMap = computed(() => {
 									color="white"
 									icon="mdi-pause-box-outline"
 								/>
-							</template >
+							</template>
 							<div class="d-flex">
 								<v-sheet
 									width="130"
@@ -367,31 +366,31 @@ const castStatusMap = computed(() => {
 										:date="record.updatedAt"
 										format="DD/MM/YYYY hh:mm A"
 									/>
-								</v-sheet >
+								</v-sheet>
 								<v-sheet
 									min-width="140"
 									class="d-flex flex-column ga-1 text-grey"
 								>
-									<strong >{{ $t('freeze') }}</strong >
-								</v-sheet >
-							</div >
-						</v-timeline-item >
+									<strong>{{ $t('freeze') }}</strong>
+								</v-sheet>
+							</div>
+						</v-timeline-item>
 						<!--			</editor-fold>-->
-					</LogicEntryCategory >
-				</template >
+					</LogicEntryCategory>
+				</template>
 			
-			</v-timeline >
+			</v-timeline>
 			<JewelryProgressTimeline
 				v-if="filterState == 'timeline'"
 				:timelines="detail.timeline"
 			/>
-		</div >
+		</div>
 		<div v-if="status=== 'error'">
 			Fetch error!
-		</div >
-	</v-sheet >
-</template >
+		</div>
+	</v-sheet>
+</template>
 
 <style scoped>
 
-</style >
+</style>
