@@ -30,6 +30,7 @@ const records = computed(() => {
 				<template #opposite>
 					<v-sheet
 						min-width="200"
+						max-width="200"
 						class="d-flex flex-column align-start pl-2"
 					>
 						<strong class="text-body-2 font-weight-bold text-indigo">{{ item.description }}</strong>

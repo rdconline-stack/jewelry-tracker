@@ -109,7 +109,7 @@ const eventAndProp = shallowRef({
 })
 
 const btnRef = ref();
-const userState = ref<'created' | 'updated'>('created')
+const userState = ref<'created' | 'updated'>('updated')
 
 // const openAction = async (item: ItemType, type: 'merge' | 'delete' | 'removeCast' | 'edit') => {
 // 	dialog.value.loading = false;
@@ -372,10 +372,13 @@ onMounted(() => {
 					class="d-flex flex-row align-center ga-1"
 					v-else-if="item.stepProduction !== 'MERGED' && item.isDeleted"
 				>
-					<UtilImage :height="70"/>
+					<UtilImage
+						:src="item.activityPhotoUrl"
+						:height="70"
+					/>
 					<UtilNoteView
 						:height="70"
-						note="h"
+						:note="item.activityNote || ''"
 					/>
 				</div>
 			</template>
@@ -422,6 +425,7 @@ onMounted(() => {
 				<v-menu location="left">
 					<template #activator="{props}">
 						<v-btn
+							size="small"
 							:disabled="item.isLocked"
 							variant="text"
 							icon="mdi-dots-vertical-circle-outline"
