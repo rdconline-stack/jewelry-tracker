@@ -1,6 +1,9 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import type {CastDetail, ListCast} from "~/types/cast";
-import {useArrayFilter, useArrayReduce, useToNumber} from "@vueuse/core";
+import {useToNumber} from "@vueuse/core";
 import type {Header} from "~/types/type";
 import {statuesWax} from "~/types/utilities-filter";
 import type {GroupAction} from "~/types/action";
@@ -131,7 +134,7 @@ const actions = ref<GroupAction<CastDetail>[]>([
 		title: $t('damaged'),
 		icon: 'mdi-alert-octagram-outline',
 		cover(item: CastDetail) {
-		    return (item.status === 'wax' || item.status === 'broken' || item.status ==='cut');
+			return (item.status === 'wax' || item.status === 'broken' || item.status === 'cut');
 		},
 		onChange(item: CastDetail) {
 			selectedItem.value = item;
@@ -218,6 +221,7 @@ onMounted(async () => {
 					variant="tonal"
 					rounded
 					prepend-icon="mdi-arrow-left-circle"
+					class="font-weight-bold"
 					:text="$t('back')"
 					@click="router.back()"
 				/>
@@ -238,19 +242,33 @@ onMounted(async () => {
 					&nbsp;
 					<strong>( {{ detail.entryNumber }} )</strong>
 				</div>
-				<v-sheet min-width="250" class="d-flex align-center ga-2">
-                    <v-btn append-icon="mdi-refresh" variant="tonal" text="refresh" color="error"  @click="getItem"></v-btn>
-					<v-responsive min-width="200" max-width="200" class="py-2">
+				<v-sheet
+					min-width="250"
+					class="d-flex align-center ga-2"
+				>
+					<v-btn
+						append-icon="mdi-refresh"
+						variant="tonal"
+						text="refresh"
+						color="error"
+						@click="getItem"
+					></v-btn>
+					<v-responsive
+						min-width="200"
+						max-width="200"
+						class="py-2"
+					>
 						<v-select
-							variant="outlined"
 							:label="$t('status')"
 							:items="status"
 							v-model="filter.status"
 							hide-details
-							density="comfortable"
 						>
 							<template #selection="{item}">
-								<v-chip variant="text" :color="item.raw.color">
+								<v-chip
+									variant="text"
+									:color="item.raw.color"
+								>
 									<template #prepend>
 										<v-icon
 											class="px-2"
@@ -263,7 +281,11 @@ onMounted(async () => {
 								</v-chip>
 							</template>
 							<template #item="{item, props}">
-								<v-list-item v-bind="props" variant="text" :class="`text-${item.raw.color}`">
+								<v-list-item
+									v-bind="props"
+									variant="text"
+									:class="`text-${item.raw.color}`"
+								>
 									<template #prepend>
 										<v-icon
 											:icon="item.raw.icon"
@@ -282,10 +304,12 @@ onMounted(async () => {
 			<div class="pa-2 d-flex flex-row justify-space-between ga-1 align-center">
 				<v-spacer/>
 				{{ $t('total') }}:
-				({{ detail?.weightJewelryCut}} + {{detail?.weightRemnant}} / {{ detail?.weightJewelry }})
-				<v-chip :color="colorEqually(detail?.weightCutBalance  || 0)"
-						v-if="detail?.weightJewelry">{{ $t('equally') }}:
-					<b>{{ detail.weightCutBalance}}</b></v-chip>
+				({{ detail?.weightJewelryCut }} + {{ detail?.weightRemnant }} / {{ detail?.weightJewelry }})
+				<v-chip
+					:color="colorEqually(detail?.weightCutBalance  || 0)"
+					v-if="detail?.weightJewelry"
+				>{{ $t('equally') }}:
+					<b>{{ detail.weightCutBalance }}</b></v-chip>
 			</div>
 		</template>
 		<template #no-data>
@@ -309,7 +333,12 @@ onMounted(async () => {
 			/>
 		</template>
 		<template #item.parentCode="{value}">
-			<div class="font-weight-bold text-error mt-2" v-if="value"><v-icon icon="mdi-alert-decagram-outline"/>&nbsp; គ្រឿងខ្វះ</div>
+			<div
+				class="font-weight-bold text-error mt-2"
+				v-if="value"
+			>
+				<v-icon icon="mdi-alert-decagram-outline"/>&nbsp; គ្រឿងខ្វះ
+			</div>
 		</template>
 		<template #item.info="{item}">
 			<UtilJewelryInformation
@@ -326,7 +355,7 @@ onMounted(async () => {
 				:item="value"
 			/>
 		</template>
-
+		
 		<template #item.updatedAt="{value}">
 			<div class="d-flex justify-end">
 				<UtilDateView
@@ -378,7 +407,7 @@ onMounted(async () => {
 			v-bind="eventAndProp.prop"
 			v-on="eventAndProp.event"
 		/>
-
+	
 	</v-dialog>
 </template>
 
