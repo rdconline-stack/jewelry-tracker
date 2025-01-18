@@ -81,7 +81,6 @@ const headers = ref<Header[]>([
 		width: 200,
 		align: 'center',
 		sortable: false,
-		value: (item: any) => item.entryId,
 	},
 	{
 		title: $t('createdBy'),
@@ -373,7 +372,7 @@ onMounted(() => {
 					v-else-if="item.stepProduction !== 'MERGED' && item.isDeleted"
 				>
 					<UtilImage
-						:src="item.activityPhotoUrl"
+						:src="item.activityAvatarUrl"
 						:height="70"
 					/>
 					<UtilNoteView
