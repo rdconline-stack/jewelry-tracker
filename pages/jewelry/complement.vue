@@ -357,8 +357,8 @@ onMounted(() => {
 			</template>
 			<template #item.entryInfo="{ item }">
 				<JewelryComplementEntry
+					v-if="item.entryId && !item.isDeleted"
 					@click-to-merge="mergeJewelry(item)"
-					v-if="item.entryId"
 					:item
 				/>
 				<div
