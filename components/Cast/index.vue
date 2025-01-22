@@ -499,6 +499,29 @@ onMounted(() => {
 			/>
 		</template>
 		<template #footer.prepend>
+			<div
+				v-if="summaryData"
+				class="d-flex flex-row ga-2 align-center"
+			>
+				{{ $t('quantity') + $t('jw') }}:
+				<v-chip
+					variant="text"
+					class="font-weight-bold text-indigo"
+				>{{ summaryData.totalCount }}
+				</v-chip>
+				{{ $t('weightWax') }}:
+				<v-chip
+					class="font-weight-bold"
+					color="orange"
+				>{{ useUtil().numberFormat(summaryData.totalWeightWax) }}
+				</v-chip>
+				{{ $t('weightEstimate') }}:
+				<v-chip
+					color="purple"
+					class="font-weight-bold"
+				>{{ useUtil().numberFormat(summaryData.totalWeightEstimate) }}
+				</v-chip>
+			</div>
 			<v-spacer/>
 		</template>
 		<template #item.entry="{item}">
