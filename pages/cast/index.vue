@@ -7,6 +7,7 @@ import {useDebounceFn} from "@vueuse/core";
 
 
 const filter = ref<any>({
+	hasComplement: false,
 	startDate: null,
 	endDate: null,
 	dateFilter: null,
@@ -48,42 +49,30 @@ useAsyncData('groups', async () => await useCustomer().groupList());
 
 <template>
 	<div class="px-3 d-flex flex-row ga-3 align-center">
-		<v-responsive
-			min-width="80"
-			max-width="105"
+		<v-btn-group
+			multiple
+			border
+			divided
 		>
-			<v-checkbox
-				hide-details
-				v-model="filter.isClosed"
-				color="success"
-				:class="filter.isClosed ? 'text-success':''"
-				@update:model-value="search"
-			>
-				<template #append>
-					<div>
-						<span>{{ $t('checked') }}</span>
-						<v-icon icon="mdi-check-decagram"/>
-					</div>
-				</template>
-			</v-checkbox>
-		</v-responsive>
-		<v-responsive
-			min-width="80"
-			max-width="180"
-		>
-			<v-checkbox
-				hide-details
-				v-model="filter.isJewelryFinished"
-				color="indigo-accent-4"
-				:class="{'text-indigo-accent-4 font-weight-bold': filter.isJewelryFinished}"
-				@update:model-value="search"
-			>
-				<template #label>
-					<span>{{ $t('jw') + $t('finished') }}</span>
-					<v-icon icon="mdi-progress-check"/>
-				</template>
-			</v-checkbox>
-		</v-responsive>
+			<v-btn
+				append-icon="mdi-star-four-points-circle-outline"
+				:class="filter.hasComplement ? 'bg-error' : ''"
+				:text="$t('complement')"
+				@click="filter.hasComplement = !filter.hasComplement"
+			/>
+			<v-btn
+				append-icon="mdi-flag-checkered"
+				:class="filter.isJewelryFinished ? 'bg-indigo' : ''"
+				:text="$t('jw') + $t('finished')"
+				@click="filter.isJewelryFinished = !filter.isJewelryFinished"
+			/>
+			<v-btn
+				append-icon="mdi-check-circle-outline"
+				:class="filter.isClosed ? 'bg-success' : ''"
+				:text="$t('cst') + $t('closed') "
+				@click="filter.isClosed = !filter.isClosed"
+			/>
+		</v-btn-group>
 		<v-responsive
 			max-width="220"
 			class="py-3"
@@ -194,7 +183,6 @@ useAsyncData('groups', async () => await useCustomer().groupList());
 		<v-btn-group
 			divided
 			border
-		
 		>
 			<v-btn
 				color="success"
