@@ -1,5 +1,6 @@
 {
   "en": {
+    "cst": "cast",
     "step": "step",
     "reasonToDelete": "reason to delete",
     "mergeJewelryIntoEntry": "merge jewelry into entry",
@@ -453,6 +454,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "cst": "ពុម្ភ",
     "step": "ជំហាន",
     "reasonToDelete": "មូលហេតុលុប",
     "mergeJewelryIntoEntry": "ផ្គុំគ្រឿងទៅក្នុងបញ្ជីជាង",
