@@ -5,9 +5,10 @@
 import type {CastDetail, ListCast} from "~/types/cast";
 import {useDateFormat} from "@vueuse/core";
 
-const prop = defineProps<{
+const prop = withDefaults(defineProps<{
 	item: ListCast;
-}>()
+	hideFooter?: boolean
+}>(), {hideFooter: false})
 const emit = defineEmits<{
 	(e: 'close', item: any | null): void;
 }>();
@@ -221,7 +222,7 @@ onBeforeMount(async () => {
 				</div>
 			</v-sheet>
 		</div>
-		<v-card-actions>
+		<v-card-actions v-if="!hideFooter">
 			<v-btn
 				:text="$t('close')"
 				@click="emit('close', null)"
