@@ -2,7 +2,7 @@
 	setup
 	lang="ts"
 >
-import type {ListCast, AcceptItem} from "~/types/cast";
+import type {AcceptItem, ListCast} from "~/types/cast";
 import {useArrayFilter, useToNumber} from "@vueuse/core";
 
 const prop = withDefaults(defineProps<{
@@ -108,27 +108,36 @@ watchEffect(() => {
 	}
 })
 
-</script >
+</script>
 
-<template >
+<template>
 	<v-form
 		v-model="form"
 	>
-		<v-card >
+		<v-card>
 			<v-card-title class="text-body-2 d-flex flex-row align-center ga-2 font-weight-bold">
 				<v-icon :icon="icon"/>
-				<span >{{ $t('acceptCast') }}</span >
-				<v-spacer />
+				<span>{{ $t('acceptCast') }}</span>
+				<v-spacer/>
 				<UtilMaterialView
 					:code="<string>item.materialCode"
 					:level="<number>item.netLevel"
 				/>
-			</v-card-title >
-			<v-divider />
-			<v-card-text class="pa-3 d-flex flex-row ga-2">
+			</v-card-title>
+			<v-divider/>
+			<v-card-text class="pa-1 d-flex flex-row align-start ga-2">
+				<v-sheet
+					height="700"
+					class="overflow-y-auto"
+				>
+					<CastActionPrint
+						:item
+						:hide-footer="true"
+					/>
+				</v-sheet>
 				<v-sheet
 					width="300"
-					class="d-flex flex-column ga-2"
+					class="d-flex flex-column justify-start ga-2 pt-2"
 				>
 					<v-text-field
 						:label="$t('weightEstimate')+ `(${$t('takeToCasted')})`"
@@ -159,9 +168,9 @@ watchEffect(() => {
 								color="error"
 								:text="$t('damaged')"
 							/>
-						</v-btn-toggle >
-					</div >
-					<v-sheet >
+						</v-btn-toggle>
+					</div>
+					<v-sheet>
 						<v-text-field
 							:label="$t('weight') + $t('actual')"
 							variant="outlined"
@@ -185,12 +194,12 @@ watchEffect(() => {
 									class="text-body-2 text-end"
 								>{{
 										(submitData.weightEstimate && submitData.weightActual) ? (submitData.weightActual - submitData.weightEstimate) : ''
-								 }}
-								</v-sheet >
-							</template >
-						</v-text-field >
-					</v-sheet >
-					<v-sheet >
+									}}
+								</v-sheet>
+							</template>
+						</v-text-field>
+					</v-sheet>
+					<v-sheet>
 						<v-text-field
 							:label="$t('weight') + $t('result')"
 							variant="outlined"
@@ -211,11 +220,11 @@ watchEffect(() => {
 									class="text-caption text-end"
 								>
 									<UtilNumberLoss :value="resultLoss"/>
-								</v-sheet >
-							</template >
-						</v-text-field >
-					</v-sheet >
-					<v-sheet >
+								</v-sheet>
+							</template>
+						</v-text-field>
+					</v-sheet>
+					<v-sheet>
 						<v-text-field
 							:label="$t('netLevel')"
 							variant="outlined"
@@ -238,18 +247,18 @@ watchEffect(() => {
 									class="text-body-2 text-end"
 								>{{
 										submitData.actualNetLevel ? formatNumber(submitData.actualNetLevel - item.netLevel) : ''
-								 }}
-								</v-sheet >
-							</template >
-						</v-text-field >
-					</v-sheet >
-					<v-sheet class="border-b-md mb-4">
+									}}
+								</v-sheet>
+							</template>
+						</v-text-field>
+					</v-sheet>
+					<v-sheet class="border-b mb-4 pb-2">
 						{{ $t('result') }}:
 						<UtilNumberLoss
 							class="text-caption"
 							:value="resultLoss"
 						/>
-					</v-sheet >
+					</v-sheet>
 					<v-text-field
 						:label="$t('weight') + $t('clean')"
 						variant="outlined"
@@ -272,9 +281,9 @@ watchEffect(() => {
 								class="text-caption text-end"
 							>
 								♻️ {{ cleanLoss }}
-							</v-sheet >
-						</template >
-					</v-text-field >
+							</v-sheet>
+						</template>
+					</v-text-field>
 					<v-text-field
 						:label="$t('weight') + $t('shake')"
 						variant="outlined"
@@ -300,9 +309,9 @@ watchEffect(() => {
 									v-if="submitData.weightClean && submitData.weightShake"
 									:value="shakeLoss"
 								/>
-							</v-sheet >
-						</template >
-					</v-text-field >
+							</v-sheet>
+						</template>
+					</v-text-field>
 					<v-sheet class="d-flex ga-1">
 						
 						<v-text-field
@@ -321,7 +330,7 @@ watchEffect(() => {
 							v-model="submitData.weightRoot"
 							@focusin="$event.target.select()"
 						>
-						</v-text-field >
+						</v-text-field>
 						<v-text-field
 							:label="$t('weight') + $t('jewelry')"
 							variant="outlined"
@@ -338,17 +347,20 @@ watchEffect(() => {
 							v-model="submitData.weightJewelry"
 							@focusin="$event.target.select()"
 						>
-						</v-text-field >
-					</v-sheet >
+						</v-text-field>
+					</v-sheet>
 					<v-sheet
 						class="text-caption text-indigo-darken-3 font-weight-bold text-end border-b-md"
 					>
 						<UtilNumberLoss
 							:value="balanceWeight"
 						/>
-					</v-sheet >
-				</v-sheet >
-				<v-sheet width="400">
+					</v-sheet>
+				</v-sheet>
+				<v-sheet
+					width="400"
+					class="pt-2"
+				>
 					<UtilUploadMulti
 						:no-select="true"
 						@update:uploaded="uploadImage"
@@ -361,16 +373,16 @@ watchEffect(() => {
 								submitData.note = note
 							}"
 						/>
-					</div >
-				</v-sheet >
-			</v-card-text >
-			<v-divider />
-			<v-card-actions >
+					</div>
+				</v-sheet>
+			</v-card-text>
+			<v-divider/>
+			<v-card-actions>
 				<v-btn
 					:text="$t('close')"
 					@click="emit('close', null)"
 				/>
-				<v-spacer />
+				<v-spacer/>
 				<v-dialog
 					width="auto"
 					v-model="confirmDialog"
@@ -389,7 +401,7 @@ watchEffect(() => {
 						/>
 						<v-banner-text class="pl-2">
 							{{ $t('abnormal') }}
-						</v-banner-text >
+						</v-banner-text>
 						
 						<template v-slot:actions>
 							<UtilBtnClose
@@ -401,14 +413,14 @@ watchEffect(() => {
 								:text="$t('submit')"
 								:loading="loading"
 								@click="onSubmit"
-							></UtilBtnSubmit >
-						</template >
-					</v-banner >
-				</v-dialog >
-				<span >
-					<span v-if="isWarning">❓</span >
+							></UtilBtnSubmit>
+						</template>
+					</v-banner>
+				</v-dialog>
+				<span>
+					<span v-if="isWarning">❓</span>
 					<UtilNumberLoss :value="lossCheck"/>
-				</span >
+				</span>
 				<v-btn
 					variant="flat"
 					:disabled="!form"
@@ -417,11 +429,11 @@ watchEffect(() => {
 					@click="checkBeforeSubmit"
 					append-icon="mdi-arrow-down-bold-box-outline"
 				/>
-			</v-card-actions >
-		</v-card >
-	</v-form >
-</template >
+			</v-card-actions>
+		</v-card>
+	</v-form>
+</template>
 
 <style scoped>
 
-</style >
+</style>
