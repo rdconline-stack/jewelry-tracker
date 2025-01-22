@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import type {ListCast} from "~/types/cast";
 
 const prop = withDefaults(defineProps<{
@@ -17,23 +20,23 @@ const loading = ref(false)
 const submitData = ref<{
 	id: number;
 	photoUrls: string | null;
-    weightResult: null | number,
-    weightActual: null | number,
-    weightClean: null | number,
-    weightRoot: null | number,
-    weightShake: null | number,
-    weightJewelry: null | number,
+	weightResult: null | number,
+	weightActual: null | number,
+	weightClean: null | number,
+	weightRoot: null | number,
+	weightShake: null | number,
+	weightJewelry: null | number,
 	note: string | null;
 }>({
 	id: prop.item.id,
 	photoUrls: null,
-    weightResult: null,
-    weightActual: null,
-    weightClean: null,
-    weightRoot: null,
-    weightShake: null,
-    weightJewelry: null,
-    weightDebris: 0,
+	weightResult: null,
+	weightActual: null,
+	weightClean: null,
+	weightRoot: null,
+	weightShake: null,
+	weightJewelry: null,
+	weightDebris: 0,
 	note: null,
 });
 const Ref = ref();
@@ -44,7 +47,7 @@ const submit = async () => {
 		emit('close', res);
 	}
 	loading.value = false;
-
+	
 }
 onMounted(() => {
 	Ref.value.focus();
@@ -66,7 +69,11 @@ onMounted(() => {
 			<v-card-title class="text-body-2 d-flex flex-row align-center ga-2 font-weight-bold">
 				<v-icon :icon/>
 				<span>{{ title }}</span>
-				<v-chip color="indigo" class="font-weight-bold">{{ item.remark }}</v-chip>
+				<v-chip
+					color="indigo"
+					class="font-weight-bold"
+				>{{ item.remark }}
+				</v-chip>
 				<span>{{ item.entryNumber }}</span>
 				<v-spacer/>
 				<UtilMaterialView
@@ -84,42 +91,29 @@ onMounted(() => {
 						"
 					/>
 				</div>
-<!--				<v-text-field-->
-<!--					variant="outlined"-->
-<!--					:label="$t('weight') + $t('debris')"-->
-<!--					type="number"-->
-<!--					hide-spin-buttons-->
-<!--					ref="Ref"-->
-<!--					@focusin="$event.target.select()"-->
-<!--					:rules="[-->
-<!--						v => !!v || $t('needToFill'),-->
-<!--						v => v >= 0 || $t('cannotSmallerThan') + '1'-->
-<!--					]"-->
-<!--					v-model="submitData.weightDebris"-->
-<!--				/>-->
 				<div class="d-flex flex-row ga-2 align-center pb-4">
 					<v-text-field
 						variant="outlined"
-						:label="$t('weight') + $t('root')"
+						:label="$t('weight') + $t('actual')"
 						type="number"
 						hide-spin-buttons
-                        ref="Ref"
+						ref="Ref"
 						@focusin="$event.target.select()"
 						:rules="[
-							v => !!v || $t('needToFill'),
-							v => v >= 0 || $t('cannotSmallerThan') + '1'
+							(v: any) => !!v || $t('needToFill'),
+							(v: any) => v >= 0 || $t('cannotSmallerThan') + '1'
 						]"
 						v-model="submitData.weightActual"
 					/>
 					<v-text-field
 						variant="outlined"
-						:label="$t('weight') + $t('jewelry')"
+						:label="$t('weight') + $t('result')"
 						type="number"
 						hide-spin-buttons
 						@focusin="$event.target.select()"
 						:rules="[
-							v => !!v || $t('needToFill'),
-							v => v >= 0 || $t('cannotSmallerThan') + '1'
+							(v: any) => !!v || $t('needToFill'),
+							(v: any) => v >= 0 || $t('cannotSmallerThan') + '1'
 						]"
 						v-model="submitData.weightResult"
 					/>
@@ -127,25 +121,25 @@ onMounted(() => {
 				<div class="d-flex flex-row ga-2 align-center pb-4">
 					<v-text-field
 						variant="outlined"
-						:label="$t('weight') + $t('root')"
+						:label="$t('weight') + $t('clean')"
 						type="number"
 						hide-spin-buttons
 						@focusin="$event.target.select()"
 						:rules="[
-							v => !!v || $t('needToFill'),
-							v => v >= 0 || $t('cannotSmallerThan') + '1'
+							(v: any) => !!v || $t('needToFill'),
+							(v: any) => v >= 0 || $t('cannotSmallerThan') + '1'
 						]"
 						v-model="submitData.weightClean"
 					/>
 					<v-text-field
 						variant="outlined"
-						:label="$t('weight') + $t('jewelry')"
+						:label="$t('weight') + $t('shake')"
 						type="number"
 						hide-spin-buttons
 						@focusin="$event.target.select()"
 						:rules="[
-							v => !!v || $t('needToFill'),
-							v => v >= 0 || $t('cannotSmallerThan') + '1'
+							(v: any) => !!v || $t('needToFill'),
+							(v: any) => v >= 0 || $t('cannotSmallerThan') + '1'
 						]"
 						v-model="submitData.weightShake"
 					/>
@@ -158,8 +152,8 @@ onMounted(() => {
 						hide-spin-buttons
 						@focusin="$event.target.select()"
 						:rules="[
-							v => !!v || $t('needToFill'),
-							v => v >= 0 || $t('cannotSmallerThan') + '1'
+							(v: any) => !!v || $t('needToFill'),
+							(v: any) => v >= 0 || $t('cannotSmallerThan') + '1'
 						]"
 						v-model="submitData.weightRoot"
 					/>
@@ -170,8 +164,8 @@ onMounted(() => {
 						hide-spin-buttons
 						@focusin="$event.target.select()"
 						:rules="[
-							v => !!v || $t('needToFill'),
-							v => v >= 0 || $t('cannotSmallerThan') + '1'
+							(v: any) => !!v || $t('needToFill'),
+							(v: any) => v >= 0 || $t('cannotSmallerThan') + '1'
 						]"
 						v-model="submitData.weightJewelry"
 					/>
