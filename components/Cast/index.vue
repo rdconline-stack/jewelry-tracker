@@ -28,6 +28,7 @@ const propAndEvent = shallowRef({
 	event: {}
 });
 const selectedItem = ref<ListCast | null>()
+const userState = ref<'created' | 'updated'>('updated')
 const headers = ref<Header[]>([
 	{
 		title: $t('index'),
@@ -375,7 +376,6 @@ const actions: GroupAction<ListCast>[] = [
 		}
 	}
 ];
-const progress = ref(1)
 
 const statusMap = ref<any>({})
 statuesWax.map((item: any) => {
@@ -469,9 +469,9 @@ defineExpose({
 onMounted(() => {
 	fetchItem()
 })
-</script >
+</script>
 
-<template >
+<template>
 	<v-data-table-server
 		v-model:items-per-page="serverLimit"
 		:headers="headers"
@@ -492,15 +492,38 @@ onMounted(() => {
 			<UtilEmpty
 				:text="$t('noData')"
 			/>
-		</template >
+		</template>
 		<template #loading>
 			<v-skeleton-loader
 				type="list-item-avatar-three-line@2"
 			/>
-		</template >
+		</template>
 		<template #footer.prepend>
-			<v-spacer />
-		</template >
+			<div
+				v-if="summaryData"
+				class="d-flex flex-row ga-2 align-center"
+			>
+				{{ $t('quantity') + $t('jw') }}:
+				<v-chip
+					variant="text"
+					class="font-weight-bold text-indigo"
+				>{{ summaryData.totalCount }}
+				</v-chip>
+				{{ $t('weightWax') }}:
+				<v-chip
+					class="font-weight-bold"
+					color="orange"
+				>{{ useUtil().numberFormat(summaryData.totalWeightWax) }}
+				</v-chip>
+				{{ $t('weightEstimate') }}:
+				<v-chip
+					color="purple"
+					class="font-weight-bold"
+				>{{ useUtil().numberFormat(summaryData.totalWeightEstimate) }}
+				</v-chip>
+			</div>
+			<v-spacer/>
+		</template>
 		<template #item.entry="{item}">
 			<div class="d-flex flex-column align-start my-2 ga-1">
 				<v-badge
@@ -512,8 +535,8 @@ onMounted(() => {
 						<div class="text-caption">
 							{{ $t('checked') }}
 							<v-icon icon="mdi-check-decagram"/>
-						</div >
-					</template >
+						</div>
+					</template>
 					<v-chip
 						border
 						rounded
@@ -523,14 +546,14 @@ onMounted(() => {
 						color="indigo"
 					>
 						{{ item.remark }}
-					</v-chip >
-				</v-badge >
+					</v-chip>
+				</v-badge>
 				<div
 					:class="item.status=== 'deleted'? 'text-decoration-line-through text-error': ''"
 				>{{ item.entryNumber }}
-				</div >
-			</div >
-		</template >
+				</div>
+			</div>
+		</template>
 		<template #item.material="{item}">
 			<UtilMaterialView
 				v-if="item.materialCode"
@@ -548,12 +571,12 @@ onMounted(() => {
 				:
 				<span v-if="item.completedAt">{{
 						calculateDuration(new Date(item.createdAt), new Date(item.completedAt)).displayDate.value
-											  }}</span >
+					}}</span>
 				<span v-if="!item.completedAt">{{
 						calculateDuration(new Date(item.createdAt), new Date()).displayDate.value
-											   }} </span >
-			</div >
-		</template >
+					}} </span>
+			</div>
+		</template>
 		<template #item.photoUrls="{value}">
 			<UtilPhotos
 				:src="value"
@@ -562,30 +585,48 @@ onMounted(() => {
 				:width="70"
 				:is-up-to-date="true"
 			/>
-		</template >
+		</template>
+		<template #header.updatedAt>
+			<div>
+				<v-btn-toggle
+					density="compact"
+					border
+					mandatory
+					v-model="userState"
+				>
+					<v-btn
+						value="created"
+						:text="$t('create')"
+					/>
+					<v-btn
+						value="updated"
+						:text="$t('update')"
+					/>
+				</v-btn-toggle>
+			</div>
+		</template>
 		<template #item.updatedAt="{item}">
-			<UtilCreateUpdateMerge
-				:created-at="item.createdAt"
-				:created-by-profile="item.createdByProfile"
-				:updated-at="item.updatedAt || ''"
-				:updated-by-profile="item.updatedByProfile"
+			<UtilUserCreatedByProfile
+				v-if="item[userState+'ByProfile']"
+				:item="item[userState+'ByProfile']"
+				:date="item[userState+'At']"
 			/>
-		</template >
+		</template>
 		<template #item.weightWax="{value,item}">
 			<span
 				class="text-orange-darken-3"
 				v-if="item.status !== 'deleted'"
-			>{{ value }}</span >
-		</template >
+			>{{ value }}</span>
+		</template>
 		<template #item.weightEstimate="{value,item}">
 			<span
 				class="text-purple-darken-3"
 				v-if="item.status !== 'deleted'"
-			>{{ value }}</span >
-		</template >
+			>{{ value }}</span>
+		</template>
 		<template #item.weightResult="{item}">
 			<div class="d-flex flex-column align-end">
-				<div >{{ item.weightResult }}</div >
+				<div>{{ item.weightResult }}</div>
 				<div
 					v-if="item.weightActual && item.weightResult"
 				>
@@ -594,12 +635,12 @@ onMounted(() => {
 						:value-a="item.weightActual"
 						:value-b="item.weightResult"
 					/>
-				</div >
-			</div >
-		</template >
+				</div>
+			</div>
+		</template>
 		<template #item.weightClean="{item}">
 			<div class="d-flex flex-column align-end">
-				<div >{{ item.weightClean }}</div >
+				<div>{{ item.weightClean }}</div>
 				<div
 					v-if="item.weightResult && item.weightClean"
 				>
@@ -608,12 +649,12 @@ onMounted(() => {
 						:value-a="item.weightResult"
 						:value-b="item.weightClean"
 					/>
-				</div >
-			</div >
-		</template >
+				</div>
+			</div>
+		</template>
 		<template #item.weightShake="{item}">
 			<div class="d-flex flex-column align-end">
-				<div >{{ item.weightShake }}</div >
+				<div>{{ item.weightShake }}</div>
 				<div
 					v-if="item.weightClean && item.weightShake"
 				>
@@ -622,12 +663,12 @@ onMounted(() => {
 						:value-a="item.weightClean"
 						:value-b="item.weightShake"
 					/>
-				</div >
-			</div >
-		</template >
+				</div>
+			</div>
+		</template>
 		<template #item.weightRoot="{item}">
 			<div class="d-flex flex-column align-end">
-				<div >{{ item.weightRoot }}</div >
+				<div>{{ item.weightRoot }}</div>
 				<div
 					v-if="item.weightShake && item.weightRoot && item.weightJewelry"
 				>
@@ -636,54 +677,54 @@ onMounted(() => {
 						:value-a="item.weightShake"
 						:value-b="item.weightRoot + item.weightJewelry"
 					/>
-				</div >
-			</div >
-		</template >
+				</div>
+			</div>
+		</template>
 		<template #item.weightJewelry="{item}">
 			<div class="d-flex flex-column align-end">
-				<v-chip class="text-indigo-darken-3 font-weight-bold mb-1">{{ item.weightJewelry || 0 }}</v-chip >
+				<v-chip class="text-indigo-darken-3 font-weight-bold mb-1">{{ item.weightJewelry || 0 }}</v-chip>
 				<CastUtilCheckBalance
 					class="text-caption"
 					v-if="item.weightJewelry && item.weightJewelryCut"
 					:value-a="item.weightJewelry"
 					:value-b="item.weightJewelryCut"
 				/>
-			</div >
-		</template >
+			</div>
+		</template>
 		<template #item.weightBalance="{item}">
 			<div
 				class="d-flex flex-column ga-1 font-weight-bold"
 				v-if="item.weightActual"
 			>
 				<div class="d-flex justify-space-between border-b">
-					<span >♻️</span >
+					<span>♻️</span>
 					<v-chip
 						density="compact"
 						variant="text"
 						color="primary"
 					>{{ item.weightDebris }}
-					</v-chip >
-				</div >
+					</v-chip>
+				</div>
 				<div class="d-flex justify-space-between border-b">
-					<span >✂️</span >
+					<span>✂️</span>
 					<v-chip
 						variant="text"
 						density="compact"
 						color="indigo"
 					>{{ item.weightCutBalance ?? '' }}
-					</v-chip >
-				</div >
+					</v-chip>
+				</div>
 				<div class="d-flex justify-space-between">
-					<span >❌</span >
+					<span>❌</span>
 					<v-chip
 						variant="text"
 						density="compact"
 						color="red"
 					>{{ (item.weightResultLoss + item.weightShakeLoss) ?? '' }}
-					</v-chip >
-				</div >
-			</div >
-		</template >
+					</v-chip>
+				</div>
+			</div>
+		</template>
 		<template #item.status="{value, item}">
 			<CastUtilStatus
 				v-if="value"
@@ -698,14 +739,14 @@ onMounted(() => {
 					 warnDeadlineColor(calculateDuration(new Date(), new Date(value)).days)
 				]"
 			>
-				<div >{{ calculateDuration(new Date(), new Date(item.deadline)).days > 0 ? 'សល់' : 'ហួស' }}:</div >
+				<div>{{ calculateDuration(new Date(), new Date(item.deadline)).days > 0 ? 'សល់' : 'ហួស' }}:</div>
 				
 				<div
 				>
-					<b >{{ Math.abs(calculateDuration(new Date(), new Date(item.deadline)).days) }}</b > {{ $t('day') }}
-				</div >
-			</v-chip >
-		</template >
+					<b>{{ Math.abs(calculateDuration(new Date(), new Date(item.deadline)).days) }}</b> {{ $t('day') }}
+				</div>
+			</v-chip>
+		</template>
 		<!--		<template #item.deadline="{value, item}">-->
 		<!--		<v-chip-->
 		<!--			v-if="item.status === 'wax'"-->
@@ -732,28 +773,28 @@ onMounted(() => {
 				append-icon="mdi-playlist-star"
 				:text="$t('detail')"
 				@click="detail(item)"
-			></v-btn >
+			></v-btn>
 			<v-sheet class="text-caption pt-1 d-flex flex-row align-center ga-1">
 				<LogicProgressCast
 					:broken="item.totalBroken"
 					:cut="item.totalCut"
 					:total="item.totalCount"
 				/>
-				<div >(<b class="text-error">{{
+				<div>(<b class="text-error">{{
 						item.totalBroken
-											 }}</b >/<b class="text-success">{{ item.totalCut }}</b >/{{
+					}}</b>/<b class="text-success">{{ item.totalCut }}</b>/{{
 						item.totalCount
-					  }})
-				</div >
-			</v-sheet >
-		</template >
+					}})
+				</div>
+			</v-sheet>
+		</template>
 		
 		<template #header.finished="{column}">
 			<div class="font-weight-bold text-success">
 				<v-icon icon="$success"/>
-				<strong >{{ column.title }}</strong >
-			</div >
-		</template >
+				<strong>{{ column.title }}</strong>
+			</div>
+		</template>
 		<template #item.finished="{item}">
 			<LogicProgressColor
 				v-slot="{color}"
@@ -777,25 +818,25 @@ onMounted(() => {
 									class="font-weight-light"
 								>
 									{{ item.totalFinished }}
-								</span >
+								</span>
 								<span class="text-indigo-darken-1"> / {{
 										item.totalCount
-																	}}
-								</span >
-							</div >
-						</template >
-					</v-progress-circular >
-				</v-hover >
-			</LogicProgressColor >
-		</template >
+									}}
+								</span>
+							</div>
+						</template>
+					</v-progress-circular>
+				</v-hover>
+			</LogicProgressColor>
+		</template>
 		
 		<template #item.action="{item}">
 			<UtilGroupAction
 				:item="item"
 				:lists="actions"
 			/>
-		</template >
-	</v-data-table-server >
+		</template>
+	</v-data-table-server>
 	<v-dialog
 		v-model="dialog"
 		persistent
@@ -816,14 +857,14 @@ onMounted(() => {
 						color="indigo"
 						class="font-weight-bold"
 					>{{ selectedItem.remark }}
-					</v-chip >
-					<b >{{ selectedItem.entryNumber }}</b >
-				</div >
-			</template >
-		</component >
-	</v-dialog >
-</template >
+					</v-chip>
+					<b>{{ selectedItem.entryNumber }}</b>
+				</div>
+			</template>
+		</component>
+	</v-dialog>
+</template>
 
 <style scoped>
 
-</style >
+</style>
