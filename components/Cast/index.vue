@@ -33,11 +33,11 @@ const headers = ref<Header[]>([
 	{
 		title: $t('index'),
 		key: 'index',
-		width: 20,
+		maxWidth: '50',
 		sortable: false
 	},
 	{
-		title: $t('entryNumber'),
+		title: $t('castNumber') + '/' + $t('entryNumber'),
 		key: 'entry',
 		sortable: false,
 		
@@ -46,7 +46,7 @@ const headers = ref<Header[]>([
 		title: $t('material'),
 		key: 'material',
 		sortable: false,
-		align: 'start',
+		align: 'center',
 		width: 150
 	},
 	{
@@ -509,6 +509,18 @@ onMounted(() => {
 					class="font-weight-bold text-indigo"
 				>{{ summaryData.totalCount }}
 				</v-chip>
+				{{ $t('complementCount') }}:
+				<v-chip
+					variant="flat"
+					color="deep-orange-accent-4"
+					size="small"
+				>
+					<v-icon
+						icon="mdi-alert-rhombus"
+						start
+					></v-icon>
+					{{ summaryData.totalComplementCount }}
+				</v-chip>
 				{{ $t('weightWax') }}:
 				<v-chip
 					class="font-weight-bold"
@@ -533,7 +545,7 @@ onMounted(() => {
 				>
 					<template #badge>
 						<div class="text-caption">
-							{{ $t('checked') }}
+							{{ $t('closed') }}
 							<v-icon icon="mdi-check-decagram"/>
 						</div>
 					</template>
@@ -555,26 +567,47 @@ onMounted(() => {
 			</div>
 		</template>
 		<template #item.material="{item}">
-			<UtilMaterialView
-				v-if="item.materialCode"
-				:code="item.materialCode"
-				:level="<number>item.netLevel"
-				:actualLevel="<number>item.actualNetLevel"
-			/>
-			<div
-				class="text-caption "
-				:class="item.completedAt ?  'text-success': 'text-indigo'"
-			>
-				<v-icon
-					:icon="item.completedAt ? 'mdi-clock-check-outline': 'mdi-update'"
+			<div class="d-flex flex-column align-start">
+				
+				<UtilMaterialView
+					v-if="item.materialCode"
+					:code="item.materialCode"
+					:level="<number>item.netLevel"
+					:actualLevel="<number>item.actualNetLevel"
 				/>
-				:
-				<span v-if="item.completedAt">{{
-						calculateDuration(new Date(item.createdAt), new Date(item.completedAt)).displayDate.value
-					}}</span>
-				<span v-if="!item.completedAt">{{
-						calculateDuration(new Date(item.createdAt), new Date()).displayDate.value
-					}} </span>
+				<div
+					class="text-caption pl-3 font-weight-bold"
+					:class="item.completedAt ?  'text-success': 'text-indigo'"
+				>
+					<v-icon
+						:icon="item.completedAt ? 'mdi-clock-check-outline': 'mdi-update'"
+					/>
+					:
+					<span v-if="item.completedAt">{{
+							calculateDuration(new Date(item.createdAt), new Date(item.completedAt)).displayDate.value
+						}}</span>
+					<span v-if="!item.completedAt">{{
+							calculateDuration(new Date(item.createdAt), new Date()).displayDate.value
+						}} </span>
+				</div>
+				<div
+					v-if="item.complementCount"
+					class="text-caption pl-3 d-flex align-center ga-1"
+				>
+					<span>{{ $t('complement') }}:</span>
+					
+					<v-chip
+						variant="flat"
+						color="deep-orange-accent-4"
+						size="small"
+					>
+						<v-icon
+							icon="mdi-alert-rhombus"
+							start
+						></v-icon>
+						{{ item.complementCount }}
+					</v-chip>
+				</div>
 			</div>
 		</template>
 		<template #item.photoUrls="{value}">
