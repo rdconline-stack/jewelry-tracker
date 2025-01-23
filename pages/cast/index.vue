@@ -84,19 +84,16 @@ onMounted(() => {
 				class="py-3"
 			>
 				<v-select
-					prepend-inner-icon="mdi-file-tree"
 					variant="outlined"
-					:label="$t('status')"
 					:items="status"
 					v-model="filter.status"
 					hide-details
-					density="comfortable"
+					:label="$t('status')"
 					clearable
 					@update:model-value="search"
 				>
 					<template #selection="{item}">
 						<v-chip
-							variant="text"
 							:color="item.raw.color"
 						>
 							<template #prepend>

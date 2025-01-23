@@ -24,18 +24,21 @@ const getColor = () => {
 		return ''
 	}
 }
-</script >
+</script>
 
-<template >
+<template>
 	<v-chip
+		density="compact"
+		class="text-uppercase font-weight-bold"
 		:variant
-		class="text-uppercase font-weight-bold text-uppercase"
 		:text="`${code}-${level}%${actualLevel? (' => ' + actualLevel) : ''}`"
 		:color="getColor()"
 		:size="size"
-	></v-chip >
-</template >
+	>
+		{{ code }}-{{ level }}% <span class="text-indigo">{{ actualLevel ? `=>${actualLevel}%` : '' }}</span>
+	</v-chip>
+</template>
 
 <style scoped>
 
-</style >
+</style>

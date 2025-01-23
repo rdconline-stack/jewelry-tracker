@@ -179,18 +179,21 @@ const actions: Action[] = [
 			dialog.value = true;
 		}
 	},
-	{
-		title: $t('edit'),
-		icon: 'mdi-transit-connection-horizontal',
-		enableState: 'isDeletable',
-		coverState: 'isClosed',
-		onChange(item: any) {
-			navigateTo({
-				name: 'entry-edit-id',
-				params: {id: item.id}
-			})
-		}
-	},
+	// {
+	// 	title: $t('edit'),
+	// 	icon: 'mdi-transit-connection-horizontal',
+	// 	enableState: 'isDeletable',
+	// 	coverState: 'isClosed',
+	// 	disable(item: any): boolean {
+	// 		return true
+	// 	},
+	// 	onChange(item: any) {
+	// 		navigateTo({
+	// 			name: 'entry-edit-id',
+	// 			params: {id: item.id}
+	// 		})
+	// 	}
+	// },
 	{
 		title: $t('spareEntry'),
 		icon: 'mdi-text-box-minus-outline',
@@ -347,9 +350,9 @@ const categoryMap = useState<any>('entryCategoryMap');
 onMounted(() => {
 	useStone().listStock()
 })
-</script >
+</script>
 
-<template >
+<template>
 	<v-data-table-server
 		hover
 		fixed-header
@@ -371,11 +374,11 @@ onMounted(() => {
 				@search="onFilter"
 				v-model:loading="loading"
 			/>
-			<v-divider />
-		</template >
+			<v-divider/>
+		</template>
 		<template #loading>
-			<v-skeleton-loader type="table-row@2"></v-skeleton-loader >
-		</template >
+			<v-skeleton-loader type="table-row@2"></v-skeleton-loader>
+		</template>
 		<!--      @update:options="fetchServerItems"-->
 		
 		<template #item.id="{item}">
@@ -388,15 +391,15 @@ onMounted(() => {
 				>
 					<a
 						class="font-weight-bold"
-					>{{ item.entryNumber }}</a >
-				</v-badge >
+					>{{ item.entryNumber }}</a>
+				</v-badge>
 				
 				<LabelCategory
 					:id="item.categoryId"
 					size="small"
 				/>
-			</div >
-		</template >
+			</div>
+		</template>
 		
 		<template #item.jewellerIds="{value}">
 			<v-sheet
@@ -433,18 +436,18 @@ onMounted(() => {
 									icon="mdi-account"
 									v-if="!avatarUrl"
 								/>
-							</v-avatar >
-						</LogicStaff >
-					</template >
-				</div >
+							</v-avatar>
+						</LogicStaff>
+					</template>
+				</div>
 				<div
 					v-else
 					class="py-2 text-start text-error"
 				>
 					{{ $t('notSetYet') + $t('jeweler') }}
-				</div >
-			</v-sheet >
-		</template >
+				</div>
+			</v-sheet>
+		</template>
 		
 		<template #header.createdAt>
 			<v-responsive
@@ -452,14 +455,14 @@ onMounted(() => {
 				class="pa-2 text-caption"
 			>
 				<EntryUtilDateView v-model:state="dateState"/>
-			</v-responsive >
-		</template >
+			</v-responsive>
+		</template>
 		<template #item.createdAt="{item}">
 			<EntryUtilDateTime
 				:item
 				:state="dateState"
 			/>
-		</template >
+		</template>
 		
 		<template #item.createdBy="{item}">
 			<UtilUser
@@ -467,16 +470,16 @@ onMounted(() => {
 				:last-name="item.createdByProfile?.lastname || ''"
 				:avatar-url="item.createdByProfile?.coverbackground || ''"
 			/>
-		</template >
+		</template>
 		<template #item.photoUrls="{value}">
 			<div class="d-flex justify-center">
 				<UtilPhotos
 					v-if="value"
 					:src="value"
 				/>
-			</div >
+			</div>
 		
-		</template >
+		</template>
 		
 		<template #item.materialCode="{item}">
 			<v-sheet
@@ -492,45 +495,45 @@ onMounted(() => {
 						:code="mt.materialCode"
 						:level="mt.netLevel"
 					/>
-				</v-sheet >
+				</v-sheet>
 			
-			</v-sheet >
-		</template >
+			</v-sheet>
+		</template>
 		
 		<template #header.weightInit>
-			<div >
-				<div class="font-weight-bold text-indigo-accent-4">{{ $t('weight') + $t('entry') }}</div >
-			</div >
-		</template >
+			<div>
+				<div class="font-weight-bold text-indigo-accent-4">{{ $t('weight') + $t('entry') }}</div>
+			</div>
+		</template>
 		<template #item.weightInit="{item}">
 			<EntryWeight
 				:item
 			/>
-		</template >
+		</template>
 		<template #item.debrisPercent="{item}">
 			<v-sheet
 				v-if="categoryMap[item.categoryId].isAudit && (item.status=== 'closable' || item.status === 'closed')"
 				class="d-flex flex-column text-caption ga-1"
 			>
 				<div class="d-flex flex-row justify-space-between">
-					<div >{{ $t('loss') }} ៖</div >
+					<div>{{ $t('loss') }} ៖</div>
 					
 					<v-sheet
 						min-width="30"
 						class="text-end font-weight-bold"
 					>{{ formatNumber(item.weightLoss, 'standard', 1) }}
-					</v-sheet >
-				</div >
-				<v-divider />
+					</v-sheet>
+				</div>
+				<v-divider/>
 				<div class="d-flex flex-row justify-space-between">
-					<div >{{ $t('debris') }} ៖</div >
+					<div>{{ $t('debris') }} ៖</div>
 					
 					<v-sheet
 						min-width="30"
 						class="text-end font-weight-bold"
 					>{{ formatNumber(item.weightRemainingMaterialAudit, 'standard', 1) }}
-					</v-sheet >
-				</div >
+					</v-sheet>
+				</div>
 				<div class="text-right">
 					<EntryUtilDebris
 						v-if="!([undefined, null].includes(item.lossRemainingAuditPercent))"
@@ -546,10 +549,10 @@ onMounted(() => {
 						v-else
 					>
 					
-					</v-chip >
-				</div >
-			</v-sheet >
-		</template >
+					</v-chip>
+				</div>
+			</v-sheet>
+		</template>
 		
 		<template #item.totalProgress="{item}">
 			<v-hover #="{isHovering, props}">
@@ -573,44 +576,44 @@ onMounted(() => {
 						>
 							<template #default>
 								{{ item.totalProgress }}/{{ item.totalCount }}
-							</template >
-						</v-progress-circular >
-					</LogicProgressColor >
-				</v-sheet >
-			</v-hover >
-		</template >
+							</template>
+						</v-progress-circular>
+					</LogicProgressColor>
+				</v-sheet>
+			</v-hover>
+		</template>
 		
 		<template #item.status="{value}">
 			<EntryUtilEntryStatus
 				:status="value"
 			/>
-		</template >
+		</template>
 		
 		<template #item.action="{item}">
 			<UtilActions
 				:item="item"
 				:lists="actions"
 			>
-			</UtilActions >
-		</template >
+			</UtilActions>
+		</template>
 		
 		<template #no-data>
 			<UtilEmpty
 				:title="$t('noData')"
 			/>
-		</template >
+		</template>
 		<template #footer.prepend>
-			<div ><b class="text-warning">*{{ $t('note') }}:</b > {{ $t('closableNote') }}</div >
-			<v-spacer ></v-spacer >
-			<div >{{ $t('entryDetail') }}: <b >{{ serverSummary.totalInEntry }}</b ></div >
-			<div class="px-2">|</div >
-			<div >{{ $t('outEntry') }}: <b >{{ serverSummary.totalOutEntry }}</b ></div >
-			<div class="px-2">=></div >
-			<div >{{ $t('total') }}: <b >{{ serverSummary.totalCount }}</b ></div >
+			<div><b class="text-warning">*{{ $t('note') }}:</b> {{ $t('closableNote') }}</div>
+			<v-spacer></v-spacer>
+			<div>{{ $t('entryDetail') }}: <b>{{ serverSummary.totalInEntry }}</b></div>
+			<div class="px-2">|</div>
+			<div>{{ $t('outEntry') }}: <b>{{ serverSummary.totalOutEntry }}</b></div>
+			<div class="px-2">=></div>
+			<div>{{ $t('total') }}: <b>{{ serverSummary.totalCount }}</b></div>
 			<!--			<div class="px-2 text-error">(មិនរាប់គ្រឿងជួសជុល)</div>-->
-			<v-spacer ></v-spacer >
-		</template >
-	</v-data-table-server >
+			<v-spacer></v-spacer>
+		</template>
+	</v-data-table-server>
 	<v-dialog
 		v-model="dialog"
 		width="auto"
@@ -629,10 +632,10 @@ onMounted(() => {
 				>
 					<v-icon icon="mdi-timetable"/>
 					{{ selectedItem.entryNumber }}
-				</div >
-			</template >
-		</component >
-	</v-dialog >
+				</div>
+			</template>
+		</component>
+	</v-dialog>
 	<v-overlay
 		:model-value="overloading"
 		class="align-center justify-center"
@@ -641,10 +644,10 @@ onMounted(() => {
 			color="primary"
 			size="64"
 			indeterminate
-		></v-progress-circular >
-	</v-overlay >
-</template >
+		></v-progress-circular>
+	</v-overlay>
+</template>
 
 <style scoped>
 
-</style >
+</style>
