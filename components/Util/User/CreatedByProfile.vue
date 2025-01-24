@@ -9,8 +9,10 @@ withDefaults(defineProps<{
 	item: Profile,
 	width?: number,
 	date?: string,
+	format?: string,
 }>(), {
 	width: 180,
+	format: 'DD/MM/YY hh:mm A'
 })
 </script>
 
@@ -23,9 +25,9 @@ withDefaults(defineProps<{
 	>
 		<v-avatar size="40">
 			<UtilImage
+				v-if="item.coverbackground"
 				size="40"
 				:src="item.coverbackground"
-				v-if="item.coverbackground"
 			></UtilImage>
 			<v-icon
 				icon="mdi-account-circle"
@@ -41,7 +43,7 @@ withDefaults(defineProps<{
 			<div
 				class="text-indigo"
 				v-if="date"
-			>{{ useDateFormat(date, 'DD/MM/YY hh:mm A').value }}
+			>{{ useDateFormat(date, format).value }}
 			</div>
 		</v-sheet>
 	

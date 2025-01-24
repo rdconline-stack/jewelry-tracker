@@ -3,7 +3,7 @@
 	lang="ts"
 >
 import type {AcceptItem, ListCast} from "~/types/cast";
-import {useArrayFilter, useToNumber} from "@vueuse/core";
+import {useArrayFilter, useDateFormat, useToNumber} from "@vueuse/core";
 
 const prop = withDefaults(defineProps<{
 	item: ListCast,
@@ -24,6 +24,7 @@ const submitData = ref<AcceptItem>({
 	weightJewelry: null,
 	weightDebris: 0,
 	actualNetLevel: null,
+	castDate: useDateFormat(new Date(), 'YYYY-MM-DD').value,
 	note: null,
 	photoUrls: null
 });
@@ -31,12 +32,15 @@ const form = ref<boolean>();
 const loading = ref(false);
 const focusInput = ref();
 const photos = ref<any[]>([]);
-const notes = ref<string[]>(['ពុកគ្រឿង', 'ខុសទឹក'])
+const notes = ref<string[]>(['ពុកគ្រឿង', 'ខុសទឹក']);
+const dialog = ref(false);
 const rules = {
 	require: (value: any) => !!(value != undefined && value != null && value !== '') || $t('needToFill'),
 	cannotBigger: (value: any, count: number) => value <= count || $t('cannotBiggerThan') + count,
 	cannotSmaller: (value: any, count: number) => value >= count || $t('cannotSmallerThan') + count,
 }
+const confirmDialog = ref(false);
+const castDate = ref(useDateFormat(new Date(), 'DD/MM/YYYY').value);
 const focusOut = () => {
 	submitData.value.weightResult = submitData.value.weightActual;
 }
@@ -48,7 +52,6 @@ const removeImage = (event: any) => {
 		photos.value = useArrayFilter(photos.value, (value: any) => value != event).value;
 	}
 }
-const confirmDialog = ref(false);
 const checkBeforeSubmit = () => {
 	if (isWarning.value) {
 		confirmDialog.value = true;
@@ -77,6 +80,11 @@ const updateWeightAtBroken = () => {
 	submitData.value.weightShake = submitData.value.weightResult;
 	submitData.value.weightRoot = submitData.value.weightResult;
 	submitData.value.weightJewelry = 0;
+}
+const updateCastDate = (date: Date) => {
+	submitData.value.castDate = useDateFormat(date, 'YYYY-MM-DD').value;
+	castDate.value = useDateFormat(date.toDateString(), 'DD/MM/YYYY').value
+	dialog.value = false;
 }
 const resultLoss = computed(() => {
 	return useToNumber(submitData.value.weightActual || 0).value - useToNumber(submitData.value.weightDebris || 0).value - useToNumber(submitData.value.weightResult || 0).value;
@@ -358,9 +366,22 @@ watchEffect(() => {
 					</v-sheet>
 				</v-sheet>
 				<v-sheet
-					width="400"
+					width="360"
 					class="pt-2"
 				>
+					<div>
+						<v-text-field
+							class="font-weight-bold text-indigo"
+							:label="$t('castCreatedAt')"
+							reverse
+							readonly
+							v-model="castDate"
+						>
+							<template #prepend>
+								<v-btn @click="dialog = true">{{ $t('castActualAt') }}</v-btn>
+							</template>
+						</v-text-field>
+					</div>
 					<UtilUploadMulti
 						:no-select="true"
 						@update:uploaded="uploadImage"
@@ -432,6 +453,12 @@ watchEffect(() => {
 			</v-card-actions>
 		</v-card>
 	</v-form>
+	<v-dialog
+		v-model="dialog"
+		width="auto"
+	>
+		<UtilDatePicker @change="updateCastDate"/>
+	</v-dialog>
 </template>
 
 <style scoped>
