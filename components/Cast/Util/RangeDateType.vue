@@ -83,13 +83,12 @@ onMounted(() => {
 			<div class="text-body-2">{{ viewDateRange }}</div>
 		</template>
 		<template #prepend-inner>
-			<span
+			<v-sheet
+				width="50"
 				v-if="viewFilterDate"
 				class="font-weight-bold text-body-2"
-			>{{ $t(viewFilterDate) }}: </span>
-		</template>
-		<template #clear>
-			<v-btn>h</v-btn>
+			>{{ $t(viewFilterDate) }}:
+			</v-sheet>
 		</template>
 	</v-text-field>
 	<v-dialog
@@ -115,6 +114,7 @@ onMounted(() => {
 			<v-card-actions class="text-center">
 				<v-spacer/>
 				<v-btn-toggle
+					variant="text"
 					:disabled="!(startDate && endDate)"
 					border
 					divided
@@ -129,9 +129,9 @@ onMounted(() => {
 					/>
 					<v-btn
 						class="font-weight-bold px-3"
-						:text="$t('completedAt')"
+						:text="$t('date') + $t('cast')"
 						value="cast_date"
-						append-icon="mdi-calendar-end"
+						append-icon="mdi-fire"
 					/>
 				</v-btn-toggle>
 				<v-spacer/>
