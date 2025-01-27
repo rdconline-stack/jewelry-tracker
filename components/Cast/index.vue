@@ -639,7 +639,7 @@ onMounted(() => {
 						:text="$t('edit')"
 					/>
 					<v-btn
-						color="success"
+						color="success "
 						size="small"
 						:text="$t('cast')"
 						value="castDate"
@@ -654,7 +654,7 @@ onMounted(() => {
 				:date="item[userState+'At']"
 			/>
 			<UtilUserCreatedByProfile
-				v-if="userState == 'castDate'"
+				v-if="userState == 'castDate' && item.castByProfile"
 				:item="item.castByProfile"
 				:date="item.castDate"
 				format="DD/MM/YYYY"
