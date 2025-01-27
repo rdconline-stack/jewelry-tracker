@@ -134,11 +134,13 @@ export const setUpUserAction = async (records: any[], event: any) => {
             });
         }
         return records.map((rc: any) => {
-            return {
-                ...rc,
-                createdByProfile: (map[rc.createdBy] || {firstname: 'unknown'}),
-                updatedByProfile: (rc.updatedBy ? (map[rc.updatedBy] || {firstname: 'unknown'}) : null)
-            }
+            const mapAction = Object.assign({}, rc);
+            Object.entries(rc).forEach(([key, v]) => {
+                if (key.endsWith('By')) {
+                    mapAction[`${key}Profile`] = (map[rc[key]] || {firstname: 'unknown'});
+                }
+            });
+            return mapAction;
         });
     }
     return [];
