@@ -1,14 +1,17 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import {useDateFormat} from "@vueuse/core";
 
 const emit = defineEmits<{
-	(e: 'selected', startDate: string, endDate: string, filterDate: 'created_at' | 'completed_at'): void;
+	(e: 'selected', startDate: string, endDate: string, filterDate: 'created_at' | 'cast_date'): void;
 	(e: 'clear'): void
 }>();
 const dialog = ref(false);
 const startDate = ref<string | null>();
 const endDate = ref<string | null>();
-const filterDate = ref<'created_at' | 'completed_at' | null>();
+const filterDate = ref<'created_at' | 'cast_date' | null>();
 const viewDateRange = ref<string | null>();
 const viewFilterDate = ref<string | null>();
 const isClear = ref(true);
@@ -95,7 +98,7 @@ onMounted(() => {
 		no-click-animation
 	>
 		<v-card
-
+		
 		>
 			<v-card-text class="pa-0">
 				<v-date-picker
@@ -127,7 +130,7 @@ onMounted(() => {
 					<v-btn
 						class="font-weight-bold px-3"
 						:text="$t('completedAt')"
-						value="completed_at"
+						value="cast_date"
 						append-icon="mdi-calendar-end"
 					/>
 				</v-btn-toggle>
