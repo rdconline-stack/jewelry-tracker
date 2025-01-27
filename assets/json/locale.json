@@ -1,5 +1,6 @@
 {
   "en": {
+    "castActualAt": "cast actual at",
     "complementCount": "Complement Count",
     "cst": "cast",
     "step": "step",
@@ -455,6 +456,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "castActualAt": "ថ្ងៃចាក់ពុម្ភជាក់ស្តែង",
     "complementCount": "ចំនួនគ្រឿងខ្វះ",
     "cst": "ពុម្ភ",
     "step": "ជំហាន",

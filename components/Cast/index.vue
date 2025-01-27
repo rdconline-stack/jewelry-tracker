@@ -28,7 +28,7 @@ const propAndEvent = shallowRef({
 	event: {}
 });
 const selectedItem = ref<ListCast | null>()
-const userState = ref<'created' | 'updated'>('updated')
+const userState = ref<'created' | 'updated' | 'castDate'>('updated')
 const headers = ref<Header[]>([
 	{
 		title: $t('index'),
@@ -625,16 +625,25 @@ onMounted(() => {
 					density="compact"
 					border
 					mandatory
+					divided
 					v-model="userState"
 				>
 					<v-btn
+						size="small"
 						value="created"
 						:text="$t('create')"
 					/>
 					<v-btn
+						size="small"
 						value="updated"
-						:text="$t('update')"
+						:text="$t('edit')"
 					/>
+					<v-btn
+						color="success "
+						size="small"
+						:text="$t('cast')"
+						value="castDate"
+					></v-btn>
 				</v-btn-toggle>
 			</div>
 		</template>
@@ -643,6 +652,12 @@ onMounted(() => {
 				v-if="item[userState+'ByProfile']"
 				:item="item[userState+'ByProfile']"
 				:date="item[userState+'At']"
+			/>
+			<UtilUserCreatedByProfile
+				v-if="userState == 'castDate' && item.castByProfile"
+				:item="item.castByProfile"
+				:date="item.castDate"
+				format="DD/MM/YYYY"
 			/>
 		</template>
 		<template #item.weightWax="{value,item}">
@@ -780,25 +795,6 @@ onMounted(() => {
 				</div>
 			</v-chip>
 		</template>
-		<!--		<template #item.deadline="{value, item}">-->
-		<!--		<v-chip-->
-		<!--			v-if="item.status === 'wax'"-->
-		<!--			variant="text"-->
-		<!--			label-->
-		<!--			:class="[-->
-		<!--					'font-weight-regular pr-0',-->
-		<!--					 warnDeadlineColor(calculateDuration(new Date(), new Date(value)).days)-->
-		<!--				]"-->
-		<!--		>-->
-		<!--			<div >{{ calculateDuration(new Date(), new Date(value)).days > 0 ? 'សល់' : 'ហួស' }}:</div >-->
-		<!--			-->
-		<!--			<div-->
-		<!--			>-->
-		<!--				<b >{{ Math.abs(calculateDuration(new Date(), new Date(value)).days) }}</b > {{ $t('day') }}-->
-		<!--			</div >-->
-		<!--		</v-chip >-->
-		<!--	-->
-		<!--	</template >-->
 		<template #item.detail="{item}">
 			<v-btn
 				variant="tonal"
