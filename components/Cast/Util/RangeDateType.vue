@@ -1,14 +1,17 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import {useDateFormat} from "@vueuse/core";
 
 const emit = defineEmits<{
-	(e: 'selected', startDate: string, endDate: string, filterDate: 'created_at' | 'completed_at'): void;
+	(e: 'selected', startDate: string, endDate: string, filterDate: 'created_at' | 'cast_date'): void;
 	(e: 'clear'): void
 }>();
 const dialog = ref(false);
 const startDate = ref<string | null>();
 const endDate = ref<string | null>();
-const filterDate = ref<'created_at' | 'completed_at' | null>();
+const filterDate = ref<'created_at' | 'cast_date' | null>();
 const viewDateRange = ref<string | null>();
 const viewFilterDate = ref<string | null>();
 const isClear = ref(true);
@@ -80,13 +83,12 @@ onMounted(() => {
 			<div class="text-body-2">{{ viewDateRange }}</div>
 		</template>
 		<template #prepend-inner>
-			<span
+			<v-sheet
+				width="50"
 				v-if="viewFilterDate"
 				class="font-weight-bold text-body-2"
-			>{{ $t(viewFilterDate) }}: </span>
-		</template>
-		<template #clear>
-			<v-btn>h</v-btn>
+			>{{ $t(viewFilterDate) }}:
+			</v-sheet>
 		</template>
 	</v-text-field>
 	<v-dialog
@@ -95,7 +97,7 @@ onMounted(() => {
 		no-click-animation
 	>
 		<v-card
-
+		
 		>
 			<v-card-text class="pa-0">
 				<v-date-picker
@@ -112,6 +114,7 @@ onMounted(() => {
 			<v-card-actions class="text-center">
 				<v-spacer/>
 				<v-btn-toggle
+					variant="text"
 					:disabled="!(startDate && endDate)"
 					border
 					divided
@@ -126,9 +129,9 @@ onMounted(() => {
 					/>
 					<v-btn
 						class="font-weight-bold px-3"
-						:text="$t('completedAt')"
-						value="completed_at"
-						append-icon="mdi-calendar-end"
+						:text="$t('date') + $t('cast')"
+						value="cast_date"
+						append-icon="mdi-fire"
 					/>
 				</v-btn-toggle>
 				<v-spacer/>
