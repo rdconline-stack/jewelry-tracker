@@ -16,7 +16,7 @@ const emit = defineEmits<{
 <template>
 	<v-text-field
 		hide-details
-		label="Search"
+		placeholder="Search"
 		v-model="modelValue"
 		@keydown.enter="emit('keydown:enter')"
 	>

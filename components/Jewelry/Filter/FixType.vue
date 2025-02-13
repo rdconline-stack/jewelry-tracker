@@ -52,6 +52,7 @@ const openCustomer = () => {
 	dialog.value = true;
 }
 const eventPickCustomer = (event: any) => {
+	console.log(event)
 	if (event) {
 		displayCustomer.value = `${event.group}-${event.name || ''}`;
 		filter.value.customerGroup = event.group;
@@ -172,33 +173,33 @@ const onFilter = () => {
 					v-model:net-level="filter.netLevel"
 				/>
 			</v-sheet>
-			<v-sheet width="250">
-				<v-text-field
-					:label="$t('customer')"
-					variant="outlined"
-					density="comfortable"
-					readonly
-					hide-details
-					clearable
-					v-model="displayCustomer"
-					@click:clear="clearCustomer"
-				>
-					<template #append>
-						<v-btn
-							size="small"
-							variant="tonal"
-							icon="mdi-account"
-							@click="openCustomer"
-						/>
-					</template>
-				</v-text-field>
-			</v-sheet>
 		</template>
+		<v-sheet width="250">
+			<v-text-field
+				:placeholder="$t('customer')"
+				variant="outlined"
+				density="comfortable"
+				readonly
+				hide-details
+				clearable
+				v-model="displayCustomer"
+				@click:clear="clearCustomer"
+			>
+				<template #append>
+					<v-btn
+						size="small"
+						variant="tonal"
+						icon="mdi-account"
+						@click="openCustomer"
+					/>
+				</template>
+			</v-text-field>
+		</v-sheet>
 		
 		<v-sheet width="250">
 			<LogicUser #="{users}">
 				<v-select
-					:label="$t('orderUser')"
+					:placeholder="$t('orderUser')"
 					variant="outlined"
 					density="comfortable"
 					hide-details
@@ -236,7 +237,7 @@ const onFilter = () => {
 				</v-select>
 			</LogicUser>
 		</v-sheet>
-		<v-sheet width="230">
+		<v-sheet width="250">
 			<UtilMultiSearch
 				v-model:type="searchType"
 				v-model:value="searchValue"

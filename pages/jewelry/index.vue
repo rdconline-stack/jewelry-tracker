@@ -31,6 +31,8 @@ const filter = ref<any>({
 	customerGroup: null,
 	customerId: null,
 	categoryId: null,
+	orderBy: 'updated_at',
+	orderDir: 'desc',
 })
 provide('jwFilter', filter);
 
