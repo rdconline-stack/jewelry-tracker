@@ -1,5 +1,9 @@
 {
   "en": {
+    "sold": "sold",
+    "FINISHED": "finished",
+    "designing": "designing",
+    "orderUser": "Order user",
     "cast_date": "cast date",
     "castActualAt": "cast actual at",
     "complementCount": "Complement Count",
@@ -457,6 +461,10 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "sold": "លក់រួច",
+    "FINISHED": "បានបញ្ចប់",
+    "designing": "កំពុងរចនា",
+    "orderUser": "អ្នកកម្ម៉ង",
     "cast_date": "ចាក់ពុម្ភ",
     "castActualAt": "ថ្ងៃចាក់ពុម្ភជាក់ស្តែង",
     "complementCount": "ចំនួនគ្រឿងខ្វះ",
