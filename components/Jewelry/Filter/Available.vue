@@ -45,9 +45,9 @@ onMounted(async () => {
 	materials.value = (await useMaterial().list()).value;
 	customerGroups.value = (await useCustomer().groupList()).value;
 })
-</script >
+</script>
 
-<template >
+<template>
 	<v-sheet class="d-flex flex-row align-center ga-2 pa-3">
 		<v-sheet width="170">
 			<v-select
@@ -63,8 +63,8 @@ onMounted(async () => {
 				v-model="serverFilter.isManufacturing"
 				class="text-caption font-weight-bold"
 			>
-			</v-select >
-		</v-sheet >
+			</v-select>
+		</v-sheet>
 		<v-sheet width="210">
 			<v-select
 				variant="outlined"
@@ -80,8 +80,8 @@ onMounted(async () => {
 				clearable
 			>
 			
-			</v-select >
-		</v-sheet >
+			</v-select>
+		</v-sheet>
 		<v-sheet width="135">
 			<v-select
 				hide-details
@@ -96,10 +96,10 @@ onMounted(async () => {
 				chips
 			>
 				<template #chip="{item}">
-					<v-chip >{{ item.value }}</v-chip >
-				</template >
-			</v-select >
-		</v-sheet >
+					<v-chip>{{ item.value }}</v-chip>
+				</template>
+			</v-select>
+		</v-sheet>
 		<v-sheet width="125">
 			<v-select
 				variant="outlined"
@@ -110,8 +110,8 @@ onMounted(async () => {
 				v-model="serverFilter.netLevel"
 				hide-details
 			>
-			</v-select >
-		</v-sheet >
+			</v-select>
+		</v-sheet>
 		<!--		<v-sheet width="170">-->
 		<!--			<v-select-->
 		<!--				hide-details-->
@@ -157,32 +157,35 @@ onMounted(async () => {
 							:color="item.raw.color"
 						>
 							{{ $t(item.value) }}
-						</v-chip >
-					</template >
+						</v-chip>
+					</template>
 					<template #item="{item, props}">
 						<v-list-item
 							v-bind="props"
 							:class="`text-${item.raw.color}`"
 							:title="$t(item.value)"
-						></v-list-item >
-					</template >
-				</v-select >
-			</LogicStages >
-		</v-sheet >
+						></v-list-item>
+					</template>
+				</v-select>
+			</LogicStages>
+		</v-sheet>
+		<!--		<v-sheet width="200">-->
+		<!--			<v-text-field-->
+		<!--				variant="outlined"-->
+		<!--				:label="$t('search')"-->
+		<!--				placeholder="Code,....."-->
+		<!--				hide-details-->
+		<!--				density="comfortable"-->
+		<!--				v-model.lazy="serverFilter.search"-->
+		<!--				@keydown.enter="onSearch('keyEnter')"-->
+		<!--				@update:model-value="debounceSearch"-->
+		<!--				@focusin="$event.target.select()"-->
+		<!--			>-->
+		<!--			</v-text-field >-->
+		<!--		</v-sheet >-->
 		<v-sheet width="200">
-			<v-text-field
-				variant="outlined"
-				:label="$t('search')"
-				placeholder="Code,....."
-				hide-details
-				density="comfortable"
-				v-model.lazy="serverFilter.search"
-				@keydown.enter="onSearch('keyEnter')"
-				@update:model-value="debounceSearch"
-				@focusin="$event.target.select()"
-			>
-			</v-text-field >
-		</v-sheet >
+			<UtilMultiSearch/>
+		</v-sheet>
 		<v-btn
 			variant="flat"
 			icon="mdi-magnify"
@@ -190,6 +193,6 @@ onMounted(async () => {
 			:loading="loading"
 			@click.exact="onSearch"
 		>
-		</v-btn >
-	</v-sheet >
-</template >
+		</v-btn>
+	</v-sheet>
+</template>
