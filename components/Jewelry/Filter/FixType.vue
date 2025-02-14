@@ -19,7 +19,7 @@ const propsAndEvents = shallowRef<any>({
 	events: {}
 });
 const isExpand = ref(false);
-
+const isSold = ref(false);
 const searchType = ref<'order' | 'jewelry'>('jewelry')
 const searchValue = ref(null)
 const openCategory = () => {
@@ -43,7 +43,9 @@ const openCustomer = () => {
 	componentType.value = UtilSelectCustomer;
 	propsAndEvents.value = {
 		props: {
-			title: $t('pick') + $t('customer')
+			icon: 'mdi-account-search-outline',
+			title: $t('pick') + $t('customer'),
+			group: filter.value.customerGroup
 		},
 		events: {
 			close: eventPickCustomer
@@ -80,6 +82,9 @@ const onFilter = () => {
 		filter.value.search = searchValue.value;
 		filter.value.order = null
 	}
+	if (isSold.value) {
+		filter.value.status_stock = 'SOLD'
+	}
 	emit('filter');
 }
 </script>
@@ -99,7 +104,7 @@ const onFilter = () => {
 				hide-details
 				color="primary"
 				:label="$t('sold')"
-				v-model="filter.isSold"
+				v-model="isSold"
 			></v-checkbox>
 		</template>
 		<v-btn
@@ -174,7 +179,7 @@ const onFilter = () => {
 				/>
 			</v-sheet>
 		</template>
-		<v-sheet width="250">
+		<v-sheet width="280">
 			<v-text-field
 				:placeholder="$t('customer')"
 				variant="outlined"
@@ -184,15 +189,9 @@ const onFilter = () => {
 				clearable
 				v-model="displayCustomer"
 				@click:clear="clearCustomer"
+				@click="openCustomer"
 			>
-				<template #append>
-					<v-btn
-						size="small"
-						variant="tonal"
-						icon="mdi-account"
-						@click="openCustomer"
-					/>
-				</template>
+			
 			</v-text-field>
 		</v-sheet>
 		
