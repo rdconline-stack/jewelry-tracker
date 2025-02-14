@@ -19,7 +19,7 @@ const currentFilter = ref<any>({
 const serverPagination = ref<Pagination | any>({});
 const headers: Header[] = [
 	{title: $t('index'), align: 'center', key: 'index', sortable: false, width: 20},
-	{title: $t('type'), align: 'start', key: 'type', sortable: true, minWidth: '40'},
+	{title: $t('type') + '/' + $t('orderNumber'), align: 'start', key: 'type', sortable: false, minWidth: '50'},
 	{title: $t('updatedAt'), align: 'start', key: 'updatedAt', sortable: false},
 	{title: $t('jewelryInfo'), align: 'start', key: 'code'},
 	{title: $t('photo'), align: 'center', key: 'photo', sortable: false},
@@ -126,12 +126,13 @@ onMounted(() => {
 				</v-chip>
 				{{ item.manufacturerData }}
 			</v-badge>
+			<div class="text-body-2 pt-2 text-indigo font-weight-bold">{{ item.orderNumber }}</div>
 		</template>
 		<template #item.updatedAt="{value}">
 			<UtilDateView
 				class="text-caption"
-				:date="value"
 				format="DD/MM/YY hh:mm A"
+				:date="value"
 				:show-day="true"
 			/>
 		</template>
@@ -146,7 +147,10 @@ onMounted(() => {
 					:id="item.customerId"
 					#="{group, customerName, color}"
 				>
-					<span><strong :class="`text-${color}`">{{ group }} </strong> - {{ customerName }}</span>
+					<div class="text-caption ">
+						<b :class="`text-${color}`">{{ group }}-</b>
+						<span>{{ customerName }}</span>
+					</div>
 				</LogicCustomer>
 			</div>
 		</template>
@@ -155,7 +159,7 @@ onMounted(() => {
 				<UtilPhotos
 					:src="`${(item.samplePhotos || []).join(';')};${item.avatarUrl}`"
 					:height="80"
-					:width="130"
+					:width="110"
 				/>
 			</div>
 		</template>

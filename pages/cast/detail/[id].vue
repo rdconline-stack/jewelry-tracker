@@ -32,9 +32,9 @@ const headers = ref<Header[]>([
 		width: 300
 	},
 	{
-		title: $t('type'),
-		key: 'parentCode',
-		width: 120,
+		title: $t('customer'),
+		key: 'customerId',
+		width: 200,
 		sortable: false,
 		align: 'center'
 	},
@@ -67,7 +67,8 @@ const headers = ref<Header[]>([
 		title: $t('remark'),
 		key: 'note',
 		sortable: false,
-		align: 'start'
+		align: 'start',
+		value: (item: any) => item.note || item.description,
 	},
 	{
 		title: $t('cutAction'),
@@ -216,7 +217,7 @@ onMounted(async () => {
 		class="text-body-2"
 	>
 		<template #top>
-			<div class="px-3 d-flex flex-row justify-space-between align-center">
+			<div class="px-2 d-flex flex-row justify-space-between align-center">
 				<v-btn
 					variant="tonal"
 					rounded
@@ -253,6 +254,7 @@ onMounted(async () => {
 						color="error"
 						@click="getItem"
 					></v-btn>
+					<UtilMultiSearch :width="250"/>
 					<v-responsive
 						min-width="200"
 						max-width="200"
@@ -301,7 +303,7 @@ onMounted(async () => {
 		</template>
 		<template #bottom>
 			<v-divider/>
-			<div class="pa-2 d-flex flex-row justify-space-between ga-1 align-center">
+			<div class="pa-3 d-flex flex-row justify-space-between ga-1 align-center">
 				<v-spacer/>
 				{{ $t('total') }}:
 				({{ detail?.weightJewelryCut }} + {{ detail?.weightRemnant }} / {{ detail?.weightJewelry }})
@@ -349,6 +351,26 @@ onMounted(async () => {
 				:width="350"
 			/>
 		</template>
+		<template #item.customerId="{value, item}">
+			<div class="d-flex flex-column align-start ga-1">
+				<LogicCustomer
+					:id="value"
+					#="{customerName, group, color}"
+				>
+					<div>
+						<b :class="`text-${color}`">{{ group }}</b>
+						<span>-{{ customerName }}</span>
+					</div>
+				</LogicCustomer>
+				<div class="text-body-1 text-indigo font-weight-bold">
+					<v-icon
+						icon="mdi-clipboard-list-outline"
+						size="small"
+					/>
+					:{{ item.orderNumber || 'គ្មានលេខបញ្ជីកម្ម៉ង់' }}
+				</div>
+			</div>
+		</template>
 		<template #item.updatedByProfile="{value}">
 			<UtilUserCreatedByProfile
 				v-if="value"
@@ -370,18 +392,20 @@ onMounted(async () => {
 			<strong class="text-indigo-darken-4">{{ value }}</strong>
 		</template>
 		<template #item.photoUrls="{value}">
-			<UtilPhotos
-				v-if="value"
-				:src="value"
-				:width="80"
-				:height="80"
-			/>
+			<div class="d-flex justify-center">
+				<UtilPhotos
+					v-if="value"
+					:src="value"
+					:width="80"
+					:height="80"
+				/>
+			</div>
 		</template>
 		<template #item.note="{value}">
 			<UtilNoteView
 				:width="200"
 				:height="70"
-				:note="value"
+				:note="value || ''"
 			/>
 		</template>
 		<template #item.cutAction="{item}">

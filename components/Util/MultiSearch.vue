@@ -2,6 +2,11 @@
 	setup
 	lang="ts"
 >
+withDefaults(defineProps<{
+	width?: number;
+}>(), {
+	width: 200
+})
 const type = defineModel<'order' | 'jewelry'>('type', {
 	default: 'jewelry'
 });
@@ -15,6 +20,7 @@ const emit = defineEmits<{
 
 <template>
 	<v-text-field
+		:width
 		hide-details
 		placeholder="Search"
 		v-model="modelValue"
