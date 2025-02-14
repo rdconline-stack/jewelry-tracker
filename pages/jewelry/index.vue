@@ -22,7 +22,7 @@ const childRef = ref();
 
 const filter = ref<any>({
 	onlyMe: true,
-	isSold: false,
+	status_stock: null,
 	isManufacturing: null,
 	materialCode: null,
 	netLevel: null,

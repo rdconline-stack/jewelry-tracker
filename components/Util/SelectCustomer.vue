@@ -2,16 +2,20 @@
 	setup
 	lang="ts"
 >
-defineProps<{
+const prop = withDefaults(defineProps<{
 	title?: string;
-}>();
+	icon?: string;
+	group?: string | null;
+}>(), {
+	group: null
+});
 const emit = defineEmits<{
 	(e: 'close', item: any | null): void
 }>()
 const customerList = await useCustomer().list();
 const groupList = await useCustomer().groupList();
 const filter = ref<any>({
-	group: null,
+	group: prop.group,
 	search: null,
 })
 const filterComputed = computed(() => {
@@ -24,19 +28,19 @@ const filterComputed = computed(() => {
 	}
 	return filtered;
 })
-const customerSelect = ref<any>({});
+const customerSelect = ref<any>();
 const selectCustomer = (event: any) => {
-	customerSelect.value = {...(event[0] || {}), group: filter.value.group};
+	customerSelect.value = {...event[0]};
 }
 const onPickCustomer = () => {
-	emit('close', {...(customerSelect.value || {}), group: filter.value.group});
+	emit('close', customerSelect.value);
 	
 }
 </script>
 <template>
 	<v-card width="500">
 		<v-card-title class="d-flex align-center ga-2 text-body-1 font-weight-light">
-			<v-icon>mdi-account-question</v-icon>
+			<v-icon :icon="icon || 'mdi-account-question'"/>
 			<span>{{ title || '' }}</span>
 		</v-card-title>
 		<v-divider></v-divider>
@@ -67,7 +71,11 @@ const onPickCustomer = () => {
 				select-strategy="single-independent"
 				@update:selected="selectCustomer"
 			>
-				
+				<div class="text-body-2 pa-4 pt-2">{{ $t('totalRecord') }} :
+					<b class="text-body-1 font-weight-bold text-indigo">{{
+							filterComputed.length
+						}}</b></div>
+				<v-divider/>
 				<v-virtual-scroll
 					:height="500"
 					:items="filterComputed"
