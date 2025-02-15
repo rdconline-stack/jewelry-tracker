@@ -92,13 +92,9 @@ export type MaterialLevel = {
     netLevel: IntRange<0, 101> | null;
 }
 export type Profile = {
-    coverbackground: string | null;
-    dob?: string | null;
-    firstname: string | null
-    lastname: string | null
-    nid?: string | null;
-    phones?: string[] | null
-    sex?: string | null
+    avatarUrl: string | null;
+    fullName: string | null
+    gender?: string | null
 }
 
 export type JewellerReport = {
