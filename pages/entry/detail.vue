@@ -326,7 +326,10 @@ const routeToEntry = (number: string) => {
 		:row-props="rowClass"
 	>
 		<template #top>
-			<EntryFilterDetail @search="updateFilter"/>
+			<EntryFilterDetail
+				:loading
+				@search="updateFilter"
+			/>
 			<v-divider/>
 		</template>
 		<template #loading>
@@ -484,7 +487,7 @@ const routeToEntry = (number: string) => {
 						v-slot="{copy, copied}"
 						:source="item.jewelryCode"
 					>
-						<div class="font-weight-bold text-indigo">
+						<div class="font-weight-bold text-indigo text-body-2">
 							{{ item.jewelryCode }}
 							<v-btn
 								variant="text"
@@ -496,7 +499,15 @@ const routeToEntry = (number: string) => {
 						</div>
 					</UseClipboard>
 				</v-badge>
-				<div class="pl-2">{{ item.orderNumber || '' }}</div>
+				<div
+					v-tooltip="'លេខបញ្ជីកម្ម៉ង់'"
+					class="pl-1 font-weight-bold text-body-2"
+					v-if="item.orderNumber"
+				>
+					<v-icon icon="mdi-clipboard-list-outline"/>
+					:
+					{{ item.orderNumber || '' }}
+				</div>
 				<UtilMaterialView
 					:code="item.materialCode"
 					:level="item.netLevel"

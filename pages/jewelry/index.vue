@@ -26,7 +26,7 @@ const filter = ref<any>({
 	isManufacturing: null,
 	materialCode: null,
 	netLevel: null,
-	order: null,
+	orderNumber: null,
 	search: null,
 	customerGroup: null,
 	customerId: null,

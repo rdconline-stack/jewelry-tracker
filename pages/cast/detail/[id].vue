@@ -208,7 +208,7 @@ onMounted(async () => {
 <template>
 	<v-data-table-virtual
 		:items="serverItems"
-		:height="$vuetify.display.height - 162"
+		:height="$vuetify.display.height - 170"
 		:headers="headers"
 		:loading="loading"
 		fixed-header
@@ -362,7 +362,7 @@ onMounted(async () => {
 						<span>-{{ customerName }}</span>
 					</div>
 				</LogicCustomer>
-				<div class="text-body-1 text-indigo font-weight-bold">
+				<div class="text-body-2 text-indigo font-weight-bold">
 					<v-icon
 						icon="mdi-clipboard-list-outline"
 						size="small"

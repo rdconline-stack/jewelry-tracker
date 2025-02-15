@@ -15,7 +15,8 @@ const filter = ref<any>({
 	dateFilter: null,
 	startDate: null,
 	endDate: null,
-	search: null
+	search: null,
+	orderNumber: null
 });
 
 const isExpand = ref(false);
@@ -41,9 +42,19 @@ const dateTypes = ref<any[]>([
 	},
 ]);
 const keyEnter = ref<boolean>(false);
+const typeSearch = ref<'order' | 'jewelry'>('jewelry');
+const searchValue = ref(null);
 const onSearch = (event: string | 'keyEnter' | 'button' | 'debounce' = 'debounce') => {
 	if (keyEnter.value === true) {
 		return;
+	}
+	if (typeSearch.value === 'order') {
+		filter.value.orderNumber = searchValue.value;
+		filter.value.search = null
+	}
+	if (typeSearch.value === 'jewelry') {
+		filter.value.search = searchValue.value;
+		filter.value.orderNumber = null
 	}
 	if (event === 'keyEnter') {
 		keyEnter.value = true;
@@ -54,6 +65,7 @@ const onSearch = (event: string | 'keyEnter' | 'button' | 'debounce' = 'debounce
 	emit('search', filter.value);
 }
 const onReset = () => {
+	searchValue.value = null
 	filter.value = {
 		entryNumber: null,
 		status: null,
@@ -66,7 +78,8 @@ const onReset = () => {
 		netLevel: null,
 		weight: null,
 		startDate: null,
-		endDate: null
+		endDate: null,
+		orderNumber: null,
 	};
 	onSearch()
 }
@@ -204,7 +217,8 @@ onMounted(() => {
 			<UtilMultiSearch
 				@keydown:enter="onSearch('keyEnter')"
 				@update:value="throttleSearch"
-				v-model:value="filter.search"
+				v-model:type="typeSearch"
+				v-model:value="searchValue"
 			/>
 		</v-sheet>
 		<v-btn
@@ -212,7 +226,7 @@ onMounted(() => {
 			variant="flat"
 			color="primary"
 			icon="mdi-magnify"
-			:loading="loading"
+			:loading
 			@click="onSearch('button')"
 		></v-btn>
 		<v-btn

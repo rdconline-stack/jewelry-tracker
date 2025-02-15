@@ -4,10 +4,9 @@
 >
 
 import {netLevels} from "~/types/util";
-import {useDebounceFn} from "@vueuse/core";
 
-withDefaults(defineProps<{ loading: boolean }>(), {
-	loading: false
+const loading = defineModel<boolean>('loading', {
+	default: false
 })
 const emit = defineEmits(['search']);
 const jewelryTypes = useJewelry().types;
@@ -24,10 +23,21 @@ const serverFilter = ref<any>({
 	isFinished: false,
 	isLocked: false,
 	stage: null,
-	limit: 10
+	limit: 10,
+	orderNumber: null
 });
 const keyEnter = ref<boolean>(false);
+const searchType = ref<'order' | 'jewelry'>('jewelry');
+const searchValue = ref(null)
 const onSearch = (event: string | 'keyEnter' | 'button' | 'debounce' = 'debounce') => {
+	if (searchType.value === 'order') {
+		serverFilter.value.orderNumber = searchValue.value;
+		serverFilter.value.search = null;
+	}
+	if (searchType.value === 'jewelry') {
+		serverFilter.value.orderNumber = null;
+		serverFilter.value.search = searchValue.value;
+	}
 	if (keyEnter.value === true) {
 		return;
 	}
@@ -39,7 +49,7 @@ const onSearch = (event: string | 'keyEnter' | 'button' | 'debounce' = 'debounce
 	}
 	emit('search', toRaw(serverFilter.value));
 }
-const debounceSearch = useDebounceFn(onSearch, 1200)
+
 onMounted(async () => {
 	categories.value = (await useJewelry().categories()).value;
 	materials.value = (await useMaterial().list()).value;
@@ -184,7 +194,11 @@ onMounted(async () => {
 		<!--			</v-text-field >-->
 		<!--		</v-sheet >-->
 		<v-sheet width="200">
-			<UtilMultiSearch/>
+			<UtilMultiSearch
+				v-model:type="searchType"
+				v-model:value="searchValue"
+				@keydown:enter="onSearch('keyEnter')"
+			/>
 		</v-sheet>
 		<v-btn
 			variant="flat"

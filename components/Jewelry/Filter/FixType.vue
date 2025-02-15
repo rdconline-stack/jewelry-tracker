@@ -74,16 +74,17 @@ const clearCategory = () => {
 }
 
 const onFilter = () => {
+	filter.value.stock_status = null
 	if (searchType.value === 'order') {
-		filter.value.order = searchValue.value;
+		filter.value.orderNumber = searchValue.value;
 		filter.value.search = null
 	}
 	if (searchType.value === 'jewelry') {
 		filter.value.search = searchValue.value;
-		filter.value.order = null
+		filter.value.orderNumber = null
 	}
 	if (isSold.value) {
-		filter.value.status_stock = 'SOLD'
+		filter.value.stock_status = 'SOLD'
 	}
 	emit('filter');
 }
@@ -255,6 +256,8 @@ const onFilter = () => {
 		<!--			></v-text-field >-->
 		<!--		</v-sheet >-->
 		<v-btn
+			:loading
+			:disabled="loading"
 			variant="elevated"
 			icon="mdi-magnify"
 			@click="onFilter"
