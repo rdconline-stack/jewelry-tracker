@@ -14,6 +14,8 @@ const status = defineModel<string>('status');
 		density="comfortable"
 		v-model="status"
 		hide-details
+		hide-no-data
+		hide-selected
 		clearable
 	>
 		<template #selection="{item}">

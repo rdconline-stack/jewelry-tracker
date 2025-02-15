@@ -15,11 +15,15 @@ const filter = ref<any>({
 	dateFilter: null,
 	startDate: null,
 	endDate: null,
-	search: null
+	search: null,
+	orderNumber: null
 });
 
+const isExpand = ref(false);
 
-const loading = defineModel<boolean>('loading');
+const loading = defineModel<boolean>('loading', {
+	default: false
+});
 const emit = defineEmits<{
 	(e: 'search', filter: any): void;
 }>();
@@ -38,9 +42,19 @@ const dateTypes = ref<any[]>([
 	},
 ]);
 const keyEnter = ref<boolean>(false);
+const typeSearch = ref<'order' | 'jewelry'>('jewelry');
+const searchValue = ref(null);
 const onSearch = (event: string | 'keyEnter' | 'button' | 'debounce' = 'debounce') => {
 	if (keyEnter.value === true) {
 		return;
+	}
+	if (typeSearch.value === 'order') {
+		filter.value.orderNumber = searchValue.value;
+		filter.value.search = null
+	}
+	if (typeSearch.value === 'jewelry') {
+		filter.value.search = searchValue.value;
+		filter.value.orderNumber = null
 	}
 	if (event === 'keyEnter') {
 		keyEnter.value = true;
@@ -51,6 +65,7 @@ const onSearch = (event: string | 'keyEnter' | 'button' | 'debounce' = 'debounce
 	emit('search', filter.value);
 }
 const onReset = () => {
+	searchValue.value = null
 	filter.value = {
 		entryNumber: null,
 		status: null,
@@ -63,7 +78,8 @@ const onReset = () => {
 		netLevel: null,
 		weight: null,
 		startDate: null,
-		endDate: null
+		endDate: null,
+		orderNumber: null,
 	};
 	onSearch()
 }
@@ -97,7 +113,11 @@ onMounted(() => {
 			v-model="filter.onlyMe"
 			:label="$t('myEntry')"
 			hide-details
-		/>
+		>
+			<template #label>
+				<b>{{ $t('myEntry') }}</b>
+			</template>
+		</v-checkbox>
 		<v-sheet
 			width="220"
 		>
@@ -105,51 +125,61 @@ onMounted(() => {
 				v-model:status="filter.status"
 			/>
 		</v-sheet>
-		<v-sheet width="180">
-			<v-select
-				:label="$t('dateType')"
-				variant="outlined"
-				hide-details
-				density="comfortable"
-				clearable
-				:items="dateTypes"
-				v-model="filter.dateFilter"
-			></v-select>
-		</v-sheet>
-		<UtilDateRange
-			:disabled="!filter.dateFilter"
-			:width="350"
-			@select="args => {
+		<v-btn
+			variant="text"
+			:icon="isExpand ? 'mdi-chevron-left' :'mdi-chevron-right'"
+			@click="isExpand = !isExpand"
+		></v-btn>
+		<template v-if="isExpand">
+			<v-sheet width="150">
+				<v-select
+					:label="$t('dateType')"
+					variant="outlined"
+					hide-details
+					density="comfortable"
+					hide-spin-buttons
+					hide-selected
+					clearable
+					:menu="false"
+					:items="dateTypes"
+					v-model="filter.dateFilter"
+				></v-select>
+			</v-sheet>
+			<UtilDateRange
+				:disabled="!filter.dateFilter"
+				:width="330"
+				@select="args => {
                     filter.startDate = args.start;
                     filter.endDate = args.end;
                 }"
-		/>
-		<v-sheet
-			width="310"
-			class="bg-transparent"
-		>
-			<UtilPickStaff
-				variant="multi"
-				:label="$t('jeweller')"
-				@selected="arg => {
+			/>
+			<v-sheet
+				width="310"
+				class="bg-transparent"
+			>
+				<UtilPickStaff
+					variant="multi"
+					:label="$t('jeweller')"
+					@selected="arg => {
                         filter.jewellerIds = arg;
                     }"
-				@clear="() => {
+					@clear="() => {
                         filter.jewellerIds = null;
                     }"
-			/>
-		</v-sheet>
-		<v-sheet
-			width="180"
-			class="bg-transparent"
-		>
-			<UtilMaterialAndNetLevel
-				:show-weight="false"
-				:label="$t('material')"
-				v-model:net-level="filter.netLevel"
-				v-model:material-code="filter.materialCode"
-			/>
-		</v-sheet>
+				/>
+			</v-sheet>
+			<v-sheet
+				width="180"
+				class="bg-transparent"
+			>
+				<UtilMaterialAndNetLevel
+					:show-weight="false"
+					:label="$t('material')"
+					v-model:net-level="filter.netLevel"
+					v-model:material-code="filter.materialCode"
+				/>
+			</v-sheet>
+		</template>
 		<v-sheet
 			width="190"
 			class="bg-transparent"
@@ -170,28 +200,33 @@ onMounted(() => {
 		</v-sheet>
 		
 		<v-sheet
-			width="200"
+			width="220"
 			class="bg-transparent"
 		>
-			<v-text-field
-				append-inner-icon="mdi-ring"
-				variant="outlined"
-				density="comfortable"
-				
-				hide-details
-				:label="$t('search')+$t('jewelry')"
-				@keydown.enter="onSearch('keyEnter')"
-				@update:model-value="throttleSearch"
-				v-model.lazy="filter.search"
+			<!--			<v-text-field-->
+			<!--				append-inner-icon="mdi-ring"-->
+			<!--				variant="outlined"-->
+			<!--				density="comfortable"-->
+			<!--				-->
+			<!--				hide-details-->
+			<!--				:label="$t('search')+$t('jewelry')"-->
+			<!--				@keydown.enter="onSearch('keyEnter')"-->
+			<!--				@update:model-value="throttleSearch"-->
+			<!--				v-model.lazy="filter.search"-->
+			<!--			 />-->
+			<UtilMultiSearch
+				@keydown:enter="onSearch('keyEnter')"
+				@update:value="throttleSearch"
+				v-model:type="typeSearch"
+				v-model:value="searchValue"
 			/>
-		
 		</v-sheet>
 		<v-btn
 			:disabled="loading"
 			variant="flat"
 			color="primary"
 			icon="mdi-magnify"
-			:loading="loading"
+			:loading
 			@click="onSearch('button')"
 		></v-btn>
 		<v-btn

@@ -21,13 +21,18 @@ const viewComponent = shallowRef<any>();
 const childRef = ref();
 
 const filter = ref<any>({
+	onlyMe: true,
+	status_stock: null,
 	isManufacturing: null,
 	materialCode: null,
 	netLevel: null,
+	orderNumber: null,
 	search: null,
 	customerGroup: null,
 	customerId: null,
 	categoryId: null,
+	orderBy: 'updated_at',
+	orderDir: 'desc',
 })
 provide('jwFilter', filter);
 
@@ -184,9 +189,9 @@ onMounted(() => {
 	useJewelry().categories();
 })
 
-</script >
+</script>
 
-<template >
+<template>
 	<div class="d-flex flex-row justify-space-between align-center ga-2 pa-3">
 		<v-btn-toggle
 			v-model="viewState"
@@ -204,7 +209,7 @@ onMounted(() => {
 				icon="mdi-grid-large"
 				value="Grid"
 			/>
-		</v-btn-toggle >
+		</v-btn-toggle>
 		<JewelryFilterFixType
 			@filter="onFilter"
 		/>
@@ -213,11 +218,11 @@ onMounted(() => {
 				variant="elevated"
 				elevation="5"
 				color="success"
-				:text="$t('add')"
+				:text="$t('add')+ $t('jw') + $t('fix')"
 				@click="addJewelry"
-			></v-btn >
-		</div >
-	</div >
+			></v-btn>
+		</div>
+	</div>
 	<component
 		:is="viewComponent"
 		ref="childRef"
@@ -228,8 +233,8 @@ onMounted(() => {
 				:item="item"
 			/>
 		
-		</template >
-	</component >
+		</template>
+	</component>
 	<v-dialog
 		v-model="dialog"
 		persistent
@@ -241,9 +246,9 @@ onMounted(() => {
 			v-bind="actionComponentEventProp.prop"
 			v-on="actionComponentEventProp.event"
 		/>
-	</v-dialog >
-</template >
+	</v-dialog>
+</template>
 
 <style scoped>
 
-</style >
+</style>
