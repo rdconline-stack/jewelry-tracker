@@ -36,7 +36,6 @@ provide('entryCategory', entryCategory);
  */
 const pickDialog = ref(false);
 
-const loading = ref(false);
 const sliceIndex = ref(-1);
 
 

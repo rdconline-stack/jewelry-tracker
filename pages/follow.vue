@@ -11,6 +11,7 @@ const stageMap = useState<any>('StageJewelryMap');
 
 const filter = ref({
 	isComplement: false,
+	isBroken: false,
 	createdBy: null,
 	stages: [],
 	groupId: null,
@@ -31,6 +32,12 @@ const itemsComputed = computed(() => {
 		if (filter.value.isComplement == true) {
 			items = items.filter(item => item.complements.length > 0)
 		}
+		// if (filter.value.isBroken) {
+		// 	items = items.filter(item => item.stageStatus == 'BROKEN')
+		// }
+		// if (!filter.value.isBroken) {
+		// 	items = items.filter(item => item.stageStatus != 'BROKEN')
+		// }
 		if (filter.value.stages && filter.value.stages.length > 0) {
 			items = items.filter(item => filter.value.stages.includes(item.stage))
 		}
@@ -151,6 +158,14 @@ const printable = computed(() => {
 				v-model="filter.isComplement"
 				@update:model-value="updateData"
 			></v-checkbox>
+			<!--			<v-checkbox-->
+			<!--				color="error"-->
+			<!--				:label="$t('broken')"-->
+			<!--				hide-details-->
+			<!--				class="font-weight-bold"-->
+			<!--				v-model="filter.isBroken"-->
+			<!--				@update:model-value="updateData"-->
+			<!--			></v-checkbox>-->
 			<v-responsive
 				inline
 				min-width="200"
@@ -165,6 +180,7 @@ const printable = computed(() => {
 						:items="filteredUsers"
 						item-value="id"
 						hide-details
+						hide-selected
 						clearable
 						prepend-inner-icon="mdi-account"
 						chips

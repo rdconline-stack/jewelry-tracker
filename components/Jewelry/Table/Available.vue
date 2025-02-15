@@ -79,7 +79,7 @@ onMounted(() => {
 	<v-data-table-server
 		:headers="headers"
 		:height="(height || $vuetify.display.height - 185)"
-		:loading="loading"
+		:loading
 		:items="jewelries"
 		:items-length="serverPagination.totalRecord || 0"
 		:items-per-page="serverPagination.limit || 25"
@@ -98,7 +98,7 @@ onMounted(() => {
 		<template #top>
 			<client-only>
 				<JewelryFilterAvailable
-					:loading="loading"
+					v-model:loading="loading"
 					@search="onFetchData"
 				/>
 			</client-only>
