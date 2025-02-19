@@ -185,9 +185,11 @@ export const useMenu = () => {
             link: '/setting'
         }
     ]);
-    const childKeys = useState<any[]>('childKeys', () => [])
+    const childKeys = useState<any[]>('childKeys', () => []);
+    const features = useState<any[]>('features', () => [])
     const update = async () => {
         const {data} = await $fetch('/api/user_profile_features');
+        features.value = data;
         childKeys.value = data.map((item: any) => item.viewAuthKey);
         const parentKeys = data.map((item: any) => item.parentKey || item.viewKey);
         lists.value = lists.value.filter((item: any) => parentKeys.includes(item.viewKey));
@@ -204,6 +206,7 @@ export const useMenu = () => {
     }
     return {
         update,
-        lists
+        lists,
+        features
     }
 }
