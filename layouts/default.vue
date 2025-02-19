@@ -6,7 +6,7 @@ import {useOnline} from '@vueuse/core'
 
 const online = useOnline();
 
-const menu: Ref<any[]> = useMenu().list;
+
 onMounted(async () => {
 	await useNotify().list();
 	await useCustomer().list();
@@ -32,36 +32,17 @@ onMounted(async () => {
 			</template>
 			<template v-slot:append>
 				<client-only>
-					
 					<v-btn
 						icon="mdi-home"
 						to="/"
 					></v-btn>
-					<template v-for="m in menu">
-						<LayoutRouterMenu v-bind="m"/>
-						<!--						<v-btn-->
-						<!--							variant="text"-->
-						<!--							:prepend-icon="m.icon"-->
-						<!--							:to="m.link"-->
-						<!--						>-->
-						<!--							<v-badge-->
-						<!--								color="error"-->
-						<!--								:content="notify ? notify[m.notify] : 0"-->
-						<!--								:model-value="!!(notify && notify[m.notify])"-->
-						<!--								floating-->
-						<!--								bordered-->
-						<!--							>-->
-						<!--								<span >{{ m.title }}</span > {{ m.devOnly ? '(dev)' : '' }}-->
-						<!--							</v-badge >-->
-						<!--						-->
-						<!--						</v-btn >&nbsp;-->
-					</template>
+					<LayoutRouterMenu/>
 				</client-only>
 				<v-divider
 					vertical
 					class="mx-3"
 				></v-divider>
-				<LayoutMyProfile/>
+				<LayoutMyProfile :card="false"/>
 				<v-divider
 					vertical
 					class="mx-3"
