@@ -29,7 +29,7 @@ const propAndEvent = shallowRef({
 });
 const selectedItem = ref<ListCast | null>()
 const userState = ref<'created' | 'updated' | 'castDate'>('updated')
-const headers = ref<Header[]>([
+let headers: Header[] = [
 	{
 		title: $t('index'),
 		key: 'index',
@@ -145,13 +145,7 @@ const headers = ref<Header[]>([
 	// 	sortable: true,
 	// 	width: 80,
 	// },
-	{
-		title: $t('finished'),
-		key: 'finished',
-		align: 'end',
-		sortable: false,
-		width: 120
-	},
+	
 	{
 		title: $t('action'),
 		key: 'action',
@@ -159,7 +153,21 @@ const headers = ref<Header[]>([
 		sortable: false,
 		width: 50
 	}
-]);
+];
+
+const headerComputed = computed(() => {
+	const features = useMenu().features;
+	const showFinish = features.value.find((item: any) => (item.viewAuthKey == 'cast:jewelry-progress'))
+	return showFinish ? headers.concat(
+		{
+			title: $t('finished'),
+			key: 'finished',
+			align: 'end',
+			sortable: false,
+			width: 120
+		}
+	) : headers
+})
 
 const actions: GroupAction<ListCast>[] = [
 	{
@@ -474,7 +482,7 @@ onMounted(() => {
 <template>
 	<v-data-table-server
 		v-model:items-per-page="serverLimit"
-		:headers="headers"
+		:headers="headerComputed"
 		:height="$vuetify.display.height - 185"
 		:items-per-page-text="$t('itemsPerPageText')"
 		:items="serverItems"
