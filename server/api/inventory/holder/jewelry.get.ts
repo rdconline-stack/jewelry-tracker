@@ -1,4 +1,4 @@
-import {requestAPI, getUserActions} from "~/server/utils/api.request";
+import requestAPI, {getUserActions} from "~/server/utils/api.request";
 
 export default defineEventHandler(async (event) => {
     const data = await requestAPI(event, 'inventory/jewelry_holder/list', 'inventory', 'read');
