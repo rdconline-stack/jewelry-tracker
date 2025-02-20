@@ -183,8 +183,7 @@ function onReturn(item: any) {
     <template v-slot:item.createdBy={item}>
       <div class="d-flex align-center justify-center">
         <UtilUser
-            :first-name="userMap[item.createdBy].firstName"
-            :last-name="userMap[item.createdBy].lastName"
+            :full-name="userMap[item.createdBy].fullName"
             :avatar-url="userMap[item.createdBy].avatarUrl"
         />
       </div>
@@ -216,8 +215,8 @@ function onReturn(item: any) {
       </v-chip>
     </template>
     <template v-slot:item.weight="{item}">
-      {{item.weightInit}}
-      <span  class="font-weight-bold" v-if="item.weightUpdate"> => {{item.weightUpdate}}</span>
+      {{ item.weightInit }}
+      <span class="font-weight-bold" v-if="item.weightUpdate"> => {{ item.weightUpdate }}</span>
     </template>
     <template v-slot:item.action="{item}">
       <v-menu>
@@ -270,9 +269,9 @@ function onReturn(item: any) {
   </v-data-table-server>
   <div>
     <v-dialog
-      v-model="dialogReturn"
-      width="auto"
-      persistent
+        v-model="dialogReturn"
+        width="auto"
+        persistent
     >
       <EntryReturn
           :item="selectedItem"

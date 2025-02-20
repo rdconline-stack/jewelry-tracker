@@ -95,33 +95,33 @@ export const formatError = (e: any) => {
     }
 }
 
-// export const getUserActions = defineCachedFunction(async (event: any) => {
-//     try {
-//         const config = useRuntimeConfig();
-//         const headers = {
-//             ...event.node.req.headers,
-//             ...buildHeader(event, 'mg_user', 'read')
-//         };
-//         // @ts-ignore
-//         const url: string = config.gatewayApi + 'mg/list/user_action';
-//         const options = {
-//             method: 'get',
-//             headers: headers
-//         };
-//         const res: any = await $fetch(
-//             url,
-//             // @ts-ignore
-//             options
-//         );
-//         return formatResponse(res);
-//     } catch (e) {
-//         return formatError(e);
-//     }
-// }, {
-//     maxAge: 60,
-//     name: 'user_actions',
-//     getKey: () => 'default'
-// });
+export const getUserActions = defineCachedFunction(async (event: any) => {
+    try {
+        const config = useRuntimeConfig();
+        const headers = {
+            ...event.node.req.headers,
+            ...buildHeader(event, 'mg_user', 'read')
+        };
+        // @ts-ignore
+        const url: string = config.gatewayApi + 'user/list-profiles';
+        const options = {
+            method: 'get',
+            headers: headers
+        };
+        const res: any = await $fetch(
+            url,
+            // @ts-ignore
+            options
+        );
+        return formatResponse(res);
+    } catch (e) {
+        return formatError(e);
+    }
+}, {
+    maxAge: 60,
+    name: 'user_actions',
+    getKey: () => 'default'
+});
 export const setUpUserAction = async (records: any[], event: any) => {
     records = records.filter(rc => rc);
     if (records && records.length) {
