@@ -2,10 +2,10 @@
 	setup
 	lang="ts"
 >
-import type {ListCast} from "~/types/cast";
+import {useDateFormat} from "@vueuse/core";
 
 const prop = withDefaults(defineProps<{
-	item: ListCast;
+	item: any;
 	icon?: string;
 	title?: string;
 }>(), {
@@ -26,7 +26,10 @@ const submitData = ref<{
 	weightRoot: null | number,
 	weightShake: null | number,
 	weightJewelry: null | number,
+	weightDebris: null | number,
+	castDate: null | string,
 	note: string | null;
+	
 }>({
 	id: prop.item.id,
 	photoUrls: null,
@@ -38,8 +41,16 @@ const submitData = ref<{
 	weightJewelry: null,
 	weightDebris: 0,
 	note: null,
+	castDate: null
 });
 const Ref = ref();
+
+const dialog = ref(false);
+const updateCastDate = (date: Date) => {
+	submitData.value.castDate = useDateFormat(date, 'YYYY-MM-DD').value;
+	dialog.value = false;
+}
+
 const submit = async () => {
 	loading.value = true;
 	const res = await useCast().modifyWeightDebris(submitData.value);
@@ -50,6 +61,7 @@ const submit = async () => {
 	
 }
 onMounted(() => {
+	console.log(prop.item)
 	Ref.value.focus();
 	submitData.value.weightJewelry = prop.item.weightJewelry
 	submitData.value.weightRoot = prop.item.weightRoot
@@ -57,11 +69,12 @@ onMounted(() => {
 	submitData.value.weightActual = prop.item.weightActual
 	submitData.value.weightClean = prop.item.weightClean
 	submitData.value.weightShake = prop.item.weightShake
+	submitData.value.castDate = prop.item.castDate
 })
 </script>
 
 <template>
-	<v-card width="400">
+	<v-card min-width="400">
 		<v-form
 			v-model="form"
 			@submit.prevent="submit"
@@ -69,6 +82,7 @@ onMounted(() => {
 			<v-card-title class="text-body-2 d-flex flex-row align-center ga-2 font-weight-bold">
 				<v-icon :icon/>
 				<span>{{ title }}</span>
+				<div></div>
 				<v-chip
 					color="indigo"
 					class="font-weight-bold"
@@ -90,6 +104,19 @@ onMounted(() => {
 						}
 						"
 					/>
+				</div>
+				<div>
+					<v-text-field
+						class="font-weight-bold text-indigo"
+						:label="$t('castCreatedAt')"
+						reverse
+						readonly
+						:model-value="submitData.castDate"
+					>
+						<template #prepend>
+							<v-btn @click="dialog = true">{{ $t('castActualAt') }}</v-btn>
+						</template>
+					</v-text-field>
 				</div>
 				<div class="d-flex flex-row ga-2 align-center pb-4">
 					<v-text-field
@@ -197,6 +224,15 @@ onMounted(() => {
 			</v-card-actions>
 		</v-form>
 	</v-card>
+	<v-dialog
+		v-model="dialog"
+		width="auto"
+	>
+		<CastUtilEditCastDate
+			:complete-at="item.completedAt"
+			@change="updateCastDate"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped>
