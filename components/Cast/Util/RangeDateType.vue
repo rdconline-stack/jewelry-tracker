@@ -22,9 +22,9 @@ const updatedDate = (event: any) => {
 const updateSelected = () => {
 	if (startDate.value && endDate.value && filterDate.value) {
 		viewDateRange.value =
-			useDateFormat(startDate.value, 'DD/MM/YYYY').value
+			useDateFormat(startDate.value, 'DD/MM/YY').value
 			+ ' - '
-			+ useDateFormat(endDate.value, 'DD/MM/YYYY').value;
+			+ useDateFormat(endDate.value, 'DD/MM/YY').value;
 		viewFilterDate.value = filterDate.value;
 		emit(
 			'selected',

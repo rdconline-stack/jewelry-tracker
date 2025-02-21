@@ -321,7 +321,6 @@ watchEffect(() => {
 						</template>
 					</v-text-field>
 					<v-sheet class="d-flex ga-1">
-						
 						<v-text-field
 							:label="$t('weight') + $t('root')"
 							variant="outlined"
