@@ -75,6 +75,9 @@ export const useCast = () => {
     const listCast = async (filter: any): Promise<PaginatedData<any>> => {
         return await useAuthFetch<PaginatedData<any>>('/api/cast/list', {key: 'cast', params: filter});
     }
+    const listCastedDaily = async (filter: any) => {
+        return await useAuthFetch<any>('/api/cast/detail/list_cast_daily', {key: 'cast', params: filter});
+    }
     const listEstimate = async (forceFetch: boolean = false) => {
         const estimates = useState<any[]>('castEstimate');
         if (!estimates.value || forceFetch) {
@@ -99,6 +102,7 @@ export const useCast = () => {
             }
         });
     }
+
     const upsertRemnant = async (body: any) => {
         return await useAuthFetch<any>('/api/cast/remnant_upsert', {body, method: 'put'});
     }
@@ -170,6 +174,7 @@ export const useCast = () => {
         modifyWeightDebris,
         upsertDetail,
         edit,
-        productStep
+        productStep,
+        listCastedDaily
     })
 }

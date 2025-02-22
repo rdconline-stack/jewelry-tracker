@@ -36,7 +36,7 @@ onMounted(async () => {
 						icon="mdi-home"
 						to="/"
 					></v-btn>
-					<LayoutRouterMenu/>
+					<LayoutRouterMenu position="toolbar"/>
 				</client-only>
 				<v-divider
 					vertical
