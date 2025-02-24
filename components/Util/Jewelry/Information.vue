@@ -60,7 +60,10 @@ withDefaults(defineProps<Props>(), {
 					color="orange-darken-1"
 				/>
 			</div>
-			<div v-if="item.grade || item.size">{{ $t('grade') }} &{{ $t('size') }}៖<strong>{{ item.grade }}-{{
+			<div
+				v-if="item.grade || item.size"
+				class="text-caption"
+			>{{ $t('grade') }} &{{ $t('size') }}៖<strong>{{ item.grade }}-{{
 					item.size
 				}}</strong></div>
 			<div v-if="!hideWeight">{{ $t('weightInit') }}៖ <b>{{ item?.weightInit }}</b> <b v-if="item.initWeight">{{

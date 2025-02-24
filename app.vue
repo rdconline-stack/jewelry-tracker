@@ -2,6 +2,7 @@
 	<NuxtLoadingIndicator/>
 	<NuxtLayout>
 		<NuxtPage
+			:keepalive="true"
 		/>
 	</NuxtLayout>
 	<v-snackbar
