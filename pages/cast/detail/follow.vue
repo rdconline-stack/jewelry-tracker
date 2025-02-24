@@ -4,6 +4,9 @@
 >
 import {useDateFormat} from "@vueuse/core";
 import type {Header} from "~/types/type";
+import {CastActionPrintJewelryCastedDaily} from "#components";
+
+const {back} = useRouter()
 
 const filter = ref({
 	cast_date: useDateFormat(new Date(), "YYYY-MM-DD").value,
@@ -13,13 +16,29 @@ const selectedDate = (event: any) => {
 	filter.value.cast_date = useDateFormat(event, 'YYYY-MM-DD').value;
 	refresh()
 }
-
+const summary = ref<any>({
+	total: 0,
+	main: 0,
+	complement: 0,
+	broken: 0,
+	merged: 0,
+	finished: 0,
+})
 const headers = ref<readonly Header[]>([
 	{
 		title: $t('index'),
 		key: 'index',
 		sortable: false,
-		width: 20
+		width: 20,
+		maxWidth: '20px'
+	},
+	{
+		title: $t('progress'),
+		key: 'productionStep',
+		sortable: false,
+		align: 'center',
+		width: 100,
+		
 	},
 	{
 		title: $t('customer'),
@@ -38,62 +57,33 @@ const headers = ref<readonly Header[]>([
 		key: 'status',
 		width: 40,
 		align: 'center',
-		sortable: false
+		sortable: false,
+		fixed: true
 	},
+	
 	{
 		title: $t('weight') + $t('cast'),
 		key: 'weightResult',
 		sortable: false,
 		width: 110,
-		fixed: true
+		
 	},
-	// {
-	// 	title: $t('spare'),
-	// 	key: 'weightSpare',
-	// 	align: 'center',
-	// 	sortable: false,
-	// 	width: 20,
-	// 	value: (item: any) => item.parentCode ? '' : item.weightSpare
-	// },
-	// {
-	// 	title: $t('jeweller'),
-	// 	key: 'weightJeweller',
-	// 	align: 'end',
-	// 	sortable: false,
-	// 	value: (item: any) => item.parentCode ? '' : item.weightJeweller,
-	// 	fixed: true
-	// },
 	
 	{
-		title: $t('progress'),
-		key: 'productionStep',
-		sortable: false,
+		title: $t('debris'),
+		key: 'weightRemainingMaterialAudit',
 		align: 'center',
-		width: 140
+		sortable: false,
+		width: 50,
+		value: (item: any) => item.parentCode ? '' : item.weightRemainingMaterialAudit
 	},
 	{
-		title: $t('average'),
-		key: 'average',
+		title: $t('loss'),
+		key: 'weightLossActual',
 		align: 'center',
 		sortable: false,
-		children: [
-			{
-				title: $t('debris'),
-				key: 'weightRemainingMaterialAudit',
-				align: 'center',
-				sortable: false,
-				width: 50,
-				value: (item: any) => item.parentCode ? '' : item.weightRemainingMaterialAudit
-			},
-			{
-				title: $t('loss'),
-				key: 'weightLossActual',
-				align: 'center',
-				sortable: false,
-				width: 50,
-				value: (item: any) => item.parentCode ? '' : useUtil().numberFormatToFixed(item.weightLossActual)
-			}
-		]
+		width: 50,
+		value: (item: any) => item.parentCode ? '' : useUtil().numberFormatToFixed(item.weightLossActual)
 	},
 	{
 		title: $t('finished'),
@@ -120,15 +110,48 @@ const items = computed(() => {
 	let list: any[] = [];
 	if (status.value === 'success') {
 		list = data.value
+		summary.value.total = list.length
+		summary.value.complement = list.filter((item: any) => item.parentCode).length
+		summary.value.main = list.filter((item: any) => !item.parentCode && item.status != 'broken').length
+		summary.value.broken = list.filter((item: any) => item.status == 'broken').length
+		summary.value.finished = list.filter((item: any) => item.productionStep == 'FINISHED').length
+		summary.value.merged = list.filter((item: any) => item.productionStep == 'MERGED').length
 	}
 	return list
 })
+const dialog = ref(false)
+const component = shallowRef();
+const componentEventAndProp = shallowRef({
+	event: {},
+	prop: {}
+})
+const assemblyDetail = (item: any) => {
+
+}
+const onPrint = () => {
+	component.value = CastActionPrintJewelryCastedDaily;
+	componentEventAndProp.value = {
+		event: {
+			close: () => {
+				dialog.value = false
+			}
+		},
+		prop: {
+			items: items.value,
+			summary: summary.value,
+			castDate: filter.value.cast_date
+		}
+	}
+	dialog.value = true
+	
+}
 </script>
 
 <template>
 	<v-toolbar density="compact">
 		<template #prepend>
 			<v-btn
+				@click="back"
 				text="back"
 				rounded
 				color="primary"
@@ -146,19 +169,27 @@ const items = computed(() => {
 	</div>
 	<v-divider/>
 	<v-data-table-virtual
-		density="compact"
 		fixed-header
+		density="compact"
+		hover
 		:headers
 		:height="$vuetify.display.height - 215"
 		:loading="status == 'pending'"
 		:items
 	>
+		<template #no-data>
+			<v-sheet
+				:height="$vuetify.display.height - 256"
+				class="pa-2 d-flex flex-row justify-center"
+			>
+				<UtilEmpty text="គ្មានពត៏មាន!"/>
+			</v-sheet>
+		</template>
 		<template #item.index="{index}">
 			<b>{{ index + 1 }}</b>.
 		</template>
 		
 		<template #item.customerId="{value, item}">
-			
 			<div
 				v-if="item.parentCode"
 				class="text-orange-accent-4"
@@ -169,7 +200,7 @@ const items = computed(() => {
 				:id="value"
 				#default="{customerName, group}"
 			>
-				<div v-if="!item.parentCode">
+				<div>
 					<b>{{ group }} </b>
 					- <span>{{ customerName }}</span>
 				</div>
@@ -178,11 +209,12 @@ const items = computed(() => {
 		
 		<template #item.jewelry="{item}">
 			<UtilJewelryInformation
-				:width="300"
+				:width="350"
 				:hide-weight="true"
 				:dialog-image="true"
 				:item
 				:custom-image="true"
+				:show-material="true"
 			/>
 		</template>
 		
@@ -191,28 +223,28 @@ const items = computed(() => {
 		</template>
 		
 		<template #item.weightResult="{value}">
-			<b>{{ formatNumber(value) }}</b>
+			<b class="text-indigo">{{ formatNumber(value) }}</b>
 		</template>
 		
 		
 		<template #item.productionStep="{value,item}">
 			<v-hover #default="{props, isHovering}">
-				<!--				<v-card-->
-				<!--					v-bind="props"-->
-				<!--					variant="flat"-->
-				<!--					:color="isHovering? 'indigo' : ''"-->
-				<!--					class="py-2 ga-2"-->
-				<!--					@click="item.parentCode ? undefined : assemblyDetail(item)"-->
-				<!--				>-->
-				<!--					<UtilJewelryProductionStep-->
-				<!--						:step="value"-->
-				<!--					/>-->
-				<!--					<v-sheet-->
-				<!--						height="5"-->
-				<!--						class="bg-transparent"-->
-				<!--					/>-->
-				<!--					<div class="text-caption">{{ $t(value.toLowerCase()) }}</div>-->
-				<!--				</v-card>-->
+				<v-card
+					v-bind="props"
+					variant="flat"
+					:color="isHovering? 'indigo' : ''"
+					class="py-2 ga-2"
+					@click="item.parentCode ? undefined : assemblyDetail(item)"
+				>
+					<UtilJewelryProductionStep
+						:step="value"
+					/>
+					<v-sheet
+						height="5"
+						class="bg-transparent"
+					/>
+					<div class="text-caption">{{ $t(value.toLowerCase()) }}</div>
+				</v-card>
 			</v-hover>
 		</template>
 		<template #header.weightFinished="{column}">
@@ -293,12 +325,35 @@ const items = computed(() => {
 		<!--		</template>-->
 		<template #bottom>
 			<v-divider/>
-			<div class="pa-2">
-				<v-btn text="print"></v-btn>
+			<div class="pa-2 d-flex flex-row align-center">
+				<div>ចំនួនគ្រឿងសរុប៖<b class="px-2 text-indigo">{{ summary.total }}</b>,</div>
+				<div>ចំនួនគ្រឿងខ្វះ៖<b class="px-2 text-indigo">{{ summary.complement }}</b>,</div>
+				<div>ខូច៖<b class="px-2 text-error">{{ summary.broken }}</b></div>
+				<v-spacer/>
+				<div>( បានផ្គុំ៖<b class="px-2 text-success">{{ summary.merged }} / {{ summary.complement }} )</b></div>
+				<v-spacer/>
+				<div>( បានបញ្ចប់៖<b class="px-2 text-indigo">{{ summary.finished }} / {{ summary.main }} )</b></div>
+				<v-btn
+					@click="onPrint"
+					:disabled="items.length === 0"
+					width="200"
+					text="print"
+					append-icon="mdi-printer"
+				></v-btn>
 			</div>
 		</template>
 	</v-data-table-virtual>
-
+	<v-dialog
+		v-model="dialog"
+		persistent
+		width="auto"
+	>
+		<component
+			:is="component"
+			v-bind="componentEventAndProp.prop"
+			v-on="componentEventAndProp.event"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped>
