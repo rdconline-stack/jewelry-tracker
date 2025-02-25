@@ -187,14 +187,20 @@ export const useMenu = () => {
     ]);
     const childKeys = useState<any[]>('childKeys', () => []);
     const features = useState<any[]>('features', () => [])
+    const checkKey = (key: string) => {
+        if (features.value && features.value.length > 0) {
+            return !!(features.value.find((item: any) => item.viewAuthKey === key));
+        }
+        return false
+    }
     const update = async () => {
         const {data} = await $fetch('/api/user_profile_features');
         if (data) {
             features.value = data;
             childKeys.value = data.map((item: any) => item.viewAuthKey);
+            const parentKeys = data.map((item: any) => item.parentKey || item.viewKey);
+            lists.value = lists.value.filter((item: any) => parentKeys.includes(item.viewKey));
         }
-        const parentKeys = data.map((item: any) => item.parentKey || item.viewKey);
-        lists.value = lists.value.filter((item: any) => parentKeys.includes(item.viewKey));
         lists.value = lists.value.filter(m => {
             return !(m.devOnly && useRuntimeConfig().public.ENV === 'prod');
             // valid = valid && (!m.authCheck || (!!m.authCheck && useAuthCheck(m.authCheck || '')));
@@ -209,6 +215,7 @@ export const useMenu = () => {
     return {
         update,
         lists,
-        features
+        features,
+        checkKey,
     }
 }

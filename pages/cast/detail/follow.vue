@@ -33,6 +33,14 @@ const headers = ref<readonly Header[]>([
 		maxWidth: '20px'
 	},
 	{
+		title: $t('resource'),
+		key: 'resource',
+		sortable: false,
+		align: 'start',
+		width: 100,
+		
+	},
+	{
 		title: $t('progress'),
 		key: 'productionStep',
 		sortable: false,
@@ -126,7 +134,7 @@ const componentEventAndProp = shallowRef({
 	prop: {}
 })
 const assemblyDetail = (item: any) => {
-
+	
 }
 const onPrint = () => {
 	component.value = CastActionPrintJewelryCastedDaily;
@@ -188,7 +196,18 @@ const onPrint = () => {
 		<template #item.index="{index}">
 			<b>{{ index + 1 }}</b>.
 		</template>
-		
+		<template #item.resource="{item}">
+			<div class="d-flex flex-column align-start ga-1">
+				<strong>{{ item.entryNumber }}</strong>
+				<div class="d-flex ga-2 align-center">
+					<v-chip
+						:color="item.remark == 0 ? 'orange' : 'indigo' "
+						variant="flat"
+					>{{ item.remark }}
+					</v-chip>
+					<span v-if="item.remark==0">ពុម្ភដៃ</span></div>
+			</div>
+		</template>
 		<template #item.customerId="{value, item}">
 			<div
 				v-if="item.parentCode"
@@ -287,42 +306,6 @@ const onPrint = () => {
 			</div>
 		</template>
 		
-		<!--		<template #bottom>-->
-		<!--			<v-divider/>-->
-		<!--			<div class="pa-2 d-flex flex-row align-center justify-end ga-2 text-subtitle-1">-->
-		<!--				<div>{{ $t('actual') }}: <b>{{ formatNumber(data?.summary.weightActual) }}</b></div>-->
-		<!--				,-->
-		<!--				<div>{{ $t('casted') }}: <b>{{ formatNumber(data?.summary.weightResult) }}</b></div>-->
-		<!--				,-->
-		<!--				<div>{{ $t('root') }}: <b class="text-purple">{{-->
-		<!--						formatNumber(data?.summary.weightRoot)-->
-		<!--					}}</b></div>-->
-		<!--				,-->
-		<!--				<div>{{ $t('jw') }}:-->
-		<!--					<b class="text-indigo-accent-4">{{ formatNumber(data?.summary.weightJewelryCut) }}</b>-->
-		<!--				</div>-->
-		<!--				,-->
-		<!--				<div>{{ $t('loss') + $t('casted') }}:-->
-		<!--					<b class="text-red-accent-2">{{-->
-		<!--							formatNumber((data?.summary.castWeightShakeLoss + data?.summary.castWeightDebris + data?.summary.castWeightResultLoss - data?.summary.castWeightCutBalance))-->
-		<!--						}}</b>-->
-		<!--				</div>-->
-		<!--				,-->
-		<!--				<div>{{ $t('loss') + $t('jw') }}:-->
-		<!--					<b class="text-red-accent-2">{{ formatNumber(data?.summary.entryWeightLoss) }}</b>-->
-		<!--				</div>-->
-		<!--				,-->
-		<!--				<div>{{ $t('loss') + $t('total') }}:-->
-		<!--					<v-chip-->
-		<!--						size="small"-->
-		<!--						variant="flat"-->
-		<!--						color="red-accent-4"-->
-		<!--						class=" font-weight-bold"-->
-		<!--					>{{ formatNumber(data?.summary.totalWeightLoss) }}-->
-		<!--					</v-chip>-->
-		<!--				</div>-->
-		<!--			</div>-->
-		<!--		</template>-->
 		<template #bottom>
 			<v-divider/>
 			<div class="pa-2 d-flex flex-row align-center">
