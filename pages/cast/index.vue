@@ -43,6 +43,7 @@ const routeToDetail = () => {
 		name: `cast-detail`,
 	})
 }
+const accessKey = useMenu().checkKey('cast:check_daily')
 
 
 useAsyncData('materials', async () => await useMaterial().list());
@@ -200,6 +201,7 @@ onMounted(() => {
 				@click="routeToDetail"
 			/>
 			<v-btn
+				v-if="accessKey"
 				color="warning"
 				class="font-weight-bold"
 				variant="tonal"

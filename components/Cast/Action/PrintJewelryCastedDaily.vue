@@ -29,30 +29,41 @@ const onPrint = () => {
 		<v-card-text class="pa-2">
 			<div id="castedByDayPrint">
 				<div class="text-body-2">
-					<!--<editor-fold desc="Header">-->
-					<!--</editor-fold>-->
-					<!--					<div class="d-flex flex-row">-->
-					<!--						<div></div>-->
-					<!--					</div>-->
 					<h5 class="text-capitalize text-center mb-2">
 						បញ្ជីគ្រឿងចាក់ពុម្ភប្រចាំថ្ងៃ
 					</h5>
 					<table class="w-100 mb-2">
 						<tr>
 							<th>ថ្ងៃចាក់</th>
+							<th>ចំនួនពុម្ភ</th>
 							<th>ចំនួនគ្រឿង</th>
 							<th>គ្រឿងខ្វះ</th>
 							<th>ចាក់ខូច</th>
+							<th>ទម្ងន់ប្រើប្រាស់</th>
+							<th>ដើមកាត់</th>
+							<th>គ្រឿង</th>
+							<th>បាត់ក្រឡុក</th>
+							<th>បាត់កំទេច</th>
+							<th>បាត់កាត់ដើម</th>
 						</tr>
 						<tr>
 							<td class="text-center font-weight-bold">
 								{{ useDateFormat(castDate, 'DD/MM/YYYY').value }}
 							</td>
-							<td class="text-center">
+							<td class="text-center font-weight-bold">
+								{{ summary.total }}
+							</td>
+							<td class="text-center font-weight-bold">
 								{{ summary.total }}
 							</td>
 							<td class="text-center">{{ summary.complement }}</td>
 							<td class="text-center text-error">{{ summary.broken }}</td>
+							<td class="text-center">{{ formatNumber(12331) }}</td>
+							<td class="text-center">{{ formatNumber(9500) }}</td>
+							<td class="text-center text-indigo font-weight-bold">{{ formatNumber(5855) }}</td>
+							<td class="text-center text-error font-weight-bold">{{ formatNumber(25) }}</td>
+							<td class="text-center text-error font-weight-bold">{{ formatNumber(125) }}</td>
+							<td class="text-center text-error font-weight-bold">{{ formatNumber(2) }}</td>
 						</tr>
 					</table>
 					<!--<editor-fold desc="Detail">-->
@@ -65,8 +76,6 @@ const onPrint = () => {
 							<th>អតិថិជន</th>
 							<th>ទឹក</th>
 							<th>ទម្ងន់កាត់</th>
-							<!--							<th>កម្ទេច</th>-->
-							<!--							<th>បាត់</th>-->
 							<th>បញ្ចប់</th>
 						</tr>
 						<template
@@ -74,13 +83,17 @@ const onPrint = () => {
 							:key="index"
 						>
 							
-							<tr>
+							<tr :class="item.status== 'broken' ? 'bg-red-lighten-5' : ''">
 								<td
 									width="20"
 									class="text-center pa-1"
 								>{{ index + 1 }}
 								</td>
-								<td>{{ item.status }}</td>
+								<td
+									width="20"
+									class="text-center text-error"
+								>{{ item.status == 'broken' ? 'ខូច' : '' }}
+								</td>
 								<td
 									width="65"
 								>
@@ -104,11 +117,16 @@ const onPrint = () => {
 											<strong>{{ item.jewelryCode }}</strong>
 											<div>
 												<!--													<div>លេខបញ្ជី៖{{ item.orderNumber }}</div>-->
-												<span v-if="item.grade || item.size"> ,កម្រិត៖ </span>
+												<span v-if="item.grade || item.size">កម្រិត៖ </span>
 												<b v-if="item.grade">{{ item.grade }}</b>
-												<b v-if="item.size">-{{
-														item.size
-													}}</b>
+												<b v-if="item.size">-{{ item.size }}</b>
+											</div>
+											<div class="d-flex flex-row ga-2 ">{{ item.entryNumber }}
+												<div
+													class="bg-indigo px-1 rounded text-white"
+												>{{ item.remark }}
+												</div>
+												<div v-if="item.remark==0">ពុម្ភដៃ</div>
 											</div>
 										</div>
 									</div>
@@ -146,26 +164,16 @@ const onPrint = () => {
 									align="center"
 								>
 								</td>
-								<!--								<td width="40">-->
-								<!--								</td>-->
-								<!--								<td width="40">-->
-								<!--								</td>-->
 								<td width="40">
 								</td>
 							</tr>
-							<!--<editor-fold desc="Stone Detail">-->
-							<!--</editor-fold>-->
 						</template>
 					</table>
-					<!--</editor-fold>-->
-					<!--<editor-fold desc="Print section">-->
-					<!--</editor-fold>-->
-					
 					<div
 						class="d-none d-print-block"
-						style="position: fixed; bottom: 0; left: 0; padding-top: 5px"
+						style="position: fixed; bottom: 0; left: 0; padding-top: 5px; font-size: 8px"
 					>
-						X {{ items?.length }} គ្រឿង
+						{{ useDateFormat(new Date(), 'DD/MM/YYYY hh:mm A').value }} (Printed)
 					</div>
 					<div
 						class="text-center d-none d-print-block"
