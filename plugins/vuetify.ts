@@ -4,6 +4,7 @@ import {createVuetify} from "vuetify";
 import * as components from 'vuetify/components';
 import * as directives from 'vuetify/directives';
 import {md2} from "vuetify/blueprints";
+import {VCalendar} from "vuetify/labs/components";
 
 const defaultTheme: ThemeDefinition = {
     dark: false,
@@ -20,7 +21,10 @@ const defaultTheme: ThemeDefinition = {
 
 export default defineNuxtPlugin((nuxtApp) => {
     const vuetify = createVuetify({
-        components,
+        components: {
+            VCalendar,
+            ...components
+        },
         directives,
         theme: {
             defaultTheme: 'defaultTheme',

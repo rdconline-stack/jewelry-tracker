@@ -28,7 +28,7 @@ const propAndEvent = shallowRef({
 	event: {}
 });
 const selectedItem = ref<ListCast | null>()
-const userState = ref<'created' | 'updated' | 'castDate'>('updated')
+const userState = ref<'created' | 'updated' | 'castDate'>('castDate')
 let headers: Header[] = [
 	{
 		title: $t('index'),
