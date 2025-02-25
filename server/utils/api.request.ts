@@ -122,29 +122,29 @@ export const getUserActions = defineCachedFunction(async (event: any) => {
     name: 'user_actions',
     getKey: () => 'default'
 });
-export const setUpUserAction = async (records: any[], event: any) => {
-    records = records.filter(rc => rc);
-    if (records && records.length) {
-        // const userIds = records.map((rc: any) => rc?.createdBy).concat(records.map((rc: any) => rc?.updatedBy));
-        const users = await getUserActions(event);
-        const map: any = {};
-        if (users.data && users.data.length) {
-            users.data.forEach((u: any) => {
-                map[u.id] = u.profile
-            });
-        }
-        return records.map((rc: any) => {
-            const mapAction = Object.assign({}, rc);
-            Object.entries(rc).forEach(([key, v]) => {
-                if (key.endsWith('By')) {
-                    mapAction[`${key}Profile`] = (map[rc[key]] || {firstname: 'unknown'});
-                }
-            });
-            return mapAction;
-        });
-    }
-    return [];
-}
+// export const setUpUserAction = async (records: any[], event: any) => {
+//     records = records.filter(rc => rc);
+//     if (records && records.length) {
+//         // const userIds = records.map((rc: any) => rc?.createdBy).concat(records.map((rc: any) => rc?.updatedBy));
+//         const users = await getUserActions(event);
+//         const map: any = {};
+//         if (users.data && users.data.length) {
+//             users.data.forEach((u: any) => {
+//                 map[u.id] = u.profile
+//             });
+//         }
+//         return records.map((rc: any) => {
+//             const mapAction = Object.assign({}, rc);
+//             Object.entries(rc).forEach(([key, v]) => {
+//                 if (key.endsWith('By')) {
+//                     mapAction[`${key}Profile`] = (map[rc[key]] || {firstname: 'unknown'});
+//                 }
+//             });
+//             return mapAction;
+//         });
+//     }
+//     return [];
+// }
 
 export const encryptAES = (text: string) => {
     const secret = useRuntimeConfig().gatewayEncKey;
