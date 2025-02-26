@@ -1,6 +1,14 @@
 export const useMenu = () => {
     const lists = useState<any[]>('routeMenus', () => [
         {
+            title: $t('sample') + $t('invoice'),
+            icon: 'mdi-receipt-text-edit-outline',
+            link: '/sample_invoice',
+            viewKey: 'sample_invoice',
+            authCheck: 'view_check_print',
+            devOnly: true
+        },
+        {
             title: $t('print') + '&' + $t('wax'),
             icon: 'mdi-printer-3d',
             link: '/wax',
