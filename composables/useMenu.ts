@@ -6,7 +6,7 @@ export const useMenu = () => {
             link: '/sample_invoice',
             viewKey: 'sample_invoice',
             authCheck: 'view_check_print',
-            devOnly: true
+            devOnly: false
         },
         {
             title: $t('print') + '&' + $t('wax'),
@@ -15,7 +15,7 @@ export const useMenu = () => {
             notify: 'printingRequest',
             viewKey: 'wax',
             authCheck: 'view_check_print',
-            devOnly: false
+            devOnly: true
         },
         {
             title: $t('cast'),
