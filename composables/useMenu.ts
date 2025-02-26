@@ -15,7 +15,7 @@ export const useMenu = () => {
             notify: 'printingRequest',
             viewKey: 'wax',
             authCheck: 'view_check_print',
-            devOnly: true
+            devOnly: false
         },
         {
             title: $t('cast'),
