@@ -164,9 +164,8 @@ const print = () => {
 							<td class="text-center font-13">{{ item.settingCost }}</td>
 							<td
 								class="text-center font-weight-bold "
-								width="200"
 							>
-								${{ formatNumber(item.total) }}
+								${{ formatNumber(item.total, 'standard', 0) }}
 								
 								<v-btn
 									v-if="isEdit"
@@ -233,7 +232,9 @@ const print = () => {
 			</v-card-text>
 			<v-card-actions>
 				<v-btn
-					text="edit"
+					:variant="isEdit ? 'flat' : 'text'"
+					:text="isEdit ? 'Done' : 'Edit'"
+					:append-icon="isEdit ? 'mdi-check-circle' : 'mdi-note-edit-outline'"
 					@click="isEdit = !isEdit"
 				></v-btn>
 				<v-spacer/>

@@ -16,14 +16,7 @@ const selectedDate = (event: any) => {
 	filter.value.cast_date = useDateFormat(event, 'YYYY-MM-DD').value;
 	refresh()
 }
-const summary = ref<any>({
-	total: 0,
-	main: 0,
-	complement: 0,
-	broken: 0,
-	merged: 0,
-	finished: 0,
-})
+const summary = ref<any>()
 const headers = ref<readonly Header[]>([
 	{
 		title: $t('index'),
@@ -109,6 +102,7 @@ const headers = ref<readonly Header[]>([
 	}
 ]);
 
+
 const {
 	data,
 	status,
@@ -117,16 +111,12 @@ const {
 const items = computed(() => {
 	let list: any[] = [];
 	if (status.value === 'success') {
-		list = data.value
-		summary.value.total = list.length
-		summary.value.complement = list.filter((item: any) => item.parentCode).length
-		summary.value.main = list.filter((item: any) => !item.parentCode && item.status != 'broken').length
-		summary.value.broken = list.filter((item: any) => item.status == 'broken').length
-		summary.value.finished = list.filter((item: any) => item.productionStep == 'FINISHED').length
-		summary.value.merged = list.filter((item: any) => item.productionStep == 'MERGED').length
+		list = data.value.records
+		summary.value = data.value.summary
 	}
 	return list
 })
+const progressPercent = computed(() => summary.value.totalJewelryFinished / summary.value.totalJewelryCount)
 const dialog = ref(false)
 const component = shallowRef();
 const componentEventAndProp = shallowRef({
@@ -309,13 +299,29 @@ const onPrint = () => {
 		<template #bottom>
 			<v-divider/>
 			<div class="pa-2 d-flex flex-row align-center">
-				<div>ចំនួនគ្រឿងសរុប៖<b class="px-2 text-indigo">{{ summary.total }}</b>,</div>
-				<div>ចំនួនគ្រឿងខ្វះ៖<b class="px-2 text-indigo">{{ summary.complement }}</b>,</div>
-				<div>ខូច៖<b class="px-2 text-error">{{ summary.broken }}</b></div>
-				<v-spacer/>
-				<div>( បានផ្គុំ៖<b class="px-2 text-success">{{ summary.merged }} / {{ summary.complement }} )</b></div>
-				<v-spacer/>
-				<div>( បានបញ្ចប់៖<b class="px-2 text-indigo">{{ summary.finished }} / {{ summary.main }} )</b></div>
+				<template v-if="summary">
+					<div>ចំនួនពុម្ភ៖<b class="px-2 text-indigo">{{ summary.totalEntryCount || 0 }}</b>,</div>
+					<div>ចំនួនគ្រឿងសរុប៖<b class="px-2 text-indigo">{{ summary.totalJewelryCount || 0 }}</b>,</div>
+					<div>ចំនួនគ្រឿងខ្វះ៖<b class="px-2 text-indigo">{{ summary.totalJewelryComplementCount || 0 }}</b>
+					</div>
+					<div>ខូច៖<b class="px-2 text-error">{{ summary.totalJewelryBroken || 0 }}</b></div>
+					<v-spacer/>
+					<template v-if="progressPercent">
+						<strong>{{ summary.totalJewelryFinished }} /{{ summary.totalJewelryCount }} </strong>
+						<v-sheet
+							width="200"
+							class="mx-3"
+						>
+							<v-progress-linear
+								
+								height="25"
+								:color="colorPercent(progressPercent * 100)"
+								:model-value="progressPercent * 100"
+							>
+							</v-progress-linear>
+						</v-sheet>
+					</template>
+				</template>
 				<v-btn
 					@click="onPrint"
 					:disabled="items.length === 0"
