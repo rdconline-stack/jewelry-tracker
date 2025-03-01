@@ -20,21 +20,22 @@ const onPrint = () => {
 <template>
 	<v-card
 		min-width="900"
-		min-height="800"
 	>
-		<v-card-title class="d-flex flex-row justify-space-between align-center pa-2">
-			<h5>Print</h5>
-		</v-card-title>
 		<v-divider/>
-		<v-card-text class="pa-2">
+		<v-sheet
+			class="pa-2 overflow-y-auto"
+			height="800"
+		>
 			<div id="castedByDayPrint">
 				<div class="text-body-2">
-					<h5 class="text-capitalize text-center mb-2">
-						បញ្ជីគ្រឿងចាក់ពុម្ភប្រចាំថ្ងៃ
-					</h5>
+					<h4 class="text-capitalize text-center mb-2">
+						បញ្ជីគ្រឿងចាក់ពុម្ភប្រចាំថ្ងៃ ({{ useDateFormat(castDate, 'ddd DD/MM/YYYY').value }})
+					</h4>
+					<!--					<div class="w-100 mb-2 d-print-none">-->
+					<!--						<CastActionPieCast :summary/>-->
+					<!--					</div>-->
 					<table class="w-100 mb-2">
 						<tr>
-							<th>ថ្ងៃចាក់</th>
 							<th>ចំនួនពុម្ភ</th>
 							<th>ចំនួនគ្រឿង</th>
 							<th>គ្រឿងខ្វះ</th>
@@ -42,28 +43,30 @@ const onPrint = () => {
 							<th>ទម្ងន់ប្រើប្រាស់</th>
 							<th>ដើមកាត់</th>
 							<th>គ្រឿង</th>
-							<th>បាត់ក្រឡុក</th>
-							<th>បាត់កំទេច</th>
-							<th>បាត់កាត់ដើម</th>
+							<th>បាត់</th>
+							<th>កំទេច</th>
+							<th>ជាក់ស្តែងកំទេច</th>
 						</tr>
 						<tr>
 							<td class="text-center font-weight-bold">
-								{{ useDateFormat(castDate, 'DD/MM/YYYY').value }}
+								{{ summary.totalEntryCount }}
 							</td>
 							<td class="text-center font-weight-bold">
-								{{ summary.total }}
+								{{ summary.totalJewelryCount }}
 							</td>
-							<td class="text-center font-weight-bold">
-								{{ summary.total }}
+							<td class="text-center">{{ summary.totalJewelryComplementCount }}</td>
+							<td class="text-center text-error">{{ summary.totalJewelryBroken }}</td>
+							<td class="text-center">{{ formatNumber(summary.weightActual) }}</td>
+							<td class="text-center">{{ formatNumber(summary.weightRoot) }}</td>
+							<td class="text-center text-indigo font-weight-bold">
+								{{ formatNumber(summary.weightJewelry) }}
 							</td>
-							<td class="text-center">{{ summary.complement }}</td>
-							<td class="text-center text-error">{{ summary.broken }}</td>
-							<td class="text-center">{{ formatNumber(12331) }}</td>
-							<td class="text-center">{{ formatNumber(9500) }}</td>
-							<td class="text-center text-indigo font-weight-bold">{{ formatNumber(5855) }}</td>
-							<td class="text-center text-error font-weight-bold">{{ formatNumber(25) }}</td>
-							<td class="text-center text-error font-weight-bold">{{ formatNumber(125) }}</td>
-							<td class="text-center text-error font-weight-bold">{{ formatNumber(2) }}</td>
+							<td class="text-center text-error font-weight-bold">
+								{{ formatNumber(summary.castWeightDebris) }}
+							</td>
+							<td class="text-center text-error font-weight-bold">
+								{{ formatNumber(summary.castWeightTotalLoss) }}
+							</td>
 						</tr>
 					</table>
 					<!--<editor-fold desc="Detail">-->
@@ -82,7 +85,6 @@ const onPrint = () => {
 							v-for="(item, index) in items"
 							:key="index"
 						>
-							
 							<tr :class="item.status== 'broken' ? 'bg-red-lighten-5' : ''">
 								<td
 									width="20"
@@ -112,7 +114,6 @@ const onPrint = () => {
 								</td>
 								<td>
 									<div class="d-flex flex-row justify-center">
-										
 										<div class="flex-fill d-flex flex-column align-start justify-start">
 											<strong>{{ item.jewelryCode }}</strong>
 											<div>
@@ -160,11 +161,16 @@ const onPrint = () => {
 									<strong>{{ item.materialCode }}-{{ item.netLevel }}% </strong>
 								</td>
 								<td
-									width="40"
+									width="50"
 									align="center"
 								>
+									<span
+										class="font-weight-bold"
+										v-if="item.status== 'cut' || item.status=='broken'"
+										:class="item.status == 'broken' ? 'text-error': 'text-indigo'"
+									>{{ formatNumber(item.weightResult) }}</span>
 								</td>
-								<td width="40">
+								<td width="50">
 								</td>
 							</tr>
 						</template>
@@ -176,13 +182,14 @@ const onPrint = () => {
 						{{ useDateFormat(new Date(), 'DD/MM/YYYY hh:mm A').value }} (Printed)
 					</div>
 					<div
-						class="text-center d-none d-print-block"
-						style="position: fixed; bottom: 0; right: 0"
+						class="d-none d-print-block"
+						style="position: fixed; bottom: 0; right: 0; padding-top: 5px; font-size: 8px"
 					>
+						ថ្ងៃចាក់៖ {{ useDateFormat(castDate, 'DD/MM/YYYY').value }}
 					</div>
 				</div>
 			</div>
-		</v-card-text>
+		</v-sheet>
 		<v-divider/>
 		<v-card-actions>
 			<v-btn
@@ -208,7 +215,7 @@ td {
 	border-collapse: collapse;
 	
 	@media print {
-		font-size: 8px;
+		font-size: 9px;
 		
 	}
 }
@@ -218,8 +225,6 @@ td {
 	padding-left: 3px;
 	padding-top: 3px;
 	padding-bottom: 3px;
-	
-	
 }
 
 tr {
@@ -228,9 +233,4 @@ tr {
 	}
 }
 
-#break_page {
-	@media print {
-		page-break-inside: avoid;
-	}
-}
 </style>

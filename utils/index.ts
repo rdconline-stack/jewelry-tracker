@@ -17,3 +17,25 @@ export const formatWeight = (value: number) => {
 export const removeBlankObj = (obj: any): any => {
     return Object.fromEntries(Object.entries(obj).filter(([_, v]) => v != null));
 }
+
+export const colorPercent = (percent: number) => {
+    if (percent > 97) {
+        return '#64DD17';
+    }
+    if (percent > 80) {
+        return '#304FFE';
+    }
+    if (percent > 65) {
+        return '#039BE5';
+    }
+    if (percent > 50) {
+        return '#81D4FA';
+    }
+    if (percent > 40) {
+        return '#E65100';
+    }
+    if (percent > 30) {
+        return '#FB8C00';
+    }
+    return '#FF0000';
+}
