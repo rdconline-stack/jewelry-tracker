@@ -222,7 +222,7 @@ const onPrint = () => {
 				:hide-weight="true"
 				:dialog-image="true"
 				:item
-				:custom-image="true"
+				:custom-image="false"
 				:show-material="true"
 			/>
 		</template>
