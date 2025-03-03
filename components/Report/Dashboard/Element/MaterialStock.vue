@@ -6,7 +6,7 @@ import {Pie} from 'vue-chartjs'
 
 const {data: items, status} = await useLazyAsyncData('report-jw-stock', () => useReport().jewelryStock<any>())
 
-const materials = ref([]);
+const materials = ref<any[]>([]);
 
 const filter = ref({
 	materialCode: 'K',
@@ -142,8 +142,11 @@ const onPrintPreview = (items: any[]) => {
 
 <template>
 	
-	<v-dialog v-model="printDialog" width="1000">
-		<PrintUnfinishedJewelry :items="printItems" />
+	<v-dialog
+		v-model="printDialog"
+		width="1000"
+	>
+		<PrintUnfinishedJewelry :items="printItems"/>
 	</v-dialog>
 	<v-row
 		dense

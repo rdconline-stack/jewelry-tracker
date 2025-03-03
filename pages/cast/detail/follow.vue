@@ -4,7 +4,7 @@
 >
 import {useDateFormat} from "@vueuse/core";
 import type {Header} from "~/types/type";
-import {CastActionPrintJewelryCastedDaily} from "#components";
+import {CastActionPrintJewelryCastedDaily, CastUtilJwProgressById} from "#components";
 
 const {back} = useRouter()
 
@@ -16,14 +16,14 @@ const selectedDate = (event: any) => {
 	filter.value.cast_date = useDateFormat(event, 'YYYY-MM-DD').value;
 	refresh()
 }
-const summary = ref<any>({
-	total: 0,
-	main: 0,
-	complement: 0,
-	broken: 0,
-	merged: 0,
-	finished: 0,
-})
+const summary = ref<any>();
+const isGroupBy = ref(false)
+const groupBy = computed(() => isGroupBy.value ? [
+	{
+		key: 'entryNumber',
+		order: 'asc',
+	},
+] : undefined);
 const headers = ref<readonly Header[]>([
 	{
 		title: $t('index'),
@@ -37,15 +37,23 @@ const headers = ref<readonly Header[]>([
 		key: 'resource',
 		sortable: false,
 		align: 'start',
-		width: 100,
+		width: 120,
 		
 	},
+	// {
+	// 	title: $t('progress'),
+	// 	key: 'productionStep',
+	// 	sortable: false,
+	// 	align: 'center',
+	// 	width: 150,
+	//
+	// },
 	{
 		title: $t('progress'),
-		key: 'productionStep',
+		key: 'manufacturingStage',
 		sortable: false,
 		align: 'center',
-		width: 100,
+		width: 150,
 		
 	},
 	{
@@ -61,9 +69,9 @@ const headers = ref<readonly Header[]>([
 		width: 300
 	},
 	{
-		title: $t('status'),
+		title: $t('status') + $t('cast'),
 		key: 'status',
-		width: 40,
+		width: 120,
 		align: 'center',
 		sortable: false,
 		fixed: true
@@ -109,6 +117,7 @@ const headers = ref<readonly Header[]>([
 	}
 ]);
 
+
 const {
 	data,
 	status,
@@ -117,24 +126,32 @@ const {
 const items = computed(() => {
 	let list: any[] = [];
 	if (status.value === 'success') {
-		list = data.value
-		summary.value.total = list.length
-		summary.value.complement = list.filter((item: any) => item.parentCode).length
-		summary.value.main = list.filter((item: any) => !item.parentCode && item.status != 'broken').length
-		summary.value.broken = list.filter((item: any) => item.status == 'broken').length
-		summary.value.finished = list.filter((item: any) => item.productionStep == 'FINISHED').length
-		summary.value.merged = list.filter((item: any) => item.productionStep == 'MERGED').length
+		list = data.value.records
+		summary.value = data.value.summary
 	}
 	return list
 })
+const progressPercent = computed(() => summary.value.totalJewelryFinished / summary.value.totalJewelryCount)
 const dialog = ref(false)
 const component = shallowRef();
 const componentEventAndProp = shallowRef({
 	event: {},
 	prop: {}
 })
-const assemblyDetail = (item: any) => {
-	
+const stageDetail = (item: any) => {
+	component.value = CastUtilJwProgressById;
+	componentEventAndProp.value = {
+		prop: {
+			item: item
+		},
+		event: {
+			close: () => {
+				dialog.value = false
+			}
+		}
+	}
+	dialog.value = true
+	console.log(item)
 }
 const onPrint = () => {
 	component.value = CastActionPrintJewelryCastedDaily;
@@ -151,7 +168,6 @@ const onPrint = () => {
 		}
 	}
 	dialog.value = true
-	
 }
 </script>
 
@@ -178,16 +194,32 @@ const onPrint = () => {
 	<v-divider/>
 	<v-data-table-virtual
 		fixed-header
-		density="compact"
 		hover
+		:group-by="groupBy"
 		:headers
-		:height="$vuetify.display.height - 215"
+		:height="$vuetify.display.height - 210"
 		:loading="status == 'pending'"
 		:items
 	>
+		<template v-slot:group-header="{ item, columns, toggleGroup, isGroupOpen }">
+			<tr>
+				<td
+					:colspan="columns.length"
+				>
+					<v-sheet width="200">
+						<v-btn
+							:prepend-icon="isGroupOpen(item) ? '$expand' : '$next'"
+							:text="item.value"
+							variant="text"
+							class="font-weight-bold"
+							@click="toggleGroup(item)"
+						></v-btn>
+					</v-sheet>
+				</td>
+			</tr>
+		</template>
 		<template #no-data>
 			<v-sheet
-				:height="$vuetify.display.height - 256"
 				class="pa-2 d-flex flex-row justify-center"
 			>
 				<UtilEmpty text="គ្មានពត៏មាន!"/>
@@ -232,7 +264,7 @@ const onPrint = () => {
 				:hide-weight="true"
 				:dialog-image="true"
 				:item
-				:custom-image="true"
+				:custom-image="false"
 				:show-material="true"
 			/>
 		</template>
@@ -265,6 +297,13 @@ const onPrint = () => {
 					<div class="text-caption">{{ $t(value.toLowerCase()) }}</div>
 				</v-card>
 			</v-hover>
+		</template>
+		<template #item.manufacturingStage="{value, item}">
+			<JewelryStatusManufacturingStage
+				@stage:selected="stageDetail(item)"
+				:stage="value"
+				:status="item.manufacturingStageStatus"
+			/>
 		</template>
 		<template #header.weightFinished="{column}">
 			<div class="text-center text-success font-weight-bold d-flex flex-row justify-end align-center ga-2">
@@ -308,14 +347,45 @@ const onPrint = () => {
 		
 		<template #bottom>
 			<v-divider/>
-			<div class="pa-2 d-flex flex-row align-center">
-				<div>ចំនួនគ្រឿងសរុប៖<b class="px-2 text-indigo">{{ summary.total }}</b>,</div>
-				<div>ចំនួនគ្រឿងខ្វះ៖<b class="px-2 text-indigo">{{ summary.complement }}</b>,</div>
-				<div>ខូច៖<b class="px-2 text-error">{{ summary.broken }}</b></div>
-				<v-spacer/>
-				<div>( បានផ្គុំ៖<b class="px-2 text-success">{{ summary.merged }} / {{ summary.complement }} )</b></div>
-				<v-spacer/>
-				<div>( បានបញ្ចប់៖<b class="px-2 text-indigo">{{ summary.finished }} / {{ summary.main }} )</b></div>
+			<div class="pa-1 ga-3 d-flex flex-row align-center">
+				<v-switch
+					density="compact"
+					inset
+					color="orange-darken-3"
+					label="orange-darken-3"
+					value="orange-darken-3"
+					hide-spin-buttons
+					hide-details
+					v-model="isGroupBy"
+				>
+					<template #label>
+						<span class="font-weight-black text-indigo">មើលជាពុម្ភ</span>
+					</template>
+				</v-switch>
+				<v-divider vertical/>
+				<template v-if="summary">
+					<div>ចំនួនពុម្ភ៖<b class="px-2 text-indigo">{{ summary.totalEntryCount || 0 }}</b>,</div>
+					<div>ចំនួនគ្រឿងសរុប៖<b class="px-2 text-indigo">{{ summary.totalJewelryCount || 0 }}</b>,</div>
+					<div>ចំនួនគ្រឿងខ្វះ៖<b class="px-2 text-indigo">{{ summary.totalJewelryComplementCount || 0 }}</b>
+					</div>
+					<div>ខូច៖<b class="px-2 text-error">{{ summary.totalJewelryBroken || 0 }}</b></div>
+					<v-spacer/>
+					<template v-if="progressPercent">
+						<strong>{{ summary.totalJewelryFinished }} /{{ summary.totalJewelryCount }} </strong>
+						<v-sheet
+							width="200"
+							class="mx-3"
+						>
+							<v-progress-linear
+								
+								height="25"
+								:color="colorPercent(progressPercent * 100)"
+								:model-value="progressPercent * 100"
+							>
+							</v-progress-linear>
+						</v-sheet>
+					</template>
+				</template>
 				<v-btn
 					@click="onPrint"
 					:disabled="items.length === 0"
