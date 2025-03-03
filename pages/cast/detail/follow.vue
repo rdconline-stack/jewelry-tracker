@@ -4,7 +4,7 @@
 >
 import {useDateFormat} from "@vueuse/core";
 import type {Header} from "~/types/type";
-import {CastActionPrintJewelryCastedDaily} from "#components";
+import {CastActionPrintJewelryCastedDaily, CastUtilJwProgressById} from "#components";
 
 const {back} = useRouter()
 
@@ -16,7 +16,14 @@ const selectedDate = (event: any) => {
 	filter.value.cast_date = useDateFormat(event, 'YYYY-MM-DD').value;
 	refresh()
 }
-const summary = ref<any>()
+const summary = ref<any>();
+const isGroupBy = ref(false)
+const groupBy = computed(() => isGroupBy.value ? [
+	{
+		key: 'entryNumber',
+		order: 'asc',
+	},
+] : undefined);
 const headers = ref<readonly Header[]>([
 	{
 		title: $t('index'),
@@ -30,15 +37,23 @@ const headers = ref<readonly Header[]>([
 		key: 'resource',
 		sortable: false,
 		align: 'start',
-		width: 100,
+		width: 120,
 		
 	},
+	// {
+	// 	title: $t('progress'),
+	// 	key: 'productionStep',
+	// 	sortable: false,
+	// 	align: 'center',
+	// 	width: 150,
+	//
+	// },
 	{
 		title: $t('progress'),
-		key: 'productionStep',
+		key: 'manufacturingStage',
 		sortable: false,
 		align: 'center',
-		width: 100,
+		width: 150,
 		
 	},
 	{
@@ -54,9 +69,9 @@ const headers = ref<readonly Header[]>([
 		width: 300
 	},
 	{
-		title: $t('status'),
+		title: $t('status') + $t('cast'),
 		key: 'status',
-		width: 40,
+		width: 120,
 		align: 'center',
 		sortable: false,
 		fixed: true
@@ -123,8 +138,20 @@ const componentEventAndProp = shallowRef({
 	event: {},
 	prop: {}
 })
-const assemblyDetail = (item: any) => {
-	
+const stageDetail = (item: any) => {
+	component.value = CastUtilJwProgressById;
+	componentEventAndProp.value = {
+		prop: {
+			item: item
+		},
+		event: {
+			close: () => {
+				dialog.value = false
+			}
+		}
+	}
+	dialog.value = true
+	console.log(item)
 }
 const onPrint = () => {
 	component.value = CastActionPrintJewelryCastedDaily;
@@ -141,7 +168,6 @@ const onPrint = () => {
 		}
 	}
 	dialog.value = true
-	
 }
 </script>
 
@@ -168,16 +194,32 @@ const onPrint = () => {
 	<v-divider/>
 	<v-data-table-virtual
 		fixed-header
-		density="compact"
 		hover
+		:group-by="groupBy"
 		:headers
-		:height="$vuetify.display.height - 215"
+		:height="$vuetify.display.height - 210"
 		:loading="status == 'pending'"
 		:items
 	>
+		<template v-slot:group-header="{ item, columns, toggleGroup, isGroupOpen }">
+			<tr>
+				<td
+					:colspan="columns.length"
+				>
+					<v-sheet width="200">
+						<v-btn
+							:prepend-icon="isGroupOpen(item) ? '$expand' : '$next'"
+							:text="item.value"
+							variant="text"
+							class="font-weight-bold"
+							@click="toggleGroup(item)"
+						></v-btn>
+					</v-sheet>
+				</td>
+			</tr>
+		</template>
 		<template #no-data>
 			<v-sheet
-				:height="$vuetify.display.height - 256"
 				class="pa-2 d-flex flex-row justify-center"
 			>
 				<UtilEmpty text="គ្មានពត៏មាន!"/>
@@ -256,6 +298,13 @@ const onPrint = () => {
 				</v-card>
 			</v-hover>
 		</template>
+		<template #item.manufacturingStage="{value, item}">
+			<JewelryStatusManufacturingStage
+				@stage:selected="stageDetail(item)"
+				:stage="value"
+				:status="item.manufacturingStageStatus"
+			/>
+		</template>
 		<template #header.weightFinished="{column}">
 			<div class="text-center text-success font-weight-bold d-flex flex-row justify-end align-center ga-2">
 				<v-icon icon="mdi-check-decagram-outline"></v-icon>
@@ -298,7 +347,22 @@ const onPrint = () => {
 		
 		<template #bottom>
 			<v-divider/>
-			<div class="pa-2 d-flex flex-row align-center">
+			<div class="pa-1 ga-3 d-flex flex-row align-center">
+				<v-switch
+					density="compact"
+					inset
+					color="orange-darken-3"
+					label="orange-darken-3"
+					value="orange-darken-3"
+					hide-spin-buttons
+					hide-details
+					v-model="isGroupBy"
+				>
+					<template #label>
+						<span class="font-weight-black text-indigo">មើលជាពុម្ភ</span>
+					</template>
+				</v-switch>
+				<v-divider vertical/>
 				<template v-if="summary">
 					<div>ចំនួនពុម្ភ៖<b class="px-2 text-indigo">{{ summary.totalEntryCount || 0 }}</b>,</div>
 					<div>ចំនួនគ្រឿងសរុប៖<b class="px-2 text-indigo">{{ summary.totalJewelryCount || 0 }}</b>,</div>
