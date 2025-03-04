@@ -2,48 +2,43 @@
 	setup
 	lang="ts"
 >
+import {useDate} from "vuetify";
+import {useDateFormat} from "@vueuse/core";
 
-const events = ref([
-	{
-		summary: {
-			castedCount: 22,
-			jewelryCastedCount: 99,
-			finishedCount: 60,
-			brokenCount: 4,
-			notFinished: 40
-		},
-		start: new Date(2025, 2, 3),
-		end: new Date(2025, 2, 3),
-	},
-	{
-		summary: {
-			castedCount: 12,
-			jewelryCastedCount: 56,
-			finishedCount: 22,
-			brokenCount: 4,
-			notFinished: 40
-		},
-		start: new Date(2025, 2, 4),
-		end: new Date(2025, 2, 4),
-	},
-	{
-		summary: {},
-		start: new Date(2025, 2, 5),
-		end: new Date(2025, 2, 5),
-	},
-	{
-		summary: {
-			castedCount: 12,
-			jewelryCastedCount: 56,
-			finishedCount: 22,
-			brokenCount: 4,
-			notFinished: 40
-		},
-		start: new Date(2025, 2, 6),
-		end: new Date(2025, 2, 6),
-	},
-])
+definePageMeta({
+	keepalive: false,
+	key: 'cast_monthly',
+})
+const today = ref([new Date()])
 
+const {startOfMonth, endOfMonth} = useDate()
+const filter = ref({
+	start_date: useDateFormat(startOfMonth(new Date()), 'YYYY-MM-DD').value,
+	end_date: useDateFormat(endOfMonth(new Date()), 'YYYY-MM-DD').value,
+})
+const {
+	data,
+	status,
+	refresh
+} = useLazyAsyncData('casted_monthly', async () => await useCast().listCastedMonthly(filter.value));
+const eventsComputed = computed(() => {
+	let events: any[] = [];
+	if (status.value === 'success') {
+		data.value.records.forEach((item: any) => {
+			events.push({
+				summary: {
+					castedCount: item.totalEntryCount,
+					jewelryCastedCount: item.totalJewelryCount,
+					brokenCount: item.totalJewelryBroken,
+					finishedCount: item.totalJewelryFinished,
+				},
+				start: new Date(item.castDate),
+				end: new Date(item.castDate),
+			});
+		})
+	}
+	return events
+})
 
 </script>
 <template>
@@ -52,14 +47,30 @@ const events = ref([
 			class="overflow-x-auto pa-1"
 		>
 			<v-calendar
-				color="orange"
-				:events
+				v-model="today"
+				view-mode="month"
+				:events="eventsComputed"
 			>
-				<template #event="{ event }">
-					<div class="pa-2">
-						
-						<div v-for="e in Object.keys(event.summary)">
-							{{ $t(e) }}: <b>{{ event.summary[e] }}</b>
+				<template #header="{title}">
+				</template>
+				<template #event="{ event , day}">
+					<div
+						class="pa-4 d-flex flex-row justify-space-between flex-row-reverse ga-2 align-center"
+						:class="day.isToday ? 'bg-indigo-lighten-5' : ''"
+					>
+						<div>
+							<CastActionProgressByDay
+								:value="event.summary.finishedCount"
+								:main="event.summary.jewelryCastedCount"
+							/>
+						</div>
+						<div class="d-flex flex-column ga-1">
+							<div
+								class="text-body-2"
+								v-for="e in Object.keys(event.summary)"
+							>
+								{{ $t(e) }}: <b>{{ event.summary[e] }}</b>
+							</div>
 						</div>
 					</div>
 				</template>

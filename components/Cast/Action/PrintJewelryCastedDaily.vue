@@ -109,14 +109,14 @@ const onPrint = () => {
 									v-if="index === 0"
 									:rowspan="indexItems.filter((it: any) => it.entryNumber === entry).length"
 								>
-									<div class="d-flex flex-column justify-center fill-height align-center">
+									<div class="d-flex flex-column fill-height align-center justify-center">
 										<div
-											class="bg-indigo pa-2 rounded text-white"
+											class="font-weight-bold text-indigo pa-2 rounded "
 										>{{ item.remark }}
 										</div>
 										<div
+											class="text-caption"
 											v-if="item.remark==0"
-											class="py-2"
 										>ពុម្ភដៃ
 										</div>
 									</div>
@@ -245,11 +245,11 @@ td {
 	padding-left: 3px;
 	padding-top: 3px;
 	padding-bottom: 3px;
-	align: center;
 }
 
 tr {
 	@media print {
+		page-break-before: avoid;
 	}
 }
 
