@@ -1,5 +1,9 @@
 {
   "en": {
+    "brokenCount": "broken count",
+    "finishedCount": "finished count",
+    "castedCount": "casted count",
+    "jewelryCastedCount": "jewelry casted count",
     "sold": "sold",
     "FINISHED": "finished",
     "designing": "designing",
@@ -461,6 +465,10 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "brokenCount": "ចំនួនខូច  ",
+    "finishedCount": "ចំនួនបញ្ចប់",
+    "castedCount": "ចំនួនចាក់ពុម្ភ",
+    "jewelryCastedCount": "ចំនួនគ្រឿងចាក់",
     "sold": "លក់រួច",
     "FINISHED": "បានបញ្ចប់",
     "designing": "កំពុងរចនា",

@@ -18,7 +18,7 @@ const steps = ref([
 		color: 'orange',
 	},
 	{
-		title: 'ជាងប្រទាក់',
+		title: 'តម្លើង',
 		value: 'ASSEMBLY',
 		icon: 'wave',
 		color: 'indigo',
