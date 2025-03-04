@@ -192,7 +192,7 @@ onMounted(() => {
 						@focusin="$event.target.select()"
 						:rules="[
 							(v: any) => !!v || $t('needToFill'),
-							(v: any) => v >= 0 || $t('cannotSmallerThan') + '1'
+							(v: any) => v >= 0 || $t('cannotSmallerThan') + '0'
 						]"
 						v-model="submitData.weightJewelry"
 					/>
