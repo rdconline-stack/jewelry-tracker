@@ -4,14 +4,24 @@
 >
 import {useDateFormat} from "@vueuse/core";
 
-defineProps<{
+const prop = defineProps<{
 	castDate: any;
 	summary: any;
 	items: any[]
 }>();
 const emit = defineEmits<{
 	(e: 'close'): void
-}>()
+}>();
+
+const indexItems = computed(() => prop.items.map((item: any, index) => {
+	return {
+		...item,
+		globalIndex: index + 1,
+	}
+}));
+const arrayEntryNumber = computed(() => [...new Set(prop.items.map((item: any) => item.entryNumber))])
+
+
 const onPrint = () => {
 	printElement('castedByDayPrint');
 }
@@ -73,7 +83,7 @@ const onPrint = () => {
 					<table class="w-100 rounded">
 						<tr>
 							<th>Nº</th>
-							<th>ស្ថានភាព</th>
+							<th>លេខពុម្ភ</th>
 							<th>រូបភាព</th>
 							<th>ពត៏មានគ្រឿង</th>
 							<th>អតិថិជន</th>
@@ -82,19 +92,34 @@ const onPrint = () => {
 							<th>បញ្ចប់</th>
 						</tr>
 						<template
-							v-for="(item, index) in items"
-							:key="index"
+							v-for="entry in arrayEntryNumber"
 						>
-							<tr :class="item.status== 'broken' ? 'bg-red-lighten-5' : ''">
+							<tr
+								v-for="(item, index) in indexItems.filter((it: any) => it.entryNumber === entry)"
+								:key="index"
+								:class="item.status== 'broken' ? 'bg-red-lighten-5' : ''"
+							>
 								<td
 									width="20"
-									class="text-center pa-1"
-								>{{ index + 1 }}
+									class="text-center pa-1 "
+								>{{ item.globalIndex }}
 								</td>
 								<td
-									width="20"
-									class="text-center text-error"
-								>{{ item.status == 'broken' ? 'ខូច' : '' }}
+									class="bg-white"
+									v-if="index === 0"
+									:rowspan="indexItems.filter((it: any) => it.entryNumber === entry).length"
+								>
+									<div class="d-flex flex-column justify-center fill-height align-center">
+										<div
+											class="bg-indigo pa-2 rounded text-white"
+										>{{ item.remark }}
+										</div>
+										<div
+											v-if="item.remark==0"
+											class="py-2"
+										>ពុម្ភដៃ
+										</div>
+									</div>
 								</td>
 								<td
 									width="65"
@@ -122,13 +147,7 @@ const onPrint = () => {
 												<b v-if="item.grade">{{ item.grade }}</b>
 												<b v-if="item.size">-{{ item.size }}</b>
 											</div>
-											<div class="d-flex flex-row ga-2 ">{{ item.entryNumber }}
-												<div
-													class="bg-indigo px-1 rounded text-white"
-												>{{ item.remark }}
-												</div>
-												<div v-if="item.remark==0">ពុម្ភដៃ</div>
-											</div>
+											<div class="d-flex flex-row ga-2 ">{{ item.entryNumber }}</div>
 										</div>
 									</div>
 								
@@ -169,6 +188,7 @@ const onPrint = () => {
 										v-if="item.status== 'cut' || item.status=='broken'"
 										:class="item.status == 'broken' ? 'text-error': 'text-indigo'"
 									>{{ formatNumber(item.weightResult) }}</span>
+									<div v-if="item.status == 'broken'">ខូច</div>
 								</td>
 								<td width="50">
 								</td>
@@ -225,11 +245,11 @@ td {
 	padding-left: 3px;
 	padding-top: 3px;
 	padding-bottom: 3px;
+	align: center;
 }
 
 tr {
 	@media print {
-		page-break-inside: avoid;
 	}
 }
 

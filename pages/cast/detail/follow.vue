@@ -278,26 +278,26 @@ const onPrint = () => {
 		</template>
 		
 		
-		<template #item.productionStep="{value,item}">
-			<v-hover #default="{props, isHovering}">
-				<v-card
-					v-bind="props"
-					variant="flat"
-					:color="isHovering? 'indigo' : ''"
-					class="py-2 ga-2"
-					@click="item.parentCode ? undefined : assemblyDetail(item)"
-				>
-					<UtilJewelryProductionStep
-						:step="value"
-					/>
-					<v-sheet
-						height="5"
-						class="bg-transparent"
-					/>
-					<div class="text-caption">{{ $t(value.toLowerCase()) }}</div>
-				</v-card>
-			</v-hover>
-		</template>
+		<!--		<template #item.productionStep="{value,item}">-->
+		<!--			<v-hover #default="{props, isHovering}">-->
+		<!--				<v-card-->
+		<!--					v-bind="props"-->
+		<!--					variant="flat"-->
+		<!--					:color="isHovering? 'indigo' : ''"-->
+		<!--					class="py-2 ga-2"-->
+		<!--					@click="item.parentCode ? undefined : assemblyDetail(item)"-->
+		<!--				>-->
+		<!--					<UtilJewelryProductionStep-->
+		<!--						:step="value"-->
+		<!--					/>-->
+		<!--					<v-sheet-->
+		<!--						height="5"-->
+		<!--						class="bg-transparent"-->
+		<!--					/>-->
+		<!--					<div class="text-caption">{{ $t(value.toLowerCase()) }}</div>-->
+		<!--				</v-card>-->
+		<!--			</v-hover>-->
+		<!--		</template>-->
 		<template #item.manufacturingStage="{value, item}">
 			<JewelryStatusManufacturingStage
 				@stage:selected="stageDetail(item)"
