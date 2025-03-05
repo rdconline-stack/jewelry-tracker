@@ -201,15 +201,26 @@ onMounted(() => {
 				:text="$t('detail')"
 				@click="routeToDetail"
 			/>
-			<v-btn
+			<template
 				v-if="accessKey"
-				color="warning"
-				class="font-weight-bold"
-				variant="tonal"
-				append-icon="mdi-calendar-export"
-				text="គ្រឿងតាមថ្ងៃចាក់"
-				to="/cast/detail/follow"
-			/>
+			>
+				<v-btn
+					color="purple"
+					class="font-weight-bold"
+					variant="tonal"
+					append-icon="mdi-sort-bool-ascending-variant"
+					text="សង្ខេប"
+					to="/cast/detail/summary"
+				/>
+				<v-btn
+					color="warning"
+					class="font-weight-bold"
+					variant="tonal"
+					append-icon="mdi-calendar-export"
+					text="គ្រឿងតាមថ្ងៃចាក់"
+					to="/cast/detail/follow"
+				/>
+			</template>
 			<v-btn
 				color="indigo"
 				:text="$t('setupCast')"
