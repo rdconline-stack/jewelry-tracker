@@ -19,8 +19,8 @@ export const removeBlankObj = (obj: any): any => {
 }
 
 export const colorPercent = (percent: number) => {
-    if (percent > 97) {
-        return '#64DD17';
+    if (percent >= 100) {
+        return '#388E3C';
     }
     if (percent > 80) {
         return '#304FFE';

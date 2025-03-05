@@ -30,7 +30,6 @@ const headers = ref<readonly Header[]>([
 		key: 'index',
 		sortable: false,
 		width: 20,
-		maxWidth: '20px'
 	},
 	{
 		title: $t('resource'),
@@ -151,7 +150,6 @@ const stageDetail = (item: any) => {
 		}
 	}
 	dialog.value = true
-	console.log(item)
 }
 const onPrint = () => {
 	component.value = CastActionPrintJewelryCastedDaily;

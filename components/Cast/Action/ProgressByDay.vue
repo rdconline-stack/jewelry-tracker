@@ -5,12 +5,17 @@
 const prop = defineProps<{
 	value: number,
 	main: number
+}>();
+const emit = defineEmits<{
+	(e: 'click:selected'): void;
 }>()
-const modelValue = computed(() => prop.value / prop.main * 100)
+const modelValue = computed(() => prop.value / prop.main * 100);
+
 </script>
 
 <template>
 	<v-progress-circular
+		@click="emit('click:selected')"
 		size="80"
 		width="10"
 		:color="colorPercent(modelValue)"
@@ -19,7 +24,9 @@ const modelValue = computed(() => prop.value / prop.main * 100)
 	>
 		<template #default>
 			<strong v-if="modelValue < 100">{{ formatNumber(modelValue, 'standard', 0) }} %</strong>
-			<strong v-else>Done</strong>
+			<strong v-else>
+				<v-icon icon="mdi-checkbox-marked-circle-auto-outline"/>
+			</strong>
 		</template>
 	</v-progress-circular>
 </template>
