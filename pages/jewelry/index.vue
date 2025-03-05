@@ -11,6 +11,8 @@ import {
 	JewelryTableFixType
 } from "#components";
 
+const accessKey = useMenu().checkKey('jewelry:deleted_table')
+
 const dialog = ref(false);
 
 const selectedItem = ref();
@@ -214,13 +216,23 @@ onMounted(() => {
 			@filter="onFilter"
 		/>
 		<div class="flex-fill text-right">
-			<v-btn
-				variant="elevated"
-				elevation="5"
-				color="success"
-				:text="$t('add')+ $t('jw') + $t('fix')"
-				@click="addJewelry"
-			></v-btn>
+			<v-btn-group>
+				<v-btn
+					variant="elevated"
+					elevation="5"
+					color="success"
+					:text="$t('add')+ $t('jw') + $t('fix')"
+					@click="addJewelry"
+				></v-btn>
+				<dev-only>
+					<v-btn
+						v-if="accessKey"
+						color="red"
+						append-icon="mdi-delete-variant"
+					>តារាងគ្រឿងលុប
+					</v-btn>
+				</dev-only>
+			</v-btn-group>
 		</div>
 	</div>
 	<component

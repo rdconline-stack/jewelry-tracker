@@ -197,6 +197,7 @@ onMounted(() => {
 				class="font-weight-bold"
 				variant="tonal"
 				append-icon="mdi-unfold-more-horizontal"
+				v-tooltip="'ចុចដើម្បីស្វែងរកគ្រឿងក្នុងពុម្ភ'"
 				:text="$t('detail')"
 				@click="routeToDetail"
 			/>
