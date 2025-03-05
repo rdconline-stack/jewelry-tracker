@@ -30,6 +30,12 @@ const steps = ref([
 		color: 'indigo-darken-1',
 	},
 	{
+		title: 'ដាំ',
+		value: 'SETTING',
+		icon: 'diamond-stone',
+		color: 'purple',
+	},
+	{
 		title: 'បានបញ្ចប់',
 		value: 'FINISHED',
 		icon: 'check-decagram',

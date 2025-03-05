@@ -4,6 +4,7 @@
 >
 import {useDate} from "vuetify";
 import {useDateFormat} from "@vueuse/core";
+import {CastTableCastedInfoByDay} from "#components";
 
 const accessKey = useMenu().checkKey('cast:check_daily')
 const {back} = useRouter()
@@ -50,12 +51,35 @@ const eventsComputed = computed(() => {
 	}
 	return events
 })
+
+const dialog = ref(false)
+const componentType = shallowRef();
+const propAndProp = shallowRef({
+	event: {},
+	prop: {}
+})
+
+const detail = (item: any) => {
+	componentType.value = CastTableCastedInfoByDay;
+	propAndProp.value = {
+		prop: {item},
+		event: {
+			close: () => {
+				dialog.value = false
+			}
+		}
+	}
+	dialog.value = true
+}
+
 onMounted(() => {
 	if (!accessKey) {
-		// navigateTo('/')
+		navigateTo('/')
 	}
 })
+
 </script>
+
 <template>
 	<v-toolbar density="compact">
 		<template #prepend>
@@ -101,12 +125,15 @@ onMounted(() => {
 					class="pa-4 d-flex flex-row justify-space-between flex-row-reverse ga-2 align-center"
 					:class="day.isToday ? 'bg-indigo-lighten-5' : ''"
 				>
-					<div>
+					<v-card
+						class="pa-2 rounded"
+						@click="detail(event)"
+					>
 						<CastActionProgressByDay
 							:value="event.summary.finishedCount"
 							:main="event.summary.jewelryCastedCount"
 						/>
-					</div>
+					</v-card>
 					<div class="d-flex flex-column ga-1">
 						<div
 							class="text-body-2"
@@ -119,6 +146,17 @@ onMounted(() => {
 			</template>
 		</v-calendar>
 	</v-sheet>
+	<v-dialog
+		persistent
+		v-model="dialog"
+		fullscreen
+	>
+		<component
+			:is="componentType"
+			v-on="propAndProp.event"
+			v-bind="propAndProp.prop"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped>
