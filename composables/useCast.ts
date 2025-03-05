@@ -78,6 +78,9 @@ export const useCast = () => {
     const listCastedDaily = async (filter: any) => {
         return await useAuthFetch<any>('/api/cast/detail/list_cast_daily', {key: 'cast', params: filter});
     }
+    const listCastedMonthly = async (filter: any) => {
+        return await useAuthFetch<any>('/api/cast/detail/list_cast_monthly', {key: 'cast', params: filter});
+    }
     const listEstimate = async (forceFetch: boolean = false) => {
         const estimates = useState<any[]>('castEstimate');
         if (!estimates.value || forceFetch) {
@@ -175,6 +178,7 @@ export const useCast = () => {
         upsertDetail,
         edit,
         productStep,
-        listCastedDaily
+        listCastedDaily,
+        listCastedMonthly
     })
 }

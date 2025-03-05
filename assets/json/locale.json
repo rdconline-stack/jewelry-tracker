@@ -465,10 +465,10 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
-    "brokenCount": "ចំនួនខូច  ",
-    "finishedCount": "ចំនួនបញ្ចប់",
-    "castedCount": "ចំនួនចាក់ពុម្ភ",
-    "jewelryCastedCount": "ចំនួនគ្រឿងចាក់",
+    "brokenCount": "ខូច  ",
+    "finishedCount": "បញ្ចប់",
+    "castedCount": "ចំនួនពុម្ភ",
+    "jewelryCastedCount": "គ្រឿងចាក់",
     "sold": "លក់រួច",
     "FINISHED": "បានបញ្ចប់",
     "designing": "កំពុងរចនា",
