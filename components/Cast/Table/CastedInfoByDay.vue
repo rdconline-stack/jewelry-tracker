@@ -12,7 +12,8 @@ const prop = defineProps<{
 
 const emit = defineEmits<{
 	(e: 'close'): void;
-}>()
+}>();
+const summary = ref<any>();
 
 const headers = ref<readonly Header[]>([
 	{
@@ -115,7 +116,8 @@ const {
 const items = computed(() => {
 	let list: any[] = [];
 	if (status.value === 'success') {
-		list = data.value.records
+		list = data.value.records;
+		summary.value = data.value.summary
 	}
 	return list
 });
@@ -125,6 +127,7 @@ const componentEventAndProp = shallowRef({
 	event: {},
 	prop: {}
 })
+const progressPercent = computed(() => summary.value.totalJewelryFinished / summary.value.totalJewelryCount)
 const stageDetail = (item: any) => {
 	component.value = CastUtilJwProgressById;
 	componentEventAndProp.value = {
@@ -162,7 +165,7 @@ const stageDetail = (item: any) => {
 				hover
 				class="text-body-2"
 				:headers
-				:height="$vuetify.display.height - 55"
+				:height="$vuetify.display.height - 105"
 				:loading="status == 'pending'"
 				:items
 			>
@@ -272,59 +275,44 @@ const stageDetail = (item: any) => {
 					</div>
 				</template>
 				
-				<!--				<template #bottom>-->
-				<!--					<v-divider/>-->
-				<!--					<div class="pa-1 ga-3 d-flex flex-row align-center">-->
-				<!--						<v-switch-->
-				<!--							density="compact"-->
-				<!--							inset-->
-				<!--							color="orange-darken-3"-->
-				<!--							label="orange-darken-3"-->
-				<!--							value="orange-darken-3"-->
-				<!--							hide-spin-buttons-->
-				<!--							hide-details-->
-				<!--							v-model="isGroupBy"-->
-				<!--						>-->
-				<!--							<template #label>-->
-				<!--								<span class="font-weight-black text-indigo">មើលជាពុម្ភ</span>-->
-				<!--							</template>-->
-				<!--						</v-switch>-->
-				<!--						<v-divider vertical/>-->
-				<!--						<template v-if="summary">-->
-				<!--							<div>ចំនួនពុម្ភ៖<b class="px-2 text-indigo">{{ summary.totalEntryCount || 0 }}</b>,</div>-->
-				<!--							<div>ចំនួនគ្រឿងសរុប៖<b class="px-2 text-indigo">{{ summary.totalJewelryCount || 0 }}</b>,-->
-				<!--							</div>-->
-				<!--							<div>ចំនួនគ្រឿងខ្វះ៖<b class="px-2 text-indigo">{{-->
-				<!--									summary.totalJewelryComplementCount || 0-->
-				<!--								}}</b>-->
-				<!--							</div>-->
-				<!--							<div>ខូច៖<b class="px-2 text-error">{{ summary.totalJewelryBroken || 0 }}</b></div>-->
-				<!--							<v-spacer/>-->
-				<!--							<template v-if="progressPercent">-->
-				<!--								<strong>{{ summary.totalJewelryFinished }} /{{ summary.totalJewelryCount }} </strong>-->
-				<!--								<v-sheet-->
-				<!--									width="200"-->
-				<!--									class="mx-3"-->
-				<!--								>-->
-				<!--									<v-progress-linear-->
-				<!--										-->
-				<!--										height="25"-->
-				<!--										:color="colorPercent(progressPercent * 100)"-->
-				<!--										:model-value="progressPercent * 100"-->
-				<!--									>-->
-				<!--									</v-progress-linear>-->
-				<!--								</v-sheet>-->
-				<!--							</template>-->
-				<!--						</template>-->
-				<!--						<v-btn-->
-				<!--							@click="onPrint"-->
-				<!--							:disabled="items.length === 0"-->
-				<!--							width="200"-->
-				<!--							text="print"-->
-				<!--							append-icon="mdi-printer"-->
-				<!--						></v-btn>-->
-				<!--					</div>-->
-				<!--				</template>-->
+				<template #bottom>
+					<v-divider/>
+					<div class="pa-3 ga-3 d-flex flex-row align-center">
+						<template v-if="summary">
+							<div>ចំនួនពុម្ភ៖<b class="px-2 text-indigo">{{ summary.totalEntryCount || 0 }}</b>,</div>
+							<div>ចំនួនគ្រឿងសរុប៖<b class="px-2 text-indigo">{{ summary.totalJewelryCount || 0 }}</b>,
+							</div>
+							<div>ចំនួនគ្រឿងខ្វះ៖<b class="px-2 text-indigo">{{
+									summary.totalJewelryComplementCount || 0
+								}}</b>
+							</div>
+							<div>ខូច៖<b class="px-2 text-error">{{ summary.totalJewelryBroken || 0 }}</b></div>
+							<v-spacer/>
+							<template v-if="progressPercent">
+								<strong>{{ summary.totalJewelryFinished }} /{{ summary.totalJewelryCount }} </strong>
+								<v-sheet
+									width="200"
+									class="mx-3"
+								>
+									<v-progress-linear
+										
+										height="25"
+										:color="colorPercent(progressPercent * 100)"
+										:model-value="progressPercent * 100"
+									>
+									</v-progress-linear>
+								</v-sheet>
+							</template>
+						</template>
+						<!--						<v-btn-->
+						<!--							@click="onPrint"-->
+						<!--							:disabled="items.length === 0"-->
+						<!--							width="200"-->
+						<!--							text="print"-->
+						<!--							append-icon="mdi-printer"-->
+						<!--						></v-btn>-->
+					</div>
+				</template>
 			</v-data-table-virtual>
 		
 		</v-card-text>
