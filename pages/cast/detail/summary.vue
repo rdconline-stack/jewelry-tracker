@@ -6,6 +6,7 @@ import {useDate} from "vuetify";
 import {useDateFormat} from "@vueuse/core";
 
 const accessKey = useMenu().checkKey('cast:check_daily')
+const {back} = useRouter()
 definePageMeta({
 	keepalive: false,
 	key: 'cast_monthly',
@@ -59,6 +60,7 @@ onMounted(() => {
 	<v-toolbar density="compact">
 		<template #prepend>
 			<v-btn
+				@click="back"
 				rounded
 				color="primary"
 				variant="tonal"
