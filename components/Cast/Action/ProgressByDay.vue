@@ -18,7 +18,8 @@ const modelValue = computed(() => prop.value / prop.main * 100)
 		:model-value="modelValue"
 	>
 		<template #default>
-			<strong>{{ formatNumber(modelValue, 'standard', 0) }} %</strong>
+			<strong v-if="modelValue < 100">{{ formatNumber(modelValue, 'standard', 0) }} %</strong>
+			<strong v-else>Done</strong>
 		</template>
 	</v-progress-circular>
 </template>
