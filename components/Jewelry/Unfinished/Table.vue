@@ -3,7 +3,7 @@
 	lang="ts"
 >
 import type {Header} from "~/types/type";
-import {JewelryProgressAssembly} from "#components";
+import {JewelryProgressAssembly, PrintOrder} from "#components";
 
 defineProps<{
 	items: any[]
@@ -83,22 +83,24 @@ const headers = ref<Header[]>([
 		title: $t('updatedAt'),
 		key: 'updatedAt',
 		sortable: true,
-		width: 190
-	},
-	{
-		title: $t('updatedBy'),
-		key: 'updatedByProfile',
-		width: 180,
-		sortable: false,
+		width: 190,
 		align: 'end'
-	}
+	}, {
+		title: $t('detail'),
+		key: 'detail',
+		sortable: false,
+		width: 190,
+		align: 'end'
+	},
 ]);
-const dialog = ref()
+const dialog = ref(false)
 const componentDialog = shallowRef()
 const eventAndPropDialog = shallowRef({
 	event: {},
 	prop: {}
 })
+
+const viewDateType = ref<'created' | 'updated'>('updated')
 
 const timeline = (item: any) => {
 	componentDialog.value = JewelryProgressAssembly;
@@ -114,7 +116,18 @@ const timeline = (item: any) => {
 	}
 	dialog.value = true
 }
-
+const detail = (item: any) => {
+	componentDialog.value = PrintOrder;
+	eventAndPropDialog.value = {
+		event: {
+			close: () => {
+				dialog.value = false
+			}
+		},
+		prop: {item, isPrint: false}
+	}
+	dialog.value = true
+}
 </script>
 
 <template>
@@ -178,15 +191,22 @@ const timeline = (item: any) => {
 		</template>
 		<template #item.jewelry="{item}">
 			<div class="d-flex flex-column">
-				<div class="font-weight-bold">{{ item.jewelryCode }}</div>
+				<div class="font-weight-bold pl-3">{{ item.jewelryCode }}</div>
 				<UtilMaterialView
 					:code="item.materialCode"
 					:level="item.netLevel"
 				/>
-				<div>
-					<span>{{ $t('weight') }}</span>: <b :class="item.updatedWeight ? 'text-primary' : 'text-error'">{{
-						formatNumber(item.updatedWeight)
-					}}</b>
+				<div class="pl-3">
+					<span>{{ $t('weight') }}</span>:
+					<v-chip
+						variant="flat"
+						size="small"
+						class="font-weight-bold"
+						:color="item.updatedWeight ? 'primary' : 'error'"
+					>{{
+							formatNumber(item.updatedWeight)
+						}}
+					</v-chip>
 				</div>
 			</div>
 		</template>
@@ -210,13 +230,35 @@ const timeline = (item: any) => {
 				:date="value"
 			/>
 		</template>
-		<template #item.updatedAt="{value}">
-			<UtilDateView
-				v-if="value"
-				class="text-indigo text-right"
-				format="DD/MM/YYYY hh:mm A"
-				:date="value"
+		<template #item.updatedAt="{item}">
+			<UtilUserCreatedByProfile
+				v-if="item[viewDateType+'ByProfile']"
+				:item="item[viewDateType+'ByProfile']"
+				:date="item[viewDateType+'At']"
 			/>
+		</template>
+		<template #header.updatedAt>
+			<div>
+				<v-btn-toggle
+					density="compact"
+					border
+					mandatory
+					divided
+					v-model="viewDateType"
+				>
+					<v-btn
+						prepend-icon="mdi-calendar-plus"
+						size="small"
+						value="created"
+						:text="$t('create')"
+					/>
+					<v-btn
+						size="small"
+						value="updated"
+						:text="$t('edit')"
+					/>
+				</v-btn-toggle>
+			</div>
 		</template>
 		<template #item.createdAt="{value}">
 			<UtilDateView
@@ -226,13 +268,9 @@ const timeline = (item: any) => {
 				:date="value"
 			/>
 		</template>
+		
+		
 		<template #item.createdByProfile="{value}">
-			<UtilUserCreatedByProfile
-				v-if="value"
-				:item="value"
-			/>
-		</template>
-		<template #item.updatedByProfile="{value}">
 			<UtilUserCreatedByProfile
 				v-if="value"
 				:item="value"
@@ -252,6 +290,13 @@ const timeline = (item: any) => {
 		</template>
 		<template #item.stageStatus="{value}">
 			<JewelryStageCurrent :value/>
+		</template>
+		<template #item.detail="{item}">
+			<v-btn
+				@click="detail(item)"
+				variant="text"
+				icon="mdi-information-slab-box"
+			/>
 		</template>
 	</v-data-table>
 	<v-dialog
