@@ -1,6 +1,6 @@
 <script
-    setup
-    lang="ts"
+	setup
+	lang="ts"
 >
 
 import {JewelryUnfinishedChart, JewelryUnfinishedTable} from "#components";
@@ -10,352 +10,343 @@ const onlyMe = ref(true);
 const stageMap = useState<any>('StageJewelryMap');
 
 const filter = ref({
-  isComplement: false,
-  isBroken: false,
-  createdBy: null,
-  stages: [],
-  groupId: null,
-  customerId: null,
-  search: null,
+	isComplement: false,
+	isBroken: false,
+	createdBy: null,
+	stages: [],
+	groupId: null,
+	customerId: null,
+	search: null,
 })
 
 
 const {
-  data,
-  status,
-  refresh
+	data,
+	status,
+	refresh
 } = await useLazyAsyncData('unfinishedJw', () => useJewelry().unfinished({onlyMe: onlyMe.value}));
 
 const itemsComputed = computed(() => {
-  let items = data.value.records;
-  if (status.value === 'success') {
-    if (filter.value.isComplement == true) {
-      items = items.filter(item => item.complements.length > 0)
-    }
-    // if (filter.value.isBroken) {
-    // 	items = items.filter(item => item.stageStatus == 'BROKEN')
-    // }
-    // if (!filter.value.isBroken) {
-    // 	items = items.filter(item => item.stageStatus != 'BROKEN')
-    // }
-    if (filter.value.stages && filter.value.stages.length > 0) {
-      items = items.filter(item => filter.value.stages.includes(item.stage))
-    }
-    if (filter.value.groupId) {
-      items = items.filter(item => item.customerGroup.includes(filter.value.groupId))
-    }
-    if (filter.value.customerId) {
-      items = items.filter(item => item.customerId === filter.value.customerId);
-    }
-    if (filter.value.createdBy) {
-      items = items.filter(item => item.createdBy === filter.value.createdBy);
-    }
-    if (filter.value.search) {
-      items = items.filter(item => item.jewelryCode.toLowerCase().includes(String(filter.value.search).toLowerCase()));
-    }
-    return items;
-  } else {
-    return [];
-  }
+	let items = data.value.records;
+	if (status.value === 'success') {
+		if (filter.value.isComplement == true) {
+			items = items.filter((item: any) => item.complements.length > 0)
+		}
+		// if (filter.value.isBroken) {
+		// 	items = items.filter(item => item.stageStatus == 'BROKEN')
+		// }
+		// if (!filter.value.isBroken) {
+		// 	items = items.filter(item => item.stageStatus != 'BROKEN')
+		// }
+		if (filter.value.stages && filter.value.stages.length > 0) {
+			items = items.filter((item: any) => filter.value.stages.includes(item.stage))
+		}
+		if (filter.value.groupId) {
+			items = items.filter((item: any) => item.customerGroup.includes(filter.value.groupId))
+		}
+		if (filter.value.customerId) {
+			items = items.filter((item: any) => item.customerId === filter.value.customerId);
+		}
+		if (filter.value.createdBy) {
+			items = items.filter((item: any) => item.createdBy === filter.value.createdBy);
+		}
+		if (filter.value.search) {
+			items = items.filter((item: any) => item.jewelryCode.toLowerCase().includes(String(filter.value.search).toLowerCase()));
+		}
+		return items;
+	} else {
+		return [];
+	}
 });
 const printDialog = ref(false);
 const componentType = shallowRef();
 const propAndEvent = shallowRef({
-  event: {},
-  prop: {}
+	event: {},
+	prop: {}
 });
 
 const updateData = () => {
-  propAndEvent.value = {
-    event: {},
-    prop: {
-      items: itemsComputed.value
-    }
-  }
+	propAndEvent.value = {
+		event: {},
+		prop: {
+			items: itemsComputed.value
+		}
+	}
 }
 
 
 const updateView = (event: string) => {
-  switch (event) {
-    case 'table': {
-      componentType.value = JewelryUnfinishedTable;
-      propAndEvent.value = {
-        event: {},
-        prop: {
-          items: itemsComputed.value
-        }
-      }
-      break;
-    }
-    case 'chart': {
-      componentType.value = JewelryUnfinishedChart;
-      propAndEvent.value = {
-        event: {},
-        prop: {
-          items: itemsComputed.value
-        }
-      }
-      break;
-    }
-
-  }
+	switch (event) {
+		case 'table': {
+			componentType.value = JewelryUnfinishedTable;
+			propAndEvent.value = {
+				event: {},
+				prop: {
+					items: itemsComputed.value
+				}
+			}
+			break;
+		}
+		case 'chart': {
+			componentType.value = JewelryUnfinishedChart;
+			propAndEvent.value = {
+				event: {},
+				prop: {
+					items: itemsComputed.value
+				}
+			}
+			break;
+		}
+		
+	}
 }
 
 const view = ref<'table' | 'chart'>('table')
 
 onMounted(() => {
-  useStaff().list()
-  useJewelry().stages();
-  useJewelry().currenStatus();
-  watch(
-      () => status.value === 'success',
-      () => {
-        propAndEvent.value = {
-          event: () => {
-          },
-          prop: {
-            items: itemsComputed.value
-          }
-        }
-      }
-  )
-  componentType.value = JewelryUnfinishedTable;
+	useStaff().list()
+	useJewelry().stages();
+	useJewelry().currenStatus();
+	watch(
+		() => status.value === 'success',
+		() => {
+			propAndEvent.value = {
+				event: () => {
+				},
+				prop: {
+					items: itemsComputed.value
+				}
+			}
+		}
+	)
+	componentType.value = JewelryUnfinishedTable;
 })
 const printable = computed(() => {
-  return (filter.value.createdBy || filter.value.groupId);
+	return (filter.value.createdBy || filter.value.groupId);
 });
 
 </script>
 
 <template>
-  <div
-      v-if="status === 'error'"
-      class="pt-5 text-center"
-  >
-    Fetch error data!!
-  </div>
-  <div
-      v-if="status === 'pending'"
-      class="pt-5 text-center"
-  >
-    Loading data!!
-  </div>
-  <div v-if="status === 'success'">
-    <div class="d-flex flex-row justify-start align-center ga-2 px-3">
-      <v-checkbox
-          color="indigo"
-          :label="$t('myEntry')"
-          hide-details
-          class="font-weight-bold"
-          v-model="onlyMe"
-          @update:model-value="refresh"
-      ></v-checkbox>
-      <v-checkbox
-          color="error"
-          :label="$t('complement')"
-          hide-details
-          class="font-weight-bold"
-          v-model="filter.isComplement"
-          @update:model-value="updateData"
-      ></v-checkbox>
-      <!--			<v-checkbox-->
-      <!--				color="error"-->
-      <!--				:label="$t('broken')"-->
-      <!--				hide-details-->
-      <!--				class="font-weight-bold"-->
-      <!--				v-model="filter.isBroken"-->
-      <!--				@update:model-value="updateData"-->
-      <!--			></v-checkbox>-->
-      <v-responsive
-          inline
-          min-width="200"
-          class="py-3"
-      >
-        <LogicUser
-            :user-ids="(data?.summary?.createdBys || [])"
-            #default="{ filteredUsers }"
-        >
-          <v-select
-              :label="$t('createdBy')"
-              :items="filteredUsers"
-              item-value="id"
-              hide-details
-              hide-selected
-              clearable
-              prepend-inner-icon="mdi-account"
-              chips
-              v-model="filter.createdBy"
-              @update:model-value="updateData"
-          >
-            <template #chip="{ props, item }">
-              <v-chip
-                  class="font-weight-bold"
-                  v-bind="props"
-              >
-                {{ item.raw.fullName }}
-              </v-chip>
-            </template>
-            <template #item="{ props, item }">
-              <v-list-item v-bind="props">
-                <template #title>
-                  {{ item.raw.fullName }}
-                </template>
-              </v-list-item>
-            </template>
-          </v-select>
-        </LogicUser>
-      </v-responsive>
-      <v-responsive
-          inline
-          min-width="230"
-          class="py-3"
-      >
-        <v-select
-            :label="$t('stage')"
-            :items="(data?.summary?.stages || [])"
-            hide-details
-            clearable
-            chips
-            multiple
-            v-model="filter.stages"
-            @update:model-value="updateData"
-        >
-          <template #chip="{ props, item }">
-            <v-chip
-                class="font-weight-bold"
-                v-bind="props"
-                :color="stageMap[item.value].color"
-                :text="$t(stageMap[item.value].title)"
-                :append-icon="stageMap[item.value].icon"
-            >
-            </v-chip>
-          </template>
-          <template #item="{ props, item }">
-            <v-list-item
-                v-bind="props"
-                :base-color="stageMap[item.value].color"
-                :append-icon="stageMap[item.value].icon"
-                :title="$t(stageMap[item.value].title)"
-            ></v-list-item>
-          </template>
-        </v-select>
-      </v-responsive>
-      <v-responsive
-          max-width="230"
-          class="py-3"
-      >
-        <v-select
-            :label="$t('group')"
-            :items="(data?.summary?.customerGroups || [])"
-            hide-details
-            clearable
-            v-model="filter.groupId"
-            @update:model-value="updateData"
-        />
-      </v-responsive>
-      <v-responsive
-          max-width="250"
-          class="py-3"
-      >
-        <v-select
-            :label="$t('customer')"
-            :items="(data?.summary?.customerIds || [])"
-            hide-details
-            clearable
-            prepend-inner-icon="mdi-card-account-details"
-            v-model="filter.customerId"
-            @update:model-value="updateData"
-        >
-          <template #selection="{ item }">
-            <LogicCustomer
-                :id="item.value"
-                #default="{ customerName }"
-            >
-
-              <div>{{ customerName }}</div>
-            </LogicCustomer>
-          </template>
-          <template #item="{ props, item }">
-            <LogicCustomer
-                :id="item.value"
-                #default="{ customerName }"
-            >
-
-              <v-list-item
-                  v-bind="props"
-                  :title="customerName"
-              >
-
-              </v-list-item>
-            </LogicCustomer>
-          </template>
-        </v-select>
-      </v-responsive>
-      <v-responsive
-          max-width="220"
-          class="py-3"
-      >
-        <v-text-field
-            :label="$t('search')"
-            append-inner-icon="$search"
-            hide-details
-            clearable
-            v-model="filter.search"
-            @update:model-value="updateData"
-        />
-      </v-responsive>
-      <v-btn
-          variant="tonal"
-          color="error"
-          rounded
-          text="refresh"
-          :loading="status === 'pending'"
-          append-icon="mdi-restart"
-          @click="refresh"
-      />
-      <v-dialog
-          v-model="printDialog"
-          width="1000"
-      >
-        <template v-slot:activator="{ props: activatorProps }">
-          <v-btn
-              v-bind="activatorProps"
-              v-if="printable"
-              icon="mdi-printer"
-          ></v-btn>
-        </template>
-        <PrintUnfinishedJewelry :items="itemsComputed"/>
-      </v-dialog>
-      <v-spacer/>
-      <v-btn-toggle
-          mandatory
-          variant="flat"
-          border
-          divided
-          rounded
-          color="indigo"
-          v-model="view"
-          @update:model-value="updateView"
-      >
-        <v-btn
-            append-icon="$menu"
-            :text="$t('table')"
-            value="table"
-        >
-        </v-btn>
-        <v-btn
-            :text="$t('chart') + $t('inactive')"
-            append-icon="mdi-chart-bar"
-            value="chart"
-        ></v-btn>
-      </v-btn-toggle>
-    </div>
-    <v-divider/>
-    <component
-        :is="componentType"
-        v-bind="propAndEvent.prop"
-    />
-  </div>
+	<div
+		v-if="status === 'error'"
+		class="pt-5 text-center"
+	>
+		Fetch error data!!
+	</div>
+	
+	<div class="d-flex flex-row justify-start align-center ga-2 px-3">
+		<v-checkbox
+			color="indigo"
+			:label="$t('myEntry')"
+			hide-details
+			class="font-weight-bold"
+			v-model="onlyMe"
+			@update:model-value="refresh"
+		></v-checkbox>
+		<v-checkbox
+			color="error"
+			:label="$t('complement')"
+			hide-details
+			class="font-weight-bold"
+			v-model="filter.isComplement"
+			@update:model-value="updateData"
+		></v-checkbox>
+		<v-responsive
+			inline
+			min-width="200"
+			class="py-3"
+		>
+			<LogicUser
+				:user-ids="(data?.summary?.createdBys || [])"
+				#default="{ filteredUsers }"
+			>
+				<v-select
+					:label="$t('createdBy')"
+					:items="filteredUsers"
+					item-value="id"
+					hide-details
+					hide-selected
+					clearable
+					prepend-inner-icon="mdi-account"
+					chips
+					v-model="filter.createdBy"
+					@update:model-value="updateData"
+				>
+					<template #chip="{ props, item }">
+						<v-chip
+							class="font-weight-bold"
+							v-bind="props"
+						>
+							{{ item.raw.fullName }}
+						</v-chip>
+					</template>
+					<template #item="{ props, item }">
+						<v-list-item v-bind="props">
+							<template #title>
+								{{ item.raw.fullName }}
+							</template>
+						</v-list-item>
+					</template>
+				</v-select>
+			</LogicUser>
+		</v-responsive>
+		<v-responsive
+			inline
+			min-width="230"
+			class="py-3"
+		>
+			<v-select
+				:label="$t('stage')"
+				:items="(data?.summary?.stages || [])"
+				hide-details
+				clearable
+				chips
+				multiple
+				v-model="filter.stages"
+				@update:model-value="updateData"
+			>
+				<template #chip="{ props, item }">
+					<v-chip
+						class="font-weight-bold"
+						v-bind="props"
+						:color="stageMap[item.value].color"
+						:text="$t(stageMap[item.value].title)"
+						:append-icon="stageMap[item.value].icon"
+					>
+					</v-chip>
+				</template>
+				<template #item="{ props, item }">
+					<v-list-item
+						v-bind="props"
+						:base-color="stageMap[item.value].color"
+						:append-icon="stageMap[item.value].icon"
+						:title="$t(stageMap[item.value].title)"
+					></v-list-item>
+				</template>
+			</v-select>
+		</v-responsive>
+		<v-responsive
+			max-width="230"
+			class="py-3"
+		>
+			<v-select
+				:label="$t('group')"
+				:items="(data?.summary?.customerGroups || [])"
+				hide-details
+				clearable
+				v-model="filter.groupId"
+				@update:model-value="updateData"
+			/>
+		</v-responsive>
+		<v-responsive
+			max-width="250"
+			class="py-3"
+		>
+			<v-select
+				:label="$t('customer')"
+				:items="(data?.summary?.customerIds || [])"
+				hide-details
+				clearable
+				prepend-inner-icon="mdi-card-account-details"
+				v-model="filter.customerId"
+				@update:model-value="updateData"
+			>
+				<template #selection="{ item }">
+					<LogicCustomer
+						:id="item.value"
+						#default="{ customerName }"
+					>
+						
+						<div>{{ customerName }}</div>
+					</LogicCustomer>
+				</template>
+				<template #item="{ props, item }">
+					<LogicCustomer
+						:id="item.value"
+						#default="{ customerName }"
+					>
+						
+						<v-list-item
+							v-bind="props"
+							:title="customerName"
+						>
+						
+						</v-list-item>
+					</LogicCustomer>
+				</template>
+			</v-select>
+		</v-responsive>
+		<v-responsive
+			max-width="220"
+			class="py-3"
+		>
+			<v-text-field
+				:label="$t('search')"
+				append-inner-icon="$search"
+				hide-details
+				clearable
+				v-model="filter.search"
+				@update:model-value="updateData"
+			/>
+		</v-responsive>
+		<v-btn
+			variant="tonal"
+			color="error"
+			rounded
+			text="refresh"
+			append-icon="mdi-restart"
+			@click="refresh"
+		/>
+		<v-dialog
+			v-model="printDialog"
+			width="1000"
+		>
+			<template v-slot:activator="{ props: activatorProps }">
+				<v-btn
+					v-bind="activatorProps"
+					v-if="printable"
+					icon="mdi-printer"
+				></v-btn>
+			</template>
+			<PrintUnfinishedJewelry :items="itemsComputed"/>
+		</v-dialog>
+		<v-spacer/>
+		<v-btn-toggle
+			mandatory
+			variant="flat"
+			border
+			divided
+			rounded
+			color="indigo"
+			v-model="view"
+			@update:model-value="updateView"
+		>
+			<v-btn
+				append-icon="$menu"
+				:text="$t('table')"
+				value="table"
+			>
+			</v-btn>
+			<v-btn
+				:text="$t('chart') + $t('inactive')"
+				append-icon="mdi-chart-bar"
+				value="chart"
+			></v-btn>
+		</v-btn-toggle>
+	</div>
+	<v-divider/>
+	<div
+		v-if="status === 'pending'"
+	>
+		<UtilLoading/>
+	</div>
+	<div v-if="status === 'success'">
+		<component
+			:is="componentType"
+			v-bind="propAndEvent.prop"
+		/>
+	</div>
 
 </template>
 
