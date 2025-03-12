@@ -1,5 +1,8 @@
 {
   "en": {
+    "paperOrder": "paper order",
+    "setTitle": "set title!",
+    "loadingData": "Loading data!",
     "brokenCount": "broken count",
     "finishedCount": "finished count",
     "castedCount": "casted count",
@@ -465,6 +468,9 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "paperOrder": "ក្រដាសកម្ម៉ង់",
+    "setTitle": "កំណត់ចំណងជើង",
+    "loadingData": "កំពុងទាញទិន្នន័យ!",
     "brokenCount": "ខូច  ",
     "finishedCount": "បញ្ចប់",
     "castedCount": "ចំនួនពុម្ភ",
