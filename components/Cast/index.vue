@@ -805,6 +805,7 @@ onMounted(() => {
 		</template>
 		<template #item.detail="{item}">
 			<v-btn
+				:disabled="item.status === 'broken'"
 				variant="tonal"
 				rounded
 				append-icon="mdi-playlist-star"
