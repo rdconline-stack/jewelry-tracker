@@ -9,7 +9,7 @@ import type {IntRange} from "~/types/util";
 const prop = defineProps<{
   items: number[];
   materialCode: string;
-  netLevel: IntRange<0, 200>;
+  netLevel: IntRange<0, 100>;
 }>();
 const detail = defineModel<any>('detail')
 const emit = defineEmits<{
@@ -211,7 +211,7 @@ onMounted(() => {
                 :rules="[
 							rules.require,
 							rules.smallest,
-							rules.cannotBigger(submitData.remark, 99)
+							rules.cannotBigger(submitData.remark, 200)
 						]"
             />
           </div>
