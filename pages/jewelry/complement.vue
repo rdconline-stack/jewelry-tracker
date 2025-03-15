@@ -436,7 +436,8 @@ onMounted(() => {
 						class="pa-0 text-body-2"
 					>
 						<v-list-item
-							:disabled="item.isDeleted"
+							v-if="useMenu().checkKey('jewelry:complement_delete')"
+							:disabled="item.isDeleted "
 							base-color="error"
 							@click="onDelete(item)"
 							class="border-b"

@@ -292,11 +292,13 @@ const detail = (item: any) => {
 			<JewelryStageCurrent :value/>
 		</template>
 		<template #item.detail="{item}">
-			<v-btn
-				@click="detail(item)"
-				variant="text"
-				icon="mdi-information-slab-box"
-			/>
+			<dev-only>
+				<v-btn
+					@click="detail(item)"
+					variant="text"
+					icon="mdi-information-slab-box"
+				/>
+			</dev-only>
 		</template>
 	</v-data-table>
 	<v-dialog
