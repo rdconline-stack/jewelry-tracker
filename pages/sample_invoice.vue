@@ -157,7 +157,7 @@ const print = () => {
 								></v-sheet>
 							</td>
 							<td class="text-center font-13">{{ item.netLevel }}%</td>
-							<td class="text-center font-13">{{ item.weight }}</td>
+							<td class="text-center font-13">{{ formatNumber(item.weight, 'standard', 0) }}</td>
 							<td class="text-center font-13">{{ item.rate }}</td>
 							<td class="text-center font-13">{{ item.laborCost }}</td>
 							<td class="text-center font-13">{{ item.chromeCost }}</td>
