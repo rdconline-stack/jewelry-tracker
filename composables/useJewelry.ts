@@ -116,6 +116,11 @@ export const useJewelry = () => {
             params: filter
         });
     };
+    const getDetailById = async (filter: any): Promise<any> => {
+        return await useAuthFetch('/api/jewelry/detail_by_id', {
+            params: filter
+        });
+    };
     const cancel = async (body: any): Promise<any> => {
         // @ts-ignore
         return await useAuthFetch<any>('/api/jewelry/cancel', {
@@ -166,6 +171,7 @@ export const useJewelry = () => {
         categories,
         categoryMap: useState<any[]>('jewelryCategories'),
         list,
+        getDetailById,
         listObtainableToCast,
         unfinished,
         upsert,

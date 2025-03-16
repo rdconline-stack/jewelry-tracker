@@ -4,7 +4,7 @@
 >
 import {useDateFormat} from "@vueuse/core";
 
-withDefaults(defineProps<{
+const prop = withDefaults(defineProps<{
 	item: any;
 	isPrint?: boolean;
 }>(), {
@@ -32,6 +32,14 @@ const sampleData = ref<any>({
 	photos: ['https://i.pinimg.com/736x/c2/6b/f3/c26bf3ee1cf5ba00f44de074c3ff30eb.jpg', 'https://i.pinimg.com/736x/47/39/50/473950a994ac1d7686ce09ac2c1c926e.jpg', 'https://i.pinimg.com/736x/52/c2/48/52c248543802e460422c2f68395a64be.jpg']
 });
 const categories = await useEntryCategory().list();
+
+const {data: detail, status} = useAsyncData(`getBy${prop.item.id}`, async () =>
+	await useJewelry().getDetailById({
+		jewelry_id: prop.item.id,
+		code: prop.item.jewelryCode,
+	})
+)
+console.log(detail)
 const print = () => {
 	printElement('paperOrder')
 }
@@ -45,11 +53,22 @@ const print = () => {
 	>
 		<template #default>
 			<v-sheet
+				v-if="status == 'pending'"
 				class="border-dashed border-indigo pa-1 overflow-y-auto"
 				border
 				rounded
 				width="700"
 				height="700"
+			>
+				<UtilLoading/>
+			</v-sheet>
+			<v-sheet
+				class="border-dashed border-indigo pa-1 overflow-y-auto"
+				border
+				rounded
+				width="700"
+				height="700"
+				v-if="status == 'success'"
 			>
 				<div
 					id="paperOrder"
@@ -57,24 +76,24 @@ const print = () => {
 				>
 					<div class="d-flex flex-row justify-space-between">
 						<div class="d-flex flex-column align-start">
-							<div>NO: <b class="text-uppercase">{{ sampleData.entryNumber }}</b></div>
+							<div>NO: <b class="text-uppercase">{{ detail.orderNumber }}</b></div>
 							<div>REF:
-								<span class="text-uppercase">{{ sampleData.ref }}</span>
+								<span class="text-uppercase">{{ detail.referenceOrder }}</span>
 							</div>
 							<div>អតិថិជន:
-								<b>{{ sampleData.group }}</b>
-								<span class="text-uppercase">-{{ sampleData.customerName }}</span>
+								<b>{{ detail.customer.group }}</b>
+								<span class="text-uppercase">-{{ detail.customer.name }}</span>
 							</div>
 							<div>អ្នកកម្ម៉ង់:
-								<b>{{ sampleData.orderBy }}</b>
+								<b>{{ detail.createdByProfile.fullName }}</b>
 							</div>
 						</div>
 						<h3>
 							បង្កាន់ដៃកម៉្មង់
 						</h3>
 						<div class="d-flex flex-column align-end">
-							<div>ID រចនា៖ <b>{{ sampleData.jewelryCode }}</b></div>
-							<div>ថ្ងៃយក៖ <b>{{ useDateFormat(sampleData.deadline, 'DD/MM/YYYY').value }}</b></div>
+							<div>ID រចនា៖ <b>{{ detail.designCode }}</b></div>
+							<div>ថ្ងៃយក៖ <b>{{ useDateFormat(detail.deadline, 'DD/MM/YYYY').value }}</b></div>
 						
 						</div>
 					</div>
@@ -89,18 +108,18 @@ const print = () => {
 							class="pa-2"
 						>
 							<v-col cols="4">
-								<div>{{ sampleData.manufacturingNumber }}</div>
-								<div>ទំហំ៖<b>{{ sampleData.size }}</b></div>
-								<div>កម្រិត៖<b>{{ sampleData.grade }}</b></div>
+								<div>{{ detail.code }}</div>
+								<div>ទំហំ៖<b>{{ detail.size }}</b></div>
+								<div>កម្រិត៖<b>{{ detail.grade }}</b></div>
 								<div>ទឹក៖
 									<UtilMaterialView
 										:variant="'flat'"
-										:code="sampleData.materialCode"
-										:level="sampleData.netLevel"
+										:code="detail.materialCode"
+										:level="detail.netLevel"
 									/>
 								</div>
-								<div>
-									{{ sampleData.description }}
+								<div class="font-weight-bold text-caption">
+									{{ detail.description }}
 								</div>
 							</v-col>
 							<v-col
@@ -108,11 +127,11 @@ const print = () => {
 								class="pa-1"
 							>
 								<div class="d-flex flex-row ga-1 flex-wrap">
-									<template v-for="img in sampleData.photos">
+									<template v-for="img in detail.samplePhotos">
 										<img
-											:src="img"
-											:height="120"
-											:width="145"
+											:src="useImageUrl(img, 300, 300)"
+											:width="180"
+											:height="150"
 										/>
 									</template>
 								</div>
@@ -257,15 +276,17 @@ const print = () => {
 			</v-sheet>
 		</template>
 		<template #submit>
-			<v-btn
-				v-if="isPrint"
-				variant="flat"
-				color="primary"
-				class="px-2"
-				text="print"
-				append-icon="mdi-printer"
-				@click="print"
-			/>
+			<dev-only>
+				<v-btn
+					v-if="isPrint"
+					variant="flat"
+					color="primary"
+					class="px-2"
+					text="print"
+					append-icon="mdi-printer"
+					@click="print"
+				/>
+			</dev-only>
 		</template>
 	</UtilDialogCard>
 </template>
