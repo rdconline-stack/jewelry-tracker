@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import type {Header} from "~/types/type";
 
 interface Props {
@@ -7,9 +10,6 @@ interface Props {
 
 const props = defineProps<Props>();
 const emit = defineEmits(['close']);
-onMounted(async () => {
-	await getSpareList();
-})
 const headers = ref<Header[]>([
 	{title: $t('jewelryInfo'), align: 'start', key: 'info', sortable: false},
 	{title: $t('spareWeight'), align: 'end', key: 'weightSpare', sortable: false},
@@ -40,6 +40,9 @@ const onCloseDialog = async (event: any) => {
 	}
 	dialog.value = false;
 }
+onMounted(async () => {
+	await getSpareList();
+})
 </script>
 
 <template>
@@ -50,7 +53,7 @@ const onCloseDialog = async (event: any) => {
 		</v-card-title>
 		<v-divider></v-divider>
 		<v-card-text class="pa-0 d-flex flex-row">
-			<v-sheet width="600">
+			<v-sheet width="700">
 				<v-data-table-virtual
 					fixed-header
 					:loading="loading"
@@ -70,19 +73,33 @@ const onCloseDialog = async (event: any) => {
 					</template>
 					
 					<template v-slot:item.info="{item}">
-						<v-card elevation="5"
-						        class="text-body-2 d-flex flex-row align-start ga-2 justify-start my-2 pa-2">
+						<v-card
+							elevation="0"
+							class="text-body-2 d-flex flex-row align-center ga-2 justify-start my-2 pa-0"
+						>
 							<div>
 								<UtilImage
-									:width="130"
+									:height="90"
+									:width="100"
 									:cover="true"
 									:dialog="true"
 									:src="item.photoUrls"
 								/>
 							</div>
-							<div class="d-flex flex-column align-start ga-2 flex-fill">
-								<div v-if="item.grade || item.size">កម្រិត &ទំហំ៖{{ item.grade }}-{{ item.size }}</div>
+							<div class="d-flex flex-column align-start ga-1 flex-fill">
+								
 								<div class="font-weight-bold text-indigo">{{ item.jewelryCode }}</div>
+								<div class="d-flex flex-row align-center ga-2">
+									<span>
+										ទំហំ៖<b>{{ item.size }}</b>
+									</span>
+									<v-chip
+										size="small"
+										class="font-weight-bold text-indigo"
+										v-if="item.grade"
+									>{{ item.grade }}
+									</v-chip>
+								</div>
 								<div>ទម្ងន់ដើម៖ <b>{{ item.weightInit }}</b></div>
 							</div>
 						</v-card>
@@ -100,7 +117,10 @@ const onCloseDialog = async (event: any) => {
 					</template>
 				</v-data-table-virtual>
 			</v-sheet>
-			<v-sheet width="600" class="pa-1">
+			<v-sheet
+				width="600"
+				class="pa-1"
+			>
 				<EntrySpareTransactionSpare
 					ref="spareTransaction"
 					:entry-id="item.id"
