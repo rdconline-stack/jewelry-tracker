@@ -106,7 +106,7 @@ const timeline = (item: any) => {
 	componentDialog.value = JewelryProgressAssembly;
 	eventAndPropDialog.value = {
 		prop: {
-			item: item
+			item
 		},
 		event: {
 			close: () => {
@@ -124,7 +124,7 @@ const detail = (item: any) => {
 				dialog.value = false
 			}
 		},
-		prop: {item, isPrint: false}
+		prop: {item, isPrint: true}
 	}
 	dialog.value = true
 }
@@ -268,8 +268,6 @@ const detail = (item: any) => {
 				:date="value"
 			/>
 		</template>
-		
-		
 		<template #item.createdByProfile="{value}">
 			<UtilUserCreatedByProfile
 				v-if="value"
@@ -292,13 +290,11 @@ const detail = (item: any) => {
 			<JewelryStageCurrent :value/>
 		</template>
 		<template #item.detail="{item}">
-			<dev-only>
-				<v-btn
-					@click="detail(item)"
-					variant="text"
-					icon="mdi-information-slab-box"
-				/>
-			</dev-only>
+			<v-btn
+				@click="detail(item)"
+				variant="text"
+				icon="mdi-information-slab-box"
+			/>
 		</template>
 	</v-data-table>
 	<v-dialog
