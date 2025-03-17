@@ -137,7 +137,7 @@ export const useJewelry = () => {
     };
     const categories = async (forceFetch: boolean = false) => {
         const categories = useState<any[]>('jewelryCategories');
-        if (!categories.value || forceFetch) {
+        if (!categories.value || categories.value.length == 0 || forceFetch) {
             const data = await useAuthFetch<any[]>('/api/category', {key: 'jewelryCategories'});
             // @ts-ignore
             categories.value = (data || []).map(c => {

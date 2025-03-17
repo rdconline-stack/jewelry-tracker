@@ -3,13 +3,14 @@
 	lang="ts"
 >
 
-import {JewelryUnfinishedChart, JewelryUnfinishedTable, UtilCategoryJewelry} from "#components";
+import {JewelryUnfinishedChart, JewelryUnfinishedTable} from "#components";
 
 const onlyMe = ref(false);
 
 const stageMap = useState<any>('StageJewelryMap');
 
 const filter = ref({
+	jwCategory: null,
 	isComplement: false,
 	isBroken: false,
 	createdBy: null,
@@ -29,6 +30,9 @@ const {
 const itemsComputed = computed(() => {
 	let items = data.value.records;
 	if (status.value === 'success') {
+		if (filter.value.jwCategory) {
+			items = items.filter((item: any) => item.categoryId == filter.value.jwCategory);
+		}
 		if (filter.value.isComplement == true) {
 			items = items.filter((item: any) => item.complements.length > 0)
 		}
@@ -122,26 +126,6 @@ onMounted(() => {
 	componentType.value = JewelryUnfinishedTable;
 })
 
-const dialog = ref(false);
-const componentDialog = shallowRef();
-const propsAndEvents = shallowRef({
-	events: {},
-	prop: {}
-})
-
-const openCategory = () => {
-	componentDialog.value = UtilCategoryJewelry;
-	propsAndEvents.value = {
-		prop: {},
-		events: {
-			close: () => {
-			
-			}
-		}
-	}
-	dialog.value = true;
-}
-
 
 const printable = computed(() => {
 	return (filter.value.createdBy || filter.value.groupId);
@@ -174,6 +158,13 @@ const printable = computed(() => {
 			v-model="filter.isComplement"
 			@update:model-value="updateData"
 		></v-checkbox>
+		<v-responsive
+			inline
+			min-width="220"
+			class="py-3"
+		>
+			<UtilPickableJewelryCategory v-model:value="filter.jwCategory"/>
+		</v-responsive>
 		<v-responsive
 			inline
 			min-width="200"
