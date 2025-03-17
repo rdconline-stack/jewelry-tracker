@@ -31,7 +31,7 @@ const itemsComputed = computed(() => {
 	let items = data.value.records;
 	if (status.value === 'success') {
 		if (filter.value.jwCategory) {
-			items = items.filter((item: any) => item.categoryId == filter.value.jwCategory);
+			items = items.filter((item: any) => filter.value.jwCategory.includes(item.categoryId));
 		}
 		if (filter.value.isComplement == true) {
 			items = items.filter((item: any) => item.complements.length > 0)
@@ -163,7 +163,10 @@ const printable = computed(() => {
 			min-width="220"
 			class="py-3"
 		>
-			<UtilPickableJewelryCategory v-model:value="filter.jwCategory"/>
+			<UtilPickableJewelryCategory
+				:multi="true"
+				v-model:value="filter.jwCategory"
+			/>
 		</v-responsive>
 		<v-responsive
 			inline
