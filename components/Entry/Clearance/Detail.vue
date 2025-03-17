@@ -46,9 +46,7 @@ const print = () => {
 					<div class="text-body-2 d-flex flex-column align-end">
 						<div>{{ data.statementNumber }}</div>
 						<div>
-							បង្កើតដោយ៖ <b>{{ data.createdByProfile?.firstname }} {{
-								data.createdByProfile?.lastname
-							}} </b>
+							បង្កើតដោយ៖<b>{{ data.createdByProfile?.fullName }} </b>
 						</div>
 					</div>
 				</div>
