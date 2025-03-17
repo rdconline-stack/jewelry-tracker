@@ -14,6 +14,7 @@ const categories = computed(() => {
 
 const itemPerPage = (25);
 const filter = ref({
+	createdBys: null,
 	status: 'closable',
 	categoryId: null,
 	entryNumber: null,
@@ -32,7 +33,7 @@ const componentPropAndEvent = shallowRef({
 })
 const dialog = ref(false);
 
-const selectedItem = ref([])
+const selectedItem = ref<any[]>([])
 const headers = ref<Header[]>([
 	{
 		title: $t('index'),
@@ -111,10 +112,10 @@ const headers = ref<Header[]>([
 		align: 'end'
 	},
 	{
-		title: $t('acceptedAt'),
-		sortable: true,
+		sortable: false,
 		align: 'center',
-		key: 'closableUpdatedAt'
+		key: 'updatedAt',
+		width: 250
 	}
 
 ]);
@@ -156,6 +157,7 @@ const totalSelected = computed(() => {
 	}
 });
 
+const userState = ref<'created' | 'closable'>('created')
 
 const onPreview = () => {
 	componentType.value = EntryClearancePreview;
@@ -164,7 +166,7 @@ const onPreview = () => {
 			items: selectedItem.value
 		},
 		event: {
-			close: (event) => {
+			close: (event: any) => {
 				if (event) {
 					selectedItem.value = [];
 					onRefresh();
@@ -213,71 +215,111 @@ const onRefresh = () => {
 					return-object
 					show-select
 					v-model="selectedItem"
-					v-model:page="currentPage"
 					:headers
 					:height="$vuetify.display.height - 225"
 					:items-length="pagination?.totalRecord || 0"
 					:items
 					:loading
 					:items-per-page-text="$t('itemsPerPageText')"
+					v-model:page="currentPage"
 					v-model:items-per-page="itemPerPage"
 					@update:page="(page:any) => {
 						handlerPagination({page: page})
 					}"
 				>
 					<template #top>
-						<div class="d-flex flex-row align-center ga-2 px-2 pb-2">
-							<v-responsive
-								max-width="220"
-								class="pt-2"
-							>
-								<v-select
-									:items="categories"
-									:label="$t('category')"
-									item-value="id"
-									hide-details
-									clearable
-									@update:model-value="()=> {
+						<LogicUser #="{users}">
+							<div class="d-flex flex-row align-center ga-2 px-2 pb-2">
+								<div
+									class="pt-2"
+								>
+									<v-select
+										label="អ្នកបង្កើតបញ្ជី"
+										chips
+										min-width="200"
+										max-width="500"
+										multiple
+										hide-details
+										:items="users"
+										item-title="fullName"
+										item-value="id"
+										clearable
+										v-model="filter.createdBys"
+									>
+										<template #item="{props, item}">
+											<v-list-item
+												class="border-b"
+												v-bind="props"
+											>
+												<template #append>
+													<v-avatar size="45">
+														<UtilImage
+															v-if="item.raw.avatarUrl"
+															:cover="true"
+															:src="item.raw.avatarUrl"
+														/>
+														<v-img
+															v-else
+															src="no-avatar.jpg"
+														/>
+													</v-avatar>
+												</template>
+											</v-list-item>
+										</template>
+									</v-select>
+								</div>
+								<v-responsive
+									max-width="220"
+									class="pt-2"
+								>
+									<v-select
+										:items="categories"
+										:label="$t('category')"
+										item-value="id"
+										hide-details
+										clearable
+										@update:model-value="()=> {
 										resetFilter()
 									}"
-									@click:clear="()=>{
+										@click:clear="()=>{
 										onFilter(filter)
 										resetFilter()
 									}"
-									v-model="filter.categoryId"
-								/>
-							</v-responsive>
-							<v-responsive
-								max-width="220"
-								class="pt-2"
-							>
-								<v-text-field
-									:label="$t('search')"
-									hide-details
-									append-inner-icon="$search"
-									v-model="filter.entryNumber"
-									@keydown.enter="()=>{
+										v-model="filter.categoryId"
+									/>
+								</v-responsive>
+								<v-responsive
+									max-width="220"
+									class="pt-2"
+								>
+									<v-text-field
+										:label="$t('search')"
+										hide-details
+										append-inner-icon="$search"
+										v-model="filter.entryNumber"
+										@keydown.enter="()=>{
 										onFilter(filter);
 										currentPage=1
 									}"
-								/>
-							</v-responsive>
-							<div class="pt-2">
-								<v-btn
-									:loading
-									:disabled="loading"
-									icon="$search"
-									@click="onFilter(filter)"
-								></v-btn>
+									/>
+								</v-responsive>
+								<div class="pt-2">
+									<v-btn
+										:loading
+										:disabled="loading"
+										icon="$search"
+										@click="onFilter(filter)"
+									></v-btn>
+								</div>
 							</div>
-						</div>
+						</LogicUser>
 						<v-divider/>
 					</template>
 					<template #no-data>
 						<UtilEmpty/>
 					</template>
 					<template #loading>
-						<v-skeleton-loader type="table-tbody"></v-skeleton-loader>
+						<UtilLoading/>
 					</template>
 					<template #item.categoryId="{value}">
 						<LogicEntryCategory
@@ -353,14 +395,44 @@ const onRefresh = () => {
 						>{{ $t('over') }}
 						</div>
 					</template>
-					<template #item.closableUpdatedAt="{value}">
-						<div class="d-flex justify-center">
-							<UtilDateView
-								format="DD/MM/YYYY hh:mm A"
-								:date="value"
-							/>
+					<template #header.updatedAt>
+						<div>
+							<v-btn-toggle
+								density="compact"
+								border
+								mandatory
+								divided
+								v-model="userState"
+							>
+								<v-btn
+									size="small"
+									value="created"
+									:text="$t('create')"
+								/>
+								<v-btn
+									size="small"
+									value="updated"
+									:text="$t('closable')"
+								/>
+							</v-btn-toggle>
 						</div>
 					</template>
+					<template #item.updatedAt="{item}">
+						<UtilUserCreatedByProfile
+							:width="200"
+							v-if="item[userState+'ByProfile']"
+							:item="item[userState+'ByProfile']"
+							:date="item[userState+'At']"
+						/>
+					</template>
+					<!--					<template #item.closableUpdatedAt="{value}">-->
+					<!--						<div class="d-flex justify-center">-->
+					<!--							<UtilDateView-->
+					<!--								format="DD/MM/YYYY hh:mm A"-->
+					<!--								:date="value"-->
+					<!--							/>-->
+					<!--						</div>-->
+					<!--					</template>-->
 					
 					<template #footer.prepend>
 						<button

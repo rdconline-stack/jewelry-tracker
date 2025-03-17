@@ -59,13 +59,13 @@ const headers = ref<Header[]>([
 		sortable: false,
 		width: 160
 	},
-	{
-		title: $t('createdBy'),
-		key: 'createdByProfile',
-		width: 180,
-		sortable: false,
-		align: 'start'
-	},
+	// {
+	// 	title: $t('createdBy'),
+	// 	key: 'createdByProfile',
+	// 	width: 180,
+	// 	sortable: false,
+	// 	align: 'start'
+	// },
 	{
 		title: $t('currentWork'),
 		key: 'stage',
