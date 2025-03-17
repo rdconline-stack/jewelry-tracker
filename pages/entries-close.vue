@@ -147,7 +147,7 @@ const actions = ref<GroupsAction<any>[]>([
 		color: 'success',
 		icon: 'mdi-check-decagram-outline',
 		disable: (item: any) => item.status == 'deleted',
-		show: (item: any) => item.status != 'approved',
+		show: (item: any) => item.status != 'approved' && useMenu().checkKey('entry:confirm_statement'),
 		onClick: (item: any) => {
 			dynamicComponent.value = EntryClearanceAskApproved;
 			dynamicEventAndProp.value = {
@@ -387,7 +387,7 @@ onMounted(() => {
 			<template #item.note="{value}">
 				<UtilNoteView
 					:width="150"
-					:note="value"
+					:note="value || ''"
 				/>
 			</template>
 			<template #item.photoUrls="{value}">
