@@ -4,12 +4,13 @@
 >
 import type {Header} from "~/types/type";
 
-interface Props {
-	item: any;
-}
 
-const props = defineProps<Props>();
-const emit = defineEmits(['close']);
+const props = defineProps<{
+	item: any
+}>();
+const emit = defineEmits<{
+	(e: 'close'): void
+}>();
 const headers = ref<Header[]>([
 	{title: $t('jewelryInfo'), align: 'start', key: 'info', sortable: false},
 	{title: $t('spareWeight'), align: 'end', key: 'weightSpare', sortable: false},
@@ -52,7 +53,7 @@ onMounted(async () => {
 			{{ item.entryNumber }}
 		</v-card-title>
 		<v-divider></v-divider>
-		<v-card-text class="pa-0 d-flex flex-row">
+		<v-card-text class="pa-0 d-flex flex-row flex-row-reverse">
 			<v-sheet width="700">
 				<v-data-table-virtual
 					fixed-header
@@ -61,6 +62,13 @@ onMounted(async () => {
 					:items="items"
 					height="500"
 				>
+					<template #top>
+						<div class="d-flex flex-row justify-center py-5 align-center">
+							<h4>គ្រឿងដែលអាចផ្តល់ឲ្យជាងបន្ថែមបាន</h4>
+						</div>
+						<v-divider/>
+					</template>
+					
 					<template #no-data>
 						<UtilEmpty
 							:title="$t('noData')"
@@ -72,7 +80,7 @@ onMounted(async () => {
 						></v-skeleton-loader>
 					</template>
 					
-					<template v-slot:item.info="{item}">
+					<template #item.info="{item}">
 						<v-card
 							elevation="0"
 							class="text-body-2 d-flex flex-row align-center ga-2 justify-start my-2 pa-0"
@@ -83,7 +91,7 @@ onMounted(async () => {
 									:width="100"
 									:cover="true"
 									:dialog="true"
-									:src="item.photoUrls"
+									:src="item.avatarUrl"
 								/>
 							</div>
 							<div class="d-flex flex-column align-start ga-1 flex-fill">
@@ -104,12 +112,12 @@ onMounted(async () => {
 							</div>
 						</v-card>
 					</template>
-					<template v-slot:item.weightSpare="{value}">
-						<b class="text-error">{{ value }}</b>
+					<template #item.weightSpare="{value}">
+						<b class="text-error">{{ formatNum(value) }}</b>
 					</template>
-					<template v-slot:item.action="{item}">
+					<template #item.action="{item}">
 						<v-btn
-							:text="$t('pick')"
+							text="ផ្តល់បន្ថែម"
 							append-icon="mdi-plus-box"
 							color="success"
 							@click="onSelectToPick(item)"
@@ -118,7 +126,7 @@ onMounted(async () => {
 				</v-data-table-virtual>
 			</v-sheet>
 			<v-sheet
-				width="600"
+				width="800"
 				class="pa-1"
 			>
 				<EntrySpareTransactionSpare

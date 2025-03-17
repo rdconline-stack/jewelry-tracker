@@ -14,75 +14,102 @@ onMounted(async () => {
 })
 const headers = ref<Header[]>([
 	{
-		title: $t('createdAt'),
+		title: $t('complement'),
+		align: 'center',
+		key: 'code',
+		sortable: false,
+	},
+	{
+		title: $t('parent') + $t('jw'),
+		align: 'center',
+		key: 'parentCode',
+		sortable: false,
+	},
+	{
+		title: $t('updatedAt'),
 		align: 'start',
 		key: 'updatedAt',
 		sortable: false,
-	},
-	
-	{
-		title: $t('spareWeight') + ' ' + $t('use'),
-		align: 'center',
-		key: 'changes',
-		sortable: false,
+		width: 200
 	},
 	{
 		title: $t('note'),
-		align: 'center',
-		key: 'title',
+		key: 'activityNote',
 		sortable: false,
 	},
+	{
+		title: $t('weight') + $t('merged'),
+		align: 'end',
+		key: 'weight',
+		sortable: false,
+		width: 120,
+		value: (item: any) => formatNum(item.weight)
+	},
+
 ]);
 const loading = ref(false);
-const items = ref<any[]>();
+const items = ref<any[]>([]);
 const getTransaction = async () => {
 	loading.value = true
 	const data = await useEntry().entryNotes({entryId: props.entryId})
 	if (data) {
 		items.value = data;
-		items.value = items.value?.filter((value) => {
-			return value && value.label === 'weight_spare';
-		}).reverse();
 	}
 	loading.value = false
 }
+const total = computed(() => items.value.reduce((a, b) => a + b.weight, 0));
 defineExpose({getTransaction})
 </script>
 
 <template>
 	<v-data-table-virtual
-		:headers="headers"
+		:headers
 		:items="items"
 		:loading
 		height="600"
 		fixed-header
-		class="border-dashed border-sm rounded text-body-2"
+		density="compact"
+		class="border-dashed border-sm border-orange rounded text-caption"
 	>
+		<template #bottom>
+			<v-divider/>
+			<div class="d-flex flex-row align-center pa-2 justify-end ga-3">
+				<div>ទម្ងន់សរុបដែលបានបន្ថែម៖
+				</div>
+				<v-chip
+					class="font-weight-bold"
+					color="primary"
+				>{{ formatNum(total) }}
+				</v-chip>
+			</div>
+		</template>
+		<template #top>
+			<div class="d-flex flex-row justify-center align-center py-4 text-warning text-body-2">
+				<h4>កំណត់ចំណាំគ្រឿងដែលបានផ្គុំចូលបញ្ជី</h4>
+			</div>
+			<v-divider/>
+		</template>
 		<template #no-data>
 			<UtilEmpty
 				:title="$t('noData')"
 			/>
 		</template>
 		<template #loading>
-			<v-skeleton-loader
-				type="table-row@1"
-			></v-skeleton-loader>
+			<UtilLoading/>
 		</template>
-		<template #item.updatedAt="{value}">
-			<UtilDateView
-				class="text-uppercase"
+		<template #item.parentCode="{value }">
+			<b>{{ value }}</b>
+		</template>
+		<template #item.weight="{value}">
+			<b>{{ value }}</b>
+		</template>
+		<template #item.updatedAt="{value,item}">
+			<UtilUserCreatedByProfile
+				:item="item.updatedByProfile"
 				:date="value"
-				format="DD/MM/YYYY hh:mm aa"
-				:show-day="true"
+				format="DD/MM/YY hh:mm A"
 			/>
 		</template>
-		<template #item.title="{value}">
-			<UtilNoteView
-				:width="150"
-				:note="value"
-			/>
-		</template>
-	
 	</v-data-table-virtual>
 </template>
 
