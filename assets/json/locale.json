@@ -1,5 +1,6 @@
 {
   "en": {
+    "parent": "parent",
     "paperOrder": "paper order",
     "setTitle": "set title!",
     "loadingData": "Loading data!",
@@ -468,6 +469,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "parent": "ដើម",
     "paperOrder": "ក្រដាសកម្ម៉ង់",
     "setTitle": "កំណត់ចំណងជើង",
     "loadingData": "កំពុងទាញទិន្នន័យ!",

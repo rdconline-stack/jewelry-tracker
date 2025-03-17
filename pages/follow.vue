@@ -3,9 +3,9 @@
 	lang="ts"
 >
 
-import {JewelryUnfinishedChart, JewelryUnfinishedTable} from "#components";
+import {JewelryUnfinishedChart, JewelryUnfinishedTable, UtilCategoryJewelry} from "#components";
 
-const onlyMe = ref(true);
+const onlyMe = ref(false);
 
 const stageMap = useState<any>('StageJewelryMap');
 
@@ -121,6 +121,28 @@ onMounted(() => {
 	)
 	componentType.value = JewelryUnfinishedTable;
 })
+
+const dialog = ref(false);
+const componentDialog = shallowRef();
+const propsAndEvents = shallowRef({
+	events: {},
+	prop: {}
+})
+
+const openCategory = () => {
+	componentDialog.value = UtilCategoryJewelry;
+	propsAndEvents.value = {
+		prop: {},
+		events: {
+			close: () => {
+			
+			}
+		}
+	}
+	dialog.value = true;
+}
+
+
 const printable = computed(() => {
 	return (filter.value.createdBy || filter.value.groupId);
 });
