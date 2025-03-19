@@ -21,9 +21,9 @@ const actions = computed(() => prop.actions);
 	<v-menu>
 		<template #activator="{props}">
 			<v-btn
+				v-bind="props"
 				variant="text"
 				size="small"
-				v-bind="props"
 				color="primary"
 				:icon
 			/>
@@ -43,8 +43,8 @@ const actions = computed(() => prop.actions);
 					<v-hover #default="{props, isHovering}">
 						<v-list-item
 							v-bind="props"
-							:class="`text-${action.color}-accent-4`"
 							v-if="action.show(item)"
+							:class="`text-${action.color}-accent-4`"
 							:disabled="action.disable(item)"
 							@click="action.onClick(item)"
 						>

@@ -1,5 +1,15 @@
 {
   "en": {
+    "whole": "whole",
+    "piece": "piece",
+    "typeBroken": "type broken",
+    "separateToComplement": "separate to complement",
+    "editJwCategory": "edit jewelry category",
+    "createJwCategory": "create jewelry category",
+    "strictStonePhoto": "strict stone photo",
+    "strictAssemblyPhoto": "strict assembly photo",
+    "categoriesJW": "category jewelry",
+    "stoneSizeChart": "stone size chart",
     "weightShellUpdate": "weight shell update",
     "weightComplement": "weight complement",
     "weightJewelry": "weight jewelry",
@@ -478,6 +488,16 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "whole": "ទាំងស្រុង",
+    "piece": "ដោយផ្នែក",
+    "typeBroken": "ប្រភេទខូច",
+    "separateToComplement": "បំបែកគ្រឿងខ្វះ",
+    "editJwCategory": "កែប្រែពត៏មានប្រភេទគ្រឿង",
+    "createJwCategory": "បង្កើតប្រភេទគ្រឿង",
+    "strictStonePhoto": "ទាមទារដាក់រូបត្បូង",
+    "strictAssemblyPhoto": "ទាមទារដាក់រូបប្រទាក់",
+    "categoriesJW": "ប្រភេទគ្រឿង",
+    "stoneSizeChart": "តារាងទំហំត្បូង",
     "weightShellUpdate": "ទម្ងន់សំបកកែប្រែ",
     "weightComplement": "ទម្ងន់គ្រឿងខ្វះបន្ថែម",
     "weightJewelry": "ទម្ងន់គ្រឿង",

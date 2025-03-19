@@ -35,6 +35,7 @@ const records = computed(() => {
 					>
 						<strong class="text-body-2 font-weight-bold text-indigo">{{ item.description }}</strong>
 						<div class="text-caption">{{ item.taskNumber }}</div>
+					
 					</v-sheet>
 				</template>
 				<div class="d-flex flex-column">

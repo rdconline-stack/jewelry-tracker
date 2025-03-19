@@ -160,6 +160,11 @@ const castStatusMap = computed(() => {
 							<template #opposite>
 								<div class="d-flex flex-column align-start ml-5 text-caption">
 									#{{ record.entryNumber }}
+									<UtilUserCreatedByProfile
+										size="small"
+										:width="145"
+										:item="record.createdByProfile"
+									/>
 								</div>
 							</template>
 							<template #icon>
