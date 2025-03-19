@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import type {Header} from "~/types/type";
 
 const props = withDefaults(defineProps<{
@@ -6,7 +9,7 @@ const props = withDefaults(defineProps<{
 	serviceId: number,
 	hideFooter?: boolean;
 	minusHeight?: number;
-}>(), {hideFooter: false,minusHeight: 200});
+}>(), {hideFooter: false, minusHeight: 200});
 const emit = defineEmits<{
 	(e: 'close', item: null): void
 }>()
@@ -69,30 +72,30 @@ onMounted(async () => {
 		min-width="1100"
 	>
 		<v-data-table-virtual
+			density="comfortable"
+			fixed-header
 			:headers
 			:loading
 			:items
-			fixed-header
 			:height="$vuetify.display.height - minusHeight"
 			hover
 		>
 			<template #top>
-				<div class="d-flex flex-row align-center">
+				<div class="d-flex flex-row align-center pa-2">
 					<div>
 						<slot name="cast"/>
 						<slot name="entry"/>
 					</div>
 					<v-spacer/>
-					<v-btn icon="mdi-refresh" @click="fetchData"/>
-					<v-responsive max-width="250" class="pa-3">
-						<v-select
-							prepend-inner-icon="mdi-progress-question"
-							density="comfortable"
-							:label="$t('status')"
-							variant="outlined"
-							hide-details
-						/>
-					</v-responsive>
+					<v-btn
+						class="font-weight-bold"
+						rounded
+						text="refresh"
+						variant="tonal"
+						size="small"
+						append-icon="mdi-refresh"
+						@click="fetchData"
+					/>
 				</div>
 				<v-divider/>
 			</template>
@@ -103,13 +106,18 @@ onMounted(async () => {
 				/>
 			</template>
 			<template #loading>
-				<v-skeleton-loader type="list-item-two-line@2"/>
+				<UtilLoading/>
 			</template>
 			<template #item.index="{index}">
 				{{ index + 1 }}
 			</template>
 			<template #item.title="{value}">
-				<v-card height="auto" min-width="150" elevation="0" class="pa-1">
+				<v-card
+					height="auto"
+					min-width="150"
+					elevation="0"
+					class="pa-1"
+				>
 					{{ value }}
 				</v-card>
 			</template>
@@ -123,7 +131,7 @@ onMounted(async () => {
 							:key="`kp${key}${index}`"
 							v-if="val"
 						>
-
+							
 							<td align="left">
 								<b>{{ key.toString().includes('Url') ? $t('photo') : $t(key.toString()) }}</b>
 							</td>
@@ -132,18 +140,18 @@ onMounted(async () => {
 									v-if="key.toString().includes('Url')"
 									:src="value.previous[key]"
 								/>
-								<span v-else>
-										{{ value.previous[key] ? value.previous[key] : '' }}
-									</span>
+								<b v-else>
+									{{ value.previous[key] ? value.previous[key] : '' }}
+								</b>
 							</td>
 							<td align="right">
 								<UtilPhotos
 									v-if="key.toString().includes('Url')"
 									:src="val"
 								/>
-								<span v-else>
-										{{ val ? val : '' }}
-									</span>
+								<b v-else>
+									{{ val ? val : '' }}
+								</b>
 							</td>
 						</tr>
 					</template>

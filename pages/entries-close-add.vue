@@ -77,27 +77,27 @@ const headers = ref<Header[]>([
 		align: 'center',
 		value: (item: any) => formatNumber(item.weightAddedMaterial + item.weightAddedStone),
 	},
+	// {
+	// 	title: $t('weight') + $t('return'),
+	// 	key: 'weighReturn',
+	// 	sortable: false,
+	// 	align: 'center',
+	// 	children: [
+	// 	],
+	// },
 	{
-		title: $t('weight') + $t('return'),
-		key: 'weighReturn',
+		title: $t('remain') + $t('jeweller'),
+		key: 'materialStone',
 		sortable: false,
 		align: 'center',
-		children: [
-			{
-				title: $t('remain') + $t('jeweller'),
-				key: 'materialStone',
-				sortable: false,
-				align: 'center',
-				value: (item: any) => formatNumber(item.weightRemainingMaterial + item.weightRemainingStone)
-			},
-			{
-				title: $t('debris') + ' ♻',
-				key: 'debris',
-				sortable: false,
-				align: 'center',
-				value: (item: any) => formatNumber(item.weightRemainingMaterialAudit)
-			}
-		],
+		value: (item: any) => formatNumber(item.weightRemainingMaterial + item.weightRemainingStone)
+	},
+	{
+		title: $t('debris') + ' ♻',
+		key: 'debris',
+		sortable: false,
+		align: 'center',
+		value: (item: any) => formatNumber(item.weightRemainingMaterialAudit)
 	},
 	{
 		title: $t('weight') + $t('accept'),
@@ -210,7 +210,6 @@ const onRefresh = () => {
 				<v-data-table-server
 					hover
 					class="text-body-2"
-					density="compact"
 					fixed-header
 					return-object
 					show-select
@@ -316,7 +315,7 @@ const onRefresh = () => {
 						<v-divider/>
 					</template>
 					<template #no-data>
-						<UtilEmpty/>
+						<UtilEmpty :text="$t('noData')"/>
 					</template>
 					<template #loading>
 						<UtilLoading/>
@@ -347,7 +346,7 @@ const onRefresh = () => {
 						</div>
 					</template>
 					<template #item.weightInit="{value}">
-						<strong class="text-indigo">{{ value }}</strong>
+						<strong class="text-indigo">{{ formatNum(value, 'standard', 1) }}</strong>
 					</template>
 					<template #header.weightSpare="{column}">
 						<div class="d-flex flex-column align-center ga-1"><span>{{ column.title }}</span>
@@ -355,7 +354,7 @@ const onRefresh = () => {
 						</div>
 					</template>
 					<template #item.weightSpare="{value}">
-						<span class="text-indigo-accent-2">{{ value }}</span>
+						<span class="text-indigo-accent-2">{{ formatNum(value, 'standard', 1) }}</span>
 					</template>
 					<template #header.weightAdd="{column}">
 						<div class="d-flex flex-column align-center ga-1"><span>{{ column.title }}</span>
@@ -363,7 +362,7 @@ const onRefresh = () => {
 						</div>
 					</template>
 					<template #item.weightAdd="{value}">
-						<span class="text-indigo-accent-4">{{ value }}</span>
+						<span class="text-indigo-accent-4">{{ formatNum(value, 'standard', 1) }}</span>
 					</template>
 					<template #header.weighReturn="{column}">
 						<div class="d-flex flex-row justify-center align-center ga-1"><span>{{ column.title }}</span>
@@ -376,18 +375,30 @@ const onRefresh = () => {
 						</div>
 					</template>
 					<template #item.weightUpdate="{value}">
-						<strong>{{ value }}</strong>
+						<strong>{{ formatNum(value, 'standard', 1) }}</strong>
 					</template>
 					<template #header.weightLoss="{column}">
-						<div class="d-flex flex-column align-center ga-1 text-error"><span>{{ column.title }}</span>
-							<v-icon icon="mdi-alert"/>
+						<div class="d-flex flex-column align-center ga-1 bg-error rounded pa-1"><span>{{
+								column.title
+							}}</span>
+							<v-icon
+								size="20"
+								icon="mdi-alert"
+							/>
 						</div>
+					</template>
+					<template #header.debris="{column}">
+						<v-chip
+							color="orange"
+							variant="flat"
+						>{{ column.title }}
+						</v-chip>
 					</template>
 					<template #item.weightLoss="{value}">
 						<span
 							:class="value > 0 ? 'text-error' : ''"
 						>
-							{{ Math.abs(value) }}
+							{{ formatNum(Math.abs(value)) }}
 						</span>
 						<div
 							v-if="value < 0"
@@ -425,14 +436,6 @@ const onRefresh = () => {
 							:date="item[userState+'At']"
 						/>
 					</template>
-					<!--					<template #item.closableUpdatedAt="{value}">-->
-					<!--						<div class="d-flex justify-center">-->
-					<!--							<UtilDateView-->
-					<!--								format="DD/MM/YYYY hh:mm A"-->
-					<!--								:date="value"-->
-					<!--							/>-->
-					<!--						</div>-->
-					<!--					</template>-->
 					
 					<template #footer.prepend>
 						<button
