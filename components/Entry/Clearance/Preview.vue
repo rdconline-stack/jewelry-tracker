@@ -120,9 +120,7 @@ const {
 					<div class="text-caption d-flex flex-column align-end">
 						<div>{{ detail.statementNumber }}</div>
 						<div>
-							បង្កើតដោយ៖ <b>{{ detail.createdByProfile?.firstname }} {{
-								detail.createdByProfile?.lastname
-							}} </b>
+							បង្កើតដោយ៖ <b>{{ detail.createdByProfile?.fullName }} </b>
 						</div>
 					</div>
 				</div>

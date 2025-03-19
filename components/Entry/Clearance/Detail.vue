@@ -12,7 +12,7 @@ const emit = defineEmits<{
 }>()
 const {
 	data,
-	status
+	status,
 } = useLazyAsyncData('statementById', async () => await useEntry().findStatementById({id: prop.id}));
 const details = computed(() => {
 	if (status.value == 'success') {

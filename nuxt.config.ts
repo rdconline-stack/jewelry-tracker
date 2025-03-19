@@ -7,9 +7,11 @@ export default defineNuxtConfig({
             enabled: false
         }
     },
+    modules: ['@vueuse/nuxt'],
     typescript: {
         strict: true
     },
+    //@ts-ignore
     crossOriginPrefetch: true,
     ssr: false,
     css: [
