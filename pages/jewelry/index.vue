@@ -6,6 +6,7 @@ import type {GroupsAction} from "~/types/action";
 import {
 	JewelryFormAdd,
 	JewelryFormFinish,
+	JewelryFormSeparateToComplement,
 	JewelryGridView,
 	JewelryProgressAssembly,
 	JewelryTableFixType
@@ -23,7 +24,7 @@ const viewComponent = shallowRef<any>();
 const childRef = ref();
 
 const filter = ref<any>({
-	onlyMe: true,
+	onlyMe: false,
 	status_stock: null,
 	isManufacturing: null,
 	materialCode: null,
@@ -136,6 +137,25 @@ const actions = ref<GroupsAction<any>[]>([
 		}
 	},
 	{
+		title: $t('separateToComplement'),
+		color: 'red',
+		icon: 'mdi-gesture-spread',
+		show: (item: any) => item.productionStep != 'FINISHED',
+		disable: (item: any) => false,
+		onClick: (item: any) => {
+			actionComponent.value = JewelryFormSeparateToComplement;
+			actionComponentEventProp.value = {
+				prop: {
+					item
+				},
+				event: {
+					close: closeDialog
+				}
+			}
+			dialog.value = true
+		}
+	},
+	{
 		title: $t('finished'),
 		color: 'orange',
 		icon: 'mdi-tag-check-outline',
@@ -146,7 +166,6 @@ const actions = ref<GroupsAction<any>[]>([
 			return item.isLocked
 		},
 		onClick: (item: any) => {
-			
 			actionComponent.value = JewelryFormFinish;
 			actionComponentEventProp.value = {
 				event: {

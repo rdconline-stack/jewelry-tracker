@@ -49,6 +49,9 @@ export default defineNuxtPlugin((nuxtApp) => {
             VSelect: {
                 density: 'comfortable',
                 variant: 'outlined'
+            },
+            VCheckbox: {
+                color: 'indigo'
             }
         },
         icons: {

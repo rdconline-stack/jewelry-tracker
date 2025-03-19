@@ -1,17 +1,25 @@
 <template>
 	<div class="d-flex ga-5 pa-3">
-		<v-sheet class="d-flex flex-column" width="200">
+		<v-sheet
+			class="d-flex flex-column"
+			width="200"
+		>
 			<v-btn
-				v-for="m in routes"
 				variant="text"
+				v-for="m in routes"
 				class="justify-start"
 				:prepend-icon="m.icon"
 				:text="m.title"
 				:to="m.link"
 			></v-btn>&nbsp;
 		</v-sheet>
-		<v-sheet border min-width="300" class="flex-grow-1 flex-shrink-0">
-			<NuxtPage keepalive/>
+		<v-sheet
+			:height="$vuetify.display.height- 75"
+			border
+			min-width="300"
+			class="flex-grow-1 flex-shrink-0"
+		>
+			<NuxtPage/>
 		</v-sheet>
 	</div>
 </template>
@@ -37,6 +45,11 @@ const routes = ref([
 		title: $t('estimateWax'),
 		icon: 'mdi-water-sync',
 		link: '/setting/estimate-wax'
+	},
+	{
+		title: $t('categoriesJW'),
+		icon: 'mdi-order-bool-descending',
+		link: '/setting/jw-category'
 	},
 ]);
 </script>

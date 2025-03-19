@@ -9,8 +9,10 @@ withDefaults(defineProps<{
 	width?: number,
 	date?: string,
 	format?: string,
+	size?: 'small' | 'medium' | 'large',
 }>(), {
 	width: 180,
+	size: 'medium',
 	format: 'DD/MM/YY hh:mm A'
 })
 </script>
@@ -22,11 +24,11 @@ withDefaults(defineProps<{
 		elevation="0"
 		border
 	>
-		<v-avatar size="40">
+		<v-avatar :size="size == 'small' ? 30 : 40">
 			<UtilImage
 				v-if="item.avatarUrl"
 				:src="item.avatarUrl"
-				size="40"
+				:size="size == 'small' ? 30 : 40"
 			></UtilImage>
 			<v-icon
 				icon="mdi-account-circle"
