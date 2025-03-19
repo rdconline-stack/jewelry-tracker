@@ -1,5 +1,14 @@
 {
   "en": {
+    "weightShellUpdate": "weight shell update",
+    "weightComplement": "weight complement",
+    "weightJewelry": "weight jewelry",
+    "weightResult": "weight result",
+    "weightActual": "weight actual",
+    "weightShake": "weight shake",
+    "weightClean": "weight clean",
+    "weightRoot": "weight root",
+    "castDate": "cast date",
     "parent": "parent",
     "paperOrder": "paper order",
     "setTitle": "set title!",
@@ -469,6 +478,15 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "weightShellUpdate": "ទម្ងន់សំបកកែប្រែ",
+    "weightComplement": "ទម្ងន់គ្រឿងខ្វះបន្ថែម",
+    "weightJewelry": "ទម្ងន់គ្រឿង",
+    "weightResult": "ទម្ងន់រួចរាល់",
+    "weightActual": "ទម្ងន់ជាក់ស្តែង",
+    "weightShake": "ទម្ងន់ក្រឡុក",
+    "weightClean": "ទម្ងន់សម្អាត",
+    "weightRoot": "ទម្ងន់ដើម",
+    "castDate": "ថ្ងៃចាក់ពុម្ភ",
     "parent": "ដើម",
     "paperOrder": "ក្រដាសកម្ម៉ង់",
     "setTitle": "កំណត់ចំណងជើង",
