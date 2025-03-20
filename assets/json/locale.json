@@ -1,5 +1,8 @@
 {
   "en": {
+    "weightLatest": "weight latest",
+    "anotherReason": "another reason",
+    "reason": "Reason",
     "whole": "whole",
     "piece": "piece",
     "typeBroken": "type broken",
@@ -488,6 +491,9 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "weightLatest": "ទម្ងន់ចុងក្រោយ",
+    "anotherReason": "មូលហេតុផ្សេង",
+    "reason": "មូលហេតុ",
     "whole": "ទាំងស្រុង",
     "piece": "ដោយផ្នែក",
     "typeBroken": "ប្រភេទខូច",
