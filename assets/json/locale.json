@@ -1,5 +1,6 @@
 {
   "en": {
+    "pleaseVerify": "Pls verify",
     "weightLatest": "weight latest",
     "anotherReason": "another reason",
     "reason": "Reason",
@@ -491,6 +492,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "pleaseVerify": "សូមមេត្តាផ្ទៀងផ្ទាត់",
     "weightLatest": "ទម្ងន់ចុងក្រោយ",
     "anotherReason": "មូលហេតុផ្សេង",
     "reason": "មូលហេតុ",
