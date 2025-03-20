@@ -12,6 +12,7 @@ interface Props {
 	imageWidth?: number;
 	imageHeight?: number;
 	customImage?: boolean;
+	showWeightType?: 'init' | 'update'
 }
 
 withDefaults(defineProps<Props>(), {
@@ -23,6 +24,7 @@ withDefaults(defineProps<Props>(), {
 	imageWidth: 90,
 	imageHeight: 73,
 	customImage: false,
+	showWeightType: 'init'
 })
 </script>
 
@@ -61,22 +63,51 @@ withDefaults(defineProps<Props>(), {
 				/>
 			</div>
 			<div
-				v-if="item.grade || item.size"
-				class="text-caption"
-			>{{ $t('grade') }} &{{ $t('size') }}៖<strong>{{ item.grade }}-{{
-					item.size
-				}}</strong></div>
-			<div v-if="!hideWeight">{{ $t('weightInit') }}៖ <b>{{ item?.weightInit }}</b> <b v-if="item.initWeight">{{
-					item.initWeight
-				}}</b>
+				class="text-caption d-flex flex-row align-center"
+			>
+				<template v-if="item.grade">
+					<pre>{{ $t('grade') }}:</pre>
+					<v-chip
+						density="comfortable"
+						size="small"
+						color="primary"
+						class="font-weight-bold"
+					>{{ item.grade }}
+					</v-chip>
+				</template>
+				<template v-if="item.size">
+					<pre>,{{ $t('size') }}៖</pre>
+					<div>
+						{{ item.size }}
+					</div>
+				</template>
+				<div v-if="showMaterial">
+					<UtilMaterialView
+						size="small"
+						v-if="item.materialCode"
+						:code="item.materialCode"
+						:level="item.netLevel"
+					/>
+				</div>
 			</div>
-			<div v-if="showMaterial">
-				<UtilMaterialView
-					size="small"
-					v-if="item.materialCode"
-					:code="item.materialCode"
-					:level="item.netLevel"
-				/>
+			<div
+				v-if="!hideWeight"
+				class="d-flex flex-row align-center"
+			>
+				<template v-if="showWeightType == 'init'">
+					<pre class="text-caption">{{ $t('weightInit') }}:</pre>
+					
+					<b>{{ item?.weightInit }}</b> <b v-if="item.initWeight">{{
+						item.initWeight
+					}}</b>
+				</template>
+				<template v-if="showWeightType == 'update'">
+					<pre class="text-caption">{{ $t('weightLatest') }}:</pre>
+					
+					<b v-if="item.updatedWeight">{{
+							item.updatedWeight
+						}}</b>
+				</template>
 			</div>
 		</div>
 	</v-card>

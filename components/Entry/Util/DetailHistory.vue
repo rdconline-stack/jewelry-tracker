@@ -35,7 +35,6 @@ const castStatusMap = computed(() => {
 </script>
 
 <template>
-	<v-divider/>
 	<v-btn-toggle
 		border
 		divided

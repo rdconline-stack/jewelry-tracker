@@ -164,6 +164,14 @@ export const useJewelry = () => {
             jewelryId: id
         }
     });
+
+    const createPiece = async (body: any) => {
+        return await useAuthFetch<any>('/api/jewelry/complement/create_piece', {body, method: 'put'});
+    };
+
+    const setBroken = async (body: any) => {
+        return await useAuthFetch<any>('/api/jewelry/complement/create_whole', {body, method: 'put'});
+    };
     return ({
         currenStatus,
         stages,
@@ -177,6 +185,8 @@ export const useJewelry = () => {
         upsert,
         historyById,
         cancel,
-        setProductionStatus
+        setProductionStatus,
+        createPiece,
+        setBroken,
     });
 }

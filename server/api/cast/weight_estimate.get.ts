@@ -128,6 +128,26 @@ const items: EstimateItem[] = [
         netLevel: 100,
         factor: 18
     },
+    {
+        materialCode: 'K',
+        netLevel: 96,
+        factor: 20
+    },
+    {
+        materialCode: 'KW',
+        netLevel: 96,
+        factor: 20
+    },
+    {
+        materialCode: 'K',
+        netLevel: 97,
+        factor: 20
+    },
+    {
+        materialCode: 'KW',
+        netLevel: 97,
+        factor: 20
+    },
 ]
 export default defineEventHandler(async (event) => {
     return {

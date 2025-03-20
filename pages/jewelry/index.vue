@@ -140,7 +140,10 @@ const actions = ref<GroupsAction<any>[]>([
 		title: $t('separateToComplement'),
 		color: 'red',
 		icon: 'mdi-gesture-spread',
-		show: (item: any) => item.productionStep != 'FINISHED',
+		show: (item: any) => {
+			return item.productionStep != 'FINISHED'
+				&& (useMenu().checkKey('jewelry:broken-piece') || useMenu().checkKey('jewelry:broken-whole'))
+		},
 		disable: (item: any) => false,
 		onClick: (item: any) => {
 			actionComponent.value = JewelryFormSeparateToComplement;
