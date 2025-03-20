@@ -159,6 +159,9 @@ export const useJewelry = () => {
     const upsert = async (body: any) => {
         return await useAuthFetch<any>('/api/jewelry', {body, method: 'put'});
     };
+    const upsertCategory = async (body: any) => {
+        return await useAuthFetch<any>('/api/jewelry/category/upsert', {body, method: 'put'});
+    };
     const historyById = async (id: number) => await useAuthFetch<any>('/api/jewelry/timeline', {
         params: {
             jewelryId: id
@@ -188,5 +191,6 @@ export const useJewelry = () => {
         setProductionStatus,
         createPiece,
         setBroken,
+        upsertCategory
     });
 }
