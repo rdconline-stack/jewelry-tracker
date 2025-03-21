@@ -14,7 +14,7 @@ const emit = defineEmits<{
 
 const form = ref();
 const submitData = ref({
-	id: prop.item.id,
+	id: null,
 	code: null,
 	title: null,
 	description: null,
@@ -33,6 +33,7 @@ const onSubmit = async () => {
 };
 onMounted(() => {
 	if (prop.item) {
+		submitData.value.id = prop.item.id;
 		submitData.value.code = prop.item.code;
 		submitData.value.title = prop.item.title;
 		submitData.value.description = prop.item.description;

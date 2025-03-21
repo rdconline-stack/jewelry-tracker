@@ -100,9 +100,8 @@ const actions = ref<GroupsAction<any>[]>([
 		title: $t('edit'),
 		icon: 'mdi-pencil-circle',
 		color: '',
-		
-		show: (item: any) => true,
-		disable: (item: any) => item.isLocked || item.isManufacturing,
+		show: (item: any) => !item.isLocked || !item.isManufacturing,
+		disable: (item: any) => false,
 		onClick: (item: any) => {
 			actionComponent.value = JewelryFormAdd;
 			actionComponentEventProp.value = {
@@ -159,7 +158,7 @@ const actions = ref<GroupsAction<any>[]>([
 		}
 	},
 	{
-		title: $t('finished'),
+		title: $t('finish') + $t('jw'),
 		color: 'orange',
 		icon: 'mdi-tag-check-outline',
 		show: (item: any) => {
@@ -192,7 +191,6 @@ const actions = ref<GroupsAction<any>[]>([
 			return item.stockStatus == 'SOLD'
 		},
 		onClick: (item: any) => {
-			
 			actionComponent.value = JewelryFormFinish;
 			actionComponentEventProp.value = {
 				event: {
