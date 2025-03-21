@@ -92,10 +92,14 @@ const onFilter = () => {
 	}
 	emit('filter');
 }
+const onClearFilter = () => {
+	filter.value.search = null;
+	emit('filter');
+}
 </script>
 
 <template>
-	<v-sheet class="d-flex flex-row overflow-x-auto ga-2">
+	<v-sheet class="d-flex flex-row align-center overflow-x-auto ga-2">
 		<template v-if="!isExpand">
 			<v-checkbox
 				density="compact"
@@ -267,6 +271,14 @@ const onFilter = () => {
 			icon="mdi-magnify"
 			@click="onFilter"
 		></v-btn>
+		<!--		<v-sheet>-->
+		<!--			<v-btn-->
+		<!--				@click="onClearFilter"-->
+		<!--				rounded-->
+		<!--				variant="tonal"-->
+		<!--				text="clear"-->
+		<!--			/>-->
+		<!--		</v-sheet>-->
 	</v-sheet>
 	<v-dialog
 		v-model="dialog"

@@ -33,7 +33,7 @@ const removeImage = (event: any) => {
 
 
 const submitData = ref<any>({
-	id: prop.item.id,
+	jewelry_id: prop.item.id,
 	note: null,
 	avatarUrl: null
 });
@@ -73,7 +73,7 @@ const updateType = () => {
 		@close="emit('close', null)"
 	>
 		<template #default>
-			<div class="d-flex flex-row align-start ga-2">
+			<div class="d-flex flex-row align-start ga-1">
 				<div>
 					<EntryUtilDetailHistory
 						v-if="item.id"
@@ -92,7 +92,6 @@ const updateType = () => {
 					<div class="d-flex flex-row justify-center align-center text-body-2">
 						គ្រឿងដើម
 					</div>
-					<v-divider></v-divider>
 					<UtilJewelryInformation
 						:item
 						:width="365"
@@ -101,7 +100,6 @@ const updateType = () => {
 						:hide-weight="false"
 						show-weight-type="update"
 					/>
-					<v-divider></v-divider>
 					
 					<v-sheet
 						width="370"
@@ -138,6 +136,14 @@ const updateType = () => {
 							:disabled="!type"
 						/>
 					</div>
+					<v-alert
+						border
+						variant="tonal"
+						color="warning"
+						density="compact"
+						class="text-body-2"
+					>ទាមទារដាក់រូប(អាចជាក្រដាស់ប្រទាក់គ្រឿងខ្វះ ឫ ជ័រ ផ្សេងៗ)
+					</v-alert>
 					<UtilUploadMulti
 						:disabled="!type"
 						:height="280"

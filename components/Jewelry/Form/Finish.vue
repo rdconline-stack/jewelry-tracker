@@ -18,7 +18,7 @@ const submit = ref<any>({
 	isShellWeightUpdate: true,
 	note: null,
 });
-const photos = ref([]);
+const photos = ref<string[]>([]);
 const loading = ref(false);
 const onRemovePhoto = (event: string) => {
 	photos.value.splice(photos.value.indexOf(event), 1)
@@ -213,7 +213,7 @@ onMounted(() => {
 			/>
 			<UtilBtnSubmit
 				:loading
-				:disabled="!submit.updatedWeight || weightDiff.validate"
+				:disabled="!submit.updatedWeight || weightDiff.validate || photos.length == 0"
 				@submit="onSubmit"
 			/>
 		</template>

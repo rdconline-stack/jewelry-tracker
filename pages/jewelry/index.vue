@@ -59,6 +59,8 @@ const updateView = (event: 'Grid' | 'Table') => {
 }
 const closeDialog = (event: any) => {
 	if (event) {
+		console.log(event)
+		filter.value.search = event.code
 		childRef.value.refresh();
 	}
 	selectedItem.value = null;

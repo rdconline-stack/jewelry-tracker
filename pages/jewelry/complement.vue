@@ -108,8 +108,9 @@ const eventAndProp = shallowRef({
 })
 
 const btnRef = ref();
-const userState = ref<'created' | 'updated'>('updated')
+const userState = ref<'created' | 'updated'>('updated');
 
+const switchNote = ref<'description' | 'activityNote'>('activityNote');
 // const openAction = async (item: ItemType, type: 'merge' | 'delete' | 'removeCast' | 'edit') => {
 // 	dialog.value.loading = false;
 // 	dialog.value.message = '';
@@ -323,11 +324,22 @@ onMounted(() => {
 			<template #item.parent="{item}">
 				<JewelryComplementParent :item/>
 			</template>
-			
-			<template #item.description="{value}">
+			<template #header.description>
+				<v-btn-toggle
+					density="compact"
+					border
+					divided
+					mandatory
+					v-model="switchNote"
+				>
+					<v-btn value="activityNote">Activity</v-btn>
+					<v-btn value="description">Description</v-btn>
+				</v-btn-toggle>
+			</template>
+			<template #item.description="{item}">
 				<UtilNoteView
-					:note="value || ''"
-					:width="160"
+					:note="item[switchNote]"
+					:width="240"
 					:height="75"
 				/>
 			</template>
