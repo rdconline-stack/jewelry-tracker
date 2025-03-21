@@ -1,131 +1,330 @@
-<script
-	setup
-	lang="ts"
->
+<script>
+import {useGoTo} from 'vuetify'
 
-
-const items = ref([
-	{
-		remark: 23,
-		title: 'Hello',
-		total: 293,
-		cancel: 231
+export default {
+	setup() {
+		const goTo = useGoTo()
+		return {goTo}
 	},
-	{
-		remark: 23,
-		title: 'Check',
-		total: 93,
-		cancel: 221,
+	data() {
+		return {
+			duration: 300,
+			number: 500,
+			offset: 0,
+			cards: {
+				card1: null,
+				card2: null,
+				card3: null,
+				card4: null,
+			},
+			component: 'card3',
+			components: [
+				{title: 'Card 1', value: 'card1'},
+				{title: 'Card 2', value: 'card2'},
+				{title: 'Card 3', value: 'card3'},
+				{title: 'Card 4', value: 'card4'},
+			],
+			query: '#heading-3',
+			queries: [
+				'#heading-1',
+				'#heading-2',
+				'#heading-3',
+				'#heading-4',
+			],
+			target: 'By Number',
+			targets: [
+				'By Number',
+				'By Query Selector',
+				'By Component / Element',
+			],
+			easing: 'easeInOutCubic',
+			easings: [
+				'linear',
+				'easeInQuad',
+				'easeOutQuad',
+				'easeInOutQuad',
+				'easeInCubic',
+				'easeOutCubic',
+				'easeInOutCubic',
+				'easeInQuart',
+				'easeOutQuart',
+				'easeInOutQuart',
+				'easeInQuint',
+				'easeOutQuint',
+				'easeInOutQuint',
+			],
+		}
 	},
-	{
-		remark: 60,
-		title: 'Check',
-		total: 66,
-		cancel: 201,
+	computed: {
+		options() {
+			return {
+				container: '#goto-container-example',
+				duration: this.duration,
+				easing: this.easing,
+				offset: this.offset,
+			}
+		},
 	},
-	{
-		remark: 60,
-		title: 'Check',
-		total: 66,
-		cancel: 201,
+	methods: {
+		onClick() {
+			if (this.target === 'By Number') {
+				this.goTo(this.number, this.options)
+			} else if (this.target === 'By Query Selector') {
+				this.goTo(this.query, this.options)
+			} else if (this.target === 'By Component / Element') {
+				this.goTo(this.cards[this.component].$el, this.options)
+			}
+		},
+		onClickReset() {
+			this.component = 'card3'
+			this.duration = 300
+			this.easing = 'easeInOutCubic'
+			this.number = 500
+			this.offset = 0
+			this.query = '#heading-3'
+			this.target = 'By Number'
+			
+			this.goTo(0, {container: '#goto-container-example'})
+		},
 	},
-	{
-		remark: 60,
-		title: 'Check',
-		total: 66,
-		cancel: 201,
-	},
-	{
-		remark: 70,
-		title: 'Check',
-		total: 66,
-		cancel: 201,
-	},
-	{
-		remark: 70,
-		title: 'Check',
-		total: 66,
-		cancel: 201,
-	},
-	{
-		remark: 70,
-		title: 'Check',
-		total: 66,
-		cancel: 201,
-	},
-	{
-		remark: 70,
-		title: 'Check',
-		total: 66,
-		cancel: 201,
-	},
-	{
-		remark: 70,
-		title: 'Check',
-		total: 66,
-		cancel: 201,
-	},
-	{
-		remark: 70,
-		title: 'Check',
-		total: 66,
-		cancel: 201,
-	}
-]);
-
-const indexItems = computed(() => items.value.map((item, index) => {
-	return {
-		...item,
-		globalIndex: index + 1,
-	}
-}))
-const checkRemark = computed(() => [...new Set(items.value.map((item: any) => item.remark))])
-
+}
 </script>
 <template>
-	<div>
-		<table class="border">
-			<tr>
-				<th>no</th>
-				<th>remark</th>
-				<th>title</th>
-				<th>total</th>
-				<th>cancel</th>
-			</tr>
-			<template v-for="remark in checkRemark">
-				<tr
-					v-for="(item, index) in indexItems.filter((it: any) => it.remark == remark)"
-					:key="index"
+	<v-sheet
+		rounded="b"
+		border
+	>
+		<v-container fluid>
+			<v-row>
+				<v-col
+					cols="12"
+					md="6"
 				>
-					<td>{{
-							item.globalIndex
-						}}
-					</td>
-					<td
-						:rowspan="items.filter((it: any) => it.remark == remark).length"
-						v-if="index == 0"
-					>{{ item.remark }}
-					</td>
-					<td>{{ item.title }}</td>
-					<td>{{ item.total }}</td>
-					<td>{{ item.cancel }}</td>
-				</tr>
-			</template>
+					<v-select
+						v-model="target"
+						:items="targets"
+						label="Target"
+						prepend-inner-icon="mdi-bullseye"
+						variant="outlined"
+						hide-details
+					></v-select>
+				</v-col>
+				
+				<v-col
+					cols="12"
+					md="6"
+				>
+					<v-text-field
+						v-if="target === 'By Number'"
+						v-model.number="number"
+						label="Number"
+						max="2000"
+						min="0"
+						prepend-inner-icon="mdi-numeric"
+						step="1"
+						type="number"
+						variant="outlined"
+						hide-details
+						@keydown.enter="onClick"
+					></v-text-field>
+					
+					<v-select
+						v-else-if="target === 'By Query Selector'"
+						v-model="query"
+						:items="queries"
+						label="Query Selector"
+						prepend-inner-icon="mdi-format-header-1"
+						variant="outlined"
+						hide-details
+					></v-select>
+					
+					<v-select
+						v-else
+						v-model="component"
+						:items="components"
+						label="Component / Element"
+						prepend-inner-icon="mdi-card-bulleted"
+						variant="outlined"
+						hide-details
+					></v-select>
+				</v-col>
+				
+				<v-col
+					cols="12"
+					md="6"
+				>
+					<v-select
+						v-model="easing"
+						:items="easings"
+						label="Easing"
+						prepend-inner-icon="mdi-sine-wave"
+						variant="outlined"
+						hide-details
+					></v-select>
+				</v-col>
+				
+				<v-col
+					cols="12"
+					md="6"
+				>
+					<v-text-field
+						v-model.number="duration"
+						label="Duration"
+						max="2000"
+						min="50"
+						prepend-inner-icon="mdi-timer-sand"
+						step="1"
+						type="number"
+						variant="outlined"
+						hide-details
+					></v-text-field>
+				</v-col>
+				
+				<v-col cols="12">
+					<v-slider
+						v-model="offset"
+						append-icon="mdi-axis-arrow"
+						label="Offset"
+						max="100"
+						min="-100"
+						step="1"
+						hide-details
+						thumb-label
+					></v-slider>
+				</v-col>
+				
+				<v-divider class="my-3 mx-n1"></v-divider>
+				
+				<v-col
+					class="mt-n2"
+					cols="10"
+				>
+					<v-btn
+						color="surface-variant"
+						text="Go To"
+						variant="flat"
+						block
+						@click="onClick"
+					></v-btn>
+				</v-col>
+				
+				<v-col
+					class="mt-n2"
+					cols="2"
+				>
+					<v-btn
+						color="error"
+						text="Reset"
+						variant="outlined"
+						block
+						@click="onClickReset"
+					></v-btn>
+				</v-col>
+			</v-row>
+		</v-container>
 		
-		</table>
-	</div>
+		<v-divider></v-divider>
+		
+		<div
+			id="goto-container-example"
+			class="overflow-auto"
+			style="max-height: 400px;"
+		>
+			<v-sheet
+				class="pa-4"
+				color="surface-light"
+			>
+				<div
+					id="heading-1"
+					class="text-h5"
+				>Heading 1
+				</div>
+				
+				<p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Commodi, ratione debitis quis est labore
+					voluptatibus! Eaque cupiditate minima, at placeat totam, magni doloremque veniam neque porro libero
+					rerum unde voluptatem!</p>
+				
+				<br>
+				
+				<v-card
+					:ref="instance => cards.card1 = instance"
+					text="Lorem ipsum dolor sit amet consectetur adipisicing elit. Commodi, ratione debitis quis est labore voluptatibus! Eaque cupiditate minima, at placeat totam, magni doloremque veniam neque porro libero rerum unde voluptatem! Lorem ipsum dolor sit amet consectetur adipisicing elit. Commodi, ratione debitis quis est labore voluptatibus! Eaque cupiditate minima, at placeat totam, magni doloremque veniam neque porro libero rerum unde voluptatem!"
+					title="Card 1"
+					flat
+				></v-card>
+				
+				<div style="height: 420px;"></div>
+				
+				<div
+					id="heading-2"
+					class="text-h5"
+				>Heading 2
+				</div>
+				
+				<p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Commodi, ratione debitis quis est labore
+					voluptatibus! Eaque cupiditate minima, at placeat totam, magni doloremque veniam neque porro libero
+					rerum unde voluptatem!</p>
+				
+				<br>
+				
+				<v-card
+					:ref="instance => cards.card2 = instance"
+					text="Lorem ipsum dolor sit amet consectetur adipisicing elit. Commodi, ratione debitis quis est labore voluptatibus! Eaque cupiditate minima, at placeat totam, magni doloremque veniam neque porro libero rerum unde voluptatem! Lorem ipsum dolor sit amet consectetur adipisicing elit. Commodi, ratione debitis quis est labore voluptatibus! Eaque cupiditate minima, at placeat totam, magni doloremque veniam neque porro libero rerum unde voluptatem!"
+					title="Card 2"
+					flat
+				></v-card>
+				
+				<div style="height: 420px;"></div>
+				
+				<div
+					id="heading-3"
+					class="text-h5"
+				>Heading 3
+				</div>
+				
+				<p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Commodi, ratione debitis quis est labore
+					voluptatibus! Eaque cupiditate minima, at placeat totam, magni doloremque veniam neque porro libero
+					rerum unde voluptatem!</p>
+				
+				<br>
+				
+				<v-card
+					:ref="instance => cards.card3 = instance"
+					text="Lorem ipsum dolor sit amet consectetur adipisicing elit. Commodi, ratione debitis quis est labore voluptatibus! Eaque cupiditate minima, at placeat totam, magni doloremque veniam neque porro libero rerum unde voluptatem! Lorem ipsum dolor sit amet consectetur adipisicing elit. Commodi, ratione debitis quis est labore voluptatibus! Eaque cupiditate minima, at placeat totam, magni doloremque veniam neque porro libero rerum unde voluptatem!"
+					title="Card 3"
+					flat
+				></v-card>
+				
+				<div style="height: 420px;"></div>
+				
+				<div
+					id="heading-4"
+					class="text-h5"
+				>Heading 4
+				</div>
+				
+				<p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Commodi, ratione debitis quis est labore
+					voluptatibus! Eaque cupiditate minima, at placeat totam, magni doloremque veniam neque porro libero
+					rerum unde voluptatem!</p>
+				
+				<br>
+				
+				<v-card
+					:ref="instance => cards.card4 = instance"
+					text="Lorem ipsum dolor sit amet consectetur adipisicing elit. Commodi, ratione debitis quis est labore voluptatibus! Eaque cupiditate minima, at placeat totam, magni doloremque veniam neque porro libero rerum unde voluptatem! Lorem ipsum dolor sit amet consectetur adipisicing elit. Commodi, ratione debitis quis est labore voluptatibus! Eaque cupiditate minima, at placeat totam, magni doloremque veniam neque porro libero rerum unde voluptatem!"
+					title="Card 4"
+					flat
+				></v-card>
+				
+				<div style="height: 180px;"></div>
+				
+				<v-btn
+					append-icon="mdi-arrow-up-bold"
+					text="Back to Top"
+					variant="tonal"
+					@click="goTo(0, { container: '#goto-container-example' })"
+				></v-btn>
+			</v-sheet>
+		</div>
+	</v-sheet>
 </template>
-<!--<template>-->
-<!--	<div>-->
-<!--		&lt;!&ndash;		<div>&ndash;&gt;-->
-<!--		&lt;!&ndash;			<UtilCameraCapture/>&ndash;&gt;-->
-<!--		&lt;!&ndash;		</div>&ndash;&gt;-->
-<!--	</div>-->
-<!--</template>-->
-
-<style scoped>
-
-table, th, td {
-	border: 1px solid black;
-}
-</style>

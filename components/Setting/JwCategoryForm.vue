@@ -14,6 +14,7 @@ const emit = defineEmits<{
 
 const form = ref();
 const submitData = ref({
+	id: null,
 	code: null,
 	title: null,
 	description: null,
@@ -22,16 +23,22 @@ const submitData = ref({
 });
 
 const loading = ref(false);
-const onSubmit = () => {
+const onSubmit = async () => {
 	loading.value = true;
-	jsonLog(submitData.value)
-	setTimeout(() => {
-		loading.value = false;
-	}, 2000)
+	const res = await useJewelry().upsertCategory(submitData.value)
+	if (res) {
+		emit('close', res)
+	}
+	loading.value = false;
 };
 onMounted(() => {
 	if (prop.item) {
-		submitData.value = prop.item;
+		submitData.value.id = prop.item.id;
+		submitData.value.code = prop.item.code;
+		submitData.value.title = prop.item.title;
+		submitData.value.description = prop.item.description;
+		submitData.value.isStrictAssemblyPhoto = prop.item.isStrictAssemblyPhoto;
+		submitData.value.isStrictStonePhoto = prop.item.isStrictStonePhoto;
 	}
 })
 </script>

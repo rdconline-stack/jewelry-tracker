@@ -3,6 +3,7 @@
 	lang="ts"
 >
 import {statuesWax} from "~/types/utilities-filter";
+import {useGoTo} from "vuetify";
 
 const prop = withDefaults(defineProps<{
 	jewelryId: number;
@@ -31,6 +32,8 @@ const castStatusMap = computed(() => {
 	})
 	return map
 })
+
+const goTo = useGoTo()
 
 </script>
 

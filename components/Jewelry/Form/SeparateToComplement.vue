@@ -78,9 +78,9 @@ const updateType = () => {
 					<EntryUtilDetailHistory
 						v-if="item.id"
 						:jewelry-id="item.id"
-						:height="710"
+						:height="755"
 						:show-entry="true"
-						:show-filter="true"
+						:show-filter="false"
 					>
 					</EntryUtilDetailHistory>
 				</div>
