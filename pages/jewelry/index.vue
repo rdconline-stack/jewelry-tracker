@@ -5,6 +5,7 @@
 import type {GroupsAction} from "~/types/action";
 import {
 	JewelryFormAdd,
+	JewelryFormDelete,
 	JewelryFormFinish,
 	JewelryFormSeparateToComplement,
 	JewelryGridView,
@@ -102,8 +103,8 @@ const actions = ref<GroupsAction<any>[]>([
 		title: $t('edit'),
 		icon: 'mdi-pencil-circle',
 		color: '',
-		show: (item: any) => !item.isLocked || !item.isManufacturing,
-		disable: (item: any) => false,
+		show: (item: any) => !item.isManufacturing,
+		disable: (item: any) => item.isLocked,
 		onClick: (item: any) => {
 			actionComponent.value = JewelryFormAdd;
 			actionComponentEventProp.value = {
@@ -139,11 +140,11 @@ const actions = ref<GroupsAction<any>[]>([
 	},
 	{
 		title: $t('separateToComplement'),
-		color: 'red',
+		color: 'orange',
 		icon: 'mdi-gesture-spread',
 		show: (item: any) => {
-			return item.productionStep != 'FINISHED'
-				&& (useMenu().checkKey('jewelry:broken-piece') || useMenu().checkKey('jewelry:broken-whole'))
+			return item.productionStep != 'FINISHED' && useMenu().checkKey('jewelry:can-create-separate')
+			
 		},
 		disable: (item: any) => false,
 		onClick: (item: any) => {
@@ -164,7 +165,7 @@ const actions = ref<GroupsAction<any>[]>([
 		color: 'orange',
 		icon: 'mdi-tag-check-outline',
 		show: (item: any) => {
-			return item.productionStep != 'FINISHED'
+			return item.productionStep != 'FINISHED' && item.initWeight
 		},
 		disable: (item: any) => {
 			return item.isLocked
@@ -204,7 +205,28 @@ const actions = ref<GroupsAction<any>[]>([
 			}
 			dialog.value = true
 		}
-	}
+	},
+	{
+		title: $t('delete'),
+		color: 'red',
+		icon: 'mdi-delete-variant',
+		show: (item: any) => {
+			return item.productionStep != 'FINISHED' && useMenu().checkKey('jewelry:can-cancel')
+		},
+		disable: (item: any) => false,
+		onClick: (item: any) => {
+			actionComponent.value = JewelryFormDelete;
+			actionComponentEventProp.value = {
+				prop: {
+					item
+				},
+				event: {
+					close: closeDialog
+				}
+			}
+			dialog.value = true
+		}
+	},
 ])
 
 onMounted(() => {

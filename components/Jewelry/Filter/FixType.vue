@@ -101,13 +101,13 @@ const onClearFilter = () => {
 <template>
 	<v-sheet class="d-flex flex-row align-center overflow-x-auto ga-2">
 		<template v-if="!isExpand">
-			<v-checkbox
-				density="compact"
-				hide-details
-				color="primary"
-				:label="$t('myEntry')"
-				v-model="filter.onlyMe"
-			></v-checkbox>
+			<!--			<v-checkbox-->
+			<!--				density="compact"-->
+			<!--				hide-details-->
+			<!--				color="primary"-->
+			<!--				:label="$t('myEntry')"-->
+			<!--				v-model="filter.onlyMe"-->
+			<!--			></v-checkbox>-->
 			<v-checkbox
 				density="compact"
 				hide-details

@@ -7,7 +7,7 @@ import {
 	JewelryComplementConfirmRemoveWax,
 	JewelryComplementMergeIntoEntry,
 	JewelryFormAdd,
-	JewelryFormCancel
+	JewelryFormDelete
 } from "#components";
 
 const filter = ref<any>({
@@ -191,13 +191,13 @@ const onEdit = (item: any) => {
 	dialog.value = true
 }
 const onDelete = (item: any) => {
-	componentPickable.value = JewelryFormCancel
+	componentPickable.value = JewelryFormDelete
 	eventAndProp.value = {
 		event: {
 			close: closeDialog
 		},
 		prop: {
-			edit: item
+			item,
 		}
 	}
 	dialog.value = true
@@ -296,7 +296,7 @@ onMounted(() => {
 				<v-divider></v-divider>
 			</template>
 			<template #loading>
-				<v-skeleton-loader type="list-item-two-line@2"/>
+				<UtilLoading/>
 			</template>
 			<template #no-data>
 				<UtilEmpty
@@ -387,10 +387,6 @@ onMounted(() => {
 						:src="item.activityAvatarUrl"
 						:height="70"
 					/>
-					<UtilNoteView
-						:height="70"
-						:note="item.activityNote || ''"
-					/>
 				</div>
 			</template>
 			<template #header.byProfile>
@@ -448,8 +444,8 @@ onMounted(() => {
 						class="pa-0 text-body-2"
 					>
 						<v-list-item
-							v-if="useMenu().checkKey('jewelry:complement_delete')"
-							:disabled="item.isDeleted "
+							v-if="useMenu().checkKey('jewelry:can-cancel')"
+							:disabled="item.isDeleted"
 							base-color="error"
 							@click="onDelete(item)"
 							class="border-b"
