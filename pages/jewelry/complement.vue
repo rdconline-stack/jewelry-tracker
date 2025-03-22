@@ -7,7 +7,7 @@ import {
 	JewelryComplementConfirmRemoveWax,
 	JewelryComplementMergeIntoEntry,
 	JewelryFormAdd,
-	JewelryFormCancel
+	JewelryFormDelete
 } from "#components";
 
 const filter = ref<any>({
@@ -108,8 +108,9 @@ const eventAndProp = shallowRef({
 })
 
 const btnRef = ref();
-const userState = ref<'created' | 'updated'>('updated')
+const userState = ref<'created' | 'updated'>('updated');
 
+const switchNote = ref<'description' | 'activityNote'>('activityNote');
 // const openAction = async (item: ItemType, type: 'merge' | 'delete' | 'removeCast' | 'edit') => {
 // 	dialog.value.loading = false;
 // 	dialog.value.message = '';
@@ -190,13 +191,13 @@ const onEdit = (item: any) => {
 	dialog.value = true
 }
 const onDelete = (item: any) => {
-	componentPickable.value = JewelryFormCancel
+	componentPickable.value = JewelryFormDelete
 	eventAndProp.value = {
 		event: {
 			close: closeDialog
 		},
 		prop: {
-			edit: item
+			item,
 		}
 	}
 	dialog.value = true
@@ -295,7 +296,7 @@ onMounted(() => {
 				<v-divider></v-divider>
 			</template>
 			<template #loading>
-				<v-skeleton-loader type="list-item-two-line@2"/>
+				<UtilLoading/>
 			</template>
 			<template #no-data>
 				<UtilEmpty
@@ -323,11 +324,22 @@ onMounted(() => {
 			<template #item.parent="{item}">
 				<JewelryComplementParent :item/>
 			</template>
-			
-			<template #item.description="{value}">
+			<template #header.description>
+				<v-btn-toggle
+					density="compact"
+					border
+					divided
+					mandatory
+					v-model="switchNote"
+				>
+					<v-btn value="activityNote">Activity</v-btn>
+					<v-btn value="description">Description</v-btn>
+				</v-btn-toggle>
+			</template>
+			<template #item.description="{item}">
 				<UtilNoteView
-					:note="value || ''"
-					:width="160"
+					:note="item[switchNote]"
+					:width="240"
 					:height="75"
 				/>
 			</template>
@@ -374,10 +386,6 @@ onMounted(() => {
 					<UtilImage
 						:src="item.activityAvatarUrl"
 						:height="70"
-					/>
-					<UtilNoteView
-						:height="70"
-						:note="item.activityNote || ''"
 					/>
 				</div>
 			</template>
@@ -436,8 +444,8 @@ onMounted(() => {
 						class="pa-0 text-body-2"
 					>
 						<v-list-item
-							v-if="useMenu().checkKey('jewelry:complement_delete')"
-							:disabled="item.isDeleted "
+							v-if="useMenu().checkKey('jewelry:can-cancel')"
+							:disabled="item.isDeleted"
 							base-color="error"
 							@click="onDelete(item)"
 							class="border-b"
