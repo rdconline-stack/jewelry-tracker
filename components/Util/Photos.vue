@@ -3,8 +3,8 @@
 	lang="ts"
 >
 interface Props {
-	width?: number,
-	height?: number,
+	width?: number | string,
+	height?: number | string,
 	src?: Array<string> | string,
 	isUpToDate?: boolean;
 }
@@ -19,7 +19,6 @@ const srcArray = computed(() => {
 		return [];
 	}
 	if (Array.isArray(props.src)) {
-		
 		return props.src.filter((s: string) => !!s);
 	}
 	const arr = props.src.split(';').filter((s: string) => !!s);
@@ -37,12 +36,11 @@ const srcArray = computed(() => {
 			<v-card
 				:width="<number>width"
 				:height="<number>height"
-				v-bind="props"
 				:disabled="srcArray.length < 1"
+				v-bind="props"
 			>
 				<UtilImage
-					aspect-ratio="1/2"
-					:cover="true"
+					:cover="false"
 					:width="width"
 					:height="height"
 					:src="srcArray[0]"
@@ -53,18 +51,18 @@ const srcArray = computed(() => {
 				</UtilImage>
 			</v-card>
 		</template>
-		<template #default="{isActive}">
+		<template #default>
 			<v-card width="900">
 				<v-carousel>
-					<template v-for="s in srcArray">
+					<template v-for="src in srcArray">
 						<v-carousel-item
-							:src="useImageUrl(s, 0, 0)"
-							:lazy-src="useImageUrl(s, <number>width, <number>height)"
+							:src="useImageUrl(src, 0, 0)"
+							:lazy-src="useImageUrl(src, <number>width, <number>height)"
 						>
 							<template #default>
 								<slot
 									name="action"
-									:url="s"
+									:url="src"
 								></slot>
 							</template>
 						</v-carousel-item>

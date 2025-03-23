@@ -2,8 +2,8 @@
 	setup
 	lang="ts"
 >
-const categoryMap = useState<any>('jewelryCategoryMap');
 const props = defineProps<{ id: number | string | null }>();
+const categoryMap = useState<any>('jewelryCategoryMap');
 const title = computed(() => {
 	if (categoryMap.value && props.id) {
 		return categoryMap.value[props.id]?.title;
@@ -22,15 +22,22 @@ const code = computed(() => {
 	}
 	return '';
 });
-</script >
-<template >
+const strictAssemblyPhoto = computed(() => {
+	if (categoryMap.value && props.id) {
+		return categoryMap.value[props.id]?.isStrictAssemblyPhoto;
+	}
+	return '';
+});
+</script>
+<template>
 	<slot
 		:title="title"
 		:code="code"
 		:description="description"
+		:strictAssemblyPhoto="strictAssemblyPhoto"
 	/>
-</template >
+</template>
 
 <style scoped>
 
-</style >
+</style>

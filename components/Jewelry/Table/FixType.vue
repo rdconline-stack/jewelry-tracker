@@ -24,16 +24,10 @@ const headers: Header[] = [
 		align: 'start'
 	},
 	{
-		title: $t('material'),
-		key: 'material',
-		sortable: false,
-		align: 'center',
-	},
-	{
 		title: $t('jewelryInfo'),
 		key: 'jewelryInfo',
-		sortable: true,
-		align: 'start'
+		sortable: false,
+		align: 'center'
 	},
 	{
 		title: $t('customer'),
@@ -43,8 +37,20 @@ const headers: Header[] = [
 		align: 'center',
 	},
 	{
-		title: $t('weight'),
+		title: $t('weightLatest'),
 		key: 'weight',
+		sortable: false,
+		align: 'end'
+	},
+	{
+		title: $t('assemblyPhoto'),
+		key: 'assemblyUrl',
+		sortable: false,
+		align: 'center'
+	},
+	{
+		title: $t('stonePhoto'),
+		key: 'stoneUrl',
 		sortable: false,
 		align: 'center'
 	},
@@ -62,9 +68,11 @@ const headers: Header[] = [
 		align: 'end'
 	}
 ];
-const filterI = inject('jwFilter');
+const filter = inject('jwFilter');
+
 const currentPage = ref(1);
 const date = ref<'created' | 'updated'>('updated');
+const showReference = ref<boolean>(false);
 const refresh = () => {
 	currentPage.value = 1;
 	componentRef.value.onFilter()
@@ -74,6 +82,7 @@ defineExpose({
 })
 
 onMounted(() => {
+	refresh()
 	useCustomer().groupList();
 	useCustomer().list();
 })
@@ -84,7 +93,7 @@ onMounted(() => {
 	<UtilTableServer
 		ref="componentRef"
 		:item-per-page="itemPerPage"
-		:filter="filterI"
+		:filter
 		url="/api/jewelry_list"
 		#default="{loading, items, pagination, handlerPagination}"
 	>
@@ -106,23 +115,15 @@ onMounted(() => {
 			fixed-footer
 		>
 			<template #loading>
-				<v-skeleton-loader
-					type="list-item-two-line@2"
-				></v-skeleton-loader>
+				<UtilLoading/>
 			</template>
 			<template #no-data>
 				<UtilEmpty
-					:title="$t('noData')"
+					:text="$t('noData')"
 				/>
 			</template>
 			<template #item.index="{value}">
 				{{ value }}.
-			</template>
-			<template #item.material="{item}">
-				<UtilMaterialView
-					:level="item.netLevel"
-					:code="item.materialCode"
-				/>
 			</template>
 			<template #item.type="{item, value}">
 				<v-sheet
@@ -179,27 +180,42 @@ onMounted(() => {
 			</template>
 			
 			
-			<template #item.jewelryInfo="{item}">
-				<v-badge
-					rounded
-					color="error"
-					v-model="item.isLocked"
-					offset-y="12"
-					offset-x="20"
+			<template #header.jewelryInfo>
+				<v-btn-toggle
+					mandatory
+					border
+					divided
+					density="compact"
+					v-model="showReference"
 				>
-					<template #badge>
-						<div>{{ $t('locked') }}
-							<v-icon>mdi-lock</v-icon>
-						</div>
-					</template>
-					<UtilJewelryInformation
-						class="mt-2"
-						:item="item"
-						:width="320"
-						:show-material="false"
-						:dialog-image="true"
-					/>
-				</v-badge>
+					<v-btn :value="false">{{ $t('current') }}</v-btn>
+					<v-btn :value="true">{{ $t('reference') }}</v-btn>
+				</v-btn-toggle>
+			</template>
+			<template #item.jewelryInfo="{item}">
+				<div class="d-flex justify-center">
+					<v-badge
+						rounded
+						color="error"
+						v-model="item.isLocked"
+						offset-y="12"
+						offset-x="20"
+					>
+						<template #badge>
+							<div>{{ $t('locked') }}
+								<v-icon>mdi-lock</v-icon>
+							</div>
+						</template>
+						<UtilJewelryInformation
+							:showReference
+							class="mt-1"
+							:item
+							:width="330"
+							:show-material="true"
+							:dialog-image="true"
+						/>
+					</v-badge>
+				</div>
 			</template>
 			<template #item.customer="{value}">
 				<div class="d-flex align-center justify-center">
@@ -256,7 +272,39 @@ onMounted(() => {
 				</div>
 			</template>
 			<template #item.weight="{ item}">
-				<JewelryCardWeight :item/>
+				<v-chip
+					v-if="item.updatedWeight"
+					color="primary"
+					class="font-weight-bold"
+				>{{ formatNum(item.updatedWeight, 'standard', 1) }}
+				</v-chip>
+				<!--				<JewelryCardWeight :item/>-->
+			</template>
+			<template #header.assemblyUrl="{ column }">
+				<div>
+					<span>{{ column.title }}</span>
+					<v-icon icon="mdi-diameter-outline"/>
+				</div>
+			</template>
+			<template #header.stoneUrl="{ column }">
+				<div>
+					<span>{{ column.title }}</span>
+					<v-icon icon="mdi-rhombus-outline"/>
+				</div>
+			</template>
+			<template #item.assemblyUrl="{value}">
+				<div class="d-flex justify-center">
+					<UtilPhotos
+						:width="120"
+						:src="value"
+					/>
+				</div>
+			</template>
+			<template #item.stoneUrl="{value}">
+				<UtilPhotos
+					:width="120"
+					:src="value"
+				/>
 			</template>
 			<template #item.notes="{value}">
 				<div

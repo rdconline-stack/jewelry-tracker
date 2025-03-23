@@ -4,20 +4,50 @@
 >
 withDefaults(defineProps<{
 	item: any,
-	width?: number
+	minWidth?: number | string,
+	border?: boolean,
+	showInit?: boolean,
 }>(), {
-	width: 200
+	showInit: false,
+	border: false,
+	minWidth: 120
 })
 </script>
 
 <template>
 	<v-card
-		:width
-		border
-		class="pa-1 d-flex flex-column align-start"
+		:minWidth
+		:border
+		class="pa-1 d-flex flex-column align-start text-caption"
 	>
-		<pre>{{ $t('weightInit') }}</pre>
-		{{ item.Init }}
+		<div
+			class="d-flex flex-row"
+			v-if="showInit"
+		>
+			<pre>{{ $t('weightInit') }}:</pre>
+			<v-sheet
+				min-width="60"
+				class="text-body-2 text-end"
+			>{{ formatNum(item.initWeight) }}
+			</v-sheet>
+		</div>
+		<div
+			class="d-flex flex-row align-center"
+		>
+			<pre>{{ $t('weightLatest') }}:</pre>
+			<v-sheet
+				min-width="60"
+				class="text-body-2 text-end"
+			>
+				<v-chip
+					size="small"
+					class="font-weight-bold"
+					variant="flat"
+					color="primary"
+				>{{ formatNum(item.updatedWeight) }}
+				</v-chip>
+			</v-sheet>
+		</div>
 	</v-card>
 </template>
 
