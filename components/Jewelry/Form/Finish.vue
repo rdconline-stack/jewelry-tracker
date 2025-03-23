@@ -130,7 +130,7 @@ onMounted(() => {
 			</EntryUtilDetailHistory>
 			<v-sheet
 				width="365"
-				class="d-flex flex-column ga-1"
+				class="d-flex flex-column justify-start ga-1"
 			>
 				<UtilJewelryInformation
 					:item
@@ -161,7 +161,10 @@ onMounted(() => {
 							v-model="submit.updatedWeight"
 						/>
 					</v-sheet>
-					<div class="d-flex flex-row align-center ga-3">
+					<div
+						class="d-flex flex-row align-center ga-3"
+						v-if="weightDiff.weight"
+					>
 						<template v-if="!weightDiff.validate">
 							<v-chip
 								size="small"
@@ -197,6 +200,7 @@ onMounted(() => {
 				></v-textarea>
 				<pre class="font-weight-bold my-1">រូបភាពជញ្ជីង ឫផ្សេងៗ</pre>
 				<UtilUploadMulti
+					:height="252"
 					:no-select="true"
 					@update:uploaded="photos.push($event)"
 					@update:remove="onRemovePhoto"

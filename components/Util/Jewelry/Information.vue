@@ -25,7 +25,10 @@ withDefaults(defineProps<Props>(), {
 	imageHeight: 73,
 	customImage: false,
 	showWeightType: 'init'
-})
+});
+const showReference = defineModel<boolean>('showReference', {
+	default: false
+});
 </script>
 
 <template>
@@ -53,7 +56,16 @@ withDefaults(defineProps<Props>(), {
 		<div class="d-flex flex-column align-start ga-1 flex-fill">
 			
 			<div class="d-flex flex-row justify-space-between ga-1">
-				<div class="font-weight-bold text-indigo">{{ item.jewelryCode || item.code }}</div>
+				<div
+					class="font-weight-bold text-indigo"
+					v-if="!showReference"
+				>{{ item.jewelryCode || item.code }}
+				</div>
+				<div
+					class="font-weight-bold text-orange"
+					v-if="showReference"
+				>{{ item.referenceCode || 'គ្មានពត៏មាន' }}
+				</div>
 				<v-spacer/>
 				<v-icon
 					v-if="item.parentCode"
@@ -98,14 +110,14 @@ withDefaults(defineProps<Props>(), {
 					<pre class="text-caption">{{ $t('weightInit') }}:</pre>
 					
 					<b>{{ item?.weightInit }}</b> <b v-if="item.initWeight">{{
-						item.initWeight
+						formatNum(item.initWeight)
 					}}</b>
 				</template>
 				<template v-if="showWeightType == 'update'">
 					<pre class="text-caption">{{ $t('weightLatest') }}:</pre>
 					
 					<b v-if="item.updatedWeight">{{
-							item.updatedWeight
+							formatNum(item.updatedWeight)
 						}}</b>
 				</template>
 			</div>

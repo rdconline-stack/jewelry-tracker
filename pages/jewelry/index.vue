@@ -13,7 +13,6 @@ import {
 	JewelryTableFixType
 } from "#components";
 
-const accessKey = useMenu().checkKey('jewelry:deleted_table')
 
 const dialog = ref(false);
 
@@ -168,7 +167,7 @@ const actions = ref<GroupsAction<any>[]>([
 			return item.productionStep != 'FINISHED' && item.initWeight
 		},
 		disable: (item: any) => {
-			return item.isLocked
+			return item.isLocked || item.updatedWeight == 0
 		},
 		onClick: (item: any) => {
 			actionComponent.value = JewelryFormFinish;
@@ -270,9 +269,10 @@ onMounted(() => {
 				></v-btn>
 				<dev-only>
 					<v-btn
-						v-if="accessKey"
+						v-if="useMenu().checkKey('jewelry:deleted_table')"
 						color="red"
 						append-icon="mdi-delete-variant"
+						to="/jewelry/cancel"
 					>តារាងគ្រឿងលុប
 					</v-btn>
 				</dev-only>

@@ -1,5 +1,8 @@
 {
   "en": {
+    "reference": "reference",
+    "assemblyPhoto": "assembly photo",
+    "stonePhoto": "stone photo",
     "weightMustFinish": "weight must finish",
     "pleaseVerify": "Pls verify",
     "weightLatest": "weight latest",
@@ -493,6 +496,9 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "reference": "ពត៏មានយោង",
+    "assemblyPhoto": "រូបភាពប្រទាក់",
+    "stonePhoto": "រូបភាពខ្នាតលី",
     "pleaseVerify": "សូមមេត្តាផ្ទៀងផ្ទាត់",
     "weightMustFinish": "ទម្ងន់ត្រូវបញ្ចប់",
     "weightLatest": "ទម្ងន់ចុងក្រោយ",
