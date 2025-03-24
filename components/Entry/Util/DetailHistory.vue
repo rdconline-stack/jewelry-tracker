@@ -3,7 +3,6 @@
 	lang="ts"
 >
 import {statuesWax} from "~/types/utilities-filter";
-import {useGoTo} from "vuetify";
 
 const prop = withDefaults(defineProps<{
 	jewelryId: number;
@@ -33,7 +32,6 @@ const castStatusMap = computed(() => {
 	return map
 })
 
-const goTo = useGoTo()
 
 </script>
 
@@ -71,7 +69,7 @@ const goTo = useGoTo()
 		border
 		rounded
 		:height
-		class="border-dashed pr-5 overflow-y-auto"
+		class="border-dashed overflow-y-auto"
 	>
 		<div
 			v-if="status==='pending'"
@@ -82,8 +80,8 @@ const goTo = useGoTo()
 		<div v-if="status==='success'">
 			<slot :progress="detail?.timelines"/>
 			<v-timeline
-				class="text-body-2"
-				v-if="showEntry && detail"
+				v-if="showEntry && detail.entries || detail.cast"
+				class="text-body-2 mr-4"
 				dot-color="white"
 				density="comfortable"
 				align="start"
@@ -138,7 +136,7 @@ const goTo = useGoTo()
 										size="small"
 										class="font-weight-bold text-purple"
 									
-									>{{ cast.weightResult }}
+									>{{ formatNum(cast.weightResult) }}
 									</v-chip>
 								</div>
 							</v-sheet>
@@ -179,12 +177,16 @@ const goTo = useGoTo()
 							<div class="d-flex">
 								<v-sheet
 									width="130"
-									class="me-1"
+									class="me-1 d-flex flex-column ga-1"
 								>
 									<UtilDateView
 										:show-time-ago="true"
 										:date="record.createdAt"
-										format="DD/MM/YYYY hh:mm A"
+										format="DD/MM/YY hh:mm A"
+									/>
+									<UtilPhotos
+										v-if="record.photoUrls"
+										:src="record.photoUrls"
 									/>
 								</v-sheet>
 								<v-sheet
@@ -194,37 +196,69 @@ const goTo = useGoTo()
 									<div
 										:class="`text-${color}`"
 										class="d-flex flex-row ga-2"
-									><strong>{{ $t(title) }}</strong>
+									>
+										<pre class="font-weight-bold">{{ $t(title) }}</pre>
 										<v-icon
 											size="20"
 											:icon
 										/>
 									</div>
-									<div class="d-flex flex-row justify-space-between">{{ $t('weight') + $t('give') }}៖
+									<div class="d-flex flex-column ga-1 ">
+										<v-sheet
+											min-width="140"
+											class="d-flex flex-row justify-space-between align-center"
+										>
+											<pre>{{ $t('weight') + $t('give') }}៖</pre>
+											<div
+												class="font-weight-bold  "
+											>{{ formatNum(record.weightJeweller) }}
+											</div>
+										</v-sheet>
+										<v-sheet
+											class="d-flex flex-row align-center justify-space-between text-caption"
+											v-if="record.weightComplement > 0 || record.weightSpare > 0"
+										>
+											<pre> {{ $t('complement') }}៖</pre>
+											<b
+												class="font-weight-bold text-indigo "
+											> + {{ formatNum(record.weightComplement + record.weightSpare) }}
+											</b>
+										</v-sheet>
+									</div>
+									<div
+										class="text-caption d-flex flex-row justify-space-between"
+										v-if="record.weightAddedMaterial > 0 || record.weightAddedMaterial > 0"
+									>
+										<pre>{{ $t('add') }}៖</pre>
 										<v-chip
-											color="warning"
-											size="small"
+											v-if="record.weightAddedMaterial > 0"
+											size="x-small"
 											class="font-weight-bold text-indigo "
-										>{{ record.weightJeweller }}
+										
+										>
+											+{{ formatNum(record.weightAddedMaterial) }}
+										</v-chip>
+										<v-chip
+											v-if="record.weightAddedStone > 0"
+											size="x-small"
+											class="font-weight-bold text-indigo "
+											prepend-icon="mdi-diamond"
+										>
+											+{{ formatNum(record.weightAddedStone) }}
 										</v-chip>
 									</div>
 									<div>
-										<v-chip
-											color="primary"
-											size="x-small"
-											class="font-weight-bold text-indigo "
-											v-if="record.weightComplement"
-										>{{ $t('complement') }} {{ record.weightComplement }}
-										</v-chip>
-										<v-chip
-											color="primary"
-											size="x-small"
-											class="font-weight-bold text-indigo "
-											v-if="record.weightSpare"
-										>{{ $t('spare') }} {{ record.weightSpare }}
-										</v-chip>
-									</div>
-									<div>
+										<v-sheet
+											v-if="record.jewellers?.length == 0 || !record.jewellers"
+											rounded
+											border="dashed thin"
+											
+											min-width="120"
+											max-width="300"
+											class="pa-2 d-flex flex-row ga-1 text-caption text-error justify-center"
+										>
+											មិនទាន់កំណត់ជាង
+										</v-sheet>
 										<v-sheet
 											rounded
 											border="dashed thin"
@@ -242,7 +276,6 @@ const goTo = useGoTo()
 													#default="{avatarUrl, fullName}"
 												>
 													<v-avatar
-														
 														class="border"
 														v-tooltip="fullName"
 														:image="avatarUrl"
@@ -274,6 +307,14 @@ const goTo = useGoTo()
 									:icon="record.status === 'finished' ? 'mdi-arrow-left-circle-outline' : 'mdi-clock-time-one-outline'"
 								/>
 							</template>
+							<template #opposite>
+								<UtilUserCreatedByProfile
+									size="small"
+									:width="145"
+									:item="record.updatedByProfile"
+								/>
+							
+							</template>
 							<div
 								class="d-flex"
 							
@@ -285,40 +326,47 @@ const goTo = useGoTo()
 									<UtilDateView
 										:show-time-ago="true"
 										:date="record.updatedAt"
-										format="DD/MM/YYYY hh:mm A"
+										format="DD/MM/YY hh:mm A"
 									/>
 								</v-sheet>
 								<v-sheet
 									min-width="140"
 									class="d-flex flex-column ga-1"
 								>
-									<div class="d-flex flex-row justify-space-between">{{
-											$t('weight') + $t('return')
-										}}៖
+									<div class="d-flex flex-row justify-space-between align-center">
+										<pre>{{ $t('weight') + $t('return') }}៖</pre>
 										<v-chip
 											color="success"
 											size="small"
 											class="font-weight-bold text-indigo "
-										>{{ record.weightUpdate }}
+										>{{ formatNum(record.weightUpdate) }}
 										</v-chip>
 									</div>
-									<div class="text-caption">
+									<div
+										class="text-caption d-flex flex-row justify-space-between"
+										v-if="record.weightRemainingMaterialAudit > 0"
+									>
+										<pre>{{ $t('debris') }}៖</pre>
 										<v-chip
 											size="x-small"
 											class="font-weight-bold text-indigo "
 										>
-											{{ $t('debris') }}
-											{{ record.weightRemainingMaterialAudit }}
-										</v-chip>
-										<v-chip
-											size="x-small"
-											color="primary"
-											class="font-weight-bold text-indigo "
-										>
-											{{ $t('loss') }}៖
-											{{ record.weightLoss }}
+											{{ formatNum(record.weightRemainingMaterialAudit) }}
 										</v-chip>
 									</div>
+									
+									<div class="text-caption d-flex flex-row justify-space-between">
+										<pre>{{ $t('loss') }}៖</pre>
+										<span v-if="record.weightLoss < 0">(លើស ⚠)</span>
+										<v-chip
+											size="x-small"
+											color="error"
+											class="font-weight-bold "
+										>
+											{{ formatNum(Math.abs(record.weightLoss)) }}
+										</v-chip>
+									</div>
+								
 								</v-sheet>
 							</div>
 						</v-timeline-item>
@@ -387,6 +435,16 @@ const goTo = useGoTo()
 				</template>
 			
 			</v-timeline>
+			<v-sheet
+				v-if="!detail.cast && filterState != 'timeline'"
+				class="text-center text-body-2  pt-6"
+			>មិនទាន់ពត៏មានចាក់ពុម្ភ!
+			</v-sheet>
+			<v-sheet
+				v-if="detail.cast && !detail.entries"
+				class="text-center text-body-2 border-t pt-6"
+			>មិនទាន់ពត៏មានជាង!
+			</v-sheet>
 			<JewelryProgressTimeline
 				v-if="filterState == 'timeline'"
 				:timelines="detail.timeline"

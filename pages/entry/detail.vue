@@ -28,6 +28,8 @@ const componentEvents = ref();
 const statusMap = useState<any>('detailStatusMap');
 
 
+const dateValue = ref<'duration' | 'updated'>('updated');
+
 const headers = ref<Header[]>([
 	{
 		title: $t('index'),
@@ -77,7 +79,7 @@ const headers = ref<Header[]>([
 	},
 	{
 		title: $t('remark'),
-		align: 'start',
+		align: 'center',
 		key: 'remark',
 		sortable: false,
 	},
@@ -345,21 +347,52 @@ const routeToEntry = (number: string) => {
 			<EntryUtilDetailStatusView :status="value"/>
 		
 		</template>
+		<template #header.createdAt>
+			<div>
+				<v-btn-toggle
+					density="compact"
+					border
+					mandatory
+					divided
+					v-model="dateValue"
+				>
+					<v-btn
+						size="small"
+						value="duration"
+						:text="$t('create')"
+					/>
+					<v-btn
+						size="small"
+						value="updated"
+						:text="$t('edit')"
+					/>
+				</v-btn-toggle>
+			</div>
+		</template>
 		<template #item.createdAt="{value, item}">
-			<UtilDateView
-				v-if="value"
-				format="DD/MM/YY hh:mm A"
-				class="text-caption"
-				:show-time-ago="false"
-				:date="value"
-				:show-day="true"
-			/>
-			<div v-if="item.status !== 'deleted'">
-				<v-icon
-					icon="mdi-clock"
+			<div v-if="dateValue == 'updated'">
+				<UtilUserCreatedByProfile
+					:item="item[dateValue+'ByProfile']"
+					:date="item[dateValue+'At']"
+					:show-time-ago="true"
 				/>
-				:
-				{{ durationDate(item.status, item) }}
+			</div>
+			<div v-if="dateValue == 'duration'">
+				<UtilDateView
+					v-if="value"
+					format="DD/MM/YY hh:mm A"
+					class="text-caption"
+					:show-time-ago="false"
+					:date="value"
+					:show-day="true"
+				/>
+				<div
+					class="d-flex flex-row text-caption"
+					v-if="item.status !== 'deleted'"
+				>
+					<pre>ពេល៖</pre>
+					<b>{{ durationDate(item.status, item) }}</b>
+				</div>
 			</div>
 		</template>
 		<template #item.complements="{value}">
@@ -469,11 +502,13 @@ const routeToEntry = (number: string) => {
 			</div>
 		</template>
 		<template #item.remark="{value}">
-			<UtilNoteView
-				
-				:note="value || ''"
-				:width="120"
-			/>
+			<div class="d-flex justify-center">
+				<UtilNoteView
+					:note="value || ''"
+					:width="150"
+					:height="80"
+				/>
+			</div>
 		</template>
 		<template #item.jewelryInfo="{item}">
 			<div class="d-flex flex-column">

@@ -8,7 +8,7 @@ const staffMap = useState<any>('staffMap');
 const positionMap = useState<any>('staffPositionMap');
 const staffObject = computed(() => {
 	const id = prop?.id || -1;
-	if (staffMap && staffMap.value) {
+	if (staffMap.value) {
 		return (staffMap?.value[id] || {});
 	}
 	return {};
@@ -37,7 +37,9 @@ const position = computed(() => {
 	}
 	return ''
 })
-
+onMounted(() => {
+	useStaff().map()
+})
 </script>
 <template>
 	<slot

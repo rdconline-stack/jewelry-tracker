@@ -29,6 +29,9 @@ withDefaults(defineProps<Props>(), {
 const showReference = defineModel<boolean>('showReference', {
 	default: false
 });
+const emit = defineEmits<{
+	(e: 'selected'): void
+}>()
 </script>
 
 <template>
@@ -57,7 +60,8 @@ const showReference = defineModel<boolean>('showReference', {
 			
 			<div class="d-flex flex-row justify-space-between ga-1">
 				<div
-					class="font-weight-bold text-indigo"
+					@click="emit('selected')"
+					class="font-weight-bold text-indigo cursor-pointer"
 					v-if="!showReference"
 				>{{ item.jewelryCode || item.code }}
 				</div>
