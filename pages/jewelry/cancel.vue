@@ -2,8 +2,11 @@
 	setup
 	lang="ts"
 >
-const {back} = useRouter();
+import {JewelryFormReturn, JewelryProgressAssembly} from "#components";
 import type {Header} from "~/types/type";
+import {ref} from "vue";
+
+const {back} = useRouter();
 
 
 const itemPerPage = ref(25);
@@ -55,6 +58,12 @@ const headers: Header[] = [
 		align: 'center'
 	},
 	{
+		title: $t('reason'),
+		key: 'reason',
+		align: 'center',
+		sortable: false
+	},
+	{
 		key: 'updatedAt',
 		sortable: false,
 		align: 'end',
@@ -68,7 +77,16 @@ const headers: Header[] = [
 		align: 'end'
 	}
 ];
+
+const dialog = ref(false)
+const componentDynamic = shallowRef();
+const eventAndProp = shallowRef({
+	prop: {},
+	event: {}
+})
+
 const componentRef = ref()
+
 const filter = ref({
 	isDeleted: true,
 	onlyMe: false,
@@ -91,15 +109,46 @@ const showReference = ref<boolean>(false);
 const refresh = () => {
 	currentPage.value = 1;
 	componentRef.value.onFilter()
+};
+const onProgress = (item: any) => {
+	componentDynamic.value = JewelryProgressAssembly;
+	eventAndProp.value = {
+		prop: {
+			item
+		},
+		event: {
+			close
+		}
+	}
+	dialog.value = true
 }
-
+const onReturn = (item: any) => {
+	componentDynamic.value = JewelryFormReturn
+	eventAndProp.value = {
+		event: {
+			close
+		},
+		prop: {
+			item
+		}
+	}
+	dialog.value = true
+}
+const close = (event: any) => {
+	if (event) {
+		refresh()
+	}
+	dialog.value = false
+}
 onMounted(() => {
 	refresh()
 })
 </script>
 
 <template>
-	<v-toolbar density="compact">
+	<v-toolbar
+		density="compact"
+	>
 		<template #prepend>
 			<v-btn
 				rounded
@@ -243,6 +292,7 @@ onMounted(() => {
 							</div>
 						</template>
 						<UtilJewelryInformation
+							@selected="onProgress(item)"
 							:showReference
 							class="mt-1"
 							:item
@@ -353,14 +403,41 @@ onMounted(() => {
 					/>
 				</div>
 			</template>
+			<template #item.reason="{item}">
+				<div class="d-flex flex-row align-center ga-1">
+					<UtilPhotos
+						:height="75"
+						:src="item.activityAvatarUrl"
+					/>
+					<UtilNoteView
+						:note="item.activityNote || ''"
+						:height="75"
+						:width="120"
+					/>
+				</div>
+			</template>
 			<template #item.action="{item}">
-				<slot
-					:item="item"
-					name="action"
-				></slot>
+				<v-btn
+					:disabled="!useMenu().checkKey('jewelry:restore-work')"
+					@click="onReturn(item)"
+					:text="$t('returnToWork')"
+					append-icon="mdi-restore"
+				/>
+			
 			</template>
 		</v-data-table-server>
 	</UtilTableServer>
+	<v-dialog
+		v-model="dialog"
+		persistent
+		width="auto"
+	>
+		<component
+			:is="componentDynamic"
+			v-bind="eventAndProp.prop"
+			v-on="eventAndProp.event"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped>

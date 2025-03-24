@@ -35,25 +35,26 @@ const records = computed(() => {
 					>
 						<strong class="text-body-2 font-weight-bold text-indigo">{{ item.description }}</strong>
 						<div class="text-caption">{{ item.taskNumber }}</div>
-					
 					</v-sheet>
 				</template>
 				<div class="d-flex flex-column">
 					<div class="d-flex flex-row">
 						<div v-if="item.createdAt && !item.updatedAt">
 							<UtilDateView
+								class="text-caption"
 								:show-day="true"
 								:date="item.createdAt"
-								format="DD/MM/YYYY hh:mm A"
+								format="DD/MM/YY hh:mm A"
 							></UtilDateView>
 						</div>
 						<div
 							v-if="item.updatedAt"
 						>
 							<UtilDateView
+								class="text-caption"
 								:show-day="true"
 								:date="item.updatedAt"
-								format="DD/MM/YYYY hh:mm A"
+								format="DD/MM/YY hh:mm A"
 							></UtilDateView>
 						</div>
 					</div>

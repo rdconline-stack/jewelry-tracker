@@ -1,5 +1,7 @@
 {
   "en": {
+    "averageLoss": "average loss",
+    "returnToWork": "return to work",
     "reference": "reference",
     "assemblyPhoto": "assembly photo",
     "stonePhoto": "stone photo",
@@ -496,6 +498,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "averageLoss": "បាត់ជាមធ្យម",
+    "returnToWork": "ត្រលប់",
     "reference": "ពត៏មានយោង",
     "assemblyPhoto": "រូបភាពប្រទាក់",
     "stonePhoto": "រូបភាពខ្នាតលី",
