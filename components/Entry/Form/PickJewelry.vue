@@ -45,7 +45,7 @@ onMounted(() => {
 			<div>
 				<EntryUtilDetailHistory
 					:jewelry-id="props.item.jewelryId"
-					:height="500"
+					:height="700"
 				/>
 			</div>
 			<v-sheet

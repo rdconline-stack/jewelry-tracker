@@ -162,6 +162,9 @@ export const useJewelry = () => {
     const upsertCategory = async (body: any) => {
         return await useAuthFetch<any>('/api/jewelry/category/upsert', {body, method: 'put'});
     };
+    const updateAssemblyData = async (body: any) => {
+        return await useAuthFetch<any>('/api/jewelry/assembly-data', {body, method: 'put'});
+    };
     const historyById = async (id: number) => await useAuthFetch<any>('/api/jewelry/timeline', {
         params: {
             jewelryId: id
@@ -174,6 +177,13 @@ export const useJewelry = () => {
 
     const setBroken = async (body: any) => {
         return await useAuthFetch<any>('/api/jewelry/complement/create_whole', {body, method: 'put'});
+    };
+
+    const recover = async (body: any): Promise<any> => {
+        return await useAuthFetch<any>('/api/jewelry/recover', {
+            method: 'PATCH',
+            body
+        });
     };
     return ({
         currenStatus,
@@ -191,6 +201,8 @@ export const useJewelry = () => {
         setProductionStatus,
         createPiece,
         setBroken,
-        upsertCategory
+        upsertCategory,
+        recover,
+        updateAssemblyData
     });
 }

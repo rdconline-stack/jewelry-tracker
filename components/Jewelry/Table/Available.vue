@@ -128,13 +128,30 @@ onMounted(() => {
 			</v-badge>
 			<div class="text-body-2 pt-2 text-indigo font-weight-bold">{{ item.orderNumber }}</div>
 		</template>
-		<template #item.updatedAt="{value}">
+		<template #item.updatedAt="{value, item}">
 			<UtilDateView
 				class="text-caption"
-				format="DD/MM/YY hh:mm A"
+				format="DD/MM/YY hh:mm"
 				:date="value"
 				:show-day="true"
 			/>
+			<div v-if="item.manufacturingStage">
+				<v-icon icon="mdi-history"/>
+				៖
+				<b class="text-body-2">
+					<LogicEntryCategory
+						:id="Number(item.entryCategoryId)"
+						#default="{title, color}"
+						v-if="item.entryCategoryId"
+					>
+						<span :class="[`text-${color}`, 'text-caption']">{{ title }}</span>
+					</LogicEntryCategory>
+					<span
+						v-else
+						class="text-primary"
+					>{{ $t(item.manufacturingStage) }}</span>
+				</b>
+			</div>
 		</template>
 		<template #item.code="{item}">
 			<div class="d-flex flex-column ga-1">
@@ -165,25 +182,18 @@ onMounted(() => {
 		</template>
 		<template #item.weight="{item, value}">
 			<div class="d-flex flex-column ga-1">
-				<div>{{ $t('init') }}៖ <b class="text-indigo-darken-4">{{ value.initWeight }}</b></div>
-				<div> {{ $t('current') }}៖ <b class="text-indigo-accent-4">{{ value.updatedWeight }}</b></div>
-				<div v-if="item.manufacturingStage">
-					<v-icon icon="mdi-history"/>
-					៖
-					<b class="text-body-2">
-						<LogicEntryCategory
-							:id="Number(item.entryCategoryId)"
-							#default="{title, color}"
-							v-if="item.entryCategoryId"
-						>
-							<span :class="[`text-${color}`, 'text-caption']">{{ title }}</span>
-						</LogicEntryCategory>
-						<span
-							v-else
-							class="text-primary"
-						>{{ $t(item.manufacturingStage) }}</span>
-					</b>
+				<div>{{ $t('init') }}៖ <b class="text-indigo-darken-4">{{ formatNum(value.initWeight) }}</b></div>
+				<div class="d-flex flex-row ga-1">
+					<pre>{{ $t('current') }}៖</pre>
+					<b :class="item.manufacturingStageStatus === 'BROKEN' ? '' :'text-indigo-accent-4'">{{
+							formatNum(value.updatedWeight)
+						}}</b>
+					<span
+						class="text-error"
+						v-if="item.manufacturingStageStatus === 'BROKEN'"
+					>(ខូច)</span>
 				</div>
+			
 			</div>
 		</template>
 		<template #item.size="{item}">

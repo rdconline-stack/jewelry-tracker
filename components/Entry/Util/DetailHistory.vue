@@ -32,7 +32,23 @@ const castStatusMap = computed(() => {
 	return map
 })
 
-
+const iconReturn = (record: any) => {
+	let icon: string = '';
+	let color: string = ''
+	if (record.status === 'finished' && !record.isBroken) {
+		icon = 'mdi-arrow-left-circle-outline'
+		color = 'success'
+	} else if (record.status === 'finished' && record.isBroken) {
+		icon = 'mdi-image-broken-variant'
+		color = 'red'
+	} else {
+		icon = 'mdi-clock-time-one-outline'
+		color = 'grey'
+	}
+	return {
+		icon, color
+	}
+}
 </script>
 
 <template>
@@ -208,7 +224,7 @@ const castStatusMap = computed(() => {
 											min-width="140"
 											class="d-flex flex-row justify-space-between align-center"
 										>
-											<pre>{{ $t('weight') + $t('give') }}៖</pre>
+											<pre>{{ $t('give') }}៖</pre>
 											<div
 												class="font-weight-bold  "
 											>{{ formatNum(record.weightJeweller) }}
@@ -303,8 +319,8 @@ const castStatusMap = computed(() => {
 							<template #icon>
 								<v-icon
 									size="25"
-									:color="record.status === 'finished' ? 'success' : 'grey'"
-									:icon="record.status === 'finished' ? 'mdi-arrow-left-circle-outline' : 'mdi-clock-time-one-outline'"
+									:color="iconReturn(record).color"
+									:icon="iconReturn(record).icon"
 								/>
 							</template>
 							<template #opposite>
@@ -334,11 +350,15 @@ const castStatusMap = computed(() => {
 									class="d-flex flex-column ga-1"
 								>
 									<div class="d-flex flex-row justify-space-between align-center">
-										<pre>{{ $t('weight') + $t('return') }}៖</pre>
+										<pre>{{ $t('return') }}៖</pre>
+										<span
+											class="text-error"
+											v-if="record.isBroken"
+										>(ខូច)</span>
 										<v-chip
-											color="success"
+											:color="record.isBroken ? 'red' : 'success'"
 											size="small"
-											class="font-weight-bold text-indigo "
+											class="font-weight-bold"
 										>{{ formatNum(record.weightUpdate) }}
 										</v-chip>
 									</div>
