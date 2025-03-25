@@ -10,17 +10,13 @@ const emit = defineEmits<{
 }>();
 const loading = ref(false);
 const submit = ref<any>({
-	jewelryCode: prop.item.code,
-	updatedPhotoUrl: null,
+	jewelryId: prop.item.id,
 	photoUrls: null,
-	updatedWeight: null,
-	isFinished: false,
-	isShellWeightUpdate: true,
 	note: null,
 });
 const onSubmit = async () => {
 	loading.value = true;
-	const res = await useJewelry().setProductionStatus(submit.value);
+	const res = await useJewelry().recover(submit.value);
 	if (res) {
 		emit('close', res);
 	}

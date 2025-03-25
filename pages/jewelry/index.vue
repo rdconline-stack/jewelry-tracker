@@ -8,6 +8,7 @@ import {
 	JewelryFormDelete,
 	JewelryFormFinish,
 	JewelryFormSeparateToComplement,
+	JewelryFormUpdateInformation,
 	JewelryGridView,
 	JewelryProgressAssembly,
 	JewelryTableFixType
@@ -112,6 +113,25 @@ const actions = ref<GroupsAction<any>[]>([
 				},
 				prop: {
 					edit: item
+				}
+			}
+			dialog.value = true
+		}
+	},
+	{
+		title: $t('updateInformationJewelry'),
+		icon: 'mdi-pencil-circle',
+		color: '',
+		show: (item: any) => item.productionStep != 'FINISHED',
+		disable: (item: any) => false,
+		onClick: (item: any) => {
+			actionComponent.value = JewelryFormUpdateInformation;
+			actionComponentEventProp.value = {
+				event: {
+					close: closeDialog
+				},
+				prop: {
+					item
 				}
 			}
 			dialog.value = true
@@ -267,15 +287,13 @@ onMounted(() => {
 					:text="$t('add')+ $t('jw') + $t('fix')"
 					@click="addJewelry"
 				></v-btn>
-				<dev-only>
-					<v-btn
-						v-if="useMenu().checkKey('jewelry:deleted_table')"
-						color="red"
-						append-icon="mdi-delete-variant"
-						to="/jewelry/cancel"
-					>តារាងគ្រឿងលុប
-					</v-btn>
-				</dev-only>
+				<v-btn
+					v-if="useMenu().checkKey('jewelry:deleted_table')"
+					color="red"
+					append-icon="mdi-delete-variant"
+					to="/jewelry/cancel"
+				>តារាងគ្រឿងលុប
+				</v-btn>
 			</v-btn-group>
 		</div>
 	</div>

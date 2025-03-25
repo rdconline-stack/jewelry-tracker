@@ -119,7 +119,7 @@ const validateBroken = computed(() => {
 							>{{ $t('piece') }}
 							</v-btn>
 							<v-btn
-								:disabled="validateBroken"
+								:disabled="validateBroken || item.manufacturingStageStatus !== 'BROKEN'"
 								color="red"
 								value="whole"
 								append-icon="mdi-car-brake-alert"
@@ -135,6 +135,14 @@ const validateBroken = computed(() => {
 							density="compact"
 							icon="mdi-alert-circle"
 						>ចំណាំ៖ បើចង់បង្កើតខូចទាំងស្រុងតម្រូវទូទាត់ទម្ងន់គ្រឿងរួចសិន
+						</v-alert>
+						<v-alert
+							v-if="item.manufacturingStageStatus !== 'BROKEN' && useMenu().checkKey('jewelry:broken-whole')"
+							color="error"
+							class="text-caption"
+							density="compact"
+							icon="mdi-alert-circle"
+						>ចំណាំ៖ ខូចទាំងស្រុងបានលុះត្រាគ្រឿងដើមខូច!
 						</v-alert>
 					</div>
 					<div>

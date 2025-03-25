@@ -1,5 +1,6 @@
 {
   "en": {
+    "updateInformationJewelry": "update jewelry info.",
     "averageLoss": "average loss",
     "returnToWork": "return to work",
     "reference": "reference",
@@ -498,6 +499,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "updateInformationJewelry": "កែប្រែពត៏មានគ្រឿង",
     "averageLoss": "បាត់ជាមធ្យម",
     "returnToWork": "ត្រលប់",
     "reference": "ពត៏មានយោង",
