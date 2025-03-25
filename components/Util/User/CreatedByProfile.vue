@@ -10,16 +10,18 @@ withDefaults(defineProps<{
 	date?: string,
 	format?: string,
 	size?: 'small' | 'medium' | 'large',
+	showTimeAgo?: boolean,
 }>(), {
 	width: 180,
 	size: 'medium',
-	format: 'DD/MM/YY hh:mm A'
+	format: 'DD/MM/YY hh:mm A',
+	showTimeAgo: false,
 })
 </script>
 
 <template>
 	<v-card
-		:width="width"
+		:width
 		class="d-flex flex-row justify-space-between align-center pa-2"
 		elevation="0"
 		border
@@ -46,6 +48,11 @@ withDefaults(defineProps<{
 				class="text-indigo"
 				v-if="date"
 			>{{ useDateFormat(date, format).value }}
+			</div>
+			<div
+				class=" text-capitalize"
+				v-if="date && showTimeAgo"
+			>{{ useTimeAgo(date).value }}
 			</div>
 		</v-sheet>
 	

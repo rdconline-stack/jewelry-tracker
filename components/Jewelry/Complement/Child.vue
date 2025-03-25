@@ -20,7 +20,7 @@ withDefaults(defineProps<{
 		class="pa-1 ga-2 d-flex flex-row bg-orange-lighten-5"
 	>
 		<div>
-			<UtilImage
+			<UtilPhotos
 				:width="imgWidth"
 				:height="imgHeight"
 				:src="item.avatarUrl"

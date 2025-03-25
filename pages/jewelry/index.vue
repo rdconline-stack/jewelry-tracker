@@ -5,14 +5,15 @@
 import type {GroupsAction} from "~/types/action";
 import {
 	JewelryFormAdd,
+	JewelryFormDelete,
 	JewelryFormFinish,
 	JewelryFormSeparateToComplement,
+	JewelryFormUpdateInformation,
 	JewelryGridView,
 	JewelryProgressAssembly,
 	JewelryTableFixType
 } from "#components";
 
-const accessKey = useMenu().checkKey('jewelry:deleted_table')
 
 const dialog = ref(false);
 
@@ -59,6 +60,8 @@ const updateView = (event: 'Grid' | 'Table') => {
 }
 const closeDialog = (event: any) => {
 	if (event) {
+		console.log(event)
+		filter.value.search = event.code
 		childRef.value.refresh();
 	}
 	selectedItem.value = null;
@@ -100,8 +103,8 @@ const actions = ref<GroupsAction<any>[]>([
 		title: $t('edit'),
 		icon: 'mdi-pencil-circle',
 		color: '',
-		show: (item: any) => !item.isLocked || !item.isManufacturing,
-		disable: (item: any) => false,
+		show: (item: any) => !item.isManufacturing,
+		disable: (item: any) => item.isLocked,
 		onClick: (item: any) => {
 			actionComponent.value = JewelryFormAdd;
 			actionComponentEventProp.value = {
@@ -110,6 +113,25 @@ const actions = ref<GroupsAction<any>[]>([
 				},
 				prop: {
 					edit: item
+				}
+			}
+			dialog.value = true
+		}
+	},
+	{
+		title: $t('updateInformationJewelry'),
+		icon: 'mdi-pencil-circle',
+		color: '',
+		show: (item: any) => item.productionStep != 'FINISHED',
+		disable: (item: any) => false,
+		onClick: (item: any) => {
+			actionComponent.value = JewelryFormUpdateInformation;
+			actionComponentEventProp.value = {
+				event: {
+					close: closeDialog
+				},
+				prop: {
+					item
 				}
 			}
 			dialog.value = true
@@ -137,11 +159,11 @@ const actions = ref<GroupsAction<any>[]>([
 	},
 	{
 		title: $t('separateToComplement'),
-		color: 'red',
+		color: 'orange',
 		icon: 'mdi-gesture-spread',
 		show: (item: any) => {
-			return item.productionStep != 'FINISHED'
-				&& (useMenu().checkKey('jewelry:broken-piece') || useMenu().checkKey('jewelry:broken-whole'))
+			return item.productionStep != 'FINISHED' && useMenu().checkKey('jewelry:can-create-separate')
+			
 		},
 		disable: (item: any) => false,
 		onClick: (item: any) => {
@@ -162,10 +184,10 @@ const actions = ref<GroupsAction<any>[]>([
 		color: 'orange',
 		icon: 'mdi-tag-check-outline',
 		show: (item: any) => {
-			return item.productionStep != 'FINISHED'
+			return item.productionStep != 'FINISHED' && item.initWeight
 		},
 		disable: (item: any) => {
-			return item.isLocked
+			return item.isLocked || item.updatedWeight == 0
 		},
 		onClick: (item: any) => {
 			actionComponent.value = JewelryFormFinish;
@@ -202,7 +224,28 @@ const actions = ref<GroupsAction<any>[]>([
 			}
 			dialog.value = true
 		}
-	}
+	},
+	{
+		title: $t('delete'),
+		color: 'red',
+		icon: 'mdi-delete-variant',
+		show: (item: any) => {
+			return item.productionStep != 'FINISHED' && useMenu().checkKey('jewelry:can-cancel')
+		},
+		disable: (item: any) => false,
+		onClick: (item: any) => {
+			actionComponent.value = JewelryFormDelete;
+			actionComponentEventProp.value = {
+				prop: {
+					item
+				},
+				event: {
+					close: closeDialog
+				}
+			}
+			dialog.value = true
+		}
+	},
 ])
 
 onMounted(() => {
@@ -244,14 +287,13 @@ onMounted(() => {
 					:text="$t('add')+ $t('jw') + $t('fix')"
 					@click="addJewelry"
 				></v-btn>
-				<dev-only>
-					<v-btn
-						v-if="accessKey"
-						color="red"
-						append-icon="mdi-delete-variant"
-					>តារាងគ្រឿងលុប
-					</v-btn>
-				</dev-only>
+				<v-btn
+					v-if="useMenu().checkKey('jewelry:deleted_table')"
+					color="red"
+					append-icon="mdi-delete-variant"
+					to="/jewelry/cancel"
+				>តារាងគ្រឿងលុប
+				</v-btn>
 			</v-btn-group>
 		</div>
 	</div>
