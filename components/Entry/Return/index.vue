@@ -133,7 +133,6 @@ onMounted(() => {
 					></v-chip>
 				</template>
 				<v-card-text class="d-flex flex-row pa-0">
-					
 					<div class="pa-1">
 						<EntryUtilDetailHistory
 							:height="700"
@@ -317,7 +316,10 @@ onMounted(() => {
 								/>
 							</div>
 						</div>
-						<div class="d-flex flex-row justify-space-between ">
+						<div
+							class="d-flex flex-row justify-space-between "
+							v-if="!isWeightShellUpdate"
+						>
 							<div class="font-weight-bold pt-3">
 								{{ $t('netWeight') }}៖
 							</div>
