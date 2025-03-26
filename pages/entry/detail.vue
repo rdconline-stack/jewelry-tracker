@@ -55,13 +55,14 @@ const headers = ref<Header[]>([
 		align: 'start',
 		key: 'complements',
 		sortable: false,
+		width: 'auto'
 	},
 	{
 		title: $t('jeweller'),
 		align: 'center',
 		key: 'jewellerIds',
 		sortable: false,
-		minWidth: '120'
+		width: 100
 	},
 	{
 		title: $t('photo'),
@@ -380,7 +381,7 @@ const routeToEntry = (number: string) => {
 			<div v-if="dateValue == 'duration'">
 				<UtilDateView
 					v-if="value"
-					format="DD/MM/YY hh:mm A"
+					format="DD/MM/YY hh:mm"
 					class="text-caption"
 					:show-time-ago="false"
 					:date="value"
@@ -396,16 +397,32 @@ const routeToEntry = (number: string) => {
 			</div>
 		</template>
 		<template #item.complements="{value}">
-			<div class="d-flex flex-column ga-1 ">
-				<v-chip
-					size="small"
-					label
-					color="error"
-					v-for="complement in value"
-				>
-					{{ complement }}
-				</v-chip>
-			</div>
+			<v-menu>
+				<template #activator="{props}">
+					<v-badge
+						:model-value="value.length > 0"
+						:content="value.length"
+					>
+						<v-btn
+							v-if="value.length > 0"
+							v-bind="props"
+							append-icon="mdi-key-star"
+							:text="$t('complement')"
+						/>
+					</v-badge>
+				</template>
+				<v-sheet class="bg-white d-flex flex-column ga-1 pa-2">
+					<v-chip
+						size="small"
+						label
+						class="text-caption"
+						color="error"
+						v-for="complement in value"
+					>
+						{{ complement }}
+					</v-chip>
+				</v-sheet>
+			</v-menu>
 		</template>
 		<template #item.jewellerIds={value,item}>
 			<v-card
@@ -414,7 +431,7 @@ const routeToEntry = (number: string) => {
 				variant="text"
 			>
 				<EntryJewellerUpdate
-					:width="170"
+					:width="160"
 					:entry-detail="item"
 				>
 					<div
@@ -473,9 +490,9 @@ const routeToEntry = (number: string) => {
 			/>
 		</template>
 		<template #item.entryInfo="{item}">
-			<div class="d-flex flex-column ga-2">
-				<div class="d-flex flex-row ga-2">
-					{{ $t('entryNumber') }}៖
+			<div class="d-flex flex-column ga-1">
+				<div class="d-flex flex-row ga-1">
+					<pre class="text-caption">{{ $t('entryNumber') }}៖</pre>
 					<v-hover #="{props, isHovering}">
 						<div
 							v-bind="props"
@@ -486,7 +503,8 @@ const routeToEntry = (number: string) => {
 						</div>
 					</v-hover>
 				</div>
-				<div>{{ $t('entryType') }}៖
+				<div class="d-flex flex-row align-center">
+					<!--					<pre class="text-caption">{{ $t('type') }}៖</pre>-->
 					<LogicEntryCategory
 						:id="item.entryCategoryId"
 						v-slot="{icon, title, color}"
@@ -505,7 +523,7 @@ const routeToEntry = (number: string) => {
 			<div class="d-flex justify-center">
 				<UtilNoteView
 					:note="value || ''"
-					:width="150"
+					:width="120"
 					:height="80"
 				/>
 			</div>

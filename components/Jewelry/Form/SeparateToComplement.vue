@@ -113,6 +113,7 @@ const validateBroken = computed(() => {
 							mandatory
 						>
 							<v-btn
+								:disabled="item.manufacturingStageStatus === 'BROKEN'"
 								color="purple-lighten-4"
 								value="piece"
 								append-icon="mdi-image-broken"
