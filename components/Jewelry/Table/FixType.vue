@@ -207,8 +207,8 @@ onMounted(() => {
 							</div>
 						</template>
 						<UtilJewelryInformation
-							:showReference
 							class="mt-1"
+							:showReference
 							:item
 							:width="330"
 							:show-material="true"
@@ -272,6 +272,18 @@ onMounted(() => {
 				</div>
 			</template>
 			<template #item.weight="{ item}">
+				<div
+					class="d-flex flex-column align-end justify-center"
+					v-if="item.manufacturingStageStatus === 'BROKEN'"
+				>
+					<v-chip
+						color="primary"
+						class="font-weight-bold text-error"
+					>{{ formatNum(item.updatedWeight, 'standard', 1) }}
+					
+					</v-chip>
+					<span class="pr-2">ខូច</span>
+				</div>
 				<v-chip
 					v-if="item.updatedWeight"
 					color="primary"
