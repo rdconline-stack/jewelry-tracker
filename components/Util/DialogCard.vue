@@ -19,6 +19,8 @@ withDefaults(defineProps<{
 		<v-card-title class="text-body-2 d-flex flex-row align-center ga-2">
 			<v-icon :icon="`mdi-${icon}`"/>
 			<h4>{{ title }}!</h4>
+			<v-spacer/>
+			<slot name="header"></slot>
 		</v-card-title>
 		<v-divider/>
 		<v-card-text class="pa-1">
@@ -27,7 +29,7 @@ withDefaults(defineProps<{
 		<v-divider/>
 		<v-card-actions>
 			<v-btn
-				text="close"
+				:text="$t('close')"
 				@click="emit('close')"
 			/>
 			<v-spacer/>

@@ -237,7 +237,7 @@ const iconReturn = (record: any) => {
 											<pre> {{ $t('complement') }}៖</pre>
 											<b
 												class="font-weight-bold text-indigo "
-											> + {{ formatNum(record.weightComplement + record.weightSpare) }}
+											> + {{ formatNum(record.weightComplement) }}
 											</b>
 										</v-sheet>
 									</div>
