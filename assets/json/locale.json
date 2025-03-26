@@ -1,5 +1,7 @@
 {
   "en": {
+    "wasAddedComplements": "was added complement",
+    "usable": "usable",
     "updateInformationJewelry": "update jewelry info.",
     "averageLoss": "average loss",
     "returnToWork": "return to work",
@@ -499,6 +501,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "wasAddedComplements": "បានបន្ថែមគ្រឿងខ្វះ",
+    "usable": "ប្រើប្រាស់បាន",
     "updateInformationJewelry": "កែប្រែពត៏មានគ្រឿង",
     "averageLoss": "បាត់ជាមធ្យម",
     "returnToWork": "ត្រលប់",
