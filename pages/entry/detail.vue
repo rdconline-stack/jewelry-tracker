@@ -400,10 +400,14 @@ const routeToEntry = (number: string) => {
 			<v-menu>
 				<template #activator="{props}">
 					<v-badge
+						color="error"
 						:model-value="value.length > 0"
-						:content="value.length"
+						:content="`x${value.length}`"
 					>
 						<v-btn
+							variant="tonal"
+							rounded
+							size="small"
 							v-if="value.length > 0"
 							v-bind="props"
 							append-icon="mdi-key-star"
@@ -413,6 +417,7 @@ const routeToEntry = (number: string) => {
 				</template>
 				<v-sheet class="bg-white d-flex flex-column ga-1 pa-2">
 					<v-chip
+						variant="flat"
 						size="small"
 						label
 						class="text-caption"
