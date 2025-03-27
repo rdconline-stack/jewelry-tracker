@@ -7,7 +7,8 @@ import {
 	JewelryComplementConfirmRemoveWax,
 	JewelryComplementMergeIntoEntry,
 	JewelryFormAdd,
-	JewelryFormDelete
+	JewelryFormDelete,
+	JewelryFormReturn
 } from "#components";
 
 const filter = ref<any>({
@@ -207,6 +208,19 @@ const closeDialog = (event: any) => {
 		btnRef.value.click()
 	}
 	dialog.value = false
+}
+
+const onReturn = (item: any) => {
+	componentPickable.value = JewelryFormReturn
+	eventAndProp.value = {
+		event: {
+			close: closeDialog
+		},
+		prop: {
+			item
+		}
+	}
+	dialog.value = true
 }
 
 onMounted(() => {
@@ -416,51 +430,43 @@ onMounted(() => {
 				/>
 			</template>
 			<template #item.action="{item}">
-				<v-icon
-					v-if="item.isLocked"
-					icon="mdi-lock-alert-outline"
-					color="error"
-				/>
-				<v-chip
-					variant="elevated"
-					color="error"
-					size="small"
-					v-if="item.isDeleted"
-					:text="$t('deleted')"
-					append-icon="mdi-delete-variant"
-				></v-chip>
-				<v-menu location="left">
-					<template #activator="{props}">
-						<v-btn
-							size="small"
-							:disabled="item.isLocked"
-							variant="text"
-							icon="mdi-dots-vertical-circle-outline"
-							v-bind="props"
-						></v-btn>
-					</template>
-					<v-list
-						density="compact"
-						class="pa-0 text-body-2"
+				<div class="d-flex flex-row align-center justify-end">
+					<v-icon
+						v-if="item.isLocked"
+						icon="mdi-lock-alert-outline"
+						color="warning"
+					/>
+					<div
+						class="text-error"
+						v-if="item.isDeleted && !useMenu().checkKey('jewelry:restore-work')"
+					>{{ $t('deleted') }}
+					</div>
+					<v-btn
+						v-if="
+							item.isDeleted
+								&& useMenu().checkKey('jewelry:restore-work')
+								&& item.manufacturingStageStatus !== 'MERGED'
+								&& item.manufacturingStageStatus !== 'BROKEN'
+						"
+						rounded
+						variant="flat"
+						color="indigo"
+						:text="$t('return')"
+						append-icon="mdi-restore"
+						@click="onReturn(item)"
+					></v-btn>
+					<v-btn
+						v-if="useMenu().checkKey('jewelry:can-cancel') && !item.isDeleted && !item.isLocked"
+						append-icon="mdi-delete-circle-outline"
+						color="error"
+						@click="onDelete(item)"
+						class="border-b"
+						rounded
+						variant="tonal"
 					>
-						<v-list-item
-							v-if="useMenu().checkKey('jewelry:can-cancel')"
-							:disabled="item.isDeleted"
-							base-color="error"
-							@click="onDelete(item)"
-							class="border-b"
-							append-icon="mdi-delete"
-						>{{ $t('delete') }}
-						</v-list-item>
-						<v-list-item
-							disabled
-							base-color="indigo"
-							@click="onEdit(item)"
-							append-icon="mdi-pencil"
-						>{{ $t('edit') }}
-						</v-list-item>
-					</v-list>
-				</v-menu>
+						{{ $t('delete') }}
+					</v-btn>
+				</div>
 			</template>
 			<template #bottom>
 				<v-divider/>
