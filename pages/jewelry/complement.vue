@@ -438,7 +438,7 @@ onMounted(() => {
 					/>
 					<div
 						class="text-error"
-						v-if="item.isDeleted && !useMenu().checkKey('jewelry:restore-work')"
+						v-if="item.isDeleted && !useMenu().checkKey('jewelry:restore-work')  && item.manufacturingStageStatus !== 'MERGED'"
 					>{{ $t('deleted') }}
 					</div>
 					<v-btn
