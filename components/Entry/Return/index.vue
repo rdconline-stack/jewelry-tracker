@@ -59,7 +59,7 @@ const onSubmit = async () => {
 	}
 }
 const checkWarning = computed(() => {
-	const percent = submitData.value.weightUpdate / (props.item.weightJeweller + (props.item.weightAddedStone || 0))
+	const percent = submitData.value.weightUpdate / (props.item.weightJeweller + (props.item.weightAddedStone || 0) + props.item.weightSpare)
 	return percent > 1.1 || percent < 0.9;
 });
 const changes = computed(() => {

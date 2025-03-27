@@ -235,6 +235,8 @@ const detail = (item: any) => {
 				v-if="item[viewDateType+'ByProfile']"
 				:item="item[viewDateType+'ByProfile']"
 				:date="item[viewDateType+'At']"
+				:width="210"
+				:show-time-ago="true"
 			/>
 		</template>
 		<template #header.updatedAt>
@@ -272,6 +274,8 @@ const detail = (item: any) => {
 			<UtilUserCreatedByProfile
 				v-if="value"
 				:item="value"
+				:show-time-ago="true"
+			
 			/>
 		</template>
 		<template #header.stage="{column}">

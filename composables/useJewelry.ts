@@ -29,7 +29,7 @@ export const useJewelry = () => {
                 title: 'statusBroken',
                 icon: 'mdi-drag-variant',
                 value: 'BROKEN',
-                color: 'orange-darken-2'
+                color: 'red'
             },
             {
                 title: 'statusCanceled',
