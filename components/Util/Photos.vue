@@ -52,7 +52,9 @@ const srcArray = computed(() => {
 			</v-card>
 		</template>
 		<template #default>
-			<v-card width="900">
+			<v-card
+				min-width="1000"
+			>
 				<v-carousel>
 					<template v-for="src in srcArray">
 						<v-carousel-item
