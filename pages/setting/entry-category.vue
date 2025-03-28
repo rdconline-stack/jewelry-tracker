@@ -10,7 +10,7 @@ const {
 
 const categories = computed(() => {
 	let lists: any = [];
-	if (status.value == 'success') {
+	if (status.value == 'success' && data.value) {
 		lists = data.value.value
 	}
 	return lists;
@@ -25,6 +25,7 @@ const columns = [
 	{title: `📸 ${$t('photoRequired')}`, key: 'isPhotoRequired'},
 	{title: `⚖️ ${$t('isAudit')}`, key: 'isAudit'},
 	{title: `🪜 ${$t('sortOrder')}`, key: 'sortOrder'},
+	{title: `${$t('strictReturnWeight')}`, key: 'strictReturnWeight'},
 	{title: `🖨️ ${$t('print')}`, key: 'isPrint'},
 	{title: `💬 ${$t('telegram')}`, key: 'telegramChatId'},
 	{title: `💬 ${$t('message_thread')}`, key: 'telegramMessageThreadId'},
@@ -59,11 +60,13 @@ const onSave = async () => {
 		telegramChatId: editingData.value.telegramChatId,
 		telegramMessageThreadId: editingData.value.telegramMessageThreadId,
 		color: editingData.value.color,
-		icon: editingData.value.icon
+		icon: editingData.value.icon,
+		strictReturnWeight: editingData.value.strictReturnWeight,
+		isPrint: editingData.value.isPrint
 	});
 	loading.value = false;
 	if (res) {
-		refresh()
+		await refresh()
 		editDialog.value = false;
 	}
 }
@@ -100,13 +103,17 @@ watch(editingData, value => {
 					{{ item.isMaterialStrict ? '$success' : '$error' }}
 				</v-icon>
 			</template>
-			<template #item.strictTolerant="{item}">
-				+/-{{ item.strictTolerant }}%
+			<template #item.strictTolerant="{value}">
+				<span v-if="value">+/- <b>{{ value }}%</b></span>
 			</template>
-			<template #item.isPhotoRequired="{item}">
-				<v-icon :color="item.isPhotoRequired ? 'success' : 'error'">
-					{{ item.isPhotoRequired ? '$success' : '$error' }}
-				</v-icon>
+			<template #item.strictReturnWeight="{value}">
+				<span v-if="value"><b>{{ value }}</b></span>
+			</template>
+			<template #item.isPhotoRequired="{value}">
+				<SettingCheck :value/>
+			</template>
+			<template #item.isPrint="{value}">
+				<SettingCheck :value/>
 			</template>
 			<template #item.isAudit="{item}">
 				<v-icon :color="item.isAudit ? 'success' : 'error'">
@@ -115,7 +122,7 @@ watch(editingData, value => {
 			</template>
 			<template #item.action="{item}">
 				<v-btn
-					:prepend-icon="'$edit'"
+					icon="$edit"
 					variant="text"
 					@click="() => onUpsert(item)"
 				></v-btn>
@@ -131,19 +138,27 @@ watch(editingData, value => {
 		></v-fab>
 		<v-dialog
 			v-model="editDialog"
-			width="500"
+			width="auto"
+			persistent
 		>
-			<v-card>
-				<v-card-title>{{ $t('entryCategory') }}</v-card-title>
-				<v-form class="px-5">
+			<UtilDialogCard
+				@close="editDialog = false"
+				:title="editingData.id ?  $t('entryCategory') : $t('createEntryCategory')"
+				:icon="editingData.id ?  'pencil' : 'plus'"
+			>
+				<v-form class="pa-2">
 					<v-text-field
 						:label="$t('title')"
 						v-model="editingData.title"
+						:rules="[
+							(value: any) => !!value || $t('needToFill')
+						]"
 					>
 						<template #append>
 							<v-select
+								width="100"
 								:items="icons"
-								label="icon"
+								label="Icon"
 								hide-details
 								v-model="editingData.icon"
 							>
@@ -163,65 +178,11 @@ watch(editingData, value => {
 							</v-select>
 						</template>
 					</v-text-field>
-					
-					<div class="d-flex justify-space-between">
-						<v-checkbox
-							:label="$t('materialStrict')"
-							v-model="editingData.isMaterialStrict"
-						></v-checkbox>
-						<v-checkbox
-							:label="$t('isAudit')"
-							v-model="editingData.isAudit"
-						></v-checkbox>
-						<v-checkbox
-							:label="$t('photoRequired')"
-							v-model="editingData.isPhotoRequired"
-						></v-checkbox>
-					</div>
-					<div class="d-flex justify-space-between">
-						<v-sheet width="150">
-							<v-text-field
-								:label="$t('strictTolerant')"
-								type="number"
-								v-model="editingData.strictTolerant"
-							></v-text-field>
-						</v-sheet>
-						<v-sheet width="190">
-							<v-select
-								:items="stages"
-								:label="$t('stage')"
-								type="number"
-								v-model="editingData.stage"
-							></v-select>
-						</v-sheet>
-						<v-sheet width="100">
-							<v-text-field
-								:label="$t('sortOrder')"
-								type="number"
-								v-model="editingData.sortOrder"
-							></v-text-field>
-						</v-sheet>
-					</div>
-					<div class="d-flex justify-space-between">
-						<v-sheet width="200">
-							<v-text-field
-								label="telegram chat id"
-								type="number"
-								v-model="editingData.telegramChatId"
-							></v-text-field>
-						</v-sheet>
-						<v-sheet width="200">
-							<v-text-field
-								label="thread id"
-								type="number"
-								v-model="editingData.telegramMessageThreadId"
-							></v-text-field>
-						</v-sheet>
-					</div>
+					<h4 class="pb-2 pl-2">ពណ័សម្គាល់</h4>
 					<v-slide-group
 						mandatory
 						v-model="toggleColor"
-						@update:model-value="args => {
+						@update:model-value="(args:any) => {
                         if(args > 0) {
                             editingData.color = (colors || [])[args - 1];
                         }else{
@@ -279,14 +240,103 @@ watch(editingData, value => {
 							</v-badge>
 						</v-slide-group-item>
 					</v-slide-group>
+					
+					<h4 class="pa-2">កំណត់លើការប្រើប្រាស់</h4>
+					<v-sheet
+						class="pa-2 pt-0 border d-flex flex-column ga-3"
+						rounded
+					>
+						<div class="d-flex flex-row justify-space-evenly">
+							<v-checkbox
+								:label="$t('materialStrict')"
+								v-model="editingData.isMaterialStrict"
+								hide-details
+							></v-checkbox>
+							<v-checkbox
+								:label="$t('isAudit')"
+								v-model="editingData.isAudit"
+								hide-details
+							></v-checkbox>
+							<v-checkbox
+								:label="$t('photoRequired')"
+								v-model="editingData.isPhotoRequired"
+								hide-details
+							></v-checkbox>
+							<v-checkbox
+								:label="$t('print')"
+								v-model="editingData.isPrint"
+								hide-details
+							></v-checkbox>
+						</div>
+						<div class="d-flex flex-column ga-4 pb-2 text-body-2">
+							<v-sheet class="d-flex flex-row justify-space-between align-center">
+								<pre>{{ $t('sortOrder') }}</pre>
+								<div>
+									<v-text-field
+										width="150"
+										:label="$t('sortOrder')"
+										type="number"
+										hide-details
+										v-model="editingData.sortOrder"
+									></v-text-field>
+								</div>
+							</v-sheet>
+							<v-sheet class="d-flex flex-row justify-space-between align-center">
+								<pre>{{ $t('strictTolerant') }}</pre>
+								<div>
+									<v-text-field
+										width="150"
+										type="number"
+										hide-details
+										v-model="editingData.strictTolerant"
+									></v-text-field>
+								</div>
+							</v-sheet>
+							<v-sheet class="d-flex flex-row justify-space-between align-center">
+								<pre>{{ $t('stage') }}</pre>
+								<div>
+									<v-select
+										width="150"
+										:items="stages"
+										type="number"
+										hide-details
+										v-model="editingData.stage"
+									></v-select>
+								</div>
+							</v-sheet>
+							<v-sheet class="d-flex flex-row justify-space-between align-center">
+								<pre>{{ $t('strictReturnWeight') }}</pre>
+								<div>
+									<v-text-field
+										width="150"
+										type="number"
+										hide-details
+										v-model="editingData.strictReturnWeight"
+									></v-text-field>
+								</div>
+							</v-sheet>
+						
+						</div>
+					</v-sheet>
+					<h4 class="pa-2">Telegram Configuration:</h4>
+					<div class="d-flex justify-space-between ga-2">
+						<v-text-field
+							width="200"
+							label="Telegram Chat Id"
+							type="number"
+							hide-details
+							v-model="editingData.telegramChatId"
+						></v-text-field>
+						<v-text-field
+							label="Thread Id"
+							type="number"
+							hide-details
+							v-model="editingData.telegramMessageThreadId"
+						></v-text-field>
+					</div>
+				
 				</v-form>
-				<v-card-actions>
-					<v-btn
-						color="secondary"
-						@click="editDialog = false"
-					>{{ $t('cancel') }}
-					</v-btn>
-					<v-spacer></v-spacer>
+				<template #submit>
 					<v-btn
 						variant="flat"
 						prepend-icon="mdi-floppy"
@@ -295,8 +345,8 @@ watch(editingData, value => {
 					>
 						{{ $t('save') }}
 					</v-btn>
-				</v-card-actions>
-			</v-card>
+				</template>
+			</UtilDialogCard>
 		</v-dialog>
 	</v-sheet>
 </template>

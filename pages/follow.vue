@@ -3,7 +3,7 @@
 	lang="ts"
 >
 
-import {JewelryUnfinishedChart, JewelryUnfinishedTable} from "#components";
+import {JewelryUnfinishedChart, JewelryUnfinishedTable, UtilCustomerPickable} from "#components";
 
 const onlyMe = ref(false);
 
@@ -12,6 +12,8 @@ const statusMap = useState<any>('CurrentStatusStage', () => {
 	return {}
 });
 
+
+const customerName = ref()
 const filter = ref({
 	jwCategory: [],
 	isComplement: false,
@@ -33,9 +35,10 @@ const {
 } = await useLazyAsyncData('unfinishedJw', () => useJewelry().unfinished({onlyMe: onlyMe.value}));
 
 const statusAvailable = ref<any[]>([]);
-
+const summary = ref<any>()
 const itemsComputed = computed(() => {
 	let items = data.value.records;
+	summary.value = data.value.summary;
 	if (items && items.length > 0) {
 		statusAvailable.value = [...new Set(items.map((item: any) => item.stageStatus))]
 	}
@@ -95,6 +98,31 @@ const updateData = () => {
 			items: itemsComputed.value
 		}
 	}
+}
+const dialog = ref(false);
+const componentPickable = shallowRef()
+const propAndEventPickable = shallowRef({
+	event: {},
+	prop: {}
+})
+const onPickCustomer = () => {
+	componentPickable.value = UtilCustomerPickable
+	propAndEventPickable.value = {
+		event: {
+			close: (event: any) => {
+				if (event) {
+					filter.value.customerId = event.id
+					customerName.value = event.name
+				}
+				dialog.value = false;
+			}
+		},
+		prop: {
+			group: filter.value.groupId,
+			customerFilter: summary.value.customerIds
+		}
+	}
+	dialog.value = true;
 }
 
 
@@ -169,14 +197,6 @@ const printable = computed(() => {
 			v-model="filter.isManufacturing"
 			@update:model-value="updateData"
 		></v-checkbox>
-		<!--		<v-checkbox-->
-		<!--			color="indigo"-->
-		<!--			:label="$t('myEntry')"-->
-		<!--			hide-details-->
-		<!--			class="font-weight-bold"-->
-		<!--			v-model="onlyMe"-->
-		<!--			@update:model-value="refresh"-->
-		<!--		></v-checkbox>-->
 		<v-checkbox
 			color="error"
 			:label="$t('complement')"
@@ -195,45 +215,6 @@ const printable = computed(() => {
 				v-model:value="filter.jwCategory"
 			/>
 		</v-responsive>
-		<!--		<v-responsive-->
-		<!--			inline-->
-		<!--			min-width="200"-->
-		<!--			class="py-3"-->
-		<!--		>-->
-		<!--			<LogicUser-->
-		<!--				:user-ids="(data?.summary?.createdBys || [])"-->
-		<!--				#default="{ filteredUsers }"-->
-		<!--			>-->
-		<!--				<v-select-->
-		<!--					:label="$t('createdBy')"-->
-		<!--					:items="filteredUsers"-->
-		<!--					item-value="id"-->
-		<!--					hide-details-->
-		<!--					hide-selected-->
-		<!--					clearable-->
-		<!--					prepend-inner-icon="mdi-account"-->
-		<!--					chips-->
-		<!--					v-model="filter.createdBy"-->
-		<!--					@update:model-value="updateData"-->
-		<!--				>-->
-		<!--					<template #chip="{ props, item }">-->
-		<!--						<v-chip-->
-		<!--							class="font-weight-bold"-->
-		<!--							v-bind="props"-->
-		<!--						>-->
-		<!--							{{ item.raw.fullName }}-->
-		<!--						</v-chip>-->
-		<!--					</template>-->
-		<!--					<template #item="{ props, item }">-->
-		<!--						<v-list-item v-bind="props">-->
-		<!--							<template #title>-->
-		<!--								{{ item.raw.fullName }}-->
-		<!--							</template>-->
-		<!--						</v-list-item>-->
-		<!--					</template>-->
-		<!--				</v-select>-->
-		<!--			</LogicUser>-->
-		<!--		</v-responsive>-->
 		<v-responsive
 			inline
 			min-width="230"
@@ -314,45 +295,65 @@ const printable = computed(() => {
 				clearable
 				v-model="filter.groupId"
 				@update:model-value="updateData"
+				@click:clear="()=> {
+					customerName = null
+					filter.groupId = null
+					filter.customerId = null
+					refresh()
+				}"
 			/>
 		</v-responsive>
 		<v-responsive
-			max-width="250"
-			class="py-3"
+			min-width="220"
+			class="py-3 cursor-pointer"
+			@click="onPickCustomer"
 		>
-			<v-select
-				:label="$t('customer')"
-				:items="(data?.summary?.customerIds || [])"
+			<v-text-field
+				readonly
+				class="cursor-pointer"
+				:disabled="!customerName"
 				hide-details
+				:model-value="customerName"
+				:label="$t('customer')"
 				clearable
-				prepend-inner-icon="mdi-card-account-details"
-				v-model="filter.customerId"
-				@update:model-value="updateData"
-			>
-				<template #selection="{ item }">
-					<LogicCustomer
-						:id="item.value"
-						#default="{ customerName }"
-					>
-						
-						<div>{{ customerName }}</div>
-					</LogicCustomer>
-				</template>
-				<template #item="{ props, item }">
-					<LogicCustomer
-						:id="item.value"
-						#default="{ customerName }"
-					>
-						
-						<v-list-item
-							v-bind="props"
-							:title="customerName"
-						>
-						
-						</v-list-item>
-					</LogicCustomer>
-				</template>
-			</v-select>
+				@click:clear="()=> {
+					customerName = null;
+					filter.customerId = null
+				}"
+			></v-text-field>
+			<!--			<v-select-->
+			
+			<!--				:items="(data?.summary?.customerIds || [])"-->
+			<!--				hide-details-->
+			<!--				clearable-->
+			<!--				prepend-inner-icon="mdi-card-account-details"-->
+			<!--				v-model="filter.customerId"-->
+			<!--				@update:model-value="updateData"-->
+			<!--			>-->
+			<!--				<template #selection="{ item }">-->
+			<!--					<LogicCustomer-->
+			<!--						:id="item.value"-->
+			<!--						#default="{ customerName }"-->
+			<!--					>-->
+			<!--						-->
+			<!--						<div>{{ customerName }}</div>-->
+			<!--					</LogicCustomer>-->
+			<!--				</template>-->
+			<!--				<template #item="{ props, item }">-->
+			<!--					<LogicCustomer-->
+			<!--						:id="item.value"-->
+			<!--						#default="{ customerName, group }"-->
+			<!--					>-->
+			<!--						<v-list-item-->
+			<!--							v-bind="props"-->
+			<!--							:title="customerName"-->
+			<!--							:subtitle="group"-->
+			<!--						>-->
+			<!--						-->
+			<!--						</v-list-item>-->
+			<!--					</LogicCustomer>-->
+			<!--				</template>-->
+			<!--			</v-select>-->
 		</v-responsive>
 		<v-responsive
 			max-width="220"
@@ -370,9 +371,7 @@ const printable = computed(() => {
 		<v-btn
 			variant="tonal"
 			color="error"
-			rounded
-			text="refresh"
-			append-icon="mdi-restart"
+			icon="mdi-restart"
 			@click="refresh"
 		/>
 		<v-dialog
@@ -424,7 +423,17 @@ const printable = computed(() => {
 			v-bind="propAndEvent.prop"
 		/>
 	</div>
-
+	<v-dialog
+		v-model="dialog"
+		persistent
+		width="auto"
+	>
+		<component
+			:is="componentPickable"
+			v-bind="propAndEventPickable.prop"
+			v-on="propAndEventPickable.event"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped></style>
