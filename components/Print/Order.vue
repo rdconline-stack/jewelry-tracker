@@ -32,14 +32,13 @@ const sampleData = ref<any>({
 	photos: ['https://i.pinimg.com/736x/c2/6b/f3/c26bf3ee1cf5ba00f44de074c3ff30eb.jpg', 'https://i.pinimg.com/736x/47/39/50/473950a994ac1d7686ce09ac2c1c926e.jpg', 'https://i.pinimg.com/736x/52/c2/48/52c248543802e460422c2f68395a64be.jpg']
 });
 const categories = await useEntryCategory().list();
-
+const categoriesUsage = computed(() => categories.value && categories.value.length > 0 ? categories.value.filter((category: any) => category.isPrint) : []);
 const {data: detail, status} = useAsyncData(`getBy${prop.item.id}`, async () =>
 	await useJewelry().getDetailById({
 		jewelry_id: prop.item.id,
 		code: prop.item.jewelryCode,
 	})
 )
-console.log(detail)
 const print = () => {
 	printElement('paperOrder')
 }
@@ -246,7 +245,7 @@ const print = () => {
 							<th>កំំទេច</th>
 							<th>បាត់</th>
 						</tr>
-						<template v-for="category in categories">
+						<template v-for="category in categoriesUsage">
 							<tr v-if="category.sortOrder < 6">
 								<td
 									width="30%"

@@ -1,5 +1,7 @@
 {
   "en": {
+    "createEntryCategory": "create new entry category",
+    "strictReturnWeight": "strict return weight",
     "wasAddedComplements": "was added complement",
     "usable": "usable",
     "updateInformationJewelry": "update jewelry info.",
@@ -501,6 +503,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "createEntryCategory": "បង្កើតប្រភេទបញ្ជីថ្មី",
+    "strictReturnWeight": "តឹងរឹងលើការទទួលទម្ងន់",
     "wasAddedComplements": "បានបន្ថែមគ្រឿងខ្វះ",
     "usable": "ប្រើប្រាស់បាន",
     "updateInformationJewelry": "កែប្រែពត៏មានគ្រឿង",
