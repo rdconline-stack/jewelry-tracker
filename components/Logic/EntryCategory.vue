@@ -53,6 +53,18 @@ const isPhotoRequired = computed(() => {
 	}
 	return false;
 })
+const isPrint = computed(() => {
+	if (entryCategoryMap.value && prop.id) {
+		return entryCategoryMap.value[prop.id]?.isPrint;
+	}
+	return false;
+})
+const strictReturnWeight = computed(() => {
+	if (entryCategoryMap.value && prop.id) {
+		return entryCategoryMap.value[prop.id]?.strictReturnWeight;
+	}
+	return false;
+})
 </script>
 <template>
 	<slot
@@ -63,6 +75,8 @@ const isPhotoRequired = computed(() => {
 		:color="colorComputed"
 		:isWeightShellUpdate="isWeightShellUpdateComputed"
 		:isPhotoRequired="isPhotoRequired"
+		:isPrint="isPrint"
+		:strictReturnWeight="strictReturnWeight"
 	/>
 </template>
 
