@@ -113,6 +113,7 @@ const onPickCustomer = () => {
 				if (event) {
 					filter.value.customerId = event.id
 					customerName.value = event.name
+					refresh()
 				}
 				dialog.value = false;
 			}
@@ -319,6 +320,7 @@ const printable = computed(() => {
 				@click:clear="()=> {
 					customerName = null;
 					filter.customerId = null
+					refresh()
 				}"
 			></v-text-field>
 			<!--			<v-select-->
