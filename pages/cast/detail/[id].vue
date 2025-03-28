@@ -392,7 +392,7 @@ onMounted(async () => {
 		<template #item.photoUrls="{value, item}">
 			<div class="d-flex justify-center">
 				<UtilPhotos
-					:src="`${item.samplePhotos}${value ? ';'+ value: '' }`"
+					:src="`${item.samplePhotos.join(';')}${value ? ';'+ value: '' }`"
 					:width="120"
 					:height="80"
 				/>
