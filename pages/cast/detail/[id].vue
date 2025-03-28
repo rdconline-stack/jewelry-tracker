@@ -322,9 +322,7 @@ onMounted(async () => {
 			/>
 		</template>
 		<template #loading>
-			<v-skeleton-loader
-				type="list-item-three-line"
-			/>
+			<UtilLoading/>
 		</template>
 		<template #item.index="{index}">
 			<b>{{ index + 1 }}.</b>
@@ -391,12 +389,11 @@ onMounted(async () => {
 		<template #item.weightResult="{value}">
 			<strong class="text-indigo-darken-4">{{ value }}</strong>
 		</template>
-		<template #item.photoUrls="{value}">
+		<template #item.photoUrls="{value, item}">
 			<div class="d-flex justify-center">
 				<UtilPhotos
-					v-if="value"
-					:src="value"
-					:width="80"
+					:src="`${item.samplePhotos}${value ? ';'+ value: '' }`"
+					:width="120"
 					:height="80"
 				/>
 			</div>
