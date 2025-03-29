@@ -26,6 +26,12 @@ export const useJewelry = () => {
                 color: 'success'
             },
             {
+                title: 'statusCut',
+                icon: 'mdi-content-cut',
+                value: 'CUT',
+                color: 'purple'
+            },
+            {
                 title: 'statusBroken',
                 icon: 'mdi-drag-variant',
                 value: 'BROKEN',

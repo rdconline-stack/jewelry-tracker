@@ -51,6 +51,7 @@ const print = () => {
 		@close="emit('close')"
 	>
 		<template #default>
+			<div>{{ item }}</div>
 			<v-sheet
 				v-if="status == 'pending'"
 				class="border-dashed border-indigo pa-1 overflow-y-auto"
