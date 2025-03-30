@@ -10,7 +10,6 @@ const items = computed(() => {
 	let lists: any[] = [];
 	if (data.value) {
 		lists = data.value.value;
-		console.log(lists);
 	}
 	return lists
 })

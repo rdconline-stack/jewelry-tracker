@@ -3,21 +3,28 @@
 	lang="ts"
 >
 
-import {JewelryUnfinishedChart, JewelryUnfinishedTable} from "#components";
+import {JewelryUnfinishedChart, JewelryUnfinishedTable, UtilCustomerPickable} from "#components";
 
 const onlyMe = ref(false);
 
 const stageMap = useState<any>('StageJewelryMap');
+const statusMap = useState<any>('CurrentStatusStage', () => {
+	return {}
+});
 
+
+const customerName = ref()
 const filter = ref({
-	jwCategory: null,
+	jwCategory: [],
 	isComplement: false,
 	isBroken: false,
 	createdBy: null,
 	stages: [],
+	status: null,
 	groupId: null,
 	customerId: null,
 	search: null,
+	isManufacturing: true,
 })
 
 
@@ -27,11 +34,26 @@ const {
 	refresh
 } = await useLazyAsyncData('unfinishedJw', () => useJewelry().unfinished({onlyMe: onlyMe.value}));
 
+const statusAvailable = ref<any[]>([]);
+const summary = ref<any>()
 const itemsComputed = computed(() => {
 	let items = data.value.records;
+	summary.value = data.value.summary;
+	if (items && items.length > 0) {
+		statusAvailable.value = [...new Set(items.map((item: any) => item.stageStatus))]
+	}
 	if (status.value === 'success') {
-		if (filter.value.jwCategory) {
+		if (filter.value.status) {
+			items = items.filter((item: any) => item.stageStatus === filter.value.status)
+		}
+		if (filter.value.jwCategory && filter.value.jwCategory.length > 0) {
 			items = items.filter((item: any) => filter.value.jwCategory.includes(item.categoryId));
+		}
+		if (filter.value.isManufacturing == true) {
+			items = items.filter((item: any) => item.isManufacturing == true);
+		}
+		if (filter.value.isManufacturing == false) {
+			items = items.filter((item: any) => item.isManufacturing == false);
 		}
 		if (filter.value.isComplement == true) {
 			items = items.filter((item: any) => item.complements.length > 0)
@@ -76,6 +98,32 @@ const updateData = () => {
 			items: itemsComputed.value
 		}
 	}
+}
+const dialog = ref(false);
+const componentPickable = shallowRef()
+const propAndEventPickable = shallowRef({
+	event: {},
+	prop: {}
+})
+const onPickCustomer = () => {
+	componentPickable.value = UtilCustomerPickable
+	propAndEventPickable.value = {
+		event: {
+			close: (event: any) => {
+				if (event) {
+					filter.value.customerId = event.id
+					customerName.value = event.name
+					refresh()
+				}
+				dialog.value = false;
+			}
+		},
+		prop: {
+			group: filter.value.groupId,
+			customerFilter: summary.value.customerIds
+		}
+	}
+	dialog.value = true;
 }
 
 
@@ -143,12 +191,12 @@ const printable = computed(() => {
 	
 	<div class="d-flex flex-row justify-start align-center ga-2 px-3">
 		<v-checkbox
-			color="indigo"
-			:label="$t('myEntry')"
+			color="success"
+			:label="$t('គ្រឿងផលិត')"
 			hide-details
 			class="font-weight-bold"
-			v-model="onlyMe"
-			@update:model-value="refresh"
+			v-model="filter.isManufacturing"
+			@update:model-value="updateData"
 		></v-checkbox>
 		<v-checkbox
 			color="error"
@@ -167,45 +215,6 @@ const printable = computed(() => {
 				:multi="true"
 				v-model:value="filter.jwCategory"
 			/>
-		</v-responsive>
-		<v-responsive
-			inline
-			min-width="200"
-			class="py-3"
-		>
-			<LogicUser
-				:user-ids="(data?.summary?.createdBys || [])"
-				#default="{ filteredUsers }"
-			>
-				<v-select
-					:label="$t('createdBy')"
-					:items="filteredUsers"
-					item-value="id"
-					hide-details
-					hide-selected
-					clearable
-					prepend-inner-icon="mdi-account"
-					chips
-					v-model="filter.createdBy"
-					@update:model-value="updateData"
-				>
-					<template #chip="{ props, item }">
-						<v-chip
-							class="font-weight-bold"
-							v-bind="props"
-						>
-							{{ item.raw.fullName }}
-						</v-chip>
-					</template>
-					<template #item="{ props, item }">
-						<v-list-item v-bind="props">
-							<template #title>
-								{{ item.raw.fullName }}
-							</template>
-						</v-list-item>
-					</template>
-				</v-select>
-			</LogicUser>
 		</v-responsive>
 		<v-responsive
 			inline
@@ -243,6 +252,40 @@ const printable = computed(() => {
 			</v-select>
 		</v-responsive>
 		<v-responsive
+			inline
+			min-width="170"
+			class="py-3"
+		>
+			<v-select
+				:label="$t('status')"
+				:items="statusAvailable"
+				hide-details
+				clearable
+				chips
+				v-model="filter.status"
+				@update:model-value="updateData"
+			>
+				<template #chip="{ props, item }">
+					<v-chip
+						class="font-weight-bold"
+						v-bind="props"
+						:color="statusMap[item.value].color"
+						:text="$t(statusMap[item.value].title)"
+						:append-icon="statusMap[item.value].icon"
+					>
+					</v-chip>
+				</template>
+				<template #item="{ props, item }">
+					<v-list-item
+						v-bind="props"
+						:base-color="statusMap[item.value].color"
+						:append-icon="statusMap[item.value].icon"
+						:title="$t(statusMap[item.value].title)"
+					></v-list-item>
+				</template>
+			</v-select>
+		</v-responsive>
+		<v-responsive
 			max-width="230"
 			class="py-3"
 		>
@@ -253,45 +296,66 @@ const printable = computed(() => {
 				clearable
 				v-model="filter.groupId"
 				@update:model-value="updateData"
+				@click:clear="()=> {
+					customerName = null
+					filter.groupId = null
+					filter.customerId = null
+					refresh()
+				}"
 			/>
 		</v-responsive>
 		<v-responsive
-			max-width="250"
-			class="py-3"
+			min-width="220"
+			class="py-3 cursor-pointer"
+			@click="onPickCustomer"
 		>
-			<v-select
-				:label="$t('customer')"
-				:items="(data?.summary?.customerIds || [])"
+			<v-text-field
+				readonly
+				class="cursor-pointer"
+				:disabled="!customerName"
 				hide-details
+				:model-value="customerName"
+				:label="$t('customer')"
 				clearable
-				prepend-inner-icon="mdi-card-account-details"
-				v-model="filter.customerId"
-				@update:model-value="updateData"
-			>
-				<template #selection="{ item }">
-					<LogicCustomer
-						:id="item.value"
-						#default="{ customerName }"
-					>
-						
-						<div>{{ customerName }}</div>
-					</LogicCustomer>
-				</template>
-				<template #item="{ props, item }">
-					<LogicCustomer
-						:id="item.value"
-						#default="{ customerName }"
-					>
-						
-						<v-list-item
-							v-bind="props"
-							:title="customerName"
-						>
-						
-						</v-list-item>
-					</LogicCustomer>
-				</template>
-			</v-select>
+				@click:clear="()=> {
+					customerName = null;
+					filter.customerId = null
+					refresh()
+				}"
+			></v-text-field>
+			<!--			<v-select-->
+			
+			<!--				:items="(data?.summary?.customerIds || [])"-->
+			<!--				hide-details-->
+			<!--				clearable-->
+			<!--				prepend-inner-icon="mdi-card-account-details"-->
+			<!--				v-model="filter.customerId"-->
+			<!--				@update:model-value="updateData"-->
+			<!--			>-->
+			<!--				<template #selection="{ item }">-->
+			<!--					<LogicCustomer-->
+			<!--						:id="item.value"-->
+			<!--						#default="{ customerName }"-->
+			<!--					>-->
+			<!--						-->
+			<!--						<div>{{ customerName }}</div>-->
+			<!--					</LogicCustomer>-->
+			<!--				</template>-->
+			<!--				<template #item="{ props, item }">-->
+			<!--					<LogicCustomer-->
+			<!--						:id="item.value"-->
+			<!--						#default="{ customerName, group }"-->
+			<!--					>-->
+			<!--						<v-list-item-->
+			<!--							v-bind="props"-->
+			<!--							:title="customerName"-->
+			<!--							:subtitle="group"-->
+			<!--						>-->
+			<!--						-->
+			<!--						</v-list-item>-->
+			<!--					</LogicCustomer>-->
+			<!--				</template>-->
+			<!--			</v-select>-->
 		</v-responsive>
 		<v-responsive
 			max-width="220"
@@ -309,9 +373,7 @@ const printable = computed(() => {
 		<v-btn
 			variant="tonal"
 			color="error"
-			rounded
-			text="refresh"
-			append-icon="mdi-restart"
+			icon="mdi-restart"
 			@click="refresh"
 		/>
 		<v-dialog
@@ -363,7 +425,17 @@ const printable = computed(() => {
 			v-bind="propAndEvent.prop"
 		/>
 	</div>
-
+	<v-dialog
+		v-model="dialog"
+		persistent
+		width="auto"
+	>
+		<component
+			:is="componentPickable"
+			v-bind="propAndEventPickable.prop"
+			v-on="propAndEventPickable.event"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped></style>

@@ -1,12 +1,14 @@
 export const useCustomer = () => {
     const list = async (forceFetch: boolean = false) => {
         const customers = useState<any[]>('customers');
-        if(!customers.value || forceFetch){
-            const data= await useAuthFetch<any[]>('/api/customer', {key: 'customers'});
+        if (!customers.value || customers.value.length == 0 || forceFetch) {
+            const data = await useAuthFetch<any[]>('/api/customer', {key: 'customers'});
             // @ts-ignore
             customers.value = (data || []);
         }
-        const customerMap = useState<any>('customerMap', () => { return {}});
+        const customerMap = useState<any>('customerMap', () => {
+            return {}
+        });
         customers.value.forEach(l => {
             customerMap.value[l.id] = l;
         })
@@ -14,12 +16,14 @@ export const useCustomer = () => {
     };
     const groupList = async (forceFetch: boolean = false) => {
         const groups = useState<any[]>('customerGroups');
-        if(!groups.value || forceFetch){
-            const data= await useAuthFetch<any[]>('/api/customer_group', {key: 'customerGroups'});
+        if (!groups.value || forceFetch) {
+            const data = await useAuthFetch<any[]>('/api/customer_group', {key: 'customerGroups'});
             // @ts-ignore
             groups.value = (data || []);
         }
-        const customerGroupMap = useState<any>('customerGroupMap', () => { return {}});
+        const customerGroupMap = useState<any>('customerGroupMap', () => {
+            return {}
+        });
         groups.value.forEach(l => {
             customerGroupMap.value[l.code] = l;
         })
@@ -27,7 +31,7 @@ export const useCustomer = () => {
     };
     const map = async () => {
         const customerMap = useState<any>('customerMap');
-        if(!customerMap.value) {
+        if (!customerMap.value) {
             customerMap.value = {};
             await list();
         }
@@ -35,7 +39,7 @@ export const useCustomer = () => {
     };
     const groupMap = async () => {
         const customerGroupMap = useState<any>('customerGroupMap');
-        if(!customerGroupMap.value) {
+        if (!customerGroupMap.value) {
             customerGroupMap.value = {};
             await list();
         }

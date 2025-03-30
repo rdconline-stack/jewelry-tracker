@@ -54,7 +54,7 @@ onMounted(() => {
 			<EntryUtilDetailHistory
 				v-if="currentId"
 				:jewelry-id="currentId"
-				:height="600"
+				:height="690"
 				:show-entry="true"
 				:show-filter="true"
 			>

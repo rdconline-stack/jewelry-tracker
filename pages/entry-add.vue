@@ -128,7 +128,7 @@ onUpdated(() => {
 								color="indigo"
 								append-icon="mdi-text-box-plus-outline"
 								:text="$t('choose')"
-								:disabled="!isPickable(item)"
+								:disabled="!isPickable(item) || item.manufacturingStageStatus === 'BROKEN' || !item.initWeight"
 								@click="onPickItem(item)"
 							></v-btn>
 						</template>

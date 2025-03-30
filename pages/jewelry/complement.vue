@@ -7,7 +7,8 @@ import {
 	JewelryComplementConfirmRemoveWax,
 	JewelryComplementMergeIntoEntry,
 	JewelryFormAdd,
-	JewelryFormCancel
+	JewelryFormDelete,
+	JewelryFormReturn
 } from "#components";
 
 const filter = ref<any>({
@@ -108,8 +109,9 @@ const eventAndProp = shallowRef({
 })
 
 const btnRef = ref();
-const userState = ref<'created' | 'updated'>('updated')
+const userState = ref<'created' | 'updated'>('updated');
 
+const switchNote = ref<'description' | 'activityNote'>('activityNote');
 // const openAction = async (item: ItemType, type: 'merge' | 'delete' | 'removeCast' | 'edit') => {
 // 	dialog.value.loading = false;
 // 	dialog.value.message = '';
@@ -190,13 +192,13 @@ const onEdit = (item: any) => {
 	dialog.value = true
 }
 const onDelete = (item: any) => {
-	componentPickable.value = JewelryFormCancel
+	componentPickable.value = JewelryFormDelete
 	eventAndProp.value = {
 		event: {
 			close: closeDialog
 		},
 		prop: {
-			edit: item
+			item,
 		}
 	}
 	dialog.value = true
@@ -206,6 +208,19 @@ const closeDialog = (event: any) => {
 		btnRef.value.click()
 	}
 	dialog.value = false
+}
+
+const onReturn = (item: any) => {
+	componentPickable.value = JewelryFormReturn
+	eventAndProp.value = {
+		event: {
+			close: closeDialog
+		},
+		prop: {
+			item
+		}
+	}
+	dialog.value = true
 }
 
 onMounted(() => {
@@ -295,7 +310,7 @@ onMounted(() => {
 				<v-divider></v-divider>
 			</template>
 			<template #loading>
-				<v-skeleton-loader type="list-item-two-line@2"/>
+				<UtilLoading/>
 			</template>
 			<template #no-data>
 				<UtilEmpty
@@ -323,11 +338,22 @@ onMounted(() => {
 			<template #item.parent="{item}">
 				<JewelryComplementParent :item/>
 			</template>
-			
-			<template #item.description="{value}">
+			<template #header.description>
+				<v-btn-toggle
+					density="compact"
+					border
+					divided
+					mandatory
+					v-model="switchNote"
+				>
+					<v-btn value="activityNote">Activity</v-btn>
+					<v-btn value="description">Description</v-btn>
+				</v-btn-toggle>
+			</template>
+			<template #item.description="{item}">
 				<UtilNoteView
-					:note="value || ''"
-					:width="160"
+					:note="item[switchNote]"
+					:width="240"
 					:height="75"
 				/>
 			</template>
@@ -375,10 +401,6 @@ onMounted(() => {
 						:src="item.activityAvatarUrl"
 						:height="70"
 					/>
-					<UtilNoteView
-						:height="70"
-						:note="item.activityNote || ''"
-					/>
 				</div>
 			</template>
 			<template #header.byProfile>
@@ -408,51 +430,43 @@ onMounted(() => {
 				/>
 			</template>
 			<template #item.action="{item}">
-				<v-icon
-					v-if="item.isLocked"
-					icon="mdi-lock-alert-outline"
-					color="error"
-				/>
-				<v-chip
-					variant="elevated"
-					color="error"
-					size="small"
-					v-if="item.isDeleted"
-					:text="$t('deleted')"
-					append-icon="mdi-delete-variant"
-				></v-chip>
-				<v-menu location="left">
-					<template #activator="{props}">
-						<v-btn
-							size="small"
-							:disabled="item.isLocked"
-							variant="text"
-							icon="mdi-dots-vertical-circle-outline"
-							v-bind="props"
-						></v-btn>
-					</template>
-					<v-list
-						density="compact"
-						class="pa-0 text-body-2"
+				<div class="d-flex flex-row align-center justify-end">
+					<v-icon
+						v-if="item.isLocked"
+						icon="mdi-lock-alert-outline"
+						color="warning"
+					/>
+					<div
+						class="text-error"
+						v-if="item.isDeleted && !useMenu().checkKey('jewelry:restore-work')  && item.manufacturingStageStatus !== 'MERGED'"
+					>{{ $t('deleted') }}
+					</div>
+					<v-btn
+						v-if="
+							item.isDeleted
+								&& useMenu().checkKey('jewelry:restore-work')
+								&& item.manufacturingStageStatus !== 'MERGED'
+								&& item.manufacturingStageStatus !== 'BROKEN'
+						"
+						rounded
+						variant="flat"
+						color="indigo"
+						:text="$t('return')"
+						append-icon="mdi-restore"
+						@click="onReturn(item)"
+					></v-btn>
+					<v-btn
+						v-if="useMenu().checkKey('jewelry:can-cancel') && !item.isDeleted && !item.isLocked"
+						append-icon="mdi-delete-circle-outline"
+						color="error"
+						@click="onDelete(item)"
+						class="border-b"
+						rounded
+						variant="tonal"
 					>
-						<v-list-item
-							v-if="useMenu().checkKey('jewelry:complement_delete')"
-							:disabled="item.isDeleted "
-							base-color="error"
-							@click="onDelete(item)"
-							class="border-b"
-							append-icon="mdi-delete"
-						>{{ $t('delete') }}
-						</v-list-item>
-						<v-list-item
-							disabled
-							base-color="indigo"
-							@click="onEdit(item)"
-							append-icon="mdi-pencil"
-						>{{ $t('edit') }}
-						</v-list-item>
-					</v-list>
-				</v-menu>
+						{{ $t('delete') }}
+					</v-btn>
+				</div>
 			</template>
 			<template #bottom>
 				<v-divider/>

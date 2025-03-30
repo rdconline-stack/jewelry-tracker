@@ -2,13 +2,14 @@
 	setup
 	lang="ts"
 >
+
 const props = defineProps<{
 	item: any
 }>();
 const emit = defineEmits<{
-	(e: 'close'): void
+	(e: 'close', res: boolean): void
 }>();
-const submit = ref({
+const submit = ref<any>({
 	jewelryCode: null,
 	updatedPhotoUrl: null,
 	photoUrls: null,
@@ -17,13 +18,12 @@ const submit = ref({
 	isShellWeightUpdate: true,
 	note: null,
 });
-const photos = ref([]);
+const photos = ref<string[]>([]);
+const loading = ref(false);
 const onRemovePhoto = (event: string) => {
 	photos.value.splice(photos.value.indexOf(event), 1)
 }
-const loading = ref(false);
 const onSubmit = async () => {
-	// photos.map((ph: any) => ph).join(';'),
 	loading.value = true;
 	const body = {
 		...submit.value,
@@ -35,28 +35,47 @@ const onSubmit = async () => {
 	}
 	loading.value = false;
 }
+
+
 const weightDiff = computed(() => {
-	return parseInt(submit.value.updatedWeight) - parseInt(props.item.updatedWeight);
+	const compareNumber = parseInt(submit.value.updatedWeight) - parseInt(props.item.updatedWeight)
+	let text: string = '';
+	let color: string = '';
+	let validate: boolean = false;
+	if (compareNumber > 0) {
+		text = 'លើសទម្ងន់';
+		color = 'green';
+	} else if (compareNumber < 0) {
+		text = 'បាត់ទម្ងន់';
+		color = 'red';
+	}
+	if (compareNumber > 5 || compareNumber < -5) {
+		validate = true
+	}
+	return {weight: compareNumber, text, color, validate};
 })
 onMounted(() => {
 	submit.value.jewelryCode = props.item.code;
 	submit.value.updatedWeight = props.item.updatedWeight;
 	submit.value.isFinished = (props.item.productionStep != 'FINISHED');
 })
-</script >
+</script>
 
-<template >
-	<v-card max-width="1000">
-		<v-card-title class="text-h6">{{ item.code }}</v-card-title >
-		<v-divider />
-		<v-card-text class="pa-2 d-flex">
+<template>
+	<UtilDialogCard
+		@close="emit('close', false)"
+		:title="`បញ្ចប់គ្រឿង ${item.code}`"
+		icon="checkbox-marked-circle-auto-outline"
+	>
+		<v-divider/>
+		<v-card-text class="pa-2 d-flex ga-3">
 			<EntryUtilDetailHistory
 				:jewelry-id="item.id"
-				:height="600"
+				:height="735"
 				:show-entry="true"
 				#default="{progress}"
 			>
-				<dev-only >
+				<dev-only>
 					<v-timeline
 						density="comfortable"
 						
@@ -73,7 +92,7 @@ onMounted(() => {
 									v-if="detail.photos"
 									:src="detail.photos"
 								/>
-							</template >
+							</template>
 							<div class="d-flex flex-row">
 								<v-sheet
 									width="110"
@@ -89,12 +108,12 @@ onMounted(() => {
 										:date="detail.updatedAt"
 										format="DD/MM/YYYY hh:mm A"
 									/>
-								</v-sheet >
+								</v-sheet>
 								<v-sheet
 									min-width="100"
 									class="d-flex flex-column ga-1"
 								>
-									<strong >{{ detail.description }}</strong >
+									<strong>{{ detail.description }}</strong>
 									<UtilUserCreatedByProfile
 										v-if="detail.createdByProfile"
 										:item="detail"
@@ -103,65 +122,108 @@ onMounted(() => {
 										v-if="detail.updatedByProfile"
 										:item="detail"
 									/>
-								</v-sheet >
-							</div >
-						</v-timeline-item >
-					</v-timeline >
-				</dev-only >
-			</EntryUtilDetailHistory >
-			<v-sheet width="400">
-				<v-sheet class="d-flex justify-space-between align-end">
-					<v-sheet width="180">
-						<v-text-field
-							:label="$t('weightUpdate')"
-							v-model="submit.updatedWeight"
-						>
-							<template #append>
-								({{ weightDiff }})
-							</template >
-						</v-text-field >
-						<!--						<v-text-field-->
-						<!--							:label="$t('weightShell')"-->
-						<!--							v-model="submit.updatedWeight"-->
-						<!--						></v-text-field >-->
-					</v-sheet >
+								</v-sheet>
+							</div>
+						</v-timeline-item>
+					</v-timeline>
+				</dev-only>
+			</EntryUtilDetailHistory>
+			<v-sheet
+				width="365"
+				class="d-flex flex-column justify-start ga-1"
+			>
+				<UtilJewelryInformation
+					:item
+					:width="365"
+					:show-material="true"
+					:dialog-image="true"
+					:hide-weight="false"
+					show-weight-type="update"
+				/>
+				<v-divider></v-divider>
+				<v-sheet class="d-flex justify-space-between align-center">
+					<pre class="font-weight-bold my-1">រូបភាពគ្រឿងពីមុខ៖</pre>
 					<UtilViewUpload
 						:title="$t('avatar')"
-						:init-view="useImageUrl(item.avatarUrl)"
+						:init-view="useImageUrl(item.avatarUrl,300, 300)"
 						:crop="true"
 						@uploaded="submit.updatedPhotoUrl = $event"
 					/>
-				</v-sheet >
+				</v-sheet>
+				<v-divider></v-divider>
+				<div class="d-flex flex-row justify-space-between align-center py-2">
+					<v-sheet width="120">
+						<v-text-field
+							class="font-weight-bold"
+							type="number"
+							hide-details
+							:label="$t('weightMustFinish')"
+							v-model="submit.updatedWeight"
+						/>
+					</v-sheet>
+					<div
+						class="d-flex flex-row align-center ga-3"
+						v-if="weightDiff.weight"
+					>
+						<template v-if="!weightDiff.validate">
+							<v-chip
+								size="small"
+								:color="weightDiff.color"
+								v-if="weightDiff.weight != 0"
+							>{{ weightDiff.text }}
+							</v-chip>
+							<v-sheet
+								class="font-weight-bold text-body-1"
+								width="30"
+							>{{ formatNum(Math.abs(weightDiff.weight)) }}
+							</v-sheet>
+						</template>
+						<template v-else>
+							<v-chip
+								prepend-icon="mdi-sync-alert"
+								size="small"
+								color="error"
+							>ទម្ងន់ប្រែប្រួលខ្លាំងត្រូវពិនិត្យបញ្ជីសារថ្មី
+							</v-chip>
+						</template>
+					</div>
+					<!--						<v-text-field-->
+					<!--							:label="$t('weightShell')"-->
+					<!--							v-model="submit.updatedWeight"-->
+					<!--						></v-text-field >-->
+				</div>
 				<v-textarea
+					hide-details
 					rows="2"
 					:label="$t('note')"
 					v-model="submit.note"
-				></v-textarea >
+				></v-textarea>
+				<pre class="font-weight-bold my-1">រូបភាពជញ្ជីង ឫផ្សេងៗ</pre>
 				<UtilUploadMulti
+					:height="252"
 					:no-select="true"
 					@update:uploaded="photos.push($event)"
 					@update:remove="onRemovePhoto"
 				/>
-			</v-sheet >
-		</v-card-text >
-		<v-divider />
-		<v-card-actions >
-			<UtilBtnClose @close="emit('close')"/>
-			<v-spacer />
+			</v-sheet>
+		</v-card-text>
+		<v-divider/>
+		<template #submit>
 			<v-checkbox
+				density="compact"
 				v-model="submit.isFinished"
 				:label="$t('finish')"
 				hide-details
 			/>
 			<UtilBtnSubmit
 				:loading
-				:disabled="!submit.updatedWeight || Math.abs(weightDiff) > 5"
+				:disabled="!submit.updatedWeight || weightDiff.validate || photos.length == 0"
 				@submit="onSubmit"
 			/>
-		</v-card-actions >
-	</v-card >
-</template >
+		</template>
+	</UtilDialogCard>
+</template>
 
 <style scoped>
 
-</style >
+</style>

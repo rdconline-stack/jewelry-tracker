@@ -28,6 +28,8 @@ const componentEvents = ref();
 const statusMap = useState<any>('detailStatusMap');
 
 
+const dateValue = ref<'duration' | 'updated'>('updated');
+
 const headers = ref<Header[]>([
 	{
 		title: $t('index'),
@@ -53,13 +55,14 @@ const headers = ref<Header[]>([
 		align: 'start',
 		key: 'complements',
 		sortable: false,
+		width: 'auto'
 	},
 	{
 		title: $t('jeweller'),
 		align: 'center',
 		key: 'jewellerIds',
 		sortable: false,
-		minWidth: '120'
+		width: 100
 	},
 	{
 		title: $t('photo'),
@@ -77,7 +80,7 @@ const headers = ref<Header[]>([
 	},
 	{
 		title: $t('remark'),
-		align: 'start',
+		align: 'center',
 		key: 'remark',
 		sortable: false,
 	},
@@ -345,34 +348,86 @@ const routeToEntry = (number: string) => {
 			<EntryUtilDetailStatusView :status="value"/>
 		
 		</template>
+		<template #header.createdAt>
+			<div>
+				<v-btn-toggle
+					density="compact"
+					border
+					mandatory
+					divided
+					v-model="dateValue"
+				>
+					<v-btn
+						size="small"
+						value="duration"
+						:text="$t('create')"
+					/>
+					<v-btn
+						size="small"
+						value="updated"
+						:text="$t('edit')"
+					/>
+				</v-btn-toggle>
+			</div>
+		</template>
 		<template #item.createdAt="{value, item}">
-			<UtilDateView
-				v-if="value"
-				format="DD/MM/YY hh:mm A"
-				class="text-caption"
-				:show-time-ago="false"
-				:date="value"
-				:show-day="true"
-			/>
-			<div v-if="item.status !== 'deleted'">
-				<v-icon
-					icon="mdi-clock"
+			<div v-if="dateValue == 'updated'">
+				<UtilUserCreatedByProfile
+					:item="item[dateValue+'ByProfile']"
+					:date="item[dateValue+'At']"
+					:show-time-ago="true"
 				/>
-				:
-				{{ durationDate(item.status, item) }}
+			</div>
+			<div v-if="dateValue == 'duration'">
+				<UtilDateView
+					v-if="value"
+					format="DD/MM/YY hh:mm"
+					class="text-caption"
+					:show-time-ago="false"
+					:date="value"
+					:show-day="true"
+				/>
+				<div
+					class="d-flex flex-row text-caption"
+					v-if="item.status !== 'deleted'"
+				>
+					<pre>ពេល៖</pre>
+					<b>{{ durationDate(item.status, item) }}</b>
+				</div>
 			</div>
 		</template>
 		<template #item.complements="{value}">
-			<div class="d-flex flex-column ga-1 ">
-				<v-chip
-					size="small"
-					label
-					color="error"
-					v-for="complement in value"
-				>
-					{{ complement }}
-				</v-chip>
-			</div>
+			<v-menu>
+				<template #activator="{props}">
+					<v-badge
+						color="error"
+						:model-value="value.length > 0"
+						:content="`x${value.length}`"
+					>
+						<v-btn
+							variant="tonal"
+							rounded
+							size="small"
+							v-if="value.length > 0"
+							v-bind="props"
+							append-icon="mdi-key-star"
+							:text="$t('complement')"
+						/>
+					</v-badge>
+				</template>
+				<v-sheet class="bg-white d-flex flex-column ga-1 pa-2">
+					<v-chip
+						variant="flat"
+						size="small"
+						label
+						class="text-caption"
+						color="error"
+						v-for="complement in value"
+					>
+						{{ complement }}
+					</v-chip>
+				</v-sheet>
+			</v-menu>
 		</template>
 		<template #item.jewellerIds={value,item}>
 			<v-card
@@ -381,7 +436,7 @@ const routeToEntry = (number: string) => {
 				variant="text"
 			>
 				<EntryJewellerUpdate
-					:width="170"
+					:width="160"
 					:entry-detail="item"
 				>
 					<div
@@ -440,9 +495,9 @@ const routeToEntry = (number: string) => {
 			/>
 		</template>
 		<template #item.entryInfo="{item}">
-			<div class="d-flex flex-column ga-2">
-				<div class="d-flex flex-row ga-2">
-					{{ $t('entryNumber') }}៖
+			<div class="d-flex flex-column ga-1">
+				<div class="d-flex flex-row ga-1">
+					<pre class="text-caption">{{ $t('entryNumber') }}៖</pre>
 					<v-hover #="{props, isHovering}">
 						<div
 							v-bind="props"
@@ -453,7 +508,8 @@ const routeToEntry = (number: string) => {
 						</div>
 					</v-hover>
 				</div>
-				<div>{{ $t('entryType') }}៖
+				<div class="d-flex flex-row align-center">
+					<!--					<pre class="text-caption">{{ $t('type') }}៖</pre>-->
 					<LogicEntryCategory
 						:id="item.entryCategoryId"
 						v-slot="{icon, title, color}"
@@ -469,11 +525,13 @@ const routeToEntry = (number: string) => {
 			</div>
 		</template>
 		<template #item.remark="{value}">
-			<UtilNoteView
-				
-				:note="value || ''"
-				:width="120"
-			/>
+			<div class="d-flex justify-center">
+				<UtilNoteView
+					:note="value || ''"
+					:width="120"
+					:height="80"
+				/>
+			</div>
 		</template>
 		<template #item.jewelryInfo="{item}">
 			<div class="d-flex flex-column">
