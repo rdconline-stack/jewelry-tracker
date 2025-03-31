@@ -14,7 +14,7 @@ const statusMap = useState<any>('CurrentStatusStage', () => {
 
 
 const customerName = ref()
-const filter = ref({
+const filter = ref<any>({
 	jwCategory: [],
 	isComplement: false,
 	isBroken: false,
@@ -149,9 +149,13 @@ const updateView = (event: string) => {
 			}
 			break;
 		}
-		
+		case 'group': {
+			navigateTo({name: 'follow-group'})
+			break;
+		}
 	}
 }
+
 
 const view = ref<'table' | 'chart'>('table')
 
@@ -405,12 +409,18 @@ const printable = computed(() => {
 				:text="$t('table')"
 				value="table"
 			>
+			
 			</v-btn>
 			<v-btn
 				:text="$t('chart') + $t('inactive')"
 				append-icon="mdi-chart-bar"
 				value="chart"
 			></v-btn>
+			<v-btn
+				append-icon="mdi-face-agent"
+				:text="$t('group')"
+				value="group"
+			/>
 		</v-btn-toggle>
 	</div>
 	<v-divider/>
