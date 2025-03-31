@@ -23,7 +23,7 @@ const modelValue = defineModel('value', {
 
 <template>
 	<v-select
-		:width
+		:min-width="width"
 		chips
 		class="font-weight-bold text-caption"
 		label="ប្រភេទគ្រឿង"

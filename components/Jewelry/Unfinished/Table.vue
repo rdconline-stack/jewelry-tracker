@@ -5,9 +5,12 @@
 import type {Header} from "~/types/type";
 import {JewelryProgressAssembly, PrintOrder} from "#components";
 
-defineProps<{
-	items: any[]
-}>()
+withDefaults(defineProps<{
+	items: any[],
+	minusHeight?: number,
+}>(), {
+	minusHeight: 184
+})
 const currentPage = ref(1);
 const itemPerPage = ref(25);
 
@@ -136,7 +139,7 @@ const detail = (item: any) => {
 		v-model:page="currentPage"
 		:headers
 		:items
-		:height="$vuetify.display.height - 184"
+		:height="$vuetify.display.height - minusHeight"
 		:items-per-page-text="$t('itemsPerPageText')"
 		hover
 		fixed-footer
