@@ -1,5 +1,7 @@
 {
   "en": {
+    "hasEntry": "has entry",
+    "statusEntry": "status entry",
     "createEntryCategory": "create new entry category",
     "strictReturnWeight": "strict return weight",
     "wasAddedComplements": "was added complement",
@@ -504,6 +506,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "hasEntry": "មានបញ្ជី",
+    "statusEntry": "ស្ថានភាពបញ្ជី",
     "createEntryCategory": "បង្កើតប្រភេទបញ្ជីថ្មី",
     "strictReturnWeight": "តឹងរឹងលើការទទួលទម្ងន់",
     "wasAddedComplements": "បានបន្ថែមគ្រឿងខ្វះ",

@@ -14,7 +14,7 @@ const statusMap = useState<any>('CurrentStatusStage', () => {
 
 
 const customerName = ref()
-const filter = ref({
+const filter = ref<any>({
 	jwCategory: [],
 	isComplement: false,
 	isBroken: false,

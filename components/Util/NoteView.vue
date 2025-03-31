@@ -4,11 +4,14 @@
 >
 interface Props {
 	note: string;
-	height?: number;
-	width?: number;
+	height?: number | string;
+	width?: number | string;
 }
 
-const prop = defineProps<Props>();
+const prop = withDefaults(defineProps<Props>(), {
+	width: 120,
+	height: 50
+});
 const viewNote = computed(() => {
 	return prop.note?.split(';')
 })
@@ -16,8 +19,8 @@ const viewNote = computed(() => {
 
 <template>
 	<v-card
-		:width="width || 100"
-		:height="height || 50"
+		:width="width"
+		:height
 		border
 		class="overflow-y-auto"
 		variant="text"
