@@ -5,12 +5,15 @@
 import type {Header} from "~/types/type";
 import {JewelryProgressAssembly, PrintOrder} from "#components";
 
-withDefaults(defineProps<{
+const prop = withDefaults(defineProps<{
 	items: any[],
 	minusHeight?: number,
 }>(), {
 	minusHeight: 184
 })
+
+const stages = useJewelry().stages()
+
 const currentPage = ref(1);
 const itemPerPage = ref(25);
 
@@ -131,6 +134,13 @@ const detail = (item: any) => {
 	}
 	dialog.value = true
 }
+const getTotal = (key: string) => {
+	let total = 0;
+	if (prop.items && prop.items.length > 0) {
+		total = prop.items.filter((item: any) => item.stage == key).length;
+	}
+	return formatNum(total)
+}
 </script>
 
 <template>
@@ -147,6 +157,21 @@ const detail = (item: any) => {
 	>
 		<template #no-data>
 			<UtilEmpty :text="$t('notFound')"/>
+		</template>
+		<template #footer.prepend>
+			<div class="d-flex flex-row ga-2 pr-2">
+				<div
+					class="d-flex flex-row align-center ga-2"
+					v-for="stage in stages"
+				>
+					<pre>{{ $t(stage.title) }}:</pre>
+					<v-chip
+						:color="stage.color"
+						class="font-weight-bold"
+					>{{ getTotal(stage.value) }}
+					</v-chip>
+				</div>
+			</div>
 		</template>
 		<template #item.index="{index}">
 			<b>{{ (currentPage - 1) * itemPerPage + index + 1 }}.</b>
