@@ -25,6 +25,8 @@ const filter = ref<any>({
 	customerId: null,
 	search: null,
 	isManufacturing: true,
+	orderBy: 'updated_at',
+	orderDir: 'desc',
 })
 
 
@@ -39,6 +41,7 @@ const summary = ref<any>()
 const itemsComputed = computed(() => {
 	let items = data.value.records;
 	summary.value = data.value.summary;
+	console.log(summary.value);
 	if (items && items.length > 0) {
 		statusAvailable.value = [...new Set(items.map((item: any) => item.stageStatus))]
 	}
@@ -95,7 +98,7 @@ const updateData = () => {
 	propAndEvent.value = {
 		event: {},
 		prop: {
-			items: itemsComputed.value
+			items: itemsComputed.value,
 		}
 	}
 }
@@ -134,7 +137,8 @@ const updateView = (event: string) => {
 			propAndEvent.value = {
 				event: {},
 				prop: {
-					items: itemsComputed.value
+					items: itemsComputed.value,
+					summary: summary.value
 				}
 			}
 			break;
@@ -144,7 +148,7 @@ const updateView = (event: string) => {
 			propAndEvent.value = {
 				event: {},
 				prop: {
-					items: itemsComputed.value
+					items: itemsComputed.value,
 				}
 			}
 			break;
