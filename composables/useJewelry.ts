@@ -57,42 +57,48 @@ export const useJewelry = () => {
         })
         const stages = [
             {
+                index: 1,
                 title: 'designStage',
                 icon: 'mdi-ruler-square-compass',
                 value: 'DESIGNING',
-                color: 'blue-darken-2'
+                color: 'blue-darken-2',
             },
             {
+                index: 2,
                 title: 'printStage',
                 icon: 'mdi-tray-full',
                 value: 'PRINTING',
                 color: 'green-darken-3'
             },
+            // {
+            //     title: 'waxStage',
+            //     icon: 'mdi-printer-3d',
+            //     value: 'WAX_PREPARING',
+            //     color: 'blue-grey-darken-2'
+            // },
             {
-                title: 'waxStage',
-                icon: 'mdi-printer-3d',
-                value: 'WAX_PREPARING',
-                color: 'blue-grey-darken-2'
-            },
-            {
-                title: 'assemblyStage',
-                icon: 'mdi-account-hard-hat',
-                value: 'ASSEMBLY',
-                color: 'indigo-darken-1'
-            },
-            {
-                title: 'settingStage',
-                icon: 'mdi-diamond-stone',
-                value: 'SETTING',
-                color: 'indigo-darken-1'
-            },
-            {
+                index: 3,
                 title: 'castStage',
                 icon: 'mdi-fire',
                 value: 'CASTING',
                 color: 'pink-darken-2'
             },
             {
+                index: 4,
+                title: 'assemblyStage',
+                icon: 'mdi-account-hard-hat',
+                value: 'ASSEMBLY',
+                color: 'indigo-darken-1'
+            },
+            {
+                index: 5,
+                title: 'settingStage',
+                icon: 'mdi-diamond-stone',
+                value: 'SETTING',
+                color: 'indigo-darken-1'
+            },
+            {
+                index: 6,
                 title: 'finishingStage',
                 icon: 'mdi-progress-helper',
                 value: 'FINISHING',
@@ -102,7 +108,7 @@ export const useJewelry = () => {
         stages.forEach(s => {
             map.value[s.value] = s
         })
-        return stages;
+        return stages.sort((a, b) => a.index - b.index);
     }
 
 
