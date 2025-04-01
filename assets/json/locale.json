@@ -1,5 +1,6 @@
 {
   "en": {
+    "switchToCategory": "switch To category",
     "hasEntry": "has entry",
     "statusEntry": "status entry",
     "createEntryCategory": "create new entry category",
@@ -506,6 +507,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "switchToCategory": "ប្តូរទៅប្រភេទគ្រឿង",
     "hasEntry": "មានបញ្ជី",
     "statusEntry": "ស្ថានភាពបញ្ជី",
     "createEntryCategory": "បង្កើតប្រភេទបញ្ជីថ្មី",
