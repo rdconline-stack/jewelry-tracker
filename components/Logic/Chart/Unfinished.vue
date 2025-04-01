@@ -284,7 +284,7 @@ const radarConfig = computed(() => {
 		.map((stageStatus, index) => {
 			return {
 				label: $t(<string>stageStatus.toLowerCase()),
-				backgroundColor: useChart().transparentize((statusColor.value[index]), 0.8),
+				// backgroundColor: useChart().transparentize((statusColor.value[index]), 0.8),
 				borderColor: statusColor.value[index],
 				borderWidth: 1,
 				pointStyle: 'circle',
