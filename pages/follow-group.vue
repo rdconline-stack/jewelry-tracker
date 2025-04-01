@@ -7,7 +7,11 @@ const {back} = useRouter()
 const {
 	data,
 	status,
-} = await useLazyAsyncData('unfinishedJw', () => useJewelry().unfinished({onlyMe: false}));
+} = await useLazyAsyncData('unfinishedJw', () => useJewelry().unfinished({
+	onlyMe: false,
+	orderBy: 'updated_at',
+	orderDir: 'desc',
+}));
 const items = computed(() => {
 	let result = data.value.records;
 	if (result && result.length) {
@@ -123,6 +127,7 @@ const itemsFilterByCustomerId = computed(() => items.value.filter((item: any) =>
 		<v-divider/>
 		<JewelryUnfinishedTable
 			:items="itemsFilterByCustomerId"
+			:summary="data.summary"
 			:minus-height="285"
 		/>
 	</div>

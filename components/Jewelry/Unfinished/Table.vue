@@ -8,11 +8,18 @@ import {JewelryProgressAssembly, PrintOrder} from "#components";
 const prop = withDefaults(defineProps<{
 	items: any[],
 	minusHeight?: number,
+	summary?: any,
 }>(), {
 	minusHeight: 184
 })
-
 const stages = useJewelry().stages()
+const categories = computed(() => {
+	const cats = useState<any[]>('jewelryCategories');
+	if (prop.summary) {
+		cats.value = cats.value.filter((c: any) => prop.summary.categoryIds.includes(c.id))
+	}
+	return cats.value
+});
 
 const currentPage = ref(1);
 const itemPerPage = ref(25);
@@ -107,7 +114,7 @@ const eventAndPropDialog = shallowRef({
 })
 
 const viewDateType = ref<'created' | 'updated'>('updated')
-
+const switchToCategory = ref(false)
 const timeline = (item: any) => {
 	componentDialog.value = JewelryProgressAssembly;
 	eventAndPropDialog.value = {
@@ -141,6 +148,13 @@ const getTotal = (key: string) => {
 	}
 	return formatNum(total)
 }
+const getTotalByCat = (id: number) => {
+	let total = 0;
+	if (prop.items && prop.items.length > 0) {
+		total = prop.items.filter((item: any) => item.categoryId == id).length;
+	}
+	return formatNum(total)
+}
 </script>
 
 <template>
@@ -159,19 +173,54 @@ const getTotal = (key: string) => {
 			<UtilEmpty :text="$t('notFound')"/>
 		</template>
 		<template #footer.prepend>
-			<div class="d-flex flex-row ga-2 pr-2">
-				<div
-					class="d-flex flex-row align-center ga-2"
-					v-for="stage in stages"
-				>
-					<pre>{{ $t(stage.title) }}:</pre>
-					<v-chip
-						:color="stage.color"
-						class="font-weight-bold"
-					>{{ getTotal(stage.value) }}
-					</v-chip>
-				</div>
+			<div class="pl-2">
+				<v-switch
+					color="orange-darken-1"
+					:label="$t('switchToCategory')"
+					hide-details
+					density="compact"
+					inset
+					v-model="switchToCategory"
+				/>
 			</div>
+			<v-spacer/>
+			<div class="d-flex flex-row align-center ga-2 pr-2 justify-space-between">
+				<v-divider vertical/>
+				<v-spacer></v-spacer>
+				<template v-if="switchToCategory">
+					<div
+						class="d-flex flex-row align-center text-body-2 ga-1"
+						v-for="category in categories"
+					>
+						<pre>{{ category.description }}:</pre>
+						<v-chip
+							class="font-weight-bold"
+							size="small"
+							variant="elevated"
+							color="primary"
+						>
+							<span>{{ getTotalByCat(category.id) }}</span>
+						</v-chip>
+					</div>
+				</template>
+				<template
+					v-if="!switchToCategory"
+				>
+					<div
+						class="d-flex flex-row align-center ga-2"
+						v-for="stage in stages"
+					>
+						<pre>{{ $t(stage.title) }}:</pre>
+						<v-chip
+							:prepend-icon="stage.icon"
+							:color="stage.color"
+							class="font-weight-bold"
+						>: <span class="pl-2">{{ getTotal(stage.value) }}</span>
+						</v-chip>
+					</div>
+				</template>
+			</div>
+			<v-spacer/>
 		</template>
 		<template #item.index="{index}">
 			<b>{{ (currentPage - 1) * itemPerPage + index + 1 }}.</b>
@@ -267,7 +316,7 @@ const getTotal = (key: string) => {
 				:show-time-ago="true"
 			/>
 		</template>
-		<template #header.updatedAt>
+		<template #header.updatedAt="{}">
 			<div>
 				<v-btn-toggle
 					density="compact"
