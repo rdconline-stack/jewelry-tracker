@@ -77,14 +77,6 @@ const headers = ref<Header[]>([
 		align: 'center',
 		value: (item: any) => formatNumber(item.weightAddedMaterial + item.weightAddedStone),
 	},
-	// {
-	// 	title: $t('weight') + $t('return'),
-	// 	key: 'weighReturn',
-	// 	sortable: false,
-	// 	align: 'center',
-	// 	children: [
-	// 	],
-	// },
 	{
 		title: $t('remain') + $t('jeweller'),
 		key: 'materialStone',
@@ -180,7 +172,9 @@ const onPreview = () => {
 const onRefresh = () => {
 	refButton.value.click()
 }
-
+onMounted(() => {
+	refButton.value.click()
+})
 </script>
 
 <template>
@@ -205,7 +199,7 @@ const onRefresh = () => {
 			<UtilTableServer
 				:item-per-page="itemPerPage"
 				url="/api/entry/list"
-				#="{items,loading,onFilter,pagination, handlerPagination}"
+				#="{items,loading,onFilter,pagination, handlerPagination, summary}"
 			>
 				<v-data-table-server
 					hover
@@ -227,7 +221,11 @@ const onRefresh = () => {
 					}"
 				>
 					<template #top>
-						<LogicUser #="{users}">
+						<LogicUser
+							
+							:user-ids="summary ? summary.createdBys : []"
+							#="{filteredUsers}"
+						>
 							<div class="d-flex flex-row align-center ga-2 px-2 pb-2">
 								<div
 									class="pt-2"
@@ -239,7 +237,7 @@ const onRefresh = () => {
 										max-width="500"
 										multiple
 										hide-details
-										:items="users"
+										:items="filteredUsers"
 										item-title="fullName"
 										item-value="id"
 										clearable
