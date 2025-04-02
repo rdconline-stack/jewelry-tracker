@@ -9,12 +9,11 @@ import {useDate} from "vuetify";
 
 const {getDate, startOfMonth, endOfMonth} = useDate();
 const date = useDate();
-const startDate = ref(startOfMonth(new Date()));
-const endDate = ref(new Date());
+const startDate = ref<any>(startOfMonth(new Date()));
+const endDate = ref<any>(new Date());
 const {
 	data: items,
 	status,
-	refresh
 } = await useLazyAsyncData('dashboard-daily-count', () => useReport().manufacturingDailyTrackingCount({
 	startDate: useDateFormat(startDate.value, 'YYYY-MM-DD').value,
 	endDate: useDateFormat(endDate.value, 'YYYY-MM-DD').value,
@@ -23,10 +22,10 @@ const {
 const showLabel = ref(false);
 
 const chartConfig = computed(() => {
-	const datasets = [];
+	const datasets: any[] = [];
 	
 	const monthday = [];
-	const labels = [];
+	const labels: any[] = [];
 	for (let i = 1; i <= getDate(endOfMonth(new Date())); ++i) {
 		monthday.push(i.toString());
 	}
@@ -36,15 +35,15 @@ const chartConfig = computed(() => {
 	
 	if (status.value === 'success') {
 		if (items.value && items.value.length > 0) {
-			const steps = [...new Set(items.value.map(item => item.step))];
-			steps.forEach((step, stepIndex) => {
+			const steps = [...new Set(items.value.map((item: any) => item.step))];
+			steps.forEach((step: any, stepIndex: number) => {
 				datasets.push(
 					{
 						label: $t(step.toLowerCase()),
 						data: labels.map(l => {
 							return items.value
-								.filter(item => (getDate(new Date(item.startedDate)) == l) && (item.step == step))
-								.reduce((acc, next) => acc + next.jewelryCount, 0);
+								.filter((item: any) => (getDate(new Date(item.startedDate)) == l) && (item.step == step))
+								.reduce((acc: any, next: any) => acc + next.jewelryCount, 0);
 						}),
 						borderColor: useChart().color(stepIndex),
 						borderWidth: 1.8,
@@ -82,7 +81,7 @@ const chartConfig = computed(() => {
 			plugins: {
 				datalabels: {
 					display: showLabel.value,
-					backgroundColor: function (context) {
+					backgroundColor: function (context: any) {
 						return context.dataset.borderColor;
 					},
 					color: 'white',
@@ -218,8 +217,7 @@ const chartConfig = computed(() => {
 				}
 			},
 			
-			onClick: (e) => {
-				useUtil().testJson(e);
+			onClick: (e: any) => {
 				// const jewelry = sortItems.find(jw => jw.jewelryCode === e.chart.tooltip.title[0]);
 				// emit('pointClick', jewelry);
 			}
@@ -232,7 +230,7 @@ const chartConfig = computed(() => {
 </script>
 
 <template>
-	<ReportDashboardElement :height="380">
+	<ReportDashboardElement :height="360">
 		<template #top>
 			<v-card-title class="d-flex flex-row ga-2 align-center text-body-2 py-0">
 				<v-icon icon="mdi-heart-pulse"/>

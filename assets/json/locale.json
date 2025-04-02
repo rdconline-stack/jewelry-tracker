@@ -1,5 +1,6 @@
 {
   "en": {
+    "monthly": "monthly",
     "switchToCategory": "switch To category",
     "hasEntry": "has entry",
     "statusEntry": "status entry",
@@ -507,6 +508,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "monthly": "ប្រចាំខែ",
     "switchToCategory": "ប្តូរទៅប្រភេទគ្រឿង",
     "hasEntry": "មានបញ្ជី",
     "statusEntry": "ស្ថានភាពបញ្ជី",
