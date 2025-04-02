@@ -110,6 +110,83 @@ export const useJewelry = () => {
         })
         return stages.sort((a, b) => a.index - b.index);
     }
+    const steps = () => {
+        const steps = [
+            {
+                index: 1,
+                title: 'order',
+                value: 'order',
+                icon: 'mdi-arrow-down-circle-outline'
+            },
+            {
+                index: 2,
+                title: 'design_progress',
+                value: 'design_process',
+                icon: 'mdi-ruler'
+            },
+            {
+                index: 3,
+                title: 'design_finish',
+                value: 'design_finish',
+                icon: 'mdi-ruler-square-compass'
+            },
+            {
+                index: 4,
+                title: 'print',
+                value: 'print',
+                icon: 'mdi-tray-full'
+            },
+            {
+                index: 5,
+                title: 'PRINTING',
+                value: 'PRINTING',
+                icon: 'mdi-tray-full'
+            },
+            {
+                index: 6,
+                title: 'cast',
+                value: 'cast',
+                icon: 'mdi-fire'
+            },
+
+            {
+                index: 7,
+                title: 'ASSEMBLY',
+                value: 'ASSEMBLY',
+                icon: 'mdi-robot-industrial-outline'
+            },
+            {
+                index: 8,
+                title: 'FINISHING',
+                value: 'FINISHING',
+                icon: 'mdi-progress-wrench'
+            },
+
+            {
+                index: 9,
+                title: 'SETTING',
+                value: 'SETTING',
+                icon: 'mdi-diamond-stone'
+            },
+            {
+                index: 10,
+                title: 'finish',
+                value: 'finish',
+                icon: 'mdi-crown-circle'
+            },
+            {
+                index: 11,
+                title: 'broken',
+                value: 'broken',
+                icon: 'mdi-image-broken-variant'
+            }
+        ]
+        let map: any = {}
+        steps.forEach(s => {
+            map[s.value] = s
+        })
+        return {listStep: steps, stepMap: map};
+    }
 
 
     const types = [
@@ -200,6 +277,7 @@ export const useJewelry = () => {
     return ({
         currenStatus,
         stages,
+        steps,
         types,
         categories,
         categoryMap: useState<any[]>('jewelryCategories'),
