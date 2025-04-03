@@ -18,6 +18,13 @@ export const useMenu = () => {
             devOnly: true
         },
         {
+            title: $t('customer'),
+            icon: 'mdi-face-agent',
+            link: '/customer',
+            viewKey: 'customer',
+            devOnly: true
+        },
+        {
             title: $t('cast'),
             icon: 'mdi-fire',
             link: '/cast',
