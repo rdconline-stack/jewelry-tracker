@@ -1,5 +1,6 @@
 {
   "en": {
+    "unfinished": "unfinished",
     "monthly": "monthly",
     "switchToCategory": "switch To category",
     "hasEntry": "has entry",
@@ -508,6 +509,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "unfinished": "មិនទាន់បញ្ចប់",
     "weightNet": "ទម្ងន់សុទ្ធ",
     "monthly": "ប្រចាំខែ",
     "switchToCategory": "ប្តូរទៅប្រភេទគ្រឿង",

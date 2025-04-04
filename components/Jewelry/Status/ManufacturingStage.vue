@@ -62,6 +62,12 @@ const statues = ref([
 		icon: 'timeline-clock-outline'
 	},
 	{
+		title: 'កាត់ចេញពីពុម្ភ',
+		value: 'CUT',
+		color: 'purple',
+		icon: 'source-branch-check'
+	},
+	{
 		title: 'ផ្គុំចូលគ្រឿងដើមរូច',
 		value: 'MERGED',
 		color: 'success',

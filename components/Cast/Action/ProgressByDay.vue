@@ -4,7 +4,7 @@
 >
 const prop = defineProps<{
 	value: number,
-	main: number
+	main: number,
 }>();
 const emit = defineEmits<{
 	(e: 'click:selected'): void;
