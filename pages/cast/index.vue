@@ -5,10 +5,6 @@
 import {statuesWax} from '~/types/utilities-filter';
 import {useDebounceFn} from "@vueuse/core";
 
-definePageMeta({
-	keepalive: true,
-	key: 'cast_entry'
-})
 const filter = ref<any>({
 	hasComplement: false,
 	startDate: null,
