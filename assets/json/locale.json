@@ -1,5 +1,6 @@
 {
   "en": {
+    "deepFilter": "deep filter",
     "unfinished": "unfinished",
     "monthly": "monthly",
     "switchToCategory": "switch To category",
@@ -509,6 +510,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "deepFilter": "ច្រោះលម្អិត",
     "unfinished": "មិនទាន់បញ្ចប់",
     "weightNet": "ទម្ងន់សុទ្ធ",
     "monthly": "ប្រចាំខែ",

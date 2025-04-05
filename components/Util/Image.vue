@@ -11,6 +11,7 @@ interface Props {
 	cover?: boolean,
 	dialog?: boolean
 	border?: boolean,
+	item?: any
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -74,10 +75,19 @@ const dialogImg = ref(false);
 		width="auto"
 	>
 		<v-card min-width="850">
+			
 			<v-img
 				:aspect-ratio="1"
 				:src="getSrc"
 			>
+				<template #default>
+					<div
+						class="pa-2 d-flex flex-column ga-2"
+						v-if="item"
+					>
+						<h4>{{ item?.designCode || item?.jewelryCode }}</h4>
+					</div>
+				</template>
 				<template v-slot:placeholder>
 					<div class="d-flex align-center justify-center fill-height">
 						<v-progress-circular

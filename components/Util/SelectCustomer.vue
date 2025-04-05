@@ -13,7 +13,7 @@ const emit = defineEmits<{
 	(e: 'close', item: any | null): void
 }>()
 const customerList = await useCustomer().list();
-const groupList = await useCustomer().groupList();
+const groupList = await useCustomer().groupList(true, true);
 const filter = ref<any>({
 	group: prop.group,
 	search: null,

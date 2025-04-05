@@ -97,7 +97,6 @@ onMounted(() => {
 		url="/api/jewelry_list"
 		#default="{loading, items, pagination, handlerPagination}"
 	>
-		<v-divider/>
 		<v-data-table-server
 			v-model:page="currentPage"
 			v-model:items-per-page="itemPerPage"
