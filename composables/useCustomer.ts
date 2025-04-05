@@ -14,12 +14,15 @@ export const useCustomer = () => {
         })
         return customers;
     };
-    const groupList = async (forceFetch: boolean = false) => {
+    const groupList = async (forceFetch: boolean = false, isActive?: boolean) => {
         const groups = useState<any[]>('customerGroups');
         if (!groups.value || forceFetch) {
             const data = await useAuthFetch<any[]>('/api/customer_group', {key: 'customerGroups'});
             // @ts-ignore
             groups.value = (data || []);
+            if (isActive) {
+                groups.value = groups.value.filter((group: any) => group.isActive);
+            }
         }
         const customerGroupMap = useState<any>('customerGroupMap', () => {
             return {}

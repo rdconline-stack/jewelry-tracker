@@ -257,7 +257,7 @@ onMounted(() => {
 </script>
 
 <template>
-	<div class="d-flex flex-row justify-space-between align-center ga-2 pa-3">
+	<div class="d-flex flex-row justify-space-between align-center ga-2 px-2 border-b">
 		<v-btn-toggle
 			v-model="viewState"
 			mandatory

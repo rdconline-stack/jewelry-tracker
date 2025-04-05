@@ -22,7 +22,7 @@ const chartConfig = computed(() => {
 	
 	const monthday = [];
 	for (let i = 1; i <= 31; ++i) {
-		monthday.push(i.toString());
+		monthday.push(i);
 	}
 	
 	if (props.prevItem && props.prevItem.length > 0) {

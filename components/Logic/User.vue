@@ -8,7 +8,9 @@ const prop = defineProps<{
 }>();
 const usersFiltered = computed(() => {
 	let filterUsers = users.value;
-	filterUsers = filterUsers.filter((user: any) => prop.userIds.includes(user.id));
+	if (prop.userIds) {
+		filterUsers = filterUsers.filter((user: any) => prop.userIds.includes(user.id));
+	}
 	return filterUsers
 })
 

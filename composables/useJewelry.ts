@@ -190,8 +190,8 @@ export const useJewelry = () => {
 
 
     const types = [
-        {value: false, title: 'គ្រឿងជួសជុល'},
-        {value: true, title: 'គ្រឿងផលិត'}
+        {value: false, title: 'គ្រឿងជួសជុល', icon: 'mdi-git', color: 'purple'},
+        {value: true, title: 'គ្រឿងផលិត', icon: 'mdi-lan', color: 'indigo'}
     ];
     const listObtainableToCast = async (filter: any) => {
         return await useAuthFetch('/api/jewelry/available_for_casting', {key: 'availableForCasting', params: filter});
