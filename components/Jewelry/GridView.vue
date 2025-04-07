@@ -31,7 +31,6 @@ defineExpose({
 				v-model:items-per-page="itemPerPage"
 				:items="items"
 				:loading="loading"
-				class="border"
 			>
 				<template #header>
 					<slot name="filter"/>
@@ -88,12 +87,12 @@ defineExpose({
 										<v-card
 											v-bind="props"
 											:elevation="isHovering ? 3 : 0"
-											border
 											min-height="200"
 										>
 											<UtilImage
+												:item="item.raw"
 												cover
-												:width="300"
+												:width="390"
 												:height="190"
 												:src="item.raw.avatarUrl"
 												:dialog="true"
@@ -107,7 +106,7 @@ defineExpose({
 												<v-spacer></v-spacer>
 												<div class="d-flex flex-row align-center">
 													<UtilMaterialView
-														size="small"
+														variant="tonal"
 														:code="item.raw.materialCode"
 														:level="item.raw.netLevel"
 													/>
@@ -127,11 +126,10 @@ defineExpose({
 				<template v-slot:footer>
 					<v-divider></v-divider>
 					<div class="d-flex text-body-2 align-center justify-end pa-2 ga-2 py-1">
-						<div>{{ $t('itemsPerPageText') }}: {{ pagination?.limit }}</div>
+						<div>{{ $t('itemsPerPageText') }}:</div>
 						<v-sheet width="95">
 							<v-select
 								v-model="itemPerPage"
-								variant="outlined"
 								density="compact"
 								hide-details
 								:items="[10,20,30,50,100]"

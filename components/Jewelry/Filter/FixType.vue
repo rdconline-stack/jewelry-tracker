@@ -2,7 +2,7 @@
 	setup
 	lang="ts"
 >
-import {UtilCategoryJewelry, UtilSelectCustomer} from "#components";
+import {JewelryFilterAdvance, UtilCategoryJewelry, UtilSelectCustomer} from "#components";
 
 const emit = defineEmits<{
 	(e: 'filter'): void
@@ -13,7 +13,7 @@ const loading = defineModel('loading', {
 })
 
 const filter = inject<any>('jwFilter');
-const types = useJewelry().types;
+
 const dialog = ref(false);
 const displayCategory = ref<string>();
 const displayCustomer = ref<string>();
@@ -92,102 +92,85 @@ const onFilter = () => {
 	}
 	emit('filter');
 }
-const onClearFilter = () => {
+const onAdvanceFilter = () => {
+	componentType.value = JewelryFilterAdvance;
+	propsAndEvents.value = {
+		props: {
+			filter: filter.value
+		},
+		events: {
+			close: (event: any) => {
+				if (event) {
+					filter.value.isManufacturing = event.isManufacturing;
+					filter.value.stage = event.stage;
+					filter.value.materialCode = event.materialCode;
+					filter.value.netLevel = event.netLevel;
+					emit('filter');
+				}
+				dialog.value = false
+			}
+		}
+	}
+	dialog.value = true;
+}
+const onClearanceFilter = () => {
+	filter.value.status_stock = null;
+	filter.value.isManufacturing = null;
+	filter.value.materialCode = null;
+	filter.value.netLevel = null;
+	filter.value.orderNumber = null;
 	filter.value.search = null;
+	filter.value.customerGroup = null;
+	filter.value.customerId = null;
+	filter.value.categoryId = null;
+	displayCategory.value = ''
+	displayCustomer.value = ''
 	emit('filter');
 }
 </script>
 
 <template>
-	<v-sheet class="d-flex flex-row align-center overflow-x-auto ga-2">
-		<template v-if="!isExpand">
-			<!--			<v-checkbox-->
-			<!--				density="compact"-->
-			<!--				hide-details-->
-			<!--				color="primary"-->
-			<!--				:label="$t('myEntry')"-->
-			<!--				v-model="filter.onlyMe"-->
-			<!--			></v-checkbox>-->
-			<v-checkbox
-				density="compact"
-				hide-details
-				color="primary"
-				:label="$t('sold')"
-				v-model="isSold"
-			></v-checkbox>
-		</template>
-		<v-btn
-			variant="text"
-			:icon="isExpand ? 'mdi-chevron-left':'mdi-chevron-right'"
-			@click="isExpand = !isExpand"
-		></v-btn>
-		<template v-if="isExpand">
-			<v-sheet width="200">
-				<v-select
-					:label="$t('resource')"
-					variant="outlined"
-					density="comfortable"
-					hide-details
-					prepend-inner-icon="mdi-source-merge"
-					clearable
-					:items="types"
-					v-model="filter.isManufacturing"
-				></v-select>
-			</v-sheet>
-			<v-sheet width="215">
-				<LogicStages #="{stages}">
-					<v-select
-						:label="$t('stage')"
-						variant="outlined"
-						density="comfortable"
-						hide-details
-						prepend-inner-icon="mdi-tools"
-						clearable
-						:items="stages"
-						v-model="filter.stage"
-					>
-						<template #item="{item, props}">
-							<v-list-item v-bind="props">
-								<v-list-item-subtitle>{{ $t(item.value) }}</v-list-item-subtitle>
-							</v-list-item>
-						</template>
-						<template #selection="{item}">
-							{{ $t(item.value) }}
-						</template>
-					</v-select>
-				</LogicStages>
-			</v-sheet>
-			<v-sheet width="230">
-				<v-text-field
-					:label="$t('type')"
-					variant="outlined"
-					density="comfortable"
-					hide-details
-					clearable
-					prepend-inner-icon="mdi-shape-plus"
-					v-model="displayCategory"
-					class="text-caption"
-					@click:clear="clearCategory"
-				>
-					<template #append-inner>
-						<v-btn
-							size="small"
-							variant="tonal"
-							icon="mdi-arrow-right-circle"
-							@click="openCategory"
-						></v-btn>
-					</template>
-				</v-text-field>
-			</v-sheet>
-			<v-sheet width="200">
-				<UtilMaterialAndNetLevel
-					:label="$t('materialAndNetPick')"
-					:show-weight="false"
-					v-model:material-code="filter.materialCode"
-					v-model:net-level="filter.netLevel"
-				/>
-			</v-sheet>
-		</template>
+	<v-sheet class="d-flex flex-row align-center overflow-x-auto ga-2 ">
+		<div>
+			<v-btn
+				class="font-weight-bold"
+				:text="$t('deepFilter')"
+				variant="tonal"
+				append-icon="mdi-table-filter"
+				@click="onAdvanceFilter"
+			/>
+		</div>
+		<v-checkbox
+			density="compact"
+			hide-details
+			color="primary"
+			v-model="isSold"
+		>
+			<template #label>
+				<strong>{{ $t('sold') }}</strong>
+			</template>
+		</v-checkbox>
+		<v-text-field
+			width="250"
+			:label="$t('type')"
+			variant="outlined"
+			density="comfortable"
+			hide-details
+			clearable
+			prepend-inner-icon="mdi-shape-plus"
+			:model-value="displayCategory"
+			class="text-caption"
+			@click:clear="clearCategory"
+		>
+			<template #append-inner>
+				<v-btn
+					size="small"
+					variant="tonal"
+					icon="mdi-arrow-right-circle"
+					@click="openCategory"
+				></v-btn>
+			</template>
+		</v-text-field>
 		<v-sheet width="280">
 			<v-text-field
 				:placeholder="$t('customer')"
@@ -199,53 +182,10 @@ const onClearFilter = () => {
 				v-model="displayCustomer"
 				@click:clear="clearCustomer"
 				@click="openCustomer"
-			>
-			
-			</v-text-field>
+			/>
 		</v-sheet>
 		
-		<v-sheet width="250">
-			<LogicUser #="{users}">
-				<v-select
-					:placeholder="$t('orderUser')"
-					variant="outlined"
-					density="comfortable"
-					hide-details
-					prepend-inner-icon="mdi-account"
-					clearable
-					:items="(users || [])"
-					item-value="id"
-					v-model="filter.createdBy"
-				>
-					<template #item="{item, props}">
-						<v-list-item
-							v-bind="props"
-							:title="$t(item.raw.fullName) "
-						>
-							<template v-slot:prepend>
-								<v-avatar
-									
-									color="primary"
-								>
-									<UtilImage
-										:src="item.raw.avatarUrl"
-										size="44"
-										v-if="item.raw.avatarUrl"
-									/>
-									<span v-else>{{
-											($t(item.raw.fullName)).trim()[0]
-										}}</span>
-								</v-avatar>
-							</template>
-						</v-list-item>
-					</template>
-					<template #selection="{item}">
-						{{ ($t(item.raw.fullName) || '') }}
-					</template>
-				</v-select>
-			</LogicUser>
-		</v-sheet>
-		<v-sheet>
+		<v-sheet class="py-3">
 			<UtilMultiSearch
 				:width="isExpand ? 200 : 320"
 				v-model:type="searchType"
@@ -253,17 +193,6 @@ const onClearFilter = () => {
 				@keydown:enter="onFilter"
 			/>
 		</v-sheet>
-		<!--		<v-sheet width="230">-->
-		<!--			<v-text-field-->
-		<!--				variant="outlined"-->
-		<!--				:label="$t('search')"-->
-		<!--				density="comfortable"-->
-		<!--				clearable-->
-		<!--				hide-details-->
-		<!--				v-model="filter.search"-->
-		<!--				@update:model-value="throttleFilter"-->
-		<!--			></v-text-field >-->
-		<!--		</v-sheet >-->
 		<v-btn
 			:loading
 			:disabled="loading"
@@ -271,14 +200,16 @@ const onClearFilter = () => {
 			icon="mdi-magnify"
 			@click="onFilter"
 		></v-btn>
-		<!--		<v-sheet>-->
-		<!--			<v-btn-->
-		<!--				@click="onClearFilter"-->
-		<!--				rounded-->
-		<!--				variant="tonal"-->
-		<!--				text="clear"-->
-		<!--			/>-->
-		<!--		</v-sheet>-->
+		<div>
+			<v-btn
+				@click="onClearanceFilter"
+				rounded
+				variant="tonal"
+				text="clear"
+				color="error"
+				append-icon="mdi-filter-remove"
+			/>
+		</div>
 	</v-sheet>
 	<v-dialog
 		v-model="dialog"
