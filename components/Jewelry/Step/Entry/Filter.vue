@@ -1,0 +1,132 @@
+<script
+	setup
+	lang="ts"
+>
+const emit = defineEmits<{
+	(e: 'updated:filter', filter: any): void
+}>()
+
+const isGrid = defineModel<boolean>('isGrid', {
+	default: false,
+	required: true
+});
+
+const hasEntry = ref<boolean>(true);
+const filter = ref<any>({
+	castRemark: null,
+	castEntryNumber: null,
+	categories: null,
+	search: null,
+})
+
+const loading = defineModel<boolean>('loading', {
+	default: false,
+});
+const updateHasEntry = (event: any) => {
+	if (event) {
+		emit('updated:filter', {...filter.value, hasEntry: null});
+	} else {
+		emit('updated:filter', {...filter.value, hasEntry: false});
+	}
+}
+
+const onFilter = () => {
+	emit('updated:filter', filter.value);
+}
+onMounted(() => {
+	useJewelry().categories()
+})
+</script>
+
+<template>
+	<div class="pa-2 pb-2 ga-2 d-flex flex-row">
+		<v-btn-toggle
+			border
+			divided
+			mandatory
+			v-model="isGrid"
+		>
+			<v-btn
+				:value="false"
+				icon="mdi-list-box"
+			></v-btn>
+			<v-btn
+				icon="mdi-shape"
+				:value="true"
+			>
+			</v-btn>
+		</v-btn-toggle>
+		<div>
+			<v-btn-toggle
+				mandatory
+				divided
+				border
+				color="primary"
+				v-model="hasEntry"
+				@update:model-value="updateHasEntry"
+			>
+				<v-btn
+					:value="true"
+					color="primary"
+				>{{ $t('all') }}
+				</v-btn>
+				<v-btn
+					:value="false"
+					color="orange-darken-1"
+				>
+					{{ $t('noEntry') }}
+				</v-btn>
+			</v-btn-toggle>
+		</div>
+		<div>
+			<v-text-field
+				width="120"
+				:label="$t('castNumber')"
+				type="number"
+				hide-spin-buttons
+				hide-details
+				v-model="filter.castRemark"
+				@keydown.enter="onFilter"
+			/>
+		</div>
+		<div>
+			<v-text-field
+				width="150"
+				:label="$t('entryNumber')+ $t('cast')"
+				v-model="filter.castEntryNumber"
+				hide-spin-buttons
+				hide-details
+				@keydown.enter="onFilter"
+			/>
+		</div>
+		<div>
+			<UtilPickableJewelryCategory
+				:multi="true"
+				v-model:value="filter.categories"
+			></UtilPickableJewelryCategory>
+		</div>
+		<div>
+			<v-text-field
+				width="180"
+				:label="$t('search')"
+				append-inner-icon="mdi-magnify"
+				placeholder="កូដុ,...."
+				hide-spin-buttons
+				hide-details
+				v-model="filter.search"
+				clearable
+			/>
+		</div>
+		<div>
+			<v-btn
+				icon="$search"
+				:disabled="loading"
+				@click="onFilter"
+			/>
+		</div>
+	</div>
+</template>
+
+<style scoped>
+
+</style>

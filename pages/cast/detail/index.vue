@@ -301,10 +301,6 @@ onMounted(async () => {
 			</span>
 		</template>
 		<template #item.statusEntry="{item}">
-			<dev-only>
-				<div>{{ item.manufacturingStage }}</div>
-				<div>{{ item.manufacturingStageStatus }}</div>
-			</dev-only>
 			<CastUtilCheckHasEntry
 				:status=" item.manufacturingStageStatus "
 				:step="item.manufacturingStage"

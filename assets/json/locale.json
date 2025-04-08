@@ -1,5 +1,9 @@
 {
   "en": {
+    "latestUpdate": "latest update",
+    "noEntry": "no entry",
+    "noEntryYet": "no entry yet",
+    "createNewEntry": "create new entry",
     "deepFilter": "deep filter",
     "unfinished": "unfinished",
     "monthly": "monthly",
@@ -510,6 +514,10 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "latestUpdate": "កែប្រែចុងក្រោយ",
+    "noEntry": "មិនមានបញ្ជី",
+    "noEntryYet": "មិនទាន់ដាក់បញ្ជី",
+    "createNewEntry": "បង្កើតបញ្ជីជាងថ្មី",
     "deepFilter": "ច្រោះលម្អិត",
     "unfinished": "មិនទាន់បញ្ចប់",
     "weightNet": "ទម្ងន់សុទ្ធ",

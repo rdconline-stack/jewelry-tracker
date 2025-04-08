@@ -274,6 +274,11 @@ export const useJewelry = () => {
             body
         });
     };
+    const listJewelryEntryStep = async <T>(filter: T): Promise<PaginatedData<T>> => {
+        return await useAuthFetch<PaginatedData<T>>('/api/jewelry/step/entry/list', {
+            params: filter
+        });
+    };
     return ({
         currenStatus,
         stages,
@@ -282,6 +287,7 @@ export const useJewelry = () => {
         categories,
         categoryMap: useState<any[]>('jewelryCategories'),
         list,
+        listJewelryEntryStep,
         getDetailById,
         listObtainableToCast,
         unfinished,

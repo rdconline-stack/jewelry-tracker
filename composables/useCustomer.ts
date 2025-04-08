@@ -1,14 +1,14 @@
 export const useCustomer = () => {
     const list = async (forceFetch: boolean = false) => {
         const customers = useState<any[]>('customers');
-        if (!customers.value || customers.value.length == 0 || forceFetch) {
+        const customerMap = useState<any>('customerMap', () => {
+            return {}
+        });
+        if (!customers.value || !customerMap.value || customers.value.length == 0 || forceFetch) {
             const data = await useAuthFetch<any[]>('/api/customer', {key: 'customers'});
             // @ts-ignore
             customers.value = (data || []);
         }
-        const customerMap = useState<any>('customerMap', () => {
-            return {}
-        });
         customers.value.forEach(l => {
             customerMap.value[l.id] = l;
         })
@@ -32,8 +32,18 @@ export const useCustomer = () => {
         })
         return groups;
     };
+
+    const findById = (id: number) => {
+        const customers = useState<any[]>('customers');
+        if (customers.value && customers.value.length > 0) {
+            return customers.value.find((l) => l.id === id);
+        }
+        return {};
+    }
     const map = async () => {
-        const customerMap = useState<any>('customerMap');
+        const customerMap = useState<any>('customerMap', () => {
+            return {}
+        });
         if (!customerMap.value) {
             customerMap.value = {};
             await list();
@@ -52,6 +62,7 @@ export const useCustomer = () => {
         list,
         map,
         groupList,
-        groupMap
+        groupMap,
+        findById,
     });
 }
