@@ -25,10 +25,23 @@ const filter = ref<any>({
 	limit: itemsPerPage.value,
 	page: currentPage.value,
 	sortBy: "updated_at",
-	orderDir: "asc"
+	orderDir: "desc"
 });
 const itemsComputed = computed<any>(() => items.value || [])
 
+const dialog = ref(false);
+const selectedItem = ref();
+const onPick = (item: any) => {
+	selectedItem.value = item;
+	dialog.value = true;
+}
+const onCloseDialog = (event: any) => {
+	if (event) {
+	
+	}
+	dialog.value = false;
+	
+}
 const getFetch = async () => {
 	loading.value = true;
 	const res = await useJewelry().listJewelryEntryStep(filter.value);
@@ -48,7 +61,12 @@ const updatePagination = () => {
 	filter.value = {...filter.value, limit: itemsPerPage.value, page: currentPage.value};
 	getFetch()
 };
-
+const validatePickable = (item: any, items: any[]) => {
+	if (items.length) {
+		return (items[0].castId === item.castId);
+	}
+	return false;
+}
 onMounted(() => {
 	getFetch()
 })
@@ -56,29 +74,29 @@ onMounted(() => {
 </script>
 
 <template>
-	<LogicEntryCategory
-		v-if="entryCategoryId"
-		:id="entryCategoryId"
-		#="{title,color,icon,isPhotoRequired}"
-	>
-		<v-toolbar
-			density="compact"
-			:color
+	<EntryCart #="{cartItems, add, remove}">
+		<LogicEntryCategory
+			v-if="entryCategoryId"
+			:id="entryCategoryId"
+			#="{title,color,icon,isPhotoRequired}"
 		>
-			<template #prepend>
-				<v-btn
-					class="font-weight-bold"
-					:text="$t('cancel')"
-					prepend-icon="mdi-arrow-left-circle-outline"
-					rounded
-					variant="tonal"
-					@click="back"
-				/>
-				<h4 class="ml-2">{{ $t('createNewEntry') }}</h4>
-			</template>
-		</v-toolbar>
-		<div class="d-flex flex-row pa-1 ga-1">
-			<EntryCart #="{cartItems, add, remove}">
+			<v-toolbar
+				density="compact"
+				:color
+			>
+				<template #prepend>
+					<v-btn
+						class="font-weight-bold"
+						:text="$t('cancel')"
+						prepend-icon="mdi-arrow-left-circle-outline"
+						rounded
+						variant="tonal"
+						@click="back"
+					/>
+					<h4 class="ml-2">{{ $t('createNewEntry') }}</h4>
+				</template>
+			</v-toolbar>
+			<div class="d-flex flex-row pa-1 ga-1">
 				<div class="flex-fill d-flex flex-column">
 					<JewelryStepEntryFilter
 						v-model:loading="loading"
@@ -92,23 +110,23 @@ onMounted(() => {
 					<template v-if="!loading">
 						<v-sheet
 							v-if="isGrid"
-							:height="$vuetify.display.height - 185"
+							:height="$vuetify.display.height - 174"
 							class="overflow-y-auto d-flex flex-row flex-wrap ga-1 justify-start align-content-start pa-1"
 						>
-							<v-card
+							<JewelryStepEntryCardItem
 								v-for="item in itemsComputed"
 								:key="item.id"
-								border
-								rounded
-								height="180"
-								min-width="233"
+								:item
+								:disabled="validatePickable(item, cartItems)"
+								@selected="onPick(item)"
 							>
-								{{ item.index }}
-							</v-card>
+							</JewelryStepEntryCardItem>
 						</v-sheet>
 						<JewelryStepEntryTable
 							v-else
 							:items="itemsComputed"
+							:cartItems
+							@pick="onPick"
 						>
 						</JewelryStepEntryTable>
 					</template>
@@ -179,9 +197,19 @@ onMounted(() => {
 					</v-sheet>
 					<!--</editor-fold>-->
 				</div>
-			</EntryCart>
-		</div>
-	</LogicEntryCategory>
+			</div>
+		</LogicEntryCategory>
+		<v-dialog
+			v-model="dialog"
+			persistent
+			width="auto"
+		>
+			<EntryCartPickable
+				:item="selectedItem"
+				@close="onCloseDialog"
+			/>
+		</v-dialog>
+	</EntryCart>
 </template>
 
 <style scoped>

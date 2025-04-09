@@ -25,7 +25,7 @@ const movePage = (cursor: number) => {
 </script>
 
 <template>
-	<div class="d-flex text-body-2 align-center justify-end pa-0 ga-2">
+	<div class="d-flex text-body-2 align-center justify-end pa-0  pt-1 ga-2">
 		<div>{{ $t('itemsPerPageText') }}:</div>
 		<v-sheet width="95">
 			<v-select

@@ -1,5 +1,9 @@
 {
   "en": {
+    "addToEntry": "add to entry",
+    "photoWeightScale": "photo weight scale",
+    "pickableJwToEntry": "pickable jewelry to entry",
+    "latestStage": "latest stage",
     "latestUpdate": "latest update",
     "noEntry": "no entry",
     "noEntryYet": "no entry yet",
@@ -514,6 +518,10 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "addToEntry": "ដាក់ចូលបញ្ជី",
+    "photoWeightScale": "រូបភាពទម្ងន់ជញ្ជីង",
+    "pickableJwToEntry": "ជ្រើសគ្រឿងចូលបញ្ជី",
+    "latestStage": "សកម្មភាពចុងក្រោយ",
     "latestUpdate": "កែប្រែចុងក្រោយ",
     "noEntry": "មិនមានបញ្ជី",
     "noEntryYet": "មិនទាន់ដាក់បញ្ជី",

@@ -15,7 +15,7 @@ const hasEntry = ref<boolean>(true);
 const filter = ref<any>({
 	castRemark: null,
 	castEntryNumber: null,
-	categories: null,
+	categoryIds: null,
 	search: null,
 })
 
@@ -102,7 +102,7 @@ onMounted(() => {
 		<div>
 			<UtilPickableJewelryCategory
 				:multi="true"
-				v-model:value="filter.categories"
+				v-model:value="filter.categoryIds"
 			></UtilPickableJewelryCategory>
 		</div>
 		<div>
@@ -110,7 +110,7 @@ onMounted(() => {
 				width="180"
 				:label="$t('search')"
 				append-inner-icon="mdi-magnify"
-				placeholder="កូដុ,...."
+				placeholder="កូដ,...."
 				hide-spin-buttons
 				hide-details
 				v-model="filter.search"

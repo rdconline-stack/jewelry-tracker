@@ -4,10 +4,16 @@
 >
 import type {Header} from "~/types/type";
 
-const prop = defineProps<{ items: any[] }>();
+const prop = defineProps<{ items: any[], cartItems: any[] }>();
 const emit = defineEmits<{
 	(e: 'pick', item: any): void
 }>()
+const validatePickable = (item: any) => {
+	if (prop.cartItems.length > 0) {
+		return (prop.cartItems[0].castId === item.castId);
+	}
+	return false
+}
 
 const headers: readonly Header[] = [
 	{
@@ -26,7 +32,7 @@ const headers: readonly Header[] = [
 		key: 'cast',
 		sortable: false,
 		align: 'start',
-		width: 140
+		width: 120
 	},
 	{
 		title: $t('customer') + '/' + $t('laborPrice'),
@@ -34,15 +40,16 @@ const headers: readonly Header[] = [
 		sortable: false,
 	},
 	{
-		title: $t('code'),
+		title: $t('info') + $t('jw'),
 		key: 'code',
 		sortable: false,
 		align: 'center'
 	},
 	{
-		title: $t('hasEntry'),
-		key: 'hasEntry',
-		sortable: false
+		title: $t('latestStage'),
+		key: 'stage',
+		sortable: false,
+		align: 'center'
 	},
 	
 	{
@@ -55,6 +62,9 @@ const headers: readonly Header[] = [
 const onSelected = (item: any) => {
 	emit('pick', item);
 }
+onMounted(() => {
+	useJewelry().stages()
+})
 </script>
 
 <template>
@@ -63,8 +73,11 @@ const onSelected = (item: any) => {
 		hover
 		:headers
 		:items
-		:height="$vuetify.display.height - 170"
+		:height="$vuetify.display.height - 174"
 	>
+		<template #no-data>
+			<UtilEmpty/>
+		</template>
 		<template #item.updatedAt="{item}">
 			<UtilUserCreatedByProfile
 				:date="item.updatedAt"
@@ -117,12 +130,30 @@ const onSelected = (item: any) => {
 				/>
 			</div>
 		</template>
-		<template #item.hasEntry="{value, item}">
-			<div v-if="value">{{ value }}</div>
-			<div v-else>{{ $t('noEntryYet') }}</div>
+		<template #item.stage="{ item}">
+			<LogicJewelryStage
+				:value="item.manufacturingStage"
+				#="{stageMap}"
+			>
+				<v-card
+					variant="tonal"
+					rounded
+					class="text-center d-flex flex-column ga-1 justify-center align-center text-body-2"
+					:color="stageMap.color"
+					min-height="75"
+					min-width="130"
+				>
+					<pre>{{ $t(stageMap.title) }}</pre>
+					<v-icon
+						size="30"
+						:icon="stageMap.icon"
+					/>
+				</v-card>
+			</LogicJewelryStage>
 		</template>
 		<template #item.action="{ item }">
 			<v-btn
+				:disabled="validatePickable(item)"
 				:text="$t('pick')"
 				@click="onSelected(item)"
 			/>

@@ -148,6 +148,12 @@ export const useJewelry = () => {
                 value: 'cast',
                 icon: 'mdi-fire'
             },
+            {
+                index: 7,
+                title: 'cast',
+                value: 'CASTING',
+                icon: 'mdi-fire'
+            },
 
             {
                 index: 7,
