@@ -3,7 +3,7 @@
 	lang="ts"
 >
 const prop = defineProps<{
-	item: any
+	item: any,
 }>()
 
 const emit = defineEmits<{
@@ -15,7 +15,6 @@ const weightInit = computed(() => prop.item.updatedWeight || prop.item.initWeigh
 const weightJeweller = ref(weightInit.value)
 const weightSpare = computed(() => weightInit.value - weightJeweller.value);
 const submitData = ref({
-	entryId: null,
 	jewelryId: prop.item.id,
 	weightInit: weightInit.value,
 	weightJeweller: weightJeweller.value,
@@ -33,6 +32,13 @@ setTimeout(() => {
 		inputWeightJeweller.value.focus();
 	}
 }, 100);
+
+const onSelect = (): void => {
+	submitData.value.weightInit = weightInit.value;
+	submitData.value.weightSpare = weightSpare.value;
+	submitData.value.weightJeweller = weightJeweller.value;
+	emit('select', {...submitData.value, ...prop.item});
+}
 </script>
 
 <template>
@@ -43,12 +49,15 @@ setTimeout(() => {
 	>
 		<v-form v-model="form">
 			<div class="d-flex flex-row ga-1 text-body-2">
-				<div class="flex-grow-1">
+				<v-sheet
+					min-width="550"
+					class="flex-grow-1"
+				>
 					<EntryUtilDetailHistory
 						:jewelry-id="prop.item.id"
 						:height="700"
 					/>
-				</div>
+				</v-sheet>
 				<v-sheet
 					rounded
 					border
@@ -114,12 +123,12 @@ setTimeout(() => {
 								prepend-inner-icon="mdi-pin-outline"
 								class="text-error font-weight-bold"
 								:label="$t('weightSpare')"
-								:model-value="weightSpare"
+								:model-value="formatNum(weightSpare)"
 								readonly
 							></v-text-field>
 						</v-col>
 					</v-row>
-					<div class="d-flex justify-space-between ">
+					<div class="d-flex justify-space-between pb-2">
 						<pre class="pa-4 font-weight-bold">{{ $t('weightJeweller') }}:</pre>
 						<div>
 							<v-text-field
@@ -130,6 +139,7 @@ setTimeout(() => {
 								reverse
 								v-model="weightJeweller"
 								prepend-inner-icon="mdi-login"
+								@keydown.enter="form ? onSelect() : undefined"
 								:rules="[
 									(v: number) =>  !!v || $t('needToFill'),
 									(v: number) =>  v > 0 || $t('cannotSmallerThan') + '0',
@@ -139,11 +149,19 @@ setTimeout(() => {
 							></v-text-field>
 						</div>
 					</div>
+					<div>
+						<v-textarea
+							rows="3"
+							:label="$t('note')"
+							v-model="submitData.note"
+						/>
+					</div>
 				</v-sheet>
 			</div>
 		</v-form>
 		<template #submit>
 			<v-btn
+				@click="onSelect"
 				variant="elevated"
 				color="primary"
 				:disabled="!form"

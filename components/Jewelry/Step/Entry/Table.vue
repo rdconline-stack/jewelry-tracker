@@ -6,13 +6,21 @@ import type {Header} from "~/types/type";
 
 const prop = defineProps<{ items: any[], cartItems: any[] }>();
 const emit = defineEmits<{
-	(e: 'pick', item: any): void
+	(e: 'pick', item: any): void;
+	(e: 'ctrl:click', item: any): void;
 }>()
-const validatePickable = (item: any) => {
+const validatePickable = (itemSelected: any) => {
+	const selectedId = !!(prop.cartItems.find((item: any) => item.jewelryId === itemSelected.id));
 	if (prop.cartItems.length > 0) {
-		return (prop.cartItems[0].castId === item.castId);
+		if (prop.cartItems[0].castId != itemSelected.castId) {
+			return true
+		}
+		if (selectedId) {
+			return true
+		}
+	} else {
+		return false
 	}
-	return false
 }
 
 const headers: readonly Header[] = [
@@ -92,7 +100,10 @@ onMounted(() => {
 					variant="elevated"
 				>{{ item.castRemark }}
 				</v-chip>
-				<pre class="text-caption">{{ item.castEntryNumber }}</pre>
+				<pre
+					class="text-caption cursor-pointer"
+					@click.ctrl="emit('ctrl:click', item.castEntryNumber)"
+				>{{ item.castEntryNumber }}</pre>
 			</div>
 		</template>
 		<template #item.customerId="{value, item}">

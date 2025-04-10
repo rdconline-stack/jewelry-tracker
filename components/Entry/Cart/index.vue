@@ -1,10 +1,9 @@
 <script
 	setup
 	lang="ts"
-	generic="T"
 >
 
-const carts = ref<T[]>([]);
+const carts = ref<any[]>([]);
 const addToCart = (item: any): void => {
 	carts.value.push({...item});
 }

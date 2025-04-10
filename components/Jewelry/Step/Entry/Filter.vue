@@ -10,11 +10,14 @@ const isGrid = defineModel<boolean>('isGrid', {
 	default: false,
 	required: true
 });
+const castEntryNumber = defineModel<string>('castEntryNumber', {
+	default: null,
+})
 
 const hasEntry = ref<boolean>(true);
 const filter = ref<any>({
 	castRemark: null,
-	castEntryNumber: null,
+	castEntryNumber: castEntryNumber.value,
 	categoryIds: null,
 	search: null,
 })
@@ -34,7 +37,7 @@ const onFilter = () => {
 	emit('updated:filter', filter.value);
 }
 onMounted(() => {
-	useJewelry().categories()
+	useJewelry().categories();
 })
 </script>
 
@@ -91,11 +94,12 @@ onMounted(() => {
 		</div>
 		<div>
 			<v-text-field
-				width="150"
+				width="160"
 				:label="$t('entryNumber')+ $t('cast')"
-				v-model="filter.castEntryNumber"
+				v-model="castEntryNumber"
 				hide-spin-buttons
 				hide-details
+				clearable
 				@keydown.enter="onFilter"
 			/>
 		</div>

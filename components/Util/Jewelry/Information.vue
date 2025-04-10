@@ -4,8 +4,8 @@
 >
 interface Props {
 	item: any;
-	width?: number;
-	elevation?: number;
+	width?: number | string;
+	elevation?: number | string;
 	showMaterial?: boolean;
 	dialogImage?: boolean;
 	hideWeight?: boolean;

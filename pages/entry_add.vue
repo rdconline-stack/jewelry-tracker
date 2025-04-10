@@ -20,7 +20,7 @@ const currentPage = ref(1);
 const items = ref<any[]>();
 const summary = ref();
 const pagination = ref()
-
+const castEntryNumber = ref();
 const filter = ref<any>({
 	limit: itemsPerPage.value,
 	page: currentPage.value,
@@ -37,7 +37,7 @@ const onPick = (item: any) => {
 }
 const onCloseDialog = (event: any) => {
 	if (event) {
-	
+		
 	}
 	dialog.value = false;
 	
@@ -61,11 +61,25 @@ const updatePagination = () => {
 	filter.value = {...filter.value, limit: itemsPerPage.value, page: currentPage.value};
 	getFetch()
 };
-const validatePickable = (item: any, items: any[]) => {
-	if (items.length) {
-		return (items[0].castId === item.castId);
+const validatePickable = (itemSelected: any, items: any[]): boolean => {
+	const selectedId = !!(items.find((item: any) => item.jewelryId === itemSelected.id));
+	if (items.length > 0) {
+		if (items[0].castId != itemSelected.castId) {
+			return true
+		}
+		if (selectedId) {
+			return true
+		}
 	}
-	return false;
+	return false
+}
+const onCtrlClick = (event: any) => {
+	filter.value.castEntryNumber = event;
+	castEntryNumber.value = event
+	getFetch()
+};
+const getTotalByKey = (key: string, items: any[]) => {
+	return formatNum(items.map((item: any) => item[key]).reduce((acc, item) => parseFloat(acc) + parseFloat(item), 0));
 }
 onMounted(() => {
 	getFetch()
@@ -99,6 +113,7 @@ onMounted(() => {
 			<div class="d-flex flex-row pa-1 ga-1">
 				<div class="flex-fill d-flex flex-column">
 					<JewelryStepEntryFilter
+						v-model:cast-entry-number="castEntryNumber"
 						v-model:loading="loading"
 						v-model:is-grid="isGrid"
 						@updated:filter="updateFilter"
@@ -119,16 +134,15 @@ onMounted(() => {
 								:item
 								:disabled="validatePickable(item, cartItems)"
 								@selected="onPick(item)"
-							>
-							</JewelryStepEntryCardItem>
+							/>
 						</v-sheet>
 						<JewelryStepEntryTable
 							v-else
 							:items="itemsComputed"
 							:cartItems
+							@ctrl:click="onCtrlClick"
 							@pick="onPick"
-						>
-						</JewelryStepEntryTable>
+						/>
 					</template>
 					<v-spacer/>
 					<v-divider/>
@@ -145,22 +159,53 @@ onMounted(() => {
 				<div class="d-flex flex-column">
 					<!--<editor-fold desc="cart">-->
 					<v-sheet
-						min-width="700"
+						width="700"
 						rounded
 						class="bg-indigo-lighten-5 "
 					>
-						<h4 class="pa-3">
-							<v-icon
-								:color
-								:icon
-								size="20"
-								class="mr-2"
-							/>
-							{{ title }}
-						</h4>
+						<div class="d-flex flex-row justify-space-between align-center">
+							<h4 class="pa-3">
+								<v-icon
+									:color
+									:icon
+									size="20"
+									class="mr-2"
+								/>
+								{{ title }}
+							</h4>
+							<div>
+								<v-alert
+									class="cursor-pointer"
+									color="primary"
+									variant="tonal"
+									border="start"
+									density="compact"
+									@click="onCtrlClick(cartItems[0].castEntryNumber)"
+									v-if="cartItems.length > 0"
+								>
+									<template #default>
+										<div class="d-flex flex-row align-center text-body-2 ga-2">
+											<v-icon
+												icon="mdi-alert-circle"
+												class="mr-2"
+											/>
+											<div class="text-caption">ពុម្ភប្រើប្រាស់សម្រាប់បញ្ជី៖
+											</div>
+											<b>{{ cartItems[0].castEntryNumber }}</b>
+											<v-chip
+												variant="flat"
+												size="small"
+											>{{ cartItems[0].castRemark }}
+											</v-chip>
+										</div>
+									</template>
+								</v-alert>
+							</div>
+						</div>
+						
 						<v-divider class="mx-2"/>
 						<v-list
-							class="bg-transparent"
+							class="bg-transparent ma-0 pa-0"
 							:height="$vuetify.display.height - 160"
 						>
 							<div
@@ -173,18 +218,88 @@ onMounted(() => {
 								/>
 							</div>
 							<template v-if="cartItems.length > 0">
-								<v-list-item>
-								
+								<v-list-item
+									class="px-1 py-0 border-b"
+									v-for="(item, index) in <any[]>cartItems"
+									:key="item.jewelryId"
+								>
+									<div
+										class="bg-white ga-2 d-flex flex-row justify-space-between align-center pl-2"
+									>
+										<v-sheet width="20"><b>{{ index + 1 }}.</b></v-sheet>
+										<div>
+											<UtilJewelryInformation
+												elevation="0"
+												:width="340"
+												:hide-weight="true"
+												:item
+											/>
+										</div>
+										<v-spacer/>
+										<UtilImage
+											v-if="item.photoUrl"
+											:width="100"
+											:height="80"
+											:cover="false"
+											:src="item.photoUrl"
+											:dialog="true"
+										/>
+										<v-sheet
+											width="150"
+											class="d-flex flex-column text-caption"
+										>
+											<div class="d-flex flex-row align-center justify-space-between">
+												<pre>{{ $t('weightInit') }}:</pre>
+												<b>{{ formatNum(item.weightJeweller) }}</b>
+											</div>
+											<div class="d-flex flex-row align-center justify-space-between">
+												<pre>{{ $t('weightSpare') }}:</pre>
+												<b class="text-error">{{ formatNum(item.weightSpare) }}</b>
+											</div>
+											<div class="d-flex flex-row align-center justify-space-between">
+												<pre>{{ $t('weight') }}:</pre>
+												<v-chip
+													variant="flat"
+													size="small"
+												>{{ formatNum(item.weightJeweller) }}
+												</v-chip>
+											</div>
+										</v-sheet>
+										<div>
+											<v-btn
+												@click="remove(index)"
+												variant="text"
+												icon="mdi-close-octagon"
+											/>
+										</div>
+									</div>
 								</v-list-item>
 							</template>
 						</v-list>
 						<v-divider class="mx-2"/>
-						<div class="pa-2 d-flex flex-row justify-space-between align-center ga-1">
-							<pre>{{ $t('total') }}:</pre>
+						<div class="pa-2 d-flex flex-row justify-space-between align-center ga-1 text-body-2">
+							<h4>{{ $t('total') }}:</h4>
 							<v-chip
 								size="small"
 								class="font-weight-bold"
 							>{{ cartItems.length }}
+							</v-chip>
+							,
+							<div>{{ $t('weightInit') }}:</div>
+							<b
+							>{{ getTotalByKey('weightInit', cartItems) }}
+							</b>,
+							<div>{{ $t('weightSpare') }}:</div>
+							<span
+								class="text-error"
+							>{{ getTotalByKey('weightSpare', cartItems) }}
+							</span>
+							,
+							<div>{{ $t('weightJeweller') }}:</div>
+							<v-chip
+								size="small"
+								variant="flat"
+							>{{ getTotalByKey('weightJeweller', cartItems) }}
 							</v-chip>
 							<v-spacer/>
 							<v-btn
@@ -207,6 +322,10 @@ onMounted(() => {
 			<EntryCartPickable
 				:item="selectedItem"
 				@close="onCloseDialog"
+				@select="(event: any) => {
+					dialog = false;
+					add(event)
+				}"
 			/>
 		</v-dialog>
 	</EntryCart>

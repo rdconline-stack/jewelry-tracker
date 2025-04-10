@@ -3,7 +3,8 @@
 	lang="ts"
 >
 defineProps<{
-	item: any
+	item: any,
+	disabled: boolean
 }>();
 const emit = defineEmits<{
 	(e: 'selected', item: any): void
@@ -14,6 +15,7 @@ const emit = defineEmits<{
 <template>
 	<v-hover #default="{isHovering, props }">
 		<v-card
+			:disabled
 			v-bind="props"
 			border
 			rounded
