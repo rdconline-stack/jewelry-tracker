@@ -31,13 +31,17 @@ const itemsComputed = computed<any>(() => items.value || [])
 
 const dialog = ref(false);
 const selectedItem = ref();
+
+const typeOfDialog = ref<'pickable' | 'submitForm'>('pickable');
 const onPick = (item: any) => {
+	
 	selectedItem.value = item;
+	typeOfDialog.value = 'pickable';
 	dialog.value = true;
 }
 const onCloseDialog = (event: any) => {
 	if (event) {
-		
+	
 	}
 	dialog.value = false;
 	
@@ -81,9 +85,16 @@ const onCtrlClick = (event: any) => {
 const getTotalByKey = (key: string, items: any[]) => {
 	return formatNum(items.map((item: any) => item[key]).reduce((acc, item) => parseFloat(acc) + parseFloat(item), 0));
 }
+
+const onFormSubmit = () => {
+	typeOfDialog.value = 'submitForm';
+	dialog.value = true;
+	
+}
 onMounted(() => {
 	getFetch()
-})
+});
+
 
 </script>
 
@@ -92,7 +103,7 @@ onMounted(() => {
 		<LogicEntryCategory
 			v-if="entryCategoryId"
 			:id="entryCategoryId"
-			#="{title,color,icon,isPhotoRequired}"
+			#="{title,color,icon}"
 		>
 			<v-toolbar
 				density="compact"
@@ -156,12 +167,15 @@ onMounted(() => {
 						/>
 					</div>
 				</div>
-				<div class="d-flex flex-column">
+				<v-sheet
+					width="700"
+					class="d-flex flex-column"
+				>
 					<!--<editor-fold desc="cart">-->
 					<v-sheet
 						width="700"
 						rounded
-						class="bg-indigo-lighten-5 "
+						class="bg-indigo-lighten-5"
 					>
 						<div class="d-flex flex-row justify-space-between align-center">
 							<h4 class="pa-3">
@@ -193,7 +207,8 @@ onMounted(() => {
 											</div>
 											<b>{{ cartItems[0].castEntryNumber }}</b>
 											<v-chip
-												variant="flat"
+												color="primary"
+												variant="elevated"
 												size="small"
 											>{{ cartItems[0].castRemark }}
 											</v-chip>
@@ -277,23 +292,32 @@ onMounted(() => {
 							</template>
 						</v-list>
 						<v-divider class="mx-2"/>
-						<div class="pa-2 d-flex flex-row justify-space-between align-center ga-1 text-body-2">
+						<div class="pa-2 d-flex flex-row justify-space-between align-center text-body-2">
 							<h4>{{ $t('total') }}:</h4>
-							<v-chip
-								size="small"
-								class="font-weight-bold"
-							>{{ cartItems.length }}
-							</v-chip>
+							<v-sheet
+								width="35"
+								class="bg-transparent"
+							>
+								<v-chip
+									size="small"
+									class="font-weight-bold"
+								>{{ cartItems.length }}
+								</v-chip>
+							</v-sheet>
 							,
 							<div>{{ $t('weightInit') }}:</div>
-							<b
+							<v-sheet
+								class="font-weight-bold bg-transparent ml-1"
+								width="50"
 							>{{ getTotalByKey('weightInit', cartItems) }}
-							</b>,
+							</v-sheet>
+							,
 							<div>{{ $t('weightSpare') }}:</div>
-							<span
-								class="text-error"
+							<v-sheet
+								width="40"
+								class="text-error font-weight-bold bg-transparent ml-1"
 							>{{ getTotalByKey('weightSpare', cartItems) }}
-							</span>
+							</v-sheet>
 							,
 							<div>{{ $t('weightJeweller') }}:</div>
 							<v-chip
@@ -303,15 +327,17 @@ onMounted(() => {
 							</v-chip>
 							<v-spacer/>
 							<v-btn
+								:disabled="cartItems.length === 0"
 								width="200"
 								variant="elevated"
 								append-icon="mdi-send-circle"
+								@click="onFormSubmit"
 							>{{ $t('give') }}
 							</v-btn>
 						</div>
 					</v-sheet>
 					<!--</editor-fold>-->
-				</div>
+				</v-sheet>
 			</div>
 		</LogicEntryCategory>
 		<v-dialog
@@ -320,12 +346,22 @@ onMounted(() => {
 			width="auto"
 		>
 			<EntryCartPickable
+				v-if="typeOfDialog == 'pickable'"
 				:item="selectedItem"
 				@close="onCloseDialog"
 				@select="(event: any) => {
 					dialog = false;
 					add(event)
 				}"
+			/>
+			<EntryCartCreate
+				v-if="typeOfDialog=='submitForm'"
+				:details="cartItems"
+				:entry-category-id="entryCategoryId"
+				:init="getTotalByKey('weightInit', cartItems)"
+				:spare="getTotalByKey('weightSpare', cartItems)"
+				:jeweller="getTotalByKey('weightJeweller', cartItems)"
+				@close="onCloseDialog"
 			/>
 		</v-dialog>
 	</EntryCart>

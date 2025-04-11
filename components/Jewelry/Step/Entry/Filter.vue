@@ -119,6 +119,7 @@ onMounted(() => {
 				hide-details
 				v-model="filter.search"
 				clearable
+				@keydown.enter="onFilter"
 			/>
 		</div>
 		<div>

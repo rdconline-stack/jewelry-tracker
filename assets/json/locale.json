@@ -1,5 +1,7 @@
 {
   "en": {
+    "doing": "doing",
+    "confirmEntryCreat": "confirm entry create",
     "addToEntry": "add to entry",
     "photoWeightScale": "photo weight scale",
     "pickableJwToEntry": "pickable jewelry to entry",
@@ -518,6 +520,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "doing": "កំពុងធ្វើ",
+    "confirmCreateEntry": "បញ្ជាក់បង្កើតបញ្ជី",
     "addToEntry": "ដាក់ចូលបញ្ជី",
     "photoWeightScale": "រូបភាពទម្ងន់ជញ្ជីង",
     "pickableJwToEntry": "ជ្រើសគ្រឿងចូលបញ្ជី",

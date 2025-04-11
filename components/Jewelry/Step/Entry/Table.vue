@@ -96,7 +96,7 @@ onMounted(() => {
 		<template #item.cast="{item}">
 			<div class="d-flex flex-column ga-1 align-start">
 				<v-chip
-					colo="primary"
+					color="primary"
 					variant="elevated"
 				>{{ item.castRemark }}
 				</v-chip>
@@ -152,7 +152,7 @@ onMounted(() => {
 					class="text-center d-flex flex-column ga-1 justify-center align-center text-body-2"
 					:color="stageMap.color"
 					min-height="75"
-					min-width="130"
+					width="120"
 				>
 					<pre>{{ $t(stageMap.title) }}</pre>
 					<v-icon

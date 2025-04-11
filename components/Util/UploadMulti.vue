@@ -65,7 +65,7 @@ const uploadImageAsMulti = (images = []) => {
 }
 
 const onRemove = (i) => {
-	emit('update:remove', uploadingImages.value[i].uploadedUrl)
+	emit('update:remove', uploadingImages.value[i].uploadedUrl, i)
 	uploadingImages.value.splice(i, 1)
 }
 
@@ -110,8 +110,6 @@ const onRemove = (i) => {
 				<template v-if="uploadingImages.length === 0">
 					<UtilEmpty
 						:size="150"
-						title=" "
-						text=" "
 					/>
 				</template>
 				<template
