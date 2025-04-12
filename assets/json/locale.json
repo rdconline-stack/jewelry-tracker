@@ -1,5 +1,6 @@
 {
   "en": {
+    "sortBy": "sortBy",
     "doing": "doing",
     "confirmEntryCreat": "confirm entry create",
     "addToEntry": "add to entry",
@@ -520,6 +521,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "sortBy": "តម្រៀបតាមរយះ",
     "doing": "កំពុងធ្វើ",
     "confirmCreateEntry": "បញ្ជាក់បង្កើតបញ្ជី",
     "addToEntry": "ដាក់ចូលបញ្ជី",
