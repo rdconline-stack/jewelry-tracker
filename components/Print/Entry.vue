@@ -101,6 +101,11 @@ onMounted(() => {
 							<div>
 								<span>បង្កើតដោយ៖</span> <b>{{ detail?.createdByProfile?.fullName }}</b>
 							</div>
+							<div>
+								<span v-if="detail?.reference">ពុម្ភប្រើប្រាស់៖</span>
+								<span
+								>{{ detail?.reference }}</span>
+							</div>
 						</div>
 						<v-sheet
 							width="150"

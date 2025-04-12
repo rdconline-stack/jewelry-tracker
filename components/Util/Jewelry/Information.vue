@@ -4,15 +4,15 @@
 >
 interface Props {
 	item: any;
-	width?: number;
-	elevation?: number;
+	width?: number | string;
+	elevation?: number | string;
 	showMaterial?: boolean;
 	dialogImage?: boolean;
 	hideWeight?: boolean;
 	imageWidth?: number;
 	imageHeight?: number;
 	customImage?: boolean;
-	showWeightType?: 'init' | 'update'
+	showWeightType?: 'init' | 'update' | 'both'
 }
 
 withDefaults(defineProps<Props>(), {
@@ -110,15 +110,18 @@ const emit = defineEmits<{
 				v-if="!hideWeight"
 				class="d-flex flex-row align-center"
 			>
-				<template v-if="showWeightType == 'init'">
+				<template v-if="showWeightType == 'init' || showWeightType == 'both'">
 					<pre class="text-caption">{{ $t('weightInit') }}:</pre>
 					
 					<b>{{ item?.weightInit }}</b> <b v-if="item.initWeight">{{
 						formatNum(item.initWeight)
 					}}</b>
 				</template>
-				<template v-if="showWeightType == 'update'">
-					<pre class="text-caption">{{ $t('weightLatest') }}:</pre>
+				<template v-if="showWeightType == 'update' || showWeightType == 'both'">
+					<pre
+						class="text-caption"
+						v-if="item.updatedWeight"
+					>,{{ $t('weightLatest') }}:</pre>
 					
 					<b v-if="item.updatedWeight">{{
 							formatNum(item.updatedWeight)

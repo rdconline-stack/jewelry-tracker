@@ -1,0 +1,177 @@
+<script
+	setup
+	lang="ts"
+>
+import type {Header} from "~/types/type";
+
+const prop = defineProps<{ items: any[], cartItems: any[] }>();
+const emit = defineEmits<{
+	(e: 'pick', item: any): void;
+	(e: 'ctrl:click', item: any): void;
+}>()
+const validatePickable = (itemSelected: any) => {
+	const selectedId = !!(prop.cartItems.find((item: any) => item.jewelryId === itemSelected.id));
+	if (prop.cartItems.length > 0) {
+		if (prop.cartItems[0].castId != itemSelected.castId) {
+			return true
+		}
+		if (selectedId) {
+			return true
+		}
+	} else {
+		return false
+	}
+}
+
+const headers: readonly Header[] = [
+	{
+		title: $t('index'),
+		key: 'index',
+		sortable: false,
+		width: 20
+	},
+	{
+		title: $t('latestUpdate'),
+		key: 'updatedAt',
+		sortable: false
+	},
+	{
+		title: $t('cast'),
+		key: 'cast',
+		sortable: false,
+		align: 'start',
+		width: 120
+	},
+	{
+		title: $t('customer') + '/' + $t('laborPrice'),
+		key: 'customerId',
+		sortable: false,
+	},
+	{
+		title: $t('info') + $t('jw'),
+		key: 'code',
+		sortable: false,
+		align: 'center'
+	},
+	{
+		title: $t('latestStage'),
+		key: 'stage',
+		sortable: false,
+		align: 'center'
+	},
+	
+	{
+		key: 'action',
+		sortable: false,
+		align: 'end'
+	}
+];
+
+const onSelected = (item: any) => {
+	emit('pick', item);
+}
+onMounted(() => {
+	useJewelry().stages()
+})
+</script>
+
+<template>
+	<v-data-table-virtual
+		fixed-header
+		hover
+		:headers
+		:items
+		:height="$vuetify.display.height - 174"
+	>
+		<template #no-data>
+			<UtilEmpty/>
+		</template>
+		<template #item.updatedAt="{item}">
+			<UtilUserCreatedByProfile
+				:date="item.updatedAt"
+				:item="item.updatedByProfile"
+				:show-time-ago="true"
+			/>
+		</template>
+		<template #item.cast="{item}">
+			<div class="d-flex flex-column ga-1 align-start">
+				<v-chip
+					color="primary"
+					variant="elevated"
+				>{{ item.castRemark }}
+				</v-chip>
+				<pre
+					class="text-caption cursor-pointer"
+					@click.ctrl="emit('ctrl:click', item.castEntryNumber)"
+				>{{ item.castEntryNumber }}</pre>
+			</div>
+		</template>
+		<template #item.customerId="{value, item}">
+			<LogicCustomer
+				v-if="value"
+				:id="value"
+				#default="{ foundCustomer}"
+			>
+				<div
+					class="d-flex flex-column ga-1"
+				>
+					<div><b>{{ foundCustomer?.group }}</b>-{{ foundCustomer?.name }}</div>
+					<div
+						v-if="item.estimatedLaborCost>0"
+						class="d-flex flex-row align-center ga-1"
+					>
+						<pre>ឈ្នួល៖</pre>
+						<v-chip
+							size="small"
+							color="primary"
+							class="font-weight-bold"
+						>{{ formatCurrency(item.estimatedLaborCost, 'standard', 1) }}
+						</v-chip>
+					</div>
+				</div>
+			</LogicCustomer>
+		</template>
+		<template #item.code="{item}">
+			<div class="d-flex justify-center">
+				<UtilJewelryInformation
+					show-weight-type='init'
+					:dialog-image="true"
+					:width="330"
+					:item
+				/>
+			</div>
+		</template>
+		<template #item.stage="{ item}">
+			<LogicJewelryStage
+				:value="item.manufacturingStage"
+				#="{stageMap}"
+			>
+				<v-card
+					variant="tonal"
+					rounded
+					class="text-center d-flex flex-column ga-1 justify-center align-center text-body-2"
+					:color="stageMap.color"
+					min-height="75"
+					width="120"
+				>
+					<pre>{{ $t(stageMap.title) }}</pre>
+					<v-icon
+						size="30"
+						:icon="stageMap.icon"
+					/>
+				</v-card>
+			</LogicJewelryStage>
+		</template>
+		<template #item.action="{ item }">
+			<v-btn
+				:disabled="validatePickable(item)"
+				:text="$t('pick')"
+				@click="onSelected(item)"
+			/>
+		</template>
+	</v-data-table-virtual>
+</template>
+
+<style scoped>
+
+</style>

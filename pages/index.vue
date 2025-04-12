@@ -5,6 +5,9 @@
 definePageMeta({
 	layout: false
 })
+onMounted(() => {
+	useCustomer().list()
+})
 
 </script>
 <template>

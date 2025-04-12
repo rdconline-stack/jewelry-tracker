@@ -148,6 +148,12 @@ export const useJewelry = () => {
                 value: 'cast',
                 icon: 'mdi-fire'
             },
+            {
+                index: 7,
+                title: 'cast',
+                value: 'CASTING',
+                icon: 'mdi-fire'
+            },
 
             {
                 index: 7,
@@ -274,6 +280,11 @@ export const useJewelry = () => {
             body
         });
     };
+    const listJewelryEntryStep = async <T>(filter: T): Promise<PaginatedData<T>> => {
+        return await useAuthFetch<PaginatedData<T>>('/api/jewelry/step/entry/list', {
+            params: filter
+        });
+    };
     return ({
         currenStatus,
         stages,
@@ -282,6 +293,7 @@ export const useJewelry = () => {
         categories,
         categoryMap: useState<any[]>('jewelryCategories'),
         list,
+        listJewelryEntryStep,
         getDetailById,
         listObtainableToCast,
         unfinished,
