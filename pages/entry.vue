@@ -62,9 +62,9 @@ watch(
 		routeLink.value = name;
 	}
 )
-</script >
+</script>
 
-<template >
+<template>
 	<v-card
 		elevation="0"
 		class="d-flex justify-space-between align-center pr-2 bg-indigo-lighten-5"
@@ -89,8 +89,8 @@ watch(
 					:text="m.title"
 					:color="m.color"
 				/>
-			</v-btn-toggle >
-		</v-sheet >
+			</v-btn-toggle>
+		</v-sheet>
 		<!--<editor-fold desc="entry category">-->
 		<v-sheet
 			max-width="1500"
@@ -114,8 +114,8 @@ watch(
 							:color="isSelected ? 'primary' : ''"
 						>
 							{{ $t('all') }}
-						</v-btn >
-					</v-slide-group-item >
+						</v-btn>
+					</v-slide-group-item>
 					<v-slide-group-item
 						v-for="ec in categories"
 						:key="`ec${ec.id}`"
@@ -129,15 +129,15 @@ watch(
 							:value="ec.id"
 							:color="isSelected ? 'primary' : ''"
 						>
-							<v-icon :color="ec.color">{{ ec.icon }}</v-icon >
+							<v-icon :color="ec.color">{{ ec.icon }}</v-icon>
 							{{ ec.title }}
-						</v-btn >
-					</v-slide-group-item >
-				</v-slide-group >
-			</LogicEntryCategory >
-		</v-sheet >
+						</v-btn>
+					</v-slide-group-item>
+				</v-slide-group>
+			</LogicEntryCategory>
+		</v-sheet>
 		<!--</editor-fold>-->
-		<v-menu >
+		<v-menu>
 			<template v-slot:activator="{props}">
 				<v-btn
 					color="primary"
@@ -146,8 +146,8 @@ watch(
 					variant="flat"
 				>
 					{{ $t('addEntry') }}
-				</v-btn >
-			</template >
+				</v-btn>
+			</template>
 			<template #default>
 				<LogicEntryCategory v-slot="{categories}">
 					<v-list
@@ -156,43 +156,43 @@ watch(
 					>
 						<v-list-item
 							v-for="type in categories"
-							:to="`/entry-add?categoryId=${type.id}`"
+							:to="`/entry_add?category_id=${type.id}`"
 							class="text-body-2 font-weight-bold border-b"
 						>
 							<template #prepend>
 								{{ type.title }}
-							</template >
+							</template>
 							<template #append>
 								<v-icon
 									:color="type.color"
 								>{{ type.icon }}
-								</v-icon >
-							</template >
-						</v-list-item >
-						<v-divider class="border-dashed my-3"></v-divider >
+								</v-icon>
+							</template>
+						</v-list-item>
+						<v-divider class="border-dashed my-3"></v-divider>
 						<v-list-item
 							class="text-body-2 font-weight-bold border-t bg-deep-orange-accent-1"
 							to="/entry-add-fast"
 						>
 							<template #prepend>
 								{{ $t('fastEntry') }}
-							</template >
+							</template>
 							<template #append>
 								<v-icon
 									color="pink"
 								>mdi-flash
-								</v-icon >
-							</template >
-						</v-list-item >
-					</v-list >
-				</LogicEntryCategory >
-			</template >
-		</v-menu >
-	</v-card >
+								</v-icon>
+							</template>
+						</v-list-item>
+					</v-list>
+				</LogicEntryCategory>
+			</template>
+		</v-menu>
+	</v-card>
 	<v-divider class="border-dashed"/>
 	<NuxtPage keepalive/>
 
-</template >
+</template>
 
 <style scoped>
-</style >
+</style>

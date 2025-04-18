@@ -11,15 +11,13 @@ const filter = ref<any>({
 	status: 'in_progress',
 	onlyMe: true,
 	isClosed: false,
-	jewellerIds: null,
 	searchBy: 'multi',
-	materialCode: null,
-	netLevel: null,
-	weight: null,
 	dateFilter: null,
 	startDate: null,
 	endDate: null,
-	search: null
+	search: null,
+	sortBy: null,
+	dir: 'asc'
 });
 
 
@@ -95,9 +93,9 @@ onMounted(() => {
 	onSearch();
 })
 
-</script >
+</script>
 
-<template >
+<template>
 	<div class="d-flex flex-row pa-2 ga-2 align-center">
 		<v-checkbox
 			color="indigo"
@@ -111,7 +109,7 @@ onMounted(() => {
 			<EntryUtilStatus
 				v-model:status="filter.status"
 			/>
-		</v-sheet >
+		</v-sheet>
 		<v-sheet width="180">
 			<v-select
 				:label="$t('dateType')"
@@ -121,8 +119,8 @@ onMounted(() => {
 				clearable
 				:items="dateTypes"
 				v-model="filter.dateFilter"
-			></v-select >
-		</v-sheet >
+			></v-select>
+		</v-sheet>
 		<UtilDateRange
 			:disabled="!filter.dateFilter"
 			:width="350"
@@ -131,32 +129,6 @@ onMounted(() => {
                     filter.endDate = args.end;
                 }"
 		/>
-		<v-sheet
-			width="310"
-			class="bg-transparent"
-		>
-			<UtilPickStaff
-				variant="multi"
-				:label="$t('jeweller')"
-				@selected="arg => {
-                        filter.jewellerIds = arg;
-                    }"
-				@clear="() => {
-                        filter.jewellerIds = null;
-                    }"
-			/>
-		</v-sheet >
-		<v-sheet
-			width="180"
-			class="bg-transparent"
-		>
-			<UtilMaterialAndNetLevel
-				:show-weight="false"
-				:label="$t('material')"
-				v-model:net-level="filter.netLevel"
-				v-model:material-code="filter.materialCode"
-			/>
-		</v-sheet >
 		<v-sheet
 			width="190"
 			class="bg-transparent"
@@ -174,7 +146,7 @@ onMounted(() => {
 				v-model.lazy="filter.entryNumber"
 			/>
 		
-		</v-sheet >
+		</v-sheet>
 		
 		<v-btn
 			:disabled="loading"
@@ -183,17 +155,17 @@ onMounted(() => {
 			icon="mdi-magnify"
 			:loading="loading"
 			@click="onSearch('button')"
-		></v-btn >
+		></v-btn>
 		<v-btn
 			icon="mdi-refresh"
 			variant="tonal"
 			color="warning"
 			@click="onReset"
-		></v-btn >
+		></v-btn>
 	
-	</div >
-</template >
+	</div>
+</template>
 
 <style scoped>
 
-</style >
+</style>
