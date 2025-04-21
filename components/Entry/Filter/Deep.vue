@@ -49,6 +49,7 @@ const onClear = () => {
 		<div class="d-flex flex-row">
 			<div>
 				<UtilGridStaff
+					:title="$t('pick')+$t('jeweller')"
 					v-model:jeweller="jeweller"
 					strategy="single"
 				/>
