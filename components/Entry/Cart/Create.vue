@@ -137,22 +137,29 @@ onMounted(() => {
 						<div class="text-center">{{ $t('set') + $t('jeweller') }}</div>
 						<v-divider/>
 						<div class="text-center">
-							<v-btn-toggle
+							<v-slide-group
 								v-model="filterStaff.positionId"
-								border
-								divided
+								show-arrows
+								:max-width="820"
 							>
-								<template
+								<v-slide-group-item
 									v-for="position in positions"
+									:key="position"
+									:value="position"
+									#="{isSelected, toggle}"
 								>
 									<v-btn
+										class="mr-1"
+										:class="isSelected ? 'font-weight-bold' : undefined"
+										rounded
 										v-if="position"
-										:value="position"
-										color="primary"
+										:color="isSelected ? 'red' : ''"
+										variant="tonal"
+										@click="toggle"
 									>{{ positionMap[position]?.title }}
 									</v-btn>
-								</template>
-							</v-btn-toggle>
+								</v-slide-group-item>
+							</v-slide-group>
 						</div>
 						<div>
 							<v-text-field
