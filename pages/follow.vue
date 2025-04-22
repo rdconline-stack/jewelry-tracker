@@ -169,7 +169,7 @@ onMounted(() => {
 	useJewelry().stages();
 	useJewelry().currenStatus();
 	watch(
-		() => status.value === 'success',
+		() => status.value,
 		() => {
 			propAndEvent.value = {
 				event: () => {

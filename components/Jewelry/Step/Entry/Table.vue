@@ -96,6 +96,7 @@ onMounted(() => {
 		<template #item.cast="{item}">
 			<div class="d-flex flex-column ga-1 align-start">
 				<v-chip
+					v-if="item.castRemark"
 					color="primary"
 					variant="elevated"
 				>{{ item.castRemark }}
