@@ -184,7 +184,7 @@ onMounted(() => {
 
 
 const printable = computed(() => {
-	return (filter.value.createdBy || filter.value.groupId);
+	return true;
 });
 
 </script>
