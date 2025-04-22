@@ -42,6 +42,12 @@ const headers: readonly Header[] = [
 		sortable: false
 	},
 	{
+		title: $t('weight') + $t('complement'),
+		key: 'weightComplement',
+		sortable: false,
+		align: 'center',
+	},
+	{
 		title: $t('weight') + $t('give'),
 		key: 'weight',
 		sortable: false,
@@ -78,33 +84,22 @@ const headers: readonly Header[] = [
 	},
 	{
 		title: $t('weight') + $t('return'),
-		key: 'weight',
+		key: 'weightReturn',
 		sortable: false,
 		align: 'center',
 		children: [
 			{
-				title: $t('init'),
-				key: 'weightInit',
+				title: $t('material'),
+				key: 'weightRemainingMaterial',
+				sortable: false
+			}, {
+				title: $t('debris'),
+				key: 'weightRemainingMaterialAudit',
 				sortable: false
 			},
 			{
-				title: $t('give'),
-				key: 'weightJeweller',
-				sortable: false
-			},
-			{
-				title: $t('spare'),
-				key: 'weightSpare',
-				sortable: false
-			},
-			{
-				title: $t('add') + $t('material'),
-				key: 'weightAddedMaterial',
-				sortable: false
-			},
-			{
-				title: $t('add') + $t('stone'),
-				key: 'weightAddedStone',
+				title: $t('stone'),
+				key: 'weightRemainingStone',
 				sortable: false
 			},
 			{
@@ -115,11 +110,38 @@ const headers: readonly Header[] = [
 		]
 	},
 	{
-		title: $t('action'),
-		key: 'action',
+		title: $t('weight') + $t('loss'),
+		key: 'weightLoss',
 		sortable: false,
-		value: (item: any) => item
+		align: 'center',
+		children: [
+			{
+				title: $t('weightLoss'),
+				key: 'weightLoss',
+				sortable: false
+			}, {
+				title: $t('lossPercent'),
+				key: 'lossPercent',
+				sortable: false
+			},
+			{
+				title: $t('remainingAuditPercent'),
+				key: 'remainingAuditPercent',
+				sortable: false
+			},
+			{
+				title: $t('lossRemainingAuditPercent'),
+				key: 'lossRemainingAuditPercent',
+				sortable: false
+			}
+		]
 	},
+	// {
+	// 	title: $t('action'),
+	// 	key: 'action',
+	// 	sortable: false,
+	// 	value: (item: any) => item
+	// },
 ]
 </script>
 

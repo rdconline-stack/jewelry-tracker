@@ -16,6 +16,7 @@ const castEntryNumber = defineModel<string>('castEntryNumber', {
 
 const hasEntry = ref<boolean>(true);
 const filter = ref<any>({
+	isManufacturing: true,
 	castRemark: null,
 	castEntryNumber: castEntryNumber.value,
 	categoryIds: null,
@@ -43,6 +44,15 @@ onMounted(() => {
 
 <template>
 	<div class="pa-2 pb-2 ga-2 d-flex flex-row">
+		<v-checkbox
+			density="comfortable"
+			hide-details
+			v-model="filter.isManufacturing"
+		>
+			<template #label>
+				<b>{{ $t('jw') + $t('manufacturing') }}</b>
+			</template>
+		</v-checkbox>
 		<v-btn-toggle
 			border
 			divided
