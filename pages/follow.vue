@@ -25,8 +25,6 @@ const filter = ref<any>({
 	customerId: null,
 	search: null,
 	isManufacturing: true,
-	orderBy: 'updated_at',
-	orderDir: 'desc',
 })
 
 
@@ -34,14 +32,17 @@ const {
 	data,
 	status,
 	refresh
-} = await useLazyAsyncData('unfinishedJw', () => useJewelry().unfinished({onlyMe: onlyMe.value}));
+} = await useLazyAsyncData('unfinishedJw', () => useJewelry().unfinished({
+	onlyMe: onlyMe.value, orderBy: 'updated_at',
+	orderDir: 'desc',
+}));
 
 const statusAvailable = ref<any[]>([]);
 const summary = ref<any>()
 const itemsComputed = computed(() => {
 	let items = data.value.records;
+	items = items.sort((a: any, b: any) => new Date(a.updatedAt) - new Date(b.updatedAt));
 	summary.value = data.value.summary;
-	console.log(summary.value);
 	if (items && items.length > 0) {
 		statusAvailable.value = [...new Set(items.map((item: any) => item.stageStatus))]
 	}
