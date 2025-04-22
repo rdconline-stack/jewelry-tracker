@@ -102,9 +102,10 @@ onMounted(() => {
 								<span>បង្កើតដោយ៖</span> <b>{{ detail?.createdByProfile?.fullName }}</b>
 							</div>
 							<div>
-								<span v-if="detail?.reference">ពុម្ភប្រើប្រាស់៖</span>
+								<span v-if="detail?.castRemark ||detail?.castEntryNumber">ពុម្ភប្រើប្រាស់៖</span>
 								<span
-								>{{ detail?.reference }}</span>
+								>{{ detail?.castEntryNumber }}</span>
+								<b>({{ detail?.castRemark }})</b>
 							</div>
 						</div>
 						<v-sheet

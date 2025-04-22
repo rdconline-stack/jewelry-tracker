@@ -92,7 +92,8 @@ const onSubmit = async () => {
 		submitFormData.value.details.push(selectedObject);
 	})
 	
-	submitFormData.value.reference = `(${prop.details[0].castRemark})` + prop.details[0].castEntryNumber;
+	submitFormData.value.castRemark = prop.details[0].castRemark;
+	submitFormData.value.castEntryNumber = prop.details[0].castEntryNumber;
 	submitFormData.value.categoryId = prop.entryCategoryId;
 	submitFormData.value.photoUrls = photos.value.join(';');
 	submitFormData.value.materialCode = prop.details[0].materialCode;

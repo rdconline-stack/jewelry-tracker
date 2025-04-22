@@ -4,7 +4,7 @@
 >
 import {useDateFormat} from "@vueuse/core";
 import type {Header} from "~/types/type";
-import {CastUtilJwProgressById} from "#components";
+import {CastDialogEntryByCastId, CastUtilJwProgressById} from "#components";
 
 const prop = defineProps<{
 	item: any
@@ -183,6 +183,18 @@ const onSelectedCast = (item: any) => {
 	switchSide.value = 'child';
 	selectedCast.value = item
 };
+const onEntryByCastId = () => {
+	component.value = CastDialogEntryByCastId;
+	componentEventAndProp.value = {
+		event: {
+			close: () => {
+				dialog.value = false
+			}
+		},
+		prop: {item: selectedCast.value}
+	}
+	dialog.value = true
+}
 </script>
 
 <template>
@@ -209,6 +221,14 @@ const onSelectedCast = (item: any) => {
 			<h4>តារាងតាមដានចាក់តាមថ្ងៃ</h4>
 			<b>{{ useDateFormat(item.start, 'dddd DD/MM/YYYY').value }}</b>
 			<span class="text-capitalize">{{ useTimeAgo(item.start).value }}</span>
+			<v-spacer/>
+			<dev-only>
+				<v-btn
+					v-if="switchSide=='child'"
+					@click="onEntryByCastId"
+				>Entry
+				</v-btn>
+			</dev-only>
 		</v-card-title>
 		<v-divider/>
 		<v-card-text class="pa-0">
@@ -231,12 +251,6 @@ const onSelectedCast = (item: any) => {
 						>
 						</CastCardProgress>
 					</v-sheet>
-					<!--					<v-sheet-->
-					<!--						min-width="430"-->
-					<!--						border-->
-					<!--						rounded-->
-					<!--					>Hello-->
-					<!--					</v-sheet>-->
 				</div>
 				<v-data-table-virtual
 					v-if="switchSide =='child'"
