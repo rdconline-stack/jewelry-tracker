@@ -105,7 +105,7 @@ onMounted(() => {
 								<span v-if="detail?.castRemark ||detail?.castEntryNumber">ពុម្ភប្រើប្រាស់៖</span>
 								<span
 								>{{ detail?.castEntryNumber }}</span>
-								<b>({{ detail?.castRemark }})</b>
+								<b v-if="detail?.castRemark ">({{ detail?.castRemark }})</b>
 							</div>
 						</div>
 						<v-sheet
