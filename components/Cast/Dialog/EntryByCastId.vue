@@ -37,6 +37,84 @@ const headers: readonly Header[] = [
 		sortable: false
 	},
 	{
+		title: $t('jeweller'),
+		key: 'jewellerIds',
+		sortable: false
+	},
+	{
+		title: $t('weight') + $t('give'),
+		key: 'weight',
+		sortable: false,
+		align: 'center',
+		children: [
+			{
+				title: $t('init'),
+				key: 'weightInit',
+				sortable: false
+			},
+			{
+				title: $t('give'),
+				key: 'weightJeweller',
+				sortable: false
+			},
+			{
+				title: $t('spare'),
+				key: 'weightSpare',
+				sortable: false
+			},
+			{
+				title: $t('add') + $t('material'),
+				key: 'weightAddedMaterial',
+				sortable: false
+			},
+			{
+				title: $t('add') + $t('stone'),
+				key: 'weightAddedStone',
+				sortable: false
+			},
+		
+		
+		],
+	},
+	{
+		title: $t('weight') + $t('return'),
+		key: 'weight',
+		sortable: false,
+		align: 'center',
+		children: [
+			{
+				title: $t('init'),
+				key: 'weightInit',
+				sortable: false
+			},
+			{
+				title: $t('give'),
+				key: 'weightJeweller',
+				sortable: false
+			},
+			{
+				title: $t('spare'),
+				key: 'weightSpare',
+				sortable: false
+			},
+			{
+				title: $t('add') + $t('material'),
+				key: 'weightAddedMaterial',
+				sortable: false
+			},
+			{
+				title: $t('add') + $t('stone'),
+				key: 'weightAddedStone',
+				sortable: false
+			},
+			{
+				title: $t('update'),
+				key: 'weightUpdate',
+				sortable: false
+			}
+		]
+	},
+	{
 		title: $t('action'),
 		key: 'action',
 		sortable: false,
@@ -60,6 +138,7 @@ const headers: readonly Header[] = [
 		</v-sheet>
 		<div v-if="status  == 'success'">
 			<v-data-table-virtual
+				density="compact"
 				:headers
 				:height="600"
 				:items="data"
