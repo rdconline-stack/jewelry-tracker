@@ -44,6 +44,7 @@ const accessKey = useMenu().checkKey('cast:check_daily')
 
 useAsyncData('materials', async () => await useMaterial().list());
 useAsyncData('staffs', async () => await useStaff().list());
+useAsyncData('users', async () => await useUser().list());
 useAsyncData('customers', async () => await useCustomer().list());
 useAsyncData('groups', async () => await useCustomer().groupList());
 onMounted(() => {

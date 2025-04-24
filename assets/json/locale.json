@@ -1,5 +1,7 @@
 {
   "en": {
+    "assignHandler": "assign handler",
+    "assignHandlerToCast": "assign handler to cast",
     "sortBy": "sortBy",
     "doing": "doing",
     "confirmEntryCreat": "confirm entry create",
@@ -521,6 +523,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "assignHandler": "កំណត់អ្នកកាន់",
+    "assignHandlerToCast": "កំណត់អ្នកកាន់ពុម្ភ",
     "sortBy": "តម្រៀបតាមរយះ",
     "doing": "កំពុងធ្វើ",
     "confirmCreateEntry": "បញ្ជាក់បង្កើតបញ្ជី",

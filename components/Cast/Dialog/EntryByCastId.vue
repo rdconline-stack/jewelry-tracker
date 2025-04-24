@@ -335,17 +335,49 @@ onMounted(() => {
 					<div class="text-indigo d-flex flex-row align-center ma-0 pa-0  fill-height">
 						<v-icon
 							size="20"
-							icon="mdi-archive-star-outline"
+							icon="mdi-update"
 						></v-icon>
 						<strong>{{ column.title }}</strong>
 					</div>
 				</template>
-				<template #item.weightUpdate="{value, item}">
+				<template #item.weightUpdate="{value}">
 					<div class="d-flex flex-column justify-center ma-0 pa-0  fill-height">
 						<span
 							class="text-body-1 font-weight-bold"
 						>{{ formatNum(value) }}</span>
 					
+					</div>
+				</template>
+				<template #header.weightRemainingMaterial="{column}">
+					<div
+						class="text-indigo d-flex flex-row align-center text-caption"
+						v-tooltip="'លស់ឫគ្រឿងបន្ថែម'"
+					>
+						<strong>{{ column.title }}</strong>
+					</div>
+				</template>
+				<template #item.weightRemainingMaterial="{value}">
+					<div
+						class="d-flex flex-column align-center text-caption"
+						v-if="value"
+					>
+						<span class="text-body-2 text-indigo">{{ formatNum(value) }}</span>
+					</div>
+				</template>
+				<template #header.weightRemainingStone="{column}">
+					<div
+						class="text-indigo d-flex flex-row align-center text-caption"
+						v-tooltip="'លស់ឫគ្រឿងបន្ថែម'"
+					>
+						<strong>{{ column.title }}</strong>
+					</div>
+				</template>
+				<template #item.weightRemainingStone="{value}">
+					<div
+						class="d-flex flex-column align-center text-caption"
+						v-if="value"
+					>
+						<span class="text-body-2 text-indigo">{{ formatNum(value) }}</span>
 					</div>
 				</template>
 			</v-data-table-virtual>

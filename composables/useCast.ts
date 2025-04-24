@@ -109,6 +109,9 @@ export const useCast = () => {
     const upsertRemnant = async (body: any) => {
         return await useAuthFetch<any>('/api/cast/remnant_upsert', {body, method: 'put'});
     }
+    const assignHandler = async (body: any) => {
+        return await useAuthFetch<any>('/api/cast/update/assign_handler', {body, method: 'put'});
+    }
     const listDetail = async (filter: any): Promise<PaginatedData<any>> => {
         return await useAuthFetch<PaginatedData<any>>('/api/cast/detail', {key: 'cast', params: filter});
     }
@@ -167,6 +170,7 @@ export const useCast = () => {
         listDetail,
         findById,
         trackDetailById,
+        assignHandler,
         acceptCast,
         deleteCast,
         backward,
