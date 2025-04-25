@@ -1,5 +1,7 @@
 {
   "en": {
+    "notAssigned": "not assigned",
+    "handleBy": "handle by",
     "assignHandler": "assign handler",
     "assignHandlerToCast": "assign handler to cast",
     "sortBy": "sortBy",
@@ -523,6 +525,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "notAssigned": "មិនទាន់កំណត់",
+    "handleBy": "កាន់ដោយ",
     "assignHandler": "កំណត់អ្នកកាន់",
     "assignHandlerToCast": "កំណត់អ្នកកាន់ពុម្ភ",
     "sortBy": "តម្រៀបតាមរយះ",
