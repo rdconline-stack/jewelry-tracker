@@ -11,7 +11,13 @@ withDefaults(defineProps<{
 });
 
 const users = useState<any[]>('users');
-
+const usersActive = computed(() => {
+	let u: any[] = [];
+	if (users.value && users.value.length > 0) {
+		u = users.value.filter((v: any) => v.isActive);
+	}
+	return u
+})
 const selectedUser = defineModel<any[]>('selectedUser', {
 	default: [],
 })
@@ -19,8 +25,8 @@ const selectedUser = defineModel<any[]>('selectedUser', {
 
 <template>
 	<v-data-iterator
-		:items="users"
-		:items-per-page="users.length"
+		:items="usersActive"
+		:items-per-page="usersActive.length"
 		select-strategy="single"
 		return-object
 		v-model="selectedUser"
