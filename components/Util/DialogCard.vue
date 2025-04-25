@@ -8,9 +8,11 @@ const emit = defineEmits<{
 withDefaults(defineProps<{
 	title: string,
 	icon: string,
+	className?: string,
 }>(), {
 	title: $t('setTitle'),
-	icon: 'focus-field-vertical'
+	icon: 'focus-field-vertical',
+	className: 'pa-1'
 })
 </script>
 
@@ -23,7 +25,7 @@ withDefaults(defineProps<{
 			<slot name="header"></slot>
 		</v-card-title>
 		<v-divider/>
-		<v-card-text class="pa-1">
+		<v-card-text :class="className">
 			<slot></slot>
 		</v-card-text>
 		<v-divider/>
