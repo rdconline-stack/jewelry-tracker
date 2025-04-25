@@ -3,6 +3,7 @@
 	lang="ts"
 >
 import type {Header} from "~/types/type";
+import percentColor from "~/utils/percent-color";
 
 const prop = defineProps<{
 	item: any
@@ -95,48 +96,37 @@ const headers: readonly Header[] = [
 				sortable: false
 			},
 			{
-				title: $t('material'),
-				key: 'weightRemainingMaterial',
-				sortable: false
-			}, {
-				title: $t('debris'),
-				key: 'weightRemainingMaterialAudit',
-				sortable: false
-			},
-			{
 				title: $t('stone'),
 				key: 'weightRemainingStone',
 				sortable: false
 			},
+			{
+				title: $t('material'),
+				key: 'weightRemainingMaterial',
+				sortable: false,
+				align: 'right'
+			},
 		]
 	},
-	// {
-	// 	title: $t('weight') + $t('loss'),
-	// 	key: 'weightLoss',
-	// 	sortable: false,
-	// 	align: 'center',
-	// 	children: [
-	// 		{
-	// 			title: $t('weightLoss'),
-	// 			key: 'weightLoss',
-	// 			sortable: false
-	// 		}, {
-	// 			title: $t('lossPercent'),
-	// 			key: 'lossPercent',
-	// 			sortable: false
-	// 		},
-	// 		{
-	// 			title: $t('remainingAuditPercent'),
-	// 			key: 'remainingAuditPercent',
-	// 			sortable: false
-	// 		},
-	// 		{
-	// 			title: $t('lossRemainingAuditPercent'),
-	// 			key: 'lossRemainingAuditPercent',
-	// 			sortable: false
-	// 		}
-	// 	]
-	// },
+	{
+		title: $t('weight') + $t('loss'),
+		key: 'loss',
+		sortable: false,
+		align: 'center',
+		children: [
+			{
+				title: $t('weightLoss'),
+				key: 'weightLoss',
+				sortable: false,
+				align: 'end'
+			},
+			{
+				title: $t('lossRemainingAuditPercent'),
+				key: 'lossRemainingAuditPercent',
+				sortable: false
+			}
+		]
+	},
 	// {
 	// 	title: $t('action'),
 	// 	key: 'action',
@@ -234,6 +224,7 @@ onMounted(() => {
 				</template>
 				<template #item.jewellerIds="{value}">
 					<UtilTableElementStaff
+						v-if="value"
 						:min-width="100"
 						:ids="value"
 					/>
@@ -249,7 +240,7 @@ onMounted(() => {
 						class="text-indigo font-weight-bold"
 					>+ {{ formatNum(value) }}</span>
 				</template>
-				<!--<editor-fold desc="WeightGive">-->
+				<!--<editor-fold desc="WeightReturn">-->
 				<template #header.weight="{column}">
 					<div class="text-caption bg-indigo pa-2 font-weight-bold ma-0 pa-0 border-s">{{ column.title }}
 						<v-icon icon="mdi-arrow-top-right-bold-box"></v-icon>
@@ -326,6 +317,7 @@ onMounted(() => {
 					</div>
 				</template>
 				<!--</editor-fold>-->
+				<!--<editor-fold desc="WeightGive">-->
 				<template #header.weightReturn="{column}">
 					<div class="text-caption  pa-2 font-weight-bold ma-0 pa-0">{{ column.title }}
 						<v-icon icon="mdi-arrow-bottom-left-bold-box"></v-icon>
@@ -350,18 +342,37 @@ onMounted(() => {
 				</template>
 				<template #header.weightRemainingMaterial="{column}">
 					<div
-						class="text-indigo d-flex flex-row align-center text-caption"
+						class="text-indigo d-flex flex-row justify-end text-caption text-end"
 						v-tooltip="'លស់ឫគ្រឿងបន្ថែម'"
 					>
 						<strong>{{ column.title }}</strong>
 					</div>
 				</template>
-				<template #item.weightRemainingMaterial="{value}">
+				<template #item.weightRemainingMaterial="{value, item}">
 					<div
-						class="d-flex flex-column align-center text-caption"
+						class="d-flex flex-column align-end ga-1 text-caption"
 						v-if="value"
 					>
-						<span class="text-body-2 text-indigo">{{ formatNum(value) }}</span>
+						<span class="text-body-2 text-error font-weight-bold">{{ formatNum(value) }}</span>
+						<div
+							v-if="item.weightRemainingMaterialAudit"
+							class="d-flex flex-row ga-1 align-center"
+						>
+							<span>{{ $t('debris') }}</span>
+							<v-icon
+								size="15"
+								icon="mdi-recycle-variant"
+							/>
+							:
+							<v-chip
+								size="x-small"
+								class="font-weight-bold"
+							>{{ formatNum(item.weightRemainingMaterialAudit) }}
+							</v-chip>
+						</div>
+						<span :class="`text-${percentColor(item.remainingAuditPercent)}`">{{
+								formatNum(item.remainingAuditPercent, 'standard', 2)
+							}}%</span>
 					</div>
 				</template>
 				<template #header.weightRemainingStone="{column}">
@@ -378,9 +389,71 @@ onMounted(() => {
 						v-if="value"
 					>
 						<span class="text-body-2 text-indigo">{{ formatNum(value) }}</span>
+					
 					</div>
 				</template>
+				<!--</editor-fold>-->
+				<!--<editor-fold desc="WeightLoss">-->
+				<template #header.loss="{column}">
+					<div class="text-caption bg-error pa-2 font-weight-bold ma-0 pa-0 border-s">{{ column.title }}
+						<v-icon icon="mdi-alert-octagram-outline"></v-icon>
+					</div>
+				
+				</template>
+				<template #header.weightLoss="{column}">
+					<div class="text-error d-flex flex-row align-center ma-0 pa-0 border-s fill-height pl-2">
+						<v-icon
+							size="20"
+							icon="mdi-alert-octagon-outline"
+						></v-icon>
+						<strong>{{ column.title }}</strong>
+					</div>
+				</template>
+				<template #item.weightLoss="{value, item}">
+					<div class="d-flex flex-column align-end justify-center ma-0 pa-0 border-s fill-height pl-2">
+						<span class="text-body-2 text-error font-weight-bold">
+							<span
+								class="text-caption mr-2 text-grey"
+								v-if="value < 0"
+							>លើស</span>{{
+								formatNum(Math.abs(value))
+							}}</span>
+						<v-chip
+							size="x-small"
+							variant="flat"
+							:color="percentColor(item.lossPercent)"
+						>{{ formatNum(item.lossPercent, 'standard', 2) }}%
+						</v-chip>
+					</div>
+				</template>
+				<template #header.lossRemainingAuditPercent="{column}">
+					<div
+						class="text-indigo d-flex flex-row justify-end text-caption text-end"
+						v-tooltip="'លស់ឫគ្រឿងបន្ថែម'"
+					>
+						<strong>{{ column.title }}</strong>
+					</div>
+				</template>
+				<template #item.lossRemainingAuditPercent="{value, item}">
+					<div
+						class="d-flex flex-column align-end ga-1 text-caption"
+						v-if="value"
+					>
+						<span class="text-body-2 ">{{ item.weightLoss }} / {{
+								item.weightRemainingMaterialAudit
+							}}</span>
+						<div
+							class="d-flex flex-row ga-1 align-center"
+						>
+							<span :class="`text-${percentColor(item.remainingAuditPercent)}`">{{
+									formatNum(value, 'standard', 2)
+								}}%</span>
+						</div>
+					</div>
+				</template>
+				<!--</editor-fold>-->
 			</v-data-table-virtual>
+			<div>{{ sumArray(data, 'weightLoss') }}</div>
 		</div>
 	</UtilDialogCard>
 </template>
