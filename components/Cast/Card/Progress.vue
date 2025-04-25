@@ -56,7 +56,34 @@ const emit = defineEmits<{
 					:total-broken="item.totalBroken"
 				/>
 			</div>
-			<v-divider class="my-2"/>
+			<div class="d-flex flex-row  justify-space-between align-center">
+				<pre>{{ $t('handleBy') }}:</pre>
+				<div v-if="item.handleBy">
+					<v-sheet
+						rounded
+						class="pa-1 d-flex flex-row align-center ga-1 px-2 bg-indigo-lighten-5"
+						size="large"
+					>
+						<v-avatar size="40">
+							<template #default>
+								<UtilImage
+									:src="item.handleByProfile.avatarUrl"
+									:height="40"
+									:width="40"
+								></UtilImage>
+							</template>
+						</v-avatar>
+						<div class="font-weight-bold">{{ item.handleByProfile.fullName }}</div>
+					</v-sheet>
+				</div>
+				<v-sheet
+					height="48"
+					class="text-error  text-center d-flex justify-center align-center"
+					v-else
+				>{{ $t('notAssigned') }}
+				</v-sheet>
+			</div>
+			<v-divider class="mb-2"/>
 			<div class="d-flex flex-row justify-space-between ">
 				<pre>{{ $t('actual') }}:</pre>
 				<v-spacer/>
