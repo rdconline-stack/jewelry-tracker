@@ -12,6 +12,7 @@ import {
 	CastActionClose,
 	CastActionPrint,
 	CastActionRemnant,
+	CastDialogAssignHandlerToCast,
 	CastFormAccept,
 	CastFormDebris,
 	UtilAskToDelete,
@@ -28,12 +29,12 @@ const propAndEvent = shallowRef({
 	event: {}
 });
 const selectedItem = ref<ListCast | null>()
-const userState = ref<'created' | 'updated' | 'castDate'>('castDate')
+const userState = ref<'created' | 'updated' | 'castDate'>('updated')
 let headers: Header[] = [
 	{
 		title: $t('index'),
 		key: 'index',
-		maxWidth: '50',
+		width: 20,
 		sortable: false
 	},
 	{
@@ -79,7 +80,8 @@ let headers: Header[] = [
 		title: $t('actual') + '➡️',
 		key: 'weightActual',
 		sortable: false,
-		align: 'end'
+		align: 'end',
+		value: (item: any) => formatNum(item.weightActual)
 	},
 	{
 		title: $t('result') + '⬅️',
@@ -135,8 +137,7 @@ let headers: Header[] = [
 		title: $t('status'),
 		key: 'status',
 		align: 'center',
-		sortable: true,
-		width: 80
+		sortable: false,
 	},
 	// {
 	// 	title: $t('deadline'),
@@ -151,7 +152,7 @@ let headers: Header[] = [
 		key: 'action',
 		align: 'end',
 		sortable: false,
-		width: 50
+		width: 40
 	}
 ];
 
@@ -159,13 +160,13 @@ const headerComputed = computed(() => {
 	const features = useMenu().features;
 	const showFinish = features.value.find((item: any) => (item.viewAuthKey == 'cast:jewelry-progress'))
 	return showFinish ? headers.concat(
-		{
-			title: $t('finished'),
-			key: 'finished',
-			align: 'end',
-			sortable: false,
-			width: 120
-		}
+		// {
+		// 	title: $t('finished'),
+		// 	key: 'finished',
+		// 	align: 'end',
+		// 	sortable: false,
+		// 	width: 120
+		// }
 	) : headers
 })
 
@@ -396,7 +397,11 @@ const serverLimit = ref<number>(15);
 const fetchItem = async () => {
 	loading.value = true;
 	filterState.value = {...filterState.value, limit: serverLimit.value}
-	const {records, pagination, summary} = await useCast().listCast(filterState.value);
+	const {records, pagination, summary} = await useCast().listCast({
+		...filterState.value,
+		orderBy: 'updated_at',
+		orderDir: 'desc',
+	});
 	if (records) {
 		serverItems.value = records
 	}
@@ -470,7 +475,23 @@ const detailById = (id: number) => {
 		}
 	})
 }
-
+const assignHandler = (item: any) => {
+	componentType.value = CastDialogAssignHandlerToCast;
+	propAndEvent.value = {
+		event: {
+			close: (event: any) => {
+				if (event) {
+					fetchItem();
+				}
+				dialog.value = false
+			}
+		},
+		prop: {
+			item
+		}
+	}
+	dialog.value = true;
+}
 defineExpose({
 	fetchItem
 });
@@ -545,7 +566,7 @@ onMounted(() => {
 			<v-spacer/>
 		</template>
 		<template #item.entry="{item}">
-			<div class="d-flex flex-column align-start my-2 ga-1">
+			<div class="d-flex flex-column align-start my-1 ">
 				<v-badge
 					v-model="item.isClosed"
 					inline
@@ -558,6 +579,7 @@ onMounted(() => {
 						</div>
 					</template>
 					<v-chip
+						size="small"
 						border
 						rounded
 						class="font-weight-bold"
@@ -569,9 +591,31 @@ onMounted(() => {
 					</v-chip>
 				</v-badge>
 				<div
+					class="text-caption font-weight-bold"
 					:class="item.status=== 'deleted'? 'text-decoration-line-through text-error': ''"
 				>{{ item.entryNumber }}
 				</div>
+				<v-chip
+					rounded
+					v-if="item.status == 'cut' || item.status== 'cast'"
+					:variant="item.handleBy ? 'tonal' : 'flat'"
+					:color="item.handleBy ? 'success' : 'error'"
+					@click="assignHandler(item)"
+				>
+					<template v-if="item.handleBy">
+						<v-avatar size="30">
+							<UtilImage
+								:width="30"
+								:height="30"
+								:src="item.handleByProfile.avatarUrl"
+							/>
+						</v-avatar>
+						<b class="pl-1">{{ item.handleByProfile.fullName }}</b>
+					</template>
+					<template v-else>
+						<span class="text-caption">{{ $t('assignHandler') }}</span>
+					</template>
+				</v-chip>
 			</div>
 		</template>
 		<template #item.material="{item}">
@@ -672,17 +716,17 @@ onMounted(() => {
 			<span
 				class="text-orange-darken-3"
 				v-if="item.status !== 'deleted'"
-			>{{ value }}</span>
+			>{{ formatNum(value) }}</span>
 		</template>
 		<template #item.weightEstimate="{value,item}">
 			<span
 				class="text-purple-darken-3"
 				v-if="item.status !== 'deleted'"
-			>{{ value }}</span>
+			>{{ formatNum(value) }}</span>
 		</template>
 		<template #item.weightResult="{item}">
 			<div class="d-flex flex-column align-end">
-				<div>{{ item.weightResult }}</div>
+				<div>{{ formatNum(item.weightResult) }}</div>
 				<div
 					v-if="item.weightActual && item.weightResult"
 				>
@@ -696,7 +740,7 @@ onMounted(() => {
 		</template>
 		<template #item.weightClean="{item}">
 			<div class="d-flex flex-column align-end">
-				<div>{{ item.weightClean }}</div>
+				<div>{{ formatNum(item.weightClean) }}</div>
 				<div
 					v-if="item.weightResult && item.weightClean"
 				>
@@ -710,7 +754,7 @@ onMounted(() => {
 		</template>
 		<template #item.weightShake="{item}">
 			<div class="d-flex flex-column align-end">
-				<div>{{ item.weightShake }}</div>
+				<div>{{ formatNum(item.weightShake) }}</div>
 				<div
 					v-if="item.weightClean && item.weightShake"
 				>
@@ -724,7 +768,7 @@ onMounted(() => {
 		</template>
 		<template #item.weightRoot="{item}">
 			<div class="d-flex flex-column align-end">
-				<div>{{ item.weightRoot }}</div>
+				<div>{{ formatNum(item.weightRoot) }}</div>
 				<div
 					v-if="item.weightShake && item.weightRoot && item.weightJewelry"
 				>
@@ -738,7 +782,11 @@ onMounted(() => {
 		</template>
 		<template #item.weightJewelry="{item}">
 			<div class="d-flex flex-column align-end">
-				<v-chip class="text-indigo-darken-3 font-weight-bold mb-1">{{ item.weightJewelry || 0 }}</v-chip>
+				<v-chip
+					class="text-indigo-darken-3 font-weight-bold mb-1"
+					v-if="item.weightJewelry"
+				>{{ formatNum(item.weightJewelry) }}
+				</v-chip>
 				<CastUtilCheckBalance
 					class="text-caption"
 					v-if="item.weightJewelry && item.weightJewelryCut"
@@ -758,7 +806,8 @@ onMounted(() => {
 						density="compact"
 						variant="text"
 						color="primary"
-					>{{ item.weightDebris }}
+						v-if="item.weightDebris"
+					>{{ formatNum(item.weightDebris) }}
 					</v-chip>
 				</div>
 				<div class="d-flex justify-space-between border-b">
@@ -767,7 +816,8 @@ onMounted(() => {
 						variant="text"
 						density="compact"
 						color="indigo"
-					>{{ item.weightCutBalance ?? '' }}
+						v-if="item.weightCutBalance"
+					>{{ formatNum(item.weightCutBalance) }}
 					</v-chip>
 				</div>
 				<div class="d-flex justify-space-between">
@@ -776,7 +826,8 @@ onMounted(() => {
 						variant="text"
 						density="compact"
 						color="red"
-					>{{ (item.weightResultLoss + item.weightShakeLoss) ?? '' }}
+						v-if="item.weightResultLoss || item.weightShakeLoss"
+					>{{ formatNum(item.weightResultLoss + item.weightShakeLoss) }}
 					</v-chip>
 				</div>
 			</div>
@@ -786,12 +837,10 @@ onMounted(() => {
 				v-if="value"
 				:value
 			/>
-			<v-chip
+			<div
 				v-if="item.status === 'wax'"
-				variant="text"
-				label
 				:class="[
-					'font-weight-regular pr-0',
+					'font-weight-regular pr-0 text-caption d-flex flex-row justify-center',
 					 warnDeadlineColor(calculateDuration(new Date(), new Date(value)).days)
 				]"
 			>
@@ -801,7 +850,7 @@ onMounted(() => {
 				>
 					<b>{{ Math.abs(calculateDuration(new Date(), new Date(item.deadline)).days) }}</b> {{ $t('day') }}
 				</div>
-			</v-chip>
+			</div>
 		</template>
 		<template #item.detail="{item}">
 			<v-btn
@@ -827,47 +876,47 @@ onMounted(() => {
 			</v-sheet>
 		</template>
 		
-		<template #header.finished="{column}">
-			<div class="font-weight-bold text-success">
-				<v-icon icon="$success"/>
-				<strong>{{ column.title }}</strong>
-			</div>
-		</template>
-		<template #item.finished="{item}">
-			<LogicProgressColor
-				v-slot="{color}"
-				:percent="progressFinished(item.totalFinished, item.totalCount)"
-			>
-				<v-hover #default="{props, isHovering}">
-					<v-progress-circular
-						v-if="item.status === 'cut'"
-						@click="detailById(item.id)"
-						v-bind="props"
-						class="cursor-pointer"
-						:rotate="360"
-						:size="70"
-						:width="8"
-						:color="color"
-						:model-value="progressFinished(item.totalFinished, item.totalCount)"
-					>
-						<template #default>
-							<div :class="{'text-decoration-underline' : isHovering}">
-								<span
-									class="font-weight-light"
-								>
-									{{ item.totalFinished }}
-								</span>
-								<span class="text-indigo-darken-1"> / {{
-										item.totalCount
-									}}
-								</span>
-							</div>
-						</template>
-					</v-progress-circular>
-				</v-hover>
-			</LogicProgressColor>
-		</template>
-		
+		<!--		<template #header.finished="{column}">-->
+		<!--			<div class="font-weight-bold text-success">-->
+		<!--				<v-icon icon="$success"/>-->
+		<!--				<strong>{{ column.title }}</strong>-->
+		<!--			</div>-->
+		<!--		</template>-->
+		<!--		<template #item.finished="{item}">-->
+		<!--			<LogicProgressColor-->
+		<!--				v-slot="{color}"-->
+		<!--				:percent="progressFinished(item.totalFinished, item.totalCount)"-->
+		<!--			>-->
+		<!--				<v-hover #default="{props, isHovering}">-->
+		<!--					<v-progress-circular-->
+		<!--						v-if="item.status === 'cut'"-->
+		<!--						@click="detailById(item.id)"-->
+		<!--						v-bind="props"-->
+		<!--						class="cursor-pointer"-->
+		<!--						:rotate="360"-->
+		<!--						:size="70"-->
+		<!--						:width="8"-->
+		<!--						:color="color"-->
+		<!--						:model-value="progressFinished(item.totalFinished, item.totalCount)"-->
+		<!--					>-->
+		<!--						<template #default>-->
+		<!--							<div :class="{'text-decoration-underline' : isHovering}">-->
+		<!--								<span-->
+		<!--									class="font-weight-light"-->
+		<!--								>-->
+		<!--									{{ item.totalFinished }}-->
+		<!--								</span>-->
+		<!--								<span class="text-indigo-darken-1"> / {{-->
+		<!--										item.totalCount-->
+		<!--									}}-->
+		<!--								</span>-->
+		<!--							</div>-->
+		<!--						</template>-->
+		<!--					</v-progress-circular>-->
+		<!--				</v-hover>-->
+		<!--			</LogicProgressColor>-->
+		<!--		</template>-->
+		<!--		-->
 		<template #item.action="{item}">
 			<UtilGroupAction
 				:item="item"

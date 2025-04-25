@@ -24,6 +24,13 @@ const getColor = () => {
 		return ''
 	}
 }
+const balance = computed(() => {
+	if (prop.level && prop.actualLevel) {
+		return formatNum(parseFloat(prop.actualLevel) - parseFloat(prop.level), 'standard', 2) + '%'
+	} else {
+		return false
+	}
+})
 </script>
 
 <template>
@@ -35,7 +42,14 @@ const getColor = () => {
 		:color="getColor()"
 		:size="size"
 	>
-		{{ code }}-{{ level }}% <span class="text-indigo">{{ actualLevel ? `=>${actualLevel}%` : '' }}</span>
+		{{ code }}-{{ level }}%
+		<template v-if="actualLevel">
+			<v-icon
+				color="primary"
+				icon="mdi-arrow-right-thin"
+			/>
+			<span class="font-weight-light text-indigo">{{ actualLevel }}%</span>
+		</template>
 	</v-chip>
 </template>
 
