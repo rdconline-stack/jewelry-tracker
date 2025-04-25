@@ -137,8 +137,7 @@ let headers: Header[] = [
 		title: $t('status'),
 		key: 'status',
 		align: 'center',
-		sortable: true,
-		width: 80
+		sortable: false,
 	},
 	// {
 	// 	title: $t('deadline'),
@@ -153,7 +152,7 @@ let headers: Header[] = [
 		key: 'action',
 		align: 'end',
 		sortable: false,
-		width: 50
+		width: 40
 	}
 ];
 
@@ -481,6 +480,9 @@ const assignHandler = (item: any) => {
 	propAndEvent.value = {
 		event: {
 			close: (event: any) => {
+				if (event) {
+					fetchItem();
+				}
 				dialog.value = false
 			}
 		},
@@ -564,7 +566,7 @@ onMounted(() => {
 			<v-spacer/>
 		</template>
 		<template #item.entry="{item}">
-			<div class="d-flex flex-column align-start my-1 ga-1">
+			<div class="d-flex flex-column align-start my-1 ">
 				<v-badge
 					v-model="item.isClosed"
 					inline
@@ -593,16 +595,27 @@ onMounted(() => {
 					:class="item.status=== 'deleted'? 'text-decoration-line-through text-error': ''"
 				>{{ item.entryNumber }}
 				</div>
-				<v-btn
+				<v-chip
 					rounded
-					size="small"
 					v-if="item.status == 'cut' || item.status== 'cast'"
-					:variant="item.handleStaffId ? 'tonal' : 'flat'"
-					:color="item.handleStaffId ? 'success' : 'orange'"
+					:variant="item.handleBy ? 'tonal' : 'flat'"
+					:color="item.handleBy ? 'success' : 'error'"
 					@click="assignHandler(item)"
 				>
-					{{ item.handleStaffId ? item.handleStaffName : $t('assignHandler') }}
-				</v-btn>
+					<template v-if="item.handleBy">
+						<v-avatar size="30">
+							<UtilImage
+								:width="30"
+								:height="30"
+								:src="item.handleByProfile.avatarUrl"
+							/>
+						</v-avatar>
+						<b class="pl-1">{{ item.handleByProfile.fullName }}</b>
+					</template>
+					<template v-else>
+						<span class="text-caption">{{ $t('assignHandler') }}</span>
+					</template>
+				</v-chip>
 			</div>
 		</template>
 		<template #item.material="{item}">

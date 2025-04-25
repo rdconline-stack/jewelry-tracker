@@ -30,7 +30,7 @@ const selectedUser = defineModel<any[]>('selectedUser', {
 				:min-height="minHeight"
 				:min-width="minWidth"
 				:max-width="minWidth"
-				class="d-flex flex-row flex-wrap ga-2 overflow-y-auto align-content-start"
+				class="d-flex pa-1   flex-row flex-wrap ga-2 overflow-y-auto align-content-start"
 			>
 				<v-card
 					width="190"

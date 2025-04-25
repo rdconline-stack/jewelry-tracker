@@ -17,7 +17,7 @@ const onSubmit = async () => {
 	const res = await useCast().assignHandler(
 		{
 			id: prop.item.id,
-			handleStaffId: selectedHandler.value[0].id,
+			handleBy: selectedHandler.value[0].id,
 			handleStaffName: selectedHandler.value[0].fullName,
 		},
 	);
