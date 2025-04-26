@@ -3,6 +3,7 @@
 	lang="ts"
 >
 import type {Header} from "~/types/type";
+import percentColor from "~/utils/percent-color";
 
 const prop = defineProps<{
 	item: any
@@ -19,6 +20,12 @@ const headers: readonly Header[] = [
 	{
 		title: $t('index'),
 		key: 'index',
+		sortable: false,
+		width: 20
+	},
+	{
+		title: $t('updatedAt'),
+		key: 'updatedAt',
 		sortable: false,
 		width: 20
 	},
@@ -95,48 +102,37 @@ const headers: readonly Header[] = [
 				sortable: false
 			},
 			{
-				title: $t('material'),
-				key: 'weightRemainingMaterial',
-				sortable: false
-			}, {
-				title: $t('debris'),
-				key: 'weightRemainingMaterialAudit',
-				sortable: false
-			},
-			{
 				title: $t('stone'),
 				key: 'weightRemainingStone',
 				sortable: false
 			},
+			{
+				title: $t('material'),
+				key: 'weightRemainingMaterial',
+				sortable: false,
+				align: 'right'
+			},
 		]
 	},
-	// {
-	// 	title: $t('weight') + $t('loss'),
-	// 	key: 'weightLoss',
-	// 	sortable: false,
-	// 	align: 'center',
-	// 	children: [
-	// 		{
-	// 			title: $t('weightLoss'),
-	// 			key: 'weightLoss',
-	// 			sortable: false
-	// 		}, {
-	// 			title: $t('lossPercent'),
-	// 			key: 'lossPercent',
-	// 			sortable: false
-	// 		},
-	// 		{
-	// 			title: $t('remainingAuditPercent'),
-	// 			key: 'remainingAuditPercent',
-	// 			sortable: false
-	// 		},
-	// 		{
-	// 			title: $t('lossRemainingAuditPercent'),
-	// 			key: 'lossRemainingAuditPercent',
-	// 			sortable: false
-	// 		}
-	// 	]
-	// },
+	{
+		title: $t('weight') + $t('loss'),
+		key: 'loss',
+		sortable: false,
+		align: 'center',
+		children: [
+			{
+				title: $t('weightLoss'),
+				key: 'weightLoss',
+				sortable: false,
+				align: 'end'
+			},
+			{
+				title: $t('lossRemainingAuditPercent'),
+				key: 'lossRemainingAuditPercent',
+				sortable: false
+			}
+		]
+	},
 	// {
 	// 	title: $t('action'),
 	// 	key: 'action',
@@ -148,6 +144,22 @@ const headers: readonly Header[] = [
 const statusMap = useState<any>('entryStatusMap', () => {
 	return {}
 });
+
+const availableCategories = computed<any>(() => {
+	let list = data.value
+	if (list) {
+		return [...new Set(list.map((item: any) => item.categoryId))];
+	}
+	return []
+});
+const filterByCategory = (id: number) => {
+	let list = data.value
+	if (list && list.length) {
+		list = list.filter((item: any) => item.categoryId == id)
+	}
+	return list
+	
+}
 const getTotalProgress = (finished: number, total: number) => {
 	return (finished / total) * 100;
 }
@@ -186,6 +198,14 @@ onMounted(() => {
 				<template #item.index="{index}">
 					<b>{{ index + 1 }}.</b>
 				</template>
+				<template #item.updatedAt="{value,item}">
+					<UtilUserCreatedByProfile
+						size="large"
+						:item="item.updatedByProfile"
+						:date="value"
+						:show-time-ago="true"
+					/>
+				</template>
 				<template #item.entryNumber="{item, value}">
 					<div class="py-2 d-flex flex-column">
 						<b class="text-caption font-weight-bold">{{ value }}</b>
@@ -200,7 +220,7 @@ onMounted(() => {
 				</template>
 				<template #item.status="{value}">
 					<div
-						class="d-flex flex-column align-center justify-center ga-1 text-caption py-3 px-4"
+						class="d-flex flex-column align-center justify-center ga-1 text-caption py-4 px-4"
 						:class="`bg-${statusMap[value].color}`"
 					>
 						<span>{{ statusMap[value].title }}</span>
@@ -234,6 +254,7 @@ onMounted(() => {
 				</template>
 				<template #item.jewellerIds="{value}">
 					<UtilTableElementStaff
+						v-if="value"
 						:min-width="100"
 						:ids="value"
 					/>
@@ -249,7 +270,7 @@ onMounted(() => {
 						class="text-indigo font-weight-bold"
 					>+ {{ formatNum(value) }}</span>
 				</template>
-				<!--<editor-fold desc="WeightGive">-->
+				<!--<editor-fold desc="WeightReturn">-->
 				<template #header.weight="{column}">
 					<div class="text-caption bg-indigo pa-2 font-weight-bold ma-0 pa-0 border-s">{{ column.title }}
 						<v-icon icon="mdi-arrow-top-right-bold-box"></v-icon>
@@ -326,6 +347,7 @@ onMounted(() => {
 					</div>
 				</template>
 				<!--</editor-fold>-->
+				<!--<editor-fold desc="WeightGive">-->
 				<template #header.weightReturn="{column}">
 					<div class="text-caption  pa-2 font-weight-bold ma-0 pa-0">{{ column.title }}
 						<v-icon icon="mdi-arrow-bottom-left-bold-box"></v-icon>
@@ -350,18 +372,37 @@ onMounted(() => {
 				</template>
 				<template #header.weightRemainingMaterial="{column}">
 					<div
-						class="text-indigo d-flex flex-row align-center text-caption"
+						class="text-indigo d-flex flex-row justify-end text-caption text-end"
 						v-tooltip="'លស់ឫគ្រឿងបន្ថែម'"
 					>
 						<strong>{{ column.title }}</strong>
 					</div>
 				</template>
-				<template #item.weightRemainingMaterial="{value}">
+				<template #item.weightRemainingMaterial="{value, item}">
 					<div
-						class="d-flex flex-column align-center text-caption"
+						class="d-flex flex-column align-end ga-1 text-caption"
 						v-if="value"
 					>
-						<span class="text-body-2 text-indigo">{{ formatNum(value) }}</span>
+						<span class="text-body-2 text-error font-weight-bold">{{ formatNum(value) }}</span>
+						<div
+							v-if="item.weightRemainingMaterialAudit"
+							class="d-flex flex-row ga-1 align-center"
+						>
+							<span>{{ $t('debris') }}</span>
+							<v-icon
+								size="15"
+								icon="mdi-recycle-variant"
+							/>
+							:
+							<v-chip
+								size="x-small"
+								class="font-weight-bold"
+							>{{ formatNum(item.weightRemainingMaterialAudit) }}
+							</v-chip>
+						</div>
+						<span :class="`text-${percentColor(item.remainingAuditPercent)}`">{{
+								formatNum(item.remainingAuditPercent, 'standard', 2)
+							}}%</span>
 					</div>
 				</template>
 				<template #header.weightRemainingStone="{column}">
@@ -378,7 +419,154 @@ onMounted(() => {
 						v-if="value"
 					>
 						<span class="text-body-2 text-indigo">{{ formatNum(value) }}</span>
+					
 					</div>
+				</template>
+				<!--</editor-fold>-->
+				<!--<editor-fold desc="WeightLoss">-->
+				<template #header.loss="{column}">
+					<div class="text-caption bg-error pa-2 font-weight-bold ma-0 pa-0 border-s">{{ column.title }}
+						<v-icon icon="mdi-alert-octagram-outline"></v-icon>
+					</div>
+				
+				</template>
+				<template #header.weightLoss="{column}">
+					<div class="text-error d-flex flex-row align-center ma-0 pa-0 border-s fill-height pl-2">
+						<v-icon
+							size="20"
+							icon="mdi-alert-octagon-outline"
+						></v-icon>
+						<strong>{{ column.title }}</strong>
+					</div>
+				</template>
+				<template #item.weightLoss="{value, item}">
+					<div class="d-flex flex-column align-end justify-center ma-0 pa-0 border-s fill-height pl-2">
+						<span class="text-body-2 text-error font-weight-bold">
+							<span
+								class="text-caption mr-2 text-grey"
+								v-if="value < 0"
+							>លើស</span>{{
+								formatNum(Math.abs(value))
+							}}</span>
+						<v-chip
+							size="x-small"
+							variant="flat"
+							:color="percentColor(item.lossPercent)"
+						>{{ formatNum(item.lossPercent, 'standard', 2) }}%
+						</v-chip>
+					</div>
+				</template>
+				<template #header.lossRemainingAuditPercent="{column}">
+					<div
+						class="text-indigo d-flex flex-row justify-end text-caption text-end"
+						v-tooltip="'លស់ឫគ្រឿងបន្ថែម'"
+					>
+						<strong>{{ column.title }}</strong>
+					</div>
+				</template>
+				<template #item.lossRemainingAuditPercent="{value, item}">
+					<div
+						class="d-flex flex-column align-end ga-1 text-caption"
+						v-if="value"
+					>
+						<span class="text-body-2 ">{{ item.weightLoss }} / {{
+								item.weightRemainingMaterialAudit
+							}}</span>
+						<div
+							class="d-flex flex-row ga-1 align-center"
+						>
+							<span :class="`text-${percentColor(item.remainingAuditPercent)}`">{{
+									formatNum(value, 'standard', 2)
+								}}%</span>
+						</div>
+					</div>
+				</template>
+				<!--</editor-fold>-->
+				
+				<template #bottom>
+					<v-divider/>
+					<div class="pa-2 d-flex flex-row align-center justify-end">
+						<v-sheet
+							border
+							class="d-flex flex-row align-center pa-2 rounded"
+						>
+							<div class="d-flex flex-row align-center">
+								<v-icon
+									icon="mdi-arrow-left-bottom"
+									size="small"
+								/>
+								<pre>{{ $t('jw') + $t('return') + $t('total') }}:</pre>
+								<v-chip
+									color="purple"
+									class="font-weight-bold"
+								>{{ formatNum(sumArray(data, 'weightRemainingMaterial')) }}
+								</v-chip>
+							</div>
+							<div
+								class="d-flex flex-row align-center text-caption"
+								v-if="sumArray(data, 'weightRemainingMaterialAudit') > 0"
+							>,
+								<pre>{{ $t('debris') + $t('total') }}:</pre>
+								<v-chip
+									size="small"
+									class="font-weight-bold"
+									prepend-icon="mdi-recycle-variant"
+								>: {{ formatNum(sumArray(data, 'weightRemainingMaterialAudit')) }}
+								</v-chip>
+							</div>
+							<div
+								class="d-flex flex-row align-center text-caption"
+								v-if="sumArray(data, 'weightSpare') > 0"
+							>,
+								<pre>{{ $t('spare') + $t('total') }}:</pre>
+								<v-chip
+									size="small"
+									class="font-weight-bold"
+									prepend-icon="mdi-alert-octagram-outline"
+								>: {{ formatNum(sumArray(data, 'weightSpare')) }}
+								</v-chip>
+							</div>
+						</v-sheet>
+						<v-spacer></v-spacer>
+						<template v-for="categoryId in availableCategories">
+							<LogicEntryCategory
+								:id="categoryId"
+								#="{title}"
+							>
+								<div class="d-flex flex-row align-center">
+									<pre>{{ title }}:</pre>
+									<v-chip
+										size="small"
+										class="font-weight-bold"
+										variant="text"
+									>
+										<span
+											class="text-caption mr-2 text-grey"
+											v-if="sumArray(filterByCategory(categoryId), 'weightLoss') < 0"
+										>លើស⚠</span>
+										
+										<div>{{
+												formatNum(Math.abs(sumArray(filterByCategory(categoryId), 'weightLoss')), 'standard', 1)
+											}}
+										</div>
+									</v-chip>
+									,
+								</div>
+							</LogicEntryCategory>
+						</template>
+						<div class="d-flex flex-row ga-1 align-center">
+							<pre>{{ $t('total') + $t('loss') }}:</pre>
+							<v-chip
+								class="font-weight-bold"
+								color="error"
+								variant="tonal"
+							>{{ formatNum(Math.abs(sumArray(data, 'weightLoss')), 'standard', 1) }}
+							</v-chip>
+						</div>
+					</div>
+					<dev-only>
+						<div>{{ $t('closeEntrySection') }}</div>
+					</dev-only>
 				</template>
 			</v-data-table-virtual>
 		</div>

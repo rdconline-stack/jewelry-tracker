@@ -222,13 +222,11 @@ const onEntryByCastId = () => {
 			<b>{{ useDateFormat(item.start, 'dddd DD/MM/YYYY').value }}</b>
 			<span class="text-capitalize">{{ useTimeAgo(item.start).value }}</span>
 			<v-spacer/>
-			<dev-only>
-				<v-btn
-					v-if="switchSide=='child'"
-					@click="onEntryByCastId"
-				>Entry
-				</v-btn>
-			</dev-only>
+			<v-btn
+				v-if="switchSide=='child'"
+				@click="onEntryByCastId"
+			>Entry
+			</v-btn>
 		</v-card-title>
 		<v-divider/>
 		<v-card-text class="pa-0">
