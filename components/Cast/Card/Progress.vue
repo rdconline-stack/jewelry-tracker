@@ -20,6 +20,7 @@ const emit = defineEmits<{
 			border
 			rounded
 			class="d-flex flex-column ga-1 pa-2 text-body-2"
+			:class="item.isClosed? 'bg-green-lighten-5': ''"
 			@click="emit('selected')"
 		>
 			<div class="d-flex flex-row justify-space-between">
@@ -35,7 +36,14 @@ const emit = defineEmits<{
 						>{{ item.remark }}
 						</v-chip>
 					</v-badge>
-					<div>{{ item.entryNumber }}</div>
+					<v-badge
+						inline
+						:model-value="item.isClosed"
+						color="success"
+						content="ទូទាត់រូច"
+					>
+						<div>{{ item.entryNumber }}</div>
+					</v-badge>
 					<div>
 						<UtilMaterialView
 							size="small"
@@ -78,11 +86,12 @@ const emit = defineEmits<{
 				</div>
 				<v-sheet
 					height="48"
-					class="text-error  text-center d-flex justify-center align-center"
+					class="text-error bg-transparent text-center d-flex justify-center align-center"
 					v-else
 				>{{ $t('notAssigned') }}
 				</v-sheet>
 			</div>
+			
 			<v-divider class="mb-2"/>
 			<div class="d-flex flex-row justify-space-between ">
 				<pre>{{ $t('actual') }}:</pre>
