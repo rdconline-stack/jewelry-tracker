@@ -24,6 +24,12 @@ const headers: readonly Header[] = [
 		width: 20
 	},
 	{
+		title: $t('updatedAt'),
+		key: 'updatedAt',
+		sortable: false,
+		width: 20
+	},
+	{
 		title: $t('entryNumber'),
 		key: 'entryNumber',
 		sortable: false
@@ -138,6 +144,22 @@ const headers: readonly Header[] = [
 const statusMap = useState<any>('entryStatusMap', () => {
 	return {}
 });
+
+const availableCategories = computed<any>(() => {
+	let list = data.value
+	if (list) {
+		return [...new Set(list.map((item: any) => item.categoryId))];
+	}
+	return []
+});
+const filterByCategory = (id: number) => {
+	let list = data.value
+	if (list && list.length) {
+		list = list.filter((item: any) => item.categoryId == id)
+	}
+	return list
+	
+}
 const getTotalProgress = (finished: number, total: number) => {
 	return (finished / total) * 100;
 }
@@ -176,6 +198,14 @@ onMounted(() => {
 				<template #item.index="{index}">
 					<b>{{ index + 1 }}.</b>
 				</template>
+				<template #item.updatedAt="{value,item}">
+					<UtilUserCreatedByProfile
+						size="large"
+						:item="item.updatedByProfile"
+						:date="value"
+						:show-time-ago="true"
+					/>
+				</template>
 				<template #item.entryNumber="{item, value}">
 					<div class="py-2 d-flex flex-column">
 						<b class="text-caption font-weight-bold">{{ value }}</b>
@@ -190,7 +220,7 @@ onMounted(() => {
 				</template>
 				<template #item.status="{value}">
 					<div
-						class="d-flex flex-column align-center justify-center ga-1 text-caption py-3 px-4"
+						class="d-flex flex-column align-center justify-center ga-1 text-caption py-4 px-4"
 						:class="`bg-${statusMap[value].color}`"
 					>
 						<span>{{ statusMap[value].title }}</span>
@@ -452,8 +482,93 @@ onMounted(() => {
 					</div>
 				</template>
 				<!--</editor-fold>-->
+				
+				<template #bottom>
+					<v-divider/>
+					<div class="pa-2 d-flex flex-row align-center justify-end">
+						<v-sheet
+							border
+							class="d-flex flex-row align-center pa-2 rounded"
+						>
+							<div class="d-flex flex-row align-center">
+								<v-icon
+									icon="mdi-arrow-left-bottom"
+									size="small"
+								/>
+								<pre>{{ $t('jw') + $t('return') + $t('total') }}:</pre>
+								<v-chip
+									color="purple"
+									class="font-weight-bold"
+								>{{ formatNum(sumArray(data, 'weightRemainingMaterial')) }}
+								</v-chip>
+							</div>
+							<div
+								class="d-flex flex-row align-center text-caption"
+								v-if="sumArray(data, 'weightRemainingMaterialAudit') > 0"
+							>,
+								<pre>{{ $t('debris') + $t('total') }}:</pre>
+								<v-chip
+									size="small"
+									class="font-weight-bold"
+									prepend-icon="mdi-recycle-variant"
+								>: {{ formatNum(sumArray(data, 'weightRemainingMaterialAudit')) }}
+								</v-chip>
+							</div>
+							<div
+								class="d-flex flex-row align-center text-caption"
+								v-if="sumArray(data, 'weightSpare') > 0"
+							>,
+								<pre>{{ $t('spare') + $t('total') }}:</pre>
+								<v-chip
+									size="small"
+									class="font-weight-bold"
+									prepend-icon="mdi-alert-octagram-outline"
+								>: {{ formatNum(sumArray(data, 'weightSpare')) }}
+								</v-chip>
+							</div>
+						</v-sheet>
+						<v-spacer></v-spacer>
+						<template v-for="categoryId in availableCategories">
+							<LogicEntryCategory
+								:id="categoryId"
+								#="{title}"
+							>
+								<div class="d-flex flex-row align-center">
+									<pre>{{ title }}:</pre>
+									<v-chip
+										size="small"
+										class="font-weight-bold"
+										variant="text"
+									>
+										<span
+											class="text-caption mr-2 text-grey"
+											v-if="sumArray(filterByCategory(categoryId), 'weightLoss') < 0"
+										>លើស⚠</span>
+										
+										<div>{{
+												formatNum(Math.abs(sumArray(filterByCategory(categoryId), 'weightLoss')), 'standard', 1)
+											}}
+										</div>
+									</v-chip>
+									,
+								</div>
+							</LogicEntryCategory>
+						</template>
+						<div class="d-flex flex-row ga-1 align-center">
+							<pre>{{ $t('total') + $t('loss') }}:</pre>
+							<v-chip
+								class="font-weight-bold"
+								color="error"
+								variant="tonal"
+							>{{ formatNum(Math.abs(sumArray(data, 'weightLoss')), 'standard', 1) }}
+							</v-chip>
+						</div>
+					</div>
+					<dev-only>
+						<div>{{ $t('closeEntrySection') }}</div>
+					</dev-only>
+				</template>
 			</v-data-table-virtual>
-			<div>{{ sumArray(data, 'weightLoss') }}</div>
 		</div>
 	</UtilDialogCard>
 </template>

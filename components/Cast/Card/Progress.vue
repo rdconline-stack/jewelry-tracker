@@ -149,6 +149,19 @@ const emit = defineEmits<{
 					}}
 				</div>
 			</div>
+			<div class="d-flex flex-row justify-space-between align-center ga-2">
+				<pre>{{ $t('entry') }}:</pre>
+				<v-spacer/>
+				<span
+					v-if="item.weightTotalLoss < 0"
+					class="text-caption"
+				>លើស⚠</span>
+				<div class="font-weight-bold text-body-2 text-error">
+					{{
+						formatNum(Math.abs(item.weightTotalLoss))
+					}}
+				</div>
+			</div>
 		</v-card>
 	</v-hover>
 </template>

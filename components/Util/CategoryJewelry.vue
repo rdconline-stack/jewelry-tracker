@@ -13,7 +13,14 @@ const emit = defineEmits<{
 const categories = useState<any[]>('jewelryCategories');
 const selectCategory = ref(null);
 const categoryIconMap = ref<any>({});
-
+const search = ref();
+const filteredCategories = computed(() => {
+	let c = categories.value;
+	if (search.value) {
+		c = c.filter((item: any) => item.code.toLowerCase().includes(search.value.toLowerCase()));
+	}
+	return c;
+})
 const updatedSelect = (event: any) => {
 	selectCategory.value = event[0];
 }
@@ -30,9 +37,18 @@ onBeforeMount(() => {
 		@close="emit('close', null)"
 		:title
 	>
+		<div>
+			<v-text-field
+				hide-details
+				placeholder="កូដ,..."
+				v-model="search"
+			/>
+		</div>
+		<v-divider class="my-2"/>
 		<v-list
 			min-width="400"
-			class="pa-0 ma-0 text-body-2"
+			:height="500"
+			class="pa-0 ma-0 text-body-2 overflow-y-auto"
 			v-model="selectCategory"
 			color="indigo"
 			mandatory
@@ -41,7 +57,7 @@ onBeforeMount(() => {
 		>
 			<v-list-item
 				class="border-b"
-				v-for="item in categories"
+				v-for="item in filteredCategories"
 				:key="item.id"
 				:value="item"
 			>
