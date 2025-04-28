@@ -1,0 +1,109 @@
+<script
+	setup
+	lang="ts"
+>
+import {CastDialogEntryByCastId} from "#components";
+
+const filter = ref<any>({
+	onlyMe: false,
+	search: null,
+	isClosed: false,
+	orderBy: 'updated_at',
+	orderDir: 'desc',
+});
+
+const height = ref(174)
+
+const loading = ref(false);
+const items = ref<any[]>([]);
+const summary = ref();
+const pagination = ref()
+const itemsPerPage = ref(25);
+const currentPage = ref(1);
+const getFetch = async () => {
+	loading.value = true;
+	const res = await useCast().listCast(filter.value);
+	if (res) {
+		items.value = res.records;
+		summary.value = res.summary;
+		pagination.value = res.pagination;
+	}
+	loading.value = false;
+}
+const updatePagination = () => {
+	filter.value = {...filter.value, limit: itemsPerPage.value, page: currentPage.value};
+	getFetch()
+};
+const componentSelected = shallowRef();
+const eventAndProp = shallowRef({
+	event: {},
+	prop: {}
+})
+const dialog = ref(false)
+const onPick = (item: any) => {
+	componentSelected.value = CastDialogEntryByCastId
+	eventAndProp.value = {
+		prop: {item},
+		event: {
+			close: (event: any) => {
+				if (event) {
+					getFetch()
+				}
+				dialog.value = false
+			}
+		}
+	}
+	
+	dialog.value = true
+}
+onMounted(() => {
+	getFetch();
+})
+</script>
+
+<template>
+	<StatementByCastFilter
+		v-model:filter="filter"
+		v-model:loading="loading"
+		@search="getFetch"
+	/>
+	<v-divider></v-divider>
+	<v-sheet
+		v-if="loading"
+		:height="$vuetify.display.height - height"
+	>
+		<UtilLoading/>
+	</v-sheet>
+	<div v-else>
+		<StatementCastTable
+			:height
+			:items="items"
+			@pick="onPick"
+		/>
+	</div>
+	<v-divider/>
+	<div class="pa-1 d-flex flex-row">
+		<v-spacer/>
+		<UtilTablePagination
+			:pagination
+			v-model:items-per-page="itemsPerPage"
+			v-model:current-page="currentPage"
+			@updated="updatePagination"
+		/>
+	</div>
+	<v-dialog
+		width="auto"
+		v-model="dialog"
+		persistent
+	>
+		<component
+			:is="componentSelected"
+			v-bind="eventAndProp.prop"
+			v-on="eventAndProp.event"
+		/>
+	</v-dialog>
+</template>
+
+<style scoped>
+
+</style>

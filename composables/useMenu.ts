@@ -59,13 +59,22 @@ export const useMenu = () => {
                     devOnly: false,
                 },
                 {
+                    title: $t('closeEntryByCast'),
+                    icon: 'mdi-checkbox-marked-circle-auto-outline',
+                    link: '/entry_by_cast',
+                    viewKey: 'entry:statement_by_cast',
+                    authCheck: 'view_check_assembly',
+                    devOnly: true,
+                },
+                {
                     title: $t('closeEntry'),
                     icon: 'mdi-check-decagram',
                     link: '/entries-close',
                     viewKey: 'entry:statement',
                     authCheck: 'view_check_assembly',
                     devOnly: false,
-                }
+                },
+
             ]
         },
         {
