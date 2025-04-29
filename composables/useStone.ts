@@ -1,7 +1,7 @@
 export const useStone = () => {
     const list = async (forceFetch: boolean = false) => {
         const stoneTypes = useState<any[]>('stoneTypes');
-        if (!stoneTypes.value || forceFetch) {
+        if (!stoneTypes.value || stoneTypes.value.length == 0 || forceFetch) {
             const data = await useAuthFetch<any[]>('/api/stone/type', {key: 'stone_type'});
             // @ts-ignore
             stoneTypes.value = (data ?? []);
