@@ -28,14 +28,12 @@ export default async function requestAPI(event: any, path: string, component: st
             ...event.node.req.headers,
             ...buildHeader(event, component, permission)
         };
-        const userId = headers['userid'];
+        // const userId = headers['userid'];
         // @ts-ignore
         const url: string = config.gatewayApi + path;
         const query = setRequestFormat(await getQuery(event));
         if (query.only_me === 'true') {
-            const onlyProp = customParams?.onlyMeProp || 'created_by';
-            query[onlyProp] = userId;
-            query.onlyMeProp = onlyProp;
+            query.onlyMeProp = (customParams?.onlyMeProp || 'created_by');
         }
         const options = {
             method: event.node.req.method,
