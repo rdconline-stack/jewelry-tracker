@@ -26,7 +26,7 @@ const submitData = ref<any>({
 const getTotal = computed(() => {
 	const total = items.value.map(item => item.total).reduce((a, b) => a + b, 0);
 	submitData.value.debit = total;
-	return formatCurrency(total)
+	return formatCurrency(total, "standard", 0)
 })
 
 const selectedItems = ref<Items>({
@@ -176,7 +176,7 @@ onMounted(() => {
 							<td class="text-center font-13">
 								<span class="text-uppercase">{{ item.unit }}</span>
 							</td>
-							<td class="text-center font-13">{{ formatCurrency(item.price) }}</td>
+							<td class="text-center font-13">{{ formatCurrency(item.price, 'standard', 1) }}</td>
 							<td
 								class="text-center font-weight-bold "
 							>
