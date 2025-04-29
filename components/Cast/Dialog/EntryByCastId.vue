@@ -152,6 +152,13 @@ const availableCategories = computed<any>(() => {
 	}
 	return []
 });
+const availableEntryToStatement = computed(() => {
+	let list = data.value;
+	if (list && list.length > 0) {
+		list = list.filter((item: any) => item.status == 'closable');
+	}
+	return list
+})
 const filterByCategory = (id: number) => {
 	let list = data.value
 	if (list && list.length) {
@@ -485,6 +492,7 @@ onMounted(() => {
 				
 				<template #bottom>
 					<v-divider/>
+					<!--<editor-fold desc="Summary">-->
 					<div class="pa-2 d-flex flex-row align-center justify-end">
 						<v-sheet
 							border
@@ -564,6 +572,7 @@ onMounted(() => {
 							</v-chip>
 						</div>
 					</div>
+					<!--</editor-fold>-->
 					<dev-only>
 						<div>{{ $t('closeEntrySection') }}</div>
 					</dev-only>
