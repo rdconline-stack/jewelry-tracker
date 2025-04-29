@@ -33,7 +33,7 @@ export default async function requestAPI(event: any, path: string, component: st
         const url: string = config.gatewayApi + path;
         const query = setRequestFormat(await getQuery(event));
         if (query.only_me === 'true') {
-            query.onlyMeProp = (customParams?.onlyMeProp || 'created_by');
+            query.only_me_prop = (customParams?.onlyMeProp || 'created_by');
         }
         const options = {
             method: event.node.req.method,
