@@ -1,5 +1,6 @@
 {
   "en": {
+    "sale": "sale",
     "castClosed": "cast closed",
     "castRemark": "cast remark",
     "closeEntryByCast": "close entry by cast",
@@ -529,6 +530,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "sale": "លក់",
     "castClosed": "ពុម្ភទូទាត់រួច",
     "castRemark": "លេខពុម្ភ",
     "closeEntryByCast": "បិទបញ្ជីជាងតាមពុម្ភ",
