@@ -75,6 +75,9 @@ export const useCast = () => {
     const listCast = async (filter: any): Promise<PaginatedData<any>> => {
         return await useAuthFetch<PaginatedData<any>>('/api/cast/list', {key: 'cast', params: filter});
     }
+    const listCastTrack = async (filter: any): Promise<PaginatedData<any>> => {
+        return await useAuthFetch<PaginatedData<any>>('/api/cast/track', {key: 'cast', params: filter});
+    }
     const listCastedDaily = async (filter: any) => {
         return await useAuthFetch<any>('/api/cast/detail/list_cast_daily', {key: 'cast', params: filter});
     }

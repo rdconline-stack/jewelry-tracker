@@ -1,5 +1,8 @@
 {
   "en": {
+    "castClosed": "cast closed",
+    "castRemark": "cast remark",
+    "closeEntryByCast": "close entry by cast",
     "lossRemainingAuditPercent": "loss remaining audit percent",
     "notAssigned": "not assigned",
     "handleBy": "handle by",
@@ -526,6 +529,9 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "castClosed": "ពុម្ភទូទាត់រួច",
+    "castRemark": "លេខពុម្ភ",
+    "closeEntryByCast": "បិទបញ្ជីជាងតាមពុម្ភ",
     "lossRemainingAuditPercent": "ភាគរយធៀបកម្ទេច",
     "notAssigned": "មិនទាន់កំណត់",
     "handleBy": "កាន់ដោយ",
