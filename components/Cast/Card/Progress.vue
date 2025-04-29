@@ -167,7 +167,7 @@ const emit = defineEmits<{
 				>លើស⚠</span>
 				<div class="font-weight-bold text-body-2 text-error">
 					{{
-						formatNum(Math.abs(item.weightTotalLoss))
+						formatNum(Math.abs(item.entryWeightLoss))
 					}}
 				</div>
 			</div>
