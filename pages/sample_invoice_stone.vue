@@ -17,6 +17,7 @@ type Items = {
 const isEdit = ref<boolean>(true)
 const items = ref<Items[]>([])
 const submitData = ref<any>({
+	saleBy: null,
 	invoiceNumber: null,
 	date: null,
 	customer: null,
@@ -71,12 +72,31 @@ onMounted(() => {
 			<v-card-text class="pa-2 border border-dashed">
 				<div id="sampleInvoiceStone">
 					<div class="d-flex flex-column align-center  justify-center">
-						<h3>TTL</h3>
 						<h4>Invoice</h4>
 					</div>
-					<div class="d-flex flex-row justify-space-between">
-						<div>
-						
+					<div class="d-flex flex-row justify-space-between mb-2">
+						<div class="d-flex flex-column  ga-1">
+							<div class="d-flex flex-row align-center  ga-1">
+								អ្នកលក់:
+								<b v-if="!isEdit">{{ submitData.saleBy }}</b>
+								<v-text-field
+									v-if="isEdit"
+									density="compact"
+									width="140"
+									hide-details
+									label="អ្នកលក់"
+									v-model="submitData.saleBy"
+								></v-text-field>
+							</div>
+							<div>
+								<pre>Tels: (+855) 085 5555 58</pre>
+								<div class="text-end">
+									<pre>(+855) 016 66 77 86</pre>
+								</div>
+								<div class="text-end">
+									<pre>(+855) 070 90 57 77</pre>
+								</div>
+							</div>
 						</div>
 						<div
 							class="d-flex flex-column align-end "
