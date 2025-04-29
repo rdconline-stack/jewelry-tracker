@@ -6,7 +6,25 @@ export const useMenu = () => {
             link: '/sample_invoice',
             viewKey: 'sample_invoice',
             authCheck: 'view_check_print',
-            devOnly: false
+            devOnly: false,
+            children: [
+                {
+                    title: $t('sale') + $t('jw'),
+                    icon: 'mdi-ring',
+                    link: '/sample_invoice',
+                    viewKey: 'sample_invoice',
+                    authCheck: 'view_check_print',
+                    devOnly: false,
+                },
+                {
+                    title: $t('sale') + $t('stone'),
+                    icon: 'mdi-diamond-stone',
+                    link: '/sample_invoice_stone',
+                    viewKey: 'sample_invoice',
+                    authCheck: 'view_check_print',
+                    devOnly: false,
+                }
+            ]
         },
         {
             title: $t('print') + '&' + $t('wax'),
