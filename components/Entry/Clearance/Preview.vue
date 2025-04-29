@@ -5,6 +5,7 @@
 import {useDateFormat} from "@vueuse/core";
 
 const prop = defineProps<{
+	item?: any;
 	items: any[];
 }>();
 
@@ -64,7 +65,8 @@ const onSubmit = async () => {
 	const res = await useEntry().createStatement({
 		entryIds: prop.items.map(item => item.id),
 		photoUrls: photos.value.join(';'),
-		note: note.value
+		note: note.value,
+		castId: prop.item ? prop.item.id : null,
 	});
 	if (res) {
 		isPreview.value = false

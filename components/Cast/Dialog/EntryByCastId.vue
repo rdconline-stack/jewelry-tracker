@@ -4,6 +4,7 @@
 >
 import type {Header} from "~/types/type";
 import percentColor from "~/utils/percent-color";
+import {EntryClearancePreview} from "#components";
 
 const prop = defineProps<{
 	item: any
@@ -14,7 +15,8 @@ const emit = defineEmits<{
 }>();
 const {
 	data,
-	status
+	status,
+	refresh
 } = useLazyAsyncData(`entryBy${prop.item.id}`, async () => await useEntry().listByCastId(prop.item.id));
 const headers: readonly Header[] = [
 	{
@@ -159,6 +161,8 @@ const availableEntryToStatement = computed(() => {
 	}
 	return list
 })
+
+const viewState = ref<'entry' | 'statement'>('entry')
 const filterByCategory = (id: number) => {
 	let list = data.value
 	if (list && list.length) {
@@ -169,6 +173,31 @@ const filterByCategory = (id: number) => {
 }
 const getTotalProgress = (finished: number, total: number) => {
 	return (finished / total) * 100;
+}
+
+const dialog = ref(false);
+const component = shallowRef()
+const eventAndProp = shallowRef({
+	event: {},
+	prop: {}
+})
+const previewEntryStatement = () => {
+	component.value = EntryClearancePreview;
+	eventAndProp.value = {
+		prop: {
+			item: prop.item,
+			items: availableEntryToStatement.value
+		},
+		event: {
+			close: (event: any) => {
+				if (event) {
+					refresh();
+				}
+				dialog.value = false
+			}
+		},
+	}
+	dialog.value = true;
 }
 onMounted(() => {
 	useEntry().entryStatuses()
@@ -182,6 +211,19 @@ onMounted(() => {
 		class-name="pa-0"
 		@close="emit('close')"
 	>
+		<template #header>
+			<v-btn-toggle
+				border
+				divided
+				size="small"
+				density="compact"
+				mandatory
+				v-model="viewState"
+			>
+				<v-btn value="entry">{{ $t('entry') + $t('jeweller') }}</v-btn>
+				<v-btn value="statement">{{ $t('return') + $t('debris') }}</v-btn>
+			</v-btn-toggle>
+		</template>
 		<v-sheet
 			min-height="600"
 			min-width="800"
@@ -191,12 +233,13 @@ onMounted(() => {
 		</v-sheet>
 		<div v-if="status  == 'success'">
 			<v-data-table-virtual
+				v-if="viewState=='entry'"
 				hover
 				density="compact"
 				fixed-header
 				class="text-body-2"
 				:headers
-				:height="700"
+				:height="680"
 				:items="data"
 			>
 				<template #no-data>
@@ -493,7 +536,7 @@ onMounted(() => {
 				<template #bottom>
 					<v-divider/>
 					<!--<editor-fold desc="Summary">-->
-					<div class="pa-2 d-flex flex-row align-center justify-end">
+					<div class="pa-2 ga-2 d-flex flex-row align-center justify-end">
 						<v-sheet
 							border
 							class="d-flex flex-row align-center pa-2 rounded"
@@ -535,6 +578,11 @@ onMounted(() => {
 								</v-chip>
 							</div>
 						</v-sheet>
+						<v-btn
+							v-if="availableEntryToStatement.length > 0"
+							:text="`ទូទាត់បញ្ជីx${availableEntryToStatement.length}`"
+							@click="previewEntryStatement"
+						/>
 						<v-spacer></v-spacer>
 						<template v-for="categoryId in availableCategories">
 							<LogicEntryCategory
@@ -573,13 +621,24 @@ onMounted(() => {
 						</div>
 					</div>
 					<!--</editor-fold>-->
-					<dev-only>
-						<div>{{ $t('closeEntrySection') }}</div>
-					</dev-only>
 				</template>
 			</v-data-table-virtual>
+			<div v-if="viewState== 'statement'">
+				<StatementByCastId :item/>
+			</div>
 		</div>
 	</UtilDialogCard>
+	<v-dialog
+		v-model="dialog"
+		width="auto"
+		persistent
+	>
+		<component
+			:is="component"
+			v-bind="eventAndProp.prop"
+			v-on="eventAndProp.event"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped>
