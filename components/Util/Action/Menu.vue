@@ -8,9 +8,11 @@ import type {GroupsAction} from "~/types/action";
 const prop = withDefaults(defineProps<{
 	icon?: string;
 	item: any;
+	location?: string;
 	actions: GroupsAction<T>[];
 }>(), {
-	icon: 'mdi-dots-vertical'
+	icon: 'mdi-dots-vertical',
+	location: 'left',
 })
 
 const actions = computed(() => prop.actions);
@@ -18,7 +20,7 @@ const actions = computed(() => prop.actions);
 </script>
 
 <template>
-	<v-menu>
+	<v-menu :location>
 		<template #activator="{props}">
 			<v-btn
 				v-bind="props"

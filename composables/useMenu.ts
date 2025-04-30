@@ -82,7 +82,7 @@ export const useMenu = () => {
                     link: '/entry_by_cast',
                     viewKey: 'entry:statement_by_cast',
                     authCheck: 'view_check_assembly',
-                    devOnly: true,
+                    devOnly: false,
                 },
                 {
                     title: $t('closeEntry'),
