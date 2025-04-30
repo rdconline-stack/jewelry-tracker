@@ -157,7 +157,7 @@ const availableCategories = computed<any>(() => {
 const availableEntryToStatement = computed(() => {
 	let list = data.value;
 	if (list && list.length > 0) {
-		list = list.filter((item: any) => item.status == 'closable');
+		list = list.filter((item: any) => item.status == 'closable' && !item.isStatement);
 	}
 	return list
 })
@@ -215,13 +215,36 @@ onMounted(() => {
 			<v-btn-toggle
 				border
 				divided
-				size="small"
-				density="compact"
 				mandatory
 				v-model="viewState"
 			>
-				<v-btn value="entry">{{ $t('entry') + $t('jeweller') }}</v-btn>
-				<v-btn value="statement">{{ $t('return') + $t('debris') }}</v-btn>
+				<v-btn
+					color="primary"
+					value="entry"
+				>{{ $t('entry') + $t('jeweller') }}
+				</v-btn>
+				<v-btn
+					value="statement"
+				>
+					<span>{{ $t('accept') + $t('debris') }}</span>
+					<div
+						class="text-caption ml-2"
+						
+						v-if="item.statementApprovedCount || item.statementPendingCount"
+					>
+						<v-chip
+							variant="flat"
+							size="small"
+							:color="item.statementPendingCount > 0 ?'error': 'success'"
+						>{{
+								item.statementApprovedCount
+							}}
+							/{{
+								item.statementApprovedCount + item.statementPendingCount
+							}}
+						</v-chip>
+					</div>
+				</v-btn>
 			</v-btn-toggle>
 		</template>
 		<v-sheet
@@ -257,7 +280,7 @@ onMounted(() => {
 					/>
 				</template>
 				<template #item.entryNumber="{item, value}">
-					<div class="py-2 d-flex flex-column">
+					<div class="py-0  d-flex flex-column">
 						<b class="text-caption font-weight-bold">{{ value }}</b>
 						<LogicEntryCategory
 							v-if="item.categoryId"
@@ -266,6 +289,26 @@ onMounted(() => {
 						>
 							<span :class="`text-${color}`">{{ title }}</span>
 						</LogicEntryCategory>
+						<div
+							v-if="item.isStatement"
+							class="py-1"
+						>
+							<v-chip
+								label
+								size="small"
+								:text="$t('pending')"
+								append-icon="mdi-progress-clock"
+								v-if="item.statementStatus == 'pending'"
+							/>
+							<v-chip
+								color="success"
+								size="small"
+								:text="$t('acceptedDebris')"
+								append-icon="mdi-check-decagram"
+								variant="flat"
+								v-if="item.statementStatus == 'approved'"
+							/>
+						</div>
 					</div>
 				</template>
 				<template #item.status="{value}">
