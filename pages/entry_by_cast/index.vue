@@ -5,10 +5,11 @@
 import {CastDialogEntryByCastId} from "#components";
 
 const filter = ref<any>({
-	onlyMe: false,
+	onlyMe: true,
 	search: null,
 	isClosed: false,
-	orderBy: 'updated_at',
+	status: 'cut',
+	orderBy: 'cast_date',
 	orderDir: 'desc',
 });
 
@@ -47,8 +48,8 @@ const onPick = (item: any) => {
 		event: {
 			close: (event: any) => {
 				if (event) {
-					getFetch()
 				}
+				getFetch()
 				dialog.value = false
 			}
 		}

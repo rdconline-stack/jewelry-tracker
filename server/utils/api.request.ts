@@ -6,8 +6,6 @@ import {setRequestFormat} from "~/server/utils/requestUtil";
 const buildHeader = (event: any, component: string, permission: string) => {
     const cookie = parseCookies(event);
     const customCookie = JSON.parse(event.node.req.headers.customcookie || '{}');
-    let userId = cookie.user_id ?? customCookie.user_id;
-    userId = userId ? decryptAES(userId) : '';
     const config = useRuntimeConfig();
     return {
         'Authorization': `Bearer ${cookie.token}`,
@@ -18,7 +16,6 @@ const buildHeader = (event: any, component: string, permission: string) => {
         'LoginToken': cookie.token || customCookie.token,
         'component': component,
         'permission': permission,
-        'userid': userId
     }
 }
 export default async function requestAPI(event: any, path: string, component: string, permission: string, customParams: any = {}) {
@@ -28,14 +25,12 @@ export default async function requestAPI(event: any, path: string, component: st
             ...event.node.req.headers,
             ...buildHeader(event, component, permission)
         };
-        const userId = headers['userid'];
+        // const userId = headers['userid'];
         // @ts-ignore
         const url: string = config.gatewayApi + path;
         const query = setRequestFormat(await getQuery(event));
         if (query.only_me === 'true') {
-            const onlyProp = customParams?.onlyMeProp || 'created_by';
-            query[onlyProp] = userId;
-            query.onlyMeProp = onlyProp;
+            query.only_me_prop = (customParams?.onlyMeProp || 'created_by');
         }
         const options = {
             method: event.node.req.method,
@@ -45,12 +40,6 @@ export default async function requestAPI(event: any, path: string, component: st
         };
         if (options.method !== 'GET') {
             options.body = setRequestFormat(await readBody(event));
-            if (options.body) {
-                // @ts-ignore
-                options.body.created_by = userId;
-                // @ts-ignore
-                // options.headers['content-length'] = JSON.stringify(options.body).length;
-            }
         }
         delete options.headers['content-length'];
         // console.log('options', options)

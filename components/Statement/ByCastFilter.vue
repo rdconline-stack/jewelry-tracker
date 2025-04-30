@@ -4,7 +4,7 @@
 >
 const filter = defineModel('filter', {
 	default: {
-		onlyMe: false,
+		onlyMe: true,
 		remark: null,
 		search: null,
 		isClosed: false,

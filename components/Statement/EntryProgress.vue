@@ -6,34 +6,17 @@ defineProps<{
 	item: any
 }>()
 
-const status = ref<'empty' | 'pending' | 'approved'>('empty')
 </script>
 
 <template>
 	<v-sheet
 		border
 		rounded
-		class="pa-2 pb-0"
+		class="pa-2 pb-0 d-flex flex-row align-center"
 	>
-		<v-timeline
-			v-if="status === 'empty'"
-			size="small"
-			line-color="warning"
-			density="compact"
-			direction="horizontal"
-			align="center"
-			line-thickness="1"
-		>
-			
-			<v-timeline-item
-				icon="mdi-abacus"
-				fill-dot
-				dot-color="transparent"
-				hide-opposite
-			>
-			</v-timeline-item>
-		
-		</v-timeline>
+		"statementApprovedCount": null,
+		"statementPendingCount": null,
+	
 	</v-sheet>
 </template>
 

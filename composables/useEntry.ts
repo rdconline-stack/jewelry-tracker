@@ -91,6 +91,11 @@ export const useEntry = () => {
             params: filter
         });
     };
+    const listStatement = async (filter: any): Promise<PaginatedData<any>> => {
+        return await useAuthFetch<PaginatedData<any>>('/api/entry/statement/list', {
+            params: filter
+        });
+    };
     const listByCastId = async (castId: number): Promise<any> => {
         return await useAuthFetch<any>('/api/entry/list/by_cast_id', {
             params: {
@@ -211,6 +216,7 @@ export const useEntry = () => {
         entryStatuses,
         detailStatuses,
         list,
+        listStatement,
         listByCastId,
         edit,
         delete: del,

@@ -1,5 +1,8 @@
 {
   "en": {
+    "acceptedDebris": "accepted debris",
+    "statement": "statement",
+    "emptyStatement": "empty statement",
     "sale": "sale",
     "castClosed": "cast closed",
     "castRemark": "cast remark",
@@ -530,6 +533,9 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "acceptedDebris": "បានទូទាត់កម្ទេច",
+    "statement": "បញ្ជីកម្ទេច",
+    "emptyStatement": "គ្មានបញ្ជីកំទេច",
     "sale": "លក់",
     "castClosed": "ពុម្ភទូទាត់រួច",
     "castRemark": "លេខពុម្ភ",

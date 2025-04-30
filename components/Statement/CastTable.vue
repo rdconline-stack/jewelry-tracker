@@ -25,6 +25,13 @@ const headers: readonly Header[] = [
 		align: 'center'
 	},
 	{
+		title: $t('castDate'),
+		key: 'castDate',
+		sortable: false,
+		width: 200,
+		align: 'center'
+	},
+	{
 		title: $t('castNumber'),
 		key: 'entryNumber',
 		sortable: false,
@@ -39,7 +46,7 @@ const headers: readonly Header[] = [
 		width: 160
 	},
 	{
-		title: $t('jw'),
+		title: $t('jw') + $t('finish'),
 		key: 'totalCount',
 		sortable: false,
 		width: 120,
@@ -50,60 +57,51 @@ const headers: readonly Header[] = [
 		key: 'weightJewelry',
 		sortable: false,
 		width: 120,
-		align: 'start'
+		align: 'start',
 	},
 	{
-		title: $t('entry') + $t('jw'),
+		title: $t('entry') + $t('summary'),
 		key: 'entry',
 		sortable: false,
 		align: 'center',
+		children: [
+			
+			{
+				title: $t('weight') + $t('spare'),
+				key: 'entryWeightSpare',
+				sortable: false,
+				align: 'start'
+			},
+			{
+				title: $t('weight') + $t('debris'),
+				key: 'entryWeightRemainingMaterialAudit',
+				sortable: false,
+				align: 'center'
+			},
+			{
+				title: $t('weight') + $t('return'),
+				key: 'entryWeightRemainingMaterial',
+				sortable: false,
+				align: 'end',
+				width: 150
+			},
+			{
+				title: $t('weight') + $t('loss'),
+				key: 'entryWeightLoss',
+				sortable: false,
+				align: 'end',
+				width: 150
+			},
+		]
 	},
-	// {
-	// 	title: $t('entry') + $t('jw'),
-	// 	key: 'entry',
-	// 	sortable: false,
-	// 	align: 'center',
-	// 	children: [
-	// 		{
-	// 			title: $t('weight') + $t('init'),
-	// 			key: 'weightInit',
-	// 			sortable: false
-	// 		},
-	// 		{
-	// 			title: $t('weight') + $t('spare'),
-	// 			key: 'weightSpare',
-	// 			sortable: false
-	// 		},
-	// 		{
-	// 			title: $t('weight') + $t('add'),
-	// 			key: 'weightAddedMaterial',
-	// 			sortable: false
-	// 		},
-	// 		{
-	// 			title: $t('weight') + $t('remain'),
-	// 			key: 'weightRemaining',
-	// 			sortable: false
-	// 		},
-	// 		{
-	// 			title: $t('weight') + $t('debris'),
-	// 			key: 'weightDebris',
-	// 			sortable: false
-	// 		},
-	// 		{
-	// 			title: $t('weight') + $t('loss'),
-	// 			key: 'weightLoss',
-	// 			sortable: false,
-	// 			align: 'end'
-	// 		}
-	// 	]
-	// },
+	
 	{
-		
-		key: 'action',
+		title: $t('statement'),
+		key: 'statement',
 		sortable: false,
-		align: 'end',
-		width: 50
-	}
+		align: 'center',
+		width: 180
+	},
 ];
 
 onMounted(() => {
@@ -114,7 +112,7 @@ onMounted(() => {
 <template>
 	<v-data-table-virtual
 		fixed-header
-		density="comfortable"
+		density="compact"
 		hover
 		:headers
 		:items
@@ -129,6 +127,15 @@ onMounted(() => {
 				:item="item.updatedByProfile"
 				:show-time-ago="true"
 			/>
+		</template>
+		<template #item.castDate="{value}">
+			<div class="d-flex flex-row justify-center">
+				<UtilDateView
+					v-if="value"
+					:date="value"
+					format="DD/MM/YYYY"
+				/>
+			</div>
 		</template>
 		<template #item.entryNumber="{item, value}">
 			<div class="d-flex flex-column ga-1 align-start">
@@ -163,7 +170,7 @@ onMounted(() => {
 				<div
 					v-bind="props"
 					v-if="value"
-					class="d-flex flex-column justify-center ga-1 align-center"
+					class="d-flex flex-column justify-center ga-1 py-1 align-center"
 					:class="{'bg-indigo rounded' :isHovering}"
 				>
 					<v-avatar size="large">
@@ -198,14 +205,85 @@ onMounted(() => {
 		<template #item.weightJewelry="{ value}">
 			<b class="text-indigo">{{ formatNum(value) }}</b>
 		</template>
-		<template #item.entry="{item}">
-			<StatementEntryProgress :item/>
+		<template #header.entry="{column}">
+			<div class="fill-height bg-indigo-lighten-5  align-center justify-center d-flex flex-row">
+				{{ column.title }}
+			</div>
 		</template>
-		<template #item.action="{item}">
-			<v-btn
-				text="pick"
+		<template #header.entryWeightSpare="{column}">
+			<div class="fill-height border-s d-flex  flex-row  d-flex align-center pl-5">
+				{{ column.title }}
+			</div>
+		</template>
+		<template #item.entryWeightSpare="{value}">
+			<div class="fill-height border-s d-flex  flex-row  d-flex align-center pl-5">
+				<span v-if="value">{{ formatNum(value) }}</span>
+			</div>
+		</template>
+		<template #header.entryWeightRemainingMaterial="{column}">
+			<div class="fill-height d-flex flex-row justify-center  d-flex align-center pl-5">
+				{{ column.title }}
+				<v-icon icon="mdi-arrow-bottom-left-thin"/>
+			</div>
+		</template>
+		<template #item.entryWeightRemainingMaterial="{value}">
+			<div class="fill-height  d-flex  flex-row justify-center  d-flex align-center pl-5">
+				<span
+					class="font-weight-bold text-body-2 text-indigo"
+					v-if="value"
+				>{{ formatNum(value) }}</span>
+			</div>
+		</template>
+		<template #header.entryWeightRemainingMaterialAudit="{column}">
+			<div class="fill-height d-flex flex-row justify-center  d-flex align-center pl-5">
+				{{ column.title }}
+				<v-icon icon="mdi-recycle-variant"/>
+			</div>
+		</template>
+		<template #item.entryWeightRemainingMaterialAudit="{value}">
+			<div class="fill-height  d-flex  flex-row justify-center  d-flex align-center pl-5">
+				<v-chip
+					size="small"
+					prepend-icon="mdi-recycle"
+					class="font-weight-bold"
+					v-if="value"
+				>{{ formatNum(value) }}
+				</v-chip>
+			</div>
+		</template>
+		<template #header.entryWeightLoss="{column}">
+			<div class="fill-height border-e d-flex text-error flex-row justify-end d-flex align-center mr-0 pr-5">
+				{{ column.title }}
+				<v-icon icon="mdi-alert-octagram-outline"/>
+			</div>
+		</template>
+		<template #item.entryWeightLoss="{value}">
+			<div class="fill-height d-flex flex-column justify-center border-e mr-0 pr-5">
+				<span v-if="value < 0">លើស</span>
+				<b
+					class="text-error"
+					v-if="value"
+				>{{ formatNum(Math.abs(value)) }}</b>
+			</div>
+		</template>
+		<template #item.statement="{item}">
+			<div
+				class="border rounded-xl cursor-pointer py-3"
 				@click="emit('pick', item)"
-			/>
+			>
+				<div v-if="item.statementApprovedCount || item.statementPendingCount">
+					<b>{{
+							item.statementApprovedCount
+						}} / </b>
+					{{
+						item.statementPendingCount + item.statementApprovedCount
+					}}
+				</div>
+				<div v-else>
+					<div class="text-error">{{ $t('emptyStatement') }}</div>
+				</div>
+			</div>
+		
 		</template>
 	</v-data-table-virtual>
 </template>
