@@ -21,40 +21,6 @@ const loading = ref(false);
 
 
 const isPreview = ref(true);
-const totalSelected = computed(() => {
-	let quantityJW = 0;
-	let weightInit = 0;
-	let weightSpare = 0;
-	let weightAddedMaterial = 0;
-	let weightAddedStone = 0;
-	let weightRemainingMaterial = 0;
-	let weightRemainingStone = 0;
-	let weightRemainingMaterialAudit = 0;
-	let weightUpdate = 0;
-	let weightLoss = 0;
-	quantityJW = prop.items.reduce((acc, next) => acc + next.totalCount, 0)
-	weightInit = prop.items.reduce((acc, next) => acc + next.weightInit, 0)
-	weightSpare = prop.items.reduce((acc, next) => acc + next.weightSpare, 0)
-	weightAddedMaterial = prop.items.reduce((acc, next) => acc + next.weightAddedMaterial, 0)
-	weightAddedStone = prop.items.reduce((acc, next) => acc + next.weightAddedStone, 0)
-	weightRemainingMaterial = prop.items.reduce((acc, next) => acc + next.weightRemainingMaterial, 0)
-	weightRemainingMaterialAudit = prop.items.reduce((acc, next) => acc + next.weightRemainingMaterialAudit, 0)
-	weightRemainingStone = prop.items.reduce((acc, next) => acc + next.weightRemainingStone, 0)
-	weightUpdate = prop.items.reduce((acc, next) => acc + next.weightUpdate, 0)
-	weightLoss = prop.items.reduce((acc, next) => acc + next.weightLoss, 0)
-	return {
-		quantityJW,
-		weightInit,
-		weightSpare,
-		weightAddedMaterial,
-		weightAddedStone,
-		weightRemainingMaterial,
-		weightRemainingMaterialAudit,
-		weightRemainingStone,
-		weightUpdate,
-		weightLoss
-	}
-})
 
 const responseId = ref(null)
 const print = () => {
@@ -67,6 +33,8 @@ const onSubmit = async () => {
 		photoUrls: photos.value.join(';'),
 		note: note.value,
 		castId: prop.item ? prop.item.id : null,
+		castEntryNumber: prop.item ? prop.item.entryNumber : null,
+		castRemark: prop.item ? prop.item.remark : null,
 	});
 	if (res) {
 		isPreview.value = false
@@ -117,6 +85,16 @@ const {
 						<div>
 							កាលបរិច្ឆេទបង្កើត៖
 							: {{ useDateFormat(detail?.createdAt, 'DD/MM/YYYY hh:mm A').value }}
+						</div>
+						<div>
+							ពុម្ភ៖
+							<v-chip
+								size="x-small"
+								color="primary"
+								variant="flat"
+							>{{ detail.castRemark || item.remark }}
+							</v-chip>
+							<b>{{ detail.castEntryNumber || item.entryNumber }}</b>
 						</div>
 					</div>
 					<div class="text-caption d-flex flex-column align-end">
@@ -237,29 +215,29 @@ const {
 						</th>
 					</tr>
 					<tr>
-						<td class="text-center">{{ totalSelected.quantityJW }}</td>
-						<td class="text-center font-weight-bold">{{ formatNumber(totalSelected.weightInit) }}</td>
-						<td class="text-center">{{ formatNumber(totalSelected.weightSpare) }}</td>
+						<td class="text-center">{{ sumArray(items, 'totalCount') }}</td>
+						<td class="text-center font-weight-bold">{{ formatNum(sumArray(items, 'weightInit')) }}</td>
+						<td class="text-center">{{ formatNum(sumArray(items, 'weightSpare')) }}</td>
 						<td class="text-center">{{
-								formatNumber(totalSelected.weightAddedMaterial + totalSelected.weightAddedStone)
+								formatNum(sumArray(items, 'weightAddedStone') + sumArray(items, 'weightAddedMaterial'))
 							}}
 						</td>
 						<td class="text-center">{{
-								formatNumber(totalSelected.weightRemainingMaterial + totalSelected.weightRemainingStone)
+								formatNum(sumArray(items, 'weightRemainingMaterial') + sumArray(items, 'weightRemainingStone'))
 							}}
 						</td>
 						<td class="text-center">{{
-								formatNumber(totalSelected.weightRemainingMaterialAudit)
+								formatNum(sumArray(items, 'weightRemainingMaterialAudit'))
 							}}
 						</td>
 						<td class="text-center font-weight-bold">{{
-								formatNumber(totalSelected.weightUpdate)
+								formatNum(sumArray(items, 'weightUpdate'))
 							}}
 						</td>
 						<td class="text-center">
-							<span v-if="totalSelected.weightLoss < 0">{{ $t('over') }}</span>
+							<span v-if="sumArray(items, 'weightLoss') < 0">{{ $t('over') }}</span>
 							<span class="text-red font-weight-bold">{{
-									formatNumber(Math.abs(totalSelected.weightLoss))
+									formatNum(Math.abs(sumArray(items, 'weightLoss')))
 								}}</span>
 						</td>
 					</tr>
