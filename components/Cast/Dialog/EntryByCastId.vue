@@ -4,7 +4,7 @@
 >
 import type {Header} from "~/types/type";
 import percentColor from "~/utils/percent-color";
-import {EntryClearancePreview} from "#components";
+import {CastActionClose, EntryClearancePreview} from "#components";
 
 const prop = defineProps<{
 	item: any
@@ -162,7 +162,13 @@ const availableEntryToStatement = computed(() => {
 	return list
 })
 
-const viewState = ref<'entry' | 'statement'>('entry')
+const viewState = ref<'entry' | 'statement'>('entry');
+const closed = ref<boolean>(prop.item.isClosed)
+const updateViewState = (event: any) => {
+	if (event == 'entry') {
+		refresh()
+	}
+}
 const filterByCategory = (id: number) => {
 	let list = data.value
 	if (list && list.length) {
@@ -191,13 +197,31 @@ const previewEntryStatement = () => {
 		event: {
 			close: (event: any) => {
 				if (event) {
-					refresh();
+					viewState.value = 'statement';
 				}
 				dialog.value = false
 			}
 		},
 	}
 	dialog.value = true;
+}
+const closeCast = () => {
+	component.value = CastActionClose;
+	eventAndProp.value = {
+		prop: {
+			item: prop.item
+		},
+		event: {
+			close: (event: any) => {
+				console.log(event)
+				if (event) {
+					closed.value = true
+				}
+				dialog.value = false
+			}
+		}
+	}
+	dialog.value = true
 }
 onMounted(() => {
 	useEntry().entryStatuses()
@@ -212,11 +236,26 @@ onMounted(() => {
 		@close="emit('close')"
 	>
 		<template #header>
+			<div class="d-flex flex-row align-center ga-2">
+				<v-chip
+					variant="flat"
+					color="primary"
+				>{{ item.remark }}
+				</v-chip>
+				<v-badge
+					:model-value="closed"
+					floating
+					color="success"
+					content="បានទូទាត់"
+				><strong>{{ item.entryNumber }}</strong></v-badge>
+			</div>
+			<v-spacer/>
 			<v-btn-toggle
 				border
 				divided
 				mandatory
 				v-model="viewState"
+				@update:model-value="updateViewState"
 			>
 				<v-btn
 					color="primary"
@@ -667,9 +706,23 @@ onMounted(() => {
 				</template>
 			</v-data-table-virtual>
 			<div v-if="viewState== 'statement'">
-				<StatementByCastId :item/>
+				<StatementByCastId
+					@refresh="refresh"
+					:item
+				/>
 			</div>
 		</div>
+		<template #submit>
+			<v-btn
+				v-if="!closed"
+				:disabled="!useMenu().checkKey('cast:close')"
+				variant="flat"
+				color="success"
+				text="បិទពុម្ភ"
+				append-icon="mdi-check-decagram-outline"
+				@click="closeCast"
+			/>
+		</template>
 	</UtilDialogCard>
 	<v-dialog
 		v-model="dialog"
@@ -682,6 +735,7 @@ onMounted(() => {
 			v-on="eventAndProp.event"
 		/>
 	</v-dialog>
+
 </template>
 
 <style scoped>

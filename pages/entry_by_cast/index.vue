@@ -19,7 +19,7 @@ const loading = ref(false);
 const items = ref<any[]>([]);
 const summary = ref();
 const pagination = ref()
-const itemsPerPage = ref(25);
+const itemsPerPage = ref(15);
 const currentPage = ref(1);
 const getFetch = async () => {
 	loading.value = true;
