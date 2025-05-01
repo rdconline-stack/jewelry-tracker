@@ -2,10 +2,13 @@
 	setup
 	lang="ts"
 >
-import CreatedByProfile from "~/components/Util/User/CreatedByProfile.vue";
 import type {Header} from "~/types/type";
 import type {GroupsAction} from "~/types/action";
 import {EntryClearanceAskApproved, EntryClearanceAskDeleted, EntryClearanceDetail} from "#components";
+
+const emit = defineEmits<{
+	(e: 'refresh'): void
+}>()
 
 const prop = defineProps<{
 	item: any
@@ -109,7 +112,8 @@ const dynamicEventAndProp = shallowRef({
 })
 const closeDialog = (event: any) => {
 	if (event) {
-		refresh()
+		refresh();
+		emit('refresh');
 	}
 	dialog.value = false;
 	
@@ -265,7 +269,8 @@ const actions = ref<GroupsAction<any>[]>([
 		</template>
 		<template #item.createdByProfile="{value,item}">
 			<div class="d-flex flex-row justify-center">
-				<CreatedByProfile
+				<UtilUserCreatedByProfile
+					v-if="value"
 					:date="item.createdAt"
 					:item="value"
 					:show-time-ago="true"

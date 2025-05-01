@@ -347,7 +347,7 @@ const actions: GroupAction<ListCast>[] = [
 		icon: 'mdi-check-decagram',
 		title: $t('closeCast'),
 		cover(item: ListCast) {
-			return (item.isClosable === false)
+			return (item.isClosable === false || !useMenu().checkKey('cast:close'))
 		},
 		color: 'success',
 		onChange(item: ListCast) {
@@ -368,7 +368,7 @@ const actions: GroupAction<ListCast>[] = [
 		icon: 'mdi-reload-alert',
 		title: $t('cancelCloseCast'),
 		cover(item: ListCast) {
-			return (item.isClosed === false)
+			return (item.isClosed === false) || !useMenu().checkKey('cast:close')
 		},
 		color: 'error',
 		onChange(item: ListCast) {
