@@ -7,7 +7,12 @@ import type {Header} from "~/types/type";
 const prop = defineProps<{ items: any[], height: number }>();
 const emit = defineEmits<{
 	(e: 'pick', item: any): void;
+	(e: 'paper', item: any): void;
+	(e: 'jewelries', item: any): void;
 }>()
+const sort = defineModel<'desc' | 'asc'>('sort', {
+	default: 'desc',
+})
 
 
 const headers: readonly Header[] = [
@@ -128,6 +133,25 @@ onMounted(() => {
 				:show-time-ago="true"
 			/>
 		</template>
+		<template #header.castDate="{column}">
+			<div class="d-flex flex-row justify-center font-weight-bold align-center ">
+				<span class="text-indigo">{{ column.title }}</span>
+				<v-btn
+					v-if="sort == 'desc'"
+					variant="text"
+					size="small"
+					icon="mdi-arrow-down"
+					@click="sort = 'asc'"
+				/>
+				<v-btn
+					v-if="sort == 'asc'"
+					variant="text"
+					size="small"
+					icon="mdi-arrow-up"
+					@click="sort = 'desc'"
+				/>
+			</div>
+		</template>
 		<template #item.castDate="{value}">
 			<div class="d-flex flex-row justify-center">
 				<UtilDateView
@@ -138,7 +162,9 @@ onMounted(() => {
 			</div>
 		</template>
 		<template #item.entryNumber="{item, value}">
-			<div class="d-flex flex-column ga-1 align-start">
+			<div
+				class="d-flex flex-column ga-1 align-start"
+			>
 				<v-badge
 					:model-value="item.isClosed"
 					color="transparent"
@@ -160,47 +186,56 @@ onMounted(() => {
 					>{{ item.remark }}
 					</v-chip>
 				</v-badge>
-				<pre
-					class="text-caption cursor-pointer"
-				>{{ value }}</pre>
+				<v-hover #default="{props, isHovering}">
+					<pre
+						@click="emit('paper', item)"
+						v-bind="props"
+						:class="{'font-weight-bold cursor-pointer text-decoration-underline text-error': isHovering}"
+					>{{ value }}</pre>
+				</v-hover>
 			</div>
 		</template>
 		<template #item.handleBy="{item, value}">
-			<v-hover #="{props, isHovering}">
-				<div
-					v-bind="props"
-					v-if="value"
-					class="d-flex flex-column justify-center ga-1 py-1 align-center"
-					:class="{'bg-indigo rounded' :isHovering}"
-				>
-					<v-avatar size="large">
-						<UtilImage :src="item.handleByProfile.avatarUrl"/>
-					</v-avatar>
-					<pre
-						class="text-caption cursor-pointer font-weight-bold"
-					>{{ item.handleByProfile.fullName }}</pre>
-				</div>
-				<div
-					v-else
-					class="d-flex flex-column ga-1 align-center text-caption text-error"
-				
-				>
-					{{ $t('notAssigned') }}
-				</div>
-			</v-hover>
+			<div
+				v-if="value"
+				class="d-flex flex-column justify-center ga-1 py-1 align-center"
+			>
+				<v-avatar size="large">
+					<UtilImage :src="item.handleByProfile.avatarUrl"/>
+				</v-avatar>
+				<pre
+					class="text-caption cursor-pointer font-weight-bold"
+				>{{ item.handleByProfile.fullName }}</pre>
+			</div>
+			<div
+				v-else
+				class="d-flex flex-column ga-1 align-center text-caption text-error"
+			
+			>
+				{{ $t('notAssigned') }}
+			</div>
 		</template>
 		<template #item.totalCount="{item, value}">
-			<v-progress-circular
-				:rotate="360"
-				size="65"
-				width="8"
-				:model-value="percent(item.totalFinished, item.totalCount)"
-				:color="colorPercent(percent(item.totalFinished, item.totalCount))"
-			>
-				<template #default>
-					<b>{{ item.totalFinished }}</b>/{{ value }}
-				</template>
-			</v-progress-circular>
+			<v-hover #default="{props, isHovering}">
+				<div
+					v-bind="props"
+					class="rounded pa-2 cursor-pointer"
+					@click="emit('jewelries', item)"
+					:class="{'bg-orange-lighten-4':isHovering}"
+				>
+					<v-progress-circular
+						:rotate="360"
+						:model-value="percent(item.totalFinished, item.totalCount)"
+						:color="colorPercent(percent(item.totalFinished, item.totalCount))"
+						size="65"
+						width="8"
+					>
+						<template #default>
+							<b>{{ item.totalFinished }}</b>/{{ value }}
+						</template>
+					</v-progress-circular>
+				</div>
+			</v-hover>
 		</template>
 		<template #item.weightJewelry="{ value}">
 			<b class="text-indigo">{{ formatNum(value) }}</b>

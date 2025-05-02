@@ -6,6 +6,7 @@ const props = defineProps<{
 	pagination?: any
 }>()
 
+
 const emit = defineEmits<{
 	(e: 'updated'): void,
 }>()
@@ -51,7 +52,7 @@ const movePage = (cursor: number) => {
 		</div>
 		
 		<v-btn
-			:disabled="pagination?.page === pagination?.totalPage"
+			:disabled="pagination?.page === pagination?.totalPage || pagination?.totalPage == 0"
 			density="comfortable"
 			icon="mdi-arrow-right"
 			variant="tonal"
