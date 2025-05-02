@@ -2,7 +2,7 @@
 	setup
 	lang="ts"
 >
-import {CastDialogEntryByCastId} from "#components";
+import {CastActionPrint, CastDialogEntryByCastId, CastDialogJewelryByCastId} from "#components";
 
 const filter = ref<any>({
 	onlyMe: true,
@@ -12,6 +12,7 @@ const filter = ref<any>({
 	orderBy: 'cast_date',
 	orderDir: 'desc',
 });
+
 
 const height = ref(174)
 
@@ -48,13 +49,46 @@ const onPick = (item: any) => {
 		event: {
 			close: (event: any) => {
 				if (event) {
+					getFetch()
 				}
-				getFetch()
 				dialog.value = false
 			}
 		}
 	}
 	
+	dialog.value = true
+}
+const onFilter = () => {
+	currentPage.value = 1;
+	filter.value = {...filter.value, limit: itemsPerPage.value, page: currentPage.value};
+	getFetch()
+};
+const onPaperCast = (item: any) => {
+	componentSelected.value = CastActionPrint;
+	eventAndProp.value = {
+		prop: {
+			item
+		},
+		event: {
+			close: () => {
+				dialog.value = false
+			}
+		}
+	}
+	dialog.value = true
+}
+const onDetailJewelries = (item: any) => {
+	componentSelected.value = CastDialogJewelryByCastId;
+	eventAndProp.value = {
+		prop: {
+			item
+		},
+		event: {
+			close: () => {
+				dialog.value = false
+			}
+		}
+	}
 	dialog.value = true
 }
 onMounted(() => {
@@ -66,7 +100,7 @@ onMounted(() => {
 	<StatementByCastFilter
 		v-model:filter="filter"
 		v-model:loading="loading"
-		@search="getFetch"
+		@search="onFilter"
 	/>
 	<v-divider></v-divider>
 	<v-sheet
@@ -77,9 +111,13 @@ onMounted(() => {
 	</v-sheet>
 	<div v-else>
 		<StatementCastTable
+			@update:sort="getFetch"
+			v-model:sort="filter.orderDir"
 			:height
 			:items="items"
 			@pick="onPick"
+			@paper="onPaperCast"
+			@jewelries="onDetailJewelries"
 		/>
 	</div>
 	<v-divider/>

@@ -1,5 +1,6 @@
 {
   "en": {
+    "jewelriesByCast": "jewelries by cast",
     "acceptedDebris": "accepted debris",
     "statement": "statement",
     "emptyStatement": "empty statement",
@@ -533,6 +534,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "jewelriesByCast": "គ្រឿងតាមពុម្ភ",
     "acceptedDebris": "បានទូទាត់កម្ទេច",
     "statement": "បញ្ជីកម្ទេច",
     "emptyStatement": "គ្មានបញ្ជីកំទេច",

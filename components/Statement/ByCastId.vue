@@ -104,19 +104,22 @@ const {
 	page: 1,
 	castId: prop.item.id
 }));
-const dialog = ref()
+const dialog = ref(false)
 const dynamicComponent = shallowRef();
 const dynamicEventAndProp = shallowRef({
 	event: {},
 	prop: {}
 })
+const refreshData = defineModel<boolean>('refreshData', {
+	default: null
+})
 const closeDialog = (event: any) => {
 	if (event) {
 		refresh();
 		emit('refresh');
+		refreshData.value = event;
 	}
 	dialog.value = false;
-	
 }
 const actions = ref<GroupsAction<any>[]>([
 	{

@@ -162,7 +162,7 @@ const emit = defineEmits<{
 				<pre>{{ $t('entry') }}:</pre>
 				<v-spacer/>
 				<span
-					v-if="item.weightTotalLoss < 0"
+					v-if="item.entryWeightLoss < 0"
 					class="text-caption"
 				>លើស⚠</span>
 				<div class="font-weight-bold text-body-2 text-error">
