@@ -143,6 +143,8 @@ const headers: readonly Header[] = [
 	// },
 ];
 
+const dataToRefresh = ref(null)
+
 const statusMap = useState<any>('entryStatusMap', () => {
 	return {}
 });
@@ -198,6 +200,7 @@ const previewEntryStatement = () => {
 			close: (event: any) => {
 				if (event) {
 					viewState.value = 'statement';
+					dataToRefresh.value = event;
 				}
 				dialog.value = false
 			}
@@ -213,9 +216,9 @@ const closeCast = () => {
 		},
 		event: {
 			close: (event: any) => {
-				console.log(event)
 				if (event) {
 					closed.value = true
+					dataToRefresh.value = event
 				}
 				dialog.value = false
 			}
@@ -233,7 +236,7 @@ onMounted(() => {
 		icon="account-hard-hat-outline"
 		:title="$t('entry') + $t('jeweller')"
 		class-name="pa-0"
-		@close="emit('close')"
+		@close="emit('close', dataToRefresh)"
 	>
 		<template #header>
 			<div class="d-flex flex-row align-center ga-2">
@@ -708,6 +711,7 @@ onMounted(() => {
 			<div v-if="viewState== 'statement'">
 				<StatementByCastId
 					@refresh="refresh"
+					v-model:refresh-data="dataToRefresh"
 					:item
 				/>
 			</div>

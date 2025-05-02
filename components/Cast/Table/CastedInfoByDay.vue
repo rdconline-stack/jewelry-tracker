@@ -172,7 +172,8 @@ const selectedCast = ref()
 const percentCastProgress = computed(() => parseFloat(selectedCast.value.totalFinished) / parseFloat(selectedCast.value.totalCount) * 100)
 const {
 	data: cast,
-	status
+	status,
+	refresh
 } = await useLazyAsyncData(`casted_daily${prop.item.startDate}}`, async () => await useCast().listCast({
 	dateFilter: 'cast_date',
 	startDate: useDateFormat(prop.item.start, 'YYYY-MM-DD').value,
@@ -187,7 +188,11 @@ const onEntryByCastId = () => {
 	component.value = CastDialogEntryByCastId;
 	componentEventAndProp.value = {
 		event: {
-			close: () => {
+			close: (event: any) => {
+				if (event) {
+					switchSide.value = 'parent'
+					refresh()
+				}
 				dialog.value = false
 			}
 		},
@@ -225,7 +230,8 @@ const onEntryByCastId = () => {
 			<v-btn
 				v-if="switchSide=='child'"
 				@click="onEntryByCastId"
-			>Entry
+				append-icon="mdi-account-wrench"
+			>{{ $t('entry') + $t('jeweller') }}
 			</v-btn>
 		</v-card-title>
 		<v-divider/>
@@ -425,7 +431,6 @@ const onEntryByCastId = () => {
 					</template>
 				</v-data-table-virtual>
 			</div>
-		
 		</v-card-text>
 	</v-card>
 	<v-dialog
