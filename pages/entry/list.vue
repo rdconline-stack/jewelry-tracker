@@ -37,7 +37,7 @@ const headers = ref<Header[]>(
 			sortable: false,
 			key: 'id',
 			align: 'start',
-			width: 100
+			width: 140
 		},
 		{
 			title: $t('createdBy'),
@@ -91,12 +91,12 @@ const headers = ref<Header[]>(
 			align: 'center',
 			sortable: true,
 		},
-		{
-			title: $t('createdAt'),
-			key: 'createdAt',
-			align: 'start',
-			sortable: false,
-		},
+		// {
+		// 	title: $t('createdAt'),
+		// 	key: 'createdAt',
+		// 	align: 'start',
+		// 	sortable: false,
+		// },
 		{
 			title: '',
 			key: 'action',
@@ -158,7 +158,7 @@ const actions: Action[] = [
 	{
 		title: `${$t('add')} | ${$t('return')} ${$t('weight')}`,
 		icon: 'mdi-swap-vertical-circle',
-		disableState: 'isClosed',
+		disableState: 'isStatement',
 		coverState: 'isClosed',
 		onChange(item: any) {
 			dynamicPropsAndEvents.value = {
@@ -415,10 +415,10 @@ onMounted(() => {
 		<!--      @update:options="fetchServerItems"-->
 		
 		<template #item.id="{item}">
-			<div class="d-flex flex-column align-start ga-1">
-				<a
+			<div class="d-flex flex-column align-start py-1 ga-1">
+				<pre
 					class="font-weight-bold"
-				>{{ item.entryNumber }}</a>
+				>{{ item.entryNumber }}</pre>
 				
 				<LabelCategory
 					:id="item.categoryId"
@@ -436,6 +436,23 @@ onMounted(() => {
 					>{{ item.castRemark }}
 					</v-chip>
 					<span v-if="item.castEntryNumber">{{ item.castEntryNumber }}</span>
+				</div>
+				<div v-if="item.isStatement">
+					<v-chip
+						v-if="item.statementStatus == 'pending'"
+						size="small"
+						color="error"
+						append-icon="mdi-progress-clock"
+						text="នៅបញ្ជីកម្ទេច"
+					/>
+					<v-chip
+						v-if="item.statementStatus == 'approved'"
+						size="small"
+						color="success"
+						variant="elevated"
+						append-icon="mdi-check-decagram"
+						text="ទូទាត់កំទេចរូច"
+					/>
 				</div>
 			</div>
 		</template>
