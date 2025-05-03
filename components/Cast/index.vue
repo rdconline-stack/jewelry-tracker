@@ -261,7 +261,7 @@ const actions: GroupAction<ListCast>[] = [
 		}
 	},
 	{
-		devOnly: false,
+		devOnly: true,
 		title: $t('remnantFromCut'),
 		icon: 'mdi-tray-arrow-down',
 		color: 'primary',
@@ -399,7 +399,7 @@ const fetchItem = async () => {
 	filterState.value = {...filterState.value, limit: serverLimit.value}
 	const {records, pagination, summary} = await useCast().listCast({
 		...filterState.value,
-		orderBy: 'updated_at',
+		orderBy: 'created_at',
 		orderDir: 'desc',
 	});
 	if (records) {
@@ -463,18 +463,6 @@ const warnDeadlineColor = (count: number) => {
 	return 'text-indigo'
 }
 
-const progressFinished = (finished: number, total: number) => {
-	return (finished / total) * 100;
-}
-
-const detailById = (id: number) => {
-	navigateTo({
-		name: 'cast-detail-info-id',
-		params: {
-			id: id
-		}
-	})
-}
 const assignHandler = (item: any) => {
 	componentType.value = CastDialogAssignHandlerToCast;
 	propAndEvent.value = {

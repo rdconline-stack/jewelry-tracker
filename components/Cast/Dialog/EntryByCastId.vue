@@ -4,7 +4,7 @@
 >
 import type {Header} from "~/types/type";
 import percentColor from "~/utils/percent-color";
-import {CastActionClose, EntryClearancePreview} from "#components";
+import {CastActionClose, EntryClearancePreview, PrintEntry} from "#components";
 
 const prop = defineProps<{
 	item: any
@@ -226,6 +226,19 @@ const closeCast = () => {
 	}
 	dialog.value = true
 }
+const detailEntry = (a: any, b: any) => {
+	eventAndProp.value = {
+		prop: {item: b.item},
+		event: {
+			close: () => {
+				dialog.value = false
+			}
+		}
+	}
+	component.value = PrintEntry;
+	dialog.value = true;
+	
+}
 onMounted(() => {
 	useEntry().entryStatuses()
 })
@@ -306,6 +319,7 @@ onMounted(() => {
 				:headers
 				:height="680"
 				:items="data"
+				@click:row="detailEntry"
 			>
 				<template #no-data>
 					<UtilEmpty/>
@@ -323,7 +337,9 @@ onMounted(() => {
 				</template>
 				<template #item.entryNumber="{item, value}">
 					<div class="py-0  d-flex flex-column">
-						<b class="text-caption font-weight-bold">{{ value }}</b>
+						<b
+							class="text-caption font-weight-bold"
+						>{{ value }}</b>
 						<LogicEntryCategory
 							v-if="item.categoryId"
 							:id="item.categoryId"
