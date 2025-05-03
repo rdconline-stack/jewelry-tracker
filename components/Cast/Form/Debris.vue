@@ -28,6 +28,7 @@ const submitData = ref<{
 	weightJewelry: null | number,
 	weightDebris: null | number,
 	castDate: null | string,
+	actualNetLevel: number | null,
 	note: string | null;
 	
 }>({
@@ -41,6 +42,7 @@ const submitData = ref<{
 	weightJewelry: null,
 	weightDebris: 0,
 	note: null,
+	actualNetLevel: null,
 	castDate: null
 });
 const Ref = ref();
@@ -70,6 +72,7 @@ onMounted(() => {
 	submitData.value.weightClean = prop.item.weightClean
 	submitData.value.weightShake = prop.item.weightShake
 	submitData.value.castDate = prop.item.castDate
+	submitData.value.actualNetLevel = prop.item.actualNetLevel
 })
 </script>
 
@@ -117,6 +120,26 @@ onMounted(() => {
 							<v-btn @click="dialog = true">{{ $t('castActualAt') }}</v-btn>
 						</template>
 					</v-text-field>
+				</div>
+				<div class="d-flex flex-row ga-2 align-center justify-space-between pb-4">
+					<div>
+						{{ $t('netLevel') + $t('cast') + $t('actual') }}
+					</div>
+					<div>
+						<v-text-field
+							width="120"
+							variant="outlined"
+							type="number"
+							hide-spin-buttons
+							@focusin="$event.target.select()"
+							suffix="%"
+							:rules="[
+							(v: any) => !!v || $t('needToFill'),
+							(v: any) => v >= 0 || $t('cannotSmallerThan') + '1'
+						]"
+							v-model="submitData.actualNetLevel"
+						/>
+					</div>
 				</div>
 				<div class="d-flex flex-row ga-2 align-center pb-4">
 					<v-text-field
