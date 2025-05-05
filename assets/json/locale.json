@@ -1,5 +1,6 @@
 {
   "en": {
+    "selectCastHandleBy": "select cast handle by",
     "jewelriesByCast": "jewelries by cast",
     "acceptedDebris": "accepted debris",
     "statement": "statement",
@@ -534,6 +535,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "selectCastHandleBy": "ជ្រើសរើសអ្នកកាន់ពុម្ភ",
     "jewelriesByCast": "គ្រឿងតាមពុម្ភ",
     "acceptedDebris": "បានទូទាត់កម្ទេច",
     "statement": "បញ្ជីកម្ទេច",

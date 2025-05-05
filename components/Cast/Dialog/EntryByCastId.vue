@@ -228,7 +228,11 @@ const closeCast = () => {
 }
 const detailEntry = (a: any, b: any) => {
 	eventAndProp.value = {
-		prop: {item: b.item},
+		prop: {
+			item: b.item,
+			hideFooter: true,
+			previewState: true
+		},
 		event: {
 			close: () => {
 				dialog.value = false
@@ -747,7 +751,6 @@ onMounted(() => {
 	<v-dialog
 		v-model="dialog"
 		width="auto"
-		persistent
 	>
 		<component
 			:is="component"
