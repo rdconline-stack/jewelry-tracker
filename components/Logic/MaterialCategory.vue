@@ -3,7 +3,9 @@
 	lang="ts"
 >
 const prop = defineProps<{ id?: number }>();
-const map = useState<any>('materialCategoryMap');
+const map = useState<any>('materialCategoryMap', () => {
+	return null
+});
 const materials = useState<any[]>('materialCategory');
 const obj = computed(() => {
 	const id = prop?.id || -1;
