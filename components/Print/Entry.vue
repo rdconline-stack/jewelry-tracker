@@ -132,6 +132,7 @@ onMounted(() => {
 										:key="jewellerId"
 									>
 										<LogicStaff
+											v-if="jewellerId"
 											:id="jewellerId"
 											#="{fullName}"
 										>
