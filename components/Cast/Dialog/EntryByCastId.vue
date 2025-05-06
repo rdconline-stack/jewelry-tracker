@@ -143,7 +143,7 @@ const headers: readonly Header[] = [
 	// },
 ];
 
-const dataToRefresh = ref(null)
+const dataToRefresh = ref<any>(null)
 
 const statusMap = useState<any>('entryStatusMap', () => {
 	return {}
@@ -696,13 +696,11 @@ onMounted(() => {
 							>
 								<div class="d-flex flex-row align-center">
 									<pre>{{ title }}:</pre>
-									<v-chip
-										size="small"
-										class="font-weight-bold"
-										variant="text"
+									<div
+										class="font-weight-bold px-2"
 									>
 										<span
-											class="text-caption mr-2 text-grey"
+											class="text-caption mr-1 text-grey"
 											v-if="sumArray(filterByCategory(categoryId), 'weightLoss') < 0"
 										>លើស⚠</span>
 										
@@ -710,8 +708,15 @@ onMounted(() => {
 												formatNum(Math.abs(sumArray(filterByCategory(categoryId), 'weightLoss')), 'standard', 1)
 											}}
 										</div>
+									</div>
+									<v-chip
+										size="small"
+										class="font-weight-bold"
+										:color="percentColor(percent(sumArray(filterByCategory(categoryId), 'weightLoss'), sumArray(data, 'weightLoss')))"
+									>{{
+											formatNum(percent(sumArray(filterByCategory(categoryId), 'weightLoss'), sumArray(data, 'weightLoss')), 'standard', 2)
+										}}%
 									</v-chip>
-									,
 								</div>
 							</LogicEntryCategory>
 						</template>
@@ -720,7 +725,7 @@ onMounted(() => {
 							<v-chip
 								class="font-weight-bold"
 								color="error"
-								variant="tonal"
+								variant="flat"
 							>{{ formatNum(Math.abs(sumArray(data, 'weightLoss')), 'standard', 1) }}
 							</v-chip>
 						</div>

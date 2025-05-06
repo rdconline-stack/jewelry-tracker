@@ -1,6 +1,8 @@
 export const useStone = () => {
     const list = async (forceFetch: boolean = false) => {
-        const stoneTypes = useState<any[]>('stoneTypes');
+        const stoneTypes = useState<any[]>('stoneTypes', () => {
+            return []
+        });
         if (!stoneTypes.value || stoneTypes.value.length == 0 || forceFetch) {
             const data = await useAuthFetch<any[]>('/api/stone/type', {key: 'stone_type'});
             // @ts-ignore
@@ -15,8 +17,10 @@ export const useStone = () => {
         return stoneTypes;
     }
     const listShape = async (forceFetch: boolean = false) => {
-        const shapes = useState<any[]>('stoneShape');
-        if (!shapes.value || forceFetch) {
+        const shapes = useState<any[]>('stoneShape', () => {
+            return []
+        });
+        if (!shapes.value || shapes.value.length === 0 || forceFetch) {
             const data = await useAuthFetch<any[]>('/api/stone/shape', {key: 'stone_shape'});
             // @ts-ignore
             shapes.value = (data ?? []);
@@ -76,7 +80,9 @@ export const useStone = () => {
             });
     }
     const map = async () => {
-        const map = useState<any>('stoneMap');
+        const map = useState<any>('stoneMap', () => {
+            return null
+        });
         if (!map.value) {
             map.value = {};
             await list();

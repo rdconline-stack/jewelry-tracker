@@ -8,21 +8,16 @@ const prop = withDefaults(
 		isFast?: boolean
 	}>(), {isFast: false}
 )
-const {data: entryCategories} = await useAsyncData(
-	'entryCategories',
-	async () => (await useEntryCategory().list()).value
-);
-const {data: entryCategoryMap} = await useAsyncData(
-	'entryCategoryMap',
-	async () => (await useEntryCategory().map()).value
-);
+const entryCategories = useState<any[]>('entryCategories', () => {
+	return []
+});
 const categoriesComputed = computed(() => {
 	if (!prop.isFast) {
 		return entryCategories.value
 	}
 	return entryCategories.value?.filter(c => c.isAudit === false && c.stage !== 'SETTING')
 })
-//useState<any>('entryCategoryMap');
+const entryCategoryMap = useState<any>('entryCategoryMap');
 const titleComputed = computed(() => {
 	if (entryCategoryMap.value && prop.id) {
 		return entryCategoryMap.value[prop.id]?.title;

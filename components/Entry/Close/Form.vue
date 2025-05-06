@@ -10,14 +10,10 @@ const emit = defineEmits<{
 }>();
 
 const loading = ref(false);
-const loadingPreview = ref(true);
 
 const stateView = ref<'preview' | 'form'>('preview');
 const photoList = ref<any[]>([]);
 
-const watchLoading = (load: boolean) => {
-	loadingPreview.value = !load
-}
 
 const onRemovePhoto = (event: string) => {
 	photoList.value.splice(photoList.value.indexOf(event), 1)
@@ -66,7 +62,6 @@ const onSubmitClose = async () => {
 					v-if="stateView==='preview'"
 					:hide-footer="true"
 					:item="item"
-					@loading="watchLoading"
 				/>
 				<template v-if="stateView==='form'">
 					<v-alert
@@ -98,12 +93,25 @@ const onSubmitClose = async () => {
 			<v-card-actions>
 				<UtilBtnClose @close="emit('close', null)"/>
 				<v-spacer/>
+				<div v-if="item.isStatement">
+					<v-alert
+						density="compact"
+						color="error"
+						variant="tonal"
+					>
+						<v-icon
+							size="small"
+							icon="mdi-lock-reset"
+						/>
+						<span class="text-body-2 px-2">ជាប់នៅបញ្ជីកម្ទេចមិនអាចបិទបានទេ</span>
+					</v-alert>
+				</div>
 				<UtilBtnSubmit
 					v-if="stateView==='preview'"
 					color="indigo"
 					append-icon="mdi-form-select"
 					text="បញ្ចប់ពត៏មាន"
-					:disabled="loadingPreview"
+					:disabled="item.isStatement"
 					@submit="stateView='form'"
 				/>
 				<UtilBtnSubmit
