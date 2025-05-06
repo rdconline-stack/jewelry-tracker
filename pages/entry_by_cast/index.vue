@@ -93,6 +93,10 @@ const onDetailJewelries = (item: any) => {
 }
 onMounted(() => {
 	getFetch();
+	useEntryCategory().list()
+});
+onUpdated(() => {
+	useStone().list()
 })
 </script>
 

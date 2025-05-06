@@ -123,12 +123,16 @@ const dynamicPropsAndEvents = shallowRef<any>({
 const actions: Action[] = [
 	
 	{
-		title: $t('detail'),
+		title: $t('print'),
 		icon: 'mdi-printer',
 		enableState: 'id',
 		onChange(item: any) {
 			dynamicPropsAndEvents.value = {
-				props: {item},
+				props: {
+					item,
+					printOnly: !item.isClosed,
+					showClose: true
+				},
 				events: {close: closeDialog}
 			}
 			dialogComponent.value = PrintEntry;
