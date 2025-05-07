@@ -591,12 +591,11 @@ onMounted(() => {
 					@click="assignHandler(item)"
 				>
 					<template v-if="item.handleBy">
-						<v-avatar size="30">
-							<UtilImage
-								:width="30"
-								:height="30"
-								:src="item.handleByProfile.avatarUrl"
-							/>
+						<v-avatar
+							start
+							size="30"
+							:image="useImageUrl(item.handleByProfile.avatarUrl, 100,100)"
+						>
 						</v-avatar>
 						<b class="pl-1">{{ item.handleByProfile.fullName }}</b>
 					</template>

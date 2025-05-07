@@ -102,6 +102,7 @@ onUpdated(() => {
 
 <template>
 	<StatementByCastFilter
+		:summary
 		v-model:filter="filter"
 		v-model:loading="loading"
 		@search="onFilter"
@@ -126,14 +127,14 @@ onUpdated(() => {
 	</div>
 	<v-divider/>
 	<div class="pa-1 d-flex flex-row">
-		<div
-			class="d-flex flex-row align-center ga-2 text-body-2"
-			v-if="summary"
-		>
-			<div v-for="handleBy in summary.handleBys">
+		<v-chip-group v-if="summary && useMenu().checkKey('cast:show-filter-handle-by')">
+			<div
+				v-for="handleBy in summary.handleBys"
+				class="text-body-2"
+			>
 				<div
 					v-if="handleBy.handleBy"
-					class="d-flex flex-row align-center border-e pr-2"
+					class="d-flex flex-row align-center border-e ga-1 px-2 overflow-x-auto"
 				>
 					<v-avatar
 						v-if="handleBy.handleByProfile.avatarUrl"
@@ -141,15 +142,20 @@ onUpdated(() => {
 					/>
 					<span>{{ handleBy.handleByProfile.fullName }}</span>:
 					<v-chip
+						size="small"
 						color="primary"
-						variant="flat"
+						variant="tonal"
+						class="font-weight-bold"
 					>{{ handleBy.count }}
 					</v-chip>
 				</div>
-				<div v-else>{{ handleBy.count }}</div>
+				<div
+					class="border pa-2 ml-2 bg-red-lighten-5 rounded text-error"
+					v-else
+				>មិនទាន់កំណត់: <b>{{ handleBy.count }}</b>
+				</div>
 			</div>
-		</div>
-		<v-spacer/>
+		</v-chip-group>
 		<UtilTablePagination
 			:pagination
 			v-model:items-per-page="itemsPerPage"

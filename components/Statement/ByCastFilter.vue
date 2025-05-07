@@ -4,6 +4,9 @@
 >
 import {StatementByHandlerFilter} from "#components";
 
+const prop = defineProps<{
+	summary
+}>()
 const filter = defineModel('filter', {
 	default: {
 		onlyMe: true,

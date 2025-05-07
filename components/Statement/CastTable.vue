@@ -200,8 +200,20 @@ onMounted(() => {
 				v-if="value"
 				class="d-flex flex-column justify-center ga-1 py-1 align-center"
 			>
-				<v-avatar size="large">
-					<UtilImage :src="item.handleByProfile.avatarUrl"/>
+				<v-avatar
+					v-if="item.handleByProfile.avatarUrl"
+					:image="useImageUrl(item.handleByProfile.avatarUrl, 120, 120)"
+					size="large"
+				>
+				</v-avatar>
+				<v-avatar
+					v-else
+					color="primary"
+					class="border"
+					variant="tonal"
+					icon="mdi-account-circle"
+					size="large"
+				>
 				</v-avatar>
 				<pre
 					class="text-caption cursor-pointer font-weight-bold"
