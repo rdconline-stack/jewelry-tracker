@@ -2,8 +2,8 @@
 	lang="ts"
 	setup
 >
-import EntryFormAddMaterialNote from '~/components/Entry/Form/AddMaterialNote.vue'
 import UtilAskToDelete from '~/components/Util/AskToDelete.vue'
+import {EntryFormAddMaterialNote} from "#components";
 
 const dialog = ref(false);
 const color = inject<any>('colors');
@@ -37,8 +37,12 @@ const onDialog = (isRemaining: boolean) => {
 	}
 	dialog.value = true;
 };
+const res = defineModel<any>('res', {
+	default: null
+})
 const onCloseDialog = (event: any) => {
 	if (event) {
+		res.value = event
 		onGetMaterialList();
 	}
 	dialog.value = false
@@ -63,8 +67,8 @@ const onCancel = async () => {
 		id: selectedItem.value.id, isDeleted: true
 	})
 	if (response) {
-		
 		await onGetMaterialList();
+		res.value = response;
 	}
 	dialog.value = false;
 }
@@ -112,120 +116,150 @@ onMounted(async () => {
 		class="pa-0 ma-0 overflow-y-auto"
 		height="500"
 	>
-		<v-overlay
-			:model-value="loading"
-			contained
+		<div
+			v-if="loading"
+			class="text-center"
 		>
-			<v-skeleton-loader
-				height="68"
-				type="list-item-two-line@2"
-				width="850"
-			>
-			</v-skeleton-loader>
-		</v-overlay>
-		<!--<editor-fold desc="No data!">-->
-		<div>
-			<UtilEmpty
-				v-if="items.length === 0 && !loading"
-				:size="100"
-				:title="$t('noData')"
-			/>
+			<UtilLoading/>
 		</div>
-		<!--</editor-fold>-->
-		<template
-			v-if="items && items.length > 0"
-		
-		>
-			<v-list-item v-for="(item, i) in items">
-				<div class="d-flex flex-row justify-space-between align-center border-b ga-1 ">
-					<v-sheet
-						width="30"
-					>{{ i + 1 }}-
-					</v-sheet>
-					<div class="d-flex flex-column text-caption align-start pb">
-						<v-badge
-							v-model="item.isRemainingAudit"
-							inline
-							content=""
-						>
-							<template #badge>
-								<div>
-									<span class="mr-1">{{ $t('debris') }}</span>
-									<v-icon icon="mdi-recycle"/>
-								</div>
-							</template>
-							
-							<v-chip
-								:color="item.isRemaining ? color?.remainMaterial : color?.addMaterial"
-								:prepend-icon="item.isRemaining ? 'mdi-arrow-down':'mdi-arrow-up'"
-								:text="item.isRemaining ? $t('return')  : $t('give')"
-								class="font-weight-bold"
-								size="small"
-								variant="tonal"
-							/>
-						</v-badge>
-						<div class="pa-2">
-							<LogicMaterialCategory
-								:id=" item.categoryId"
-								#default="{title}"
-							>
-								{{ title }}
-							</LogicMaterialCategory>
-						</div>
-					</div>
-					<v-spacer/>
-					<v-sheet
-						width="150"
-						class=""
-					>
-						<UtilDateView
-							
-							:date="item.updatedAt"
-							class="text-caption"
-							format="DD/MM/YYYY hh:mm A"
-							:show-day="true"
-						/>
-					</v-sheet>
-					<v-sheet width="80">
-						<UtilMaterialView
-							:code="item.materialCode"
-							:level="item.netLevel"
-						/>
-					</v-sheet>
-					<div>
-						<UtilImage
-							:cover="true"
-							:src="item.photoUrls"
-							:dialog="true"
-							:height="70"
-							:width="70"
-						/>
-					</div>
-					<v-sheet
-						width="80"
-						class="text-subtitle-1 text-end"
-					>
-						
-						<span
-							v-if="item.weight > 0"
-						>+</span>{{ item.weight }}
-					</v-sheet>
-					<UtilNoteView
-						:note="item.note"
-						:width="120"
-					/>
-					<v-sheet width="50">
-						<v-btn
-							:icon="iconCancel"
-							variant="text"
-							@click="selectToCancel(item)"
-						></v-btn>
-					</v-sheet>
-				</div>
+		<!--<editor-fold desc="No data!">-->
+		<template v-else>
 			
-			</v-list-item>
+			<div>
+				<UtilEmpty
+					v-if="items.length === 0"
+					:size="100"
+					:title="$t('noData')"
+				/>
+			</div>
+			<!--</editor-fold>-->
+			<template
+				v-if="items && items.length > 0"
+			>
+				<v-list-item v-for="(item, i) in items">
+					<div class="d-flex flex-row justify-space-between align-center border-b ga-1 ">
+						<v-sheet
+							width="30"
+						>{{ i + 1 }}-
+						</v-sheet>
+						<div class="d-flex flex-column text-caption align-start">
+							<v-badge
+								v-model="item.isRemainingAudit"
+								inline
+								content=""
+							>
+								<template #badge>
+									<div>
+										<span class="mr-1">{{ $t('debris') }}</span>
+										<v-icon icon="mdi-recycle"/>
+									</div>
+								</template>
+								
+								<v-chip
+									:color="item.isRemaining ? color?.remainMaterial : color?.addMaterial"
+									:prepend-icon="item.isRemaining ? 'mdi-arrow-down':'mdi-arrow-up'"
+									:text="item.isRemaining ? $t('return')  : $t('give')"
+									class="font-weight-bold"
+									size="small"
+									variant="tonal"
+								/>
+							</v-badge>
+							<div class="pa-2">
+								<LogicMaterialCategory
+									:id=" item.categoryId"
+									#default="{title}"
+								>
+									{{ title }}
+								</LogicMaterialCategory>
+							</div>
+						</div>
+						<v-spacer/>
+						<v-sheet
+							width="150"
+							class=""
+						>
+							<UtilDateView
+								:date="item.updatedAt"
+								class="text-caption"
+								format="DD/MM/YYYY hh:mm A"
+								:show-day="true"
+							/>
+						</v-sheet>
+						<v-sheet width="80">
+							<UtilMaterialView
+								:code="item.materialCode"
+								:level="item.netLevel"
+							/>
+						</v-sheet>
+						<div>
+							<UtilImage
+								:cover="true"
+								:src="item.photoUrls"
+								:dialog="true"
+								:height="70"
+								:width="70"
+							/>
+						</div>
+						<v-sheet
+							width="80"
+							class="text-subtitle-1 text-end mr-2"
+						>
+							
+							{{ item.weight }}
+						</v-sheet>
+						<UtilNoteView
+							
+							:note="item.note || ''"
+							:width="120"
+						/>
+						<v-sheet width="50">
+							<v-btn
+								:icon="iconCancel"
+								variant="text"
+								@click="selectToCancel(item)"
+							></v-btn>
+						</v-sheet>
+					</div>
+				
+				</v-list-item>
+			</template>
 		</template>
 	</v-list>
+	<v-divider/>
+	<div
+		v-if="items"
+		class="d-flex flex-row align-center font-weight-bold text-body-2 pa-1 ga-1"
+	>
+		<div>{{ $t('total') }}:</div>
+		<v-spacer/>
+		<div class="d-flex d-flex flex-row align-center pa-2 border-dashed border rounded">
+			<v-icon icon="mdi-arrow-top-right-thin"/>
+			<span> {{ $t('give') }}:</span>
+			<v-chip
+				variant="text"
+				class="font-weight-bold text-body-1 text-indigo"
+			>{{ sumArray(items.filter(item => !item.isRemaining), 'weight') }}
+			</v-chip>
+		</div>
+		<div class="d-flex d-flex flex-row align-center pa-2 border-dashed border rounded">
+			<v-icon icon="mdi-arrow-bottom-left-thin"/>
+			<span> {{ $t('return') }}:</span>
+			<v-chip
+				variant="text"
+				class="font-weight-bold text-body-1 text-error"
+			>{{ sumArray(items.filter(item => item.isRemaining), 'weight') }}
+			</v-chip>
+			<v-chip
+				variant="flat"
+				size="small"
+				color="orange"
+				prepend-icon="mdi-recycle-variant"
+			> {{ $t('mix') + $t('debris') }}:<b>{{
+					sumArray(items.filter(item => item.isRemainingAudit), 'weight')
+				}}</b>
+			</v-chip>
+		</div>
+	</div>
 	<v-dialog
 		v-model="dialog"
 		persistent

@@ -126,6 +126,29 @@ onUpdated(() => {
 	</div>
 	<v-divider/>
 	<div class="pa-1 d-flex flex-row">
+		<div
+			class="d-flex flex-row align-center ga-2 text-body-2"
+			v-if="summary"
+		>
+			<div v-for="handleBy in summary.handleBys">
+				<div
+					v-if="handleBy.handleBy"
+					class="d-flex flex-row align-center border-e pr-2"
+				>
+					<v-avatar
+						v-if="handleBy.handleByProfile.avatarUrl"
+						:image="useImageUrl(handleBy.handleByProfile.avatarUrl, 100, 100)"
+					/>
+					<span>{{ handleBy.handleByProfile.fullName }}</span>:
+					<v-chip
+						color="primary"
+						variant="flat"
+					>{{ handleBy.count }}
+					</v-chip>
+				</div>
+				<div v-else>{{ handleBy.count }}</div>
+			</div>
+		</div>
 		<v-spacer/>
 		<UtilTablePagination
 			:pagination

@@ -7,19 +7,19 @@ import {useDebounceFn} from "@vueuse/core";
 const {query} = useRoute();
 
 const route = useRoute();
-const filter = ref<any>({
-	status: 'in_progress',
-	onlyMe: true,
-	isClosed: false,
-	searchBy: 'multi',
-	dateFilter: null,
-	startDate: null,
-	endDate: null,
-	search: null,
-	sortBy: null,
-	dir: 'asc'
+const filter = defineModel<any>('filter', {
+	default: {
+		status: 'in_progress',
+		onlyMe: true,
+		isClosed: false,
+		dateFilter: null,
+		startDate: null,
+		endDate: null,
+		search: null,
+		sortBy: null,
+		dir: 'asc'
+	}
 });
-
 
 const dateTypes = ref<any[]>([
 	{
@@ -51,23 +51,6 @@ const onSearch = (event: string | 'keyEnter' | 'button' | 'debounce' = 'debounce
 		return;
 	}
 	emit('search', filter.value);
-}
-const onReset = () => {
-	filter.value = {
-		status: null,
-		onlyMe: filter.value.onlyMe,
-		dateFilter: null,
-		isClosed: false,
-		jewellerIds: null,
-		search: null,
-		entryNumber: null,
-		materialCode: null,
-		netLevel: null,
-		weight: null,
-		startDate: null,
-		endDate: null
-	};
-	onSearch()
 }
 
 const throttleSearch = useDebounceFn(onSearch, 1500);
@@ -155,12 +138,6 @@ onMounted(() => {
 			icon="mdi-magnify"
 			:loading="loading"
 			@click="onSearch('button')"
-		></v-btn>
-		<v-btn
-			icon="mdi-refresh"
-			variant="tonal"
-			color="warning"
-			@click="onReset"
 		></v-btn>
 	
 	</div>

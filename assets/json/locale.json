@@ -1,5 +1,6 @@
 {
   "en": {
+    "mix": "mix",
     "selectCastHandleBy": "select cast handle by",
     "jewelriesByCast": "jewelries by cast",
     "acceptedDebris": "accepted debris",
@@ -535,6 +536,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "mix": "លាយ",
     "selectCastHandleBy": "ជ្រើសរើសអ្នកកាន់ពុម្ភ",
     "jewelriesByCast": "គ្រឿងតាមពុម្ភ",
     "acceptedDebris": "បានទូទាត់កម្ទេច",

@@ -62,7 +62,7 @@ const validateForm = computed(() => {
 			return true
 		}
 	} else if (props.isRemaining) {
-		if ([null, undefined].includes(submit.value.weight) || submit.value.weight <= 0 || !categoryId.value) {
+		if ([null, undefined].includes(submit.value.weight) || [null, undefined].includes(submit.value.netLevel) || submit.value.weight <= 0 || !categoryId.value) {
 			return true
 		}
 	}
@@ -77,8 +77,8 @@ const warnText = computed(() => {
 		return $t('needBiggerThan') + ' 0';
 		
 	}
-	
 });
+
 
 const categoryId = ref<number | null>(null)
 const inputWeight = ref()
@@ -92,7 +92,6 @@ const updatedMaterialStockUsage = (ctx: any) => {
 	}
 }
 const updateCategory = (category: any) => {
-	
 	submit.value.isRemainingAudit = category.isAudit;
 	if (submit.value.isRemainingAudit) {
 		submit.value.netLevel = null;
@@ -100,9 +99,7 @@ const updateCategory = (category: any) => {
 	}
 }
 const onSubmit = async () => {
-	
 	loading.value = true
-	
 	if (!props.isRemaining) {
 		submit.value.categoryId = selectedMaterialStock.value.categoryId;
 		submit.value.materialCode = selectedMaterialStock.value.materialCode;
@@ -119,15 +116,22 @@ const onSubmit = async () => {
 	
 	loading.value = false;
 }
-onMounted(async () => {
-	materialCategory.value = (await useMaterial().listCategory()).value;
-	materials.value = (await useMaterial().list()).value
+const materialCode = computed(() => {
 	if (props.isRemaining) {
 		submit.value.materialCode = item?.materials[0]?.materialCode;
 		submit.value.netLevel = item?.materials[0]?.netLevel;
 	}
-	await useMaterial().listInventoryMaterial(true, {onlyMe: true})
+	return {code: item?.materials[0]?.materialCode, level: item?.materials[0]?.netLevel};
 })
+onMounted(async () => {
+	materialCategory.value = (await useMaterial().listCategory()).value;
+	if (props.isRemaining) {
+		submit.value.materialCode = item?.materials[0]?.materialCode;
+		submit.value.netLevel = item?.materials[0]?.netLevel;
+	}
+	await useMaterial().listInventoryMaterial(true, {onlyMe: true});
+})
+
 </script>
 
 <template>
@@ -151,28 +155,65 @@ onMounted(async () => {
 				/>
 			</div>
 			<br>
-			<div v-if="isRemaining">
+			<template v-if="isRemaining">
 				<!--<editor-fold desc="ត្រលប់">-->
 				<LogicMaterialCategory #="{categories}">
 					<v-chip-group
-						selected-class="bg-primary"
-						column
 						mandatory
+						column
 						v-model="categoryId"
-					
 					>
 						<v-chip
 							v-for="(c, i) in categories"
 							:value="c.id"
 							:key="i"
+							:label="c.isAudit"
+							:selected-class="c.isAudit?'bg-orange-darken-1':'bg-primary'"
+							:prepend-icon="c.isAudit?'mdi-recycle-variant': ''"
+							:text="c.title"
 							@click="updateCategory(c)"
-						>
-							<span class="mx-2">{{ c.title }}</span>
-						</v-chip>
+						/>
 					</v-chip-group>
 				</LogicMaterialCategory>
+				<div
+					class="py-1 d-flex flex-row align-center ga-2"
+				>
+					<v-sheet
+						width="200"
+					>
+						<v-select
+							variant="outlined"
+							:label="$t('material')"
+							:items="materials"
+							item-value="code"
+							:model-value="materialCode.code"
+							readonly
+							@click:clear="()=> {
+                            submit.netLevel = 0
+                        }"
+						></v-select>
+					</v-sheet>
+					<v-text-field
+						variant="outlined"
+						:label="$t('netLevel')"
+						type="number"
+						hide-spin-buttons
+						ref="inputWeight"
+						:rules="[
+                        (v: any) => v > 0 || `${$t('needBiggerThan')} ០`,
+                        (v: any) => v <= 100 || $t('cannotBiggerThan') + '100',
+                    ]"
+						:readonly="!submit.materialCode"
+						@focusin="$event.target.select()"
+						v-model="submit.netLevel"
+					>
+						<template #append-inner>
+							<span>%</span>
+						</template>
+					</v-text-field>
+				</div>
 				<!--</editor-fold>-->
-			</div>
+			</template>
 			<div
 				class="pb-1"
 				v-if="!isRemaining"
@@ -213,50 +254,12 @@ onMounted(async () => {
 				<!--</editor-fold>-->
 			</div>
 			
-			<div
-				class="py-1 d-flex flex-row align-center ga-2"
-				v-if="isRemaining"
-			>
-				<v-sheet
-					width="200"
-				>
-					<v-select
-						variant="outlined"
-						:label="$t('material')"
-						:items="materials"
-						item-value="code"
-						v-model="submit.materialCode"
-						:readonly="true"
-						@click:clear="()=> {
-                            submit.netLevel = 0
-                        }"
-					></v-select>
-				</v-sheet>
-				<v-text-field
-					variant="outlined"
-					:label="$t('netLevel')"
-					type="number"
-					hide-spin-buttons
-					ref="inputWeight"
-					:rules="[
-                        (v) => v > 0 || `${$t('needBiggerThan')} ០`,
-                        (v) => v <= 100 || $t('cannotBiggerThan') + '100',
-                    ]"
-					:readonly="!submit.materialCode"
-					@focusin="$event.target.select()"
-					v-model="submit.netLevel"
-				>
-					<template #append-inner>
-						<span>%</span>
-					</template>
-				</v-text-field>
-			</div>
+			
 			<div class="pb-3">
 				<v-text-field
 					:label="$t('weight')"
 					:disabled="validateWeight"
 					class="font-weight-bold"
-					variant="outlined"
 					type="number"
 					hide-details
 					hide-spin-buttons
