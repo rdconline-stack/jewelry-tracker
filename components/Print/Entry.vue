@@ -283,7 +283,12 @@ onBeforeMount(() => {
 										align="center"
 									>
 										<template v-if="!printOnly">
-											<div class="text-body-1">{{ item.isFinished ? item.weightUpdate : '' }}
+											<div
+												class="text-capitalize"
+												:class="item.isFinished ? 'text-body-1 font-weight-bold' : 'text-error'"
+											>{{
+													item.isFinished ? item.weightUpdate : useTimeAgo(item.updatedAt).value
+												}}
 											</div>
 											<div class="text-body-1 text-error">{{
 													item.isBroken ? $t('broken') : ''

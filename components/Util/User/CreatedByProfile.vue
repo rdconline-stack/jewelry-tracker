@@ -26,17 +26,16 @@ withDefaults(defineProps<{
 		elevation="0"
 		border
 	>
-		<v-avatar :size="size == 'small' ? 30 : 40">
-			<UtilImage
-				v-if="item.avatarUrl"
-				:src="item.avatarUrl"
-				:size="size == 'small' ? 30 : 40"
-			></UtilImage>
-			<v-icon
-				icon="mdi-account-circle"
-				v-else
-			></v-icon>
+		<v-avatar
+			v-if="item.avatarUrl"
+			:image="useImageUrl(item.avatarUrl, 80,80)"
+			:size="size == 'small' ? 30 : 40"
+		>
 		</v-avatar>
+		<v-avatar
+			icon="mdi-account-circle"
+			v-else
+		></v-avatar>
 		<v-sheet
 			width="140"
 			class="text-end text-caption font-weight-bold"
