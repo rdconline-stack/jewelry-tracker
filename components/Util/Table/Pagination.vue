@@ -26,17 +26,22 @@ const movePage = (cursor: number) => {
 </script>
 
 <template>
-	<div class="d-flex text-body-2 align-center justify-end pa-0  pt-1 ga-2">
-		<div>{{ $t('itemsPerPageText') }}:</div>
-		<v-sheet width="95">
+	<div class="d-flex text-body-2 align-center justify-end pa-0 pt-1 ga-1">
+		<v-sheet
+			width="110"
+		>{{ $t('itemsPerPageText') }}:
+		</v-sheet>
+		<div>
 			<v-select
+				width="95"
 				v-model="itemsPerPage"
 				density="compact"
+				class="font-weight-bold"
 				hide-details
 				:items="[15,25,50,100]"
 				@update:model-value="emit('updated')"
 			/>
-		</v-sheet>
+		</div>
 		<v-btn
 			:disabled="currentPage ===  1"
 			density="comfortable"
@@ -46,10 +51,13 @@ const movePage = (cursor: number) => {
 			@click="movePage(-1)"
 		></v-btn>
 		
-		<div class="mx-2 text-caption">
+		<v-sheet
+			width="117"
+			class="text-center"
+		>
 			{{ $t('pageNumber') }} {{ pagination?.page }} - {{ pagination?.totalPage }} of
-			{{ pagination?.totalRecord }}
-		</div>
+			<b>{{ pagination?.totalRecord }}</b>
+		</v-sheet>
 		
 		<v-btn
 			:disabled="pagination?.page === pagination?.totalPage || pagination?.totalPage == 0"
