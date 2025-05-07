@@ -2,7 +2,8 @@
 	setup
 	lang="ts"
 >
-withDefaults(defineProps<{
+const prop = withDefaults(defineProps<{
+	handleBys?: any[]
 	minWidth?: string | number
 	minHeight?: string | number
 }>(), {
@@ -21,6 +22,13 @@ const usersActive = computed(() => {
 const selectedUser = defineModel<any[]>('selectedUser', {
 	default: [],
 })
+const countHandleMapById = (id: number) => {
+	let found = null
+	if (prop.handleBys && prop.handleBys.length > 0) {
+		found = prop.handleBys.find((item: any) => item.handleByProfile.id === id);
+	}
+	return found ? found.count : null;
+}
 </script>
 
 <template>
@@ -50,19 +58,32 @@ const selectedUser = defineModel<any[]>('selectedUser', {
 					<div class="d-flex flex-row justify-space-between">
 						<div class="d-flex flex-column ga-1">
 							<h5>{{ staff.raw.fullName }}</h5>
+							<div
+								class="text-caption"
+								v-if="countHandleMapById(staff.raw.id)"
+							>ចំនួនកាន់៖
+								<v-chip
+									size="small"
+									variant="flat"
+									color="primary"
+								>{{ countHandleMapById(staff.raw.id) }}
+								</v-chip>
+							</div>
 						</div>
 						<div>
 							<v-avatar
+								v-if="staff.raw.avatarUrl"
 								tile
 								size="60"
-							>
-								<UtilImage
-									:cover="false"
-									:src="staff.raw.avatarUrl"
-									:width="130"
-									:height="150"
-								/>
-							</v-avatar>
+								:image="useImageUrl(staff.raw.avatarUrl, 130, 130)"
+							/>
+							<v-avatar
+								class="border"
+								v-else
+								tile
+								size="60"
+								icon="mdi-account"
+							/>
 						</div>
 					</div>
 				</v-card>

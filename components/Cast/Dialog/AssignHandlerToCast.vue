@@ -9,6 +9,9 @@ const emit = defineEmits<{
 	(e: 'close', item?: any): void
 }>();
 
+const {data, status} = await useLazyAsyncData('checkHandler', async () => useCast().listCast({
+	isClosed: false,
+}))
 
 const selectedHandler = ref<any[]>([])
 const loading = ref(false);
@@ -35,7 +38,19 @@ const onSubmit = async () => {
 		icon="account-tag"
 		@close="emit('close')"
 	>
-		<UtilUserPickable v-model:selected-user="selectedHandler"/>
+		<v-sheet
+			min-width="550"
+			min-height="450"
+			v-if="status == 'pending'"
+			class="d-flex flex-column align-items-center justify-center"
+		>
+			<UtilLoading/>
+		</v-sheet>
+		<UtilUserPickable
+			v-if="status== 'success'"
+			:handle-bys="data?.summary.handleBys"
+			v-model:selected-user="selectedHandler"
+		/>
 		<template #submit>
 			<v-btn
 				:disabled="loading || selectedHandler.length === 0"
