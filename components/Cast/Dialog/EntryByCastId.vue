@@ -26,8 +26,8 @@ const headers: readonly Header[] = [
 		width: 20
 	},
 	{
-		title: $t('updatedAt'),
-		key: 'updatedAt',
+		title: $t('createdAt'),
+		key: 'createdByProfile',
 		sortable: false,
 		width: 20
 	},
@@ -331,11 +331,11 @@ onMounted(() => {
 				<template #item.index="{index}">
 					<b>{{ index + 1 }}.</b>
 				</template>
-				<template #item.updatedAt="{value,item}">
+				<template #item.createdByProfile="{value,item}">
 					<UtilUserCreatedByProfile
 						size="large"
-						:item="item.updatedByProfile"
-						:date="value"
+						:item="value"
+						:date="item.createdAt"
 						:show-time-ago="true"
 					/>
 				</template>
