@@ -156,6 +156,7 @@ onUpdated(() => {
 				</div>
 			</div>
 		</v-chip-group>
+		<v-spacer/>
 		<UtilTablePagination
 			:pagination
 			v-model:items-per-page="itemsPerPage"
