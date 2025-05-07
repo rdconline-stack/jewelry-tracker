@@ -16,7 +16,10 @@ const colors = ref({
 const categoryMap = useState<any>('entryCategoryMap');
 provide('colors', colors);
 provide('item', props.item);
-const emit = defineEmits(['close']);
+const emit = defineEmits<{
+	(e: 'close', item?: any): void;
+}>();
+const res = ref(null)
 const selectSection = ref<'Material' | 'Stone'>('Material');
 useAsyncData('stones', () => useStone().list())
 useAsyncData('stoneShape', () => useStone().listShape())
@@ -61,7 +64,9 @@ onMounted(() => {
 			</v-btn-toggle>
 			<v-sheet>
 				<EntryAccessoryAsMaterialNote
+					v-model:res="res"
 					v-if="selectSection === 'Material'"
+					@update:res="res = item.entryNumber "
 				/>
 				<EntryAccessoryAsStoneNote
 					v-if="selectSection === 'Stone'"
@@ -74,7 +79,7 @@ onMounted(() => {
 				variant="tonal"
 				:text="$t('close')"
 				color="error"
-				@click="emit('close')"
+				@click="emit('close', res)"
 			></v-btn>
 			<v-spacer></v-spacer>
 		</v-card-actions>

@@ -19,7 +19,19 @@ import {
 } from "#components";
 
 
-const filter = ref<any>({});
+const filter = ref<any>({
+	status: 'in_progress',
+	onlyMe: true,
+	isClosed: false,
+	searchBy: 'multi',
+	dateFilter: null,
+	startDate: null,
+	endDate: null,
+	search: null,
+	sortBy: null,
+	orderBy: 'updated_at',
+	dir: 'asc'
+});
 const loading = ref(false);
 const overloading = ref(false);
 
@@ -167,7 +179,15 @@ const actions: Action[] = [
 		onChange(item: any) {
 			dynamicPropsAndEvents.value = {
 				props: {item},
-				events: {close: closeDialog}
+				events: {
+					close: (event: any) => {
+						if (event) {
+							filter.value.entryNumber = event
+							fetchServerItems();
+						}
+						dialog.value = false;
+					}
+				}
 			}
 			dialogComponent.value = EntryAccessory;
 			dialog.value = true;
@@ -246,21 +266,6 @@ const actions: Action[] = [
 			dialog.value = true;
 		}
 	},
-	// {
-	// 	title: $t('gem'),
-	// 	icon: 'mdi-diamond',
-	// 	disable: (item: any) => {
-	// 		return item.stage?.toLowerCase() !== 'setting'
-	// 	},
-	// 	onChange(item: any) {
-	// 		navigateTo({
-	// 			name: 'entry-gem-id',
-	// 			params: {
-	// 				id: item.id
-	// 			}
-	// 		})
-	// 	}
-	// },
 	{
 		title: $t('delete'),
 		icon: 'mdi-delete-circle-outline',
@@ -374,6 +379,23 @@ const deepFilter = () => {
 	
 }
 const categoryMap = useState<any>('entryCategoryMap');
+const onReset = () => {
+	filter.value = {
+		onlyMe: filter.value.onlyMe,
+		status: null,
+		dateFilter: null,
+		isClosed: false,
+		jewellerIds: null,
+		search: null,
+		entryNumber: null,
+		materialCode: null,
+		netLevel: null,
+		weight: null,
+		startDate: null,
+		endDate: null
+	};
+	fetchServerItems();
+}
 onMounted(() => {
 	useStone().listStock()
 })
@@ -400,9 +422,17 @@ onMounted(() => {
 			
 			<div class="d-flex flex-row align-center justify-space-between pr-2">
 				<EntryFilterEntry
+					v-model:filter="filter"
 					@search="onFilter"
 					v-model:loading="loading"
 				/>
+				<v-btn
+					icon="mdi-refresh"
+					variant="tonal"
+					color="warning"
+					@click="onReset"
+				></v-btn>
+				<v-spacer/>
 				<v-btn
 					rounded
 					variant="tonal"
