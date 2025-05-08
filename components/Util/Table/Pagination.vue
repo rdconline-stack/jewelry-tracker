@@ -52,7 +52,7 @@ const movePage = (cursor: number) => {
 		></v-btn>
 		
 		<v-sheet
-			min-width="117"
+			width="150"
 			class="text-center"
 		>
 			{{ $t('pageNumber') }} {{ pagination?.page }} - {{ pagination?.totalPage }} of

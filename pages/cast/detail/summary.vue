@@ -140,6 +140,7 @@ const updateSwitchView = (event: any) => {
 	}
 }
 onMounted(() => {
+	useEntryCategory().list()
 	if (!accessKey) {
 		navigateTo('/')
 	}
