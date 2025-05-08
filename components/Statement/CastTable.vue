@@ -163,7 +163,7 @@ onMounted(() => {
 		</template>
 		<template #item.entryNumber="{item, value}">
 			<div
-				class="d-flex flex-column ga-1 align-start"
+				class="d-flex flex-column  align-start"
 			>
 				<v-badge
 					:model-value="item.isClosed"
@@ -181,6 +181,7 @@ onMounted(() => {
 						></v-chip>
 					</template>
 					<v-chip
+						size="small"
 						color="primary"
 						variant="elevated"
 					>{{ item.remark }}
@@ -190,9 +191,16 @@ onMounted(() => {
 					<pre
 						@click="emit('paper', item)"
 						v-bind="props"
+						class="pl-2"
 						:class="{'font-weight-bold cursor-pointer text-decoration-underline text-error': isHovering}"
 					>{{ value }}</pre>
 				</v-hover>
+				<UtilMaterialView
+					size="small"
+					:code="item.materialCode"
+					:level="item.netLevel"
+				>{{ item.materialCode }}
+				</UtilMaterialView>
 			</div>
 		</template>
 		<template #item.handleBy="{item, value}">
