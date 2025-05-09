@@ -30,7 +30,7 @@ export const useMenu = () => {
                     link: '/sample_invoice_list',
                     viewKey: 'sample_invoice',
                     authCheck: 'view_check_print',
-                    devOnly: true,
+                    devOnly: false,
                 }
             ]
         },
