@@ -32,7 +32,7 @@ const getTotal = computed(() => {
 		maximumFractionDigits: 0
 	}).format(total)
 })
-
+const state = ref<'edit' | 'created'>('edit')
 const selectedItems = ref<Items>({
 	avatarUrl: null,
 	netLevel: null,
@@ -49,6 +49,22 @@ const addItem = () => {
 	selectedItems.value.total = totalSelectedItem.value + Number(selectedItems.value.laborCost) + Number(selectedItems.value.chromeCost) + Number(selectedItems.value.settingCost)
 	items.value.push({...selectedItems.value})
 	dialog.value = false
+}
+const loading = ref(false);
+const onSave = async () => {
+	loading.value = true
+	const res = await useSampleInvoice().create({
+		type: 'jewelry',
+		status: 'created',
+		metadata: {
+			...submitData.value,
+		},
+		items: items.value
+	})
+	if (res) {
+		loading.value = false
+		state.value = 'created'
+	}
 }
 const print = () => {
 	printElement('sampleInvoice')
@@ -177,7 +193,7 @@ const print = () => {
 								></v-sheet>
 							</td>
 							<td class="text-center font-13">{{ item.netLevel }}%</td>
-							<td class="text-center font-13">{{ formatNumber(item.weight, 'standard', 0) }}</td>
+							<td class="text-center font-13">{{ formatNum(item.weight, 'standard', 0) }}</td>
 							<td class="text-center font-13">{{ item.rate }}</td>
 							<td class="text-center font-13">{{ item.laborCost }}</td>
 							<td class="text-center font-13">{{ item.chromeCost }}</td>
@@ -259,9 +275,23 @@ const print = () => {
 				></v-btn>
 				<v-spacer/>
 				<v-btn
+					v-if="state=='created'"
 					:disabled="isEdit"
 					text="Print"
 					@click="print"
+					variant="outlined"
+					append-icon="mdi-printer"
+				>
+				
+				</v-btn>
+				<v-btn
+					v-if="state=='edit'"
+					:disabled="isEdit || loading || items.length == 0"
+					text="Save"
+					variant="elevated"
+					color="primary"
+					:loading
+					@click="onSave"
 				></v-btn>
 			
 			</v-card-actions>
