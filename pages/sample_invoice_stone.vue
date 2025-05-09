@@ -58,9 +58,26 @@ const addItem = () => {
 const print = () => {
 	printElement('sampleInvoiceStone')
 }
+const state = ref<'edit' | 'created'>('edit')
 const stoneTypes = useState('stoneTypes', () => {
 	return []
 });
+const loading = ref(false);
+const onSave = async () => {
+	loading.value = true
+	const res = await useSampleInvoice().create({
+		type: 'stone',
+		status: 'created',
+		metadata: {
+			...submitData.value,
+		},
+		items: items.value
+	})
+	if (res) {
+		loading.value = false
+		state.value = 'created'
+	}
+}
 onMounted(() => {
 	useStone().list()
 })
@@ -270,9 +287,21 @@ onMounted(() => {
 				></v-btn>
 				<v-spacer/>
 				<v-btn
+					v-if="state=='created'"
 					:disabled="isEdit"
 					text="Print"
+					variant="outlined"
+					append-icon="mdi-printer"
 					@click="print"
+				></v-btn>
+				<v-btn
+					v-if="state=='edit'"
+					:disabled="isEdit || loading || items.length == 0"
+					text="Save"
+					variant="elevated"
+					color="primary"
+					:loading
+					@click="onSave"
 				></v-btn>
 			
 			</v-card-actions>

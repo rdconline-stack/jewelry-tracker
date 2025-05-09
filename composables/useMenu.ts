@@ -23,6 +23,14 @@ export const useMenu = () => {
                     viewKey: 'sample_invoice',
                     authCheck: 'view_check_print',
                     devOnly: false,
+                },
+                {
+                    title: $t('table') + $t('invoice'),
+                    icon: 'mdi-format-list-numbered',
+                    link: '/sample_invoice_list',
+                    viewKey: 'sample_invoice',
+                    authCheck: 'view_check_print',
+                    devOnly: true,
                 }
             ]
         },

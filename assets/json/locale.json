@@ -1,5 +1,6 @@
 {
   "en": {
+    "debit": "debit",
     "mix": "mix",
     "selectCastHandleBy": "select cast handle by",
     "jewelriesByCast": "jewelries by cast",
@@ -536,6 +537,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "debit": "នៅខ្វះ",
     "mix": "លាយ",
     "selectCastHandleBy": "ជ្រើសរើសអ្នកកាន់ពុម្ភ",
     "jewelriesByCast": "គ្រឿងតាមពុម្ភ",
