@@ -38,7 +38,9 @@ export const useMaterial = () => {
         return await useAuthFetch<any>('/api/inventory/material/transfer', {body, method: 'patch'});
     }
     const listHolder = async (forceFetch: boolean = false) => {
-        const holders = useState<any[]>('holders');
+        const holders = useState<any[]>('holders', () => {
+            return []
+        });
         if (!holders.value || forceFetch) {
             const data = await useAuthFetch<any[]>('/api/inventory/holder', {key: 'holders'});
             holders.value = (data || []).map((m: any) => {
@@ -51,7 +53,7 @@ export const useMaterial = () => {
         holders.value.forEach((h: any) => {
             holderMap.value[h.userId] = h;
         })
-        return holders;
+        return holders.value;
     };
 
     const map = async () => {
@@ -96,10 +98,13 @@ export const useMaterial = () => {
         }
         return materialCategoryMap;
     }
-    const listInventoryMaterial = async (forceFetch:Boolean = true, params: any) => {
+    const listInventoryMaterial = async (forceFetch: Boolean = true, params: any) => {
         const materialInventories = useState<any[]>('materialInventories');
         if (!materialInventories.value || forceFetch) {
-            const data = await useAuthFetch<any[]>('/api/inventory/material', {key: 'materialInventories', params: params});
+            const data = await useAuthFetch<any[]>('/api/inventory/material', {
+                key: 'materialInventories',
+                params: params
+            });
             materialInventories.value = (data || []).map((m: any) => {
                 return m;
             })
