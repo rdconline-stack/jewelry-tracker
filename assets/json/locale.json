@@ -1,5 +1,6 @@
 {
   "en": {
+    "emptyStock": "empty stock",
     "debit": "debit",
     "mix": "mix",
     "selectCastHandleBy": "select cast handle by",
@@ -537,6 +538,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "emptyStock": "គ្មានស្តុក",
     "debit": "នៅខ្វះ",
     "mix": "លាយ",
     "selectCastHandleBy": "ជ្រើសរើសអ្នកកាន់ពុម្ភ",
