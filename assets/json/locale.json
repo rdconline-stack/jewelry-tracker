@@ -1,5 +1,7 @@
 {
   "en": {
+    "stockExecute": "stock execute",
+    "canBetween": "can between",
     "emptyStock": "empty stock",
     "debit": "debit",
     "mix": "mix",
@@ -538,6 +540,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "stockExecute": "ដំណើរការកាត់ស្តុក",
+    "canBetween": "អាចចន្លោះ",
     "emptyStock": "គ្មានស្តុក",
     "debit": "នៅខ្វះ",
     "mix": "លាយ",

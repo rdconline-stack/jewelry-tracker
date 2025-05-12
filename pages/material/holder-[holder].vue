@@ -3,6 +3,7 @@
 	lang="ts"
 >
 import type {ActionButton} from "~/types/type";
+import {MaterialFormStockItem} from "#components";
 
 const route = useRoute();
 const id: number = parseInt(<string>route.params.holder);
@@ -42,17 +43,34 @@ const accountActionButtons = ref<ActionButton[]>([
 		}
 	},
 	{
-		title: $t('add') + ' ' + $t('stock'),
+		title: $t('create') + $t('stock'),
 		icon: 'mdi-view-grid-plus-outline',
-		color: 'success',
+		color: 'error',
 		showBadge: false,
 		onClick() {
+			component.value = MaterialFormStockItem
+			componentBind.value = {
+				prop: {
+					type: 'ADD',
+					userId: id
+				},
+				event: {
+					close: closeDialog
+				}
+			}
 			dialog.value = true;
 		}
 	},
 ]);
 
 const categoryMap = await useMaterial().categoryCategoryMap();
+const component = shallowRef();
+const componentBind = shallowRef({
+	event: {},
+	prop: {}
+})
+
+
 const getMaterialInventory = async () => {
 	loading.value = true
 	const data = await useMaterial().listInventoryMaterial(true, {userId: id});
@@ -98,7 +116,6 @@ onMounted(async () => {
 	<div class="d-flex flex-row pa-0">
 		<v-sheet
 			width="725"
-			class="border-e"
 		>
 			<div class="d-flex bg-orange-lighten-4 flex-row align-center pa-2">
 				<v-btn-toggle
@@ -129,18 +146,18 @@ onMounted(async () => {
 						:base-color="action.color"
 						:text="action.title"
 						:value="action.value"
+						:append-icon="action.icon"
 						@click="action.onClick()"
 					>
-						<template #append>
-							<v-badge
-								:model-value="action.showBadge"
-								dot
-								color="error"
-								floating
-							>
-								<v-icon>{{ action.icon }}</v-icon>
-							</v-badge>
-						</template>
+						
+						<v-badge
+							:model-value="action.showBadge"
+							content="2"
+							color="error"
+							inline
+						>
+							<span>{{ action.title }}</span>
+						</v-badge>
 					</v-btn>
 				</v-btn-toggle>
 			</div>
@@ -152,45 +169,66 @@ onMounted(async () => {
 				:loading="loading"
 			>
 				<template #no-data>
-					<UtilEmpty :text="$t('emptyStock')"/>
+					<v-sheet
+						:height=" $vuetify.display.height- 155"
+						border
+					>
+						<UtilEmpty :text="$t('emptyStock')"/>
+					</v-sheet>
 				</template>
 				<template #loader>
-					<UtilLoading/>
+					<v-sheet
+						:height=" $vuetify.display.height- 155"
+						border
+						class="d-flex flex-row align-center justify-center "
+					>
+						<UtilLoading/>
+					</v-sheet>
 				</template>
 				<template #default="{ items }">
-					<div class="d-flex flex-wrap pa-2 ga-2">
+					<v-sheet
+						:height=" $vuetify.display.height- 155"
+						border
+						class="d-flex flex-wrap align-baseline align-content-start pa-2 ga-2 overflow-y-auto"
+					>
 						<template v-for="item in items">
-							<v-card
-								variant="text"
-								:class="item.raw.id === selectedData?.id ? 'bg-green-lighten-5' : ''"
-								width="230"
-								border
-								@click="onSelectItem(item.raw)"
-							>
-								<v-card-title class="text-body-1 d-flex ga-2 align-center">
-									<v-chip
-										label
-										size="small"
-										class="font-weight-bold"
-										variant="tonal"
-										v-if="item.raw.categoryId"
-										elevation="0"
-									>{{ categoryMap[item.raw.categoryId].title }}
-									</v-chip>
-									<span class=" text-black text-body-2">
-											{{ item.raw.title }}
-										</span>
-								</v-card-title>
-								<v-divider></v-divider>
-								<v-card-actions>
-									<div class="d-flex flex-column align-start justify-center align-content-center">
-										<UtilMaterialView
-											:level="item.raw.netLevel"
-											:code="item.raw.materialCode"
-										/>
-										<v-spacer></v-spacer>
-										<div class="d-flex flex-row px-2 align-center justify-space-between">
-											<div>{{ $t('stock') }}៖ <b>{{ item.raw.quantity }}</b></div>
+							<v-hover #="{props, isHovering}">
+								<v-card
+									v-bind="props"
+									:elevation="isHovering ? 3 : 0"
+									variant="text"
+									:class="item.raw.id === selectedData?.id ? 'bg-green-lighten-5' : ''"
+									width="230"
+									:border="!isHovering"
+									class="text-body-2"
+									@click="onSelectItem(item.raw)"
+								>
+									<v-card-title class="pa-2 py-1 pb-2">
+										<v-chip
+											v-if="item.raw.categoryId"
+											label
+											size="small"
+											variant="tonal"
+											elevation="0"
+										>{{ categoryMap[item.raw.categoryId].title }}
+										</v-chip>
+									</v-card-title>
+									<v-divider class="mx-2 border-dashed"></v-divider>
+									<v-card-text class="d-flex flex-column ga-1 pa-2">
+										<div class="d-flex flex-row justify-space-between">
+											<div class="font-weight-bold">
+												{{ item.raw.title }}
+											</div>
+											<UtilMaterialView
+												variant="tonal"
+												:level="item.raw.netLevel"
+												:code="item.raw.materialCode"
+											/>
+										</div>
+										<div class="d-flex flex-row align-center justify-space-between">
+											<div>{{ $t('stock') }}៖ <b class="text-indigo">{{
+													formatNum(item.raw.quantity)
+												}}</b></div>
 											<div
 												class="text-error text-end"
 												v-if="item.raw.frozenQuantity > 0"
@@ -199,11 +237,11 @@ onMounted(async () => {
 												({{ item.raw.frozenQuantity }})
 											</div>
 										</div>
-									</div>
-								</v-card-actions>
-							</v-card>
+									</v-card-text>
+								</v-card>
+							</v-hover>
 						</template>
-					</div>
+					</v-sheet>
 				</template>
 			</v-data-iterator>
 		</v-sheet>
@@ -218,14 +256,14 @@ onMounted(async () => {
 		</v-sheet>
 	</div>
 	<v-dialog
-		width="320"
+		width="auto"
 		persistent
 		v-model="dialog"
 	>
-		<MaterialFormStockItem
-			type="ADD"
-			:user-id="id"
-			@close="closeDialog"
+		<component
+			:is="component"
+			v-bind="componentBind.prop"
+			v-on="componentBind.event"
 		/>
 	</v-dialog>
 </template>
