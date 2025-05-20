@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import type {Header} from "~/types/type";
 import type {Pagination} from "~/types/pagination";
 
@@ -13,20 +16,24 @@ const filter = ref<any>({
 const headers = ref<Header[]>([
 	{
 		title: $t('index'),
-		key: 'index'
+		key: 'index',
+		sortable: false,
+		width: 20,
 	},
 	
 	{
 		title: $t('status'),
 		key: 'status',
-		align: 'start',
+		align: 'center',
 		sortable: false,
+		width: 140,
 	},
 	{
 		title: $t('createdAt'),
 		key: 'createdAt',
-		align: 'start',
+		align: 'center',
 		sortable: false,
+		width: 200,
 	},
 	{
 		title: $t('photo'),
@@ -42,23 +49,19 @@ const headers = ref<Header[]>([
 		width: 250
 	},
 	{
-		title: $t('weight'),
+		title: $t('weight') + $t('transferOut'),
 		key: 'quantity',
 		sortable: false,
-		align: 'center',
+		align: 'end',
+		width: 120
 	},
 	{
 		title: $t('transferTo'),
 		key: 'toUserProfile',
 		sortable: false,
-		align: 'center',
-	},
-	{
-		title: '...',
-		key: 'action',
-		sortable: false,
 		align: 'end',
-	}
+		width: 180
+	},
 ]);
 const selectedItem = ref<any>();
 const dialog = ref<boolean>(false)
@@ -68,7 +71,7 @@ const totalRecords = ref<number>(0);
 const serverSummary = ref<any>();
 const loading = ref<boolean>(false);
 const categoryMap = await useMaterial().categoryCategoryMap();
-const itemsPerPage = ref<number>(10);
+const itemsPerPage = ref<number>(15);
 const loadItem = async () => {
 	filter.value.createdBy = props.id;
 	loading.value = true;
@@ -85,9 +88,11 @@ const loadItem = async () => {
 	}
 	loading.value = false;
 }
-const onCancelSelected = (item: any) => {
-	selectedItem.value = item;
-	dialog.value = true;
+const onCancelSelected = (a: any, b: any) => {
+	if (!b.item.isAccepted && !b.item.isDeleted) {
+		selectedItem.value = b.item;
+		dialog.value = true;
+	}
 }
 const onSubmitCancel = async () => {
 	if (selectedItem.value) {
@@ -110,123 +115,142 @@ onMounted(async () => {
 </script>
 
 <template>
-	<div>
-		<v-data-table-server
-			fixed-header
-			hover
-			:height="$vuetify.display.height - 225"
-			:headers="headers"
-			:loading="loading"
-			:items="serverItems"
-			:itemsPerPage="itemsPerPage"
-			:itemsLength="totalRecords"
-			:itemsPerPageText="$t('itemsPerPageText')"
-			@update:itemsPerPage="handlerPagination({limit: $event})"
-			@update:page="handlerPagination({page: $event})"
-			@update:sortBy="handlerPagination({sortBy: $event})"
-		>
-			<template #top>
-				<div class="d-flex align-center ga-2 pa-4">
-					<v-icon>mdi-transfer-up</v-icon>
-					<div>{{ $t('table') + ' ' + $t('transferOut') }}</div>
-				</div>
-				<v-divider></v-divider>
-			</template>
-			<template #no-data>
-				<UtilEmpty
-					:title="$t('noData')"
+	<v-data-table-server
+		fixed-header
+		hover
+		:height="$vuetify.display.height - 215"
+		:headers="headers"
+		:loading="loading"
+		:items="serverItems"
+		v-model:items-per-page="itemsPerPage"
+		:itemsLength="totalRecords"
+		:itemsPerPageText="$t('itemsPerPageText')"
+		@update:itemsPerPage="handlerPagination({limit: $event})"
+		@update:page="handlerPagination({page: $event})"
+		@update:sortBy="handlerPagination({sortBy: $event})"
+		@click:row="onCancelSelected"
+	>
+		<template #top>
+			<div class="d-flex align-center ga-2 pa-4">
+				<v-icon>mdi-transfer-up</v-icon>
+				<div>{{ $t('table') + ' ' + $t('transferOut') }}</div>
+			</div>
+			<v-divider></v-divider>
+		</template>
+		<template #no-data>
+			<UtilEmpty
+				:title="$t('noData')"
+			/>
+		</template>
+		<template #loading>
+			<UtilLoading/>
+		</template>
+		<template #item.status="{item}">
+			<div
+				v-if="item.isAccepted"
+				class="pa-2 bg-success fill-height d-flex flex-column align-center justify-center ga-1"
+			>
+				<v-icon
+					icon="mdi-send-check-outline"
 				/>
-			</template>
-			<template #loading>
-				<v-skeleton-loader type="table-row@2"></v-skeleton-loader>
-			</template>
-			<template #item.status="{item}">
-				<v-chip
-					v-if="item.isAccepted"
-					append-icon="mdi-check"
-					:text="$t('accept')"
-					color="success"
-					size="small"
-				></v-chip>
-				<v-chip
-					v-if="item.isDeleted"
-					append-icon="mdi-delete-circle-outline"
-					:text="$t('delete')"
-					color="error"
-					size="small"
-				></v-chip>
-			</template>
-			<template #item.toUserProfile="{value}">
-				<UtilUser
-                    v-if="value"
-					:first-name="value.firstname"
-					:last-name="value.lastname"
-					:avatar-url="value.coverbackground"
+				<div>{{ $t('accepted') }}</div>
+			</div>
+			<div
+				v-else-if="item.isDeleted"
+				class="pa-2 ga-1 bg-error fill-height d-flex flex-column align-center justify-center"
+			>
+				<v-icon
+					icon="mdi-delete-variant"
 				/>
-			</template>
-			<template #item.createdAt="{value}">
-				<UtilDateView
-					class="text-caption"
-					:date="value"
-					format="DD/MM/YYYY hh:mm aa"
-					:show-day="true"
+				<div>{{ $t('deleted') }}</div>
+			</div>
+			<div
+				v-else
+				class="pa-2 ga-1 bg-indigo-lighten-5 fill-height d-flex flex-column align-center justify-center"
+			>
+				<v-icon
+					icon="mdi-send-clock"
 				/>
-			</template>
-			<template #item.photoUrls="{value}">
+				<div>{{ $t('waitingToAccept') }}</div>
+			</div>
+		</template>
+		<template #item.quantity="{value,item}">
+			<span
+				:class="
+					item.isDeleted ? 'text-error font-weight-bold text-decoration-line-through'
+					: item.isAccepted ? 'text-success font-weight-bold' : ''
+				"
+			>{{ formatNum(value) }}</span>
+		</template>
+		<template #item.toUserProfile="{value, item}">
+			<UtilUserCreatedByProfile
+				v-if="value"
+				:item="value"
+			/>
+			<div
+				class="font-weight-light"
+				v-else
+			>
+				undefined
+			</div>
+		</template>
+		<template #item.createdAt="{value,item}">
+			<UtilUserCreatedByProfile
+				v-if="item.createdByProfile"
+				:item="item.createdByProfile"
+				:date="value"
+				:show-time-ago="true"
+			/>
+		</template>
+		<template #item.photoUrls="{value, item}">
+			<div class="d-flex justify-center ga-1">
 				<UtilImage
-					:width="120"
-					:height="80"
+					:width="80"
+					:height="68"
 					:dialog="true"
 					:cover="true"
 					:src="value"
 				/>
-			</template>
-			<template #item.info="{item}">
-				<v-card class="d-flex flex-column justify-center pa-1 align-start" elevation="5" max-width="300">
-					<div class="d-flex ga-3">
-						<v-chip
-							v-if="item.categoryId"
-							label
-							size="small"
-							class="font-weight-bold"
-							variant="elevated"
-							color="indigo-lighten-5"
-							elevation="1"
-						>{{ categoryMap[item?.categoryId].title }}
-						</v-chip>
-						<span>{{ item.title }}</span>
-					</div>
+				<UtilNoteView
+					width="120"
+					:height="68"
+					:note="item.note || ''"
+				/>
+			</div>
+		</template>
+		<template #item.info="{item}">
+			<div
+				class="d-flex flex-column justify-center align-start ga-1 fill-height "
+			>
+				<div>
+					<v-chip
+						v-if="item.categoryId"
+						label
+						size="small"
+						class="font-weight-bold"
+					>{{ categoryMap[item?.categoryId].title }}
+					</v-chip>
 					<UtilMaterialView
 						:code="item.materialCode"
 						:level="item.netLevel"
 					/>
-				</v-card>
-			</template>
-			<template #item.action="{item}">
-				<v-btn
-					v-if="!item.isAccepted && !item.isDeleted"
-					size="small"
-					:text="$t('Delete')"
-					@click="onCancelSelected(item)"
-				></v-btn>
-			</template>
-		</v-data-table-server>
-	</div>
-	<div>
-		<div>
-			<v-dialog
-				width="auto"
-				v-model="dialog"
-			>
-				<UtilAskToDelete
-					:text="'លុបប្រតិបត្តិការណ៍នេះ?'"
-					type="error"
-					@disprove="dialog=false"
-					@confirm="onSubmitCancel"
-				/>
-			</v-dialog>
-		</div>
-	</div>
+				</div>
+				<pre class="text-indigo font-weight-bold">{{ item.title }}</pre>
+			</div>
+		</template>
+	</v-data-table-server>
+	<v-dialog
+		width="auto"
+		v-model="dialog"
+		persistent
+	>
+		<UtilAskToDelete
+			:text="'លុបប្រតិបត្តិការណ៍នេះ?'"
+			type="error"
+			@disprove="dialog=false"
+			@confirm="onSubmitCancel"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped>

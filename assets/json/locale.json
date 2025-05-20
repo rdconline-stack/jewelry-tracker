@@ -1,5 +1,8 @@
 {
   "en": {
+    "removeHolder": "remove holder",
+    "waitingToAccept": "waiting to accept",
+    "accepted": "accepted",
     "stockExecute": "stock execute",
     "canBetween": "can between",
     "emptyStock": "empty stock",
@@ -540,6 +543,9 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "removeHolder": "បញ្ឈប់កាន់ស្តុក",
+    "waitingToAccept": "រង់ចាំទទួល",
+    "accepted": "បានទទួល",
     "stockExecute": "ដំណើរការកាត់ស្តុក",
     "canBetween": "អាចចន្លោះ",
     "emptyStock": "គ្មានស្តុក",

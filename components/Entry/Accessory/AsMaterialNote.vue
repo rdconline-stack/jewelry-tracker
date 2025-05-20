@@ -8,23 +8,19 @@ import {EntryFormAddMaterialNote} from "#components";
 const dialog = ref(false);
 const color = inject<any>('colors');
 const item = inject<any>('item');
-const items = ref<any[]>([]);
-const loading = ref(false);
 const selectedItem = ref<any>();
 const iconCancel = ref<string>('mdi-undo');
 const componentType = shallowRef();
 const eventAndProp = shallowRef({
 	event: {},
 	prop: {}
-})
-const onGetMaterialList = async () => {
-	loading.value = true;
-	const fetchItem = await useEntry().materialNotes({entryId: item.id});
-	if (fetchItem) {
-		items.value = fetchItem
-	}
-	loading.value = false;
-}
+});
+
+const {
+	data: items,
+	status,
+	refresh
+} = await useLazyAsyncData(`materialBy${item.id}`, () => useEntry().materialNotes({entryId: item.id}))
 const onDialog = (isRemaining: boolean) => {
 	componentType.value = EntryFormAddMaterialNote;
 	eventAndProp.value = {
@@ -43,7 +39,7 @@ const res = defineModel<any>('res', {
 const onCloseDialog = (event: any) => {
 	if (event) {
 		res.value = event
-		onGetMaterialList();
+		refresh();
 	}
 	dialog.value = false
 };
@@ -64,18 +60,16 @@ const selectToCancel = (item: any) => {
 }
 const onCancel = async () => {
 	const response = await useEntry().upsertMaterial({
-		id: selectedItem.value.id, isDeleted: true
+		id: selectedItem.value.id,
+		isDeleted: true
 	})
 	if (response) {
-		await onGetMaterialList();
+		await refresh()
 		res.value = response;
 	}
 	dialog.value = false;
 }
 
-onMounted(async () => {
-	await onGetMaterialList();
-})
 </script>
 
 <template>
@@ -117,17 +111,17 @@ onMounted(async () => {
 		height="500"
 	>
 		<div
-			v-if="loading"
+			v-if="status=='pending'"
 			class="text-center"
 		>
 			<UtilLoading/>
 		</div>
 		<!--<editor-fold desc="No data!">-->
-		<template v-else>
+		<template v-else-if="status=='success'">
 			
 			<div>
 				<UtilEmpty
-					v-if="items.length === 0"
+					v-if="items && items.length === 0"
 					:size="100"
 					:title="$t('noData')"
 				/>

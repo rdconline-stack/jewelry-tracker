@@ -2,7 +2,11 @@
 	setup
 	lang="ts"
 >
-
+withDefaults(defineProps<{
+	text?: string
+}>(), {
+	text: $t('loadingData')
+})
 </script>
 
 <template>
@@ -13,7 +17,7 @@
 			size="40"
 			indeterminate
 		/>
-		{{ $t('loadingData') }}
+		{{ text }}
 	</div>
 </template>
 

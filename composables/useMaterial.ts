@@ -115,7 +115,7 @@ export const useMaterial = () => {
         materialInventories.value.forEach((h: any) => {
             materialInventoryMap.value[h.id] = h;
         });
-        return materialInventories;
+        return materialInventories.value;
     }
     const inventoryMaterialMap = async () => {
         const inventoryMaterialMap = useState<any>('materialInventoryMap');
@@ -123,7 +123,7 @@ export const useMaterial = () => {
             inventoryMaterialMap.value = {};
             await list();
         }
-        return inventoryMaterialMap;
+        return inventoryMaterialMap.value;
     };
     return ({
         list,

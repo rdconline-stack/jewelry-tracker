@@ -79,9 +79,9 @@ const warnText = computed(() => {
 	}
 });
 
-
 const categoryId = ref<number | null>(null)
-const inputWeight = ref()
+const inputWeight = ref();
+const selectedStock = ref([])
 const updatedMaterialStockUsage = (ctx: any) => {
 	selectedMaterialStock.value = {
 		currentQuantity: ctx.quantity,
@@ -135,70 +135,89 @@ onMounted(async () => {
 </script>
 
 <template>
-	<v-card width="380">
+	<v-card min-width="380">
 		<v-card-title
 			class="text-body-2 font-weight-bold"
 			:class="isRemaining ? `bg-${color.remainMaterial}` : `bg-${color.addMaterial}`"
 			v-text="isRemaining ? $t('return') + ' ' + $t('material') : $t('add') + ' ' + $t('material')"
-		
 		></v-card-title>
 		<v-divider></v-divider>
-		<v-card-text class="pa-3">
-			<div class="d-flex align-center justify-center">
-				<UtilViewUpload
-					:width="200"
-					:height="160"
-					:crop="true"
-					@uploaded="args => {
-                        submit.photoUrls = args;
-                    }"
+		<v-card-text class=" pa-2 d-flex flex-row ga-2">
+			<v-sheet
+				width="400"
+				border
+				class="d-flex flex-column text-body-2"
+				v-if="!isRemaining"
+			>
+				<div class="text-center d-flex flex-row align-center justify-center ga-2 py-3 text-indigo font-weight-bold">
+					<pre>{{ $t('stock') + $t('material') }}</pre>
+					<v-icon icon="mdi-palette-swatch-variant"/>
+				</div>
+				<v-divider
+					color="primary"
 				/>
-			</div>
-			<br>
-			<template v-if="isRemaining">
+				<div>
+					<MaterialStockUsage v-model:stock-cut="selectedStock"/>
+				</div>
+			</v-sheet>
+			<LogicMaterialCategory
+				v-if="isRemaining"
+				#="{categories}"
+			>
+				<v-chip-group
+					mandatory
+					column
+					v-model="categoryId"
+				>
+					<v-chip
+						v-for="(c, i) in categories"
+						:value="c.id"
+						:key="i"
+						:label="c.isAudit"
+						:selected-class="c.isAudit?'bg-orange-darken-1':'bg-primary'"
+						:prepend-icon="c.isAudit?'mdi-recycle-variant': ''"
+						:text="c.title"
+						@click="updateCategory(c)"
+					/>
+				</v-chip-group>
+			</LogicMaterialCategory>
+			<div class="d-flex flex-column flex-fill">
+				<div class="d-flex align-center justify-center">
+					<UtilViewUpload
+						:width="200"
+						:height="160"
+						:crop="true"
+						@uploaded="args => {
+                            submit.photoUrls = args;
+                        }"
+					/>
+				</div>
+				<br>
 				<!--<editor-fold desc="ត្រលប់">-->
-				<LogicMaterialCategory #="{categories}">
-					<v-chip-group
-						mandatory
-						column
-						v-model="categoryId"
-					>
-						<v-chip
-							v-for="(c, i) in categories"
-							:value="c.id"
-							:key="i"
-							:label="c.isAudit"
-							:selected-class="c.isAudit?'bg-orange-darken-1':'bg-primary'"
-							:prepend-icon="c.isAudit?'mdi-recycle-variant': ''"
-							:text="c.title"
-							@click="updateCategory(c)"
-						/>
-					</v-chip-group>
-				</LogicMaterialCategory>
 				<div
 					class="py-1 d-flex flex-row align-center ga-2"
+					v-if="isRemaining"
 				>
-					<v-sheet
-						width="200"
-					>
+					<div>
 						<v-select
-							variant="outlined"
+							width="220"
 							:label="$t('material')"
 							:items="materials"
-							item-value="code"
 							:model-value="materialCode.code"
+							item-value="code"
 							readonly
 							@click:clear="()=> {
                             submit.netLevel = 0
                         }"
 						></v-select>
-					</v-sheet>
+					</div>
 					<v-text-field
 						variant="outlined"
 						:label="$t('netLevel')"
 						type="number"
 						hide-spin-buttons
 						ref="inputWeight"
+						width="220"
 						:rules="[
                         (v: any) => v > 0 || `${$t('needBiggerThan')} ០`,
                         (v: any) => v <= 100 || $t('cannotBiggerThan') + '100',
@@ -213,73 +232,78 @@ onMounted(async () => {
 					</v-text-field>
 				</div>
 				<!--</editor-fold>-->
-			</template>
-			<div
-				class="pb-1"
-				v-if="!isRemaining"
-			>
-				<!--<editor-fold desc="ផ្តល់">-->
-				<MaterialSelectToUse
-					@selected:id="value => {
+				<div
+					class="pb-1"
+					v-if="!isRemaining"
+				>
+					<!--<editor-fold desc="ផ្តល់">-->
+					<MaterialSelectToUse
+						@selected:id="value => {
                         submit.materialId = value;
                     }"
-					@selected:model="updatedMaterialStockUsage"
-					#default="{active}"
-				>
-					<v-text-field
-						variant="outlined"
-						:active="!!submit.materialId"
-						:label="$t('selectMaterialToUse')"
-						append-icon="mdi-database-arrow-left-outline"
-						@click:append="active"
-						@click:control="active"
+						@selected:model="updatedMaterialStockUsage"
+						#default="{active}"
 					>
-						<template #default>
-							<div v-if="submit.materialId">
-								{{ selectedMaterialStock.title }}
-								(
-								<UtilMaterialView
-									size="small"
-									:code="selectedMaterialStock.materialCode"
-									:level="selectedMaterialStock.netLevel"
-								/>
-								)
-							</div>
-						</template>
-						<template #append-inner>
-							{{ selectedMaterialStock.currentQuantity }}
-						</template>
-					</v-text-field>
-				</MaterialSelectToUse>
+						<v-text-field
+							width="250"
+							variant="outlined"
+							:active="!!submit.materialId"
+							:label="$t('selectMaterialToUse')"
+							append-icon="mdi-database-arrow-left-outline"
+							@click:append="active"
+							@click:control="active"
+						>
+							<template #default>
+								<div v-if="submit.materialId">
+									{{ selectedMaterialStock.title }}
+									(
+									<UtilMaterialView
+										size="small"
+										:code="selectedMaterialStock.materialCode"
+										:level="selectedMaterialStock.netLevel"
+									/>
+									)
+								</div>
+							</template>
+							<template #append-inner>
+								{{ selectedMaterialStock.currentQuantity }}
+							</template>
+						</v-text-field>
+					</MaterialSelectToUse>
+					<!--</editor-fold>-->
+				</div>
+				
+				
+				<!--<editor-fold desc="Same">-->
+				<div class="pb-3">
+					<v-text-field
+						:label="$t('weight')"
+						:disabled="validateWeight"
+						class="font-weight-bold"
+						type="number"
+						hide-details
+						hide-spin-buttons
+						v-model="submit.weight"
+						@focusin="$event.target.select()"
+					></v-text-field>
+				</div>
+				<v-sheet
+					height="40"
+					class="d-flex flex-row ga-2 text-error"
+				>
+					<v-icon v-if="warnText">mdi-alert-box</v-icon>
+					{{ warnText }}
+				</v-sheet>
+				<div>
+					<v-textarea
+						:label="$t('remark')"
+						variant="outlined"
+						rows="2"
+						v-model="submit.note"
+					></v-textarea>
+				</div>
 				<!--</editor-fold>-->
 			</div>
-			
-			
-			<div class="pb-3">
-				<v-text-field
-					:label="$t('weight')"
-					:disabled="validateWeight"
-					class="font-weight-bold"
-					type="number"
-					hide-details
-					hide-spin-buttons
-					v-model="submit.weight"
-					@focusin="$event.target.select()"
-				></v-text-field>
-			</div>
-			<v-sheet
-				height="40"
-				class="d-flex flex-row ga-2 text-error"
-			>
-				<v-icon v-if="warnText">mdi-alert-box</v-icon>
-				{{ warnText }}
-			</v-sheet>
-			<v-textarea
-				:label="$t('remark')"
-				variant="outlined"
-				rows="2"
-				v-model="submit.note"
-			></v-textarea>
 		</v-card-text>
 		<v-divider></v-divider>
 		<v-card-actions>

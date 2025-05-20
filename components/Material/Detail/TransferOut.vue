@@ -11,7 +11,7 @@ const emit = defineEmits<{
 const {data, status} = await useLazyAsyncData('inventory-holders', () => useMaterial().listHolder(true))
 const loading = ref(false);
 const form = ref<boolean>(false);
-const selectedHolder = ref()
+const selectedHolder = ref<any[]>([])
 const holders = computed(() => {
 	if (status.value === 'success') {
 		return data.value?.filter((item: any) => item.isActive)
@@ -31,6 +31,9 @@ const submitData = ref<any>({
 const onSubmit = async () => {
 	loading.value = true;
 	submitData.value.materialId = props.item.id;
+	if (selectedHolder.value && selectedHolder.value.length > 0) {
+		submitData.value.toUserId = selectedHolder.value[0]
+	}
 	const res = await useMaterial().createTransferMaterial(submitData.value);
 	if (res) {
 		emit('close', submitData.value);
@@ -77,11 +80,11 @@ const onSubmit = async () => {
 								<v-card
 									@click="toggleSelect(holder)"
 									rounded
-									border
 									width="120"
 									height="120"
-									:variant="isSelected(holder) ? 'tonal' : 'text'"
-									:color="isSelected(holder) ? 'success'  : ''"
+									:class="isSelected(holder) ? 'bg-green-lighten-5' : 'text'"
+									:elevation="isSelected(holder) ? 3 : 0"
+									:border="!isSelected(holder)"
 									class="d-flex flex-column ga-2 justify-center align-center text-body-2"
 								>
 									<v-avatar
@@ -98,7 +101,7 @@ const onSubmit = async () => {
 					</template>
 				</v-data-iterator>
 				<div
-					class="pa-3 flex-fill"
+					class="pa-3 flex-fill d-flex flex-column ga-2"
 				>
 					<div class="pb-5 d-flex justify-center">
 						<UtilViewUpload
@@ -108,29 +111,33 @@ const onSubmit = async () => {
 		                    }"
 						/>
 					</div>
-					<div class="text-body-2 pb-5">{{ $t('current') + ' ' + $t('stock') }}៖ <b class="text-indigo">{{
+					<div class="text-body-2 ">{{ $t('current') + ' ' + $t('stock') }}៖ <b class="text-indigo">{{
 							formatNum(item.quantity)
 						}}</b>
 					</div>
-					<v-text-field
-						prepend-inner-icon="mdi-weight"
-						type="number"
-						:label=" $t('weight')+ ' ' +$t( 'transferOut')"
-						:rules="[
-						(v: number) => v > 0 || $t('needBiggerThan') + ' 0',
-						(v: number) => v <= item.quantity || $t('cannotBiggerThan') + ` ${item.quantity}`
-					]"
-						reverse
-						@focusin="$event.target.select()"
-						hide-spin-buttons
-						v-model="submitData.quantity"
-					></v-text-field>
-					<v-textarea
-						rows="2"
-						hide-details
-						:label="$t('description')"
-						v-model="submitData.note"
-					></v-textarea>
+					<div>
+						<v-text-field
+							prepend-inner-icon="mdi-weight"
+							type="number"
+							:label=" $t('weight')+ ' ' +$t( 'transferOut')"
+							:rules="[
+								(v: number) => v > 0 || $t('needBiggerThan') + ' 0',
+								(v: number) => v <= item.quantity || $t('cannotBiggerThan') + ` ${item.quantity}`
+							]"
+							reverse
+							@focusin="$event.target.select()"
+							hide-spin-buttons
+							v-model="submitData.quantity"
+						></v-text-field>
+					</div>
+					<div>
+						<v-textarea
+							rows="2"
+							hide-details
+							:label="$t('note')"
+							v-model="submitData.note"
+						></v-textarea>
+					</div>
 				</div>
 			</div>
 		</v-form>
@@ -139,7 +146,7 @@ const onSubmit = async () => {
 				@click="onSubmit"
 				variant="elevated"
 				elevation="5"
-				:disabled="!form || !submitData.toUserId || loading"
+				:disabled="!form || selectedHolder.length == 0 || loading"
 				:text="$t('submit')"
 				:loading="loading"
 				type="submit"
