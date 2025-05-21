@@ -91,23 +91,34 @@ const deactivate = () => {
 					<template #append>
 						<v-avatar
 							v-if="item.avatarUrl"
-							class="ml-2"
 							:image="useImageUrl(item.avatarUrl, 200,200)"
+							class="ml-2"
 						/>
 					</template>
 				</v-chip>
 			</template>
 		</v-breadcrumbs>
 		<v-spacer/>
-		<v-btn
-			v-if="selectedAccount"
-			variant="tonal"
-			color="error"
-			class="font-weight-bold"
-			:text="$t('removeHolder')"
-			append-icon="mdi-close-octagon"
-			@click="deactivate"
-		/>
+		<template v-if="selectedAccount">
+			<v-btn
+				v-if="selectedAccount.isActive"
+				variant="tonal"
+				color="error"
+				class="font-weight-bold"
+				:text="$t('removeHolder')"
+				append-icon="mdi-close-octagon"
+				@click="deactivate"
+			/>
+			<v-btn
+				v-else
+				variant="tonal"
+				color="success"
+				class="font-weight-bold"
+				:text="$t('activeHolder')"
+				append-icon="mdi-close-octagon"
+				@click="deactivate"
+			/>
+		</template>
 	</div>
 	<v-divider></v-divider>
 	<NuxtPage/>

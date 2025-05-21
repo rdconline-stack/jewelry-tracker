@@ -4,6 +4,7 @@
 >
 import UtilAskToDelete from '~/components/Util/AskToDelete.vue'
 import {EntryFormAddMaterialNote} from "#components";
+import type {Header} from "~/types/type";
 
 const dialog = ref(false);
 const color = inject<any>('colors');
@@ -33,6 +34,25 @@ const onDialog = (isRemaining: boolean) => {
 	}
 	dialog.value = true;
 };
+const headers: readonly Header[] = [
+	{
+		title: $t('index'),
+		key: 'index',
+		width: 20,
+		sortable: false,
+	},
+	{
+		title: $t('status'),
+		key: 'isRemaining',
+		sortable: true,
+		width: 135,
+		align: 'center',
+	},
+	{
+		title: $t('material'),
+		key: 'categoryId',
+	}
+]
 const res = defineModel<any>('res', {
 	default: null
 })
@@ -118,7 +138,6 @@ const onCancel = async () => {
 		</div>
 		<!--<editor-fold desc="No data!">-->
 		<template v-else-if="status=='success'">
-			
 			<div>
 				<UtilEmpty
 					v-if="items && items.length === 0"
@@ -130,92 +149,121 @@ const onCancel = async () => {
 			<template
 				v-if="items && items.length > 0"
 			>
-				<v-list-item v-for="(item, i) in items">
-					<div class="d-flex flex-row justify-space-between align-center border-b ga-1 ">
-						<v-sheet
-							width="30"
-						>{{ i + 1 }}-
-						</v-sheet>
-						<div class="d-flex flex-column text-caption align-start">
-							<v-badge
-								v-model="item.isRemainingAudit"
-								inline
-								content=""
+				<v-data-table-virtual
+					:headers
+					:items
+					class="text-body-2"
+				>
+					<template #item.index="{index}">
+						<b>{{ index + 1 }}.</b>
+					</template>
+					<template #item.isRemaining="{value, item}">
+						<v-card
+							class="d-flex flex-column text-caption align-center py-2 ga-1"
+							variant="flat"
+							:rounded="false"
+							:color="value ? 'purple': 'indigo'"
+						>
+							<v-icon :icon="value ? 'mdi-arrow-bottom-left-thin-circle-outline' : 'mdi-arrow-top-right-thin-circle-outline'"/>
+							<div>{{ value ? 'ទទួលពីជាង' : 'ផ្តល់ឲ្យជាង' }}</div>
+						</v-card>
+					</template>
+					<template #item.categoryId="{value,item}">
+						<div class="d-flex flex-column">
+							<LogicMaterialCategory
+								:id="value"
+								#="{material}"
 							>
-								<template #badge>
-									<div>
-										<span class="mr-1">{{ $t('debris') }}</span>
-										<v-icon icon="mdi-recycle"/>
-									</div>
-								</template>
-								
-								<v-chip
-									:color="item.isRemaining ? color?.remainMaterial : color?.addMaterial"
-									:prepend-icon="item.isRemaining ? 'mdi-arrow-down':'mdi-arrow-up'"
-									:text="item.isRemaining ? $t('return')  : $t('give')"
-									class="font-weight-bold"
-									size="small"
-									variant="tonal"
-								/>
-							</v-badge>
-							<div class="pa-2">
-								<LogicMaterialCategory
-									:id=" item.categoryId"
-									#default="{title}"
-								>
-									{{ title }}
-								</LogicMaterialCategory>
-							</div>
+								<div class="text-caption font-weight-bold">{{ material?.title }}</div>
+							</LogicMaterialCategory>
 						</div>
-						<v-spacer/>
-						<v-sheet
-							width="150"
-							class=""
-						>
-							<UtilDateView
-								:date="item.updatedAt"
-								class="text-caption"
-								format="DD/MM/YYYY hh:mm A"
-								:show-day="true"
-							/>
-						</v-sheet>
-						<v-sheet width="80">
-							<UtilMaterialView
-								:code="item.materialCode"
-								:level="item.netLevel"
-							/>
-						</v-sheet>
-						<div>
-							<UtilImage
-								:cover="true"
-								:src="item.photoUrls"
-								:dialog="true"
-								:height="70"
-								:width="70"
-							/>
-						</div>
-						<v-sheet
-							width="80"
-							class="text-subtitle-1 text-end mr-2"
-						>
-							
-							{{ item.weight }}
-						</v-sheet>
-						<UtilNoteView
-							
-							:note="item.note || ''"
-							:width="120"
-						/>
-						<v-sheet width="50">
-							<v-btn
-								:icon="iconCancel"
-								variant="text"
-								@click="selectToCancel(item)"
-							></v-btn>
-						</v-sheet>
-					</div>
-				
-				</v-list-item>
+					
+					</template>
+				</v-data-table-virtual>
+				<!--				<v-list-item v-for="(item, i) in items">-->
+				<!--					<div class="d-flex flex-row justify-space-between align-center border-b ga-1 ">-->
+				<!--						<v-sheet-->
+				<!--							width="30"-->
+				<!--						>{{ i + 1 }}- -->
+				<!--						</v-sheet>-->
+				<!--						<div class="d-flex flex-column text-caption align-start">-->
+				<!--							<v-badge-->
+				<!--								v-model="item.isRemainingAudit"-->
+				<!--								inline-->
+				<!--								content=""-->
+				<!--							>-->
+				<!--								<template #badge>-->
+				<!--									<div>-->
+				<!--										<span class="mr-1">{{ $t('debris') }}</span>-->
+				<!--										<v-icon icon="mdi-recycle"/>-->
+				<!--									</div>-->
+				<!--								</template>-->
+				<!--								-->
+				<!--								<v-chip-->
+				<!--									:color="item.isRemaining ? color?.remainMaterial : color?.addMaterial"-->
+				<!--									:prepend-icon="item.isRemaining ? 'mdi-arrow-down':'mdi-arrow-up'"-->
+				<!--									:text="item.isRemaining ? $t('return')  : $t('give')"-->
+				<!--									class="font-weight-bold"-->
+				<!--									size="small"-->
+				<!--									variant="tonal"-->
+				<!--								/>-->
+				<!--							</v-badge>-->
+				<!--							<div class="pa-2">-->
+				<!--								<LogicMaterialCategory-->
+				<!--									:id="item.categoryId"-->
+				<!--									#default="{title}"-->
+				<!--								>-->
+				<!--									{{ title }}-->
+				<!--								</LogicMaterialCategory>-->
+				<!--							</div>-->
+				<!--						</div>-->
+				<!--						<v-spacer/>-->
+				<!--						<v-sheet-->
+				<!--							class=""-->
+				<!--						>-->
+				<!--							<UtilUserCreatedByProfile-->
+				<!--								:item="item.updatedByProfile"-->
+				<!--								:date="item.updatedAt"-->
+				<!--								:show-time-ago="true"-->
+				<!--							/>-->
+				<!--						</v-sheet>-->
+				<!--						<v-sheet width="80">-->
+				<!--							<UtilMaterialView-->
+				<!--								:code="item.materialCode"-->
+				<!--								:level="item.netLevel"-->
+				<!--							/>-->
+				<!--						</v-sheet>-->
+				<!--						<div>-->
+				<!--							<UtilImage-->
+				<!--								:cover="true"-->
+				<!--								:src="item.photoUrls"-->
+				<!--								:dialog="true"-->
+				<!--								:height="70"-->
+				<!--								:width="70"-->
+				<!--							/>-->
+				<!--						</div>-->
+				<!--						<v-sheet-->
+				<!--							width="80"-->
+				<!--							class="text-subtitle-1 text-end mr-2"-->
+				<!--						>-->
+				<!--							-->
+				<!--							{{ item.weight }}-->
+				<!--						</v-sheet>-->
+				<!--						<UtilNoteView-->
+				<!--							-->
+				<!--							:note="item.note || ''"-->
+				<!--							:width="120"-->
+				<!--						/>-->
+				<!--						<v-sheet width="50">-->
+				<!--							<v-btn-->
+				<!--								:icon="iconCancel"-->
+				<!--								variant="text"-->
+				<!--								@click="selectToCancel(item)"-->
+				<!--							></v-btn>-->
+				<!--						</v-sheet>-->
+				<!--					</div>-->
+				<!--				-->
+				<!--				</v-list-item>-->
 			</template>
 		</template>
 	</v-list>

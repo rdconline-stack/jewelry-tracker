@@ -12,7 +12,9 @@ const loading = ref(false)
 const onRemoveHolder = async () => {
 	loading.value = true
 	const res = await useMaterial().upsertHolder({
-		...prop.account, isActive: false
+		...prop.account,
+		userId: prop.account.userId,
+		isActive: false
 	});
 	if (res) {
 		emit('close', res)
@@ -29,6 +31,7 @@ const onRemoveHolder = async () => {
 		@close="emit('close')"
 	>
 		<div class="pa-2 d-flex align-center ga-3 mx-6">
+			<div>{{ account }}</div>
 			<span>ដកកាន់ស្តុកសម្រាប់លោហះធាតុ</span>
 			<v-chip
 				size="large"

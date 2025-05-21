@@ -397,7 +397,7 @@ const onReset = () => {
 	fetchServerItems();
 }
 onMounted(() => {
-	useStone().listStock()
+	useStone().listStock();
 })
 </script>
 

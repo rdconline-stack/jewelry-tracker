@@ -43,6 +43,7 @@ const selectedItem = defineModel('stockCut', {
 			lines="two"
 			return-object
 			v-model:selected="selectedItem"
+			v-if="materials && materials.length>0"
 		>
 			<template v-for="item in materials">
 				<v-list-item
@@ -66,7 +67,7 @@ const selectedItem = defineModel('stockCut', {
 					</template>
 					<template #append>
 						<div class="d-flex flex-column justify-center">
-							<div class="fill-height justify-center d-flex align-center ">
+							<div class="fill-height justify-center text-body-2 d-flex align-center ">
 								{{ formatNum(item.quantity) }}
 							</div>
 						</div>
@@ -74,6 +75,13 @@ const selectedItem = defineModel('stockCut', {
 				</v-list-item>
 			</template>
 		</v-list>
+		<v-sheet v-else>
+			<UtilEmpty
+				:opacity="60"
+				color="warning"
+				text="មិនមានស្តុក"
+			/>
+		</v-sheet>
 	</div>
 
 </template>

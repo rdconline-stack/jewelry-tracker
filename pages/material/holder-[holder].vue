@@ -75,7 +75,7 @@ const getMaterialInventory = async () => {
 	loading.value = true
 	const data = await useMaterial().listInventoryMaterial(true, {userId: id});
 	if (data) {
-		items.value = data.value;
+		items.value = data;
 	}
 	loading.value = false;
 }

@@ -13,9 +13,7 @@ interface Prop {
 const loading = defineModel('loading', {
 	default: false
 });
-const prop = withDefaults(defineProps<Prop>(), {
-	excludeIds: []
-});
+const prop = withDefaults(defineProps<Prop>(), {});
 const emit = defineEmits(['selected', 'clear']);
 const users = await useUser().list();
 const selectedUser = ref<any>(null);
@@ -87,7 +85,7 @@ const onPickStaff = () => {
 		if (selectedUser.value.nickname) {
 			viewUser.value += `(${selectedUser.value.nickname})`;
 		}
-		emit('selected', selectedUser.value.id)
+		emit('selected', selectedUser.value)
 	}
 	if (prop.variant === 'multi' && selectedUsers.value) {
 		selectedUsers.value?.forEach((item) => {
