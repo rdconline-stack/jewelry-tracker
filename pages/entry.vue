@@ -5,46 +5,33 @@
 
 const categoryIdFilter = ref(null)
 const toggleSlide = ref(0);
-
 const menus = [
 	{
 		title: $t('entry'),
-		value: 'entry-list',
 		icon: 'mdi-note-multiple-outline',
 		color: 'success',
+		path: '/entry/list'
 	},
 	{
 		title: $t('entryDetail'),
-		value: 'entry-detail',
 		icon: 'mdi-inbox-full',
 		color: 'amber-darken-4',
+		path: '/entry/detail'
 	}
 ];
-const routeLink = ref<'entry-list' | 'entry-detail'>(useRoute().name)
 
-const filterCategory = (event: any, categories: any) => {
-	if (event > 0) {
-		categoryIdFilter.value = (categories || [])[event - 1].id;
-		useRouter().push({
-			query: {
-				categoryId: categoryIdFilter.value
-			}
-		})
+const filterCategory = (index: any, categories: any) => {
+	if (index > 0) {
+		categoryIdFilter.value = (categories || [])[index - 1].id;
 	} else {
-		categoryIdFilter.value = null;
-		useRouter().push({
-			query: {
-				categoryId: categoryIdFilter.value
-			}
-		})
 	}
+	useRouter().push({
+		query: {
+			categoryId: null
+		}
+	})
 }
 
-const updateRoute = (event: any) => {
-	navigateTo({
-		name: `${event}`
-	});
-}
 
 useAsyncData('staffs', () => useStaff().list());
 onMounted(() => {
@@ -55,13 +42,6 @@ onMounted(() => {
 	useStone().list();
 	useStone().listSizeChart();
 })
-const route = useRoute()
-watch(
-	() => route.name,
-	name => {
-		routeLink.value = name;
-	}
-)
 </script>
 
 <template>
@@ -76,16 +56,11 @@ watch(
 			<v-btn-toggle
 				border
 				mandatory
-				hide-details
-				color="success"
-				v-model="routeLink"
-				@update:model-value="updateRoute"
 			>
 				<v-btn
-					v-for="(m, i) in menus"
+					v-for="m in menus"
 					:append-icon="m.icon"
-					:key="`m${i}`"
-					:value="m.value"
+					:to="m.path"
 					:text="m.title"
 					:color="m.color"
 				/>

@@ -28,18 +28,39 @@ const emit = defineEmits<{
 				<div class="py-1 pl-2">{{ item.code }}</div>
 				<v-spacer/>
 				<v-chip
+					v-if="item.grade"
 					size="small"
 					class="font-weight-bold"
 				>{{ item.grade }}
 				</v-chip>
 			</div>
-			<UtilImage
-				:border="false"
-				:src="item.avatarUrl"
-				width="270"
-				height="170"
-			/>
-			<div class="d-flex flex-row justify-space-between align-center pr-1 py-1 ga-1">
+			<v-sheet height="220">
+				<v-img
+					cover
+					:src="useImageUrl(item.avatarUrl, 300, 220)"
+					:lazy-src="useImageUrl(item.avatarUrl, 300, 220)"
+				>
+					<template v-slot:placeholder>
+						<div class="d-flex align-center justify-center fill-height">
+							<v-progress-circular
+								color="grey-lighten-4"
+								indeterminate
+							></v-progress-circular>
+						</div>
+					</template>
+				</v-img>
+			</v-sheet>
+			<!--			<UtilImage-->
+			<!--				:cover="false"-->
+			<!--				:border="false"-->
+			<!--				:src="item.avatarUrl"-->
+			<!--				width="270"-->
+			<!--				height="170"-->
+			<!--			/>-->
+			<div
+				class="d-flex flex-row justify-space-between align-center pr-1 py-1 ga-1"
+				v-if="item.castEntryNumber"
+			>
 				<div class="py-1 pl-2">{{ item.castEntryNumber }}</div>
 				<v-chip
 					size="small"

@@ -48,6 +48,7 @@ onMounted(() => {
 			density="comfortable"
 			hide-details
 			v-model="filter.isManufacturing"
+			@update:model-value="onFilter"
 		>
 			<template #label>
 				<b>{{ $t('jw') + $t('manufacturing') }}</b>

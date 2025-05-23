@@ -75,7 +75,10 @@ const selectedItem = defineModel('stockCut', {
 				</v-list-item>
 			</template>
 		</v-list>
-		<v-sheet v-else>
+		<v-sheet
+			height="500"
+			v-else
+		>
 			<UtilEmpty
 				:opacity="60"
 				color="warning"

@@ -172,6 +172,21 @@ const actions: Action[] = [
 		}
 	},
 	{
+		title: $t('detail') + ('entry'),
+		icon: 'mdi-navigation',
+		enableState: 'id',
+		color: 'warning',
+		onChange(item: any) {
+			navigateTo({
+				
+				name: 'entry-detail-id',
+				params: {
+					id: item.id
+				}
+			})
+		}
+	},
+	{
 		title: `${$t('add')} | ${$t('return')} ${$t('weight')}`,
 		icon: 'mdi-swap-vertical-circle',
 		disableState: 'isStatement',
@@ -344,19 +359,20 @@ const onFilter = (event: any) => {
 	fetchServerItems();
 }
 
-const routeState = useState('routeEntryState')
 const cellClass = (cell: any) => {
-	return cell.column.key === 'status' ? {class: `bg-${statusMap.value[cell.item.status].color}-lighten-1`} : ''
+	// console.log(cell.item.status)
+	// return {
+	// 	class: `bg-${statusMap.value[cell.item.status].color}-lighten-5`
+	// }
 };
 const routeByEntryId = (entryNumber: string) => {
 	useRouter().push({
-		name: 'entry-detail',
+		path: '/entry/detail',
 		query: {
 			entryNumber: entryNumber,
 			onlyMe: 'false'
 		}
 	})
-	routeState.value = 'detail'
 }
 const deepFilter = () => {
 	dialogComponent.value = EntryFilterDeep;
@@ -419,7 +435,6 @@ onMounted(() => {
 		:cell-props="cellClass"
 	>
 		<template #top>
-			
 			<div class="d-flex flex-row align-center justify-space-between pr-2">
 				<EntryFilterEntry
 					v-model:filter="filter"
@@ -693,14 +708,15 @@ onMounted(() => {
 			/>
 		</template>
 		<template #footer.prepend>
-			<div><b class="text-warning">*{{ $t('note') }}:</b> {{ $t('closableNote') }}</div>
-			<v-spacer></v-spacer>
-			<div>{{ $t('entryDetail') }}: <b>{{ serverSummary.totalInEntry }}</b></div>
-			<div class="px-2">|</div>
-			<div>{{ $t('outEntry') }}: <b>{{ serverSummary.totalOutEntry }}</b></div>
-			<div class="px-2">=></div>
-			<div>{{ $t('total') }}: <b>{{ serverSummary.totalCount }}</b></div>
-			<!--			<div class="px-2 text-error">(មិនរាប់គ្រឿងជួសជុល)</div>-->
+			<div>{{ serverSummary }}</div>
+			<!--			<div><b class="text-warning">*{{ $t('note') }}:</b> {{ $t('closableNote') }}</div>-->
+			<!--			<v-spacer></v-spacer>-->
+			<!--			<div>{{ $t('entryDetail') }}: <b>{{ serverSummary.totalInEntry }}</b></div>-->
+			<!--			<div class="px-2">|</div>-->
+			<!--			<div>{{ $t('outEntry') }}: <b>{{ serverSummary.totalOutEntry }}</b></div>-->
+			<!--			<div class="px-2">=></div>-->
+			<!--			<div>{{ $t('total') }}: <b>{{ serverSummary.totalCount }}</b></div>-->
+			<!--			&lt;!&ndash;			<div class="px-2 text-error">(មិនរាប់គ្រឿងជួសជុល)</div>&ndash;&gt;-->
 			<v-spacer></v-spacer>
 		</template>
 	</v-data-table-server>

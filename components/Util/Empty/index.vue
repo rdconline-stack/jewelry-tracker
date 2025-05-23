@@ -46,7 +46,7 @@ withDefaults(defineProps<{
 		
 		<template v-slot:text>
 			<div
-				class="text-body-2 "
+				class="text-body-1 "
 				:class="`opacity-${opacity} text-${color}`"
 			>{{ text }}
 			</div>

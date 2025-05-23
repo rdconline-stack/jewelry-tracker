@@ -33,7 +33,7 @@ onMounted(async () => {
 			<template v-slot:append>
 				<client-only>
 					<v-btn
-						icon="mdi-home"
+						icon="mdi-dots-grid"
 						to="/"
 					></v-btn>
 					<LayoutRouterMenu position="toolbar"/>

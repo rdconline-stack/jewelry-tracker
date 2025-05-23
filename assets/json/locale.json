@@ -1,5 +1,10 @@
 {
   "en": {
+    "hasWeightSpare": "has weight spare",
+    "main": "main",
+    "page": "page",
+    "gettingStock": "getting stock",
+    "holder": "holder",
     "removeHolder": "remove holder",
     "waitingToAccept": "waiting to accept",
     "accepted": "accepted",
@@ -543,6 +548,11 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "hasWeightSpare": "មានទម្ងន់សល់ក្នុងកញ្ចប់",
+    "main": "ដើម",
+    "page": "ទំព័រ",
+    "gettingStock": "កំពុងទាញស្តុក",
+    "holder": "អ្នកកាន់ស្តុក",
     "removeHolder": "បញ្ឈប់កាន់ស្តុក",
     "waitingToAccept": "រង់ចាំទទួល",
     "accepted": "បានទទួល",

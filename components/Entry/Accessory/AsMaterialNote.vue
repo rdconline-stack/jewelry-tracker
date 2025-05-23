@@ -51,6 +51,35 @@ const headers: readonly Header[] = [
 	{
 		title: $t('material'),
 		key: 'categoryId',
+		sortable: false,
+		width: 150,
+	},
+	{
+		title: $t('weight'),
+		key: 'weight',
+		sortable: false,
+		width: 80,
+		align: 'end',
+	},
+	{
+		title: $t('holder') + '/' + $t('date'),
+		key: 'updatedByProfile',
+		sortable: false,
+		width: 200,
+		align: 'center',
+	},
+	{
+		title: $t('note'),
+		key: 'note',
+		sortable: false,
+		align: 'center',
+		width: 220,
+	},
+	{
+		key: 'cancel',
+		sortable: false,
+		align: 'end',
+		width: 35
 	}
 ]
 const res = defineModel<any>('res', {
@@ -104,7 +133,7 @@ const onCancel = async () => {
 				<v-btn
 					:color="color?.addMaterial"
 					:text="$t('add')"
-					append-icon="mdi-arrow-right-box"
+					append-icon="mdi-arrow-top-right-thin-circle-outline"
 					block
 					size="large"
 					variant="tonal"
@@ -115,7 +144,7 @@ const onCancel = async () => {
 				<v-btn
 					:color="color?.remainMaterial"
 					:text="$t('return')"
-					append-icon="mdi-arrow-left-box"
+					append-icon="mdi-arrow-bottom-left-thin-circle-outline"
 					block
 					size="large"
 					variant="tonal"
@@ -126,182 +155,148 @@ const onCancel = async () => {
 	</v-list-item>
 	<v-divider></v-divider>
 	<!--	list-->
-	<v-list
-		class="pa-0 ma-0 overflow-y-auto"
-		height="500"
+	<!--<editor-fold desc="No data!">-->
+	<!--</editor-fold>-->
+	<v-data-table-virtual
+		height="590"
+		fixed-header
+		hover
+		:headers
+		:items="items || []"
+		:loading="status=='pending'"
+		class="text-body-2"
 	>
-		<div
-			v-if="status=='pending'"
-			class="text-center"
-		>
+		<template #loading>
 			<UtilLoading/>
-		</div>
-		<!--<editor-fold desc="No data!">-->
-		<template v-else-if="status=='success'">
-			<div>
-				<UtilEmpty
-					v-if="items && items.length === 0"
-					:size="100"
-					:title="$t('noData')"
+		</template>
+		<template #no-data>
+			<UtilEmpty
+				color="warning"
+				:opacity="80"
+				:text="$t('noData')"
+			/>
+		
+		</template>
+		<template #item.index="{index}">
+			<b>{{ index + 1 }}.</b>
+		</template>
+		<template #item.isRemaining="{value}">
+			<v-card
+				class="d-flex fill-height flex-column justify-center text-caption align-center py-2 ga-1"
+				variant="flat"
+				:rounded="false"
+				:color="value ? 'purple': 'indigo'"
+			>
+				<v-icon :icon="value ? 'mdi-arrow-bottom-left-thin-circle-outline' : 'mdi-arrow-top-right-thin-circle-outline'"/>
+				<div>{{ value ? 'ទទួលពីជាង' : 'ផ្តល់ឲ្យជាង' }}</div>
+			</v-card>
+		</template>
+		<template #item.categoryId="{value,item}">
+			<div class="d-flex flex-column align-start">
+				<LogicMaterialCategory
+					v-if="value"
+					:id="value"
+					#="{material}"
+				>
+					<v-badge
+						offset-x="-7"
+						color="transparent"
+						:model-value="item.isRemainingAudit"
+					>
+						<div class="text-caption font-weight-bold">{{ material?.title }}</div>
+						
+						<template #badge>
+							<v-chip
+								v-if="item.isRemainingAudit"
+								size="small"
+								color="blue-grey"
+								variant="flat"
+								text="កម្ទេច"
+								append-icon="mdi-recycle-variant"
+							/>
+						</template>
+					</v-badge>
+				</LogicMaterialCategory>
+				<UtilMaterialView
+					size="small"
+					:code="item.materialCode"
+					:level="item.netLevel"
 				/>
 			</div>
-			<!--</editor-fold>-->
-			<template
-				v-if="items && items.length > 0"
-			>
-				<v-data-table-virtual
-					:headers
-					:items
-					class="text-body-2"
-				>
-					<template #item.index="{index}">
-						<b>{{ index + 1 }}.</b>
-					</template>
-					<template #item.isRemaining="{value, item}">
-						<v-card
-							class="d-flex flex-column text-caption align-center py-2 ga-1"
-							variant="flat"
-							:rounded="false"
-							:color="value ? 'purple': 'indigo'"
-						>
-							<v-icon :icon="value ? 'mdi-arrow-bottom-left-thin-circle-outline' : 'mdi-arrow-top-right-thin-circle-outline'"/>
-							<div>{{ value ? 'ទទួលពីជាង' : 'ផ្តល់ឲ្យជាង' }}</div>
-						</v-card>
-					</template>
-					<template #item.categoryId="{value,item}">
-						<div class="d-flex flex-column">
-							<LogicMaterialCategory
-								:id="value"
-								#="{material}"
-							>
-								<div class="text-caption font-weight-bold">{{ material?.title }}</div>
-							</LogicMaterialCategory>
-						</div>
-					
-					</template>
-				</v-data-table-virtual>
-				<!--				<v-list-item v-for="(item, i) in items">-->
-				<!--					<div class="d-flex flex-row justify-space-between align-center border-b ga-1 ">-->
-				<!--						<v-sheet-->
-				<!--							width="30"-->
-				<!--						>{{ i + 1 }}- -->
-				<!--						</v-sheet>-->
-				<!--						<div class="d-flex flex-column text-caption align-start">-->
-				<!--							<v-badge-->
-				<!--								v-model="item.isRemainingAudit"-->
-				<!--								inline-->
-				<!--								content=""-->
-				<!--							>-->
-				<!--								<template #badge>-->
-				<!--									<div>-->
-				<!--										<span class="mr-1">{{ $t('debris') }}</span>-->
-				<!--										<v-icon icon="mdi-recycle"/>-->
-				<!--									</div>-->
-				<!--								</template>-->
-				<!--								-->
-				<!--								<v-chip-->
-				<!--									:color="item.isRemaining ? color?.remainMaterial : color?.addMaterial"-->
-				<!--									:prepend-icon="item.isRemaining ? 'mdi-arrow-down':'mdi-arrow-up'"-->
-				<!--									:text="item.isRemaining ? $t('return')  : $t('give')"-->
-				<!--									class="font-weight-bold"-->
-				<!--									size="small"-->
-				<!--									variant="tonal"-->
-				<!--								/>-->
-				<!--							</v-badge>-->
-				<!--							<div class="pa-2">-->
-				<!--								<LogicMaterialCategory-->
-				<!--									:id="item.categoryId"-->
-				<!--									#default="{title}"-->
-				<!--								>-->
-				<!--									{{ title }}-->
-				<!--								</LogicMaterialCategory>-->
-				<!--							</div>-->
-				<!--						</div>-->
-				<!--						<v-spacer/>-->
-				<!--						<v-sheet-->
-				<!--							class=""-->
-				<!--						>-->
-				<!--							<UtilUserCreatedByProfile-->
-				<!--								:item="item.updatedByProfile"-->
-				<!--								:date="item.updatedAt"-->
-				<!--								:show-time-ago="true"-->
-				<!--							/>-->
-				<!--						</v-sheet>-->
-				<!--						<v-sheet width="80">-->
-				<!--							<UtilMaterialView-->
-				<!--								:code="item.materialCode"-->
-				<!--								:level="item.netLevel"-->
-				<!--							/>-->
-				<!--						</v-sheet>-->
-				<!--						<div>-->
-				<!--							<UtilImage-->
-				<!--								:cover="true"-->
-				<!--								:src="item.photoUrls"-->
-				<!--								:dialog="true"-->
-				<!--								:height="70"-->
-				<!--								:width="70"-->
-				<!--							/>-->
-				<!--						</div>-->
-				<!--						<v-sheet-->
-				<!--							width="80"-->
-				<!--							class="text-subtitle-1 text-end mr-2"-->
-				<!--						>-->
-				<!--							-->
-				<!--							{{ item.weight }}-->
-				<!--						</v-sheet>-->
-				<!--						<UtilNoteView-->
-				<!--							-->
-				<!--							:note="item.note || ''"-->
-				<!--							:width="120"-->
-				<!--						/>-->
-				<!--						<v-sheet width="50">-->
-				<!--							<v-btn-->
-				<!--								:icon="iconCancel"-->
-				<!--								variant="text"-->
-				<!--								@click="selectToCancel(item)"-->
-				<!--							></v-btn>-->
-				<!--						</v-sheet>-->
-				<!--					</div>-->
-				<!--				-->
-				<!--				</v-list-item>-->
-			</template>
+		
 		</template>
-	</v-list>
-	<v-divider/>
-	<div
-		v-if="items"
-		class="d-flex flex-row align-center font-weight-bold text-body-2 pa-1 ga-1"
-	>
-		<div>{{ $t('total') }}:</div>
-		<v-spacer/>
-		<div class="d-flex d-flex flex-row align-center pa-2 border-dashed border rounded">
-			<v-icon icon="mdi-arrow-top-right-thin"/>
-			<span> {{ $t('give') }}:</span>
-			<v-chip
-				variant="text"
-				class="font-weight-bold text-body-1 text-indigo"
-			>{{ sumArray(items.filter(item => !item.isRemaining), 'weight') }}
-			</v-chip>
-		</div>
-		<div class="d-flex d-flex flex-row align-center pa-2 border-dashed border rounded">
-			<v-icon icon="mdi-arrow-bottom-left-thin"/>
-			<span> {{ $t('return') }}:</span>
-			<v-chip
-				variant="text"
-				class="font-weight-bold text-body-1 text-error"
-			>{{ sumArray(items.filter(item => item.isRemaining), 'weight') }}
-			</v-chip>
-			<v-chip
-				variant="flat"
+		<template #item.updatedByProfile="{item,value}">
+			<div class="d-flex justify-center">
+				<UtilUserCreatedByProfile
+					:item="value"
+					:date="item.updatedAt"
+					:show-time-ago="true"
+				/>
+			</div>
+		</template>
+		<template #item.weight="{value}">
+			<div>{{ formatNum(value) }}</div>
+		</template>
+		<template #item.note="{item}">
+			<div class="d-flex flex-row ga-1 justify-center">
+				<UtilImage
+					width="80"
+					:cover="false"
+					:dialog="true"
+					:src="item.photoUrls"
+				/>
+				<UtilNoteView
+					:height="64"
+					:note="item.note || ''"
+				/>
+			</div>
+		</template>
+		<template #item.cancel="{item}">
+			<v-btn
+				text="cancel"
 				size="small"
-				color="orange"
-				prepend-icon="mdi-recycle-variant"
-			> {{ $t('mix') + $t('debris') }}:<b>{{
-					sumArray(items.filter(item => item.isRemainingAudit), 'weight')
-				}}</b>
-			</v-chip>
-		</div>
-	</div>
+				rounded
+				variant="tonal"
+				@click="selectToCancel(item)"
+			></v-btn>
+		</template>
+		<template #bottom>
+			<v-divider/>
+			<div
+				class="d-flex flex-row align-center font-weight-bold text-body-2 pa-1 ga-1 pl-5"
+			>
+				<div>{{ $t('total') }}:</div>
+				<v-spacer/>
+				<div class="d-flex d-flex flex-row align-center pa-2 border-dashed border rounded">
+					<v-icon icon="mdi-arrow-top-right-thin"/>
+					<span> {{ $t('give') }}:</span>
+					<v-chip
+						variant="text"
+						class="font-weight-bold text-body-1 text-indigo"
+					>{{ items ? sumArray(items.filter(item => !item.isRemaining), 'weight') : undefined }}
+					</v-chip>
+				</div>
+				<div class="d-flex d-flex flex-row align-center pa-2 border-dashed border rounded">
+					<v-icon icon="mdi-arrow-bottom-left-thin"/>
+					<span> {{ $t('return') }}:</span>
+					<v-chip
+						variant="text"
+						class="font-weight-bold text-body-1 text-error"
+					>{{ items ? sumArray(items.filter(item => item.isRemaining), 'weight') : undefined }}
+					</v-chip>
+					<v-chip
+						variant="flat"
+						size="small"
+						color="orange-darken-4"
+						prepend-icon="mdi-recycle-variant"
+					> {{ $t('mix') + $t('debris') }}:<b>{{
+							items ? sumArray(items.filter(item => item.isRemainingAudit), 'weight') : undefined
+						}}</b>
+					</v-chip>
+				</div>
+			</div>
+		</template>
+	</v-data-table-virtual>
 	<v-dialog
 		v-model="dialog"
 		persistent
