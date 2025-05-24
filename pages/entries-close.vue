@@ -3,7 +3,6 @@
 	lang="ts"
 >
 import type {Header} from "~/types/type";
-import CreatedByProfile from "~/components/Util/User/CreatedByProfile.vue";
 import type {GroupsAction} from "~/types/action";
 import {EntryClearanceAskApproved, EntryClearanceAskDeleted, EntryClearanceDetail} from "#components";
 
@@ -29,14 +28,15 @@ const headers = ref<Header[]>([
 	{
 		title: $t('status'),
 		key: 'status',
-		sortable: false
+		sortable: false,
+		align: 'center',
 	},
 	{
-		title: $t('quantity'),
+		title: $t('quantity') + $t('entry'),
 		key: 'entryCount',
 		sortable: false,
 		align: 'center',
-		width: 30
+		width: 100,
 	},
 	{
 		title: $t('weight') + $t('change'),
@@ -75,18 +75,7 @@ const headers = ref<Header[]>([
 		sortable: false,
 		align: 'end',
 	},
-	{
-		title: $t('createdBy'),
-		key: 'createdByProfile',
-		align: 'center',
-		width: 120
-	},
-	{
-		title: $t('createdAt'),
-		key: 'createdAt',
-		sortable: false,
-		align: 'center'
-	},
+	
 	{
 		title: $t('note'),
 		sortable: false,
@@ -100,11 +89,16 @@ const headers = ref<Header[]>([
 		align: 'center'
 	},
 	{
+		title: $t('createdBy'),
+		key: 'createdByProfile',
+		align: 'start',
+	},
+	{
 		title: '',
 		key: 'action',
 		sortable: false,
 		align: 'end'
-	}
+	},
 ]);
 
 const statues = ref([
@@ -204,7 +198,15 @@ const closeDialog = (event: any) => {
 	}
 	dialog.value = false
 	
+};
+const cellRows = (cell: any) => {
+	return cell.item.status == 'deleted' ? {
+		class: 'bg-orange-lighten-5',
+	} : {
+		class: ''
+	}
 }
+const state = ref('created')
 onMounted(() => {
 	useEntryCategory().list()
 	refButton.value.click()
@@ -234,7 +236,6 @@ onMounted(() => {
 	>
 		<v-data-table-server
 			fixed-header
-			density="compact"
 			:headers
 			:height="$vuetify.display.height - 225"
 			:items
@@ -246,6 +247,7 @@ onMounted(() => {
 			v-model:items-per-page="itemsPerPage"
 			:loading
 			hover
+			:cell-props="cellRows"
 		>
 			<template #no-data>
 				<UtilEmpty/>
@@ -294,13 +296,30 @@ onMounted(() => {
 				</div>
 				<v-divider/>
 			</template>
-			<template #item.statementNumber="{value}">
-				<v-hover #default="{props, isHovering}">
-				<span
-					v-bind="props"
-					:class="{'text-decoration-underline font-weight-bold cursor-pointer': isHovering}"
-				>{{ value }}</span>
-				</v-hover>
+			<template #header.statementNumber>
+				{{ $t('entryNumber') + $t('debris') }} / <b>{{ $t('castNumber') }}</b>
+			</template>
+			<template #item.statementNumber="{value, item}">
+				<div class="d-flex flex-column align-start">
+					<v-hover #default="{props, isHovering}">
+						<strong
+							v-bind="props"
+							:class="{'text-decoration-underline font-weight-bold cursor-pointer': isHovering}"
+						>{{ value }}</strong>
+					</v-hover>
+					<template
+						v-if="item.castId"
+					>
+						<v-chip
+							color="indigo"
+							size="small"
+							variant="elevated"
+							elevation="5"
+						>{{ item.castRemark }}
+						</v-chip>
+						<div>{{ item.castEntryNumber }}</div>
+					</template>
+				</div>
 			</template>
 			<template #item.status="{value}">
 				<v-sheet
@@ -371,18 +390,30 @@ onMounted(() => {
 				<span v-if="value < 0">{{ $t('over') }}</span>
 				<span class="text-error">{{ formatNumber(Math.abs(value)) }}</span>
 			</template>
-			<template #item.createdByProfile="{value}">
-				<div class="d-flex flex-row justify-center">
-					<CreatedByProfile :item="value"/>
-				</div>
-			</template>
-			<template #item.createdAt="{value}">
-				<div class="d-flex flex-row justify-center">
-					<UtilDateView
-						:date="value"
-						format="DD/MM/YYYY hh:mm A"
+			<template #header.createdByProfile>
+				<v-sheet
+					width="180"
+					class="d-flex flex-row justify-center"
+				>
+					<UtilTableSwitchDateProfile
+						:adds="[{title: $t('accept'), key: 'approved', icon: 'mdi-check-decagram-outline'}]"
+						density="comfortable"
+						v-model:value="state"
 					/>
-				</div>
+				</v-sheet>
+			</template>
+			<template #item.createdByProfile="{item}">
+				<v-sheet
+					width="180"
+					class="d-flex flex-row align-center justify-center"
+				>
+					<UtilUserCreatedByProfile
+						v-if="item[state+ 'ByProfile']"
+						:item="item[state + 'ByProfile']"
+						:date="item[state+'At']"
+						:show-time-ago="true"
+					/>
+				</v-sheet>
 			</template>
 			<template #item.note="{value}">
 				<UtilNoteView
@@ -401,9 +432,7 @@ onMounted(() => {
 					:actions
 					:item
 					icon="mdi-dots-vertical-circle-outline"
-				>
-				
-				</UtilActionMenu>
+				/>
 			</template>
 			<template #footer.prepend>
 				<button

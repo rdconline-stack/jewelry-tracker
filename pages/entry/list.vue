@@ -18,8 +18,11 @@ import {
 	UtilTransactionNote
 } from "#components";
 
+const {query} = useRoute();
+
 
 const filter = ref<any>({
+	categoryId: null,
 	status: 'in_progress',
 	onlyMe: true,
 	isClosed: false,
@@ -118,13 +121,13 @@ const headers = ref<Header[]>(
 	
 	]
 );
+
 const itemsPerPage = ref(25);
 const serverPagination = ref<Pagination | any>({});
 const serverItems = ref<any[]>([]);
 const serverSummary = ref<any>({});
 const selectedItem = ref<any>();
 
-const statusMap = useState<any>('entryStatusMap');
 
 const dialogComponent = shallowRef();
 const dialog = ref(false);
@@ -397,6 +400,7 @@ const deepFilter = () => {
 const categoryMap = useState<any>('entryCategoryMap');
 const onReset = () => {
 	filter.value = {
+		categoryId: null,
 		onlyMe: filter.value.onlyMe,
 		status: null,
 		dateFilter: null,
@@ -708,7 +712,9 @@ onMounted(() => {
 			/>
 		</template>
 		<template #footer.prepend>
-			<div>{{ serverSummary }}</div>
+			<dev-only>
+				<div>{{ serverSummary }}</div>
+			</dev-only>
 			<!--			<div><b class="text-warning">*{{ $t('note') }}:</b> {{ $t('closableNote') }}</div>-->
 			<!--			<v-spacer></v-spacer>-->
 			<!--			<div>{{ $t('entryDetail') }}: <b>{{ serverSummary.totalInEntry }}</b></div>-->

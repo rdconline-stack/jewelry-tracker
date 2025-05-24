@@ -4,9 +4,7 @@
 >
 import {useDebounceFn} from "@vueuse/core";
 
-const {query} = useRoute();
-
-const route = useRoute();
+const queryComputed = computed(() => useRoute().query);
 const filter = defineModel<any>('filter', {
 	default: {
 		status: 'in_progress',
@@ -57,21 +55,22 @@ const throttleSearch = useDebounceFn(onSearch, 1500);
 
 
 watch(
-	() => route.query,
-	query => {
+	() => queryComputed.value,
+	() => {
 		filter.value = {
 			...filter.value,
-			...query,
+			...queryComputed.value,
 		};
-		
-		onSearch();
+		setTimeout(() => {
+			emit('search', filter.value);
+		}, 200)
 	}
 )
 
 onMounted(() => {
 	filter.value = {
 		...filter.value,
-		...query,
+		...queryComputed.value,
 	};
 	onSearch();
 })
