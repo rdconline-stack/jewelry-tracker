@@ -44,30 +44,45 @@ const headers = ref<Header[]>([
 		sortable: false
 	},
 	{
-		title: $t('weightSpare') + '🔑',
-		key: 'weightSpare',
-		align: 'center',
-		sortable: false
-	},
-	{
 		title: $t('weight') + $t('add') + '➕',
 		key: 'weightAdded',
-		align: 'center',
+		align: 'end',
 		sortable: false,
-		value: (item: any) => formatNumber(item.weightAddedStone + item.weightAddedMaterial)
+		value: (item: any) => '+ ' + formatNumber(item.weightAddedStone + item.weightAddedMaterial)
 	},
 	{
-		title: $t('weight') + $t('remain') + $t('jeweller') + '↙',
-		key: 'weightRemaining',
+		title: $t('weightToCommit'),
+		key: 'weightCommit',
 		align: 'center',
 		sortable: false,
-		value: (item: any) => formatNumber(item.weightRemainingStone + item.weightRemainingMaterial)
-	},
-	{
-		title: $t('weight') + $t('debris') + '♻',
-		key: 'weightRemainingMaterialAudit',
-		align: 'center',
-		sortable: false,
+		children: [
+			{
+				title: $t('jw') + $t('spare') + '🔑',
+				key: 'weightSpare',
+				align: 'end',
+				sortable: false
+			},
+			{
+				title: $t('mix') + $t('debris') + '♻',
+				key: 'weightRemainingMaterialAudit',
+				align: 'center',
+				sortable: false,
+			},
+			{
+				title: $t('weight') + $t('remain') + $t('jeweller') + '↙',
+				key: 'weightRemaining',
+				align: 'center',
+				sortable: false,
+				value: (item: any) => formatNumber(item.weightRemainingStone + item.weightRemainingMaterial)
+			},
+			{
+				title: $t('total'),
+				key: 'weightRemainingTotal',
+				align: 'end',
+				sortable: false,
+				value: (item: any) => formatNumber(item.weightSpare + item.weightRemainingStone + item.weightRemainingMaterial)
+			},
+		]
 	},
 	{
 		title: $t('weightLoss') + '⚠',
@@ -80,12 +95,6 @@ const headers = ref<Header[]>([
 		title: $t('note'),
 		sortable: false,
 		key: 'note',
-		align: 'center'
-	},
-	{
-		title: $t('photo'),
-		key: 'photoUrls',
-		sortable: false,
 		align: 'center'
 	},
 	{
@@ -103,14 +112,17 @@ const headers = ref<Header[]>([
 
 const statues = ref([
 	{
+		title: 'waitingToAccept',
 		icon: 'mdi-clock',
 		value: 'pending'
 	},
 	{
+		title: 'accepted',
 		icon: 'mdi-check-decagram',
 		value: 'approved'
 	},
 	{
+		title: 'deleted',
 		icon: 'mdi-delete-variant',
 		value: 'deleted'
 	}
@@ -179,7 +191,7 @@ const filter = ref({
 	status: null,
 	search: null,
 	startDate: null,
-	endDate: null
+	endDate: null,
 })
 
 const refButton = ref()
@@ -201,12 +213,35 @@ const closeDialog = (event: any) => {
 };
 const cellRows = (cell: any) => {
 	return cell.item.status == 'deleted' ? {
-		class: 'bg-orange-lighten-5',
+		class: 'bg-red-lighten-5',
 	} : {
 		class: ''
 	}
 }
 const state = ref('created')
+const switchDate = (status: string) => {
+	let profile: string = '';
+	let date: string = '';
+	if (state.value != 'created') {
+		profile = 'updated'
+		switch (status) {
+			case 'approved':
+				date = 'approved';
+				break;
+			case 'deleted':
+				date = 'deleted';
+				break;
+			default: {
+				profile = 'created';
+				date = 'created';
+			}
+		}
+	} else {
+		profile = 'created'
+		date = 'created'
+	}
+	return {profile, date};
+}
 onMounted(() => {
 	useEntryCategory().list()
 	refButton.value.click()
@@ -236,6 +271,7 @@ onMounted(() => {
 	>
 		<v-data-table-server
 			fixed-header
+			density="compact"
 			:headers
 			:height="$vuetify.display.height - 225"
 			:items
@@ -253,7 +289,7 @@ onMounted(() => {
 				<UtilEmpty/>
 			</template>
 			<template #loading>
-				<v-skeleton-loader type="table-row@3"/>
+				<UtilLoading/>
 			</template>
 			<template #top>
 				<div class="d-flex flex-row ga-2 align-center pb-2">
@@ -266,7 +302,7 @@ onMounted(() => {
 						>
 							<v-btn
 								v-for="status in statues"
-								:text="$t(status.value)"
+								:text="$t(status.title)"
 								:append-icon="status.icon"
 								:value="status.value"
 							>
@@ -385,18 +421,91 @@ onMounted(() => {
 			<template #header.weightLoss="{column}">
 				<span class="text-error">{{ column.title }}</span>
 			</template>
+			<template #header.weightCommit="{column}">
+				<div class=" font-weight-bold text-indigo border-e fill-height d-flex flex-row align-center justify-center border-s">
+					{{
+						column.title
+					}}
+					<v-icon
+						class="ml-2"
+						icon="mdi-check-outline"
+					/>
+				</div>
+			</template>
+			<template #header.weightSpare="{column}">
+				<div
+					v-tooltip:bottom="'ទម្ងន់សល់កញ្ចប់ដែរមិនផ្តល់ឲ្យជាង'"
+					class="fill-height border-s d-flex flex-row align-center justify-center pl-3"
+				>{{
+						column.title
+					}}
+				</div>
+			</template>
+			<template #item.weightSpare="{value}">
+				<div class="border-s fill-height d-flex flex-row align-center justify-end">{{ formatNum(value) }}</div>
+			</template>
+			<template #header.weightRemainingMaterialAudit="{column}">
+				<div
+					class="fill-height d-flex flex-row align-center justify-end pl-3 text-purple"
+				>{{
+						column.title
+					}}
+				</div>
+			</template>
+			<template #item.weightRemainingMaterialAudit="{value}">
+				<div class="fill-height d-flex flex-row align-center justify-end text-purple font-weight-bold">{{
+						formatNum(value)
+					}}
+				</div>
+			</template>
+			<template #header.weightRemaining="{column}">
+				<div
+					class="fill-height d-flex flex-row align-center justify-end "
+				>{{
+						column.title
+					}}
+				</div>
+			</template>
+			<template #item.weightRemaining="{value}">
+				<div class="fill-height d-flex flex-row align-center justify-end  ">{{
+						value
+					}}
+				</div>
+			</template>
+			<template #header.weightRemainingTotal="{column}">
+				<div
+					class="fill-height d-flex flex-row align-center justify-end pr-3 border-e text-indigo"
+				>{{
+						column.title
+					}}
+				</div>
+			</template>
+			<template #item.weightRemainingTotal="{value}">
+				<v-sheet
+					width="50"
+					class="fill-height bg-transparent d-flex border-e pr-3 flex-row align-center justify-end text-indigo font-weight-bold"
+				>{{
+						value
+					}}
+				</v-sheet>
+			</template>
+			
 			
 			<template #item.weightLoss="{value}">
 				<span v-if="value < 0">{{ $t('over') }}</span>
-				<span class="text-error">{{ formatNumber(Math.abs(value)) }}</span>
+				<span class="text-error font-weight-bold text-body-2">{{ formatNumber(Math.abs(value)) }}</span>
 			</template>
 			<template #header.createdByProfile>
 				<v-sheet
-					width="180"
+					width="220"
 					class="d-flex flex-row justify-center"
 				>
 					<UtilTableSwitchDateProfile
-						:adds="[{title: $t('accept'), key: 'approved', icon: 'mdi-check-decagram-outline'}]"
+						:adds="[{
+									title: $t('update'),
+									key: 'updated',
+									icon: 'mdi-history'
+						}]"
 						density="comfortable"
 						v-model:value="state"
 					/>
@@ -404,28 +513,32 @@ onMounted(() => {
 			</template>
 			<template #item.createdByProfile="{item}">
 				<v-sheet
-					width="180"
-					class="d-flex flex-row align-center justify-center"
+					width="220"
+					class="d-flex flex-column align-center justify-center"
 				>
 					<UtilUserCreatedByProfile
-						v-if="item[state+ 'ByProfile']"
-						:item="item[state + 'ByProfile']"
-						:date="item[state+'At']"
+						:width="220"
+						v-if="item[switchDate(item.status).profile+ 'ByProfile']"
+						:item="item[switchDate(item.status).profile + 'ByProfile']"
+						:date="item[switchDate(item.status).date+'At']"
 						:show-time-ago="true"
 					/>
 				</v-sheet>
+			
 			</template>
-			<template #item.note="{value}">
-				<UtilNoteView
-					:width="150"
-					:note="value || ''"
-				/>
-			</template>
-			<template #item.photoUrls="{value}">
-				<UtilPhotos
-					:width="90"
-					:src="value"
-				/>
+			<template #item.note="{value, item}">
+				<div class="d-flex flex-row align-center ga-1">
+					<UtilPhotos
+						:width="90"
+						:height="70"
+						:src="item.photoUrls"
+					/>
+					<UtilNoteView
+						:height="70"
+						:width="120"
+						:note="value || ''"
+					/>
+				</div>
 			</template>
 			<template #item.action="{item}">
 				<UtilActionMenu

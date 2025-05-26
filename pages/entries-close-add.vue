@@ -335,8 +335,21 @@ onMounted(() => {
 							/>
 						</LogicEntryCategory>
 					</template>
-					<template #item.entryNumber="{value}">
+					<template #item.entryNumber="{value, item}">
 						<b>{{ value }}</b>
+						<div class="d-flex flex-row align-center ga-1">
+							<v-chip
+								v-if="item.castRemark"
+								size="small"
+								variant="flat"
+								color="indigo"
+							>{{ item.castRemark }}
+							</v-chip>
+							<span
+								class="text-caption"
+								v-if="item.castEntryNumber"
+							>{{ item.castEntryNumber }}</span>
+						</div>
 					</template>
 					<template #header.weightInit="{column}">
 						<div class="d-flex flex-column align-center ga-1"><span>{{ column.title }}</span>
@@ -411,15 +424,18 @@ onMounted(() => {
 								border
 								mandatory
 								divided
+								color="indigo"
 								v-model="userState"
 							>
 								<v-btn
 									size="small"
 									value="created"
+									append-icon="$last"
 									:text="$t('create')"
 								/>
 								<v-btn
 									size="small"
+									append-icon="mdi-check-circle-outline"
 									value="updated"
 									:text="$t('closable')"
 								/>
@@ -432,6 +448,7 @@ onMounted(() => {
 							v-if="item[userState+'ByProfile']"
 							:item="item[userState+'ByProfile']"
 							:date="item[userState+'At']"
+							:show-time-ago="true"
 						/>
 					</template>
 					

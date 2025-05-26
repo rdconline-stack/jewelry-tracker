@@ -103,22 +103,19 @@ export const useMaterial = () => {
 
 
     const listInventoryMaterial = async (forceFetch: Boolean = true, params: any) => {
-        const materialInventories = useState<any[]>('materialInventories');
-        if (!materialInventories.value || forceFetch) {
-            const data = await useAuthFetch<any[]>('/api/inventory/material', {
+        const materialInventories = useState<any>('materialInventories');
+        if (forceFetch) {
+            materialInventories.value = await useAuthFetch<any[]>('/api/inventory/material', {
                 key: 'materialInventories',
                 params: params
             });
-            materialInventories.value = (data || []).map((m: any) => {
-                return m;
-            })
         }
         const materialInventoryMap = useState<any>('materialInventoryMap', () => {
             return {}
         });
-        materialInventories.value.forEach((h: any) => {
-            materialInventoryMap.value[h.id] = h;
-        });
+        // materialInventories.value.forEach((h: any) => {
+        //     materialInventoryMap.value[h.id] = h;
+        // });
         return materialInventories.value;
     }
     const inventoryMaterialMap = async () => {

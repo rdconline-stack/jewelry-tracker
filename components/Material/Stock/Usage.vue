@@ -9,16 +9,15 @@ const prop = withDefaults(defineProps<{
 });
 
 const {
-	data: materials,
+	data,
 	status
-} = await useLazyAsyncData('material_inventory', () => useMaterial().listInventoryMaterial(
+} = await useLazyAsyncData('material_inventory_only_me', () => useMaterial().listInventoryMaterial(
 		true,
 		{
 			onlyMe: prop.onlyMe,
 		}
 	)
 )
-
 const categoryMap = useState<any>('materialCategoryMap');
 const selectedItem = defineModel('stockCut', {
 	default: [],
@@ -43,9 +42,9 @@ const selectedItem = defineModel('stockCut', {
 			lines="two"
 			return-object
 			v-model:selected="selectedItem"
-			v-if="materials && materials.length>0"
+			v-if="data.records && data.records.length>0"
 		>
-			<template v-for="item in materials">
+			<template v-for="item in data.records">
 				<v-list-item
 					class="border-b ma-0"
 					:value="item"
@@ -62,7 +61,11 @@ const selectedItem = defineModel('stockCut', {
 									:level="item.netLevel"
 								/>
 							</div>
-							<div class="py-1 text-caption">{{ categoryMap[item.categoryId].title ?? '' }}</div>
+							<div
+								class="py-1 text-caption"
+								v-if="categoryMap"
+							>{{ categoryMap[item.categoryId]?.title || '' }}
+							</div>
 						</div>
 					</template>
 					<template #append>

@@ -1,5 +1,6 @@
 {
   "en": {
+    "weightToCommit": "weight to commit",
     "hasWeightSpare": "has weight spare",
     "main": "main",
     "page": "page",
@@ -548,6 +549,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "weightToCommit": "ទម្ងន់ត្រូវទូទាត់",
     "hasWeightSpare": "មានទម្ងន់សល់ក្នុងកញ្ចប់",
     "main": "ដើម",
     "page": "ទំព័រ",

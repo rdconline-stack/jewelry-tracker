@@ -20,11 +20,7 @@ const defaults = ref<stateType[]>([
 		key: 'created',
 		icon: 'mdi-arrow-right-bottom'
 	},
-	{
-		title: $t('update'),
-		key: 'updated',
-		icon: 'mdi-history'
-	}
+
 ]);
 const arrays = computed(() => defaults.value.concat(addOns.value));
 </script>

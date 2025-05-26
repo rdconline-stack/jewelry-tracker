@@ -126,6 +126,7 @@ const itemsPerPage = ref(25);
 const serverPagination = ref<Pagination | any>({});
 const serverItems = ref<any[]>([]);
 const serverSummary = ref<any>({});
+const counted = ref<any>();
 const selectedItem = ref<any>();
 
 
@@ -175,7 +176,7 @@ const actions: Action[] = [
 		}
 	},
 	{
-		title: $t('detail') + ('entry'),
+		title: $t('detail') + $t('entry'),
 		icon: 'mdi-navigation',
 		enableState: 'id',
 		color: 'warning',
@@ -326,7 +327,7 @@ const getTotalProgress = (finished: number, total: number) => {
 }
 const fetchServerItems = async () => {
 	loading.value = true;
-	const {records, pagination, summary} = await useEntry().list({...(filter.value || {})})
+	const {records, pagination, summary, counts} = await useEntry().list({...(filter.value || {})})
 	if (records) {
 		const categoryMap = await useEntryCategory().map();
 		serverItems.value = (records || []).map((rc: any) => {
@@ -340,6 +341,9 @@ const fetchServerItems = async () => {
 	}
 	if (summary) {
 		serverSummary.value = summary;
+	}
+	if (counts) {
+		counted.value = counts;
 	}
 	loading.value = false;
 }
@@ -712,17 +716,30 @@ onMounted(() => {
 			/>
 		</template>
 		<template #footer.prepend>
-			<dev-only>
-				<div>{{ serverSummary }}</div>
-			</dev-only>
-			<!--			<div><b class="text-warning">*{{ $t('note') }}:</b> {{ $t('closableNote') }}</div>-->
-			<!--			<v-spacer></v-spacer>-->
-			<!--			<div>{{ $t('entryDetail') }}: <b>{{ serverSummary.totalInEntry }}</b></div>-->
-			<!--			<div class="px-2">|</div>-->
-			<!--			<div>{{ $t('outEntry') }}: <b>{{ serverSummary.totalOutEntry }}</b></div>-->
-			<!--			<div class="px-2">=></div>-->
-			<!--			<div>{{ $t('total') }}: <b>{{ serverSummary.totalCount }}</b></div>-->
-			<!--			&lt;!&ndash;			<div class="px-2 text-error">(មិនរាប់គ្រឿងជួសជុល)</div>&ndash;&gt;-->
+			<div
+				class="d-flex flex-row align-center ga-1 pl-2"
+				v-if="counted"
+			>
+				<div
+					class="border-e"
+					v-for="count in counted"
+				>
+					<LogicEntryCategory
+						:id="count.categoryId"
+						#="{title}"
+					>
+						<span>{{ title }}:</span>
+						<v-chip
+							color="indigo"
+							size="small"
+							class="font-weight-bold mx-1"
+						>
+							{{ count.count }}
+						</v-chip>
+					
+					</LogicEntryCategory>
+				</div>
+			</div>
 			<v-spacer></v-spacer>
 		</template>
 	</v-data-table-server>
