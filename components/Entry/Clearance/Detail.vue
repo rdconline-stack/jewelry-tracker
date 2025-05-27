@@ -2,7 +2,6 @@
 	setup
 	lang="ts"
 >
-import {useDateFormat} from "@vueuse/core";
 
 const prop = defineProps<{
 	id: number
@@ -11,47 +10,203 @@ const emit = defineEmits<{
 	(e: 'close'): void;
 }>()
 const {
-	data,
+	data: detail,
 	status,
 } = useLazyAsyncData('statementById', async () => await useEntry().findStatementById({id: prop.id}));
-const details = computed(() => {
-	if (status.value == 'success') {
-		return data.value.details
-	}
-	return []
-});
 const print = () => {
 	printElement('paperClosesDetail')
 };
+const indexDetails = computed(() => detail.value.details.sort((a: any, b: any) => a.castRemark - b.castRemark).map((item: any, index: number) => {
+	return {
+		...item,
+		globalIndex: index + 1,
+	}
+}));
+
+const casts = computed(() => [...new Set(detail.value.details.map((item: any) => item.castRemark))]);
 </script>
 
 <template>
 	<v-card>
 		<v-card-text class="pa-2 overflow-y-auto text-body-2">
-			<div id="paperClosesDetail">
+			<v-sheet
+				min-width="700"
+				min-height="600"
+				class="d-flex flex-row align-center justify-center"
+				v-if="status =='pending'"
+			>
+				<UtilLoading/>
+			</v-sheet>
+			<div
+				id="paperClosesDetail"
+				v-if="status == 'success' "
+			>
 				<div
-					v-if="status === 'success' && data"
 					class="d-flex flex-row justify-space-between text-body-2"
 				>
-					<div class="text-body-2 d-flex flex-column align-start">
+					<div class="text-body-2 d-flex flex-column align-start ga-1">
 						<div>
 							<v-icon icon="mdi-printer"/>
 							: {{ useDateFormat(new Date(), 'DD/MM/YYYY hh:mm A').value }}
 						</div>
 						<div>
 							កាលបរិច្ឆេទបង្កើត៖
-							: {{ useDateFormat(data?.createdAt, 'DD/MM/YYYY hh:mm A').value }}
+							: <b>{{ useDateFormat(detail?.createdAt, 'DD/MM/YYYY hh:mm A').value }}</b>
 						</div>
+					
 					</div>
 					<div class="text-body-2 d-flex flex-column align-end">
-						<div>{{ data.statementNumber }}</div>
+						<div>{{ detail.statementNumber }}</div>
 						<div>
-							បង្កើតដោយ៖<b>{{ data.createdByProfile?.fullName }} </b>
+							បង្កើតដោយ៖<b>{{ detail.createdByProfile?.fullName }} </b>
 						</div>
 					</div>
 				</div>
-				<div class="text-center font-weight-bold text-body-2 py-2">បិទបញ្ជីជាង</div>
-				<table class="w-100">
+				<div class="font-weight-bold text-body-2 py-2 d-flex flex-row align-center justify-center ga-1">
+					<strong>បិទបញ្ជីជាង</strong>
+					<template
+						v-if="detail.castId"
+					>
+						<span>ពុម្ភ៖</span>
+						<v-chip
+							size="small"
+							color="indigo"
+							variant="flat"
+						>
+							<span class="font-weight-bold">{{ detail.castRemark }}</span>
+						</v-chip>
+						<pre class="text-caption font-weight-bold text-indigo">{{ detail.castEntryNumber }}</pre>
+					</template>
+				</div>
+				<table
+					class="w-100"
+					v-if="!detail.castId"
+				>
+					<tr>
+						<th
+							width="20"
+						>
+							{{ $t('index') }}.
+						</th>
+						<th>
+							{{ $t('cast') }}
+						</th>
+						<!--						<th>-->
+						<!--							{{ $t('date') }}-->
+						<!--						</th>-->
+						<th>
+							{{ $t('entryNumber') }}
+						</th>
+						<th>
+							{{ $t('quantity') + $t('jw') }}
+						</th>
+						<th>
+							{{ $t('init') }}
+						</th>
+						<th>
+							{{ $t('add') }}
+						</th>
+						<th class="text-center">
+							{{ $t('spare') }}
+						</th>
+						<th>
+							{{ $t('return') }}
+						</th>
+						<th>
+							{{ $t('update') }}
+						</th>
+						<th>
+							{{ $t('loss') }}
+						</th>
+					</tr>
+					<template v-for="cast in casts">
+						<tr
+							v-for="(item, index) in indexDetails.filter((i: any)=> i.castRemark == cast)"
+							:key="index"
+						>
+							<td
+								width="20"
+								class="text-center"
+							>{{ item.globalIndex }}.
+							</td>
+							<td
+								v-if="index === 0"
+								:rowspan="indexDetails.filter((it: any) => it.castRemark == cast).length"
+							>
+								<div class="font-weight-bold">{{ item.castRemark }}</div>
+								<span>{{ item.castEntryNumber }}</span>
+							</td>
+							<!--							<td>-->
+							<!--								<div class="text-caption font-weight-bold">-->
+							<!--									<div class="text-caption font-weight-bold">-->
+							<!--										{{ useDateFormat(item.closableUpdatedAt, 'DD/MM/YY').value }}-->
+							<!--									</div>-->
+							<!--								</div>-->
+							<!--							</td>-->
+							<td class="text-caption">
+								<LogicEntryCategory
+									:id="item.entryCategoryId"
+									#default="{title}"
+								>
+									<v-sheet
+										min-width="90"
+										max-width="159"
+									>
+										<span>{{ title }}</span>
+										<div class="font-weight-bold">{{ item.entryNumber }}</div>
+									</v-sheet>
+								</LogicEntryCategory>
+							</td>
+							<td class="text-center">{{ item.jewelryTotalCount }}</td>
+							<td class="font-weight-bold">{{ formatNumber(item.weightInit) }}</td>
+							<td class="text-end">
+								<v-sheet width="28">
+									<span v-if="item.weightAddedMaterial + item.weightAddedStone">+
+									{{ formatNumber(item.weightAddedMaterial + item.weightAddedStone) }}
+									</span>
+								</v-sheet>
+							</td>
+							<td
+								class="text-end"
+							>
+								<v-sheet width="25"><span v-if="item.weightSpare">{{
+										formatNumber(item.weightSpare)
+									}}</span></v-sheet>
+							</td>
+							<td
+								class="text-end"
+							>
+								<div>
+									{{ formatNumber(item.weightRemainingMaterial + item.weightRemainingStone) }}
+								</div>
+								<div
+									class="d-flex flex-row align-center justify-end"
+									v-if="item.weightRemainingMaterialAudit"
+								>
+									<v-icon
+										size="x-small"
+										icon="mdi-recycle-variant"
+									/>
+									:
+									<span class=" font-weight-bold">{{
+											formatNumber(item.weightRemainingMaterialAudit)
+										}}</span>
+								</div>
+							</td>
+							<td class="text-end font-weight-bold">{{ formatNumber(item.weightUpdate) }}</td>
+							<td class="text-end">
+								<span class="text-red font-weight-bold">{{
+										formatNumber(Math.abs(item.weightLoss))
+									}}</span>
+								<div v-if="item.weightLoss < 0">{{ $t('over') }}</div>
+							</td>
+						</tr>
+					</template>
+				</table>
+				<table
+					class="w-100"
+					v-if="detail.castId"
+				>
 					<tr>
 						<th
 							width="20"
@@ -62,80 +217,106 @@ const print = () => {
 							{{ $t('entryNumber') }}
 						</th>
 						<th>
-							{{ $t('category') }}
-						</th>
-						<th>
 							{{ $t('quantity') + $t('jw') }}
 						</th>
 						<th>
-							{{ $t('weightInit') }}
+							{{ $t('init') }}
 						</th>
 						<th>
-							{{ $t('weightSpare') }}
+							{{ $t('add') }}
+						</th>
+						<th class="text-center">
+							{{ $t('spare') }}
 						</th>
 						<th>
-							{{ $t('weight') + $t('add') }}
+							{{ $t('return') }}
 						</th>
 						<th>
-							{{ $t('remain') + $t('jeweller') }}
+							{{ $t('update') }}
 						</th>
 						<th>
-							{{ $t('debris') + '♻' }}
-						</th>
-						<th>
-							{{ $t('weightUpdate') }}
-						</th>
-						<th>
-							{{ $t('weightLoss') }}
+							{{ $t('loss') }}
 						</th>
 					</tr>
 					<tr
-						v-for="(item, index) in details"
-						:key="item.name"
+						v-for="(item, index) in detail.details"
+						:key="index"
 					>
 						<td
 							width="20"
 							class="text-center"
 						>{{ index + 1 }}.
 						</td>
-						<td>
-							<div>{{ item.entryNumber }}</div>
-							<div class="text-caption font-weight-bold">
-								<div class="text-caption font-weight-bold">
-									{{ useDateFormat(item.closableUpdatedAt, 'DD/MM/YY').value }}
-								</div>
-							</div>
-						</td>
-						<td>
+						<!--							<td>-->
+						<!--								<div class="text-caption font-weight-bold">-->
+						<!--									<div class="text-caption font-weight-bold">-->
+						<!--										{{ useDateFormat(item.closableUpdatedAt, 'DD/MM/YY').value }}-->
+						<!--									</div>-->
+						<!--								</div>-->
+						<!--							</td>-->
+						<td class="text-caption">
 							<LogicEntryCategory
 								:id="item.entryCategoryId"
 								#default="{title}"
 							>
-								<span>{{ title }}</span>
+								<v-sheet
+									min-width="90"
+									max-width="159"
+								>
+									<span>{{ title }}</span>
+									<div class="font-weight-bold">{{ item.entryNumber }}</div>
+								</v-sheet>
 							</LogicEntryCategory>
 						</td>
 						<td class="text-center">{{ item.jewelryTotalCount }}</td>
 						<td class="font-weight-bold">{{ formatNumber(item.weightInit) }}</td>
-						<td class="text-center">{{ formatNumber(item.weightSpare) }}</td>
-						<td class="text-center">{{
-								formatNumber(item.weightAddedMaterial + item.weightAddedStone)
-							}}
+						<td class="text-end">
+							<v-sheet width="28">
+									<span v-if="item.weightAddedMaterial + item.weightAddedStone">+
+									{{ formatNumber(item.weightAddedMaterial + item.weightAddedStone) }}
+									</span>
+							</v-sheet>
 						</td>
-						<td class="text-center">{{
-								formatNumber(item.weightRemainingMaterial + item.weightRemainingStone)
-							}}
+						<td
+							class="text-end"
+						>
+							<v-sheet width="25"><span v-if="item.weightSpare">{{
+									formatNumber(item.weightSpare)
+								}}</span></v-sheet>
 						</td>
-						<td class="text-center">{{ formatNumber(item.weightRemainingMaterialAudit) }}</td>
+						<td
+							class="text-end"
+						>
+							<div>
+								{{ formatNumber(item.weightRemainingMaterial + item.weightRemainingStone) }}
+							</div>
+							<div
+								class="d-flex flex-row align-center justify-end"
+								v-if="item.weightRemainingMaterialAudit"
+							>
+								<v-icon
+									size="x-small"
+									icon="mdi-recycle-variant"
+								/>
+								:
+								<span class=" font-weight-bold">{{
+										formatNumber(item.weightRemainingMaterialAudit)
+									}}</span>
+							</div>
+						</td>
 						<td class="text-end font-weight-bold">{{ formatNumber(item.weightUpdate) }}</td>
-						<td class="text-end"><span v-if="item.weightLoss < 0">{{ $t('over') }}</span>
-							<span class="text-red font-weight-bold">{{ formatNumber(Math.abs(item.weightLoss)) }}</span>
+						<td class="text-end">
+								<span class="text-red font-weight-bold">{{
+										formatNumber(Math.abs(item.weightLoss))
+									}}</span>
+							<div v-if="item.weightLoss < 0">{{ $t('over') }}</div>
 						</td>
 					</tr>
 				</table>
 				<div class="py-2 font-weight-bold text-body-2">សរុប:</div>
 				<table
 					class="w-100"
-					v-if="data"
+					v-if="detail"
 				>
 					<tr>
 						
@@ -166,56 +347,56 @@ const print = () => {
 						</th>
 					</tr>
 					<tr>
-						<td class="text-center">{{ data.jewelryTotalCount }}</td>
-						<td class="text-center font-weight-bold">{{ formatNumber(data.weightInit) }}</td>
-						<td class="text-center">{{ formatNumber(data.weightSpare) }}</td>
+						<td class="text-center">{{ detail.jewelryTotalCount }}</td>
+						<td class="text-center font-weight-bold">{{ formatNumber(detail.weightInit) }}</td>
+						<td class="text-center">{{ formatNumber(detail.weightSpare) }}</td>
 						<td class="text-center">{{
-								formatNumber(data.weightAddedMaterial + data.weightAddedStone)
+								formatNumber(detail.weightAddedMaterial + detail.weightAddedStone)
 							}}
 						</td>
 						<td class="text-center">{{
-								formatNumber(data.weightRemainingMaterial + data.weightRemainingStone)
+								formatNumber(detail.weightRemainingMaterial + detail.weightRemainingStone)
 							}}
 						</td>
 						<td class="text-center">{{
-								formatNumber(data.weightRemainingMaterialAudit)
+								formatNumber(detail.weightRemainingMaterialAudit)
 							}}
 						</td>
 						<td class="text-center font-weight-bold">{{
-								formatNumber(data.weightUpdate)
+								formatNumber(detail.weightUpdate)
 							}}
 						</td>
 						<td class="text-center">
-							<span v-if="data.weightLoss < 0">{{ $t('over') }}</span>
+							<span v-if="detail.weightLoss < 0">{{ $t('over') }}</span>
 							<span class="text-red font-weight-bold">{{
-									formatNumber(Math.abs(data.weightLoss))
+									formatNumber(Math.abs(detail.weightLoss))
 								}}</span>
 						</td>
 					</tr>
 					<tr>
 						<td class="text-center">គិតសុទ្ធ(24k)</td>
-						<td class="text-center font-weight-bold">{{ formatNumber(data.weightNetInit) }}</td>
-						<td class="text-center">{{ formatNumber(data.weightNetSpare) }}</td>
+						<td class="text-center font-weight-bold">{{ formatNumber(detail.weightNetInit) }}</td>
+						<td class="text-center">{{ formatNumber(detail.weightNetSpare) }}</td>
 						<td class="text-center">{{
-								formatNumber(data.weightNetAddedMaterial)
+								formatNumber(detail.weightNetAddedMaterial)
 							}}
 						</td>
 						<td class="text-center">{{
-								formatNumber(data.weightNetRemainingMaterial)
+								formatNumber(detail.weightNetRemainingMaterial)
 							}}
 						</td>
 						<td class="text-center">{{
-								formatNumber(data.weightNetRemainingMaterialAudit)
+								formatNumber(detail.weightNetRemainingMaterialAudit)
 							}}
 						</td>
 						<td class="text-center font-weight-bold">{{
-								formatNumber(data.weightNetUpdate)
+								formatNumber(detail.weightNetUpdate)
 							}}
 						</td>
 						<td class="text-center">
-							<span v-if="data.weightLoss < 0">{{ $t('over') }}</span>
+							<span v-if="detail.weightLoss < 0">{{ $t('over') }}</span>
 							<span class="text-red font-weight-bold">{{
-									formatNumber(Math.abs(data.weightNetLoss))
+									formatNumber(Math.abs(detail.weightNetLoss))
 								}}</span>
 						</td>
 					</tr>
@@ -266,13 +447,8 @@ td {
 
 tr {
 	@media print {
-		page-break-inside: avoid;
+		page-break-before: auto;
 	}
 }
 
-#break_page {
-	@media print {
-		page-break-inside: avoid;
-	}
-}
 </style>

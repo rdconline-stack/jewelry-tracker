@@ -53,17 +53,15 @@ const {
 </script>
 
 <template>
-	<v-card min-height="700">
+	<v-card
+		v-if="isPreview"
+		min-height="700"
+	>
 		<v-card-title
-			class="text-body-2 d-flex flex-row ga-2 align-center"
-			:class="isPreview ? 'bg-orange-darken-1': 'bg-teal'"
+			class="text-body-2 d-flex flex-row ga-2 align-center orange-darken-1"
 		>
-			<template v-if="isPreview">
+			<template>
 				<v-icon icon="mdi-card-search-outline"/>
-				<span>បញ្ជីត្រៀមបិទ</span>
-			</template>
-			<template v-else>
-				<v-icon icon="mdi-checkbox-multiple-marked"/>
 				<span>បញ្ជីត្រៀមបិទ</span>
 			</template>
 		</v-card-title>
@@ -75,34 +73,7 @@ const {
 			>
 				<div
 					class="d-flex flex-row justify-space-between text-body-2"
-					v-if="!isPreview && detail"
 				>
-					<div class="text-caption d-flex flex-column align-start">
-						<div>
-							<v-icon icon="mdi-printer"/>
-							: {{ useDateFormat(new Date(), 'DD/MM/YYYY hh:mm A').value }}
-						</div>
-						<div>
-							កាលបរិច្ឆេទបង្កើត៖
-							: {{ useDateFormat(detail?.createdAt, 'DD/MM/YYYY hh:mm A').value }}
-						</div>
-						<div>
-							ពុម្ភ៖
-							<v-chip
-								size="x-small"
-								color="primary"
-								variant="flat"
-							>{{ detail.castRemark || item.remark }}
-							</v-chip>
-							<b>{{ detail.castEntryNumber || item.entryNumber }}</b>
-						</div>
-					</div>
-					<div class="text-caption d-flex flex-column align-end">
-						<div>{{ detail.statementNumber }}</div>
-						<div>
-							បង្កើតដោយ៖ <b>{{ detail.createdByProfile?.fullName }} </b>
-						</div>
-					</div>
 				</div>
 				<div class="text-center font-weight-bold text-body-2 py-2">បិទបញ្ជីជាង</div>
 				<table class="w-100">
