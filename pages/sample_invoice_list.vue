@@ -48,7 +48,7 @@ const headers: readonly any[] = [
 		title: $t('createdAt'),
 		key: 'createdAt',
 		sortable: false,
-		align: 'center',
+		align: 'end',
 	}
 ];
 const dialog = ref(false);
@@ -127,7 +127,7 @@ const onDetail = (a: any, b: any) => {
 						<span>លេខបុង៖ <b>{{ value.invoiceNumber }}</b></span>
 						<div class="d-flex flex-row ga-1">
 							<span>កាលបរិច្ឆេទ៖</span>
-							<div class="">{{ value.date }}</div>
+							<div>{{ value.date }}</div>
 						</div>
 						<div class="d-flex flex-row ga-1">
 							<span>អ្នកចេញ៖</span>
@@ -152,7 +152,7 @@ const onDetail = (a: any, b: any) => {
 				</div>
 			</template>
 			<template #item.createdAt="{item}">
-				<div class="d-flex justify-center">
+				<div class="d-flex justify-end">
 					<UtilUserCreatedByProfile
 						:item="item.createdByProfile"
 						:date="item.createdAt"

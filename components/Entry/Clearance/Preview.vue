@@ -3,16 +3,20 @@
 	lang="ts"
 >
 import {useDateFormat} from "@vueuse/core";
+import type {Header} from "~/types/type";
 
 const prop = defineProps<{
 	item?: any;
-	items: any[];
 }>();
 
 const emit = defineEmits<{
 	(e: 'close', item: any | null): void
 }>();
 
+const items = defineModel<any[]>('items', {
+	default: [],
+	required: true
+})
 const photos = ref([]);
 const note = ref();
 const dialog = ref(false);
@@ -23,13 +27,10 @@ const loading = ref(false);
 const isPreview = ref(true);
 
 const responseId = ref(null)
-const print = () => {
-	printElement('paperCloses')
-};
 const onSubmit = async () => {
 	loading.value = true;
 	const res = await useEntry().createStatement({
-		entryIds: prop.items.map(item => item.id),
+		entryIds: items.value.map(item => item.id),
 		photoUrls: photos.value.join(';'),
 		note: note.value,
 		castId: prop.item ? prop.item.id : null,
@@ -39,256 +40,296 @@ const onSubmit = async () => {
 	if (res) {
 		isPreview.value = false
 		responseId.value = res.id
-		await refresh();
 		dialog.value = false;
 	}
 	loading.value = false
 }
 
-const {
-	data: detail,
-	refresh
-} = useLazyAsyncData('statementById', async () => await useEntry().findStatementById({id: responseId.value}));
+const headers = ref<readonly Header[]>([
+	{
+		title: $t('index'),
+		key: 'index',
+		width: 20,
+		sortable: false,
+	},
+	{
+		title: $t('cast'),
+		key: 'cast',
+		sortable: false,
+		width: 120,
+	},
+	{
+		title: $t('entry') + $t('jeweller'),
+		key: 'entry',
+		sortable: false,
+		width: 120,
+	},
+	{
+		title: $t('quantity') + $t('jw'),
+		key: 'quantity',
+		sortable: false,
+		align: 'center',
+		fixed: true,
+		width: 110,
+	},
+	{
+		title: $t('init'),
+		key: 'weightInit',
+		sortable: false,
+		align: 'start',
+		width: 100,
+	},
+	{
+		title: $t('add'),
+		key: 'weightAddedMaterial',
+		sortable: false,
+		width: 80,
+		align: 'end',
+	},
+	{
+		title: $t('spare'),
+		key: 'weightSpare',
+		sortable: false,
+		align: 'end',
+		width: 80,
+	},
+	{
+		title: $t('return') + '/' + $t('debris'),
+		key: 'weightReturn',
+		sortable: false,
+		align: 'end',
+		width: 130,
+	}, {
+		title: $t('update'),
+		key: 'weightUpdate',
+		sortable: false,
+		align: 'end',
+		width: 100,
+	},
+	{
+		title: $t('loss'),
+		key: 'weightLoss',
+		sortable: false,
+		align: 'end',
+		width: 100,
+	},
+	{
+		title: '',
+		key: 'action',
+		sortable: false,
+		align: 'end'
+	}
+]);
+
 
 </script>
 
 <template>
-	<v-card min-height="700">
-		<v-card-title
-			class="text-body-2 d-flex flex-row ga-2 align-center"
-			:class="isPreview ? 'bg-orange-darken-1': 'bg-teal'"
+	<UtilDialogCard
+		v-if="isPreview"
+		icon="card-search-outline"
+		title="បញ្ជីត្រៀមបិទ"
+		@close="emit('close', null)"
+	>
+		<div
+			id="paperCloses"
+			class="text-body-2"
 		>
-			<template v-if="isPreview">
-				<v-icon icon="mdi-card-search-outline"/>
-				<span>បញ្ជីត្រៀមបិទ</span>
-			</template>
-			<template v-else>
-				<v-icon icon="mdi-checkbox-multiple-marked"/>
-				<span>បញ្ជីត្រៀមបិទ</span>
-			</template>
-		</v-card-title>
-		<v-divider/>
-		<v-card-text class="pa-2 overflow-y-auto">
-			<div
-				id="paperCloses"
-				class="text-body-2"
+			<div class="text-center font-weight-bold text-body-2 py-2">បិទបញ្ជីជាង</div>
+			<v-data-table-virtual
+				hover
+				fixed-header
+				class="border ma-1 rounded"
+				:headers
+				:items
+				height="600"
 			>
-				<div
-					class="d-flex flex-row justify-space-between text-body-2"
-					v-if="!isPreview && detail"
-				>
-					<div class="text-caption d-flex flex-column align-start">
-						<div>
-							<v-icon icon="mdi-printer"/>
-							: {{ useDateFormat(new Date(), 'DD/MM/YYYY hh:mm A').value }}
-						</div>
-						<div>
-							កាលបរិច្ឆេទបង្កើត៖
-							: {{ useDateFormat(detail?.createdAt, 'DD/MM/YYYY hh:mm A').value }}
-						</div>
-						<div>
-							ពុម្ភ៖
-							<v-chip
-								size="x-small"
-								color="primary"
-								variant="flat"
-							>{{ detail.castRemark || item.remark }}
-							</v-chip>
-							<b>{{ detail.castEntryNumber || item.entryNumber }}</b>
-						</div>
-					</div>
-					<div class="text-caption d-flex flex-column align-end">
-						<div>{{ detail.statementNumber }}</div>
-						<div>
-							បង្កើតដោយ៖ <b>{{ detail.createdByProfile?.fullName }} </b>
-						</div>
-					</div>
-				</div>
-				<div class="text-center font-weight-bold text-body-2 py-2">បិទបញ្ជីជាង</div>
-				<table class="w-100">
-					<tr>
-						<th
-							width="20"
-						>
-							{{ $t('index') }}.
-						</th>
-						<th>
-							{{ $t('entryNumber') }}
-						</th>
-						<th>
-							{{ $t('category') }}
-						</th>
-						<th>
-							{{ $t('quantity') + $t('jw') }}
-						</th>
-						<th>
-							{{ $t('weightInit') }}
-						</th>
-						<th>
-							{{ $t('weightSpare') }}
-						</th>
-						<th>
-							{{ $t('weight') + $t('add') }}
-						</th>
-						<th>
-							{{ $t('remain') + $t('jeweller') }}
-						</th>
-						<th>
-							{{ $t('debris') + '♻' }}
-						</th>
-						<th>
-							{{ $t('weightUpdate') }}
-						</th>
-						<th>
-							{{ $t('weightLoss') }}
-						</th>
-					</tr>
-					<tr
-						v-for="(item, index) in items"
-						:key="item.name"
+				<template #no-data>
+					<UtilEmpty/>
+				</template>
+				<template #item.index="{index}"><b>{{ index + 1 }}</b>.</template>
+				<template #item.cast="{item}">
+					<div
+						class="d-flex flex-row align-center"
 					>
-						<td
-							width="20"
-							class="text-center"
-						>{{ index + 1 }}.
-						</td>
-						<td>
-							<div>{{ item.entryNumber }}</div>
-							<div class="text-caption font-weight-bold">
-								{{ useDateFormat(item.closableUpdatedAt, 'DD/MM/YY').value }}
+						<div class="font-weight-bold">{{ item.castRemark }}</div>
+						<v-chip
+							size="x-small"
+							v-if="item.castDate"
+						>
+							<div
+								class="font-weight-bold"
+							>{{
+									useDateFormat(item.castDate, 'DD/MM/YY').value
+								}}
 							</div>
-						</td>
-						<td>
-							<LogicEntryCategory
-								:id="item.categoryId"
-								#default="{title}"
-							>
-								<span>{{ title }}</span>
-							</LogicEntryCategory>
-						</td>
-						<td class="text-center">{{ item.totalCount }}</td>
-						<td class="font-weight-bold">{{ formatNumber(item.weightInit) }}</td>
-						<td class="text-center">{{ formatNumber(item.weightSpare) }}</td>
-						<td class="text-center">{{
-								formatNumber(item.weightAddedMaterial + item.weightAddedStone)
-							}}
-						</td>
-						<td class="text-center">{{
-								formatNumber(item.weightRemainingMaterial + item.weightRemainingStone)
-							}}
-						</td>
-						<td class="text-center">{{ formatNumber(item.weightRemainingMaterialAudit) }}</td>
-						<td class="text-end font-weight-bold">{{ formatNumber(item.weightUpdate) }}</td>
-						<td class="text-end"><span v-if="item.weightLoss < 0">{{ $t('over') }}</span>
-							<span class="text-red font-weight-bold">{{ formatNumber(Math.abs(item.weightLoss)) }}</span>
-						</td>
-					</tr>
-				</table>
-				<div class="py-2 font-weight-bold text-body-2">សរុប:</div>
-				<table class="w-100">
-					<tr>
+						</v-chip>
+					</div>
+					<span>{{ item.castEntryNumber }}</span>
+				</template>
+				<template #item.entry="{item}">
+					<LogicEntryCategory
+						:id="item.categoryId"
+						#default="{title ,color}"
+					>
+						<v-sheet
+							min-width="100"
+							max-width="159"
+						>
+								<span
+									class="text-caption"
+									:class="`text-${color}-accent-4`"
+								>{{ title }}</span>
+							<div class="font-weight-bold">{{ item.entryNumber }}</div>
 						
-						<th>
-							{{ $t('quantity') + $t('jw') }}
-						</th>
-						<th>
-							{{ $t('weightInit') }}
-						</th>
-						<th>
-							{{ $t('weightSpare') }}
-						</th>
-						<th>
-							{{ $t('weight') + $t('add') }}
-						</th>
-						
-						<th>
-							{{ $t('remain') + $t('jeweller') }}
-						</th>
-						<th>
-							{{ $t('debris') + '♻' }}
-						</th>
-						<th>
-							{{ $t('weightUpdate') }}
-						</th>
-						<th>
-							{{ $t('weightLoss') }}
-						</th>
-					</tr>
-					<tr>
-						<td class="text-center">{{ sumArray(items, 'totalCount') }}</td>
-						<td class="text-center font-weight-bold">{{ formatNum(sumArray(items, 'weightInit')) }}</td>
-						<td class="text-center">{{ formatNum(sumArray(items, 'weightSpare')) }}</td>
-						<td class="text-center">{{
-								formatNum(sumArray(items, 'weightAddedStone') + sumArray(items, 'weightAddedMaterial'))
-							}}
-						</td>
-						<td class="text-center">{{
-								formatNum(sumArray(items, 'weightRemainingMaterial') + sumArray(items, 'weightRemainingStone'))
-							}}
-						</td>
-						<td class="text-center">{{
-								formatNum(sumArray(items, 'weightRemainingMaterialAudit'))
-							}}
-						</td>
-						<td class="text-center font-weight-bold">{{
-								formatNum(sumArray(items, 'weightUpdate'))
-							}}
-						</td>
-						<td class="text-center">
-							<span v-if="sumArray(items, 'weightLoss') < 0">{{ $t('over') }}</span>
-							<span class="text-red font-weight-bold">{{
-									formatNum(Math.abs(sumArray(items, 'weightLoss')))
-								}}</span>
-						</td>
-					</tr>
-					<tr v-if="detail">
-						<td class="text-center">គិតសុទ្ធ(24k)</td>
-						<td class="text-center font-weight-bold">{{ formatNumber(detail.weightNetInit) }}</td>
-						<td class="text-center">{{ formatNumber(detail.weightNetSpare) }}</td>
-						<td class="text-center">{{
-								formatNumber(detail.weightNetAddedMaterial)
-							}}
-						</td>
-						<td class="text-center">{{
-								formatNumber(detail.weightNetRemainingMaterial)
-							}}
-						</td>
-						<td class="text-center">{{
-								formatNumber(detail.weightNetRemainingMaterialAudit)
-							}}
-						</td>
-						<td class="text-center font-weight-bold">{{
-								formatNumber(detail.weightNetUpdate)
-							}}
-						</td>
-						<td class="text-center">
-							<span v-if="detail.weightLoss < 0">{{ $t('over') }}</span>
-							<span class="text-red font-weight-bold">{{
-									formatNumber(Math.abs(detail.weightNetLoss))
-								}}</span>
-						</td>
-					</tr>
-				</table>
-			</div>
-		</v-card-text>
+						</v-sheet>
+					</LogicEntryCategory>
+				</template>
+				<template #item.quantity="{item}">
+					<b>{{ item.totalCount }}</b>
+				</template>
+				<template #item.weightInit="{value}">
+					<b>{{ formatNum(value) }}</b>
+				</template>
+				<template #item.weightAddedMaterial="{value, item}">
+						<span v-if="item.weightAddedStone || item.weightAddedMaterial">+ {{
+								formatNum(value + item.weightAddedStone)
+							}}</span>
+				</template>
+				<template #item.weightSpare="{value}">
+						<span
+							v-if="value"
+							class="text-indigo"
+						>{{ formatNum(value) }}</span>
+				</template>
+				<template #item.weightReturn="{item}">
+					<div class="d-flex flex-column align-end">
+						<div
+							class="text-indigo font-weight-bold"
+						>{{ formatNum(item.weightRemainingMaterial + item.weightRemainingStone) }}
+						</div>
+						<div
+							v-if="item.weightRemainingMaterialAudit"
+							class="d-flex flex-row ga-1 align-center justify-end"
+						>
+							<v-icon
+								size="x-small"
+								icon="mdi-recycle-variant"
+							/>
+							:
+							<v-sheet
+								width="40"
+								class="text-caption text-purple-accent-4"
+							>{{ formatNum(item.weightRemainingMaterialAudit) }}
+							</v-sheet>
+						</div>
+					</div>
+				</template>
+				<template #item.weightUpdate="{value}">
+					<span class="font-weight-bold">{{ formatNum(value) }}</span>
+				</template>
+				<template #item.weightLoss="{value}">
+					<span class=" text-error">{{ formatNum(Math.abs(value)) }}</span>
+					<div
+						class="text-caption"
+						v-if="value < 0"
+					>លើស
+					</div>
+				</template>
+				<template #item.action="{ index}">
+					<v-btn
+						color="error"
+						size="small"
+						text="ដកចេញ"
+						append-icon="mdi-close-circle"
+						variant="tonal"
+						@click="items.splice(index, 1)"
+					/>
+				</template>
+			</v-data-table-virtual>
+			
+			
+			<div class="py-2 font-weight-bold text-body-2">សរុប:</div>
+			<table class="w-100 border">
+				<tr>
+					<th>
+						{{ $t('entryCount') }}
+					</th>
+					<th>
+						{{ $t('jewelryCount') }}
+					</th>
+					<th>
+						{{ $t('weightInit') }}
+					</th>
+					<th>
+						{{ $t('weightSpare') }}
+					</th>
+					<th>
+						{{ $t('weight') + $t('add') }}
+					</th>
+					
+					<th>
+						{{ $t('remain') + $t('jeweller') }}
+					</th>
+					<th>
+						{{ $t('debris') + '♻' }}
+					</th>
+					<th>
+						{{ $t('weightUpdate') }}
+					</th>
+					<th>
+						{{ $t('weightLoss') }}
+					</th>
+				</tr>
+				<tr>
+					<td
+						class="text-center"
+						height="40"
+					>{{ items.length }}
+					</td>
+					<td class="text-center">{{ sumArray(items, 'totalCount') }}</td>
+					<td class="text-center font-weight-bold">{{ formatNum(sumArray(items, 'weightInit')) }}</td>
+					<td class="text-center">{{ formatNum(sumArray(items, 'weightSpare')) }}</td>
+					<td class="text-center">{{
+							formatNum(sumArray(items, 'weightAddedStone') + sumArray(items, 'weightAddedMaterial'))
+						}}
+					</td>
+					<td class="text-center">{{
+							formatNum(sumArray(items, 'weightRemainingMaterial') + sumArray(items, 'weightRemainingStone'))
+						}}
+					</td>
+					<td class="text-center">{{
+							formatNum(sumArray(items, 'weightRemainingMaterialAudit'))
+						}}
+					</td>
+					<td class="text-center font-weight-bold">{{
+							formatNum(sumArray(items, 'weightUpdate'))
+						}}
+					</td>
+					<td class="text-center">
+						<span v-if="sumArray(items, 'weightLoss') < 0">{{ $t('over') }}</span>
+						<span class="text-red font-weight-bold">{{
+								formatNum(Math.abs(sumArray(items, 'weightLoss')))
+							}}</span>
+					</td>
+				</tr>
+			
+			</table>
+		</div>
 		<v-divider/>
-		<v-card-actions>
-			<UtilBtnClose @close="emit('close', responseId)"/>
-			<v-spacer/>
+		<template #submit>
 			<UtilBtnSubmit
 				v-if="isPreview"
 				@submit="dialog = true"
 				:text="$t('save')"
 			/>
-			<UtilBtnSubmit
-				v-if="!isPreview"
-				@submit="print"
-				text="print"
-				color="success"
-				append-icon="mdi-printer"
-			/>
-		</v-card-actions>
-	</v-card>
+		</template>
+	</UtilDialogCard>
+	<EntryClearanceDetail
+		@close="emit('close', responseId)"
+		v-if="responseId && !isPreview"
+		:id="responseId"
+	/>
 	<v-dialog
 		v-model="dialog"
 		width="auto"
@@ -330,18 +371,6 @@ th {
 
 td {
 	padding: 5px;
-}
-
-tr {
-	@media print {
-		page-break-inside: avoid;
-	}
-}
-
-#break_page {
-	@media print {
-		page-break-inside: avoid;
-	}
 }
 
 </style>

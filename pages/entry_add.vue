@@ -34,7 +34,6 @@ const selectedItem = ref();
 
 const typeOfDialog = ref<'pickable' | 'submitForm'>('pickable');
 const onPick = (item: any) => {
-	
 	selectedItem.value = item;
 	typeOfDialog.value = 'pickable';
 	dialog.value = true;
@@ -143,7 +142,7 @@ onMounted(() => {
 								v-for="item in itemsComputed"
 								:key="item.id"
 								:item
-								:disabled="validatePickable(item, cartItems)"
+								:disabled="validatePickable(item, cartItems) || item.manufacturingStageStatus === 'BROKEN'"
 								@selected="onPick(item)"
 							/>
 						</v-sheet>

@@ -259,7 +259,7 @@ onMounted(() => {
 								icon="mdi-bell-plus"
 							>
 								<template #text>
-									<b>{{ $t('wasAddedComplements') }}</b>
+									<b>{{ $t('hasWeightSpare') }}</b>
 								</template>
 								<template #append>
 									<v-chip

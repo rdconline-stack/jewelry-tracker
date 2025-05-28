@@ -35,6 +35,14 @@ export const useMenu = () => {
             ]
         },
         {
+            title: $t('order'),
+            icon: 'mdi-order-bool-ascending',
+            link: '/pre-order',
+            viewKey: 'pre-order',
+            devOnly: true,
+
+        },
+        {
             title: $t('print') + '&' + $t('wax'),
             icon: 'mdi-printer-3d',
             link: '/wax',

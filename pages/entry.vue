@@ -4,64 +4,45 @@
 >
 
 const categoryIdFilter = ref(null)
-const toggleSlide = ref(0);
-
 const menus = [
 	{
 		title: $t('entry'),
-		value: 'entry-list',
 		icon: 'mdi-note-multiple-outline',
 		color: 'success',
+		path: '/entry/list'
 	},
 	{
 		title: $t('entryDetail'),
-		value: 'entry-detail',
 		icon: 'mdi-inbox-full',
 		color: 'amber-darken-4',
+		path: '/entry/detail'
 	}
 ];
-const routeLink = ref<'entry-list' | 'entry-detail'>(useRoute().name)
 
-const filterCategory = (event: any, categories: any) => {
-	if (event > 0) {
-		categoryIdFilter.value = (categories || [])[event - 1].id;
-		useRouter().push({
-			query: {
-				categoryId: categoryIdFilter.value
-			}
-		})
+const {data: categories, status} = await useLazyAsyncData('entry-category', () => useEntryCategory().list(true, {
+	entry_count: 'in_progress',
+}));
+const categoryIndex = ref(0)
+const filterCategory = (index: any) => {
+	if (index > 0) {
+		categoryIdFilter.value = (categories.value || [])[index - 1].id;
 	} else {
 		categoryIdFilter.value = null;
-		useRouter().push({
-			query: {
-				categoryId: categoryIdFilter.value
-			}
-		})
 	}
+	useRouter().push({
+		query: {
+			categoryId: categoryIdFilter.value
+		}
+	})
+	
 }
-
-const updateRoute = (event: any) => {
-	navigateTo({
-		name: `${event}`
-	});
-}
-
-useAsyncData('staffs', () => useStaff().list());
 onMounted(() => {
 	useStaff().positionList();
-	useEntryCategory().list();
 	useMaterial().list();
 	useStone().listShape();
 	useStone().list();
 	useStone().listSizeChart();
 })
-const route = useRoute()
-watch(
-	() => route.name,
-	name => {
-		routeLink.value = name;
-	}
-)
 </script>
 
 <template>
@@ -76,16 +57,11 @@ watch(
 			<v-btn-toggle
 				border
 				mandatory
-				hide-details
-				color="success"
-				v-model="routeLink"
-				@update:model-value="updateRoute"
 			>
 				<v-btn
-					v-for="(m, i) in menus"
+					v-for="m in menus"
 					:append-icon="m.icon"
-					:key="`m${i}`"
-					:value="m.value"
+					:to="m.path"
 					:text="m.title"
 					:color="m.color"
 				/>
@@ -94,22 +70,25 @@ watch(
 		<!--<editor-fold desc="entry category">-->
 		<v-sheet
 			max-width="1500"
-			class="mx-auto d-flex justify-center bg-indigo-lighten-5"
+			class="mx-auto d-flex justify-center bg-indigo-lighten-5 overflow-x-auto"
 		>
-			<LogicEntryCategory v-slot="{categories}">
+			<div v-if="status== 'pending'">
+				loading data
+			</div>
+			<div v-if="status == 'success'">
 				<v-slide-group
 					show-arrows
 					mandatory
-					v-model="toggleSlide"
-					@update:model-value="filterCategory($event, categories)"
+					v-model="categoryIndex"
+					@update:model-value="filterCategory"
 				>
 					<v-slide-group-item
 						v-slot="{ isSelected, toggle }"
-						selected-class="bg-success"
 					>
 						<v-btn
-							class="ma-2"
+							class="ma-2 font-weight-bold"
 							rounded
+							:value="null"
 							@click="toggle"
 							:color="isSelected ? 'primary' : ''"
 						>
@@ -118,23 +97,34 @@ watch(
 					</v-slide-group-item>
 					<v-slide-group-item
 						v-for="ec in categories"
-						:key="`ec${ec.id}`"
 						v-slot="{ isSelected, toggle }"
 						selected-class="bg-success"
 					>
 						<v-btn
-							class="ma-2"
+							class="my-2"
 							rounded
-							@click="toggle"
+							:color="isSelected ? 'primary': ''"
+							variant="elevated"
 							:value="ec.id"
-							:color="isSelected ? 'primary' : ''"
+							@click="toggle(ec)"
 						>
-							<v-icon :color="ec.color">{{ ec.icon }}</v-icon>
-							{{ ec.title }}
+							<v-icon
+								:color="ec.color"
+								:icon="ec.icon"
+							/>
+							<v-badge
+								color="error"
+								floating
+								inline
+								:model-value="!!(ec.entryCount)"
+								:content="ec.entryCount"
+							><span>{{ ec.title }}</span></v-badge>
 						</v-btn>
 					</v-slide-group-item>
 				</v-slide-group>
-			</LogicEntryCategory>
+			</div>
+			<!--			<LogicEntryCategory v-slot="{categories}">-->
+			<!--			</LogicEntryCategory>-->
 		</v-sheet>
 		<!--</editor-fold>-->
 		<v-menu>

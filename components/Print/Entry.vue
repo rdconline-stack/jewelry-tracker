@@ -248,14 +248,27 @@ onBeforeMount(() => {
 												}}</b>
 												,<span>សល់៖ {{ item.weightSpare }}</span>
 											</div>
-											<div class="d-flex flex-row ga-1 align-center">គ្រឿងខ្វះ៖
+											<div
+												v-if="printOnly"
+												class="d-flex flex-row ga-1 align-center"
+											>គ្រឿងខ្វះ៖
+											</div>
+											<div
+												v-if="!printOnly && item.weightComplement"
+												class="d-flex flex-row ga-1 align-center"
+											>គ្រឿងខ្វះ៖
 												<v-chip
 													color="indigo"
 													size="x-small"
 													class="font-weight-bold"
-													v-if="!printOnly && item.weightComplement"
+												
 												>+{{ item.weightComplement }}
 												</v-chip>
+											</div>
+											<div v-if="sumArray(item.stones, 'weight')> 0 && !printOnly">ត្បូងបន្ថែម៖ +
+												{{
+													formatNum(sumArray(item.stones.filter((item: any) => !item.isRemaining), 'weight'), 'standard', 1)
+												}}
 											</div>
 											<div
 												v-if="!printOnly && item.jewellerIds && item.jewellerIds.length > 0"
@@ -282,6 +295,7 @@ onBeforeMount(() => {
 										width="90"
 										align="center"
 									>
+										
 										<template v-if="!printOnly">
 											<div
 												class="text-capitalize"
@@ -305,16 +319,25 @@ onBeforeMount(() => {
 													<template #badge>
 														<span
 															class="text-caption"
-															v-if="item.weightInit - item.weightUpdate < 0"
+															v-if="
+																(item.weightInit + sumArray(item.stones.filter((st: any)=> !st.isRemaining), 'weight'))
+																 - (item.weightUpdate  + sumArray(item.stones.filter((st: any)=> st.isRemaining), 'weight'))
+																  < 0
+															"
 														>(លើស)</span>
 														<span
 															class="font-weight-regular text-caption"
-															v-if="item.weightInit - item.weightUpdate > 0"
+															v-if="(item.weightInit + sumArray(item.stones.filter((st: any)=> !st.isRemaining), 'weight'))
+																 - (item.weightUpdate  + sumArray(item.stones.filter((st: any)=> st.isRemaining), 'weight'))
+																  > 0"
 														>(បាត់)</span>
 													</template>
 													<template #default>
 														<div class="text-error">
-															{{ Math.abs(item.weightInit - item.weightUpdate) }}
+															{{
+																formatNum(Math.abs((item.weightInit + sumArray(item.stones.filter((st: any) => !st.isRemaining), 'weight'))
+																	- (item.weightUpdate + sumArray(item.stones.filter((st: any) => st.isRemaining), 'weight'))))
+															}}
 														</div>
 													</template>
 												</v-badge>
@@ -692,8 +715,8 @@ onBeforeMount(() => {
 								<div class="text-center my-2">បន្ថែម</div>
 								<table>
 									<tr>
-										<th width="130">{{ $t('material') }}</th>
-										<th width="130">{{ $t('note') }}</th>
+										<th width="140">{{ $t('material') }} / ប្រភព</th>
+										<th width="120">{{ $t('note') }}</th>
 										<th class="px-2">{{ $t('weight') }}</th>
 										<th width="80">{{ $t('date') }}</th>
 									</tr>
@@ -706,9 +729,9 @@ onBeforeMount(() => {
 													<div class="d-flex flex-row ga-1">
 														<LogicMaterialCategory
 															:id="mt.categoryId"
-															#="{title}"
+															#="{material}"
 														>
-															<span class="text-caption">{{ title }}</span>
+															<span class="text-caption">{{ material.title }}</span>
 														</LogicMaterialCategory>
 														<v-chip
 															size="x-small"
@@ -719,9 +742,16 @@ onBeforeMount(() => {
 															<v-icon icon="mdi-recycle"/>
 														</v-chip>
 													</div>
-													<div class="text-caption font-weight-bold">
-														{{ mt.materialCode }} -
-														{{ mt.netLevel }}%
+													<div class="d-flex flex-row ga-1">
+														<span
+															class="text-caption text-orange-accent-4
+"
+														>{{
+																item.updatedByProfile?.fullName
+															}}</span>
+														<div class="text-caption font-weight-bold">
+															({{ mt.materialCode }}-{{ mt.netLevel }}%)
+														</div>
 													</div>
 												</div>
 											</td>
@@ -776,9 +806,9 @@ onBeforeMount(() => {
 													<div class="d-flex flex-row ga-1">
 														<LogicMaterialCategory
 															:id="mt.categoryId"
-															#="{title}"
+															#="{material}"
 														>
-															<span class="text-caption">{{ title }}</span>
+															<span class="text-caption">{{ material.title }}</span>
 														</LogicMaterialCategory>
 														<v-chip
 															size="x-small"

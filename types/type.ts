@@ -19,7 +19,7 @@ export type ActionButton = {
     icon?: string;
     color?: 'indigo' | 'error' | 'success' | 'warning';
     value?: string;
-    showBadge?: boolean;
+    showBadge?: any;
     onClick(): void;
 }
 export type Util = {

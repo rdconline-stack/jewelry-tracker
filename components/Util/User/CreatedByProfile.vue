@@ -22,7 +22,7 @@ withDefaults(defineProps<{
 <template>
 	<v-card
 		:width
-		class="d-flex flex-row justify-space-between align-center pa-2"
+		class="d-flex flex-row justify-space-between align-center pa-2 bg-transparent"
 		elevation="0"
 		border
 	>
@@ -38,7 +38,7 @@ withDefaults(defineProps<{
 		></v-avatar>
 		<v-sheet
 			width="140"
-			class="text-end text-caption font-weight-bold"
+			class="text-end text-caption font-weight-bold bg-transparent"
 		>
 			<div>
 				<span>{{ item.fullName }}</span>

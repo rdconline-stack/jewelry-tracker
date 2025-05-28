@@ -1,10 +1,10 @@
 export const useEntryCategory = () => {
-    const list = async (forceFetch: boolean = false) => {
+    const list = async (forceFetch: boolean = false, filter?: any) => {
         const entryCategories = useState<any[]>('entryCategories', () => {
             return []
         });
         if (!entryCategories.value || entryCategories.value.length === 0 || forceFetch) {
-            const data = await useAuthFetch<any[]>('/api/entry/category', {key: 'entry_categories'});
+            const data = await useAuthFetch<any[]>('/api/entry/category', {key: 'entry_categories', params: filter});
             // @ts-ignore
             entryCategories.value = (data ?? []);
         }
@@ -14,7 +14,7 @@ export const useEntryCategory = () => {
         entryCategories.value.forEach(l => {
             entryCategoryMap.value[l.id] = l;
         })
-        return entryCategories;
+        return entryCategories.value;
     };
     const map = async () => {
         const map = useState<any>('entryCategoryMap');

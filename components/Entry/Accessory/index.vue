@@ -8,8 +8,8 @@ interface Props {
 
 const props = defineProps<Props>();
 const colors = ref({
-	addMaterial: 'purple',
-	remainMaterial: 'indigo-accent-3',
+	addMaterial: 'indigo',
+	remainMaterial: 'purple',
 	addStone: 'purple',
 	remainStone: 'indigo-accent-3'
 });

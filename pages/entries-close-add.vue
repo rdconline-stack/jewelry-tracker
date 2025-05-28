@@ -3,7 +3,6 @@
 	lang="ts"
 >
 import type {Header} from "~/types/type";
-import {EntryClearancePreview} from "#components";
 
 const {back} = useRouter();
 
@@ -13,6 +12,7 @@ const categories = computed(() => {
 })
 
 const itemPerPage = (25);
+const refButton = ref()
 const filter = ref({
 	createdBys: null,
 	status: 'closable',
@@ -21,19 +21,16 @@ const filter = ref({
 	isStatement: true,
 });
 
+const selectedItems = ref<any[]>([])
 const resetFilter = () => {
-	selectedItem.value = []
-	
+	filter.value.createdBys = null;
+	filter.value.categoryId = null;
+	filter.value.entryNumber = null;
+	selectedItems.value = [];
+	refButton.value.click()
 }
-
-const componentType = shallowRef();
-const componentPropAndEvent = shallowRef({
-	prop: {},
-	event: {},
-})
 const dialog = ref(false);
 
-const selectedItem = ref<any[]>([])
 const headers = ref<Header[]>([
 	{
 		title: $t('index'),
@@ -113,68 +110,18 @@ const headers = ref<Header[]>([
 ]);
 
 const currentPage = ref(1);
-const refButton = ref()
-const totalSelected = computed(() => {
-	let quantityJW = 0;
-	let weightInit = 0;
-	let weightSpare = 0;
-	let weightAddedMaterial = 0;
-	let weightAddedStone = 0;
-	let weightRemainingMaterial = 0;
-	let weightRemainingStone = 0;
-	let weightRemainingMaterialAudit = 0;
-	let weightUpdate = 0;
-	let weightLoss = 0;
-	quantityJW = selectedItem.value.reduce((acc, next) => acc + next.totalCount, 0)
-	weightInit = selectedItem.value.reduce((acc, next) => acc + next.weightInit, 0)
-	weightSpare = selectedItem.value.reduce((acc, next) => acc + next.weightSpare, 0)
-	weightAddedMaterial = selectedItem.value.reduce((acc, next) => acc + next.weightAddedMaterial, 0)
-	weightAddedStone = selectedItem.value.reduce((acc, next) => acc + next.weightAddedStone, 0)
-	weightRemainingMaterial = selectedItem.value.reduce((acc, next) => acc + next.weightRemainingMaterial, 0)
-	weightRemainingMaterialAudit = selectedItem.value.reduce((acc, next) => acc + next.weightRemainingMaterialAudit, 0)
-	weightRemainingStone = selectedItem.value.reduce((acc, next) => acc + next.weightRemainingStone, 0)
-	weightUpdate = selectedItem.value.reduce((acc, next) => acc + next.weightUpdate, 0)
-	weightLoss = selectedItem.value.reduce((acc, next) => acc + next.weightLoss, 0)
-	return {
-		quantityJW,
-		weightInit,
-		weightSpare,
-		weightAddedMaterial,
-		weightAddedStone,
-		weightRemainingMaterial,
-		weightRemainingMaterialAudit,
-		weightRemainingStone,
-		weightUpdate,
-		weightLoss
-	}
-});
 
-const userState = ref<'created' | 'closable'>('created')
+const userState = ref<'created' | 'closable'>('created');
 
-const onPreview = () => {
-	componentType.value = EntryClearancePreview;
-	componentPropAndEvent.value = {
-		prop: {
-			items: selectedItem.value
-		},
-		event: {
-			close: (event: any) => {
-				if (event) {
-					selectedItem.value = [];
-					onRefresh();
-				}
-				dialog.value = false
-			}
-		},
-	}
-	dialog.value = true;
-}
-const onRefresh = () => {
-	refButton.value.click()
-}
 onMounted(() => {
 	refButton.value.click()
-})
+});
+const onCloseDialog = (event: any) => {
+	if (event) {
+		resetFilter();
+	}
+	dialog.value = false
+}
 </script>
 
 <template>
@@ -199,7 +146,7 @@ onMounted(() => {
 			<UtilTableServer
 				:item-per-page="itemPerPage"
 				url="/api/entry/list"
-				#="{items,loading,onFilter,pagination, handlerPagination, summary}"
+				#="{items,loading,onFilter,pagination, handlerPagination, summary,counts}"
 			>
 				<v-data-table-server
 					hover
@@ -207,7 +154,7 @@ onMounted(() => {
 					fixed-header
 					return-object
 					show-select
-					v-model="selectedItem"
+					v-model="selectedItems"
 					:headers
 					:height="$vuetify.display.height - 225"
 					:items-length="pagination?.totalRecord || 0"
@@ -275,13 +222,6 @@ onMounted(() => {
 										item-value="id"
 										hide-details
 										clearable
-										@update:model-value="()=> {
-										resetFilter()
-									}"
-										@click:clear="()=>{
-										onFilter(filter)
-										resetFilter()
-									}"
 										v-model="filter.categoryId"
 									/>
 								</v-responsive>
@@ -335,8 +275,21 @@ onMounted(() => {
 							/>
 						</LogicEntryCategory>
 					</template>
-					<template #item.entryNumber="{value}">
+					<template #item.entryNumber="{value, item}">
 						<b>{{ value }}</b>
+						<div class="d-flex flex-row align-center ga-1">
+							<v-chip
+								v-if="item.castRemark"
+								size="small"
+								variant="flat"
+								color="indigo"
+							>{{ item.castRemark }}
+							</v-chip>
+							<span
+								class="text-caption"
+								v-if="item.castEntryNumber"
+							>{{ item.castEntryNumber }}</span>
+						</div>
 					</template>
 					<template #header.weightInit="{column}">
 						<div class="d-flex flex-column align-center ga-1"><span>{{ column.title }}</span>
@@ -392,7 +345,8 @@ onMounted(() => {
 						>{{ column.title }}
 						</v-chip>
 					</template>
-					<template #item.weightLoss="{value}">
+					<template #item.weightLoss="{value,item}">
+						<div>{{ item.castId }}</div>
 						<span
 							:class="value > 0 ? 'text-error' : ''"
 						>
@@ -411,15 +365,18 @@ onMounted(() => {
 								border
 								mandatory
 								divided
+								color="indigo"
 								v-model="userState"
 							>
 								<v-btn
 									size="small"
 									value="created"
+									append-icon="$last"
 									:text="$t('create')"
 								/>
 								<v-btn
 									size="small"
+									append-icon="mdi-check-circle-outline"
 									value="updated"
 									:text="$t('closable')"
 								/>
@@ -432,14 +389,40 @@ onMounted(() => {
 							v-if="item[userState+'ByProfile']"
 							:item="item[userState+'ByProfile']"
 							:date="item[userState+'At']"
+							:show-time-ago="true"
 						/>
 					</template>
 					
 					<template #footer.prepend>
+						<div
+							v-if="counts"
+							class="d-flex flex-row align-center ga-1 pl-2"
+						>
+							<div
+								class="border-e"
+								v-for="count in counts"
+							>
+								<LogicEntryCategory
+									:id="count.categoryId"
+									#="{title}"
+								>
+									<span>{{ title }}:</span>
+									<v-chip
+										color="indigo"
+										size="small"
+										class="font-weight-bold mx-1"
+									>
+										{{ count.count }}
+									</v-chip>
+								
+								</LogicEntryCategory>
+							</div>
+						</div>
 						<button
 							ref="refButton"
 							@click="onFilter(filter)"
 						></button>
+						<v-spacer/>
 					</template>
 				
 				</v-data-table-server>
@@ -454,7 +437,7 @@ onMounted(() => {
 			<v-card-title class="pa-3 d-flex flex-row ga-3 text-subtitle-1">
 				<v-badge
 					color="error"
-					:content="selectedItem.length"
+					:content="selectedItems.length"
 				>
 					<v-icon icon="mdi-list-box-outline"/>
 				</v-badge>
@@ -466,7 +449,7 @@ onMounted(() => {
 					<v-icon icon="mdi-necklace"/>
 					<span>{{ $t('quantity') + $t('jw') }}:</span>
 				</div>
-				<v-chip class="font-weight-bold">{{ formatNumber(totalSelected.quantityJW) }}</v-chip>
+				<v-chip class="font-weight-bold">{{ formatNum(sumArray(selectedItems, 'totalCount')) }}</v-chip>
 			</div>
 			<div class="d-flex flex-row justify-space-between pa-3 font-weight-bold">
 				<div class="d-flex flex-row ga-3">
@@ -476,7 +459,7 @@ onMounted(() => {
 					variant="text"
 					class="font-weight-bold text-body-1"
 					color="indigo"
-				>{{ formatNumber(totalSelected.weightInit) }}
+				>{{ formatNum(sumArray(selectedItems, 'weightInit')) }}
 				</v-chip>
 			</div>
 			<div class="d-flex flex-row justify-space-between pa-3 ">
@@ -487,7 +470,7 @@ onMounted(() => {
 					variant="text"
 					color="indigo-accent-4"
 					class="text-body-1 font-weight-bold"
-				>{{ formatNumber(totalSelected.weightSpare) }}
+				>{{ formatNum(sumArray(selectedItems, 'weightSpare')) }}
 				</v-chip>
 			</div>
 			<div class="d-flex flex-row justify-space-between pa-3 ">
@@ -497,7 +480,9 @@ onMounted(() => {
 				<v-chip
 					variant="text"
 					class="text-body-1"
-				>{{ formatNumber(totalSelected.weightAddedMaterial + totalSelected.weightAddedStone) }}
+				>{{
+						formatNum(sumArray(selectedItems, 'weightAddedMaterial') + sumArray(selectedItems, 'weightAddedStone'))
+					}}
 				</v-chip>
 			</div>
 			<div class="d-flex flex-row justify-space-between pa-3 ">
@@ -506,7 +491,9 @@ onMounted(() => {
 					<span>{{ $t('remain') + $t('jeweller') }}:</span></div>
 				<v-chip
 					variant="text"
-				>{{ formatNumber(totalSelected.weightRemainingMaterial + totalSelected.weightRemainingStone) }}
+				>{{
+						formatNum(sumArray(selectedItems, 'weightRemainingMaterial') + sumArray(selectedItems, 'weightRemainingStone'))
+					}}
 				</v-chip>
 			</div>
 			<div class="d-flex flex-row justify-space-between pa-3 text-warning">
@@ -516,7 +503,7 @@ onMounted(() => {
 				<v-chip
 					variant="text"
 					class="text-body-1 text-black"
-				>{{ formatNumber(totalSelected.weightRemainingMaterialAudit) }}
+				>{{ formatNum(sumArray(selectedItems, 'weightRemainingMaterialAudit')) }}
 				</v-chip>
 			</div>
 			<div class="d-flex flex-row justify-space-between pa-3 font-weight-bold ">
@@ -527,7 +514,7 @@ onMounted(() => {
 					color="indigo font-weight-bold"
 					variant="text"
 					class="text-body-1"
-				>{{ formatNumber(totalSelected.weightUpdate) }}
+				>{{ formatNum(sumArray(selectedItems, 'weightUpdate')) }}
 				</v-chip>
 			</div>
 			<div class="d-flex flex-row justify-space-between pa-3">
@@ -538,20 +525,20 @@ onMounted(() => {
 					variant="tonal"
 					class="text-body-2 font-weight-bold"
 					color="red"
-				>{{ formatNumber(totalSelected.weightLoss) }}
+				>{{ formatNum(sumArray(selectedItems, 'weightLoss')) }}
 				</v-chip>
 			</div>
 			<v-spacer/>
 			<v-divider/>
 			<v-card-actions>
 				<v-btn
-					:disabled="selectedItem.length == 0"
+					:disabled="selectedItems.length == 0"
 					height="50"
 					variant="flat"
 					append-icon="mdi-card-search"
 					block
 					text="preview"
-					@click="onPreview"
+					@click="dialog=true"
 				
 				/>
 			</v-card-actions>
@@ -562,10 +549,9 @@ onMounted(() => {
 		width="auto"
 		persistent
 	>
-		<component
-			:is="componentType"
-			v-bind="componentPropAndEvent.prop"
-			v-on="componentPropAndEvent.event"
+		<EntryClearancePreview
+			v-model:items="selectedItems"
+			@close="onCloseDialog"
 		/>
 	</v-dialog>
 </template>

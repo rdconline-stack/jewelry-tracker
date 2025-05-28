@@ -6,7 +6,9 @@ definePageMeta({
 	layout: false
 })
 onMounted(() => {
-	useCustomer().list()
+	useMaterial().listCategory();
+	useCustomer().list();
+	useEntryCategory().list
 })
 
 </script>
