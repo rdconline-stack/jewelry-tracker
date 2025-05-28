@@ -7,21 +7,24 @@ import {MaterialFormStockItem} from "#components";
 
 const route = useRoute();
 const id: number = parseInt(<string>route.params.holder);
-const account: any = ref(null);
-const items = ref<any[]>([]);
-const loading = ref(false)
 const dialog = ref(false);
 const selectedData = ref<any>();
 const toggleButton = ref(null);
+const pendingQuantity = ref(null)
+const transferCount = ref(null)
 const toggle = ref('all');
 const currentPath = computed(() => {
 	return `/material/holder-${route.params.holder}/`
 })
+const {data, status, refresh} = await useLazyAsyncData(`inventory-${id}`, () => {
+	return useMaterial().listInventoryMaterial(true, {userId: id});
+})
+
 const accountActionButtons = ref<ActionButton[]>([
 	{
 		title: $t('transferOut'),
 		icon: 'mdi-transfer-up',
-		showBadge: false,
+		showBadge: transferCount.value,
 		value: 'transfer',
 		onClick() {
 			selectedData.value = null;
@@ -33,7 +36,7 @@ const accountActionButtons = ref<ActionButton[]>([
 	{
 		title: $t('accept') + ' ' + $t('return'),
 		icon: 'mdi-transfer-down',
-		showBadge: false,
+		showBadge: pendingQuantity.value,
 		value: 'return',
 		onClick() {
 			selectedData.value = null;
@@ -62,7 +65,6 @@ const accountActionButtons = ref<ActionButton[]>([
 		}
 	},
 ]);
-
 const categoryMap = await useMaterial().categoryCategoryMap();
 const component = shallowRef();
 const componentBind = shallowRef({
@@ -70,15 +72,16 @@ const componentBind = shallowRef({
 	prop: {}
 })
 
-
-const getMaterialInventory = async () => {
-	loading.value = true
-	const data = await useMaterial().listInventoryMaterial(true, {userId: id});
-	if (data) {
-		items.value = data;
+const items = computed(() => {
+	if (status.value === 'success') {
+		transferCount.value = data.value.transferCount
+		pendingQuantity.value = data.value.pendingQuantity
+		console.log(transferCount.value)
+		console.log(pendingQuantity.value)
+		return data.value.records
 	}
-	loading.value = false;
-}
+	return []
+});
 const onSelectItem = (item: any) => {
 	selectedData.value = item;
 	navigateTo({
@@ -90,26 +93,16 @@ const onSelectItem = (item: any) => {
 };
 const closeDialog = (event: any) => {
 	if (event) {
-		getMaterialInventory();
+		refresh();
 	}
 	dialog.value = false
 }
 const changeDataPage = (event: any) => {
 	if (event) {
-		getMaterialInventory();
+		refresh();
 	}
 }
 
-onMounted(async () => {
-	const accountId = route.params.holder;
-	await useMaterial().listHolder();
-	if (accountId === 'me') {
-		account.value = useState<any>('holderMap').value[parseInt(<string>useState<any>('authProfile').value.id)];
-	} else {
-		account.value = useState<any>('holderMap')?.value[id];
-	}
-	await getMaterialInventory();
-})
 </script>
 
 <template>
@@ -152,7 +145,7 @@ onMounted(async () => {
 						
 						<v-badge
 							:model-value="action.showBadge"
-							content="2"
+							:content="action.showBadge"
 							color="error"
 							inline
 						>
@@ -162,11 +155,11 @@ onMounted(async () => {
 				</v-btn-toggle>
 			</div>
 			<v-divider></v-divider>
-			
 			<v-data-iterator
+				v-if="items"
 				:items-per-page="items.length"
-				:items="items"
-				:loading="loading"
+				:items
+				:loading="status == 'pending'"
 			>
 				<template #no-data>
 					<v-sheet

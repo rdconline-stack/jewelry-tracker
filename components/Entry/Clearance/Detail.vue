@@ -16,14 +16,14 @@ const {
 const print = () => {
 	printElement('paperClosesDetail')
 };
-const indexDetails = computed(() => detail.value.details.sort((a: any, b: any) => a.castRemark - b.castRemark).map((item: any, index: number) => {
+const indexDetails = computed(() => detail.value.details.sort((a: any, b: any) => a.castId - b.castId).map((item: any, index: number) => {
 	return {
 		...item,
 		globalIndex: index + 1,
 	}
 }));
 
-const casts = computed(() => [...new Set(detail.value.details.map((item: any) => item.castRemark))]);
+const castIds = computed(() => [...new Set(detail.value.details.map((item: any) => item.castId))]);
 </script>
 
 <template>
@@ -119,9 +119,9 @@ const casts = computed(() => [...new Set(detail.value.details.map((item: any) =>
 							{{ $t('loss') }}
 						</th>
 					</tr>
-					<template v-for="cast in casts">
+					<template v-for="castId in castIds">
 						<tr
-							v-for="(item, index) in indexDetails.filter((i: any)=> i.castRemark == cast)"
+							v-for="(item, index) in indexDetails.filter((i: any)=> i.castId == castId)"
 							:key="index"
 						>
 							<td
@@ -131,9 +131,25 @@ const casts = computed(() => [...new Set(detail.value.details.map((item: any) =>
 							</td>
 							<td
 								v-if="index === 0"
-								:rowspan="indexDetails.filter((it: any) => it.castRemark == cast).length"
+								:rowspan="indexDetails.filter((it: any) => it.castId == castId).length"
 							>
-								<div class="font-weight-bold">{{ item.castRemark }}</div>
+								<div
+									class="d-flex flex-row align-center"
+									v-if="item.castId"
+								>
+									<div class="font-weight-bold">{{ item.castRemark }}</div>
+									<v-chip
+										size="x-small"
+										v-if="item.castDate"
+									>
+										<div
+											class="font-weight-bold"
+										>{{
+												useDateFormat(item.castDate, 'DD/MM/YY').value
+											}}
+										</div>
+									</v-chip>
+								</div>
 								<span>{{ item.castEntryNumber }}</span>
 							</td>
 							<!--							<td>-->
@@ -143,7 +159,7 @@ const casts = computed(() => [...new Set(detail.value.details.map((item: any) =>
 							<!--									</div>-->
 							<!--								</div>-->
 							<!--							</td>-->
-							<td class="text-caption">
+							<td>
 								<LogicEntryCategory
 									:id="item.entryCategoryId"
 									#default="{title}"
@@ -154,6 +170,7 @@ const casts = computed(() => [...new Set(detail.value.details.map((item: any) =>
 									>
 										<span>{{ title }}</span>
 										<div class="font-weight-bold">{{ item.entryNumber }}</div>
+									
 									</v-sheet>
 								</LogicEntryCategory>
 							</td>
@@ -242,6 +259,7 @@ const casts = computed(() => [...new Set(detail.value.details.map((item: any) =>
 						v-for="(item, index) in detail.details"
 						:key="index"
 					>
+						
 						<td
 							width="20"
 							class="text-center"

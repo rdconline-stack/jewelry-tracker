@@ -1,5 +1,7 @@
 {
   "en": {
+    "entryCount": "entry count",
+    "jewelryCount": "jewelery count",
     "weightToCommit": "weight to commit",
     "hasWeightSpare": "has weight spare",
     "main": "main",
@@ -549,6 +551,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "jewelryCount": "ចំនួនគ្រឿង",
+    "entryCount": "ចំនួនបញ្ជី",
     "weightToCommit": "ទម្ងន់ត្រូវទូទាត់",
     "hasWeightSpare": "មានទម្ងន់សល់ក្នុងកញ្ចប់",
     "main": "ដើម",
