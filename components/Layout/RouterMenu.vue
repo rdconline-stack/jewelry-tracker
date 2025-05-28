@@ -30,22 +30,22 @@ onMounted(() => {
 	>
 		<!--<editor-fold desc="Back To GOLD V2.0">-->
 		<v-card
-			width="300"
+			width="350"
 			height="200"
 			color="blue-darken-3"
-			class="d-flex align-center justify-center"
+			class="d-flex align-center justify-space-between"
 			:href="useRuntimeConfig().public.mainAppLink"
 		>
 			<v-card-text class="py-0">
 				<v-row align="center">
-					<v-col class="text-h6">
+					<v-col class="text-h5">
 						{{ $t('backToMainSystem') }}
 					</v-col>
 					
-					<v-col class="text-right">
+					<v-col cols="4">
 						<v-icon
 							icon="mdi-home"
-							size="88"
+							size="70"
 						></v-icon>
 					</v-col>
 				</v-row>
@@ -57,23 +57,24 @@ onMounted(() => {
 			<v-card
 				v-if="(link.children || []).length === 0"
 				v-show="false"
-				width="300"
+				width="350"
 				height="200"
-				class="d-flex align-center justify-center"
+				class="d-flex align-center justify-space-between"
 				:color="link.devOnly?'error':'primary'"
 				:to="link.link"
 			>
 				<v-card-text
 					class="py-0"
 				>
-					<v-row align="center">
+					<v-row>
 						<v-col
-							class="text-h6"
+							class="text-h5"
+							cols="8"
 						>
 							{{ link.title }} {{ link.children?.length }}
 						</v-col>
 						
-						<v-col class="text-right">
+						<v-col cols="4">
 							<v-badge
 								color="error"
 								:content="notify ? notify[link.notify] : 0"
@@ -84,7 +85,7 @@ onMounted(() => {
 							>
 								<v-icon
 									:icon="link.icon"
-									size="88"
+									size="70"
 								></v-icon>
 							</v-badge>
 						</v-col>
@@ -95,21 +96,26 @@ onMounted(() => {
 				open-on-click
 				v-else
 			>
-				<template v-slot:activator="{ props }">
-					<v-btn
+				<template #activator="{ props }">
+					<v-card
 						v-bind="props"
-						width="300"
+						width="350"
 						height="200"
 						color="primary"
-						class="d-flex align-center justify-center"
+						class="d-flex align-center justify-space-between"
 					>
 						<v-card-text class="py-0">
-							<v-row align="center">
-								<v-col class="text-h6">
+							<v-row>
+								<v-col
+									class="text-h5"
+									cols="8"
+								>
 									{{ link.title }}
 								</v-col>
 								
-								<v-col class="text-right">
+								<v-col
+									cols="4"
+								>
 									<v-badge
 										color="error"
 										:content="notify ? notify[link.notify] : 0"
@@ -120,19 +126,13 @@ onMounted(() => {
 									>
 										<v-icon
 											:icon="link.icon"
-											size="88"
+											size="70"
 										></v-icon>
 									</v-badge>
 								</v-col>
 							</v-row>
 						</v-card-text>
-					</v-btn>
-					<!-- <v-btn variant="text" v-bind="props" :prepend-icon="icon" append-icon="mdi-menu-down">
-						<v-badge color="error" :content="totalNotify" :model-value="(totalNotify > 0)" floating
-							bordered>
-							<span>{{ title }}</span> {{ devOnly ? '(dev)' : '' }}
-						</v-badge>
-					</v-btn> -->
+					</v-card>
 				</template>
 				
 				<v-list>

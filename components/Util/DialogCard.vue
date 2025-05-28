@@ -9,6 +9,7 @@ withDefaults(defineProps<{
 	title: string,
 	icon: string,
 	className?: string,
+	classHeader?: string,
 }>(), {
 	title: $t('setTitle'),
 	icon: 'focus-field-vertical',
@@ -18,7 +19,10 @@ withDefaults(defineProps<{
 
 <template>
 	<v-card>
-		<v-card-title class="text-body-2 d-flex flex-row align-center ga-2">
+		<v-card-title
+			class="text-body-2 d-flex flex-row align-center ga-2"
+			:class="classHeader"
+		>
 			<v-icon :icon="`mdi-${icon}`"/>
 			<h4>{{ title }}!</h4>
 			<v-spacer/>

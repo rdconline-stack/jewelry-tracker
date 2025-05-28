@@ -12,10 +12,10 @@ const selectUser = async (event: any) => {
 	await onCreateHolder(event)
 }
 const loading = ref(false)
-const onCreateHolder = async (userId: number) => {
+const onCreateHolder = async (user: any) => {
 	loading.value = true
 	await useMaterial().upsertHolder({
-		userId: userId, isActive: true
+		...user, userId: user.id, isActive: true
 	});
 	await refresh();
 	loading.value = false
@@ -30,7 +30,7 @@ const routeAccount = (item: any) => {
 }
 const excludeIds = computed(() => {
 	if (status.value == 'success' && accounts.value && accounts.value.length > 0) {
-		return accounts.value.map((item: any) => item.id)
+		return accounts.value.map((item: any) => item.userId)
 	}
 	return []
 });
@@ -50,7 +50,7 @@ onMounted(() => {
 	</v-sheet>
 	<v-sheet
 		v-if="status === 'success'"
-		class="d-flex flex-wrap align-content-start align-baseline  ga-2 pa-2 overflow-y-auto"
+		class="d-flex flex-wrap flex-row ga-2 align-start align-content-start justify-start pa-2 overflow-y-auto"
 		:height="$vuetify.display.height - 110"
 	>
 		<template
@@ -63,14 +63,24 @@ onMounted(() => {
 					:border="!isHovering"
 					:elevation="isHovering? 2:0"
 					:class="{'cursor-grabbing bg-blue-lighten-5':isHovering}"
+					:color="account.isActive ? '': 'error'"
+					variant="tonal"
 					class="d-flex flex-row justify-space-between align-center pa-2"
 					@click="routeAccount(account)"
 				>
-					<div
-						:class="{'font-weight-bold':isHovering}"
-						class=" text-body-2"
-					>
-						{{ account.fullName || 'undefined' }}
+					<div class="d-flex flex-column ga-1 align-baseline">
+						<div
+							:class="{'font-weight-bold':isHovering}"
+							class="text-body-2"
+						>
+							{{ account.fullName || 'undefined' }}
+						</div>
+						<v-chip
+							size="small"
+							color="primary"
+							class="font-weight-bold"
+						>{{ formatNum(account.stockQuantity) }}
+						</v-chip>
 					</div>
 					<v-spacer/>
 					<div>
@@ -103,6 +113,7 @@ onMounted(() => {
 					border
 					elevation="0"
 					width="250"
+					height="auto"
 					class="d-flex flex-row justify-space-between align-center pa-2 bg-red-lighten-5"
 					@click="active"
 				>

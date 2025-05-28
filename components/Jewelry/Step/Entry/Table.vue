@@ -165,8 +165,9 @@ onMounted(() => {
 		</template>
 		<template #item.action="{ item }">
 			<v-btn
-				:disabled="validatePickable(item)"
-				:text="$t('pick')"
+				:disabled="validatePickable(item) || item.manufacturingStageStatus === 'BROKEN'"
+				:color="item.manufacturingStageStatus === 'BROKEN' ? 'error': 'indigo'"
+				:text="item.manufacturingStageStatus === 'BROKEN' ? $t('jw') + $t('broken') : $t('pick')"
 				@click="onSelected(item)"
 			/>
 		</template>

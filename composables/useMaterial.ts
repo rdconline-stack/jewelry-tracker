@@ -64,22 +64,6 @@ export const useMaterial = () => {
         }
         return materialMap;
     };
-    const listCategory = async (forceFetch: boolean = true) => {
-        const materialInventories = useState<any[]>('materialCategory');
-        if (!materialInventories.value || forceFetch) {
-            const data = await useAuthFetch<any[]>('/api/inventory/material/category', {key: 'materialCategory'});
-            materialInventories.value = (data || []).map((m: any) => {
-                return m;
-            })
-        }
-        const materialInventoryMap = useState<any>('materialCategoryMap', () => {
-            return {}
-        });
-        materialInventories.value.forEach((h: any) => {
-            materialInventoryMap.value[h.id] = h;
-        });
-        return materialInventories;
-    }
     const listTransactionMaterial = async (filter: any): Promise<PaginatedData<any>> => {
         return await useAuthFetch<PaginatedData<any>>('/api/inventory/material/transaction', {
             params: filter
@@ -90,32 +74,49 @@ export const useMaterial = () => {
             params: filter
         });
     };
+    const listCategory = async (forceFetch: boolean = true) => {
+        const materialCategories = useState<any[]>('materialCategory');
+        if (!materialCategories.value || forceFetch) {
+            const data = await useAuthFetch<any[]>('/api/inventory/material/category', {key: 'materialCategory'});
+            materialCategories.value = (data || []).map((m: any) => {
+                return m;
+            })
+        }
+        const materialInventoryMap = useState<any>('materialCategoryMap', () => {
+            return {}
+        });
+        materialCategories.value.forEach((h: any) => {
+            materialInventoryMap.value[h.id] = h;
+        });
+        return materialCategories;
+    }
     const categoryCategoryMap = async () => {
-        const materialCategoryMap = useState<any>('materialCategoryMap');
+        const materialCategoryMap = useState<any>('materialCategoryMap', () => {
+            return null
+        });
         if (!materialCategoryMap.value) {
             materialCategoryMap.value = {};
             await listCategory();
         }
         return materialCategoryMap;
     }
+
+
     const listInventoryMaterial = async (forceFetch: Boolean = true, params: any) => {
-        const materialInventories = useState<any[]>('materialInventories');
-        if (!materialInventories.value || forceFetch) {
-            const data = await useAuthFetch<any[]>('/api/inventory/material', {
+        const materialInventories = useState<any>('materialInventories');
+        if (forceFetch) {
+            materialInventories.value = await useAuthFetch<any[]>('/api/inventory/material', {
                 key: 'materialInventories',
                 params: params
             });
-            materialInventories.value = (data || []).map((m: any) => {
-                return m;
-            })
         }
         const materialInventoryMap = useState<any>('materialInventoryMap', () => {
             return {}
         });
-        materialInventories.value.forEach((h: any) => {
-            materialInventoryMap.value[h.id] = h;
-        });
-        return materialInventories;
+        // materialInventories.value.forEach((h: any) => {
+        //     materialInventoryMap.value[h.id] = h;
+        // });
+        return materialInventories.value;
     }
     const inventoryMaterialMap = async () => {
         const inventoryMaterialMap = useState<any>('materialInventoryMap');
@@ -123,7 +124,7 @@ export const useMaterial = () => {
             inventoryMaterialMap.value = {};
             await list();
         }
-        return inventoryMaterialMap;
+        return inventoryMaterialMap.value;
     };
     return ({
         list,

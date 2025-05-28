@@ -193,15 +193,23 @@ const print = () => {
 								></v-sheet>
 							</td>
 							<td class="text-center font-13">{{ item.netLevel }}%</td>
-							<td class="text-center font-13">{{ formatNum(item.weight, 'standard', 0) }}</td>
+							<td class="text-center font-13">{{ item.weight ? formatNum(item.weight) : 0 }}</td>
 							<td class="text-center font-13">{{ item.rate }}</td>
-							<td class="text-center font-13">{{ item.laborCost }}</td>
-							<td class="text-center font-13">{{ item.chromeCost }}</td>
-							<td class="text-center font-13">{{ item.settingCost }}</td>
+							<td class="text-center font-13">{{
+									item.laborCost ? formatCurrency(item.laborCost) : 0
+								}}
+							</td>
+							<td class="text-center font-13">{{
+									item.chromeCost ? formatCurrency(item.chromeCost) : 0
+								}}
+							</td>
+							<td class="text-center font-13">
+								{{ item.settingCost ? formatCurrency(item.settingCost) : 0 }}
+							</td>
 							<td
 								class="text-center font-weight-bold "
 							>
-								${{ formatNumber(item.total, 'standard', 0) }}
+								{{ formatCurrency(item.total, 'standard', 0) }}
 								
 								<v-btn
 									v-if="isEdit"

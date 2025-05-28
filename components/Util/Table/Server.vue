@@ -20,6 +20,7 @@ const loading = ref(false)
 const serverItems = ref<any[]>([]);
 const serverPagination = ref<Pagination>();
 const serverSummary = ref<any>();
+const serverEntryCount = ref<any>();
 const currentPage = ref<number>(1);
 
 const totalRecords = defineModel('total', {
@@ -27,7 +28,7 @@ const totalRecords = defineModel('total', {
 })
 const fetchData = async () => {
 	loading.value = true;
-	const {records, pagination, summary} = await useAuthFetch<PaginatedData<any>>(prop.url, {
+	const {records, pagination, summary, counts} = await useAuthFetch<PaginatedData<any>>(prop.url, {
 		params: filterComputed.value
 	});
 	if (records) {
@@ -39,6 +40,9 @@ const fetchData = async () => {
 	}
 	if (summary) {
 		serverSummary.value = summary
+	}
+	if (counts) {
+		serverEntryCount.value = counts
 	}
 	loading.value = false;
 }
@@ -78,6 +82,7 @@ defineExpose({
 		:handlerPagination="handlerPagination"
 		:currentPage="currentPage"
 		:summary="serverSummary"
+		:counts="serverEntryCount"
 		:filter="filterComputed"
 		:onFilter="onFilter"
 	/>

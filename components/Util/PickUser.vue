@@ -7,13 +7,13 @@ interface Prop {
 	filterRole?: string;
 	label?: string;
 	compact?: boolean;
-	excludeIds?: number[];
+	excludeIds?: any[];
 }
 
 const loading = defineModel('loading', {
 	default: false
 });
-const prop = defineProps<Prop>();
+const prop = withDefaults(defineProps<Prop>(), {});
 const emit = defineEmits(['selected', 'clear']);
 const users = await useUser().list();
 const selectedUser = ref<any>(null);
@@ -25,6 +25,10 @@ const filter = ref<any>({
 });
 const filteredStaffs = computed(() => {
 	let filtered = users.value;
+	filtered = filtered.filter((item: any) => item.isActive);
+	if (prop.excludeIds && prop.excludeIds.length > 0) {
+		filtered = filtered.filter((item: any) => !prop.excludeIds.includes(item.id));
+	}
 	if (filter.value.search) {
 		filtered = filtered
 			.filter(fi => {
@@ -81,7 +85,7 @@ const onPickStaff = () => {
 		if (selectedUser.value.nickname) {
 			viewUser.value += `(${selectedUser.value.nickname})`;
 		}
-		emit('selected', selectedUser.value.id)
+		emit('selected', selectedUser.value)
 	}
 	if (prop.variant === 'multi' && selectedUsers.value) {
 		selectedUsers.value?.forEach((item) => {
@@ -128,15 +132,14 @@ const onPickStaff = () => {
 	<div>
 		<v-dialog
 			v-model="dialog"
-			width="auto"
+			width="400"
 			persistent
 		>
-			<v-card width="450">
-				<v-card-title class="text-body-1 font-weight-bold">
-					<v-icon>mdi-account-star</v-icon>
-					{{ label || 'pick staff component label' }}
-				</v-card-title>
-				<v-divider></v-divider>
+			<UtilDialogCard
+				:title="label"
+				icon="account-star"
+				@close="onCloseDialog"
+			>
 				<div class="d-flex align-center pa-3">
 					<v-text-field
 						variant="outlined"
@@ -153,6 +156,7 @@ const onPickStaff = () => {
 						density="comfortable"
 						height="450"
 						border
+						rounded
 						class="pa-0 overflow-y-auto"
 						lines="two"
 						:select-strategy="variant === 'single' ? 'single-independent' : 'classic'"
@@ -169,17 +173,9 @@ const onPickStaff = () => {
 							>
 								<template #prepend>{{ i + 1 }}. &nbsp;</template>
 								<template #title>
-									<v-badge
-										:model-value="disableRow(item.id)"
-										:content="$t('selected')"
-										color="red"
-										floating
-										inline
-									>
-										<strong>
-											{{ item.fullName }}
-										</strong>
-									</v-badge>
+									<strong>
+										{{ item.fullName }}
+									</strong>
 								</template>
 								
 								<template #append>
@@ -198,14 +194,7 @@ const onPickStaff = () => {
 						</template>
 					</v-list>
 				</v-card-text>
-				<v-divider></v-divider>
-				<v-card-actions>
-					<v-btn
-						:text="$t('close')"
-						@click="onCloseDialog"
-					>
-					</v-btn>
-					<v-spacer></v-spacer>
+				<template #submit>
 					<v-btn
 						:loading
 						:text="$t('pick')"
@@ -217,8 +206,8 @@ const onPickStaff = () => {
 						@click="onPickStaff"
 					>
 					</v-btn>
-				</v-card-actions>
-			</v-card>
+				</template>
+			</UtilDialogCard>
 		</v-dialog>
 	</div>
 </template>
