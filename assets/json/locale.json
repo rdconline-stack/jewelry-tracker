@@ -1,5 +1,6 @@
 {
   "en": {
+    "createDateRange": "create date range",
     "entryCount": "entry count",
     "jewelryCount": "jewelery count",
     "weightToCommit": "weight to commit",
@@ -551,6 +552,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "createDateRange": "ចន្លោះថ្ងៃបង្កើត",
     "jewelryCount": "ចំនួនគ្រឿង",
     "entryCount": "ចំនួនបញ្ជី",
     "weightToCommit": "ទម្ងន់ត្រូវទូទាត់",

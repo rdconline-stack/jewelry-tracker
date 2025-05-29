@@ -3,9 +3,18 @@
 	lang="ts"
 >
 
-import {InvoiceSampleDetail} from "#components";
+import {InvoiceSampleDetail, SampleInvoiceChangeStatus, UtilDateRange} from "#components";
 
-const {data, status, refresh} = await useLazyAsyncData('sample_invoice_list', () => useSampleInvoice().list());
+const filter = ref({
+	startDate: null,
+	endDate: null,
+})
+
+const {
+	data,
+	status,
+	refresh
+} = await useLazyAsyncData('sample_invoice_list', () => useSampleInvoice().list(filter.value));
 const itemsPerPage = 25;
 const currentPage = 1;
 const headers: readonly any[] = [
@@ -26,6 +35,7 @@ const headers: readonly any[] = [
 		key: 'status',
 		sortable: true,
 		width: 150,
+		align: 'center',
 	},
 	{
 		title: $t('info'),
@@ -49,6 +59,20 @@ const headers: readonly any[] = [
 		key: 'createdAt',
 		sortable: false,
 		align: 'end',
+	},
+	{
+		title: $t('updatedAt'),
+		key: 'updatedAt',
+		sortable: false,
+		align: 'center',
+		width: 179,
+	},
+	{
+		title: '',
+		key: 'action',
+		align: 'end',
+		sortable: false,
+		width: 40
 	}
 ];
 const dialog = ref(false);
@@ -57,12 +81,12 @@ const eventAndProp = shallowRef({
 	prop: {},
 	event: {}
 });
-const onDetail = (a: any, b: any) => {
-	if (b.item.type) {
+const onDetail = (item: any) => {
+	if (item.type) {
 		component.value = InvoiceSampleDetail
 		eventAndProp.value = {
 			prop: {
-				item: b.item
+				item: item
 			},
 			event: {
 				close: (event: any) => {
@@ -76,21 +100,63 @@ const onDetail = (a: any, b: any) => {
 		dialog.value = true;
 	}
 }
+
+const onChangeStatus = (item: any) => {
+	component.value = SampleInvoiceChangeStatus;
+	eventAndProp.value = {
+		prop: {
+			item: item
+		},
+		event: {
+			close: (event: any) => {
+				if (event) {
+					refresh()
+				}
+				dialog.value = false;
+			}
+		}
+	}
+	dialog.value = true;
+}
+const pickDate = (event: any) => {
+	filter.value.startDate = event.start;
+	filter.value.endDate = event.end;
+	refresh()
+}
 </script>
 
 <template>
+	<div class="pa-3 d-flex flex-row align-center ga-2">
+		<div>
+			<v-select
+				width="220"
+				hide-details
+				:label="$t('status')"
+				clearance
+			></v-select>
+		</div>
+		<div>
+			<UtilDateRange
+				@select="pickDate"
+				:title="$t('createDateRange')"
+			/>
+		</div>
+	</div>
 	<div v-if="status== 'pending'">
 		<UtilLoading/>
 	</div>
 	<div v-if="status=='success'">
 		<v-data-table-virtual
-			:height="$vuetify.display.height - 103"
-			:headers
 			fixed-header
+			:height="$vuetify.display.height - 180"
+			:headers
 			hover
-			:items="data.records"
-			@click:row="onDetail"
+			:items="<any[]>data.records"
 		>
+			<template #top>
+				<v-divider/>
+			</template>
+			
 			<template #item.index="{value}">
 				{{ value }}.
 			</template>
@@ -116,7 +182,13 @@ const onDetail = (a: any, b: any) => {
 					លក់ត្បូង
 				</v-chip>
 			</template>
-			<template #item.status="{value}"></template>
+			<template #item.status="{value, item}">
+				<SampleInvoiceCurrenStatus
+					v-if="value"
+					:status="value"
+					@pick="onChangeStatus(item)"
+				/>
+			</template>
 			<template #item.metadata="{value}">
 				<v-sheet
 					class="d-flex flex-row"
@@ -159,6 +231,24 @@ const onDetail = (a: any, b: any) => {
 						:show-time-ago="true"
 					/>
 				</div>
+			</template>
+			<template #item.updatedAt="{item}">
+				<div class="d-flex justify-end">
+					<UtilUserCreatedByProfile
+						v-if="item.updatedByProfile"
+						:item="item.updatedByProfile"
+						:date="item.updatedAt"
+						:show-time-ago="true"
+					/>
+				</div>
+			</template>
+			<template #item.action="{item}">
+				<v-btn
+					@click="onDetail(item)"
+					append-icon="mdi-invoice-text"
+					text="លម្អិត"
+					v-if="item.type"
+				/>
 			</template>
 			<template #bottom>
 				<v-divider/>
