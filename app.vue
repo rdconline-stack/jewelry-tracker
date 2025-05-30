@@ -2,8 +2,6 @@
 	<NuxtLoadingIndicator/>
 	<NuxtLayout>
 		<NuxtPage
-			:keepalive="true"
-			page-key="cast_monthly"
 		/>
 	</NuxtLayout>
 	<v-snackbar
