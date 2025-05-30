@@ -11,7 +11,9 @@ interface Props {
 }
 
 withDefaults(defineProps<Props>(), {
-	disabled: false
+	disabled: false,
+	title: $t('date'),
+	width: 350
 });
 const dialog = ref(false);
 const fullDateRange = ref<any>();
@@ -34,38 +36,39 @@ const onPicked = () => {
 	});
 	dialog.value = false
 }
+const onClear = () => {
+	start.value = null;
+	end.value = null;
+	emit('select', {
+		start: null,
+		end: null,
+	});
+}
 </script>
 
 <template>
-	<v-sheet
-		:width="width || 370"
-		min-width="325"
+	<v-text-field
+		:width
+		variant="outlined"
+		density="comfortable"
+		:label="title"
+		class="font-weight-bold"
+		v-model="fullDateRange"
+		hide-details
+		clearable
+		:disabled="disabled"
+		@click:clear="onClear"
 	>
-		<v-text-field
-			variant="outlined"
-			density="comfortable"
-			:label="$t('date')"
-			class="font-weight-bold"
-			v-model="fullDateRange"
-			hide-details
-			clearable
-			:disabled="disabled"
-			@click:clear="() => {
-                 start = null
-                 end = null
-            }"
-		>
-			<template #append>
-				<v-btn
-					variant="tonal"
-					color="indigo"
-					icon="mdi-calendar-weekend-outline"
-					:disabled="disabled"
-					@click="active"
-				/>
-			</template>
-		</v-text-field>
-	</v-sheet>
+		<template #append>
+			<v-btn
+				variant="tonal"
+				color="indigo"
+				icon="mdi-calendar-weekend-outline"
+				:disabled="disabled"
+				@click="active"
+			/>
+		</template>
+	</v-text-field>
 	<v-dialog
 		v-model="dialog"
 		width="auto"
@@ -73,10 +76,11 @@ const onPicked = () => {
 	>
 		<v-card class="pa-0">
 			<v-card-title class="text-body-1 font-weight-bold text-indigo">
-				{{ title || 'ជ្រើសរើសកាលបរិច្ឆេទជា រយះពេល' }}
+				{{ title }}
 			</v-card-title>
 			<v-divider></v-divider>
 			<v-date-picker
+				elevation="0"
 				:multiple="'range'"
 				color="indigo"
 				hide-header
@@ -88,7 +92,6 @@ const onPicked = () => {
 			>
 			
 			</v-date-picker>
-			<v-divider></v-divider>
 			<v-card-actions>
 				<v-btn
 					:text="$t('close')"
