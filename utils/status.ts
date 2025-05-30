@@ -10,7 +10,7 @@ export const invoiceSampleStatuses: InvoiceStatus[] = [
         title: 'បានបង្កើត',
         icon: 'mdi-cash-clock',
         value: 'created',
-        color: 'grey',
+        color: '',
     },
     {
         title: 'ទូទាត់រួច',

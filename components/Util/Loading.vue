@@ -11,7 +11,7 @@ withDefaults(defineProps<{
 
 <template>
 	<div
-		class="pt-5 text-center d-flex flex-column align-center ga-3"
+		class=" text-center d-flex flex-column align-center ga-3 fill-height pa-auto"
 	>
 		<v-progress-circular
 			size="40"

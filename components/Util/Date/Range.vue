@@ -36,6 +36,14 @@ const onPicked = () => {
 	});
 	dialog.value = false
 }
+const onClear = () => {
+	start.value = null;
+	end.value = null;
+	emit('select', {
+		start: null,
+		end: null,
+	});
+}
 </script>
 
 <template>
@@ -49,10 +57,7 @@ const onPicked = () => {
 		hide-details
 		clearable
 		:disabled="disabled"
-		@click:clear="() => {
-                 start = null
-                 end = null
-            }"
+		@click:clear="onClear"
 	>
 		<template #append>
 			<v-btn
