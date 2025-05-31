@@ -39,8 +39,9 @@ const cursorYear = (type: 'prev' | 'next') => {
 			mandatory
 			density="compact"
 			divided
-			color="warning"
+			color="orange-accent-4"
 			border
+			selected-class="font-weight-bold"
 			v-model="currentMonthIndex"
 			@update:model-value="updateMonth"
 		>

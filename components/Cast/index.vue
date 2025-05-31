@@ -156,7 +156,7 @@ let headers: Header[] = [
 	}
 ];
 
-const headerComputed = computed(() => {
+const headerComputed = computed<any>(() => {
 	const features = useMenu().features;
 	const showFinish = features.value.find((item: any) => (item.viewAuthKey == 'cast:jewelry-progress'))
 	return showFinish ? headers.concat(
@@ -494,8 +494,8 @@ onMounted(() => {
 		:headers="headerComputed"
 		:height="$vuetify.display.height - 185"
 		:items-per-page-text="$t('itemsPerPageText')"
-		:items="serverItems"
-		:loading="loading"
+		:items="<any[]>serverItems"
+		:loading
 		:items-length="paginationData?.totalRecord || 0"
 		:page="paginationData?.page || 1"
 		class="font-weight-bold"
@@ -511,9 +511,8 @@ onMounted(() => {
 			/>
 		</template>
 		<template #loading>
-			<v-skeleton-loader
-				type="list-item-avatar-three-line@2"
-			/>
+			<UtilLoading color="warning"/>
+		
 		</template>
 		<template #footer.prepend>
 			<div
@@ -691,6 +690,7 @@ onMounted(() => {
 				v-if="item[userState+'ByProfile']"
 				:item="item[userState+'ByProfile']"
 				:date="item[userState+'At']"
+				:show-time-ago="true"
 			/>
 			<UtilUserCreatedByProfile
 				v-if="userState == 'castDate' && item.castByProfile"

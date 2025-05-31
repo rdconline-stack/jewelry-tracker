@@ -45,8 +45,8 @@ const eventsComputed = computed<any>(() => {
 				weight: {
 					actual: item.weightActual,
 					result: item.weightResult,
-					// clean: item.weightClean,
-					// shake: item.weightShake,
+					clean: item.weightClean,
+					shake: item.weightShake,
 					root: item.weightRoot,
 					jw: item.weightJewelry,
 					cut: item.weightJewelryCut,
@@ -196,14 +196,14 @@ onMounted(() => {
 		></v-checkbox>
 	</div>
 	<v-sheet
-		:height="$vuetify.display.height - 150"
-		class="d-flex flex-column justify-center ga-2 align-center bg-indigo"
+		:height="$vuetify.display.height - 145"
+		class="d-flex flex-column justify-center ga-2 align-center"
 		v-if="status === 'pending'"
 	>
 		<UtilLoading/>
 	</v-sheet>
 	<v-sheet
-		:height="$vuetify.display.height - 150"
+		:height="$vuetify.display.height - 145"
 		class="overflow-y-auto pa-1"
 		v-if="status === 'success'"
 	>
