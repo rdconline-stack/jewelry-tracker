@@ -37,50 +37,40 @@ onMounted(async () => {
 </script>
 
 <template>
-	<!--	<v-menu-->
-	<!--		v-model="manu"-->
-	<!--		:close-on-content-click="false"-->
-	<!--		location="bottom"-->
-	<!--	>-->
-	<!--		<template #activator="{ props }">-->
-	<!--			<v-btn-->
-	<!--				v-bind="props"-->
-	<!--				block-->
-	<!--				height="auto"-->
-	<!--				class="my-auto"-->
-	<!--			>-->
-	<!--				<template #prepend>-->
-	<!--					<v-avatar size="40">-->
-	<!--						<UtilImage-->
-	<!--							:cover="false"-->
-	<!--							:src="info?.avatarUrl"-->
-	<!--						/>-->
-	<!--					</v-avatar>-->
-	<!--				</template>-->
-	<!--				<template #append>-->
-	<!--					{{ info?.fullName }}-->
-	<!--				</template>-->
-	<!--			</v-btn>-->
-	<!--		</template>-->
-	<!--	</v-menu>-->
 	<v-card
 		v-if="card"
 		variant="elevated"
 		min-width="250"
 		:color="isMaster ? 'orange' : 'indigo'"
-		:title="info?.fullName"
-		:subtitle="info?.roleName"
 	>
+		<template #prepend>
+			<div class="d-flex flex-column">
+				<h4>{{ info?.fullName }}</h4>
+				<span>{{ info?.roleName }}</span>
+			</div>
+		</template>
 		<template #append>
-			<v-avatar
-				size="50"
-				class="border"
+			<v-badge
+				
+				color="transparent"
+				:model-value="info.isMaster"
 			>
-				<v-img :src="useImageUrl(info?.avatarUrl, 200, 200)"/>
-			</v-avatar>
+				<template #badge>
+					<v-icon
+						color="primary"
+						size="20"
+						icon="mdi-chess-queen"
+					/>
+				</template>
+				<v-avatar
+					size="50"
+					class="border"
+				>
+					<v-img :src="useImageUrl(info?.avatarUrl, 200, 200)"/>
+				</v-avatar>
+			</v-badge>
 		</template>
 		<v-card-actions>
-			<v-divider></v-divider>
 			<v-btn
 				variant="elevated"
 				color="white"
