@@ -3,21 +3,24 @@
 	lang="ts"
 >
 withDefaults(defineProps<{
-	text?: string
+	text?: string,
+	color?: 'success' | 'warning' | 'info' | 'primary'
 }>(), {
+	color: 'primary',
 	text: $t('loadingData')
 })
 </script>
 
 <template>
 	<div
-		class=" text-center d-flex flex-column align-center ga-3 "
+		class=" text-center d-flex flex-column align-center ga-5 py-10"
 	>
 		<v-progress-circular
+			:color
 			size="40"
 			indeterminate
 		/>
-		{{ text }}
+		<span :class="`text-${color}`">{{ text }}</span>
 	</div>
 </template>
 

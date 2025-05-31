@@ -4,8 +4,9 @@
 >
 
 import {SettingJwCategoryForm} from "#components";
+import type {Header} from "~/types/type";
 
-const {data} = useLazyAsyncData('categories-jw', async () => await useJewelry().categories())
+const {data, status} = await useLazyAsyncData('categories-jw', () => useJewelry().categories())
 const items = computed(() => {
 	let lists: any[] = [];
 	if (data.value) {
@@ -15,7 +16,7 @@ const items = computed(() => {
 })
 
 const dateState = ref<'created' | 'updated'>('updated');
-const headers = ref([
+const headers: readonly Header[] = [
 	{
 		title: $t('index'),
 		key: 'index',
@@ -23,10 +24,16 @@ const headers = ref([
 		width: 40
 	},
 	{
+		title: $t('init'),
+		key: 'parentId',
+		sortable: false
+	},
+	{
 		title: $t('code'),
 		key: 'code',
 		sortable: false
-	}, {
+	},
+	{
 		title: $t('title'),
 		key: 'title',
 		sortable: false
@@ -58,7 +65,7 @@ const headers = ref([
 		sortable: false,
 		align: 'end',
 	},
-])
+]
 const component = shallowRef()
 const eventAndProp = shallowRef({
 	event: {},
@@ -107,16 +114,26 @@ const close = (event: any) => {
 	<v-data-table-virtual
 		hover
 		fixed-header
-		:headers="headers"
+		:headers
 		:items="items"
-		density="comfortable"
+		:loading="status == 'pending'"
 		:height="$vuetify.display.height - 70"
 	>
 		<template #item.index="{index}">
 			<span>{{ index + 1 }}</span>.
 		</template>
-		<template #item.code="{value}">
-			<v-chip class="font-weight-bold">{{ value }}</v-chip>
+		<template #loading>
+			<UtilLoading
+				color="primary"
+				text="Getting category!"
+			/>
+		</template>
+		<template #item.code="{value, item}">
+			<v-chip
+				class="font-weight-bold"
+				:color="item.parentId  ? 'orange-accent-3' : 'primary'"
+			>{{ value }}
+			</v-chip>
 		</template>
 		<template #header.date>
 			<div>

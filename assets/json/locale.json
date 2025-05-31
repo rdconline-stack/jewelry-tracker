@@ -1,5 +1,6 @@
 {
   "en": {
+    "mainCategory": "main category",
     "createDateRange": "create date range",
     "entryCount": "entry count",
     "jewelryCount": "jewelery count",
@@ -552,6 +553,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "mainCategory": "ប្រភេទដើម",
     "createDateRange": "ចន្លោះថ្ងៃបង្កើត",
     "jewelryCount": "ចំនួនគ្រឿង",
     "entryCount": "ចំនួនបញ្ជី",
