@@ -36,7 +36,7 @@ const {
 	refresh
 } = useLazyAsyncData('casted_monthly', async () => await useCast().listCastedMonthly(filter.value));
 const summaryMonthly = ref()
-const eventsComputed = computed(() => {
+const eventsComputed = computed<any>(() => {
 	let events: any[] = [];
 	if (status.value === 'success') {
 		summaryMonthly.value = data.value.summary
@@ -197,7 +197,7 @@ onMounted(() => {
 	</div>
 	<v-sheet
 		:height="$vuetify.display.height - 150"
-		class="d-flex flex-column justify-center ga-2 align-center"
+		class="d-flex flex-column justify-center ga-2 align-center bg-indigo"
 		v-if="status === 'pending'"
 	>
 		<UtilLoading/>
@@ -207,40 +207,36 @@ onMounted(() => {
 		class="overflow-y-auto pa-1"
 		v-if="status === 'success'"
 	>
-		<div>{{ eventsComputed }}</div>
 		<v-calendar
 			hide-header
 			v-model="today"
 			view-mode="month"
-			:events="eventsComputed"
+			:events="<any[]>eventsComputed"
 		>
-			<!--			<template #day-event="{ event}">-->
-			<!--				<div>{{ event }}</div>-->
-			<!--				<div>{{ event }}</div>-->
-			<!--				<div>Hello</div>-->
-			<!--				<div-->
-			<!--					class="pa-2 d-flex flex-row justify-space-between flex-row-reverse ga-2 align-center"-->
-			<!--					:class="day.isToday ? 'bg-orange-lighten-5' : ''"-->
-			<!--				>-->
-			<!--					<v-card-->
-			<!--						class="pa-2 rounded"-->
-			<!--						@click="detail(event)"-->
-			<!--					>-->
-			<!--						<CastActionProgressByDay-->
-			<!--							:value="event.summary.finishedCount"-->
-			<!--							:main="event.summary.jewelryCastedCount"-->
-			<!--						/>-->
-			<!--					</v-card>-->
-			<!--					<div class="d-flex flex-column ga-1">-->
-			<!--						<div-->
-			<!--							class="text-body-2"-->
-			<!--							v-for="e in Object.keys(event[switchView])"-->
-			<!--						>-->
-			<!--							{{ $t(e) }}: <b :class="textClass(e)">{{ showWeight(event[switchView][e]) }}</b>-->
-			<!--						</div>-->
-			<!--					</div>-->
-			<!--				</div>-->
-			<!--			</template>-->
+			<template #event="{ event, day}">
+				<div
+					class="pa-2 d-flex flex-row justify-space-between flex-row-reverse ga-2 align-center"
+					:class="day.isToday ? 'bg-orange-lighten-5' : ''"
+				>
+					<v-card
+						class="pa-2 rounded"
+						@click="detail(event)"
+					>
+						<CastActionProgressByDay
+							:value="event.summary.finishedCount"
+							:main="event.summary.jewelryCastedCount"
+						/>
+					</v-card>
+					<div class="d-flex flex-column ga-1">
+						<div
+							class="text-body-2"
+							v-for="e in Object.keys(event[switchView])"
+						>
+							{{ $t(e) }}: <b :class="textClass(e)">{{ showWeight(event[switchView][e]) }}</b>
+						</div>
+					</div>
+				</div>
+			</template>
 		</v-calendar>
 		<v-sheet
 			class="d-flex flex-row align-center justify-space-between ga-2 pa-1"
