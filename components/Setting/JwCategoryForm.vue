@@ -42,13 +42,25 @@ const onSubmit = async () => {
 	loading.value = false;
 };
 const categories = useState<any[]>('jewelryCategories');
+const validateCode = computed(() => {
+	if (!prop.item) {
+		if (submitData.value.code) {
+			return categories.value.find(item => item.code == submitData.value.code.toUpperCase());
+		}
+		
+	} else {
+		return false
+	}
+	return false
+})
+
 const parentCategories = computed<any>(() => {
 	let parents: any[] = []
 	if (categories.value && categories.value.length > 0) {
 		parents = categories.value.filter((item: any) => item.parentId == null)
 	}
 	if (searchParent.value) {
-		parents = parents.filter((item: any) => item.code.includes(searchParent.value.toUpperCase()))
+		parents = parents.filter((item: any) => item.title.includes(searchParent.value.toUpperCase()))
 	}
 	return parents
 });
@@ -64,8 +76,14 @@ const onClearParent = () => {
 }
 onMounted(() => {
 	if (prop.item) {
-		submitData.value.id = prop.item.id;
+		
+		if (prop.item.parentId) {
+			selectedParent.value[0] = parentCategories.value.find((p: any) => p.id === prop.item.parentId);
+		} else {
+			selectedParent.value = [];
+		}
 		submitData.value.parentId = prop.item.parentId;
+		submitData.value.id = prop.item.id;
 		submitData.value.code = prop.item.code;
 		submitData.value.title = prop.item.title;
 		submitData.value.description = prop.item.description;
@@ -88,6 +106,10 @@ onMounted(() => {
 						width="300"
 						class="pa-2"
 					>
+						<div class="text-center pb-3 text-body-2 font-weight-bold text-orange-accent-4">{{
+								$t('pick') + $t('mainCategory')
+							}}
+						</div>
 						<v-text-field
 							:label="$t('search')"
 							append-inner-icon="mdi-magnify"
@@ -147,7 +169,20 @@ onMounted(() => {
 								:label="$t('code')"
 								:rules="[(v:any) => !!v || 'Required fields']"
 								v-model="submitData.code"
-							></v-text-field>
+							>
+								<template #details>
+									<v-sheet
+										height="30"
+										class="text-caption text-error"
+										v-if="validateCode"
+									>លេខកូដនេះត្រូវបានប្រើប្រាស់រួច!
+									</v-sheet>
+									<v-sheet
+										v-else
+										height="30"
+									></v-sheet>
+								</template>
+							</v-text-field>
 						</div>
 						<div>
 							<v-text-field
@@ -161,7 +196,7 @@ onMounted(() => {
 								v-model="submitData.description"
 								rows="2"
 								:label="$t('description')"
-								hide-details
+								:rules="[(v:any) => !!v || 'Required fields']"
 							/>
 						</div>
 						<div>
@@ -206,7 +241,7 @@ onMounted(() => {
 		</template>
 		<template #submit>
 			<v-btn
-				:disabled="loading || !form"
+				:disabled="loading || !form || validateCode"
 				:text="item ? 'update' :'save'"
 				color="primary"
 				variant="elevated"
