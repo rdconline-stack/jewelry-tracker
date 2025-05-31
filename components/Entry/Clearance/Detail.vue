@@ -82,6 +82,7 @@ const castIds = computed(() => [...new Set(detail.value.details.map((item: any) 
 					class="w-100"
 					v-if="!detail.castId"
 				>
+					<thead>
 					<tr>
 						<th
 							width="20"
@@ -119,6 +120,8 @@ const castIds = computed(() => [...new Set(detail.value.details.map((item: any) 
 							{{ $t('loss') }}
 						</th>
 					</tr>
+					</thead>
+					<tbody>
 					<template v-for="castId in castIds">
 						<tr
 							v-for="(item, index) in indexDetails.filter((i: any)=> i.castId == castId)"
@@ -219,11 +222,13 @@ const castIds = computed(() => [...new Set(detail.value.details.map((item: any) 
 							</td>
 						</tr>
 					</template>
+					</tbody>
 				</table>
 				<table
 					class="w-100"
 					v-if="detail.castId"
 				>
+					<thead>
 					<tr>
 						<th
 							width="20"
@@ -255,6 +260,8 @@ const castIds = computed(() => [...new Set(detail.value.details.map((item: any) 
 							{{ $t('loss') }}
 						</th>
 					</tr>
+					</thead>
+					<tbody>
 					<tr
 						v-for="(item, index) in detail.details"
 						:key="index"
@@ -330,14 +337,15 @@ const castIds = computed(() => [...new Set(detail.value.details.map((item: any) 
 							<div v-if="item.weightLoss < 0">{{ $t('over') }}</div>
 						</td>
 					</tr>
+					</tbody>
 				</table>
 				<div class="py-2 font-weight-bold text-body-2">សរុប:</div>
 				<table
 					class="w-100"
 					v-if="detail"
 				>
+					<thead>
 					<tr>
-						
 						<th>
 							{{ $t('quantity') + $t('jw') }}
 						</th>
@@ -364,6 +372,8 @@ const castIds = computed(() => [...new Set(detail.value.details.map((item: any) 
 							{{ $t('weightLoss') }}
 						</th>
 					</tr>
+					</thead>
+					<tbody>
 					<tr>
 						<td class="text-center">{{ detail.jewelryTotalCount }}</td>
 						<td class="text-center font-weight-bold">{{ formatNumber(detail.weightInit) }}</td>
@@ -391,6 +401,8 @@ const castIds = computed(() => [...new Set(detail.value.details.map((item: any) 
 								}}</span>
 						</td>
 					</tr>
+					</tbody>
+					<tfoot>
 					<tr>
 						<td class="text-center">គិតសុទ្ធ(24k)</td>
 						<td class="text-center font-weight-bold">{{ formatNumber(detail.weightNetInit) }}</td>
@@ -418,6 +430,7 @@ const castIds = computed(() => [...new Set(detail.value.details.map((item: any) 
 								}}</span>
 						</td>
 					</tr>
+					</tfoot>
 				</table>
 			</div>
 		</v-card-text>

@@ -52,6 +52,9 @@ export default defineNuxtPlugin((nuxtApp) => {
             },
             VCheckbox: {
                 color: 'indigo'
+            },
+            VDatePicker: {
+                elevation: 0
             }
         },
         icons: {
