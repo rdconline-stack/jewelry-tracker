@@ -36,7 +36,7 @@ const {
 	refresh
 } = useLazyAsyncData('casted_monthly', async () => await useCast().listCastedMonthly(filter.value));
 const summaryMonthly = ref()
-const eventsComputed = computed(() => {
+const eventsComputed = computed<any>(() => {
 	let events: any[] = [];
 	if (status.value === 'success') {
 		summaryMonthly.value = data.value.summary
@@ -197,7 +197,7 @@ onMounted(() => {
 	</div>
 	<v-sheet
 		:height="$vuetify.display.height - 150"
-		class="d-flex flex-column justify-center ga-2 align-center"
+		class="d-flex flex-column justify-center ga-2 align-center bg-indigo"
 		v-if="status === 'pending'"
 	>
 		<UtilLoading/>
@@ -211,9 +211,9 @@ onMounted(() => {
 			hide-header
 			v-model="today"
 			view-mode="month"
-			:events="eventsComputed"
+			:events="<any[]>eventsComputed"
 		>
-			<template #event="{ event , day}">
+			<template #event="{ event, day}">
 				<div
 					class="pa-2 d-flex flex-row justify-space-between flex-row-reverse ga-2 align-center"
 					:class="day.isToday ? 'bg-orange-lighten-5' : ''"

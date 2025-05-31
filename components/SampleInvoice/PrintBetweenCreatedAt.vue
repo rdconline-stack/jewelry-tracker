@@ -78,6 +78,7 @@ onMounted(() => {
 					}}</b>
 				</div>
 				<table class="w-100 table-bordered">
+					<thead>
 					<tr>
 						<th style="width: 20px">ល.រ</th>
 						<th>ប្រភេទ</th>
@@ -87,6 +88,9 @@ onMounted(() => {
 						<th>ចំនួន</th>
 						<th>សរុប</th>
 					</tr>
+					</thead>
+					<tbody>
+					
 					<tr
 						v-for="(item, index) in items.filter(i=> i.status != 'deleted')"
 						:key="index"
@@ -110,6 +114,7 @@ onMounted(() => {
 						<td colspan="6"></td>
 						<td class="text-end font-weight-bold">{{ formatCurrency(total) }}</td>
 					</tr>
+					</tbody>
 				</table>
 			</div>
 		</v-sheet>

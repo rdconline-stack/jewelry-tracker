@@ -161,6 +161,7 @@ const print = () => {
 						class="table table-bordered table-font"
 						style="width: 100%;"
 					>
+						<thead>
 						<tr>
 							<th style="width: 20px">ល.រ</th>
 							<th>រូបភាព</th>
@@ -172,6 +173,9 @@ const print = () => {
 							<th>ដាំ</th>
 							<th>សរុប</th>
 						</tr>
+						</thead>
+						<tbody>
+						
 						<tr
 							class="after-break"
 							v-for="(item, index) in items"
@@ -219,6 +223,9 @@ const print = () => {
 								></v-btn>
 							</td>
 						</tr>
+						</tbody>
+						<tfoot>
+						
 						<tr v-if="isEdit">
 							<td
 								colspan="10"
@@ -235,12 +242,14 @@ const print = () => {
 								</v-btn>
 							</td>
 						</tr>
+						</tfoot>
 					</table>
 					<div class="d-flex flex-row justify-end mt-2">
 						<table
 							class="table-bordered table-font2"
 							style="width: 200px"
 						>
+							<thead>
 							<tr>
 								<td style="width: 120px">សរុបដុល្លារ</td>
 								<th
@@ -270,6 +279,7 @@ const print = () => {
 									/>
 								</th>
 							</tr>
+							</thead>
 						</table>
 					</div>
 				</div>
