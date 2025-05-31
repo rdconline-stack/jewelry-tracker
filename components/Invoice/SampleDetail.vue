@@ -76,6 +76,7 @@ const print = () => {
 					class="table table-bordered table-font"
 					style="width: 100%;"
 				>
+					<thead>
 					<tr>
 						<th style="width: 20px">ល.រ</th>
 						<th>រូបភាព</th>
@@ -87,6 +88,8 @@ const print = () => {
 						<th>ដាំ</th>
 						<th>សរុប</th>
 					</tr>
+					</thead>
+					<tbody>
 					<tr
 						class="after-break"
 						v-for="(item, index) in item.items"
@@ -110,8 +113,14 @@ const print = () => {
 						<td class="text-center font-13">{{ item.netLevel }}%</td>
 						<td class="text-center font-13">{{ formatNum(item.weight, 'standard', 0) }}</td>
 						<td class="text-center font-13">{{ item.rate }}</td>
-						<td class="text-center font-13">{{ item.laborCost ? formatCurrency(item.laborCost) : 0 }}</td>
-						<td class="text-center font-13">{{ item.chromeCost ? formatCurrency(item.chromeCost) : 0 }}</td>
+						<td class="text-center font-13">{{
+								item.laborCost ? formatCurrency(item.laborCost) : 0
+							}}
+						</td>
+						<td class="text-center font-13">{{
+								item.chromeCost ? formatCurrency(item.chromeCost) : 0
+							}}
+						</td>
 						<td class="text-center font-13">{{
 								item.settingCost ? formatCurrency(item.settingCost) : 0
 							}}
@@ -123,12 +132,14 @@ const print = () => {
 						
 						</td>
 					</tr>
+					</tbody>
 				</table>
 				<div class="d-flex flex-row justify-end mt-2">
 					<table
 						class="table-bordered table-font2"
 						style="width: 200px"
 					>
+						<thead>
 						<tr>
 							<td style="width: 120px">សរុបដុល្លារ</td>
 							<th
@@ -145,6 +156,7 @@ const print = () => {
 								<span>{{ formatCurrency(item.metadata.debit) }}</span>
 							</th>
 						</tr>
+						</thead>
 					</table>
 				</div>
 			</div>
@@ -193,6 +205,7 @@ const print = () => {
 					class="table table-bordered table-font"
 					style="width: 100%;"
 				>
+					<thead>
 					<tr>
 						<th style="width: 20px">ល.រ</th>
 						<th>រូបភាព</th>
@@ -203,6 +216,8 @@ const print = () => {
 						<th>តម្លៃរាយ</th>
 						<th>សរុប</th>
 					</tr>
+					</thead>
+					<tbody>
 					<tr
 						class="after-break"
 						v-for="(item, index) in item.items"
@@ -244,12 +259,14 @@ const print = () => {
 						
 						</td>
 					</tr>
+					</tbody>
 				</table>
 				<div class="d-flex flex-row justify-end mt-2">
 					<table
 						class="table-bordered table-font2"
 						style="width: 200px"
 					>
+						<thead>
 						<tr>
 							<td style="width: 120px">សរុបដុល្លារ</td>
 							<th
@@ -268,6 +285,7 @@ const print = () => {
 										}}</span>
 							</th>
 						</tr>
+						</thead>
 					</table>
 				</div>
 			</div>
