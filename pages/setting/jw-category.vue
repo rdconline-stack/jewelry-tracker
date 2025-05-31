@@ -4,39 +4,44 @@
 >
 
 import {SettingJwCategoryForm} from "#components";
-import type {Header} from "~/types/type";
 
-const {data, status} = await useLazyAsyncData('categories-jw', () => useJewelry().categories())
+const {data, status, refresh} = await useLazyAsyncData('categories-jw', () => useJewelry().categories(true))
 const items = computed(() => {
 	let lists: any[] = [];
 	if (data.value) {
-		lists = data.value.value;
+		lists = data.value;
+		lists = lists.sort((a: any, b: any) => b.parentId - a.parentId);
 	}
-	return lists
-})
+	return lists;
+});
 
-const dateState = ref<'created' | 'updated'>('updated');
-const headers: readonly Header[] = [
+const groupBy: any[] = [
 	{
-		title: $t('index'),
-		key: 'index',
-		sortable: false,
-		width: 40
-	},
-	{
-		title: $t('init'),
 		key: 'parentId',
-		sortable: false
+		order: 'asc',
 	},
+]
+const parentCode = (parentId: number) => {
+	const title = items.value.find(item => item.id === parentId).title;
+	const counts = items.value.filter(item => item.parentId === parentId).length;
+	return {
+		title,
+		counts,
+	}
+}
+const dateState = ref<'created' | 'updated'>('updated');
+const headers: readonly any[] = [
 	{
 		title: $t('code'),
 		key: 'code',
-		sortable: false
+		sortable: false,
+		width: 100
 	},
 	{
 		title: $t('title'),
 		key: 'title',
-		sortable: false
+		sortable: false,
+		width: 300
 	},
 	{
 		title: $t('description'),
@@ -64,6 +69,7 @@ const headers: readonly Header[] = [
 		key: 'action',
 		sortable: false,
 		align: 'end',
+		width: 60
 	},
 ]
 const component = shallowRef()
@@ -103,7 +109,7 @@ const update = (item: any) => {
 }
 const close = (event: any) => {
 	if (event) {
-	
+		refresh()
 	}
 	dialog.value = false
 	
@@ -115,10 +121,36 @@ const close = (event: any) => {
 		hover
 		fixed-header
 		:headers
+		:group-by="groupBy"
 		:items="items"
 		:loading="status == 'pending'"
 		:height="$vuetify.display.height - 70"
 	>
+		
+		<template #group-header="{ item, columns, toggleGroup, isGroupOpen, index }">
+			<tr>
+				<td :colspan="columns.length">
+					<div class="d-flex align-center">
+						<v-btn
+							:icon="isGroupOpen(item) ? '$expand' : '$next'"
+							color="medium-emphasis"
+							density="comfortable"
+							size="small"
+							variant="outlined"
+							@click="toggleGroup(item)"
+						></v-btn>
+						<span class="ms-4">
+							{{ parentCode(item.value).title }}
+							<v-chip
+								color="warning"
+								size="small"
+								variant="flat"
+							>{{ parentCode(item.value).counts }}</v-chip></span>
+					</div>
+				</td>
+			</tr>
+		
+		</template>
 		<template #item.index="{index}">
 			<span>{{ index + 1 }}</span>.
 		</template>
@@ -127,6 +159,11 @@ const close = (event: any) => {
 				color="primary"
 				text="Getting category!"
 			/>
+		</template>
+		<template #item.parentId="{value}">
+			<div v-if="value">
+				{{ parentCode(value).title }}
+			</div>
 		</template>
 		<template #item.code="{value, item}">
 			<v-chip

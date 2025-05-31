@@ -251,7 +251,7 @@ export const useJewelry = () => {
             categoryMap.value[l.id] = l;
             categoryMap.value[l.code] = l;
         })
-        return categories;
+        return categories.value;
     };
     const upsert = async (body: any) => {
         return await useAuthFetch<any>('/api/jewelry', {body, method: 'put'});
