@@ -58,6 +58,7 @@ const parentCategories = computed<any>(() => {
 	let parents: any[] = []
 	if (categories.value && categories.value.length > 0) {
 		parents = categories.value.filter((item: any) => item.parentId == null)
+		parents = parents.filter((item: any) => item.id != prop.item.id)
 	}
 	if (searchParent.value) {
 		parents = parents.filter((item: any) => item.title.includes(searchParent.value.toUpperCase()))
