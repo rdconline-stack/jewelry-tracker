@@ -45,6 +45,7 @@ const onPrint = () => {
 					<!--						<CastActionPieCast :summary/>-->
 					<!--					</div>-->
 					<table class="w-100 mb-2">
+						<thead>
 						<tr>
 							<th>ចំនួនពុម្ភ</th>
 							<th>ចំនួនគ្រឿង</th>
@@ -57,6 +58,8 @@ const onPrint = () => {
 							<th>កំទេច</th>
 							<th>ជាក់ស្តែងកំទេច</th>
 						</tr>
+						</thead>
+						<tbody>
 						<tr>
 							<td class="text-center font-weight-bold">
 								{{ summary.totalEntryCount }}
@@ -78,9 +81,11 @@ const onPrint = () => {
 								{{ formatNumber(summary.castWeightTotalLoss) }}
 							</td>
 						</tr>
+						</tbody>
 					</table>
 					<!--<editor-fold desc="Detail">-->
 					<table class="w-100 rounded">
+						<thead>
 						<tr>
 							<th>Nº</th>
 							<th>លេខពុម្ភ</th>
@@ -91,6 +96,8 @@ const onPrint = () => {
 							<th>ទម្ងន់កាត់</th>
 							<th>បញ្ចប់</th>
 						</tr>
+						</thead>
+						<tbody>
 						<template
 							v-for="entry in arrayEntryNumber"
 						>
@@ -194,6 +201,7 @@ const onPrint = () => {
 								</td>
 							</tr>
 						</template>
+						</tbody>
 					</table>
 					<div
 						class="d-none d-print-block"

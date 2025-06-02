@@ -8,34 +8,40 @@ const prop = defineProps<{
 	items: any[]
 }>();
 
+
+const categories = useState<any[]>('jewelryCategories', () => {
+	return []
+});
+
+const items = computed(() => {
+	return (prop.items || []).map((item: any) => {
+		const parentCategory = categories.value.find((cat: any) => cat.id == item.jewelryCategoryId);
+		return {
+			categoryParentId: parentCategory?.parentId ?? item.jewelryCategoryId,
+			...item,
+		}
+	}).sort((a, b) => a.categoryParentId - b.categoryParentId);
+})
+
+const jwCategoryIds = computed(() => [...new Set(items.value.map(item => item.categoryParentId))]);
+
 const staffMap = useState<any>('staffMap');
 const jewelryCategoryMap = useState<any>('jewelryCategoryMap');
 
-let jewellers = [];
-const entryCategories = computed(() => [...new Set(prop.items.map(item => item.entryCategoryId))].filter(e => e));
-const grades = computed(() => [...new Set(prop.items.map(item => item.grade))].filter(e => e));
+let jewellers: any[] = [];
+const entryCategories = computed(() => [...new Set(items.value.map(item => item.entryCategoryId))].filter(e => e));
+const grades = computed(() => [...new Set(items.value.map(item => item.grade))].filter(e => e));
 const entryCategoryMap = useState<any>('entryCategoryMap');
 
 
 const filter = ref({
 	entryCategory: null,
 	grade: null,
-})
+});
 
-const jwCategoryIds = computed(() => [...new Set(prop.items.map(item => item.jewelryCategoryId))])
-const footer = (tooltipItems) => {
-	let sum = 0;
-	tooltipItems.forEach(function (tooltipItem, i) {
-		if (i > 0) {
-			sum += tooltipItem.parsed.y;
-		}
-	});
-	return `${$t('total')}: ` + sum + ' ' + $t('jw');
-};
-
-const config = computed(() => {
-	const datasets = [];
-	let itemsFiltered = prop.items;
+const config = computed<any>(() => {
+	const datasets: any[] = [];
+	let itemsFiltered = items.value;
 	let setJewellers = [];
 	let counts: any[] = [];
 	if (filter.value.entryCategory) {
@@ -44,8 +50,6 @@ const config = computed(() => {
 	if (filter.value.grade) {
 		itemsFiltered = itemsFiltered.filter(item => item.grade == filter.value.grade);
 	}
-	
-	
 	itemsFiltered.forEach(item => {
 		jewellers.push(...(item.jewellerIds || []));
 	})
@@ -58,9 +62,9 @@ const config = computed(() => {
 				label: jewelryCategoryMap.value ? (jewelryCategoryMap.value[jwId]?.title || 'គ្មានប្រភេទ') : undefined,
 				data: setJewellers.map(c => {
 					return itemsFiltered
-						.filter(item => (item.jewelryCategoryId == jwId) && item.jewellerIds.includes(c))
+						.filter(item => (item.categoryParentId == jwId) && item.jewellerIds.includes(c))
 						.length
-				}).concat(itemsFiltered.filter(item => (item.jewelryCategoryId == jwId) && item.jewellerIds.length == 0).length),
+				}).concat(itemsFiltered.filter(item => (item.categoryParentId == jwId) && item.jewellerIds.length == 0).length),
 				backgroundColor: useChart().color(index),
 				borderRadius: 4,
 				datalabels: {
@@ -89,7 +93,7 @@ const config = computed(() => {
 		if (jw) {
 			jewelries = itemsFiltered.filter(item => item.jewellerIds.includes(jw));
 			jewelries.forEach((item, index) => {
-				displayCodeJw = displayCodeJw + `${index + 1}. ${item.jewelryCode}\n`
+				displayCodeJw = displayCodeJw + `${index + 1}. ${item.jewelryCode} =>(${item.categoryParentId})\n`
 			})
 		} else {
 			jewelries = itemsFiltered.filter(item => item.jewellerIds.length == 0);
@@ -99,6 +103,14 @@ const config = computed(() => {
 		}
 		return displayCodeJw + `សរុប៖ ${jewelries.length}`
 	}
+	const footer = (tooltipItems: any) => {
+		let sum = 0;
+		console.log(tooltipItems);
+		tooltipItems.forEach(function (tooltipItem: any) {
+			sum += tooltipItem.parsed.y;
+		});
+		return `${$t('total')}: ` + sum;
+	};
 	return {
 		type: 'line',
 		data: {
@@ -136,8 +148,8 @@ const config = computed(() => {
 					footerFont: useChart().scaleFont,
 					usePointStyle: true,
 					callbacks: {
-						label: () => '',
-						afterTitle: (item) => toolsTipBody(item[0]),
+						// afterTitle: (item: any) => toolsTipBody(item[0]),
+						footer: footer
 					}
 				}
 				
@@ -190,11 +202,12 @@ const config = computed(() => {
 
 <template>
 	<ReportDashboardElement :height="420">
+		
 		<template #top>
 			<v-card-title class="d-flex flex-row align-center text-body-2 font-weight-bold ga-2">
 				<v-icon icon="mdi-account-tag"/>
-				
-				<span>{{ $t('set') + $t('jeweller') }}</span>
+				<span>គ្រឿងស្ថិតនៅជាងកំពុងធ្វើ!</span>
+				<v-spacer></v-spacer>
 			</v-card-title>
 			<v-divider/>
 		</template>
@@ -243,12 +256,35 @@ const config = computed(() => {
 				</v-btn-toggle>
 			</div>
 		</template>
-	
 	</ReportDashboardElement>
-	<!--	<div>-->
-	<!--		{{ setJewellers }}-->
-	<!--		{{ items }}-->
-	<!--	</div>-->
+	<!--	<v-data-table-virtual-->
+	<!--		:headers="[-->
+	<!--			{-->
+	<!--				title: 'jewelryCode',-->
+	<!--				key: 'jewelryCode'-->
+	<!--			},-->
+	<!--			{-->
+	<!--				title: 'parentCategoryId',-->
+	<!--				key: 'categoryParentId'-->
+	<!--			},-->
+	<!--			{-->
+	<!--				title: 'parentCategoryId',-->
+	<!--				key: 'jewelryCategoryId'-->
+	<!--			}-->
+	<!--		]"-->
+	<!--		:height="500"-->
+	<!--		fixed-header-->
+	<!--		:items-->
+	<!--	>-->
+	<!--		<template #item.categoryParentId="{value}">-->
+	<!--			{{ value }}-->
+	<!--			<div>{{ jewelryCategoryMap[value].title }}</div>-->
+	<!--		</template>-->
+	<!--		<template #item.jewelryCategoryId="{value}">-->
+	<!--			{{ value }}-->
+	<!--			<div>{{ jewelryCategoryMap[value].title }}</div>-->
+	<!--		</template>-->
+	<!--	</v-data-table-virtual>-->
 </template>
 
 <style scoped>

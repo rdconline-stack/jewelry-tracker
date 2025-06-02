@@ -2,18 +2,17 @@
 	setup
 	lang="ts"
 >
-import type {CastDetail, ListCast} from "~/types/cast";
 import {useDateFormat} from "@vueuse/core";
 
 const prop = withDefaults(defineProps<{
-	item: ListCast;
+	item: any;
 	hideFooter?: boolean
 }>(), {hideFooter: false})
 const emit = defineEmits<{
 	(e: 'close', item: any | null): void;
 }>();
 const loading = ref(false);
-const details = ref<CastDetail[]>();
+const details = ref<any[]>();
 const fetchDetail = async () => {
 	loading.value = true;
 	const data = await useCast().listDetailById(prop.item.id);
@@ -63,6 +62,7 @@ onBeforeMount(async () => {
 					</div>
 					<div>
 						<table class="w-100">
+							<thead>
 							<tr>
 								<th>ជ័រ</th>
 								<th>ប្រហែល</th>
@@ -73,6 +73,8 @@ onBeforeMount(async () => {
 								<th>ដើម</th>
 								<th>សំណល់</th>
 							</tr>
+							</thead>
+							<tbody>
 							<tr>
 								<td
 									height="38"
@@ -111,6 +113,8 @@ onBeforeMount(async () => {
 								> {{ item.weightRemnant || '' }}
 								</td>
 							</tr>
+							</tbody>
+							<tfoot>
 							<tr>
 								<td
 									height="40"
@@ -144,6 +148,7 @@ onBeforeMount(async () => {
 								</td>
 								<td class="text-center text-red-darken-4">{{ item.weightCutBalance || '' }}</td>
 							</tr>
+							</tfoot>
 						</table>
 					</div>
 					<div class="pl-1">

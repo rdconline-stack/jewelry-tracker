@@ -158,6 +158,7 @@ onBeforeMount(() => {
 					<!--<editor-fold desc="Detail">-->
 					<div class="mt-2">
 						<table class="w-100">
+							<thead>
 							<tr>
 								<th>Nº</th>
 								<th>រូបភាព (x{{ data.details.length }})</th>
@@ -167,6 +168,8 @@ onBeforeMount(() => {
 									<v-icon icon="mdi-arrow-bottom-left-thin-circle-outline"/>
 								</th>
 							</tr>
+							</thead>
+							<tbody>
 							<template
 								v-for="(item, index) in data.details"
 							>
@@ -265,7 +268,8 @@ onBeforeMount(() => {
 												>+{{ item.weightComplement }}
 												</v-chip>
 											</div>
-											<div v-if="sumArray(item.stones, 'weight')> 0 && !printOnly">ត្បូងបន្ថែម៖ +
+											<div v-if="sumArray(item.stones, 'weight')> 0 && !printOnly">
+												ត្បូងបន្ថែម៖ +
 												{{
 													formatNum(sumArray(item.stones.filter((item: any) => !item.isRemaining), 'weight'), 'standard', 1)
 												}}
@@ -464,6 +468,7 @@ onBeforeMount(() => {
 								</template>
 								<!--</editor-fold>-->
 							</template>
+							</tbody>
 						</table>
 					</div>
 					<!--</editor-fold>-->
@@ -478,12 +483,15 @@ onBeforeMount(() => {
 							<div class="w-100">
 								<div class="text-center">បន្ថែម</div>
 								<table class="w-100">
+									<thead>
 									<tr>
 										<th>Nº</th>
 										<th>ទម្ងន់</th>
 										<th>បរិយាយ</th>
 										<th>កាលបរិច្ឆេទ</th>
 									</tr>
+									</thead>
+									<tbody>
 									<tr>
 										<td
 											width="20"
@@ -528,17 +536,21 @@ onBeforeMount(() => {
 										<td></td>
 										<td class="text-center">/</td>
 									</tr>
+									</tbody>
 								</table>
 							</div>
 							<div class="w-100">
 								<div class="text-center">ទទួល</div>
 								<table class="w-100">
+									<thead>
 									<tr>
 										<th>Nº</th>
 										<th>ទម្ងន់</th>
 										<th>បរិយាយ</th>
 										<th>កាលបរិច្ឆេទ</th>
 									</tr>
+									</thead>
+									<tbody>
 									<tr>
 										<td
 											width="20"
@@ -583,6 +595,7 @@ onBeforeMount(() => {
 										<td></td>
 										<td class="text-center">/</td>
 									</tr>
+									</tbody>
 								</table>
 							</div>
 						</div>
@@ -599,6 +612,7 @@ onBeforeMount(() => {
 						
 						<div>
 							<table class="w-100">
+								<thead>
 								<tr>
 									<th>ល.រ</th>
 									<th>ប្រភេទ និងរូបរាង</th>
@@ -610,6 +624,8 @@ onBeforeMount(() => {
 									<th>{{ $t('note') }}</th>
 									<th>{{ $t('resource') }}</th>
 								</tr>
+								</thead>
+								<tbody>
 								<tr v-for="(st, i) in stoneComputed">
 									<td class="text-center">{{ i + 1 }}</td>
 									<LogicStoneByShapeName
@@ -700,6 +716,7 @@ onBeforeMount(() => {
 										{{ $t(st.stoneStatus) }}
 									</td>
 								</tr>
+								</tbody>
 							</table>
 						</div>
 					</div>
@@ -714,12 +731,15 @@ onBeforeMount(() => {
 							<div>
 								<div class="text-center my-2">បន្ថែម</div>
 								<table>
+									<thead>
 									<tr>
 										<th width="140">{{ $t('material') }} / ប្រភព</th>
 										<th width="120">{{ $t('note') }}</th>
 										<th class="px-2">{{ $t('weight') }}</th>
 										<th width="80">{{ $t('date') }}</th>
 									</tr>
+									</thead>
+									<tbody>
 									<template v-if="materials(false).length >0">
 										<tr
 											v-for="mt in materials(false)"
@@ -786,17 +806,21 @@ onBeforeMount(() => {
 											</td>
 										</tr>
 									</template>
+									</tbody>
 								</table>
 							</div>
 							<div>
 								<div class="text-center my-2">ទទួល</div>
 								<table>
+									<thead>
 									<tr>
 										<th width="130">{{ $t('material') }}</th>
 										<th width="130">{{ $t('note') }}</th>
 										<th class="px-2">{{ $t('weight') }}</th>
 										<th width="80">{{ $t('date') }}</th>
 									</tr>
+									</thead>
+									<tbody>
 									<template v-if="materials(true).length >0">
 										<tr v-for="mt in materials(true)">
 											<td
@@ -854,6 +878,7 @@ onBeforeMount(() => {
 											</td>
 										</tr>
 									</template>
+									</tbody>
 								</table>
 							</div>
 						</div>
@@ -867,6 +892,7 @@ onBeforeMount(() => {
 						<h4 class="pt-1">សរុប៖</h4>
 						<div>
 							<table class="w-100">
+								<thead>
 								<tr>
 									<th>គ្រឿង+ គ្រឿងថែម</th>
 									<th>ទម្ងន់យកថែម</th>
@@ -875,6 +901,8 @@ onBeforeMount(() => {
 									<th>ទទួលដុំ ឬ កំទេច</th>
 									<th class="text-error">សរុបបាត់</th>
 								</tr>
+								</thead>
+								<tbody>
 								<tr v-if="!printOnly">
 									<td
 										height="25"
@@ -934,6 +962,7 @@ onBeforeMount(() => {
 									<td></td>
 									<td width="80"></td>
 								</tr>
+								</tbody>
 							</table>
 						</div>
 					</div>
@@ -992,12 +1021,17 @@ table, th, td {
 	}
 }
 
+thead {
+	@media print {
+		page-break-inside: unset;
+		
+	}
+}
+
 th, td {
 	padding-left: 3px;
 	padding-top: 3px;
 	padding-bottom: 3px;
-	
-	
 }
 
 tr {
