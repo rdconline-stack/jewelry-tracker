@@ -1,0 +1,40 @@
+div {
+  @media print {
+    font-size: 10px;
+
+  }
+}
+
+table, th, td {
+  border: 1px solid grey;
+  border-collapse: collapse;
+  @media print {
+    font-size: 10px;
+
+  }
+}
+
+thead {
+  @media print {
+    page-break-inside: unset;
+
+  }
+}
+
+th, td {
+  padding-left: 3px;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+tr {
+  @media print {
+    page-break-inside: avoid;
+  }
+}
+
+#break_page {
+  @media print {
+    page-break-inside: avoid;
+  }
+}

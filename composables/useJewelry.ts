@@ -234,6 +234,9 @@ export const useJewelry = () => {
         const categories = useState<any[]>('jewelryCategories', () => {
             return []
         });
+        const parentCategories = useState<any[]>('parent-jewelry-categories', () => {
+            return []
+        });
         if (!categories.value || categories.value.length == 0 || forceFetch) {
             const data = await useAuthFetch<any[]>('/api/category', {key: 'jewelryCategories'});
             // @ts-ignore
@@ -247,6 +250,7 @@ export const useJewelry = () => {
         const categoryMap = useState<any>('jewelryCategoryMap', () => {
             return {}
         });
+        parentCategories.value = categories.value.filter(c => c.parentId == null)
         categories.value.forEach(l => {
             categoryMap.value[l.id] = l;
             categoryMap.value[l.code] = l;
