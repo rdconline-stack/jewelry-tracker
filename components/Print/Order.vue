@@ -32,7 +32,7 @@ const sampleData = ref<any>({
 	photos: ['https://i.pinimg.com/736x/c2/6b/f3/c26bf3ee1cf5ba00f44de074c3ff30eb.jpg', 'https://i.pinimg.com/736x/47/39/50/473950a994ac1d7686ce09ac2c1c926e.jpg', 'https://i.pinimg.com/736x/52/c2/48/52c248543802e460422c2f68395a64be.jpg']
 });
 const categories = await useEntryCategory().list();
-const categoriesUsage = computed(() => categories.value && categories.value.length > 0 ? categories.value.filter((category: any) => category.isPrint) : []);
+const categoriesUsage = computed(() => categories && categories.length > 0 ? categories.filter((category: any) => category.isPrint) : []);
 const {data: detail, status} = useAsyncData(`getBy${prop.item.id}`, async () =>
 	await useJewelry().getDetailById({
 		jewelry_id: prop.item.id,
@@ -117,7 +117,7 @@ const print = () => {
 										:level="detail.netLevel"
 									/>
 								</div>
-								<div class="font-weight-bold text-caption">
+								<div class="font-weight-bold">
 									{{ detail.description }}
 								</div>
 							</v-col>
@@ -143,16 +143,19 @@ const print = () => {
 						width="100%"
 						class="mt-1"
 					>
+						<thead>
 						<tr>
 							<th width="25%">
-								<div class="d-flex justify-center align-center text-center flex-row-reverse ga-2">រចនា
+								<div class="d-flex justify-center align-center text-center flex-row-reverse ga-2">
+									រចនា
 									<input
 										readonly
 										type="checkbox"
 									></div>
 							</th>
 							<th width="25%">
-								<div class="d-flex flex-row-reverse justify-center align-center text-center ga-2">ជ័រ
+								<div class="d-flex flex-row-reverse justify-center align-center text-center ga-2">
+									ជ័រ
 									<input
 										readonly
 										type="checkbox"
@@ -175,6 +178,8 @@ const print = () => {
 									></div>
 							</th>
 						</tr>
+						</thead>
+						<tbody>
 						<tr>
 							<td height="45">
 								<div class="d-flex flex-column justify-end">
@@ -231,11 +236,13 @@ const print = () => {
 								</div>
 							</td>
 						</tr>
+						</tbody>
 					</table>
 					<table
 						width="100%"
 						class="mt-1"
 					>
+						<thead>
 						<tr>
 							<th>ប្រភេទការងារ</th>
 							<th>ជាង</th>
@@ -245,6 +252,8 @@ const print = () => {
 							<th>កំំទេច</th>
 							<th>បាត់</th>
 						</tr>
+						</thead>
+						<tbody>
 						<template v-for="category in categoriesUsage">
 							<tr v-if="category.sortOrder < 6">
 								<td
@@ -260,6 +269,8 @@ const print = () => {
 								<td></td>
 							</tr>
 						</template>
+						</tbody>
+						<tfoot>
 						<tr>
 							<td
 								class="pa-1 font-weight-bold"
@@ -270,6 +281,7 @@ const print = () => {
 							<td></td>
 							<td></td>
 						</tr>
+						</tfoot>
 					</table>
 				</div>
 			</v-sheet>
@@ -290,38 +302,9 @@ const print = () => {
 	</UtilDialogCard>
 </template>
 
-<style scoped>
-table, th, td {
-	border: 1px solid grey;
-	border-collapse: collapse;
-	@media print {
-		font-size: 12px;
-		
-	}
-}
-
-div {
-	@media print {
-		font-size: 12px;
-	}
-}
-
-
-th, td {
-	padding-left: 3px;
-	padding-top: 3px;
-	padding-bottom: 3px;
-}
-
-tr {
-	@media print {
-		page-break-inside: avoid;
-	}
-}
-
-#break_page {
-	@media print {
-		page-break-inside: avoid;
-	}
-}
+<style
+	lang="scss"
+	scoped
+>
+@import "assets/css/printable";
 </style>

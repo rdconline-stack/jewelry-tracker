@@ -5,14 +5,17 @@
 import {Bar} from 'vue-chartjs';
 
 const categories = useState<any[]>('entryCategories');
+const jwCategories = useState<any[]>('jewelryCategories', () => {
+	return []
+});
 const jewelryCategoryMap = useState<any>('jewelryCategoryMap');
 const entryCategoryMap = useState<any>('entryCategoryMap');
 const staffMap = useState<any>('staffMap');
-const levels = ref([]);
-const materials = ref([]);
-const grades = ref([])
+const levels = ref<any[]>([]);
+const materials = ref<any[]>([]);
+const grades = ref<any[]>([])
 
-const filter = ref({
+const filter = ref<any>({
 	categoryId: null,
 	materialCode: null,
 	netLevel: null,
@@ -48,17 +51,26 @@ const colorDays = (countedDay: number) => {
 };
 
 const {
-	data: items,
+	data,
 	status
 } = await useLazyAsyncData(
 	'report-entry-detail-progress',
 	() => useReport().entryInProgress()
 );
 
+const items = computed(() => {
+	return (data.value.records || []).map((item: any) => {
+		const parentCategory = jwCategories.value.find((cat: any) => cat.id == item.jewelryCategoryId);
+		return {
+			categoryParentId: parentCategory?.parentId ?? item.jewelryCategoryId,
+			...item,
+		}
+	}).sort((a: any, b: any) => a.categoryParentId - b.categoryParentId);
+})
 
-const footer = (tooltipItems) => {
+const footer = (tooltipItems: any) => {
 	let sum = 0;
-	tooltipItems.forEach(function (tooltipItem, i) {
+	tooltipItems.forEach(function (tooltipItem: any, i: number) {
 		if (i > 0) {
 			sum += tooltipItem.parsed.y;
 		}
@@ -88,30 +100,30 @@ const chartConfig = computed(() => {
 	];
 	
 	if (status.value === 'success') {
-		if (jewelryCategoryMap.value && items.value.records && items.value.records.length > 0) {
-			const jewelryCategoryIds = [...new Set(items.value.records.map(item => item.jewelryCategoryId))];
-			materials.value = [...new Set(items.value.records.map(item => item.materialCode))];
-			levels.value = [...new Set(items.value.records.map(item => item.netLevel))].sort((a, b) => a - b);
-			grades.value = [...new Set(items.value.records.map(item => item.grade))]
+		if (jewelryCategoryMap.value && items.value && items.value.length > 0) {
+			const jewelryCategoryIds = [...new Set(items.value.map((item: any) => item.categoryParentId))];
+			materials.value = [...new Set(items.value.map((item: any) => item.materialCode))];
+			levels.value = [...new Set(items.value.map((item: any) => item.netLevel))].sort((a: any, b: any) => a - b);
+			grades.value = [...new Set(items.value.map((item: any) => item.grade))]
 				.sort()
 				.filter(item => item);
-			let filteredItems = items.value.records;
+			let filteredItems = items.value;
 			if (filter.value.materialCode) {
-				filteredItems = filteredItems.filter(item => item.materialCode == filter.value.materialCode);
+				filteredItems = filteredItems.filter((item: any) => item.materialCode == filter.value.materialCode);
 			}
 			if (filter.value.netLevel) {
-				filteredItems = filteredItems.filter(item => item.netLevel == filter.value.netLevel);
+				filteredItems = filteredItems.filter((item: any) => item.netLevel == filter.value.netLevel);
 			}
 			if (filter.value.grade) {
-				filteredItems = filteredItems.filter(item => item.grade == filter.value.grade);
+				filteredItems = filteredItems.filter((item: any) => item.grade == filter.value.grade);
 			}
-			jewelryCategoryIds.forEach((jewelryCategoryId, index) => {
+			jewelryCategoryIds.forEach((jewelryCategoryId: any, index) => {
 				datasets.push(
 					{
 						label: jewelryCategoryMap.value[jewelryCategoryId]?.title,
 						data: categories.value.map(c => {
 							return filteredItems
-								.filter(item => (item.jewelryCategoryId == jewelryCategoryId) && item.entryCategoryId == c.id)
+								.filter((item: any) => (item.categoryParentId == jewelryCategoryId) && item.entryCategoryId == c.id)
 								.length
 						}),
 						backgroundColor: useChart().color(index),
@@ -129,11 +141,10 @@ const chartConfig = computed(() => {
 				);
 				weightElement.data = categories.value.map(c => {
 					return filteredItems
-						.filter(item => item.entryCategoryId == c.id)
-						.reduce((acc, next) => acc + next.weightJeweller, 0)
+						.filter((item: any) => item.entryCategoryId == c.id)
+						.reduce((acc: any, next: any) => acc + next.weightJeweller, 0)
 				})
 			})
-			
 		}
 	}
 	const config: any = {
@@ -152,12 +163,12 @@ const chartConfig = computed(() => {
 			plugins: {
 				datalabels: {
 					display: true,
-					backgroundColor: function (context) {
+					backgroundColor: function (context: any) {
 						return context.dataset.borderColor;
 					},
 					color: 'white',
 					font: useChart().scaleFont,
-					formatter: function (value) {
+					formatter: function (value: number) {
 						return formatNumber(value, 'compact', 2);
 						// eq. return ['line1', 'line2', value]
 					},
@@ -182,92 +193,6 @@ const chartConfig = computed(() => {
 						footer: footer,
 					}
 				}
-				// tooltip: {
-				// 	enabled: false,
-				// 	external: function (context) {
-				// 		// Tooltip Element
-				// 		let tooltipEl = document.getElementById('chartjs-tooltip');
-				//
-				//
-				// 		// Create element on first render
-				// 		if (!tooltipEl) {
-				// 			tooltipEl = document.createElement('v-card');
-				// 			tooltipEl.id = 'chartjs-tooltip';
-				// 			tooltipEl.innerHTML = '<table></table>';
-				// 			document.body.appendChild(tooltipEl);
-				// 		}
-				//
-				// 		// Hide if no tooltip
-				// 		const tooltipModel = context.tooltip;
-				// 		if (tooltipModel.opacity === 0) {
-				// 			tooltipEl.style.opacity = String(0);
-				// 			return;
-				// 		}
-				//
-				// 		// Set caret Position
-				// 		tooltipEl.classList.remove('above', 'below', 'no-transform');
-				// 		if (tooltipModel.yAlign) {
-				// 			tooltipEl.classList.add(tooltipModel.yAlign);
-				// 		} else {
-				// 			tooltipEl.classList.add('no-transform');
-				// 		}
-				// 		tooltipEl.classList.add('bg-blue-lighten-4', 'border-sm', 'rounded-lg')
-				//
-				// 		function getBody(bodyItem) {
-				// 			return bodyItem.lines;
-				// 		}
-				//
-				// 		// Set Text
-				// 		if (tooltipModel.body) {
-				// 			const titleLines = tooltipModel.title || [];
-				// 			const bodyLines = tooltipModel.body.map(getBody);
-				// 			const jewelry = sortItems.find(jw => jw.jewelryCode === titleLines[0]);
-				// 			const img = `<img src="${useImageUrl(jewelry.avatarUrl, 150, 150)}" />`;
-				//
-				// 			let innerHtml = '<thead>';
-				//
-				// 			titleLines.forEach(function (title) {
-				// 				innerHtml += '<tr><th>' + title + '</th></tr>';
-				// 			});
-				// 			innerHtml += '</thead><tbody>';
-				//
-				// 			bodyLines.forEach(function (body, i) {
-				// 				// const colors = tooltipModel.labelColors[i];
-				// 				innerHtml += `<tr><td align="center">${jewelry.customerGroup}, ${$t('deadline')} ${body} ${$t('day')}</td></tr>`;
-				// 				innerHtml += '<tr><td align="center">' + img + '</td></tr>';
-				// 			});
-				// 			innerHtml += '</tbody><tfoot>';
-				// 			innerHtml += '<tr><td align="center">'
-				// 				+ $t('updatedAt')
-				// 				+ ': '
-				// 				+ useDateFormat(jewelry.updatedAt, 'DD/MM/YY hh:mm').value
-				// 				+ '</td></tr>';
-				// 			innerHtml += '<tr><td align="center">'
-				// 				+ $t('status')
-				// 				+ ': '
-				// 				+ $t(jewelry.stage)
-				// 				+ ', '
-				// 				+ $t(jewelry.stageStatus)
-				// 				+ '</td></tr>';
-				//
-				// 			let tableRoot = tooltipEl.querySelector('table');
-				// 			tableRoot.innerHTML = innerHtml;
-				// 		}
-				//
-				// 		const position = context.chart.canvas.getBoundingClientRect();
-				//
-				// 		// Display, position, and set styles for font
-				// 		tooltipEl.style.opacity = String(1);
-				// 		tooltipEl.style.position = 'absolute';
-				// 		const maxLeft = position.width + window.pageXOffset - 250;
-				// 		const left = Math.min(position.left + window.pageXOffset + tooltipModel.caretX, maxLeft);
-				// 		const top = position.top + window.pageYOffset + 100;
-				// 		tooltipEl.style.left = left + 'px';
-				// 		tooltipEl.style.top = top + 'px';
-				// 		tooltipEl.style.padding = tooltipModel.padding + 'px ' + tooltipModel.padding + 'px';
-				// 		tooltipEl.style.pointerEvents = 'none';
-				// 	}
-				// }
 			},
 			scales: {
 				x: {
@@ -308,7 +233,7 @@ const chartConfig = computed(() => {
 					},
 					maxRotation: 25,
 					ticks: {
-						callback: function (value) {
+						callback: function (value: number) {
 							return formatNumber(value, "compact", 0);
 						},
 						type: 'linear',
@@ -340,11 +265,12 @@ const chartDurationConfig = computed(() => {
 			backgroundColor: 'indigo'
 		},
 	];
-	let filteredItems: any[] = items.value.records;
+	let filteredItems: any[] = items.value;
+	
 	if (status.value === 'success') {
-		if (jewelryCategoryMap.value && items.value.records && items.value.records.length > 0) {
-			filteredItems = items.value.records
-				.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+		if (jewelryCategoryMap.value && items.value && items.value.length > 0) {
+			filteredItems = items.value
+				.sort((a: any, b: any) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
 			if (filter.value.categoryId) {
 				filteredItems = filteredItems.filter(item => item.entryCategoryId === filter.value.categoryId);
 			}
@@ -389,7 +315,7 @@ const chartDurationConfig = computed(() => {
 				
 				tooltip: {
 					enabled: false,
-					external: function (context) {
+					external: function (context: any) {
 						// Tooltip Element
 						let tooltipEl = document.getElementById('chartjs-tooltip');
 						
@@ -418,7 +344,7 @@ const chartDurationConfig = computed(() => {
 						}
 						tooltipEl.classList.add('bg-blue-lighten-4', 'border-sm', 'rounded-lg')
 						
-						function getBody(bodyItem) {
+						function getBody(bodyItem: any) {
 							return bodyItem.lines;
 						}
 						
@@ -430,12 +356,12 @@ const chartDurationConfig = computed(() => {
 							const entryCategoryId = filteredItems.find(jw => jw.entryCategoryId);
 							let innerHtml = '<thead>';
 							
-							titleLines.forEach(function (title) {
+							titleLines.forEach(function (title: any) {
 								innerHtml += '<tr><th class="text-body-2 text-start text-indigo font-weight-bold">' + title + '</th></tr>';
 							});
 							innerHtml += '</thead><tbody>';
 							
-							bodyLines.forEach(function (body, i) {
+							bodyLines.forEach(function (body: any, i: number) {
 								innerHtml += `<tr>
 												<td align="start" class="text-caption">ប្រភេទបញ្ជី៖ <b>${entryCategoryMap.value[jw.entryCategoryId].title}</b></td>
 											</tr>`;
@@ -444,14 +370,14 @@ const chartDurationConfig = computed(() => {
 											</tr>`;
 								innerHtml += `<tr>
 												<td align="start" class="text-caption">ជាង៖`;
-								jw.jewellerIds.forEach(function (title, i) {
+								jw.jewellerIds.forEach(function (title: any, i: number) {
 									innerHtml += ` <b> ${i > 0 ? ',' : ''} ${staffMap.value[title]?.fullName} </b>`;
 								})
 								innerHtml += `</td></tr>`;
 								
 							});
 							innerHtml += '</tbody><tfoot>';
-							let tableRoot = tooltipEl.querySelector('table');
+							let tableRoot: any = tooltipEl.querySelector('table');
 							tableRoot.innerHTML = innerHtml;
 						}
 						const position = context.chart.canvas.getBoundingClientRect();
@@ -488,7 +414,7 @@ const chartDurationConfig = computed(() => {
 						font: useChart().scaleFont
 					},
 					ticks: {
-						callback: function (value) {
+						callback: function (value: any) {
 							return value + 'D';
 						}
 					},
@@ -539,11 +465,13 @@ const chartDurationConfig = computed(() => {
 </script>
 
 <template>
-	<div
+	<v-sheet
 		v-if="status === 'pending'"
 		class="pt-3 text-center"
-	>Loading data!!!
-	</div>
+		height="360"
+	>
+		<UtilLoading/>
+	</v-sheet>
 	<v-row
 		v-if="status === 'success'"
 		dense
@@ -665,7 +593,7 @@ const chartDurationConfig = computed(() => {
 			cols="12"
 			class="pt-1"
 		>
-			<ReportDashboardElementJewellerWorkCurrently :items="items.records"/>
+			<ReportDashboardElementJewellerWorkCurrently :items="data.records"/>
 		</v-col>
 	</v-row>
 
