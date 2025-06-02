@@ -53,7 +53,7 @@ onMounted(async () => {
 			<v-badge
 				
 				color="transparent"
-				:model-value="info.isMaster"
+				:model-value="isMaster"
 			>
 				<template #badge>
 					<v-icon
