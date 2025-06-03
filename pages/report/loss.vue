@@ -406,7 +406,6 @@ watch(
 						class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent"
 					>
 						<v-chip
-							class="font-weight-bold"
 							color="primary"
 						>x{{ summary.entryCount }}
 						</v-chip>
@@ -417,7 +416,6 @@ watch(
 						class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent"
 					>
 						<ReportUtilWeight
-							class="font-weight-bold"
 							:format="currentFormat"
 							:weight="summary.weightJeweller"
 							:bold="true"
@@ -429,7 +427,6 @@ watch(
 						class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent"
 					>
 						<ReportUtilWeight
-							class="font-weight-bold"
 							:format="currentFormat"
 							:weight="summary.weightSpare"
 							:bold="true"
@@ -441,7 +438,6 @@ watch(
 						class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent"
 					>
 						<ReportUtilWeight
-							class="font-weight-bold"
 							:format="currentFormat"
 							:weight="summary.weightInit"
 							:bold="true"
@@ -454,7 +450,6 @@ watch(
 					>
 						<ReportUtilWeight
 							color="indigo"
-							class="font-weight-bold"
 							:format="currentFormat"
 							:weight="summary.weightUpdate"
 							:bold="true"
@@ -466,7 +461,6 @@ watch(
 						class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent"
 					>
 						<ReportUtilWeight
-							class="font-weight-bold"
 							:format="currentFormat"
 							:weight="summary.weightAddedMaterial"
 							:bold="true"
@@ -478,7 +472,6 @@ watch(
 						class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent"
 					>
 						<ReportUtilWeight
-							class="font-weight-bold"
 							:format="currentFormat"
 							:weight="summary.weightRemainingMaterial"
 							:bold="true"
@@ -490,7 +483,6 @@ watch(
 						class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent"
 					>
 						<ReportUtilWeight
-							class="font-weight-bold"
 							:format="currentFormat"
 							:weight="summary.weightAddedStone"
 							:bold="true"
@@ -502,7 +494,6 @@ watch(
 						class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent"
 					>
 						<ReportUtilWeight
-							class="font-weight-bold"
 							:format="currentFormat"
 							:weight="summary.weightRemainingStone"
 							:bold="true"
@@ -515,7 +506,6 @@ watch(
 					>
 						<ReportUtilWeight
 							color="purple"
-							class="font-weight-bold"
 							:format="currentFormat"
 							:weight="summary.weightRemainingMaterialAudit"
 							:percent="summary.remainingAuditPercent"
@@ -528,7 +518,6 @@ watch(
 						class="fill-height d-flex flex-row align-center justify-end border-e border-t border-b pr-2 bg-transparent"
 					>
 						<ReportUtilWeight
-							class="font-weight-bold"
 							:format="currentFormat"
 							:weight="summary.weightLoss"
 							:percent="summary.lossPercent"

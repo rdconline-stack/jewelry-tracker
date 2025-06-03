@@ -261,13 +261,7 @@ export const useMenu = () => {
         }
         lists.value = lists.value.filter(m => {
             return !(m.devOnly && useRuntimeConfig().public.ENV === 'prod');
-            // valid = valid && (!m.authCheck || (!!m.authCheck && useAuthCheck(m.authCheck || '')));
         })
-        // lists = lists.filter(m => {
-        //     let valid = !(m.devOnly && useRuntimeConfig().public.ENV === 'prod');
-        //     // valid = valid && (!m.authCheck || (!!m.authCheck && useAuthCheck(m.authCheck || '')));
-        //     return valid
-        // }).filter(item => features.value.includes(item.viewKey));
         return lists
     }
     return {

@@ -7,12 +7,6 @@ import {useOnline} from '@vueuse/core'
 const online = useOnline();
 
 
-onMounted(async () => {
-	await useNotify().list();
-	await useCustomer().list();
-	await useJewelry().categories();
-})
-
 </script>
 
 

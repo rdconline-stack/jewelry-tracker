@@ -4,7 +4,7 @@
 >
 import {Pie} from 'vue-chartjs'
 
-const {data: items, status} = await useLazyAsyncData('report-jw-stock', () => useReport().jewelryStock<any>())
+const {data: items, status} = await useLazyAsyncData('report-jw-stock', () => useReport().jewelryStock())
 
 const materials = ref<any[]>([]);
 
@@ -21,7 +21,7 @@ const dataLabels = computed(() => {
 		display: true,
 		color: 'white',
 		font: useChart().scaleFont,
-		formatter: (value, context) => {
+		formatter: (value: any, context: any) => {
 			let percentage = (value / context.chart._metasets
 				[context.datasetIndex].total * 100)
 				.toFixed(2) + '%';
@@ -100,10 +100,10 @@ const chartConfig = computed(() => {
 						// padding: 10, // Padding around labels
 						boxWidth: 20, // Width of the colored box
 						boxHeight: 20, // Height of the colored box
-						generateLabels: (chart) => {
+						generateLabels: (chart: any) => {
 							const data = chart.data;
 							if (data.labels.length && data.datasets.length) {
-								return [...data.labels.map((label, i) => {
+								return [...data.labels.map((label: any, i: number) => {
 									const meta = chart.getDatasetMeta(0);
 									const style = meta.controller.getStyle(i);
 									
@@ -163,10 +163,10 @@ const onPrintPreview = (items: any[]) => {
 				</template>
 				<template #default>
 					<div
-						class="text-center"
+						class="text-center fill-height d-flex flex-column align-center justify-center"
 						v-if="status === 'pending'"
 					>
-						Loading data!!!
+						<UtilLoading/>
 					</div>
 					<Pie
 						v-if=" status === 'success' && chartConfig.options && chartConfig.data"
@@ -223,74 +223,10 @@ const onPrintPreview = (items: any[]) => {
 			class="pl-1"
 		>
 			<ReportDashboardElementStockSpare
-				v-if="status === 'success'"
+				v-if="status=='success'"
 				:items="items.records"
 				@onPrint="onPrintPreview"
 			/>
-			<!--			<ReportDashboardElement :height="350">-->
-			<!--				<template #top>-->
-			<!--					<v-card-title class="text-body-2 d-flex flex-row align-center ga-2">-->
-			<!--						<v-icon icon="mdi-safe-square"/>-->
-			<!--						<span>{{ $t('currentJewelryStock') }}</span>-->
-			<!--					</v-card-title>-->
-			<!--					<v-divider/>-->
-			<!--				</template>-->
-			<!--				<template #default>-->
-			<!--					<div-->
-			<!--						class="text-center"-->
-			<!--						v-if="status === 'pending'"-->
-			<!--					>-->
-			<!--						Loading data!!!-->
-			<!--					</div>-->
-			<!--					<Pie-->
-			<!--						v-if=" status === 'success' && chartConfig.options && chartConfig.data"-->
-			<!--						:data="chartConfig.data"-->
-			<!--						:options="chartConfig.options"-->
-			<!--					></Pie>-->
-			<!--				</template>-->
-			<!--				<template #bottom>-->
-			<!--					<v-divider/>-->
-			<!--					<div-->
-			<!--						class="pa-1 d-flex flex-row align-center ga-4 justify-space-between"-->
-			<!--						v-if="status === 'success'"-->
-			<!--					>-->
-			<!--						<v-btn-toggle-->
-			<!--							color="indigo"-->
-			<!--							border-->
-			<!--							density="compact"-->
-			<!--							divided-->
-			<!--							variant="elevated"-->
-			<!--							v-model="filter.materialCode"-->
-			<!--						>-->
-			<!--							<v-btn :value="null">{{ $t('all') }}</v-btn>-->
-			<!--							<v-btn-->
-			<!--								v-for="material in materials"-->
-			<!--								:value="material"-->
-			<!--							>-->
-			<!--								{{ material }}-->
-			<!--							</v-btn>-->
-			<!--						</v-btn-toggle>-->
-			<!--						<v-spacer/>-->
-			<!--						<v-switch-->
-			<!--							inset-->
-			<!--							class=" font-weight-bold"-->
-			<!--							color="indigo"-->
-			<!--							v-model="filter.showTL"-->
-			<!--							density="compact"-->
-			<!--							label="TL"-->
-			<!--							hide-details-->
-			<!--						></v-switch>-->
-			<!--						<v-switch-->
-			<!--							class="text-deep-orange font-weight-bold"-->
-			<!--							color="deep-orange"-->
-			<!--							v-model="filter.isNet"-->
-			<!--							density="compact"-->
-			<!--							label="24K"-->
-			<!--							hide-details-->
-			<!--						></v-switch>-->
-			<!--					</div>-->
-			<!--				</template>-->
-			<!--			</ReportDashboardElement>-->
 		</v-col>
 	</v-row>
 </template>
