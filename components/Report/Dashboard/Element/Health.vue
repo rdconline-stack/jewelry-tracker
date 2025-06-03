@@ -250,9 +250,9 @@ const chartConfig = computed(() => {
 		<template #default>
 			<div
 				v-if="status === 'pending'"
-				class="pt-3 text-center"
+				class="pt-3 text-center d-flex flex-row align-center justify-center"
 			>
-				Loading data!!
+				<UtilLoading/>
 			</div>
 			<Line
 				v-if="status === 'success' && chartConfig.options && chartConfig.data"

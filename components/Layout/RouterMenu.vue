@@ -7,14 +7,24 @@ withDefaults(defineProps<{
 }>(), {
 	position: 'menu',
 })
+await callOnce(async () => {
+})
 
 const notify = useState<any>('notify');
-const menus = await useMenu().update();
+const menus = useState<any[]>('menus');
 const childKeys = useState<any[]>('childKeys')
 
 const childrenFeatures = (childrenRoutes: any[]) => {
 	return childrenRoutes.filter((item: any) => childKeys.value.includes(item.viewKey))
 }
+
+
+await callOnce(async () => {
+	const data = await useMenu().update();
+	if (data.value) {
+		menus.value = data.value;
+	}
+})
 
 onMounted(() => {
 	useNotify().list();

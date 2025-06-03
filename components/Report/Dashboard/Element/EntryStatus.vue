@@ -11,33 +11,6 @@ const {
 	refresh
 } = await useLazyAsyncData('dashboard-entry-unfinished', () => useReport().entryUnfinished());
 
-const colorDays = (countedDay: number) => {
-	if (countedDay > 9) {
-		return '#E53935'
-	}
-	if (countedDay > 7) {
-		return '#E57373'
-	}
-	if (countedDay > 5) {
-		return '#FFB74D'
-	}
-	if (countedDay > 4) {
-		return '#FFCC80'
-	}
-	if (countedDay > 3) {
-		return '#FFE0B2'
-	}
-	if (countedDay > 2) {
-		return '#D4E157'
-	}
-	if (countedDay > 1) {
-		return '#A5D6A7'
-	}
-	if (countedDay > 0) {
-		return '#43A047'
-	}
-	return '#BDBDBD'
-};
 
 const entryCategories = useState<any[]>('entryCategories');
 const filter = ref({
@@ -47,19 +20,19 @@ const filter = ref({
 const counted = ref(0)
 const chartConfig = computed(() => {
 	
-	const datasets = [];
+	const datasets: any[] = [];
 	
 	
 	if (status.value === 'success') {
 		if (items.value.records && items.value.records.length > 0) {
-			const statues = [...new Set(items.value.records.map(item => item.status))];
-			statues.forEach((st, stIndex) => {
+			const statues = [...new Set(items.value.records.map((item: any) => item.status))];
+			statues.forEach((st: any, stIndex) => {
 				datasets.push(
 					{
 						label: $t(st.toLowerCase()),
 						data: entryCategories.value ? entryCategories.value.map(e => {
 							return items.value.records
-								.filter(item => (item.categoryId == e.id) && (item.status == st))
+								.filter((item: any) => (item.categoryId == e.id) && (item.status == st))
 								.length
 						}) : [],
 						borderColor: stIndex > 0 ? 'orange' : '#9575CD',
@@ -91,7 +64,7 @@ const chartConfig = computed(() => {
 			plugins: {
 				datalabels: {
 					display: true,
-					backgroundColor: function (context) {
+					backgroundColor: function (context: any) {
 						return context.dataset.borderColor;
 					},
 					color: 'white',
@@ -145,7 +118,7 @@ const chartConfig = computed(() => {
 				}
 			},
 			
-			onClick: (e) => {
+			onClick: (e: any) => {
 				useUtil().testJson(e);
 				// const jewelry = sortItems.find(jw => jw.jewelryCode === e.chart.tooltip.title[0]);
 				// emit('pointClick', jewelry);
@@ -158,10 +131,10 @@ const barChartConfig = computed(() => {
 	let sortItems = items.value.records
 		.sort((a: any, b: any) => new Date(a.progressUpdatedAt).getTime() - new Date(b.progressUpdatedAt).getTime());
 	if (filter.value.categoryId) {
-		sortItems = sortItems.filter(item => item.categoryId == filter.value.categoryId);
+		sortItems = sortItems.filter((item: any) => item.categoryId == filter.value.categoryId);
 	}
 	if (filter.value.status) {
-		sortItems = sortItems.filter(item => item.status == filter.value.status);
+		sortItems = sortItems.filter((item: any) => item.status == filter.value.status);
 	}
 	counted.value = sortItems.length
 	const datasets = [
@@ -169,12 +142,12 @@ const barChartConfig = computed(() => {
 			pointRadius: 5,
 			pointHoverRadius: 10,
 			data: sortItems
-				.map((jw) => {
+				.map((jw: any) => {
 					const days = useUtil().calculateDuration(new Date(jw.progressUpdatedAt), new Date()).days;
 					return days === 0 ? 1 : days;
 				}),
 			backgroundColor: sortItems
-				.map((jw) => {
+				.map((jw: any) => {
 					const days = useUtil().calculateDuration(new Date(jw.progressUpdatedAt), new Date()).days;
 					return colorDays(days)
 				}),
@@ -185,7 +158,7 @@ const barChartConfig = computed(() => {
 	const config: any = {
 		type: 'bar',
 		data: {
-			labels: sortItems.map(item => item.entryNumber),
+			labels: sortItems.map((item: any) => item.entryNumber),
 			datasets
 		},
 		options: {
@@ -255,12 +228,13 @@ const barChartConfig = computed(() => {
 </script>
 
 <template>
-	<div
+	<v-sheet
+		height="500"
 		v-if="status === 'pending'"
 		class="pt-3 text-center"
 	>
-		Loading data!!
-	</div>
+		<UtilLoading/>
+	</v-sheet>
 	<v-row
 		dense
 		no-gutters

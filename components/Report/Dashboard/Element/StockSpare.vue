@@ -11,12 +11,28 @@ const prop = defineProps<{
 }>();
 const emit = defineEmits<{
 	(e: 'onPrint', items: any[]): void
-}>();
+}>()
 
-const categories = ref([]);
+const jwCategories = useState<any[]>('jewelryCategories', () => {
+	return []
+});
+const itemsComputed = computed(() => {
+	return (prop.items || []).map((item: any) => {
+		const parentCategory = jwCategories.value.find((cat: any) => cat.id == item.categoryId);
+		return {
+			categoryParentId: parentCategory?.parentId ?? item.categoryId,
+			...item,
+		}
+	}).sort((a: any, b: any) => a.categoryParentId - b.categoryParentId);
+})
+
+
+const categories = ref<any[]>([]);
 const categoryMap = useState<any[]>('jewelryCategoryMap');
-const customerMap = useState('customerMap');
-const entryCategoryMap = useState<any>('entryCategoryMap')
+const customerMap = useState<any>('customerMap');
+const entryCategoryMap = useState<any>('entryCategoryMap');
+
+
 const filter = ref({
 	categoryId: null,
 	productionStep: null,
@@ -29,13 +45,12 @@ const count = ref({
 	finished: 0,
 })
 
-const productionStep = computed(() => [...new Set(prop.items.map(item => item.productionStep))])
-const manufacturingStage = computed(() => [...new Set(prop.items.map(item => item.stage))].filter(item => item))
-const entryCategories = computed(() => [...new Set(prop.items
+const productionStep = computed(() => [...new Set(itemsComputed.value.map(item => item.productionStep))])
+const entryCategories = computed(() => [...new Set(itemsComputed.value
 	.map(item => item.entryCategoryId))]
 	.filter(item => item).sort((a, b) => a - b))
 const itemFiltered = computed(() => {
-	let items = (prop.items || []);
+	let items = itemsComputed.value;
 	if (filter.value.entryCategoryId) {
 		items = items.filter(item => item.entryCategoryId == filter.value.entryCategoryId);
 	}
@@ -43,7 +58,7 @@ const itemFiltered = computed(() => {
 		items = items.filter(item => item.productionStep == filter.value.productionStep);
 	}
 	if (filter.value.categoryId) {
-		items = items.filter(item => item.categoryId == filter.value.categoryId);
+		items = items.filter(item => item.categoryParentId == filter.value.categoryId);
 	}
 	if (filter.value.stage) {
 		items = items.filter(item => item.stage == filter.value.stage);
@@ -55,8 +70,8 @@ const unfinished = computed(() => itemFiltered.value.filter(item => !item.isLock
 const finished = computed(() => itemFiltered.value.filter(item => item.productionStep == 'FINISHED'));
 
 function generateData() {
-	const values = [];
-	categories.value = [...new Set(prop.items.map(item => item.categoryId).filter(item => item))];
+	const values: any[] = [];
+	categories.value = [...new Set(itemsComputed.value.map(item => item.categoryParentId).filter(item => item))];
 	
 	count.value.jeweller = jewellers.value.length;
 	count.value.unfinished = unfinished.value.length;
@@ -68,8 +83,6 @@ function generateData() {
 		values.push({
 			x: xJeweller,
 			y: yJeweller,
-			// x: useChart().randomNumber(5, 195),
-			// y: useChart().randomNumber(5, 180),
 			weight: item.weight,
 			jewelryCode: item.code,
 			categoryId: item.categoryId,
@@ -89,8 +102,6 @@ function generateData() {
 		values.push({
 			x: xUnfinished,
 			y: yUnfinished,
-			// x: useChart().randomNumber(205, 395),
-			// y: useChart().randomNumber(5, 180),
 			weight: item.weight,
 			jewelryCode: item.code,
 			categoryId: item.categoryId,
@@ -110,8 +121,6 @@ function generateData() {
 		values.push({
 			x: xFinished,
 			y: yFinished,
-			// x: useChart().randomNumber(405, 595),
-			// y: useChart().randomNumber(5, 180),
 			weight: item.weight,
 			jewelryCode: item.code,
 			categoryId: item.categoryId,
@@ -138,7 +147,7 @@ const data = computed(() => {
 			data: generateData(),
 			pointRadius: 10,
 			borderColor: 'blue',
-			backgroundColor: (item) => backgroundColor(item.raw),
+			backgroundColor: (item: any) => backgroundColor(item.raw),
 			borderWidth: 0.1,
 			pointStyle: 'rectRounded'
 		}]
@@ -203,7 +212,7 @@ const annotation3 = computed(() => {
 });
 
 const toolsTipTitle = (items: any) => {
-	const categoryId = items[0].raw.categoryId;
+	const categoryId = items[0].raw.categoryParentId;
 	const jewelryCode = items[0].raw.jewelryCode;
 	let categoryMapped = '';
 	if (!categoryId) {
@@ -286,7 +295,7 @@ const chartConfig = computed(() => {
 				datalabels: {
 					display: false,
 					font: useChart().label,
-					formatter: (value, context) => {
+					formatter: (value: any, context: any) => {
 						return context.dataIndex + 1;
 					},
 				},
@@ -309,15 +318,16 @@ const chartConfig = computed(() => {
 					bodyFont: useChart().scaleFont,
 					footerFont: useChart().scaleFont,
 					callbacks: {
-						title: (items) => toolsTipTitle(items),
-						label: (item) => $t('weight') + ':' + item.raw.weight,
-						footer: (items) => toolsTipFooter(items)
+						title: (items: any) => toolsTipTitle(items),
+						label: (item: any) => $t('weight') + ':' + item.raw.weight,
+						footer: (items: any) => toolsTipFooter(items)
 					}
 				}
 			}
 		}
 	}
 })
+
 function onPrint(items: any[]) {
 	emit('onPrint', items);
 }
@@ -327,42 +337,30 @@ function onPrint(items: any[]) {
 	<ReportDashboardElement :height="390">
 		<template #top>
 			<div class="d-flex flex-row justify-space-between">
-				<!--				<v-btn-toggle-->
-				<!--					class="ml-1 mt-1"-->
-				<!--					border-->
-				<!--					divided-->
-				<!--					v-if="productionStep"-->
-				<!--					selected-class="font-weight-bold"-->
-				<!--					density="compact"-->
-				<!--					v-model="filter.productionStep"-->
-				<!--				>-->
-				<!--					<v-btn-->
-				<!--						v-for="step in productionStep"-->
-				<!--						:value="step"-->
-				<!--					><span class="text-caption">{{ $t(step.toLowerCase()) }}</span>-->
-				<!--					</v-btn>-->
-				<!--				</v-btn-toggle>-->
-				<!--				<v-btn-toggle-->
-				<!--					v-if="manufacturingStage"-->
-				<!--					class="ml-1 mt-1"-->
-				<!--					border-->
-				<!--					divided-->
-				<!--					selected-class="font-weight-bold bg-secondary"-->
-				<!--					density="compact"-->
-				<!--					v-model="filter.stage"-->
-				<!--				>-->
-				<!--					<v-btn-->
-				<!--						v-for="stage in manufacturingStage"-->
-				<!--						:value="stage"-->
-				<!--					><span class="text-caption">{{ $t(stage.toLowerCase()) }}</span>-->
-				<!--					</v-btn>-->
-				<!--				</v-btn-toggle>-->
 				<v-spacer/>
-				<v-sheet class="bg-transparent position-absolute" width="900">
+				<v-sheet
+					class="bg-transparent position-absolute"
+					width="900"
+				>
 					<div class="d-flex justify-space-between mt-14 px-5">
-						<v-btn variant="text" density="compact" icon="mdi-printer" @click="onPrint(jewellers)"></v-btn>
-						<v-btn variant="text" density="compact" icon="mdi-printer" @click="onPrint(unfinished)"></v-btn>
-						<v-btn variant="text" density="compact" icon="mdi-printer" @click="onPrint(finished)"></v-btn>
+						<v-btn
+							variant="text"
+							density="compact"
+							icon="mdi-printer"
+							@click="onPrint(jewellers)"
+						></v-btn>
+						<v-btn
+							variant="text"
+							density="compact"
+							icon="mdi-printer"
+							@click="onPrint(unfinished)"
+						></v-btn>
+						<v-btn
+							variant="text"
+							density="compact"
+							icon="mdi-printer"
+							@click="onPrint(finished)"
+						></v-btn>
 					</div>
 				</v-sheet>
 				<v-btn-toggle
@@ -412,7 +410,7 @@ function onPrint(items: any[]) {
 						<span
 							class="text-caption font-weight-bold"
 							v-if="categoryMap && categoryId"
-						>{{ categoryMap[categoryId].title }}
+						>{{ categoryMap[categoryId].description }}
 						</span>
 					</v-btn>
 				</v-btn-toggle>

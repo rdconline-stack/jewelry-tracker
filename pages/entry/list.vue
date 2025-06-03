@@ -18,8 +18,6 @@ import {
 	UtilTransactionNote
 } from "#components";
 
-const {query} = useRoute();
-
 
 const filter = ref<any>({
 	categoryId: null,
@@ -422,6 +420,9 @@ const onReset = () => {
 }
 onMounted(() => {
 	useStone().listStock();
+})
+await callOnce(async () => {
+	await useMaterial().listCategory();
 })
 </script>
 

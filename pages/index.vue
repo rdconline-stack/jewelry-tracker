@@ -5,10 +5,12 @@
 definePageMeta({
 	layout: false
 })
-onMounted(() => {
-	useMaterial().listCategory();
-	useCustomer().list();
-	useEntryCategory().list
+await callOnce(async () => {
+	
+	await useCustomer().list();
+	await useEntryCategory().list(true);
+	await useNotify().list();
+	await useJewelry().categories();
 })
 
 </script>
