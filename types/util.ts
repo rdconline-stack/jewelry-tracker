@@ -24,13 +24,13 @@ export function calculateDuration(startDate: Date, endDate: Date) {
         displayDate.value = `${hours} ${$t('hour')} ${minutes} ${$t('min')}`;
     } else if (minutes > 0) {
         displayDate.value = `${minutes} ${$t('min')}`;
-    }
-    else if (seconds > 0) {
+    } else if (seconds > 0) {
         displayDate.value = 'Now';
     }
     return {days, hours, minutes, seconds, displayDate};
 }
-export const calculateDayFromNow = ( value: number ) => {
+
+export const calculateDayFromNow = (value: number) => {
     let start = new Date();
     start.setDate(start.getDate() + value);
     return start.toString();
@@ -45,12 +45,11 @@ export const calculatePercent = (value: number, total: number, toFixed?: number)
         calculate,
     }
 };
-export const getTotalProgress = (finished: number, total: number) =>  (finished / total) * 100;
+export const getTotalProgress = (finished: number, total: number) => (finished / total) * 100;
 export const colorWarn = (percent: number) => {
     if (percent < 0) {
         return 'indigo';
-    }
-    else if (percent < 1.5) {
+    } else if (percent < 1.5) {
         return 'success';
     } else if (percent < 3) {
         return 'primary';
@@ -70,8 +69,6 @@ type Enumerate<N extends number, Acc extends number[] = []> = Acc['length'] exte
 export type IntRange<F extends number, T extends number> = Exclude<Enumerate<T>, Enumerate<F>>
 
 
-
-
 export const netLevels: number[] = [30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100];
 export const categoryIcon: any[] = [
     {value: 'RDR', icon: 'mdi-ring'},
@@ -84,5 +81,6 @@ export const categoryIcon: any[] = [
     {value: 'RDE', icon: 'mdi-baseball-diamond-outline'},
     {value: 'RDK', icon: ''},
     {value: 'RDBT', icon: ''},
+    {value: 'RDA', icon: 'mdi-crown'},
     {value: 'ET', icon: 'mdi-ethereum'},
 ]

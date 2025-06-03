@@ -11,48 +11,34 @@ const reports = ref<any[]>([
 	{
 		title: $t('dashboard'),
 		icon: 'chart-box',
+		path: '/report/dashboard',
 		value: 'report-dashboard',
 		showDate: false,
-		onClicked: () => {
-			navigateTo({
-				name: 'report-dashboard'
-			})
-		}
+		
 	},
 	{
 		title: $t('report') + $t('cast'),
 		icon: 'fire',
+		path: '/report/cast',
 		showDate: true,
 		value: 'report-cast',
-		onClicked: () => {
-			
-			navigateTo({
-				name: 'report-cast'
-			})
-		}
+		
 	},
 	{
 		title: $t('report') + $t('jeweller'),
 		icon: 'account-star',
 		showDate: true,
 		value: 'report-staff',
-		onClicked: () => {
-			
-			navigateTo({
-				name: 'report-staff'
-			})
-		}
+		path: '/report/staff',
+		
 	},
 	{
 		title: $t('detail') + $t('action') + $t('jeweller'),
 		icon: 'all-inclusive',
 		showDate: true,
 		value: 'report-entry-detail',
-		onClicked: () => {
-			navigateTo({
-				name: 'report-entry-detail'
-			})
-		}
+		path: '/report/entry-detail',
+		
 	},
 	{
 		title: $t('loss'),
@@ -60,11 +46,8 @@ const reports = ref<any[]>([
 		showDate: true,
 		color: 'red',
 		value: 'report-loss',
-		onClicked: () => {
-			navigateTo({
-				path: 'loss'
-			})
-		}
+		path: '/report/loss',
+		
 	},
 	{
 		title: $t('monthly'),
@@ -72,11 +55,7 @@ const reports = ref<any[]>([
 		color: 'red',
 		showDate: false,
 		value: 'report-monthly-record',
-		onClicked: () => {
-			navigateTo({
-				path: 'monthly-record'
-			})
-		}
+		path: '/report/monthly-record',
 	}
 ]);
 
@@ -209,19 +188,20 @@ onMounted(() => {
 					v-for="report in reports"
 					variant="text"
 					class="text-capitalize bg-white"
+					:to="report.path"
 					:value="report"
 					:append-icon="`mdi-${report.icon}`"
-					@click="report?.onClicked"
 				>
 					{{ report.title }}
 				</v-btn>
 			</v-btn-toggle>
 		</v-sheet>
 		<div
-			v-if="showDate"
 			class="d-flex flex-row align-center justify-space-between pa-2"
+			v-if="showDate"
 		>
 			<v-btn-toggle
+				
 				v-model="date"
 				color="deep-orange font-weight-bold"
 				rounded="3"

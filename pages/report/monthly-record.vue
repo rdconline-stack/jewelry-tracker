@@ -51,28 +51,39 @@ const getListByStep = (step: string, month: number) => {
 
 <template>
 	
-	<div class="d-flex flex-row align-center">
-		<UtilPickableMonth @selected:month="selectMonth"/>
-		<v-btn
-			text="refresh"
-			@click="refresh"
-		/>
-	</div>
-	<div v-if="status == 'pending'">
-		<UtilLoading/>
-	</div>
-	<div v-if="status == 'success'">
-		<template v-for="step in steps">
-			<div class="pa-1">
-				<ReportMonthlyEachStep
-					:start-date="startDate"
-					:end-date="endDate"
-					:step
-					:prev-item="getListByStep(step.value, getMonth(startDate))"
-					:current-item="getListByStep(step.value, getMonth(endDate))"
-				/>
-			</div>
-		</template>
+	<div>
+		<div class="d-flex flex-row align-center">
+			<UtilPickableMonth @selected:month="selectMonth"/>
+			<v-btn
+				text="refresh"
+				@click="refresh"
+			/>
+		</div>
+		<div v-if="status == 'pending'">
+			<UtilLoading/>
+		</div>
+		<div v-if="status == 'success'">
+			<template v-if="steps.length > 0">
+				<div
+					class="pa-1"
+					v-for="step in steps"
+				>
+					<ReportMonthlyEachStep
+						:start-date="startDate"
+						:end-date="endDate"
+						:step
+						:prev-item="getListByStep(step.value, getMonth(startDate))"
+						:current-item="getListByStep(step.value, getMonth(endDate))"
+					/>
+				</div>
+			</template>
+			<template v-else>
+				<div>
+					<UtilEmpty :text="$t('noData') + '!'"/>
+				</div>
+			</template>
+		
+		</div>
 	</div>
 </template>
 

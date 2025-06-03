@@ -3,8 +3,6 @@
 	lang="ts"
 >
 
-import {ReportDashboardElementHealth} from "#components";
-
 const filter = ref<any>();
 const route = useRoute();
 
@@ -15,9 +13,6 @@ watch(
 		filter.value = query;
 	}
 )
-// onMounted(async () => {
-// 	await useJewelry().categories();
-// })
 </script>
 
 <template>

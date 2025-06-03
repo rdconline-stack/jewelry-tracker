@@ -29,7 +29,9 @@ const searchValue = ref(null)
 const openCategory = () => {
 	componentType.value = UtilCategoryJewelry;
 	propsAndEvents.value = {
-		prop: {},
+		props: {
+			title: $t('pick') + $t('model')
+		},
 		events: {
 			close: eventPickCategory
 		}
@@ -58,7 +60,6 @@ const openCustomer = () => {
 	dialog.value = true;
 }
 const eventPickCustomer = (event: any) => {
-	console.log(event)
 	if (event) {
 		displayCustomer.value = `${event.group}-${event.name || ''}`;
 		filter.value.customerGroup = event.group;
@@ -152,12 +153,11 @@ const onClearanceFilter = () => {
 		</v-checkbox>
 		<v-text-field
 			width="250"
-			:label="$t('type')"
+			:label="$t('model')"
 			variant="outlined"
 			density="comfortable"
 			hide-details
 			clearable
-			prepend-inner-icon="mdi-shape-plus"
 			:model-value="displayCategory"
 			class="text-caption"
 			@click:clear="clearCategory"

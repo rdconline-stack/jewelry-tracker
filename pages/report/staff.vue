@@ -1,10 +1,16 @@
 <script
 	setup
-	lang="tsx"
+	lang="ts"
 >
 import type {Header} from "~/types/type";
 
 const entryCategoryList = await useEntryCategory().list();
+
+const {data, status, refresh} = await useLazyAsyncData(
+	'reportStaff',
+	() => useReport().serviceJewellerLoss(filter.value)
+);
+
 
 const headers: Header[] = [
 	
@@ -16,8 +22,6 @@ const headers: Header[] = [
 		
 	},
 ];
-
-
 const childHeaders = [
 	{title: $t('use'), key: 'quantity', sortable: false, align: 'center'},
 	{title: $t('loss'), key: 'jeweller', sortable: false, align: 'end'},
@@ -25,7 +29,7 @@ const childHeaders = [
 ];
 let categoriesHeader: any[] = []
 const headerComputed = computed(() => {
-	entryCategoryList.value.forEach(h => {
+	entryCategoryList.forEach(h => {
 		let categoryHeaderObj: any = {
 			title: null,
 			key: null,
@@ -72,10 +76,6 @@ watch(
 		await refresh();
 	}
 )
-const {data, status, refresh} = await useLazyAsyncData(
-	'reportStaff',
-	() => useReport().serviceJewellerLoss(filter.value)
-);
 
 
 const items = computed(() => {
@@ -99,45 +99,43 @@ const clearPosition = () => {
 </script>
 
 <template>
-	<ClientOnly>
-		<Teleport to="#report-staff">
-			<div class="d-flex flex-row align-center ga-2">
-				<v-checkbox
-					label="24K"
-					density="comfortable"
-					hide-details
-					v-model="filter.isNet"
-					color="indigo"
-					:class="{'text-indigo font-weight-bold':filter.isNet}"
-					@update:model-value="refresh"
-				></v-checkbox>
-				<v-responsive min-width="250">
-					<LogicEmployee
-						#default="{positions, onFilter}"
-						@updateJWIds="updatePosition"
-					>
-						<v-select
-							:placeholder="$t('position')"
-							:items="positions"
-							item-value="id"
-							variant="outlined"
-							density="comfortable"
-							hide-details
-							v-model="filter.groupId"
-							clearable
-							@click:clear="clearPosition"
-							@update:model-value="onFilter(filter)"
-						/>
-					</LogicEmployee>
-				</v-responsive>
-				<v-btn
-					variant="tonal"
-					icon="mdi-restart"
-					@click="refresh"
-				></v-btn>
-			</div>
-		</Teleport>
-	</ClientOnly>
+	<Teleport to="#report-staff">
+		<div class="d-flex flex-row align-center ga-2">
+			<v-checkbox
+				label="24K"
+				density="comfortable"
+				hide-details
+				v-model="filter.isNet"
+				color="indigo"
+				:class="{'text-indigo font-weight-bold':filter.isNet}"
+				@update:model-value="refresh"
+			></v-checkbox>
+			<v-responsive min-width="250">
+				<LogicEmployee
+					#default="{positions, onFilter}"
+					@updateJWIds="updatePosition"
+				>
+					<v-select
+						:placeholder="$t('position')"
+						:items="positions"
+						item-value="id"
+						variant="outlined"
+						density="comfortable"
+						hide-details
+						v-model="filter.groupId"
+						clearable
+						@click:clear="clearPosition"
+						@update:model-value="onFilter(filter)"
+					/>
+				</LogicEmployee>
+			</v-responsive>
+			<v-btn
+				variant="tonal"
+				icon="mdi-restart"
+				@click="refresh"
+			></v-btn>
+		</div>
+	</Teleport>
 	<v-data-table-virtual
 		hover
 		fixed-header
