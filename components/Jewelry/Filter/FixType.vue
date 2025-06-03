@@ -2,7 +2,7 @@
 	setup
 	lang="ts"
 >
-import {JewelryFilterAdvance, UtilCategoryJewelry, UtilSelectCustomer} from "#components";
+import {JewelryFilterAdvance, UtilCategoryJewelry, UtilParentCategoryJewelry, UtilSelectCustomer} from "#components";
 
 const emit = defineEmits<{
 	(e: 'filter'): void
@@ -25,8 +25,27 @@ const propsAndEvents = shallowRef<any>({
 const isExpand = ref(false);
 const isSold = ref(false);
 const searchType = ref<'order' | 'jewelry'>('jewelry')
-const searchValue = ref(null)
+const searchValue = ref(null);
+const categoryLabel = ref<string>();
 const openCategory = () => {
+	componentType.value = UtilParentCategoryJewelry;
+	propsAndEvents.value = {
+		props: {
+			title: $t('pick') + $t('category')
+		},
+		events: {
+			close: (event: any) => {
+				if (event) {
+					filter.value.categoryIds = event.value
+					categoryLabel.value = event.text
+				}
+				dialog.value = false
+			}
+		}
+	}
+	dialog.value = true;
+}
+const openModel = () => {
 	componentType.value = UtilCategoryJewelry;
 	propsAndEvents.value = {
 		props: {
@@ -153,14 +172,14 @@ const onClearanceFilter = () => {
 		</v-checkbox>
 		<v-text-field
 			width="250"
-			:label="$t('model')"
-			variant="outlined"
-			density="comfortable"
+			:label="$t('type')"
 			hide-details
 			clearable
-			:model-value="displayCategory"
-			class="text-caption"
-			@click:clear="clearCategory"
+			:model-value="categoryLabel"
+			@click:clear="()=> {
+				filter.categoryIds = null
+				categoryLabel = null
+			}"
 		>
 			<template #append-inner>
 				<v-btn
@@ -168,6 +187,23 @@ const onClearanceFilter = () => {
 					variant="tonal"
 					icon="mdi-arrow-right-circle"
 					@click="openCategory"
+				></v-btn>
+			</template>
+		</v-text-field>
+		<v-text-field
+			width="250"
+			:label="$t('model')"
+			hide-details
+			clearable
+			:model-value="displayCategory"
+			@click:clear="clearCategory"
+		>
+			<template #append-inner>
+				<v-btn
+					size="small"
+					variant="tonal"
+					icon="mdi-arrow-right-circle"
+					@click="openModel"
 				></v-btn>
 			</template>
 		</v-text-field>
@@ -187,7 +223,7 @@ const onClearanceFilter = () => {
 		
 		<v-sheet class="py-3">
 			<UtilMultiSearch
-				:width="isExpand ? 200 : 320"
+				:width="250"
 				v-model:type="searchType"
 				v-model:value="searchValue"
 				@keydown:enter="onFilter"
