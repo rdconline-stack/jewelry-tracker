@@ -7,7 +7,7 @@ type InvoiceStatus = {
 
 export const invoiceSampleStatuses: InvoiceStatus[] = [
     {
-        title: 'បានបង្កើត',
+        title: 'មិនទាន់ទូទាត់',
         icon: 'mdi-cash-clock',
         value: 'created',
         color: '',
