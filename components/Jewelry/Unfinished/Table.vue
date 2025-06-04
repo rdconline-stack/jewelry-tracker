@@ -130,19 +130,19 @@ const detail = (item: any) => {
 	}
 	dialog.value = true
 }
-const getTotal = (key: string) => {
+const getTotal = (key: string): number => {
 	let total = 0;
 	if (prop.items && prop.items.length > 0) {
 		total = prop.items.filter((item: any) => item.stage == key).length;
 	}
-	return formatNum(total)
+	return total
 }
-const getTotalByCat = (id: number) => {
+const getTotalByCat = (id: number): number => {
 	let total = 0;
 	if (prop.items && prop.items.length > 0) {
 		total = prop.items.filter((item: any) => item.categoryParentId == id).length;
 	}
-	return formatNum(total)
+	return total
 }
 </script>
 
@@ -173,7 +173,7 @@ const getTotalByCat = (id: number) => {
 				/>
 			</div>
 			<v-spacer/>
-			<div class="d-flex flex-row align-center ga-2 pr-2 justify-space-between">
+			<div class="d-flex flex-row align-center ga-1 pr-2 justify-space-between">
 				<v-divider vertical/>
 				<v-spacer></v-spacer>
 				<template v-if="switchToCategory">
@@ -181,31 +181,38 @@ const getTotalByCat = (id: number) => {
 						class="d-flex flex-row align-center text-body-2 ga-1"
 						v-for="category in categories"
 					>
-						<pre>{{ category.description }}:</pre>
-						<v-chip
-							class="font-weight-bold"
-							size="small"
-							variant="elevated"
-							color="primary"
+						
+						<template
+							v-if="getTotalByCat(category.id) > 0"
 						>
-							<span>{{ getTotalByCat(category.id) }}</span>
-						</v-chip>
+							<pre>{{ category.description }}:</pre>
+							<v-chip
+								class="font-weight-bold"
+								size="small"
+								variant="elevated"
+								color="primary"
+							>
+								<span>{{ getTotalByCat(category.id) }}</span>
+							</v-chip>
+						</template>
 					</div>
 				</template>
 				<template
 					v-if="!switchToCategory"
 				>
 					<div
-						class="d-flex flex-row align-center ga-2"
+						class="d-flex flex-row align-center ga-1"
 						v-for="stage in stages"
 					>
-						<pre>{{ $t(stage.title) }}:</pre>
-						<v-chip
-							:prepend-icon="stage.icon"
-							:color="stage.color"
-							class="font-weight-bold"
-						>: <span class="pl-2">{{ getTotal(stage.value) }}</span>
-						</v-chip>
+						<template v-if="getTotal(stage.value) > 0">
+							<pre>{{ $t(stage.title) }}:</pre>
+							<v-chip
+								:prepend-icon="stage.icon"
+								:color="stage.color"
+								class="font-weight-bold"
+							>: <span class="pl-2">{{ getTotal(stage.value) }}</span>
+							</v-chip>
+						</template>
 					</div>
 				</template>
 			</div>
