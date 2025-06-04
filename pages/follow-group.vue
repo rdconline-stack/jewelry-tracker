@@ -9,11 +9,24 @@ const {
 	status,
 } = await useLazyAsyncData('unfinishedJw', () => useJewelry().unfinished({
 	onlyMe: false,
-	orderBy: 'updated_at',
+	orderBy: 'created_at',
 	orderDir: 'desc',
 }));
+const jwCategories = useState<any[]>('jewelryCategories', () => {
+	return []
+});
+
+const itemsWithParent = computed(() => {
+	return (data.value.records || []).map((item: any) => {
+		const parentCategory = jwCategories.value.find((cat: any) => cat.id == item.categoryId);
+		return {
+			categoryParentId: parentCategory?.parentId ?? item.categoryId,
+			...item,
+		}
+	});
+})
 const items = computed(() => {
-	let result = data.value.records;
+	let result = itemsWithParent.value;
 	if (result && result.length) {
 		return result.filter((item: any) => item.isManufacturing == true);
 	}
@@ -80,19 +93,21 @@ const itemsFilterByCustomerId = computed(() => items.value.filter((item: any) =>
 				v-model="selectedGroup"
 				@update:model-value="selectedCustomer = null"
 			>
-				<v-btn
-					color="primary"
-					v-for="group in data.summary.customerGroups"
-					:value="group"
-				>
-					<pre>{{ group }}</pre>
-					<v-chip
-						size="x-small"
-						variant="tonal"
-						class="font-weight-bold"
-					>x{{ countByGroup(group) }}
-					</v-chip>
-				</v-btn>
+				<template v-for="group in data.summary.customerGroups">
+					<v-btn
+						color="primary"
+						:value="group"
+						v-if="countByGroup(group) > 0"
+					>
+						<pre>{{ group }}</pre>
+						<v-chip
+							size="x-small"
+							variant="tonal"
+							class="font-weight-bold"
+						>x{{ countByGroup(group) }}
+						</v-chip>
+					</v-btn>
+				</template>
 			</v-btn-toggle>
 		</div>
 		<v-divider/>
@@ -106,22 +121,24 @@ const itemsFilterByCustomerId = computed(() => items.value.filter((item: any) =>
 				mandatory
 				v-model="selectedCustomer"
 			>
-				<v-slide-group-item
-					selected-class="font-weight-bold"
-					v-for="customer in customerFilter"
-					:value="customer.id"
-					v-slot="{ isSelected, toggle, selectedClass }"
-				>
-					<v-card
-						border
-						:class="['mr-1 d-flex flex-row align-center pa-2 text-body-2', selectedClass]"
-						:color="isSelected ? 'green' : ''"
-						@click="toggle"
+				<template v-for="customer in customerFilter">
+					<v-slide-group-item
+						v-if="countByCustomerId(customer.id) > 0"
+						selected-class="font-weight-bold"
+						:value="customer.id"
+						v-slot="{ isSelected, toggle, selectedClass }"
 					>
-						<pre>{{ customer.name }}</pre>
-						<v-chip size="small"> x{{ countByCustomerId(customer.id) }}</v-chip>
-					</v-card>
-				</v-slide-group-item>
+						<v-card
+							border
+							:class="['mr-1 d-flex flex-row align-center pa-2 text-body-2', selectedClass]"
+							:color="isSelected ? 'green' : ''"
+							@click="toggle"
+						>
+							<pre class="font-weight-bold">{{ customer.name }}</pre>
+							<v-chip size="small"> x{{ countByCustomerId(customer.id) }}</v-chip>
+						</v-card>
+					</v-slide-group-item>
+				</template>
 			</v-slide-group>
 		</v-sheet>
 		<v-divider/>
