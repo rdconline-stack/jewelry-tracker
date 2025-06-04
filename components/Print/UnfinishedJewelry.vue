@@ -58,6 +58,7 @@ const filteredItems = computed(() => {
 					<!--<editor-fold desc="Detail">-->
 					<div class="mt-2">
 						<table class="w-100">
+							<thead>
 							<tr>
 								<th>Nº</th>
 								<th>រូបភាព</th>
@@ -67,6 +68,8 @@ const filteredItems = computed(() => {
 								<th>ដំណើរការបច្ចុប្បន្ន</th>
 								<th>កំណែប្រែចុងក្រោយ</th>
 							</tr>
+							</thead>
+							<tbody>
 							<template v-for="(item, index) in filteredItems">
 								
 								<tr>
@@ -159,6 +162,7 @@ const filteredItems = computed(() => {
 								<!--<editor-fold desc="Stone Detail">-->
 								<!--</editor-fold>-->
 							</template>
+							</tbody>
 						</table>
 					</div>
 					<!--</editor-fold>-->
