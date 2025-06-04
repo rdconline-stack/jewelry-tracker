@@ -2,7 +2,6 @@
 	setup
 	lang="ts"
 >
-import type {Header} from "~/types/type";
 import {JewelryProgressAssembly, PrintOrder} from "#components";
 
 const prop = withDefaults(defineProps<{
@@ -13,19 +12,16 @@ const prop = withDefaults(defineProps<{
 	minusHeight: 184
 })
 const stages = useJewelry().stages()
+const cats = useState<any[]>('jewelryCategories');
 const categories = computed(() => {
-	const cats = useState<any[]>('jewelryCategories');
-	if (prop.summary) {
-		cats.value = cats.value.filter((c: any) => prop.summary.categoryIds.includes(c.id))
-	}
-	return cats.value
+	return cats.value.filter((c: any) => !c.parentId)
 });
 
 const currentPage = ref(1);
 const itemPerPage = ref(25);
 
 
-const headers = ref<Header[]>([
+const headers: readonly any[] = [
 	{
 		title: $t('index'),
 		key: 'index',
@@ -34,10 +30,10 @@ const headers = ref<Header[]>([
 		
 	},
 	{
-		title: $t('jw') + $t('type'),
+		title: $t('type'),
 		key: 'categoryId',
 		sortable: false,
-		width: 150,
+		width: 200,
 		
 	},
 	{
@@ -57,7 +53,7 @@ const headers = ref<Header[]>([
 		title: $t('jw') + $t('info'),
 		key: 'jewelry',
 		sortable: false,
-		width: 200
+		width: 250
 	},
 	{
 		title: $t('complement'),
@@ -72,13 +68,6 @@ const headers = ref<Header[]>([
 		sortable: false,
 		width: 160
 	},
-	// {
-	// 	title: $t('createdBy'),
-	// 	key: 'createdByProfile',
-	// 	width: 180,
-	// 	sortable: false,
-	// 	align: 'start'
-	// },
 	{
 		title: $t('currentWork'),
 		key: 'stage',
@@ -102,10 +91,10 @@ const headers = ref<Header[]>([
 		title: $t('detail'),
 		key: 'detail',
 		sortable: false,
-		width: 190,
+		width: 50,
 		align: 'end'
 	},
-]);
+]
 const dialog = ref(false)
 const componentDialog = shallowRef()
 const eventAndPropDialog = shallowRef({
@@ -151,7 +140,7 @@ const getTotal = (key: string) => {
 const getTotalByCat = (id: number) => {
 	let total = 0;
 	if (prop.items && prop.items.length > 0) {
-		total = prop.items.filter((item: any) => item.categoryId == id).length;
+		total = prop.items.filter((item: any) => item.categoryParentId == id).length;
 	}
 	return formatNum(total)
 }
@@ -225,13 +214,21 @@ const getTotalByCat = (id: number) => {
 		<template #item.index="{index}">
 			<b>{{ (currentPage - 1) * itemPerPage + index + 1 }}.</b>
 		</template>
+		<template #header.categoryId="{column}">
+			{{ column.title }} / <b class="text-indigo">{{ $t('model') }}</b>
+		</template>
 		<template #item.categoryId="{value}">
 			<LogicJewelryCategory
 				v-if="value"
 				:id="value"
-				#default="{title}"
+				#default="{title, description, parent, code}"
 			>
-				<b>{{ title }}</b>
+				<v-chip
+					size="small"
+					class="font-weight-bold"
+				>{{ parent ? parent?.description : description }}
+				</v-chip>
+				<div class="text-indigo text-caption mt-1"><b>{{ code }}-</b>{{ description }}</div>
 			</LogicJewelryCategory>
 		</template>
 		<template #item.customerId="{value, item}">

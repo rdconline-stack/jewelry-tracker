@@ -3,7 +3,12 @@
 	lang="ts"
 >
 
-import {JewelryUnfinishedChart, JewelryUnfinishedTable, UtilCustomerPickable} from "#components";
+import {
+	JewelryUnfinishedChart,
+	JewelryUnfinishedTable,
+	UtilCustomerPickable,
+	UtilParentCategoryJewelry
+} from "#components";
 
 const onlyMe = ref(false);
 
@@ -32,76 +37,69 @@ const {
 	data,
 	status,
 	refresh
-} = await useLazyAsyncData('unfinishedJw', () => useJewelry().unfinished({
+} = await useLazyAsyncData('unfinishedJwTable', () => useJewelry().unfinished({
 	onlyMe: onlyMe.value, orderBy: 'updated_at',
 	orderDir: 'desc',
 }));
+const jwCategories = useState<any[]>('jewelryCategories', () => {
+	return []
+});
+const itemsWithParent = computed(() => {
+	return (data.value.records || []).map((item: any) => {
+		const parentCategory = jwCategories.value.find((cat: any) => cat.id == item.categoryId);
+		return {
+			categoryParentId: parentCategory?.parentId ?? item.categoryId,
+			...item,
+		}
+	});
+})
+
 
 const statusAvailable = ref<any[]>([]);
 const summary = ref<any>()
 const itemsComputed = computed(() => {
-	let items = data.value.records;
-	items = items.sort((a: any, b: any) => new Date(a.updatedAt) - new Date(b.updatedAt));
-	summary.value = data.value.summary;
-	if (items && items.length > 0) {
+	let items: any[] = [];
+	if (status.value == 'success') {
+		items = itemsWithParent.value;
+		summary.value = data.value.summary;
 		statusAvailable.value = [...new Set(items.map((item: any) => item.stageStatus))]
 	}
-	if (status.value === 'success') {
-		if (filter.value.status) {
-			items = items.filter((item: any) => item.stageStatus === filter.value.status)
-		}
-		if (filter.value.jwCategory && filter.value.jwCategory.length > 0) {
-			items = items.filter((item: any) => filter.value.jwCategory.includes(item.categoryId));
-		}
-		if (filter.value.isManufacturing == true) {
-			items = items.filter((item: any) => item.isManufacturing == true);
-		}
-		if (filter.value.isManufacturing == false) {
-			items = items.filter((item: any) => item.isManufacturing == false);
-		}
-		if (filter.value.isComplement == true) {
-			items = items.filter((item: any) => item.complements.length > 0)
-		}
-		// if (filter.value.isBroken) {
-		// 	items = items.filter(item => item.stageStatus == 'BROKEN')
-		// }
-		// if (!filter.value.isBroken) {
-		// 	items = items.filter(item => item.stageStatus != 'BROKEN')
-		// }
-		if (filter.value.stages && filter.value.stages.length > 0) {
-			items = items.filter((item: any) => filter.value.stages.includes(item.stage))
-		}
-		if (filter.value.groupId) {
-			items = items.filter((item: any) => item.customerGroup.includes(filter.value.groupId))
-		}
-		if (filter.value.customerId) {
-			items = items.filter((item: any) => item.customerId === filter.value.customerId);
-		}
-		if (filter.value.createdBy) {
-			items = items.filter((item: any) => item.createdBy === filter.value.createdBy);
-		}
-		if (filter.value.search) {
-			items = items.filter((item: any) => item.jewelryCode.toLowerCase().includes(String(filter.value.search).toLowerCase()));
-		}
-		return items;
-	} else {
-		return [];
+	items = items.sort((a: any, b: any) => new Date(a.updatedAt) - new Date(b.updatedAt));
+	if (filter.value.status) {
+		items = items.filter((item: any) => item.stageStatus === filter.value.status)
 	}
+	if (filter.value.jwCategory && filter.value.jwCategory.length > 0) {
+		items = items.filter((item: any) => filter.value.jwCategory.includes(item.categoryId));
+	}
+	if (filter.value.isManufacturing == true) {
+		items = items.filter((item: any) => item.isManufacturing == true);
+	}
+	if (filter.value.isManufacturing == false) {
+		items = items.filter((item: any) => item.isManufacturing == false);
+	}
+	if (filter.value.isComplement == true) {
+		items = items.filter((item: any) => item.complements.length > 0)
+	}
+	if (filter.value.stages && filter.value.stages.length > 0) {
+		items = items.filter((item: any) => filter.value.stages.includes(item.stage))
+	}
+	if (filter.value.groupId) {
+		items = items.filter((item: any) => item.customerGroup.includes(filter.value.groupId))
+	}
+	if (filter.value.customerId) {
+		items = items.filter((item: any) => item.customerId === filter.value.customerId);
+	}
+	if (filter.value.createdBy) {
+		items = items.filter((item: any) => item.createdBy === filter.value.createdBy);
+	}
+	if (filter.value.search) {
+		items = items.filter((item: any) => item.jewelryCode.toLowerCase().includes(String(filter.value.search).toLowerCase()));
+	}
+	return items;
 });
 const printDialog = ref(false);
-const componentType = shallowRef();
-const propAndEvent = shallowRef({
-	event: {},
-	prop: {}
-});
 
 const updateData = () => {
-	propAndEvent.value = {
-		event: {},
-		prop: {
-			items: itemsComputed.value,
-		}
-	}
 }
 const dialog = ref(false);
 const componentPickable = shallowRef()
@@ -131,58 +129,32 @@ const onPickCustomer = () => {
 }
 
 
-const updateView = (event: string) => {
-	switch (event) {
-		case 'table': {
-			componentType.value = JewelryUnfinishedTable;
-			propAndEvent.value = {
-				event: {},
-				prop: {
-					items: itemsComputed.value,
-					summary: summary.value
+const view = ref<'table' | 'chart' | 'group'>('table');
+
+
+const categoryLabel = ref()
+const pickCategory = () => {
+	componentPickable.value = UtilParentCategoryJewelry;
+	propAndEventPickable.value = {
+		prop: {},
+		event: {
+			close: (event: any) => {
+				if (event) {
+					filter.value.jwCategory = event.value
+					categoryLabel.value = event.text
+					refresh()
 				}
+				dialog.value = false;
+				
 			}
-			break;
-		}
-		case 'chart': {
-			componentType.value = JewelryUnfinishedChart;
-			propAndEvent.value = {
-				event: {},
-				prop: {
-					items: itemsComputed.value,
-				}
-			}
-			break;
-		}
-		case 'group': {
-			navigateTo({name: 'follow-group'})
-			break;
-		}
+		},
 	}
+	dialog.value = true;
 }
-
-
-const view = ref<'table' | 'chart'>('table')
-
-onMounted(() => {
-	useStaff().list()
+callOnce(() => {
 	useJewelry().stages();
 	useJewelry().currenStatus();
-	watch(
-		() => status.value,
-		() => {
-			propAndEvent.value = {
-				event: () => {
-				},
-				prop: {
-					items: itemsComputed.value
-				}
-			}
-		}
-	)
-	componentType.value = JewelryUnfinishedTable;
 })
-
 
 const printable = computed(() => {
 	return true;
@@ -220,10 +192,27 @@ const printable = computed(() => {
 			min-width="220"
 			class="py-3"
 		>
-			<UtilPickableJewelryCategory
-				:multi="true"
-				v-model:value="filter.jwCategory"
-			/>
+			<v-text-field
+				width="250"
+				:label="$t('type')"
+				hide-details
+				clearable
+				:model-value="categoryLabel"
+				@click:clear="()=> {
+					filter.jwCategory = []
+					categoryLabel = null
+					refresh()
+				}"
+			>
+				<template #append-inner>
+					<v-btn
+						size="small"
+						variant="tonal"
+						icon="mdi-arrow-right-circle"
+						@click="pickCategory"
+					></v-btn>
+				</template>
+			</v-text-field>
 		</v-responsive>
 		<v-responsive
 			inline
@@ -332,39 +321,6 @@ const printable = computed(() => {
 					refresh()
 				}"
 			></v-text-field>
-			<!--			<v-select-->
-			
-			<!--				:items="(data?.summary?.customerIds || [])"-->
-			<!--				hide-details-->
-			<!--				clearable-->
-			<!--				prepend-inner-icon="mdi-card-account-details"-->
-			<!--				v-model="filter.customerId"-->
-			<!--				@update:model-value="updateData"-->
-			<!--			>-->
-			<!--				<template #selection="{ item }">-->
-			<!--					<LogicCustomer-->
-			<!--						:id="item.value"-->
-			<!--						#default="{ customerName }"-->
-			<!--					>-->
-			<!--						-->
-			<!--						<div>{{ customerName }}</div>-->
-			<!--					</LogicCustomer>-->
-			<!--				</template>-->
-			<!--				<template #item="{ props, item }">-->
-			<!--					<LogicCustomer-->
-			<!--						:id="item.value"-->
-			<!--						#default="{ customerName, group }"-->
-			<!--					>-->
-			<!--						<v-list-item-->
-			<!--							v-bind="props"-->
-			<!--							:title="customerName"-->
-			<!--							:subtitle="group"-->
-			<!--						>-->
-			<!--						-->
-			<!--						</v-list-item>-->
-			<!--					</LogicCustomer>-->
-			<!--				</template>-->
-			<!--			</v-select>-->
 		</v-responsive>
 		<v-responsive
 			max-width="220"
@@ -380,6 +336,7 @@ const printable = computed(() => {
 			/>
 		</v-responsive>
 		<v-btn
+			:disabled="status == 'pending'"
 			variant="tonal"
 			color="error"
 			icon="mdi-restart"
@@ -391,6 +348,7 @@ const printable = computed(() => {
 		>
 			<template v-slot:activator="{ props: activatorProps }">
 				<v-btn
+					:disabled="status=='pending'"
 					v-bind="activatorProps"
 					v-if="printable"
 					icon="mdi-printer"
@@ -399,6 +357,8 @@ const printable = computed(() => {
 			<PrintUnfinishedJewelry :items="itemsComputed"/>
 		</v-dialog>
 		<v-spacer/>
+		
+		
 		<v-btn-toggle
 			mandatory
 			variant="flat"
@@ -407,7 +367,6 @@ const printable = computed(() => {
 			rounded
 			color="indigo"
 			v-model="view"
-			@update:model-value="updateView"
 		>
 			<v-btn
 				append-icon="$menu"
@@ -425,6 +384,7 @@ const printable = computed(() => {
 				append-icon="mdi-face-agent"
 				:text="$t('group')"
 				value="group"
+				to="/follow-group"
 			/>
 		</v-btn-toggle>
 	</div>
@@ -432,13 +392,22 @@ const printable = computed(() => {
 	<div
 		v-if="status === 'pending'"
 	>
-		<UtilLoading/>
+		<UtilLoading
+			text="កំពុងទាញទិន្នន័យគ្រឿងមិនទាន់បញ្ចប់!"
+			color="warning"
+		/>
 	</div>
 	<div v-if="status === 'success'">
-		<component
-			:is="componentType"
-			v-bind="propAndEvent.prop"
+		<JewelryUnfinishedTable
+			v-if="view == 'table'"
+			:items=" itemsComputed"
+			:summary="summary"
 		/>
+		<JewelryUnfinishedChart
+			v-if="view=='chart'"
+			:items=" itemsComputed"
+		/>
+	
 	</div>
 	<v-dialog
 		v-model="dialog"

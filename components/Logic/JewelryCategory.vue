@@ -22,6 +22,18 @@ const code = computed(() => {
 	}
 	return '';
 });
+const parentId = computed(() => {
+	if (categoryMap.value && props.id) {
+		return categoryMap.value[props.id].parentId;
+	}
+	return null;
+});
+const parent = computed(() => {
+	if (categoryMap.value && props.id) {
+		return categoryMap.value[parentId.value];
+	}
+	return null;
+});
 const strictAssemblyPhoto = computed(() => {
 	if (categoryMap.value && props.id) {
 		return categoryMap.value[props.id]?.isStrictAssemblyPhoto;
@@ -33,6 +45,7 @@ const strictAssemblyPhoto = computed(() => {
 	<slot
 		:title="title"
 		:code="code"
+		:parent="parent"
 		:description="description"
 		:strictAssemblyPhoto="strictAssemblyPhoto"
 	/>
