@@ -15,32 +15,53 @@ const loading = ref(false);
 const items = ref<any[]>([]);
 const fetchData = async () => {
 	loading.value = true;
-	if (prop.filter) {
-		const {
-			records
-		} = await useSampleInvoice().list({
-			startDate: prop.filter.startDate,
-			endDate: prop.filter.endDate,
-			limit: prop.pagination.totalRecords,
-		});
-		if (records) {
-			items.value = records;
-		}
+	const {
+		records
+	} = await useSampleInvoice().list({
+		startDate: prop.filter.startDate,
+		endDate: prop.filter.endDate,
+		page: 1,
+		limit: prop.pagination.totalRecord,
+	});
+	if (records) {
+		items.value = records;
 	}
 	loading.value = false;
 }
 const total = computed(() => {
-	const filtered = items.value.filter(item => item.status != 'deleted');
+	const filtered = items.value;
+	let paid: number = 0;
+	let all: number = 0;
+	let deleted: number = 0;
+	let unpaid: number = 0;
+	
 	if (items.value && items.value.length > 0) {
-		let t = 0
 		filtered.forEach(item => {
 			const totalItems = sumArray(item.items, 'total')
-			t = t + totalItems
+			all = all + totalItems;
+			if (item.status == 'created') {
+				unpaid = unpaid + totalItems;
+			}
+			if (item.status == 'deleted') {
+				deleted = deleted + totalItems;
+			}
+			if (item.status == 'paid') {
+				paid = paid + totalItems;
+			}
 		})
-		return t;
+		
 	}
-	return 0
+	return {
+		paid,
+		all,
+		deleted,
+		unpaid
+	}
 })
+
+const status = (st: string) => {
+	return invoiceSampleStatuses.find((item: any) => item.value == st)
+}
 const print = () => {
 	printElement('paperBetweenCreatedAt')
 }
@@ -66,9 +87,9 @@ onMounted(() => {
 			<UtilLoading/>
 		</v-sheet>
 		<v-sheet
-			min-width="600"
+			min-width="700"
 			height="500"
-			class="overflow-y-auto"
+			class="overflow-y-auto pa-2"
 			v-if="!loading"
 		>
 			<div id="paperBetweenCreatedAt">
@@ -81,6 +102,7 @@ onMounted(() => {
 					<thead>
 					<tr>
 						<th style="width: 20px">ល.រ</th>
+						<th>ស្ថានភាព</th>
 						<th>ប្រភេទ</th>
 						<th>លេខវិក្កយបត្រ</th>
 						<th>កាលបរិច្ឆេទ</th>
@@ -92,7 +114,7 @@ onMounted(() => {
 					<tbody>
 					
 					<tr
-						v-for="(item, index) in items.filter(i=> i.status != 'deleted')"
+						v-for="(item, index) in items"
 						:key="index"
 					>
 						<td
@@ -100,6 +122,7 @@ onMounted(() => {
 							class="text-center"
 						>{{ index + 1 }}
 						</td>
+						<td>{{ item.status != 'created' ? status(item.status)?.title : '' }}</td>
 						<td class="pl-2">
 							<span v-if="item.type == 'jewelry'">គ្រឿង</span>
 							<span v-if="item.type == 'stone'">ត្បូង</span>
@@ -110,11 +133,44 @@ onMounted(() => {
 						<td class="text-center">{{ item.items.length }}</td>
 						<td class="text-end">{{ formatCurrency(sumArray(item.items, 'total')) }}</td>
 					</tr>
-					<tr>
-						<td colspan="6"></td>
-						<td class="text-end font-weight-bold">{{ formatCurrency(total) }}</td>
-					</tr>
 					</tbody>
+				</table>
+				
+				
+				<table class="w-100 table-bordered mt-2">
+					<thead>
+					<tr>
+						<th
+							width="25%"
+							class="text-center"
+						>លុប
+						</th>
+						<th
+							width="25%"
+							class="text-center"
+						>ទូទាត់រួច
+						</th>
+						<th
+							width="25%"
+							class="text-center"
+						>មិនទាន់ទូទាត់
+						</th>
+						<th
+							width="25%"
+							class="text-center"
+						>សរុប
+						</th>
+					</tr>
+					<tr>
+						<th class="text-cente text-error">{{ formatCurrency(total.deleted) }}</th>
+						<th class="text-center text-success font-weight-bold">{{ formatCurrency(total.paid) }}</th>
+						<th class="text-center font-weight-bold text-indigo-accent-4">{{
+								formatCurrency(total.unpaid)
+							}}
+						</th>
+						<th class="text-center">{{ formatCurrency(total.all) }}</th>
+					</tr>
+					</thead>
 				</table>
 			</div>
 		</v-sheet>
@@ -148,6 +204,12 @@ th, td {
 	padding-left: 3px;
 	padding-top: 3px;
 	padding-bottom: 3px;
+}
+
+thead, tfoot {
+	@media print {
+		page-break-inside: unset;
+	}
 }
 
 tr {

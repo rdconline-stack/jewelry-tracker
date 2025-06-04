@@ -193,6 +193,7 @@ onMounted(() => {
 				:items="statues"
 				:label="$t('status')"
 				clearable
+				@click:clear="fetchData"
 				v-model="filter.status"
 			></v-select>
 		</div>
@@ -321,7 +322,8 @@ onMounted(() => {
 			<div class="pa-1 d-flex flex-row ga-2 align-center">
 				<v-spacer/>
 				<v-btn
-					v-if="filter.startDate && filter.endDate"
+					:disabled="loading"
+					v-if="filter.startDate && filter.endDate && !filter.status"
 					:text="$t('print')"
 					append-icon="mdi-printer"
 					@click="onPrint"
