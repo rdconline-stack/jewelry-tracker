@@ -106,17 +106,16 @@ const eventAndPropDialog = shallowRef({
 const viewDateType = ref<'created' | 'updated'>('updated')
 const switchToCategory = ref(false);
 
-const sortDirection = ref('asc');
-
+const sortDirection = ref('desc');
 
 const filteredItems = computed(() => {
 	let filtered: any[] = [];
 	filtered = prop.items;
-	if (sortDirection.value == 'asc') {
-		filtered = filtered.sort((a, b) => new Date(a[viewDateType + 'At']) - new Date(b[viewDateType + 'At']));
+	if (sortDirection.value == 'asc' || viewDateType.value == 'created' || viewDateType.value == 'updated') {
+		filtered = filtered.sort((a, b) => new Date(a[viewDateType + 'At']).getDay() - new Date(b[viewDateType + 'At']).getDay());
 	}
-	if (sortDirection.value == 'desc') {
-		filtered = filtered.sort((a, b) => new Date(b[viewDateType + 'At']) - new Date(a[viewDateType + 'At']));
+	if (sortDirection.value == 'desc' || viewDateType.value == 'created' || viewDateType.value == 'updated') {
+		filtered = filtered.sort((a, b) => new Date(b[viewDateType + 'At']).getDay() - new Date(a[viewDateType + 'At']).getDay());
 	}
 	return filtered
 })
