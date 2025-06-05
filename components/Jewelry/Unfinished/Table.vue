@@ -3,6 +3,7 @@
 	lang="ts"
 >
 import {JewelryProgressAssembly, PrintOrder} from "#components";
+import {UseClipboard} from "@vueuse/components";
 
 const prop = withDefaults(defineProps<{
 	items: any[],
@@ -103,7 +104,22 @@ const eventAndPropDialog = shallowRef({
 })
 
 const viewDateType = ref<'created' | 'updated'>('updated')
-const switchToCategory = ref(false)
+const switchToCategory = ref(false);
+
+const sortDirection = ref('desc');
+
+const filteredItems = computed(() => {
+	let filtered: any[] = [];
+	filtered = prop.items;
+	if (sortDirection.value == 'asc' || viewDateType.value == 'created' || viewDateType.value == 'updated') {
+		filtered = filtered.sort((a, b) => new Date(a[viewDateType + 'At']).getDay() - new Date(b[viewDateType + 'At']).getDay());
+	}
+	if (sortDirection.value == 'desc' || viewDateType.value == 'created' || viewDateType.value == 'updated') {
+		filtered = filtered.sort((a, b) => new Date(b[viewDateType + 'At']).getDay() - new Date(a[viewDateType + 'At']).getDay());
+	}
+	return filtered
+})
+
 const timeline = (item: any) => {
 	componentDialog.value = JewelryProgressAssembly;
 	eventAndPropDialog.value = {
@@ -151,7 +167,7 @@ const getTotalByCat = (id: number): number => {
 		v-model:items-per-page="itemPerPage"
 		v-model:page="currentPage"
 		:headers
-		:items
+		:items="filteredItems"
 		:height="$vuetify.display.height - minusHeight"
 		:items-per-page-text="$t('itemsPerPageText')"
 		hover
@@ -272,11 +288,44 @@ const getTotalByCat = (id: number): number => {
 		</template>
 		<template #item.jewelry="{item}">
 			<div class="d-flex flex-column">
-				<div class="font-weight-bold pl-3">{{ item.jewelryCode }}</div>
-				<UtilMaterialView
-					:code="item.materialCode"
-					:level="item.netLevel"
-				/>
+				<span class="font-weight-bold pl-3">{{ item.jewelryCode }}</span>
+				<div class=" d-flex flex-row align-center">
+					<UtilMaterialView
+						:code="item.materialCode"
+						:level="item.netLevel"
+					/>
+					<v-menu location="end">
+						<template
+							#activator="{props}"
+						>
+							
+							<v-btn
+								v-if="item.referenceCode"
+								size="x-small"
+								icon="mdi-history"
+								v-bind="props"
+							/>
+						</template>
+						<v-card
+							class="px-2 py-1 text-caption"
+							color="primary"
+						>
+							<UseClipboard
+								v-slot="{copy, copied}"
+								:source="item.referenceCode"
+							>
+								{{ item.referenceCode }}
+								<v-btn
+									color="white"
+									variant="text"
+									:icon="copied ? 'mdi-clipboard-check':'mdi-clipboard-outline'"
+									@click="copy()"
+									size="small"
+								/>
+							</UseClipboard>
+						</v-card>
+					</v-menu>
+				</div>
 				<div class="pl-3">
 					<span>{{ $t('weight') }}</span>:
 					<v-chip
@@ -284,9 +333,7 @@ const getTotalByCat = (id: number): number => {
 						size="small"
 						class="font-weight-bold"
 						:color="item.updatedWeight ? 'primary' : 'error'"
-					>{{
-							formatNumber(item.updatedWeight)
-						}}
+					>{{ formatNumber(item.updatedWeight) }}
 					</v-chip>
 				</div>
 			</div>
@@ -320,8 +367,8 @@ const getTotalByCat = (id: number): number => {
 				:show-time-ago="true"
 			/>
 		</template>
-		<template #header.updatedAt="{}">
-			<div>
+		<template #header.updatedAt>
+			<div class="d-flex flex-row ga-2 align-center justify-center">
 				<v-btn-toggle
 					density="compact"
 					border
@@ -341,6 +388,18 @@ const getTotalByCat = (id: number): number => {
 						:text="$t('edit')"
 					/>
 				</v-btn-toggle>
+				<v-btn
+					variant="text"
+					icon="mdi-sort"
+					v-if="sortDirection == 'asc'"
+					@click="sortDirection = 'desc'"
+				></v-btn>
+				<v-btn
+					variant="text"
+					icon="mdi-sort"
+					v-if="sortDirection == 'desc'"
+					@click="sortDirection = 'asc'"
+				></v-btn>
 			</div>
 		</template>
 		<template #item.createdAt="{value}">
