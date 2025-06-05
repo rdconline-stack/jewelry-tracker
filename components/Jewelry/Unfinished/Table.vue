@@ -113,10 +113,10 @@ const filteredItems = computed(() => {
 	let filtered: any[] = [];
 	filtered = prop.items;
 	if (sortDirection.value == 'asc') {
-		filtered = filtered.sort((a, b) => (new Date(a[viewDateType + 'At'])) - new Date(b[viewDateType + 'At']));
+		filtered = filtered.sort((a, b) => new Date(a[viewDateType + 'At']) - new Date(b[viewDateType + 'At']));
 	}
 	if (sortDirection.value == 'desc') {
-		filtered = filtered.sort((a, b) => (new Date(b[viewDateType + 'At'])) - new Date(a[viewDateType + 'At']));
+		filtered = filtered.sort((a, b) => new Date(b[viewDateType + 'At']) - new Date(a[viewDateType + 'At']));
 	}
 	return filtered
 })
