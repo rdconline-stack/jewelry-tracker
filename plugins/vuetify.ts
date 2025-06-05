@@ -6,7 +6,7 @@ import * as directives from 'vuetify/directives';
 import {md2} from "vuetify/blueprints";
 import {VCalendar} from "vuetify/labs/components";
 
-const defaultTheme: ThemeDefinition = {
+const light: ThemeDefinition = {
     dark: false,
     colors: {
         primary: '#074173',
@@ -14,7 +14,8 @@ const defaultTheme: ThemeDefinition = {
         secondary: '#5DEBD7',
         success: '#3A9D2D',
         warning: '#FF9100',
-        accent: '#DC5F00'
+        accent: '#DC5F00',
+        error: '#F44336',
     }
 }
 
@@ -27,9 +28,9 @@ export default defineNuxtPlugin((nuxtApp) => {
         },
         directives,
         theme: {
-            defaultTheme: 'defaultTheme',
+            defaultTheme: 'light',
             themes: {
-                defaultTheme
+                light,
             }
         },
         defaults: {
@@ -59,14 +60,7 @@ export default defineNuxtPlugin((nuxtApp) => {
         },
         icons: {
             defaultSet: 'mdi',
-            aliases: {
-                search: 'mdi-magnify',
-                back: 'mdi-arrow-left-circle',
-                gem: 'mdi-diamond-stone',
-                addStone: 'mdi-select-drag',
-                requireProgress: 'mdi-progress-alert',
-                successProgress: 'mdi-progress-check'
-            }
+            aliases: iconsAlias
         },
         blueprint: md2,
     })

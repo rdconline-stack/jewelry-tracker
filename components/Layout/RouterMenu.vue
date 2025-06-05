@@ -7,8 +7,6 @@ withDefaults(defineProps<{
 }>(), {
 	position: 'menu',
 })
-await callOnce(async () => {
-})
 
 const notify = useState<any>('notify');
 const menus = useState<any[]>('menus');
@@ -35,14 +33,14 @@ onMounted(() => {
 <template>
 	<v-sheet
 		v-if="position == 'menu'"
-		max-width="1200"
+		max-width="1135"
 		class="d-flex flex-wrap mx-auto ga-5 pa-5"
 	>
 		<!--<editor-fold desc="Back To GOLD V2.0">-->
 		<v-card
 			width="350"
 			height="200"
-			color="blue-darken-3"
+			color="primary-light"
 			class="d-flex align-center justify-space-between"
 			:href="useRuntimeConfig().public.mainAppLink"
 		>
@@ -70,7 +68,7 @@ onMounted(() => {
 				width="350"
 				height="200"
 				class="d-flex align-center justify-space-between"
-				:color="link.devOnly?'error':'primary'"
+				:color="link.devOnly?'warning':'primary'"
 				:to="link.link"
 			>
 				<v-card-text
