@@ -85,6 +85,13 @@ export const useMenu = () => {
                     devOnly: false,
                 },
                 {
+                    title: $t('material'),
+                    icon: 'mdi-gold',
+                    link: '/material/accounts',
+                    viewKey: 'inventory:material',
+                    devOnly: false
+                },
+                {
                     title: $t('entry'),
                     icon: 'mdi-note-text-outline',
                     link: '/entry/list',

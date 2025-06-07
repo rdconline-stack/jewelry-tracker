@@ -37,6 +37,8 @@ export const useInventory = () => {
         ) || {});
         return jewelries.value;
     }
+
+
     const type = async () => {
         const types = useState<any>('inventoryTypes');
         const typeMap = useState<any>('typeMapInventoryProduct', () => {
@@ -51,6 +53,8 @@ export const useInventory = () => {
         })
         return types.value;
     }
+
+
     const list = async (filter: any) => {
         return await useAuthFetch<PaginatedData<any>[]>(
             '/api/inventory/item/list',

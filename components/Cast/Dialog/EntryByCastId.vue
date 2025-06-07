@@ -322,7 +322,7 @@ onMounted(() => {
 				class="text-body-2"
 				:headers
 				:height="680"
-				:items="data"
+				:items="<any[]>data"
 				@click:row="detailEntry"
 			>
 				<template #no-data>

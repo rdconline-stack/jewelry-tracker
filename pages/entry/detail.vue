@@ -416,16 +416,25 @@ const routeToEntry = (number: string) => {
 					</v-badge>
 				</template>
 				<v-sheet class="bg-white d-flex flex-column ga-1 pa-2">
-					<v-chip
-						variant="flat"
-						size="small"
-						label
-						class="text-caption"
-						color="error"
-						v-for="complement in value"
-					>
-						{{ complement }}
-					</v-chip>
+					<template v-for="complement in value">
+						<UseClipboard
+							v-slot="{copy, copied}"
+							:source="complement"
+						>
+							<div
+								class="font-weight-bold text-body-2 d-flex flex-row align-center ga-2 cursor-pointer"
+								:class="{'text-primary': copied}"
+							>
+								{{ complement }}
+								<v-btn
+									variant="tonal"
+									size="small"
+									@click="copy()"
+									:icon="copied ? '$copied' : '$copy'"
+								/>
+							</div>
+						</UseClipboard>
+					</template>
 				</v-sheet>
 			</v-menu>
 		</template>
@@ -535,6 +544,12 @@ const routeToEntry = (number: string) => {
 		</template>
 		<template #item.jewelryInfo="{item}">
 			<div class="d-flex flex-column">
+				<LogicJewelryCategory
+					:id="item.jewelryCategoryId"
+					#="{description}"
+				>
+					<div class="text-caption font-weight-bold">{{ description }}</div>
+				</LogicJewelryCategory>
 				<v-badge
 					icon="mdi-lock"
 					color="error"
@@ -545,7 +560,7 @@ const routeToEntry = (number: string) => {
 						v-slot="{copy, copied}"
 						:source="item.jewelryCode"
 					>
-						<div class="font-weight-bold text-indigo text-body-2">
+						<div class="font-weight-bold text-indigo text-body-2 d-flex flex-row align-center ga-2">
 							{{ item.jewelryCode }}
 							<v-btn
 								variant="text"
@@ -557,19 +572,21 @@ const routeToEntry = (number: string) => {
 						</div>
 					</UseClipboard>
 				</v-badge>
-				<div
-					v-tooltip="'លេខបញ្ជីកម្ម៉ង់'"
-					class="pl-1 font-weight-bold text-body-2"
-					v-if="item.orderNumber"
-				>
-					<v-icon icon="mdi-clipboard-list-outline"/>
-					:
-					{{ item.orderNumber || '' }}
+				<div class="d-flex flex-row">
+					<div
+						v-tooltip="'លេខបញ្ជីកម្ម៉ង់'"
+						class=" font-weight-bold text-body-2"
+						v-if="item.orderNumber"
+					>
+						<v-icon icon="mdi-clipboard-list-outline"/>
+						:
+						{{ item.orderNumber || '' }}
+					</div>
+					<UtilMaterialView
+						:code="item.materialCode"
+						:level="item.netLevel"
+					/>
 				</div>
-				<UtilMaterialView
-					:code="item.materialCode"
-					:level="item.netLevel"
-				/>
 			</div>
 		</template>
 		

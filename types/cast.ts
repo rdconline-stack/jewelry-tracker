@@ -44,6 +44,8 @@ export type CastDetail = Jewellery & Util & MaterialLevel & {
     entryNumber?: string;
     castId: number;
     status: string;
+    jewelryCategoryId: number;
+    samplePhotos: string[] | string | null;
     weightResult: number | null;
     deadline?: string;
 }
