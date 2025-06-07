@@ -2,11 +2,11 @@
 	setup
 	lang="ts"
 >
-import type {Header} from "~/types/type";
+import {PrintEntry} from "#components";
 
 const {back} = useRouter();
 
-const categories = computed(() => {
+const categories = computed<any>(() => {
 	const cats = useState('entryCategories');
 	return cats.value ? cats.value : [];
 })
@@ -31,7 +31,7 @@ const resetFilter = () => {
 }
 const dialog = ref(false);
 
-const headers = ref<Header[]>([
+const headers: readonly any[] = [
 	{
 		title: $t('index'),
 		key: 'index',
@@ -106,13 +106,37 @@ const headers = ref<Header[]>([
 		key: 'updatedAt',
 		width: 250
 	}
-
-]);
+];
 
 const currentPage = ref(1);
 
 const userState = ref<'created' | 'closable'>('created');
 
+const component = shallowRef();
+const eventAndProp = shallowRef({
+	prop: {},
+	event: {}
+})
+
+const dialogComponent = ref(false)
+
+const detailEntry = (item: any) => {
+	eventAndProp.value = {
+		prop: {
+			item,
+			hideFooter: true,
+			previewState: true
+		},
+		event: {
+			close: () => {
+				dialog.value = false
+			}
+		}
+	}
+	component.value = PrintEntry;
+	dialogComponent.value = true;
+	
+}
 onMounted(() => {
 	refButton.value.click()
 });
@@ -276,7 +300,13 @@ const onCloseDialog = (event: any) => {
 						</LogicEntryCategory>
 					</template>
 					<template #item.entryNumber="{value, item}">
-						<b>{{ value }}</b>
+						<v-hover #default="{props, isHovering}">
+							<b
+								v-bind="props"
+								:class="{'text-decoration-underline cursor-pointer text-primary':isHovering}"
+								@click="detailEntry(item)"
+							>{{ value }}</b>
+						</v-hover>
 						<div class="d-flex flex-row align-center ga-1">
 							<v-chip
 								v-if="item.castRemark"
@@ -290,6 +320,17 @@ const onCloseDialog = (event: any) => {
 								v-if="item.castEntryNumber"
 							>{{ item.castEntryNumber }}</span>
 						</div>
+					</template>
+					<template #header.totalCount="{column}">
+						<v-icon icon="$jewelry"/>
+						<b>{{ column.title }}</b>
+					</template>
+					<template #item.totalCount="{value}">
+						<v-chip
+							color="primary"
+							class="font-weight-bold"
+						>x{{ value }}
+						</v-chip>
 					</template>
 					<template #header.weightInit="{column}">
 						<div class="d-flex flex-column align-center ga-1"><span>{{ column.title }}</span>
@@ -552,6 +593,16 @@ const onCloseDialog = (event: any) => {
 		<EntryClearancePreview
 			v-model:items="selectedItems"
 			@close="onCloseDialog"
+		/>
+	</v-dialog>
+	<v-dialog
+		v-model="dialogComponent"
+		width="auto"
+	>
+		<component
+			:is="component"
+			v-bind="eventAndProp.prop"
+			v-on="eventAndProp.event"
 		/>
 	</v-dialog>
 </template>

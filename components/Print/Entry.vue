@@ -164,8 +164,11 @@ onBeforeMount(() => {
 								<th>រូបភាព (x{{ data.details.length }})</th>
 								<th>ពត៏មានគ្រឿង</th>
 								<th>ទម្ងន់ផ្តល់អោយជាង</th>
-								<th>ទទួលបាន
-									<v-icon icon="mdi-arrow-bottom-left-thin-circle-outline"/>
+								<th>ទទួល
+									<v-icon
+										size="small"
+										icon="mdi-arrow-bottom-left-thin-circle-outline"
+									/>
 								</th>
 							</tr>
 							</thead>
@@ -207,13 +210,14 @@ onBeforeMount(() => {
 													<b
 														v-if="item.deadline"
 														:class="[
-				                                                        useUtil().calculateDuration(new Date(), new Date(item.deadline)).days <= 0 ?
+				                                                       useUtil().calculateDuration(new Date(), new Date(item.deadline)).days <= 0 ?
 				                                                        'text-decoration-underline':''
 				                                                        ]"
 													>-{{ $t('deadline') }}: {{
 															useDateFormat(new Date(item.deadline), 'DD/MM/YYYY').value
 														}}</b>
 												</div>
+												
 												<div>
 													<span>អតិថិជន៖</span>
 													<LogicCustomer
@@ -235,7 +239,7 @@ onBeforeMount(() => {
 												>-{{ item.size }}</b>
 												</div>
 												<div>
-													<span>ទម្ងន់៖ <b class="text-body-1">{{ item.weightInit }}</b>&nbsp;&nbsp;&nbsp;&nbsp;</span>
+													<span>ទម្ងន់៖ <b class="text-body-2">{{ item.weightInit }}</b>&nbsp;&nbsp;&nbsp;&nbsp;</span>
 												</div>
 											</div>
 										</div>
@@ -245,8 +249,14 @@ onBeforeMount(() => {
 										height="10"
 										width="205"
 									>
-										<div class="d-flex flex-column h-100 ga-1 align-start justify-start">
-											<div>ជាង៖ <b class="text-body-2 font-weight-bold">{{
+										<div class="d-flex flex-column h-100  align-start justify-start">
+											<LogicJewelryCategory
+												:id="item.jewelryCategoryId"
+												#="{description}"
+											>
+												<div>ម៉ូត៖ <b class="text-primary">{{ description }}</b></div>
+											</LogicJewelryCategory>
+											<div>ជាង៖ <b class="text-caption font-weight-bold">{{
 													item.weightJeweller
 												}}</b>
 												,<span>សល់៖ {{ item.weightSpare }}</span>

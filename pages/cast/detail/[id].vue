@@ -18,7 +18,7 @@ const statusMap = ref<any>({})
 statuesWax.map((item: any) => {
 	statusMap.value[item.value] = item;
 });
-const headers = ref<Header[]>([
+const headers: readonly Header[] = [
 	{
 		title: $t('index'),
 		key: 'index',
@@ -34,7 +34,7 @@ const headers = ref<Header[]>([
 	{
 		title: $t('customer'),
 		key: 'customerId',
-		width: 200,
+		width: 220,
 		sortable: false,
 		align: 'center'
 	},
@@ -90,7 +90,7 @@ const headers = ref<Header[]>([
 		sortable: false,
 		width: 80
 	}
-])
+]
 const loading = ref(false);
 const filter = ref<any>({
 	status: null
@@ -209,7 +209,7 @@ onMounted(async () => {
 	<v-data-table-virtual
 		:items="serverItems"
 		:height="$vuetify.display.height - 170"
-		:headers="headers"
+		:headers
 		:loading="loading"
 		fixed-header
 		fixed-footer
@@ -351,13 +351,19 @@ onMounted(async () => {
 		</template>
 		<template #item.customerId="{value, item}">
 			<div class="d-flex flex-column align-start ga-1">
+				<LogicJewelryCategory
+					:id="item.jewelryCategoryId"
+					#="{description}"
+				>
+					<span class="text-caption">{{ description }}</span>
+				</LogicJewelryCategory>
 				<LogicCustomer
 					:id="value"
 					#="{customerName, group, color}"
 				>
 					<div>
-						<b :class="`text-${color}`">{{ group }}</b>
-						<span>-{{ customerName }}</span>
+						<span :class="`text-${color}`">{{ group }}</span>
+						<b>-{{ customerName }}</b>
 					</div>
 				</LogicCustomer>
 				<div class="text-body-2 text-indigo font-weight-bold">

@@ -66,7 +66,7 @@ const headers: readonly any[] = [
 	{
 		title: $t('deadline'),
 		key: 'deadline',
-		sortable: false,
+		sortable: true,
 		width: 160
 	},
 	{
@@ -111,11 +111,11 @@ const sortDirection = ref('desc');
 const filteredItems = computed(() => {
 	let filtered: any[] = [];
 	filtered = prop.items;
-	if (sortDirection.value == 'asc' || viewDateType.value == 'created' || viewDateType.value == 'updated') {
-		filtered = filtered.sort((a, b) => new Date(a[viewDateType + 'At']).getDay() - new Date(b[viewDateType + 'At']).getDay());
+	if (sortDirection.value == 'asc') {
+		return filtered.sort((a, b) => new Date(a[viewDateType.value + 'At']).getTime() - new Date(b[viewDateType.value + 'At']).getTime());
 	}
-	if (sortDirection.value == 'desc' || viewDateType.value == 'created' || viewDateType.value == 'updated') {
-		filtered = filtered.sort((a, b) => new Date(b[viewDateType + 'At']).getDay() - new Date(a[viewDateType + 'At']).getDay());
+	if (sortDirection.value == 'desc') {
+		return filtered.sort((a, b) => new Date(b[viewDateType.value + 'At']).getTime() - new Date(a[viewDateType.value + 'At']).getDay());
 	}
 	return filtered
 })

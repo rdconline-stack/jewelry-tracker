@@ -5,7 +5,14 @@
 import {useOnline} from '@vueuse/core'
 
 const online = useOnline();
-
+const profile = useState<any>('authProfile', () => {
+	return {}
+});
+await callOnce(async () => {
+	await useCustomer().list();
+	await useEntryCategory().list(true);
+	await useJewelry().categories();
+})
 
 </script>
 
@@ -36,7 +43,13 @@ const online = useOnline();
 					vertical
 					class="mx-3"
 				></v-divider>
-				<LayoutMyProfile :card="false"/>
+				<v-chip
+					v-if="profile"
+					size="large"
+					label
+					:text="profile?.fullName"
+					:append-avatar="useImageUrl(profile?.avatarUrl, 200, 200)"
+				></v-chip>
 				<v-divider
 					vertical
 					class="mx-3"

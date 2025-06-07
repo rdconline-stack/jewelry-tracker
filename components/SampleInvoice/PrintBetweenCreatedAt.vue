@@ -116,6 +116,7 @@ onMounted(() => {
 					<tr
 						v-for="(item, index) in items"
 						:key="index"
+						:class="item.status== 'deleted' ?  'text-decoration-line-through' : ''"
 					>
 						<td
 							style="width: 20px"
