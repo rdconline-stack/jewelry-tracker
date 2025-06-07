@@ -198,11 +198,11 @@ const actions: GroupAction<ListCast>[] = [
 		cover(item: ListCast): boolean | undefined {
 			return (item.status === 'deleted')
 		},
-		onChange(item: ListCast) {
+		onChange(item: any) {
 			componentType.value = CastActionPrint;
 			propAndEvent.value = {
 				prop: {
-					item: item
+					item
 				},
 				event: {
 					close: closeDialog

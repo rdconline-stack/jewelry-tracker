@@ -3,35 +3,26 @@
 	setup
 >
 
-const events = [
-	{
-		title: {
-			day: 1,
-			month: 1,
-		},
-		start: new Date(),
-		end: new Date(),
-		color: 'primary',
-	},
-	{
-		title: 'hi',
-		start: new Date(),
-		end: new Date(),
-		color: 'primary',
-	}
-]
+import type {Icon} from "~/components/Util/User/SelectIcon.vue";
+
+const dialog = ref(false);
+const selectedIcon = ref<Icon[]>([])
 </script>
 <template>
-	<v-calendar
-		:events
+	
+	<v-btn @click="dialog=true">icon</v-btn>
+	<div>{{ selectedIcon }}</div>
+	<v-dialog
+		v-model="dialog"
+		width="auto"
 	>
-		<template #header>
-			<div class="ma-3">HHRE</div>
-		</template>
-		<template #day-event="{event, day, allDay}">
-			<div>{{ event }}</div>
-			<div>{{ allDay }}</div>
-			<div>{{ day.date }}</div>
-		</template>
-	</v-calendar>
+		<UtilUserSelectIcon
+			strategy="single"
+			@close="dialog=false"
+			@select="icon => {
+				selectedIcon=icon
+				dialog =false
+			}"
+		/>
+	</v-dialog>
 </template>

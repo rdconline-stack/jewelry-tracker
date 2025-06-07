@@ -1,6 +1,28 @@
 import type {Util} from "~/types/type";
 import type {IntRange} from "~/types/util";
 
+
+interface InventoryBranch {
+    code: string;
+    title: string;
+    description: string;
+}
+
+
+interface InventoryItemMaterial {
+    branch: InventoryBranch;
+    categoryId: number | null;
+    title: string;
+    code?: string | null;
+    avatarUrl?: string | null;
+    photoUrls?: string | null;
+    quantity: number;
+    weight: number;
+    materialCode?: string | null;
+    netLevel?: IntRange<1, 101> | null,
+    description?: string | null;
+}
+
 export type InventoryType = {
     id: number,
     title: string,
@@ -27,19 +49,4 @@ export type InventoryMovement = {
     earlyWeight: number,
     movementDescription?: string | null
 } & Util;
-type InventoryItem = {
-    itemId: number;
-    typeId: number | null;
-    categoryId: number | null;
-    title: string;
-    code?: string | null;
-    avatarUrl?: string | null;
-    photoUrls?: string | null;
-    color?: string | null;
-    quantity: number;
-    weight: number;
-    materialCode?: string | null;
-    netLevel?: IntRange<1, 101> | null,
-    description?: string | null;
-}
-export type Product = InventoryItem & Util;
+export type Product = Util;

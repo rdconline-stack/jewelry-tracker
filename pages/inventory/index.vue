@@ -1,8 +1,11 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 import type {Product} from '~/types/inventory';
 import {InventoryFormCreate} from "#components";
 
-const items = ref<Product[]>();
+const items = ref<Product[]>([]);
 const filter = ref<any>();
 const loading = ref(false);
 const itemPerPage = ref<number>(0);
@@ -13,12 +16,10 @@ const eventAndProp = shallowRef({
 	event: {},
 })
 const fetchItem = async () => {
-	loading.value = true;
 	const {records, pagination} = await useInventory().list(filter.value);
 	if (records) {
-		items.value = records;
+		console.log(records);
 	}
-	loading.value = false;
 }
 
 const updateFilter = (event: any) => {
@@ -54,16 +55,6 @@ const routeToInvoice = () => {
 		name: 'pos-invoice'
 	})
 }
-onBeforeMount(async ()=>{
-	await useInventory().category();
-	await useInventory().type();
-})
-onMounted(async () => {
-	await useCustomer().groupList();
-	await useCustomer().list();
-	await useMaterial().list();
-	await fetchItem();
-})
 
 </script>
 
@@ -71,11 +62,15 @@ onMounted(async () => {
 	<v-data-iterator
 		v-model:items-per-page="itemPerPage"
 		:loading
-		:items="items"
+		:items="<Product[]>[]"
 	>
 		<template #header>
 			<InventoryFilter @filter="updateFilter">
-				<v-btn-group border divided class="mr-2">
+				<v-btn-group
+					border
+					divided
+					class="mr-2"
+				>
 					<v-btn
 						:text="$t('tableInvoice')"
 						@click="routeToInvoice"
@@ -100,8 +95,14 @@ onMounted(async () => {
 			/>
 		</template>
 		<template #loader>
-			<v-sheet :height="$vuetify.display.height - 129" class="border-t">
-				<v-row dense class="pa-2">
+			<v-sheet
+				:height="$vuetify.display.height - 129"
+				class="border-t"
+			>
+				<v-row
+					dense
+					class="pa-2"
+				>
 					<v-col
 						v-for="(_, k) in [0, 1, 2,3,4,5]"
 						:key="k"
@@ -119,9 +120,19 @@ onMounted(async () => {
 			</v-sheet>
 		</template>
 		<template #default="{items}">
-			<v-sheet :height="$vuetify.display.height - 121" class="bg-grey-lighten-4">
-				<v-row no-gutters class="pa-1">
-					<v-col cols="2" v-for="item in items" class="pr-1 pb-1">
+			<v-sheet
+				:height="$vuetify.display.height - 121"
+				class="bg-grey-lighten-4"
+			>
+				<v-row
+					no-gutters
+					class="pa-1"
+				>
+					<v-col
+						cols="2"
+						v-for="item in items"
+						class="pr-1 pb-1"
+					>
 						<v-hover #default="{props, isHovering}">
 							<v-card
 								

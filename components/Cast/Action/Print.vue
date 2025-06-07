@@ -2,75 +2,96 @@
 	setup
 	lang="ts"
 >
-import {useDateFormat} from "@vueuse/core";
 
 const prop = withDefaults(defineProps<{
 	item: any;
-	hideFooter?: boolean
-}>(), {hideFooter: false})
+	hideFooter?: boolean;
+	isPrint?: boolean;
+}>(), {
+	hideFooter: false,
+	isPrint: true
+});
 const emit = defineEmits<{
 	(e: 'close', item: any | null): void;
 }>();
-const loading = ref(false);
-const details = ref<any[]>();
-const fetchDetail = async () => {
-	loading.value = true;
-	const data = await useCast().listDetailById(prop.item.id);
-	if (data) {
-		details.value = data
-		loading.value = false;
+
+const {data, status} = await useLazyAsyncData(`cast-detail-${prop.item.id}`, async () => {
+	const [detail, details] = await Promise.all([
+		useCast().findById(prop.item.id),
+		useCast().listDetailById(prop.item.id)
+	]);
+	return {
+		detail, details
 	}
-	
-}
+})
 const print = () => {
 	printElement('castPaper')
 }
-onBeforeMount(async () => {
-	await fetchDetail();
-})
 </script>
 
 <template>
 	<v-card>
-		
 		<div class="overflow-y-auto">
 			<v-sheet
+				v-if="status=='pending'"
 				width="700"
+				height="500"
+				class="d-flex flex-column align-center justify-center"
+			>
+				<UtilLoading :text="`ទាញទិន្នន័យពុម្ភលេខ ${item.entryNumber}`"/>
+			</v-sheet>
+			
+			<v-sheet
+				v-if="status=='success' && data"
+				width="650"
+				min-height="500"
 				class="pa-1 ma-2 border-dashed text-body-2 "
 				rounded
 				border
 			>
 				<div id="castPaper">
+					<!--<editor-fold desc="detail">-->
 					<div class="d-flex flex-row justify-space-between pa-2">
 						<div class="d-flex flex-column ga-1">
-							<div>Nº៖ &nbsp;<b>{{ item.entryNumber }}</b>
-								<span>({{ useDateFormat(item.createdAt, 'DD/MM/YY hh:mm A').value }})</span></div>
+							<div>Nº៖ &nbsp;<b>{{ data.detail?.entryNumber }}</b>
+								<span>({{ useDateFormat(data.detail.createdAt, 'DD/MM/YY hh:mm A').value }})</span>
+							</div>
 							<div>បង្កើ់តដោយ៖
-								<span>{{ item?.createdByProfile.firstname }} {{
-										item?.createdByProfile.lastname
-									}}</span>
+								<b>{{ data.detail?.createdByProfile.fullName }} {{
+									}}</b>
 							</div>
 						</div>
-						<div class="text-center d-flex flex-column align-end">
+						<div class="text-center d-flex flex-column ga-1 align-end">
 							<div>
 								លេខពុម្ភ៖ &nbsp;
-								<b class="text-indigo-darken-4">{{ item.remark }}</b>
-								&nbsp;({{ item.materialCode }}-{{ item.netLevel }}%)
+								<b class="text-indigo-darken-4">{{ data.detail?.remark }}</b>
+								&nbsp;({{ data.detail?.materialCode }}-{{ data.detail?.netLevel }}%)
 							</div>
-							<div>ទឹកជាក់ស្តែង៖.............</div>
+							<div>
+								ទឹកជាក់ស្តែង៖
+								<span v-if="isPrint">.........%</span>
+								<b v-else>{{ data.detail?.actualNetLevel }}%</b>
+								ថ្ងៃចាក់៖
+								<span v-if="isPrint">..................</span>
+								<b
+									v-else
+									class="pl-1"
+								>{{ useDateFormat(data.detail?.castDate, 'DD/MM/YYYY') }}</b>
+							</div>
 						</div>
 					</div>
 					<div>
 						<table class="w-100">
 							<thead>
 							<tr>
-								<th>ជ័រ</th>
-								<th>ប្រហែល</th>
+								<th class="font-weight-regular">ជ័រ</th>
+								<th class="font-weight-regular">ប្រហែល</th>
 								<th>ជាក់ស្តែង</th>
 								<th>រួចរាល់</th>
 								<th>សម្អាត</th>
 								<th>ក្រឡុក</th>
 								<th>ដើម</th>
+								<th v-if="!isPrint">គ្រឿង</th>
 								<th>សំណល់</th>
 							</tr>
 							</thead>
@@ -79,78 +100,142 @@ onBeforeMount(async () => {
 								<td
 									height="38"
 									class="text-center font-12"
-								>{{ item.weightWax }}
+								>{{ data.detail?.weightWax }}
 								</td>
-								<td class="text-center font-weight-bold font-12">{{ item.weightEstimate }}</td>
 								<td
+									class="text-center  font-12"
 									width="50"
-									class="text-center font-12"
-								>{{ item.weightActual || '' }}
+								>{{ data.detail?.weightEstimate }}
 								</td>
 								<td
-									width="50"
-									class="text-center font-12"
-								>{{ item.weightResult || '' }}
-								</td>
-								<td
-									width="50"
-									class="text-center font-12"
-								>{{ item.weightClean || '' }}
-								</td>
-								<td
-									width="50"
-									class="text-center font-12"
-								>{{ item.weightShake || '' }}
-								</td>
-								<td
-									width="100"
-									class="text-center font-12"
-								>{{ item.weightRoot || '' }}
+									width="60"
+									class="text-center font-weight-bold font-12"
+								>
+									<span v-if="!isPrint">{{ formatNum(data.detail?.weightActual) }}</span>
 								</td>
 								<td
 									width="60"
 									class="text-center font-12"
-								> {{ item.weightRemnant || '' }}
+								>
+									<span v-if="!isPrint">{{ formatNum(data.detail?.weightResult) }}</span>
+								</td>
+								<td
+									width="60"
+									class="text-center font-12"
+								>
+									<span v-if="!isPrint">{{ formatNum(data.detail?.weightClean) }}</span>
+								</td>
+								<td
+									width="60"
+									class="text-center font-12"
+								>
+									<span v-if="!isPrint">{{ formatNum(data.detail?.weightShake) }}</span>
+								</td>
+								<td
+									class="text-center font-12"
+								>
+									<span v-if="!isPrint">{{ formatNum(data.detail?.weightRoot) }}</span>
+								</td>
+								<td
+									v-if="!isPrint"
+									width="100"
+									class="text-center font-12 font-weight-bold"
+								>
+									&nbsp;{{ formatNum(data.detail?.weightJewelry) }}
+								</td>
+								<td
+									width="60"
+									class="text-center font-12"
+								>
+									<span v-if="!isPrint">{{ formatNum(data.detail?.weightRemnant) }}</span>
 								</td>
 							</tr>
 							</tbody>
 							<tfoot>
-							<tr>
+							<tr class="text-error">
 								<td
 									height="40"
 									class="text-center"
 									colspan="3"
 								>បាត់
 								</td>
-								<td class="text-center text-red-darken-4">
-								<span v-if="item.weightResult && item.weightActual">{{
-										item.weightResult - item.weightActual
-									}}</span>
+								<td class="text-center text-error">
+									
+												<span v-if="data.detail?.weightResult && data.detail?.weightActual && !isPrint">
+													<v-chip
+														v-if="data.detail?.weightResult - data.detail?.weightActual > 0"
+														size="x-small"
+														color="error"
+													>
+														លើស
+													</v-chip>
+													{{
+														formatNum(Math.abs(data.detail?.weightResult - data.detail?.weightActual))
+													}}
+												</span>
 								</td>
-								<td class="text-center text-red-darken-4">
-								<span v-if="item.weightClean && item.weightResult">{{
-										item.weightClean - item.weightResult
-									}}</span>
+								<td class="text-center">
+												<span v-if="data.detail?.weightClean && data.detail?.weightResult && !isPrint">
+													<v-chip
+														v-if="data.detail?.weightClean - data.detail?.weightResult > 0"
+														size="x-small"
+														color="error"
+													>
+														លើស
+													</v-chip>
+													{{
+														formatNum(Math.abs(data.detail?.weightClean - data.detail?.weightResult))
+													}}</span>
 								</td>
-								<td class="text-center text-red-darken-4">
-								<span v-if="item.weightShake && item.weightClean">{{
-										item.weightShake - item.weightClean
-									}}</span>
+								<td class="text-center ">
+												<span v-if="data.detail?.weightShake && data.detail?.weightClean &&!isPrint">
+													<v-chip
+														v-if="data.detail?.weightShake - data.detail?.weightClean > 0"
+														size="x-small"
+														color="error"
+													>
+														លើស
+													</v-chip>
+													{{
+														formatNum(Math.abs(data.detail?.weightShake - data.detail?.weightClean))
+													}}
+												</span>
 								</td>
 								<td
-									class="px-1"
-									:class="item.weightJewelry ? 'text-center': 'text-start'"
+									class="px-1 text-center"
+									:colspan="!isPrint? 2: 1"
 								>
-									គ្រឿង៖
-									<b class="text-indigo-darken-4">
-										&nbsp;{{ item.weightJewelry }}
-									</b>
+									<template v-if="!isPrint">
+										<span class="text-black">កាត់៖</span>
+										<b class="text-indigo-darken-4">
+											&nbsp;{{ formatNum(data.detail?.weightJewelryCut) }}
+										</b>
+									</template>
+									<template v-else>
+										<v-sheet
+											class="text-start"
+										>គ្រឿង:
+										</v-sheet>
+									</template>
 								</td>
-								<td class="text-center text-red-darken-4">{{ item.weightCutBalance || '' }}</td>
+								<td class="text-center ">
+									<span v-if="!isPrint">
+										<v-chip
+											v-if="data.detail?.weightCutBalance > 0"
+											size="x-small"
+											color="error"
+										>
+														លើស
+													</v-chip>
+										{{
+											formatNum(Math.abs(data.detail?.weightCutBalance))
+										}}</span>
+								</td>
 							</tr>
 							</tfoot>
 						</table>
 					</div>
+					<!--</editor-fold>-->
 					<div class="pl-1">
 						<v-row
 							dense
@@ -158,8 +243,8 @@ onBeforeMount(async () => {
 						>
 							<v-col
 								cols="6"
-								v-for="(detail, index) in details"
-								:key="detail.id"
+								v-for="(item, index) in data.details"
+								:key="item.id"
 								class="pr-1"
 							>
 								<v-sheet
@@ -169,39 +254,62 @@ onBeforeMount(async () => {
 									id="break_page"
 								>
 									<div class="flex-fill">
-										<div class="font-weight-bold font-11">{{ index + 1 }}. {{
-												detail.jewelryCode
-											}}
+										<div class="font-weight-bold font-10 text-primary">
+											{{ index + 1 }}. {{ item.jewelryCode }}
 										</div>
-										<div class="d-flex flex-row justify-space-between align-center">ទំហំ៖
-											{{ detail.grade }} - {{ detail.size }}
+										<LogicJewelryCategory
+											:id="item.jewelryCategoryId"
+											#default="{description}"
+										>
+											<div class="font-italic">{{ description }}</div>
+										</LogicJewelryCategory>
+										<div class="d-flex flex-row justify-space-between align-center ">
+											ទំហំ៖
+											<b>{{ item.grade }}</b> - {{ item.size }}
 											<v-spacer/>
 											<span
-												class="text-error ml-2"
-												v-if="detail.parentCode"
-											>(គ្រឿងខ្វះ)</span>
+												class="text-primary-darken-1"
+												v-if="item.parentCode"
+											>(គ្រឿងខ្វះ⭐)
+											</span>
 										</div>
 										<LogicCustomer
-											:id="detail.customerId"
+											:id="item.customerId"
 											#="{group, customerName}"
 										>
-											<div>{{ group }} - {{ customerName }}</div>
+											<div>{{ group }} - <b>{{ customerName }}</b></div>
 										</LogicCustomer>
-										<div class="mt-1"><b>កាត់រួច</b>៖.................<span
-											class="text-indigo"
-										>សល់៖</span>...........
-										</div>
-										<div class="my-2"><b>ទទួល</b>៖
-										</div>
+										<template v-if="isPrint">
+											<div class="mt-1">
+												<b>កាត់៖</b>
+											</div>
+											<div>
+												<b>
+													ទទួលបាន៖
+												</b>
+											</div>
+										</template>
+										<template v-else>
+											<div class="d-flex flex-row align-center ga-1">
+												<span>កាត់៖</span>
+												<v-chip
+													class="font-weight-bold"
+													color="primary"
+													size="small"
+													variant="flat"
+												>{{ formatNum(item.weightResult) }}
+												</v-chip>
+											</div>
+										</template>
 									</div>
 									<div>
 										<v-img
-											:src="useImageUrl(detail.avatarUrl, 200, '')"
+											:src="useImageUrl(item.avatarUrl, 200, '')"
 											:width="80"
 											:height="65"
 										/>
 										<div class="text-end font-weight-normal text-error font-11">
-											{{ useDateFormat(detail.deadline, 'DD/MM/YYYY').value }}
+											{{ useDateFormat(item.deadline, 'DD/MM/YYYY').value }}
 										</div>
 									</div>
 								</v-sheet>
@@ -213,7 +321,7 @@ onBeforeMount(async () => {
 						class="d-none d-print-block"
 						style="position: fixed; bottom: 0; left: 0; padding-top: 5px"
 					>
-						X {{ details?.length }} គ្រឿង
+						X {{ data.details?.length }} គ្រឿង
 					</div>
 					<div
 						class="text-center d-none d-print-block"
@@ -223,7 +331,6 @@ onBeforeMount(async () => {
 						<b class="text-indigo-darken-4">{{ item.remark }}</b>
 						&nbsp;({{ item.materialCode }}-{{ item.netLevel }}%)
 					</div>
-					<!--					<div v-if="details">{{details.length}}</div>-->
 				</div>
 			</v-sheet>
 		</div>
@@ -234,8 +341,9 @@ onBeforeMount(async () => {
 			/>
 			<v-spacer/>
 			<v-btn
-				:disabled="loading"
-				:loading="loading"
+				v-if="isPrint"
+				:disabled="status=='pending'"
+				:loading="status=='pending'"
 				color="indigo"
 				variant="flat"
 				:text="$t('print')"
