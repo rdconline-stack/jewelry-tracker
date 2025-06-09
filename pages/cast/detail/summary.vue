@@ -11,7 +11,6 @@ const {back} = useRouter()
 definePageMeta({
 	keepalive: false,
 	key: 'cast_monthly',
-	
 })
 const today = ref([new Date()])
 
@@ -42,7 +41,17 @@ const eventsComputed = computed<any>(() => {
 		summaryMonthly.value = data.value.summary
 		data.value.records.forEach((item: any) => {
 			events.push({
-				weight: {
+				count: {
+					entryCount: item.totalEntryCount,
+					jewelryCount: item.totalJewelryCount,
+					jewelryBroken: item.totalJewelryBroken,
+					jewelryMerge: item.totalJewelryMerged,
+					jewelryFinished: item.totalJewelryFinished,
+					jewelryCut: item.totalJewelryCut,
+					jewelryComplement: item.totalJewelryComplementCount
+				},
+				cast: {
+					wax: item.weightWax,
 					actual: item.weightActual,
 					result: item.weightResult,
 					clean: item.weightClean,
@@ -50,33 +59,40 @@ const eventsComputed = computed<any>(() => {
 					root: item.weightRoot,
 					jw: item.weightJewelry,
 					cut: item.weightJewelryCut,
-					// remnant: item.weightRemnant,
-					// weightResultLoss: item.weightResultLoss,
-					// weightShakeLoss: item.weightShakeLoss,
+					remnant: item.weightRemnant,
+					resultLoss: item.weightResultLoss,
+					shakeLoss: item.weightShakeLoss,
 					debris: item.castWeightDebris,
 					loss: item.castWeightTotalLoss,
-					// entryWeightLoss: item.entryWeightLoss,
 				},
-				weightNet: {
-					actual: item.netWeightActual,
-					result: item.netWeightResult,
-					// clean: item.weightClean,
-					// shake: item.weightShake,
-					root: item.netWeightRoot,
-					jw: item.netWeightJewelry,
-					cut: item.netWeightJewelryCut,
-					// remnant: item.weightRemnant,
-					// weightResultLoss: item.weightResultLoss,
-					// weightShakeLoss: item.weightShakeLoss,
-					debris: item.netCastWeightDebris,
-					loss: item.netCastWeightTotalLoss,
+				entry: {
+					loss: item.entryWeightLoss,
+					spare: item.entryWeightSpare,
+					remainingMaterial: item.entryWeightRemainingMaterial,
+					remainingMaterialAudit: item.entryWeightRemainingMaterialAudit,
 				},
-				summary: {
-					castedCount: item.totalEntryCount,
-					jewelryCastedCount: item.totalJewelryCount,
-					brokenCount: item.totalJewelryBroken,
-					finishedCount: item.totalJewelryFinished,
+				castNet: {
+					wax: item.weightWax,
+					actual: item.weightActual,
+					result: item.weightResult,
+					clean: item.weightClean,
+					shake: item.weightShake,
+					root: item.weightRoot,
+					jw: item.weightJewelry,
+					cut: item.weightJewelryCut,
+					remnant: item.weightRemnant,
+					resultLoss: item.weightResultLoss,
+					shakeLoss: item.weightShakeLoss,
+					debris: item.castWeightDebris,
+					loss: item.castWeightTotalLoss,
 				},
+				entryNet: {
+					loss: item.entryWeightLoss,
+					spare: item.entryWeightSpare,
+					remainingMaterial: item.entryWeightRemainingMaterial,
+					remainingMaterialAudit: item.entryWeightRemainingMaterialAudit,
+				},
+				final: item.jewelryWeightFinal,
 				start: new Date(item.castDate),
 				end: new Date(item.castDate),
 			});
@@ -213,29 +229,11 @@ onMounted(() => {
 			view-mode="month"
 			:events="<any[]>eventsComputed"
 		>
-			<template #event="{ event, day}">
-				<div
-					class="pa-2 d-flex flex-row justify-space-between flex-row-reverse ga-2 align-center"
-					:class="day.isToday ? 'bg-orange-lighten-5' : ''"
-				>
-					<v-card
-						class="pa-2 rounded"
-						@click="detail(event)"
-					>
-						<CastActionProgressByDay
-							:value="event.summary.finishedCount"
-							:main="event.summary.jewelryCastedCount"
-						/>
-					</v-card>
-					<div class="d-flex flex-column ga-1">
-						<div
-							class="text-body-2"
-							v-for="e in Object.keys(event[switchView])"
-						>
-							{{ $t(e) }}: <b :class="textClass(e)">{{ showWeight(event[switchView][e]) }}</b>
-						</div>
-					</div>
-				</div>
+			<template #event="{ event }">
+				<CastSummaryByDay
+					:event
+					@selected="detail(event)"
+				/>
 			</template>
 		</v-calendar>
 		<v-sheet

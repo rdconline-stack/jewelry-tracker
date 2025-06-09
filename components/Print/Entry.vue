@@ -176,7 +176,7 @@ onBeforeMount(() => {
 							<template
 								v-for="(item, index) in data.details"
 							>
-								<tr :class="item.isBroken ? 'bg-red-lighten-5': ''">
+								<tr :class="item.isBroken && !printOnly  ? 'bg-red-lighten-5': ''">
 									<td
 										:rowspan="!printOnly ? item.stones.length + 1 : 1"
 										width="20"
