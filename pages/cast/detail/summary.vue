@@ -4,14 +4,9 @@
 >
 import {useDate} from "vuetify";
 import {useDateFormat} from "@vueuse/core";
-import {CastTableCastedInfoByDay} from "#components";
+import {CastSummaryInputDebrisByDay, CastTableCastedInfoByDay} from "#components";
 
-const accessKey = useMenu().checkKey('cast:check_daily')
 const {back} = useRouter()
-definePageMeta({
-	keepalive: false,
-	key: 'cast_monthly',
-})
 const today = ref([new Date()])
 
 const {startOfMonth, endOfMonth} = useDate();
@@ -34,12 +29,17 @@ const {
 	status,
 	refresh
 } = useLazyAsyncData('casted_monthly', async () => await useCast().listCastedMonthly(filter.value));
-const summaryMonthly = ref()
+const summaryMonthly = ref();
+const isFullscreen = ref(true);
 const eventsComputed = computed<any>(() => {
+	let recordsFiltered: any[] = data.value.records
+	if (dayNotFinished.value) {
+		recordsFiltered = recordsFiltered.filter((item: any) => item.totalJewelryFinished < item.totalJewelryCount)
+	}
 	let events: any[] = [];
 	if (status.value === 'success') {
 		summaryMonthly.value = data.value.summary
-		data.value.records.forEach((item: any) => {
+		recordsFiltered.forEach((item: any) => {
 			events.push({
 				count: {
 					entryCount: item.totalEntryCount,
@@ -108,10 +108,13 @@ const propAndProp = shallowRef({
 	prop: {}
 })
 
+const dayNotFinished = ref(false);
+
 const switchView = ref<'summary' | 'weight' | 'weightNet'>('summary');
 const kgUnit = ref(false)
 
 const detail = (item: any) => {
+	isFullscreen.value = true
 	componentType.value = CastTableCastedInfoByDay;
 	propAndProp.value = {
 		prop: {item},
@@ -124,24 +127,21 @@ const detail = (item: any) => {
 	dialog.value = true
 }
 
-const textClass = (value: string) => {
-	if (value == 'root') {
-		return 'text-purple'
+const onAddedDebris = (event: any) => {
+	isFullscreen.value = false
+	componentType.value = CastSummaryInputDebrisByDay
+	propAndProp.value = {
+		prop: {event},
+		event: {
+			close: () => {
+				dialog.value = false
+			}
+		}
 	}
-	if (value == 'jw') {
-		return 'text-indigo'
-	}
-	if (value == 'cut') {
-		return 'text-indigo font-weight-light'
-	}
-	if (value == 'loss') {
-		return 'text-red'
-	}
-	if (value == 'debris') {
-		return 'text-orange-darken-1'
-	}
-	return ''
+	dialog.value = true
 }
+
+
 const showWeight = (value: any) => {
 	if (kgUnit.value) {
 		return formatNum(parseFloat(value) / 26.6666 / 1000, "standard", 3) + 'kg'
@@ -155,12 +155,6 @@ const updateSwitchView = (event: any) => {
 		kgUnit.value = false
 	}
 }
-onMounted(() => {
-	useEntryCategory().list()
-	if (!accessKey) {
-		navigateTo('/')
-	}
-})
 
 </script>
 
@@ -183,6 +177,14 @@ onMounted(() => {
 	</v-toolbar>
 	<div class="d-flex flex-row justify-space-between align-center pr-1 ga-2">
 		<UtilPickableMonth @selected:month="updateFilter"/>
+		<div>
+			<v-checkbox
+				density="comfortable"
+				:label="$t('progress')"
+				hide-details
+				v-model="dayNotFinished"
+			></v-checkbox>
+		</div>
 		<v-spacer/>
 		<v-btn-toggle
 			density="compact"
@@ -210,6 +212,7 @@ onMounted(() => {
 			density="compact"
 			v-model="kgUnit"
 		></v-checkbox>
+	
 	</div>
 	<v-sheet
 		:height="$vuetify.display.height - 145"
@@ -233,9 +236,11 @@ onMounted(() => {
 				<CastSummaryByDay
 					:event
 					@selected="detail(event)"
+					@input:debris="onAddedDebris(event)"
 				/>
 			</template>
 		</v-calendar>
+		<!--<editor-fold desc="Summary Total Monthly">-->
 		<v-sheet
 			class="d-flex flex-row align-center justify-space-between ga-2 pa-1"
 			min-height="120"
@@ -432,11 +437,13 @@ onMounted(() => {
 				</div>
 			</v-sheet>
 		</v-sheet>
+		<!--</editor-fold>-->
 	</v-sheet>
 	<v-dialog
 		persistent
+		width="auto"
 		v-model="dialog"
-		fullscreen
+		v-model:fullscreen="isFullscreen"
 	>
 		<component
 			:is="componentType"

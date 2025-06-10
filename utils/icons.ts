@@ -24,6 +24,7 @@ export const iconsAlias = {
     fire: 'mdi-fire',
     debris: 'mdi-recycle-variant',
     check: 'mdi-check-decagram-outline',
+    submit: 'mdi-arrow-down-thick',
     return: 'mdi-arrow-bottom-left-thick',
     'labour-clean': 'mdi-faucet-variant',
     'cart': 'mdi-cart-variant',

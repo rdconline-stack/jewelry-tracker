@@ -7,6 +7,7 @@ const prop = defineProps<{
 }>();
 const emit = defineEmits<{
 	(e: 'selected'): void;
+	(e: 'input:debris'): void
 }>();
 const isExpand = defineModel<boolean>('expand', {
 	default: false
@@ -14,8 +15,10 @@ const isExpand = defineModel<boolean>('expand', {
 </script>
 
 <template>
-	<div class="text-body-2">
-		<div class="d-flex flex-row justify-space-between ">
+	<div
+		class="text-body-2 cursor-pointer px-1 pb-1"
+	>
+		<div class="d-flex flex-row justify-space-between">
 			<div class="d-flex flex-column flex-fill px-1 ga-1">
 				<div class="d-flex flex-row align-center justify-space-between">
 					<span>{{ $t('quantity') }}:</span>
@@ -42,10 +45,12 @@ const isExpand = defineModel<boolean>('expand', {
 				</div>
 			</div>
 			<v-sheet
-				width="140"
-				class=" d-flex flex-column align-center justify-center"
+				width="100"
+				class="d-flex flex-column align-center justify-center"
+				@click="emit('selected')"
 			>
 				<CastActionProgressByDay
+					:count="event.count"
 					:value="event.count.jewelryFinished"
 					:main="event.count.jewelryCount"
 				/>
@@ -55,6 +60,13 @@ const isExpand = defineModel<boolean>('expand', {
 			<thead>
 			<tr>
 				<th></th>
+				<th class="text-center">
+					ដុំ
+					<v-icon
+						size="x-small"
+						icon="$return"
+					/>
+				</th>
 				<th class="text-end">
 					{{ $t('debris') }}
 					<v-icon
@@ -62,63 +74,44 @@ const isExpand = defineModel<boolean>('expand', {
 						icon="$debris"
 					/>
 				</th>
-				<th class="text-end">
-					{{ $t('return') }}
-					<v-icon
-						size="x-small"
-						icon="$return"
-					/>
-				</th>
-				<th class="text-end text-error">{{ $t('loss') }}</th>
+				<th class="text-end ">{{ $t('loss') }}</th>
 			</tr>
 			</thead>
 			<tbody>
 			<tr>
 				<td>{{ $t('cst') }} :</td>
 				<td class="text-end">
-					<v-chip
+					<v-btn
+						color="accent"
+						rounded
+						variant="tonal"
 						size="small"
-						label
-						:text="formatNum(event.cast.debris)"
+						text="បញ្ជូលដុំ"
+						@click="emit('input:debris')"
 					/>
 				</td>
 				<td class="text-end">
-					<span>input</span>
+					{{ formatNum(event.cast.debris) }}
 				</td>
-				<td class="text-end">
-					<v-chip
-						color="error"
-						size="small"
-						label
-						:text="formatNum(event.cast.loss)"
-					/>
+				<td class="text-end text-error">
+					{{ formatNum(event.cast.loss) }}
 				</td>
 			</tr>
 			<tr>
 				<td>{{ $t('jeweller') }} :</td>
 				<td
-					height="30"
 					class="text-end"
 				>
-					<v-chip
-						size="small"
-						label
-						:text="formatNum(event.entry.remainingMaterial)"
-					/>
 				</td>
 				<td
-					height="30"
+					height="28"
 					class="text-end"
 				>
-					statement
+					{{ formatNum(event.entry.remainingMaterial) }}
 				</td>
-				<td class="text-end">
-					<v-chip
-						color="error"
-						size="small"
-						label
-						:text="formatNum(event.entry.loss)"
-					/>
+				<td class="text-end text-error">
+					{{ formatNum(event.entry.loss) }}
+				
 				</td>
 			</tr>
 			</tbody>
@@ -126,16 +119,16 @@ const isExpand = defineModel<boolean>('expand', {
 			<tr>
 				<td
 					class="border-top-row"
-					height="30"
+					height="40"
 				></td>
 				<td
 					class="text-end border-top-row font-weight-bold"
 				>
-					{{ formatNum(event.cast.debris + event.entry.remainingMaterial) }}
 				</td>
 				<td
 					class="text-end border-top-row font-weight-bold"
 				>
+					{{ formatNum(event.cast.debris + event.entry.remainingMaterial) }}
 				</td>
 				<td class="text-end border-top-row text-error font-weight-bold">
 					{{ formatNum(event.cast.loss + event.entry.loss) }}
@@ -146,8 +139,10 @@ const isExpand = defineModel<boolean>('expand', {
 		<div class="pa-2 bg-success-light d-flex flex-row justify-space-between align-center">
 			<b>ទម្ងន់បញ្ចប់៖</b>
 			<v-chip
-				color="success"
-				class="text-body-1 font-weight-bold text-primary"
+				variant="flat"
+				label
+				:color="colorPercent(event.count.jewelryFinished/event.count.jewelryCount * 100)"
+				class="text-body-1 font-weight-bold "
 				prepend-icon="$check"
 			>
 				{{ formatNum(event.final) }}
