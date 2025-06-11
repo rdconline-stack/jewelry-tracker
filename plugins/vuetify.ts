@@ -13,9 +13,11 @@ const light: ThemeDefinition = {
         'primary-light': '#1679AB',
         secondary: '#5DEBD7',
         success: '#3A9D2D',
+        'success-light': '#F1F8E9',
         warning: '#FF9100',
         accent: '#DC5F00',
         error: '#F44336',
+        'error-darken-1': '#E53935'
     }
 }
 

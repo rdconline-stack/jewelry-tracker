@@ -39,7 +39,7 @@ const routeToDetail = () => {
 		name: `cast-detail`,
 	})
 }
-const accessKey = useMenu().checkKey('cast:check_daily')
+// const accessKey = useMenu().checkKey('cast:check_daily')
 
 
 useAsyncData('materials', async () => await useMaterial().list());
@@ -198,26 +198,22 @@ onMounted(() => {
 				:text="$t('detail')"
 				@click="routeToDetail"
 			/>
-			<template
-				v-if="accessKey"
-			>
-				<v-btn
-					color="purple"
-					class="font-weight-bold"
-					variant="tonal"
-					append-icon="mdi-sort-bool-ascending-variant"
-					text="សង្ខេប"
-					to="/cast/detail/summary"
-				/>
-				<v-btn
-					color="warning"
-					class="font-weight-bold"
-					variant="tonal"
-					append-icon="mdi-calendar-export"
-					text="គ្រឿងតាមថ្ងៃចាក់"
-					to="/cast/detail/follow"
-				/>
-			</template>
+			<v-btn
+				color="purple"
+				class="font-weight-bold"
+				variant="tonal"
+				append-icon="mdi-sort-bool-ascending-variant"
+				text="សង្ខេប"
+				to="/cast/detail/summary"
+			/>
+			<v-btn
+				color="warning"
+				class="font-weight-bold"
+				variant="tonal"
+				append-icon="mdi-calendar-export"
+				text="គ្រឿងតាមថ្ងៃចាក់"
+				to="/cast/detail/follow"
+			/>
 			<v-btn
 				color="indigo"
 				:text="$t('setupCast')"
