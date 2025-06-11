@@ -863,47 +863,6 @@ onMounted(() => {
 			</v-sheet>
 		</template>
 		
-		<!--		<template #header.finished="{column}">-->
-		<!--			<div class="font-weight-bold text-success">-->
-		<!--				<v-icon icon="$success"/>-->
-		<!--				<strong>{{ column.title }}</strong>-->
-		<!--			</div>-->
-		<!--		</template>-->
-		<!--		<template #item.finished="{item}">-->
-		<!--			<LogicProgressColor-->
-		<!--				v-slot="{color}"-->
-		<!--				:percent="progressFinished(item.totalFinished, item.totalCount)"-->
-		<!--			>-->
-		<!--				<v-hover #default="{props, isHovering}">-->
-		<!--					<v-progress-circular-->
-		<!--						v-if="item.status === 'cut'"-->
-		<!--						@click="detailById(item.id)"-->
-		<!--						v-bind="props"-->
-		<!--						class="cursor-pointer"-->
-		<!--						:rotate="360"-->
-		<!--						:size="70"-->
-		<!--						:width="8"-->
-		<!--						:color="color"-->
-		<!--						:model-value="progressFinished(item.totalFinished, item.totalCount)"-->
-		<!--					>-->
-		<!--						<template #default>-->
-		<!--							<div :class="{'text-decoration-underline' : isHovering}">-->
-		<!--								<span-->
-		<!--									class="font-weight-light"-->
-		<!--								>-->
-		<!--									{{ item.totalFinished }}-->
-		<!--								</span>-->
-		<!--								<span class="text-indigo-darken-1"> / {{-->
-		<!--										item.totalCount-->
-		<!--									}}-->
-		<!--								</span>-->
-		<!--							</div>-->
-		<!--						</template>-->
-		<!--					</v-progress-circular>-->
-		<!--				</v-hover>-->
-		<!--			</LogicProgressColor>-->
-		<!--		</template>-->
-		<!--		-->
 		<template #item.action="{item}">
 			<UtilGroupAction
 				:item="item"

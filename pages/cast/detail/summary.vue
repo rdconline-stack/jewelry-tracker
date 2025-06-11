@@ -4,15 +4,9 @@
 >
 import {useDate} from "vuetify";
 import {useDateFormat} from "@vueuse/core";
-import {CastTableCastedInfoByDay} from "#components";
+import {CastSummaryInputDebrisByDay, CastTableCastedInfoByDay} from "#components";
 
-const accessKey = useMenu().checkKey('cast:check_daily')
 const {back} = useRouter()
-definePageMeta({
-	keepalive: false,
-	key: 'cast_monthly',
-	
-})
 const today = ref([new Date()])
 
 const {startOfMonth, endOfMonth} = useDate();
@@ -35,14 +29,32 @@ const {
 	status,
 	refresh
 } = useLazyAsyncData('casted_monthly', async () => await useCast().listCastedMonthly(filter.value));
-const summaryMonthly = ref()
+const summaryMonthly = ref();
+const isFullscreen = ref(true);
 const eventsComputed = computed<any>(() => {
+	let recordsFiltered: any[] = data.value.records
+	if (dayNotFinished.value) {
+		recordsFiltered = recordsFiltered.filter((item: any) => item.totalJewelryFinished < item.totalJewelryCount)
+	}
 	let events: any[] = [];
 	if (status.value === 'success') {
 		summaryMonthly.value = data.value.summary
-		data.value.records.forEach((item: any) => {
+		recordsFiltered.forEach((item: any) => {
 			events.push({
-				weight: {
+				id: item.id,
+				start: new Date(item.castDate),
+				end: new Date(item.castDate),
+				count: {
+					entryCount: item.totalEntryCount,
+					jewelryCount: item.totalJewelryCount,
+					jewelryBroken: item.totalJewelryBroken,
+					jewelryMerge: item.totalJewelryMerged,
+					jewelryFinished: item.totalJewelryFinished,
+					jewelryCut: item.totalJewelryCut,
+					jewelryComplement: item.totalJewelryComplementCount
+				},
+				cast: {
+					wax: item.weightWax,
 					actual: item.weightActual,
 					result: item.weightResult,
 					clean: item.weightClean,
@@ -50,35 +62,48 @@ const eventsComputed = computed<any>(() => {
 					root: item.weightRoot,
 					jw: item.weightJewelry,
 					cut: item.weightJewelryCut,
-					// remnant: item.weightRemnant,
-					// weightResultLoss: item.weightResultLoss,
-					// weightShakeLoss: item.weightShakeLoss,
+					remnant: item.weightRemnant,
+					resultLoss: item.weightResultLoss,
+					shakeLoss: item.weightShakeLoss,
 					debris: item.castWeightDebris,
 					loss: item.castWeightTotalLoss,
-					// entryWeightLoss: item.entryWeightLoss,
 				},
-				weightNet: {
-					actual: item.netWeightActual,
-					result: item.netWeightResult,
-					// clean: item.weightClean,
-					// shake: item.weightShake,
-					root: item.netWeightRoot,
-					jw: item.netWeightJewelry,
-					cut: item.netWeightJewelryCut,
-					// remnant: item.weightRemnant,
-					// weightResultLoss: item.weightResultLoss,
-					// weightShakeLoss: item.weightShakeLoss,
-					debris: item.netCastWeightDebris,
-					loss: item.netCastWeightTotalLoss,
+				entry: {
+					loss: item.entryWeightLoss,
+					spare: item.entryWeightSpare,
+					remainingMaterial: item.entryWeightRemainingMaterial,
+					remainingMaterialAudit: item.entryWeightRemainingMaterialAudit,
 				},
-				summary: {
-					castedCount: item.totalEntryCount,
-					jewelryCastedCount: item.totalJewelryCount,
-					brokenCount: item.totalJewelryBroken,
-					finishedCount: item.totalJewelryFinished,
+				castNet: {
+					wax: item.weightWax,
+					actual: item.weightActual,
+					result: item.weightResult,
+					clean: item.weightClean,
+					shake: item.weightShake,
+					root: item.weightRoot,
+					jw: item.weightJewelry,
+					cut: item.weightJewelryCut,
+					remnant: item.weightRemnant,
+					resultLoss: item.weightResultLoss,
+					shakeLoss: item.weightShakeLoss,
+					debris: item.castWeightDebris,
+					loss: item.castWeightTotalLoss,
 				},
-				start: new Date(item.castDate),
-				end: new Date(item.castDate),
+				entryNet: {
+					loss: item.entryWeightLoss,
+					spare: item.entryWeightSpare,
+					remainingMaterial: item.entryWeightRemainingMaterial,
+					remainingMaterialAudit: item.entryWeightRemainingMaterialAudit,
+				},
+				final: item.jewelryWeightFinal,
+				burned: {
+					weightDebris: item.castWeightDebrisAfterBurned,
+					materialCode: item.materialCodeAfterBurned,
+					netLevel: item.netAfterBurned,
+					note: item.note,
+					photoUrls: item.photoUrls,
+				},
+				isReportClosed: item.isReportClosed,
 			});
 		})
 	}
@@ -92,10 +117,13 @@ const propAndProp = shallowRef({
 	prop: {}
 })
 
+const dayNotFinished = ref(false);
+
 const switchView = ref<'summary' | 'weight' | 'weightNet'>('summary');
 const kgUnit = ref(false)
 
 const detail = (item: any) => {
+	isFullscreen.value = true
 	componentType.value = CastTableCastedInfoByDay;
 	propAndProp.value = {
 		prop: {item},
@@ -108,24 +136,27 @@ const detail = (item: any) => {
 	dialog.value = true
 }
 
-const textClass = (value: string) => {
-	if (value == 'root') {
-		return 'text-purple'
+const onAddedDebris = (event: any) => {
+	isFullscreen.value = false
+	componentType.value = CastSummaryInputDebrisByDay
+	propAndProp.value = {
+		prop: {event},
+		event: {
+			close: () => {
+				dialog.value = false
+			},
+			submit: (event: any) => {
+				if (event) {
+					refresh()
+				}
+				dialog.value = false
+			}
+		}
 	}
-	if (value == 'jw') {
-		return 'text-indigo'
-	}
-	if (value == 'cut') {
-		return 'text-indigo font-weight-light'
-	}
-	if (value == 'loss') {
-		return 'text-red'
-	}
-	if (value == 'debris') {
-		return 'text-orange-darken-1'
-	}
-	return ''
+	dialog.value = true
 }
+
+
 const showWeight = (value: any) => {
 	if (kgUnit.value) {
 		return formatNum(parseFloat(value) / 26.6666 / 1000, "standard", 3) + 'kg'
@@ -139,12 +170,6 @@ const updateSwitchView = (event: any) => {
 		kgUnit.value = false
 	}
 }
-onMounted(() => {
-	useEntryCategory().list()
-	if (!accessKey) {
-		navigateTo('/')
-	}
-})
 
 </script>
 
@@ -167,6 +192,14 @@ onMounted(() => {
 	</v-toolbar>
 	<div class="d-flex flex-row justify-space-between align-center pr-1 ga-2">
 		<UtilPickableMonth @selected:month="updateFilter"/>
+		<div>
+			<v-checkbox
+				density="comfortable"
+				:label="$t('progress')"
+				hide-details
+				v-model="dayNotFinished"
+			></v-checkbox>
+		</div>
 		<v-spacer/>
 		<v-btn-toggle
 			density="compact"
@@ -194,6 +227,7 @@ onMounted(() => {
 			density="compact"
 			v-model="kgUnit"
 		></v-checkbox>
+	
 	</div>
 	<v-sheet
 		:height="$vuetify.display.height - 145"
@@ -213,31 +247,15 @@ onMounted(() => {
 			view-mode="month"
 			:events="<any[]>eventsComputed"
 		>
-			<template #event="{ event, day}">
-				<div
-					class="pa-2 d-flex flex-row justify-space-between flex-row-reverse ga-2 align-center"
-					:class="day.isToday ? 'bg-orange-lighten-5' : ''"
-				>
-					<v-card
-						class="pa-2 rounded"
-						@click="detail(event)"
-					>
-						<CastActionProgressByDay
-							:value="event.summary.finishedCount"
-							:main="event.summary.jewelryCastedCount"
-						/>
-					</v-card>
-					<div class="d-flex flex-column ga-1">
-						<div
-							class="text-body-2"
-							v-for="e in Object.keys(event[switchView])"
-						>
-							{{ $t(e) }}: <b :class="textClass(e)">{{ showWeight(event[switchView][e]) }}</b>
-						</div>
-					</div>
-				</div>
+			<template #event="{ event }">
+				<CastSummaryByDay
+					:event
+					@selected="detail(event)"
+					@input:debris="onAddedDebris(event)"
+				/>
 			</template>
 		</v-calendar>
+		<!--<editor-fold desc="Summary Total Monthly">-->
 		<v-sheet
 			class="d-flex flex-row align-center justify-space-between ga-2 pa-1"
 			min-height="120"
@@ -434,11 +452,13 @@ onMounted(() => {
 				</div>
 			</v-sheet>
 		</v-sheet>
+		<!--</editor-fold>-->
 	</v-sheet>
 	<v-dialog
 		persistent
+		width="auto"
 		v-model="dialog"
-		fullscreen
+		v-model:fullscreen="isFullscreen"
 	>
 		<component
 			:is="componentType"

@@ -12,6 +12,7 @@ await callOnce(async () => {
 	await useCustomer().list();
 	await useEntryCategory().list(true);
 	await useJewelry().categories();
+	await useMaterial().list(true);
 })
 
 </script>
