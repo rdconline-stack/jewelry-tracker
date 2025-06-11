@@ -41,6 +41,9 @@ const eventsComputed = computed<any>(() => {
 		summaryMonthly.value = data.value.summary
 		recordsFiltered.forEach((item: any) => {
 			events.push({
+				id: item.id,
+				start: new Date(item.castDate),
+				end: new Date(item.castDate),
 				count: {
 					entryCount: item.totalEntryCount,
 					jewelryCount: item.totalJewelryCount,
@@ -93,8 +96,14 @@ const eventsComputed = computed<any>(() => {
 					remainingMaterialAudit: item.entryWeightRemainingMaterialAudit,
 				},
 				final: item.jewelryWeightFinal,
-				start: new Date(item.castDate),
-				end: new Date(item.castDate),
+				burned: {
+					weightDebris: item.castWeightDebrisAfterBurned,
+					materialCode: item.materialCodeAfterBurned,
+					netLevel: item.netAfterBurned,
+					note: item.note,
+					photoUrls: item.photoUrls,
+				},
+				isReportClosed: item.isReportClosed,
 			});
 		})
 	}
@@ -134,6 +143,12 @@ const onAddedDebris = (event: any) => {
 		prop: {event},
 		event: {
 			close: () => {
+				dialog.value = false
+			},
+			submit: (event: any) => {
+				if (event) {
+					refresh()
+				}
 				dialog.value = false
 			}
 		}

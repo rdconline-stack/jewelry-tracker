@@ -16,7 +16,7 @@ const isExpand = defineModel<boolean>('expand', {
 
 <template>
 	<div
-		class="text-body-2 cursor-pointer px-1 pb-1"
+		class="text-body-2 px-1 pb-1"
 	>
 		<div class="d-flex flex-row justify-space-between">
 			<div class="d-flex flex-column flex-fill px-1 ga-1">
@@ -56,17 +56,30 @@ const isExpand = defineModel<boolean>('expand', {
 				/>
 			</v-sheet>
 		</div>
+		<div class="d-flex flex-row align-center justify-space-between pa-1">
+			<span>ដុំកម្ទេច:</span>
+			<div>
+				<v-btn
+					rounded
+					size="small"
+					:class="event.burned.weightDebris ? 'font-weight-bold' : ''"
+					:variant="event.burned.weightDebris ? 'text' : 'tonal'"
+					:color="event.burned.weightDebris ? 'primary' : 'accent'"
+					:text="event.burned.weightDebris || 'បញ្ជូលដុំ'"
+					@click="emit('input:debris')"
+				>
+				</v-btn>
+				<span
+					class="text-caption "
+					v-if="event.burned.materialCode"
+				>({{ event.burned.materialCode }}-{{
+						event.burned.netLevel
+					}}%)</span></div>
+		</div>
 		<table class="w-100">
 			<thead>
 			<tr>
 				<th></th>
-				<th class="text-center">
-					ដុំ
-					<v-icon
-						size="x-small"
-						icon="$return"
-					/>
-				</th>
 				<th class="text-end">
 					{{ $t('debris') }}
 					<v-icon
@@ -81,16 +94,6 @@ const isExpand = defineModel<boolean>('expand', {
 			<tr>
 				<td>{{ $t('cst') }} :</td>
 				<td class="text-end">
-					<v-btn
-						color="accent"
-						rounded
-						variant="tonal"
-						size="small"
-						text="បញ្ជូលដុំ"
-						@click="emit('input:debris')"
-					/>
-				</td>
-				<td class="text-end">
 					{{ formatNum(event.cast.debris) }}
 				</td>
 				<td class="text-end text-error">
@@ -99,10 +102,6 @@ const isExpand = defineModel<boolean>('expand', {
 			</tr>
 			<tr>
 				<td>{{ $t('jeweller') }} :</td>
-				<td
-					class="text-end"
-				>
-				</td>
 				<td
 					height="28"
 					class="text-end"
@@ -121,10 +120,6 @@ const isExpand = defineModel<boolean>('expand', {
 					class="border-top-row"
 					height="40"
 				></td>
-				<td
-					class="text-end border-top-row font-weight-bold"
-				>
-				</td>
 				<td
 					class="text-end border-top-row font-weight-bold"
 				>

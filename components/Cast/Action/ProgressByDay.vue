@@ -19,6 +19,7 @@ const modelValue = computed(() => prop.value / prop.main * 100);
 			:color="colorPercent(modelValue)"
 			:rotate="360"
 			:model-value="modelValue"
+			class="cursor-pointer"
 			v-bind="props"
 			v-tooltip:top="'គិតលើចំនួនគ្រឿងបញ្ចប់'"
 		>

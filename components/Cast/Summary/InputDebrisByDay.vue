@@ -2,23 +2,25 @@
 	setup
 	lang="ts"
 >
-import type {Header} from "~/types/type";
 
 const prop = defineProps<{
 	event: any
 }>();
+const emit = defineEmits<{
+	(e: 'submit', res: any): void;
+}>()
 
 const materials = useState<any[]>('materials');
 
 const form = ref<boolean>();
 
 const submitData = ref({
-	castDate: useDateFormat(prop.event.start, 'DD-MM-YYYY').value,
-	photoUrl: null,
-	materialCode: null,
-	actualNetLevel: null,
-	weight: null,
-	description: null,
+	id: prop.event.id,
+	castWeightDebrisAfterBurned: prop.event.burned.weightDebris,
+	materialCodeAfterBurned: prop.event.burned.materialCode,
+	netAfterBurned: prop.event.burned.netLevel,
+	photoUrls: null,
+	note: prop.event.burned.note,
 })
 
 const {data, status} = await useLazyAsyncData(`castByDay`, () => useCast().listCast({
@@ -29,7 +31,7 @@ const {data, status} = await useLazyAsyncData(`castByDay`, () => useCast().listC
 }))
 
 
-const headers: readonly Header[] = [
+const headers: readonly any[] = [
 	{
 		title: $t('index'),
 		key: 'index',
@@ -47,12 +49,14 @@ const headers: readonly Header[] = [
 		key: 'netLevel',
 		sortable: false,
 		align: 'center',
+		width: 120
 	},
 	{
 		title: $t('netLevel') + $t('actual'),
 		key: 'actualNetLevel',
 		sortable: false,
 		align: 'center',
+		width: 120,
 	},
 	{
 		title: $t('debris'),
@@ -63,18 +67,24 @@ const headers: readonly Header[] = [
 	}
 ]
 const uploaded = (event: any) => {
-	submitData.value.photoUrl = event;
+	submitData.value.photoUrls = event;
 }
 
 const loading = ref(false);
-const onSubmit = () => {
+const onSubmit = async () => {
 	loading.value = true;
-	setTimeout(() => {
-		jsonLog(submitData.value)
-		loading.value = false;
-	}, 1200)
+	const res = await useCast().modifyAfterBurnWeightDebris(submitData.value);
+	if (res) {
+		emit('submit', res);
+	}
+	loading.value = false;
 }
-
+const photoView = computed(() => {
+	if (prop.event.burned.photoUrls) {
+		return prop.event.burned.photoUrls.split(';').filter((p: string) => p).reverse();
+	}
+	return false
+})
 </script>
 
 <template>
@@ -84,17 +94,18 @@ const onSubmit = () => {
 		class-name="pa-0"
 	>
 		<div class="d-flex flex-row">
-			<div v-if="status== 'success'"></div>
 			<v-data-table-virtual
 				fixed-header
 				hover
 				:headers
 				:items="data?.records"
-				width="600"
 				height="500"
 				class="border-e"
 				:loading="status=='pending'"
 			>
+				<template #loading>
+					<UtilLoading/>
+				</template>
 				<template #item.remark="{item, value}">
 					<div class="d-flex flex-column py-1 align-start">
 						<v-chip
@@ -137,7 +148,10 @@ const onSubmit = () => {
 					class="pa-1"
 				>
 					<div class="d-flex flex-row justify-center">
-						<UtilViewUpload @uploaded="uploaded"/>
+						<UtilViewUpload
+							:init-view="photoView ? useImageUrl(photoView[0], 200, 200): undefined"
+							@uploaded="uploaded"
+						/>
 					</div>
 					<div class="d-flex flex-row ga-2 pt-4 px-2">
 						<div>
@@ -146,7 +160,7 @@ const onSubmit = () => {
 								width="200"
 								:items="materials"
 								item-value="code"
-								v-model="submitData.materialCode"
+								v-model="submitData.materialCodeAfterBurned"
 								clearable
 								:rules="[
 									v => !!v || $t('needToFill')
@@ -161,7 +175,7 @@ const onSubmit = () => {
 								type="number"
 								reverse
 								hide-spin-buttons
-								v-model="submitData.actualNetLevel"
+								v-model="submitData.netAfterBurned"
 								:rules="[
 									v => !!v || $t('needToFill'),
 									v => v>0 || $t('atLeast') + '1',
@@ -179,7 +193,7 @@ const onSubmit = () => {
 								v => !!v || $t('needToFill'),
 								v => v>0 || $t('atLeast') + '1',
 							]"
-							v-model="submitData.weight"
+							v-model="submitData.castWeightDebrisAfterBurned"
 							hide-spin-buttons
 						></v-text-field>
 					</div>
@@ -187,6 +201,7 @@ const onSubmit = () => {
 						<v-textarea
 							:label="$t('description')"
 							rows="2"
+							v-model="submitData.note"
 						/>
 					</div>
 				</div>

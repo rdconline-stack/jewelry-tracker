@@ -164,6 +164,9 @@ export const useCast = () => {
     const closableCast = async (body: any) => {
         return await useAuthFetch<any>('/api/cast/close_cast', {body, method: 'patch'});
     }
+    const modifyAfterBurnWeightDebris = async (body: any) => {
+        return await useAuthFetch<any>('/api/cast/burned/modify_daily_data', {body, method: 'patch'});
+    }
     return ({
         create,
         listEstimate,
@@ -182,6 +185,7 @@ export const useCast = () => {
         upsertRemnant,
         closableCast,
         modifyWeightDebris,
+        modifyAfterBurnWeightDebris,
         upsertDetail,
         edit,
         productStep,
