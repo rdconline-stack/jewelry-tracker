@@ -143,6 +143,10 @@ const isExpand = defineModel<boolean>('expand', {
 				{{ formatNum(event.final) }}
 			</v-chip>
 		</div>
+		<dev-only>
+			<div>{{ event.statement }}</div>
+			<div>{{ event.entry }}</div>
+		</dev-only>
 	</div>
 
 </template>

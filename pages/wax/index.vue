@@ -25,4 +25,5 @@ const selectedIcon = ref<Icon[]>([])
 			}"
 		/>
 	</v-dialog>
+	<PrintJeweryLabel/>
 </template>
