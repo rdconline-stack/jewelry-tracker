@@ -1,5 +1,6 @@
 {
   "en": {
+    "addOnMaterialJeweller": "add on material jeweller",
     "model": "model",
     "mainCategory": "main category",
     "createDateRange": "create date range",
@@ -554,6 +555,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "addOnMaterialJeweller": "លស់ ស្តុកបន្ថែមសម្រាប់ជាង",
     "model": "ម៉ូត",
     "mainCategory": "ប្រភេទដើម",
     "createDateRange": "ចន្លោះថ្ងៃបង្កើត",

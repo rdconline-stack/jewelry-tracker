@@ -85,7 +85,7 @@ export const useMenu = () => {
                     devOnly: false,
                 },
                 {
-                    title: $t('material'),
+                    title: $t('addOnMaterialJeweller'),
                     icon: 'mdi-gold',
                     link: '/material/accounts',
                     viewKey: 'inventory:material',
@@ -189,13 +189,6 @@ export const useMenu = () => {
                     link: '/inventory',
                     viewKey: 'inventory:table',
                     devOnly: true,
-                },
-                {
-                    title: $t('material'),
-                    icon: 'mdi-gold',
-                    link: '/material/accounts',
-                    viewKey: 'inventory:material',
-                    devOnly: false
                 },
                 {
                     title: $t('POS'),
