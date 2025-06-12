@@ -11,7 +11,8 @@ import {
 	JewelryFormUpdateInformation,
 	JewelryGridView,
 	JewelryProgressAssembly,
-	JewelryTableFixType
+	JewelryTableFixType,
+	PrintJeweryLabel
 } from "#components";
 
 
@@ -79,6 +80,26 @@ const addJewelry = () => {
 	}
 }
 const actions = ref<GroupsAction<any>[]>([
+	{
+		title: 'PRINT LABEL!',
+		icon: 'mdi-tag',
+		color: 'indigo',
+		
+		show: (item: any) => item.productionStep == 'FINISHED',
+		disable: (item: any) => false,
+		onClick: (item: any) => {
+			actionComponent.value = PrintJeweryLabel;
+			actionComponentEventProp.value = {
+				prop: {
+					item: item
+				},
+				event: {
+					close: closeDialog
+				}
+			}
+			dialog.value = true
+		}
+	},
 	{
 		title: $t('entryProgress'),
 		icon: 'mdi-progress-star-four-points',

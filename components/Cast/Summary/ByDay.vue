@@ -76,61 +76,61 @@ const isExpand = defineModel<boolean>('expand', {
 						event.burned.netLevel
 					}}%)</span></div>
 		</div>
-		<!--		<table class="w-100">-->
-		<!--			<thead>-->
-		<!--			<tr>-->
-		<!--				<th></th>-->
-		<!--				<th class="text-end">-->
-		<!--					{{ $t('debris') }}-->
-		<!--					<v-icon-->
-		<!--						size="x-small"-->
-		<!--						icon="$debris"-->
-		<!--					/>-->
-		<!--				</th>-->
-		<!--				<th class="text-end ">{{ $t('loss') }}</th>-->
-		<!--			</tr>-->
-		<!--			</thead>-->
-		<!--			<tbody>-->
-		<!--			<tr>-->
-		<!--				<td>{{ $t('cst') }} :</td>-->
-		<!--				<td class="text-end">-->
-		<!--					{{ formatNum(event.cast.debris) }}-->
-		<!--				</td>-->
-		<!--				<td class="text-end text-error">-->
-		<!--					{{ formatNum(event.cast.loss) }}-->
-		<!--				</td>-->
-		<!--			</tr>-->
-		<!--			<tr>-->
-		<!--				<td>{{ $t('jeweller') }} :</td>-->
-		<!--				<td-->
-		<!--					height="28"-->
-		<!--					class="text-end"-->
-		<!--				>-->
-		<!--					{{ formatNum(event.entry.remainingMaterial) }}-->
-		<!--				</td>-->
-		<!--				<td class="text-end text-error">-->
-		<!--					{{ formatNum(event.entry.loss) }}-->
-		<!--				-->
-		<!--				</td>-->
-		<!--			</tr>-->
-		<!--			</tbody>-->
-		<!--			<tfoot>-->
-		<!--			<tr>-->
-		<!--				<td-->
-		<!--					class="border-top-row"-->
-		<!--					height="40"-->
-		<!--				></td>-->
-		<!--				<td-->
-		<!--					class="text-end border-top-row font-weight-bold"-->
-		<!--				>-->
-		<!--					{{ formatNum(event.cast.debris + event.entry.remainingMaterial) }}-->
-		<!--				</td>-->
-		<!--				<td class="text-end border-top-row text-error font-weight-bold">-->
-		<!--					{{ formatNum(event.cast.loss + event.entry.loss) }}-->
-		<!--				</td>-->
-		<!--			</tr>-->
-		<!--			</tfoot>-->
-		<!--		</table>-->
+		<table class="w-100">
+			<thead>
+			<tr>
+				<th></th>
+				<th class="text-end">
+					{{ $t('debris') }}
+					<v-icon
+						size="x-small"
+						icon="$debris"
+					/>
+				</th>
+				<th class="text-end ">{{ $t('loss') }}</th>
+			</tr>
+			</thead>
+			<tbody>
+			<tr>
+				<td>{{ $t('cst') }} :</td>
+				<td class="text-end">
+					{{ formatNum(event.cast.debris) }}
+				</td>
+				<td class="text-end text-error">
+					{{ formatNum(event.cast.loss) }}
+				</td>
+			</tr>
+			<tr>
+				<td>{{ $t('jeweller') }} :</td>
+				<td
+					height="28"
+					class="text-end"
+				>
+					{{ formatNum(event.entry.remainingMaterial) }}
+				</td>
+				<td class="text-end text-error">
+					{{ formatNum(event.entry.loss) }}
+				
+				</td>
+			</tr>
+			</tbody>
+			<tfoot>
+			<tr>
+				<td
+					class="border-top-row"
+					height="40"
+				></td>
+				<td
+					class="text-end border-top-row font-weight-bold"
+				>
+					{{ formatNum(event.cast.debris + event.entry.remainingMaterial) }}
+				</td>
+				<td class="text-end border-top-row text-error font-weight-bold">
+					{{ formatNum(event.cast.loss + event.entry.loss) }}
+				</td>
+			</tr>
+			</tfoot>
+		</table>
 		<div class="pa-2 bg-success-light d-flex flex-row justify-space-between align-center">
 			<b>ទម្ងន់បញ្ចប់៖</b>
 			<v-chip
@@ -143,8 +143,10 @@ const isExpand = defineModel<boolean>('expand', {
 				{{ formatNum(event.final) }}
 			</v-chip>
 		</div>
-		<div>{{ event.statement }}</div>
-		<div>{{ event.entry }}</div>
+		<dev-only>
+			<div>{{ event.statement }}</div>
+			<div>{{ event.entry }}</div>
+		</dev-only>
 	</div>
 
 </template>
