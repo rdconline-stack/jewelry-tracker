@@ -2,22 +2,25 @@
 	setup
 	lang="ts"
 >
+defineProps<{
+	item: any
+}>()
 </script>
 
 <template>
 	<UtilDialogCard
-		title="label"
+		title="Print Label!"
 		icon="tag"
 	>
 		<div id="printLabel">
 			<div
-				class="d-flex flex-column align-start pa-1"
+				class="d-flex flex-column fill-height justify-center align-start pa-1"
 			>
-				<span class="font-weight-bold">RDH2333-SE-12</span>
+				<span class="font-weight-bold">{{ item.code }}</span>
 				<span>
-					W:344
+					ទម្ងន់: <b>{{ formatNum(item.updatedWeight) }}</b>
 				</span>
-				<span>K-70%</span>
+				<span>ទឹក: {{ item.materialCode }}-{{ item.netLevel }}%</span>
 			</div>
 		</div>
 		<template #submit>
