@@ -2,9 +2,11 @@
 	setup
 	lang="ts"
 >
-defineProps<{
+const prop = defineProps<{
 	item: any
 }>()
+const symbol = ref(['O', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'])
+const netLevelSymbol = computed(() => symbol.value[String(prop.item.netLevel)[0]] + symbol.value[String(prop.item.netLevel)[1]])
 </script>
 
 <template>
@@ -12,17 +14,17 @@ defineProps<{
 		title="Print Label!"
 		icon="tag"
 	>
-		<div id="printLabel">
-			<div
-				class="d-flex flex-column fill-height justify-center align-start pa-1"
-			>
-				<span class="font-weight-bold">{{ item.code }}</span>
+		<v-sheet
+			id="printLabel"
+		>
+			<div class="fill-height d-flex flex-column align-start justify-center pa-1">
+				<span>{{ item.code }}</span>
+				<span>{{ netLevelSymbol }}</span>
 				<span>
-					ទម្ងន់: <b>{{ formatNum(item.updatedWeight) }}</b>
+					W: <b>{{ formatNum(item.updatedWeight) }}</b>
 				</span>
-				<span>ទឹក: {{ item.materialCode }}-{{ item.netLevel }}%</span>
 			</div>
-		</div>
+		</v-sheet>
 		<template #submit>
 			<v-btn
 				text="print"
@@ -34,10 +36,9 @@ defineProps<{
 </template>
 
 <style scoped>
-div {
+span {
 	@media print {
-		font-size: 9px;
-		
+		font-size: 8px;
 	}
 }
 
