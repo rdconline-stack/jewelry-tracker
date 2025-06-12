@@ -47,7 +47,7 @@ const icons = computed(() => {
 				v-model="search"
 			/>
 			<v-sheet
-				width="280"
+				width="300"
 				height="400"
 				class="d-flex flex-wrap align-content-start overflow-auto"
 			>
@@ -79,6 +79,7 @@ const icons = computed(() => {
 			>Select
 			</v-btn>
 		</template>
+	
 	</UtilDialogCard>
 </template>
 
