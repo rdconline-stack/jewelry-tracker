@@ -5,8 +5,11 @@
 const prop = defineProps<{
 	item: any
 }>()
-const symbol = ref(['O', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'])
-const netLevelSymbol = computed(() => symbol.value[String(prop.item.netLevel)[0]] + symbol.value[String(prop.item.netLevel)[1]])
+const symbol = ref<string[]>(['O', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'])
+const netLevelSymbol = computed(() => {
+	const netLevelString = prop.item.netLevel.toString()
+	return symbol.value[netLevelString[0]] + symbol.value[netLevelString[1]] + (symbol.value[netLevelString[2]] || '')
+})
 </script>
 
 <template>
