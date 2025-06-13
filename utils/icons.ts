@@ -26,6 +26,8 @@ export const iconsAlias = {
     check: 'mdi-check-decagram-outline',
     submit: 'mdi-arrow-down-thick',
     return: 'mdi-arrow-bottom-left-thick',
+    sold: 'mdi-invoice-check',
+    reset: 'mdi-restart',
     'labour-clean': 'mdi-faucet-variant',
     'cart': 'mdi-cart-variant',
     'trash-variant': 'mdi-recycle-variant',
