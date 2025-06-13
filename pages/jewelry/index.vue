@@ -9,9 +9,7 @@ import {
 	JewelryFormFinish,
 	JewelryFormSeparateToComplement,
 	JewelryFormUpdateInformation,
-	JewelryGridView,
 	JewelryProgressAssembly,
-	JewelryTableFixType,
 	PrintJeweryLabel
 } from "#components";
 
@@ -21,14 +19,13 @@ const dialog = ref(false);
 const selectedItem = ref();
 
 const viewState = ref<'Grid' | 'Table'>('Table');
-const viewComponent = shallowRef<any>();
 
 const childRef = ref();
 
 const filter = ref<any>({
 	onlyMe: false,
 	status_stock: null,
-	isManufacturing: null,
+	isManufacturing: true,
 	materialCode: null,
 	netLevel: null,
 	orderNumber: null,
@@ -39,29 +36,52 @@ const filter = ref<any>({
 	orderBy: 'updated_at',
 	orderDir: 'desc',
 })
-provide('jwFilter', filter);
+
+
+const loading = ref<boolean>(false);
+
+const itemsPerPage = ref<number>(15);
+const currentPage = ref<number>(1);
+
+const recordsServer = ref<any[]>([]);
+const paginationServer = ref<any>();
+const summaryServer = ref<any>();
+
+
+const fetchData = async () => {
+	loading.value = true;
+	const {records, pagination, summary} = await useJewelry().list({
+		...filter.value,
+		limit: itemsPerPage.value,
+		page: currentPage.value
+	});
+	if (records) {
+		recordsServer.value = records;
+	}
+	if (pagination) {
+		paginationServer.value = pagination;
+	}
+	if (summary) {
+		summaryServer.value = summary;
+	}
+	loading.value = false;
+}
+
+const onFilter = () => {
+	currentPage.value = 1;
+	fetchData();
+}
 
 const actionComponent = shallowRef();
+
 const actionComponentEventProp = shallowRef({
 	event: {},
 	prop: {}
 });
 
 
-const onFilter = () => {
-	childRef.value.refresh();
-}
-const updateView = (event: 'Grid' | 'Table') => {
-	if (event === 'Grid') {
-		viewComponent.value = JewelryGridView
-	}
-	if (event === 'Table') {
-		viewComponent.value = JewelryTableFixType;
-	}
-}
 const closeDialog = (event: any) => {
 	if (event) {
-		console.log(event)
 		filter.value.search = event.code
 		childRef.value.refresh();
 	}
@@ -69,6 +89,8 @@ const closeDialog = (event: any) => {
 	dialog.value = false
 	
 };
+
+
 const addJewelry = () => {
 	actionComponent.value = JewelryFormAdd;
 	dialog.value = true
@@ -270,22 +292,17 @@ const actions = ref<GroupsAction<any>[]>([
 ])
 
 onMounted(() => {
-	updateView('Table');
-	useMaterial().list();
-	useJewelry().categories();
+	fetchData()
 })
-
 </script>
 
 <template>
 	<div class="d-flex flex-row justify-space-between align-center ga-2 px-2 border-b">
 		<v-btn-toggle
-			v-model="viewState"
 			mandatory
 			divided
 			border
-			@update:model-value="updateView"
-			selected-class="font-weight-bold bg-indigo"
+			v-model="viewState"
 		>
 			<v-btn
 				icon="mdi-format-list-numbered"
@@ -297,8 +314,12 @@ onMounted(() => {
 			/>
 		</v-btn-toggle>
 		<JewelryFilterFixType
+			v-model:filter="filter"
+			v-model:loading="loading"
+			@update:filter=""
 			@filter="onFilter"
-		/>
+		>
+		</JewelryFilterFixType>
 		<div class="flex-fill text-right">
 			<v-btn-group>
 				<v-btn
@@ -307,7 +328,7 @@ onMounted(() => {
 					color="success"
 					:text="$t('add')+ $t('jw') + $t('fix')"
 					@click="addJewelry"
-				></v-btn>
+				/>
 				<v-btn
 					v-if="useMenu().checkKey('jewelry:deleted_table')"
 					color="red"
@@ -318,18 +339,45 @@ onMounted(() => {
 			</v-btn-group>
 		</div>
 	</div>
-	<component
-		:is="viewComponent"
-		ref="childRef"
-	>
-		<template #action="{item}">
-			<UtilActionMenu
-				:actions="actions"
-				:item="item"
-			/>
-		
-		</template>
-	</component>
+	<template v-if="viewState=='Table'">
+		<JewelryTableFixType
+			v-model:items="recordsServer"
+			v-model:loading="loading"
+		>
+			<template #action="{item}">
+				<UtilActionMenu
+					:actions="actions"
+					:item="item"
+				/>
+			</template>
+		</JewelryTableFixType>
+	</template>
+	<template v-else-if="viewState== 'Grid'">
+		<JewelryGridView
+			v-model:loading="loading"
+			v-model:items="recordsServer"
+			v-model:items-per-page="itemsPerPage"
+		>
+			<template #action="{item}">
+				<UtilActionMenu
+					:actions="actions"
+					:item="item"
+				/>
+			</template>
+		</JewelryGridView>
+	</template>
+	<v-divider/>
+	<div class="d-flex flex-row align-center px-2 py-1">
+		<v-spacer/>
+		<UtilTablePagination
+			deep
+			v-model:items-per-page="itemsPerPage"
+			v-model:current-page="currentPage"
+			v-model:loading="loading"
+			:pagination="paginationServer"
+			@updated="fetchData"
+		/>
+	</div>
 	<v-dialog
 		v-model="dialog"
 		persistent
