@@ -96,8 +96,11 @@ const emit = defineEmits<{
 						width="110"
 						:label="$t('netLevel')"
 						hide-details
+						type="number"
+						hide-spin-buttons
 						suffix="%"
 						v-model="filter.netLevel"
+						@keydown.enter="emit('close', filter)"
 					/>
 				</div>
 			</div>

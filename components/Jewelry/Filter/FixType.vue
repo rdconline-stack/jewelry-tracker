@@ -8,11 +8,27 @@ const emit = defineEmits<{
 	(e: 'filter'): void
 }>();
 
-const loading = defineModel('loading', {
+const loading = defineModel<boolean>('loading', {
 	default: false
 })
 
-const filter = inject<any>('jwFilter');
+const filter = defineModel<any>('filter', {
+	default: {
+		onlyMe: false,
+		status_stock: null,
+		isManufacturing: true,
+		materialCode: null,
+		netLevel: null,
+		orderNumber: null,
+		search: null,
+		customerGroup: null,
+		customerId: null,
+		categoryId: null,
+		categoryIds: [],
+		orderBy: 'updated_at',
+		orderDir: 'desc',
+	}
+});
 
 const dialog = ref(false);
 const displayCategory = ref<string>();
@@ -22,11 +38,12 @@ const propsAndEvents = shallowRef<any>({
 	props: {},
 	events: {}
 });
-const isExpand = ref(false);
 const isSold = ref(false);
 const searchType = ref<'order' | 'jewelry'>('jewelry')
 const searchValue = ref(null);
-const categoryLabel = ref<string>();
+const categoryLabel = ref<string | null>();
+
+
 const openCategory = () => {
 	componentType.value = UtilParentCategoryJewelry;
 	propsAndEvents.value = {
@@ -133,29 +150,39 @@ const onAdvanceFilter = () => {
 	}
 	dialog.value = true;
 }
-const onClearanceFilter = () => {
+
+const clearFilter = () => {
+	filter.value.onlyMe = false;
 	filter.value.status_stock = null;
-	filter.value.isManufacturing = null;
+	filter.value.isManufacturing = true;
 	filter.value.materialCode = null;
 	filter.value.netLevel = null;
 	filter.value.orderNumber = null;
 	filter.value.search = null;
 	filter.value.customerGroup = null;
+	filter.value.orderBy = 'updated_at';
+	filter.value.orderDir = 'desc';
 	filter.value.customerId = null;
+	filter.value.stage = null;
 	filter.value.categoryId = null;
-	displayCategory.value = ''
-	displayCustomer.value = ''
+	filter.value.categoryIds = [];
+	
+	
+	categoryLabel.value = null
+	clearCustomer();
+	clearCategory();
 	emit('filter');
 }
+
 </script>
 
 <template>
 	<v-sheet class="d-flex flex-row align-center overflow-x-auto ga-2 ">
 		<div>
 			<v-btn
-				class="font-weight-bold"
 				:text="$t('deepFilter')"
-				variant="tonal"
+				variant="flat"
+				color="accent"
 				append-icon="mdi-table-filter"
 				@click="onAdvanceFilter"
 			/>
@@ -167,7 +194,7 @@ const onClearanceFilter = () => {
 			v-model="isSold"
 		>
 			<template #label>
-				<strong>{{ $t('sold') }}</strong>
+				<span>{{ $t('sold') }}</span>
 			</template>
 		</v-checkbox>
 		<v-text-field
@@ -236,16 +263,16 @@ const onClearanceFilter = () => {
 			icon="mdi-magnify"
 			@click="onFilter"
 		></v-btn>
-		<div>
-			<v-btn
-				@click="onClearanceFilter"
-				rounded
-				variant="tonal"
-				text="clear"
-				color="error"
-				append-icon="mdi-filter-remove"
-			/>
-		</div>
+		<v-btn
+			:disabled="loading"
+			color="accent"
+			variant="tonal"
+			rounded
+			label
+			text="reset"
+			append-icon="$reset"
+			@click="clearFilter"
+		/>
 	</v-sheet>
 	<v-dialog
 		v-model="dialog"
