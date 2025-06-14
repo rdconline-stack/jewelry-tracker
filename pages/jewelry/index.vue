@@ -20,7 +20,6 @@ const selectedItem = ref();
 
 const viewState = ref<'Grid' | 'Table'>('Table');
 
-const childRef = ref();
 
 const filter = ref<any>({
 	onlyMe: false,
@@ -83,7 +82,7 @@ const actionComponentEventProp = shallowRef({
 const closeDialog = (event: any) => {
 	if (event) {
 		filter.value.search = event.code
-		childRef.value.refresh();
+		onFilter()
 	}
 	selectedItem.value = null;
 	dialog.value = false
