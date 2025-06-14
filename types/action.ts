@@ -22,13 +22,13 @@ export interface GroupAction<T> {
     color?: 'primary' | 'success' | 'warning' | 'error';
     devOnly?: boolean;
 
-    disable?(item: T): boolean | undefined;
+    disable?(item?: T): boolean | undefined;
 
-    enable?(item: T): boolean | undefined;
+    enable?(item?: T): boolean | undefined;
 
-    show?(item: T): boolean | undefined;
+    show?(item?: T): boolean | undefined;
 
-    cover?(item: T): boolean | undefined;
+    cover?(item?: T): boolean | undefined;
 
     onChange(item: T): void
 }

@@ -100,6 +100,19 @@ const addJewelry = () => {
 		prop: {}
 	}
 }
+
+const detailJewelry = (event: any) => {
+	actionComponent.value = JewelryProgressAssembly;
+	actionComponentEventProp.value = {
+		prop: {
+			item: event
+		},
+		event: {
+			close: closeDialog
+		}
+	}
+	dialog.value = true
+}
 const actions = ref<GroupsAction<any>[]>([
 	{
 		title: 'PRINT LABEL!',
@@ -107,7 +120,7 @@ const actions = ref<GroupsAction<any>[]>([
 		color: 'indigo',
 		
 		show: (item: any) => item.productionStep == 'FINISHED',
-		disable: (item: any) => false,
+		disable: () => false,
 		onClick: (item: any) => {
 			actionComponent.value = PrintJeweryLabel;
 			actionComponentEventProp.value = {
@@ -126,8 +139,8 @@ const actions = ref<GroupsAction<any>[]>([
 		icon: 'mdi-progress-star-four-points',
 		color: 'indigo',
 		
-		show: (item: any) => true,
-		disable: (item: any) => false,
+		show: () => true,
+		disable: () => false,
 		onClick: (item: any) => {
 			actionComponent.value = JewelryProgressAssembly;
 			actionComponentEventProp.value = {
@@ -165,7 +178,7 @@ const actions = ref<GroupsAction<any>[]>([
 		icon: 'mdi-pencil-circle',
 		color: '',
 		show: (item: any) => item.productionStep != 'FINISHED',
-		disable: (item: any) => false,
+		disable: () => false,
 		onClick: (item: any) => {
 			actionComponent.value = JewelryFormUpdateInformation;
 			actionComponentEventProp.value = {
@@ -183,8 +196,8 @@ const actions = ref<GroupsAction<any>[]>([
 		title: $t('clone'),
 		icon: 'mdi-clipboard-file-outline',
 		color: '',
-		show: (item: any) => true,
-		disable: (item: any) => false,
+		show: () => true,
+		disable: () => false,
 		onClick: (item: any) => {
 			actionComponent.value = JewelryFormAdd;
 			actionComponentEventProp.value = {
@@ -207,7 +220,7 @@ const actions = ref<GroupsAction<any>[]>([
 			return item.productionStep != 'FINISHED' && useMenu().checkKey('jewelry:can-create-separate')
 			
 		},
-		disable: (item: any) => false,
+		disable: () => false,
 		onClick: (item: any) => {
 			actionComponent.value = JewelryFormSeparateToComplement;
 			actionComponentEventProp.value = {
@@ -274,7 +287,7 @@ const actions = ref<GroupsAction<any>[]>([
 		show: (item: any) => {
 			return item.productionStep != 'FINISHED' && useMenu().checkKey('jewelry:can-cancel')
 		},
-		disable: (item: any) => false,
+		disable: () => false,
 		onClick: (item: any) => {
 			actionComponent.value = JewelryFormDelete;
 			actionComponentEventProp.value = {
@@ -315,7 +328,6 @@ onMounted(() => {
 		<JewelryFilterFixType
 			v-model:filter="filter"
 			v-model:loading="loading"
-			@update:filter=""
 			@filter="onFilter"
 		>
 		</JewelryFilterFixType>
@@ -356,14 +368,8 @@ onMounted(() => {
 			v-model:loading="loading"
 			v-model:items="recordsServer"
 			v-model:items-per-page="itemsPerPage"
-		>
-			<template #action="{item}">
-				<UtilActionMenu
-					:actions="actions"
-					:item="item"
-				/>
-			</template>
-		</JewelryGridView>
+			@selected:code="detailJewelry"
+		/>
 	</template>
 	<v-divider/>
 	<div class="d-flex flex-row align-center px-2 py-1">

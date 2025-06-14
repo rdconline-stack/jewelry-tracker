@@ -3,6 +3,10 @@
 	lang="ts"
 >
 
+const emit = defineEmits<{
+	(e: 'selected:code', item: any): void
+}>()
+
 const itemsPerPage = defineModel('itemsPerPage', {
 	default: 15
 })
@@ -26,7 +30,6 @@ const col = ref(2)
 	<v-data-iterator
 		:items-per-page="itemsPerPage"
 		:items
-		:loading
 	>
 		<template #no-data>
 			<v-sheet
@@ -61,9 +64,11 @@ const col = ref(2)
 						<v-hover>
 							<template #default="{isHovering , props}">
 								<v-card
+									class="cursor-pointer"
 									v-bind="props"
 									:elevation="isHovering ? 3 : 0"
 									min-height="150"
+									:border="!isHovering"
 								>
 									<UtilImgView
 										:item="item.raw"
@@ -71,10 +76,11 @@ const col = ref(2)
 										#default="{dialog}"
 									>
 										<v-img
+											:class="item.raw.avatarUrl ? '' : 'opacity-20'"
 											@click="dialog"
-											cover
-											:src="useImageUrl(item.raw.avatarUrl, 250, '')"
-											:lazy-src="useImageUrl(item.raw.avatarUrl, 120, '')"
+											sizes="20"
+											min-height="200"
+											:src="useImageUrl(item.raw.avatarUrl, 250,0) || '/no-jewelry.webp'"
 										>
 											<template v-slot:placeholder>
 												<div class="d-flex align-center justify-center fill-height">
@@ -87,27 +93,41 @@ const col = ref(2)
 										</v-img>
 									</UtilImgView>
 									
-									<!--									<UtilImage-->
-									<!--										:item="item.raw"-->
-									<!--										:cover="false"-->
-									<!--										:width="390"-->
-									<!--										:height="190"-->
-									<!--										:src="item.raw.avatarUrl"-->
-									<!--										:dialog="true"-->
-									<!--									/>-->
 									<v-card-actions>
-										<div
-											class="cursor-pointer text-body-2"
-										>
-											{{ item.raw.code }}
+										<div class="d-flex flex-column align-start">
+											<LogicJewelryCategory
+												:id="item.raw.categoryId"
+												#default="{description}"
+											>
+												<pre class="text-caption text-primary">{{ description }}</pre>
+											</LogicJewelryCategory>
+											<div
+												class="text-body-2"
+												:class="{'text-primary font-weight-bold':isHovering}"
+												@click="emit('selected:code', item.raw)"
+											>
+												{{ item.raw.code }}
+											</div>
 										</div>
 										<v-spacer></v-spacer>
-										<div class="d-flex flex-row align-center">
+										<div class="d-flex flex-column  align-end">
 											<UtilMaterialView
+												size="small"
 												variant="tonal"
 												:code="item.raw.materialCode"
 												:level="item.raw.netLevel"
 											/>
+											<div class="text-caption font-weight-bold d-flex flex-row">
+												<div>{{ $t('weight') }}:</div>
+												<v-sheet
+													width="40"
+													class="text-end"
+												>
+													{{
+														formatNum(item.raw.updatedWeight)
+													}}
+												</v-sheet>
+											</div>
 											<v-btn
 												v-if="item.raw.gems"
 												text="gem"
