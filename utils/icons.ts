@@ -28,6 +28,8 @@ export const iconsAlias = {
     return: 'mdi-arrow-bottom-left-thick',
     sold: 'mdi-invoice-check',
     reset: 'mdi-restart',
+    stone: 'mdi-diamond',
+    material: 'mdi-pliers',
     'labour-clean': 'mdi-faucet-variant',
     'cart': 'mdi-cart-variant',
     'trash-variant': 'mdi-recycle-variant',
