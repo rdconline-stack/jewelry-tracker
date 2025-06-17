@@ -1,5 +1,7 @@
 {
   "en": {
+    "pickDate": "pick date",
+    "closeEntryJewellerByDay": "close entry jeweller by day",
     "addOnMaterialJeweller": "add on material jeweller",
     "model": "model",
     "mainCategory": "main category",
@@ -555,6 +557,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "pickDate": "ជ្រើសរើសថ្ងៃ",
+    "closeEntryJewellerByDay": "បិទបញ្ជីជាងតាមថ្ងៃ",
     "addOnMaterialJeweller": "លស់ ស្តុកបន្ថែមសម្រាប់ជាង",
     "model": "ម៉ូត",
     "mainCategory": "ប្រភេទដើម",
