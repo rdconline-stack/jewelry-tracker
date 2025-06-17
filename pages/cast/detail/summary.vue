@@ -62,6 +62,7 @@ const eventsComputed = computed<any>(() => {
 					root: item.weightRoot,
 					jw: item.weightJewelry,
 					cut: item.weightJewelryCut,
+					cutComplement: item.castJewelryComplementWeight,
 					remnant: item.weightRemnant,
 					resultLoss: item.weightResultLoss,
 					shakeLoss: item.weightShakeLoss,

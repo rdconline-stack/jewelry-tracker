@@ -9,9 +9,6 @@ const emit = defineEmits<{
 	(e: 'selected'): void;
 	(e: 'input:debris'): void
 }>();
-const isExpand = defineModel<boolean>('expand', {
-	default: false
-})
 </script>
 
 <template>
@@ -22,14 +19,21 @@ const isExpand = defineModel<boolean>('expand', {
 			<div class="d-flex flex-column flex-fill px-1 ga-1">
 				<div class="d-flex flex-row align-center justify-space-between">
 					<span>{{ $t('quantity') }}:</span>
-					<v-chip
-						prepend-icon="$fire"
-						variant="flat"
-						size="small"
-						color="warning"
-						class="font-weight-bold"
-					>x{{ event.count.entryCount }}
-					</v-chip>
+					<v-badge
+						:model-value="event.isReportClosed"
+						content="ពិនិត្យរួច"
+						floating
+						color="success"
+					>
+						<v-chip
+							prepend-icon="$fire"
+							variant="flat"
+							size="small"
+							color="warning"
+							class="font-weight-bold"
+						>x{{ event.count.entryCount }}
+						</v-chip>
+					</v-badge>
 				</div>
 				<div class="d-flex flex-row align-center justify-space-between">
 					<span>ទម្ងន់ចាក់:</span>
@@ -40,28 +44,16 @@ const isExpand = defineModel<boolean>('expand', {
 					<div>{{ formatNum(event.cast.root) }}</div>
 				</div>
 				<div class="d-flex flex-row align-center justify-space-between">
-					<span>ដុំ:</span>
-					<div>
-						<v-btn
-							rounded
-							size="small"
-							:class="event.burned.weightDebris ? 'font-weight-bold' : ''"
-							:color="event.burned.weightDebris ? 'primary' : 'accent'"
-							@click="emit('input:debris')"
-						>
-							<template #default>
-								<b>{{ event.burned.weightDebris || 'បញ្ជូលដុំ' }}</b>
-								<div
-									class="text-caption "
-									v-if="event.burned.materialCode"
-								>({{ event.burned.materialCode }}-{{
-										event.burned.netLevel
-									}}%)
-								</div>
-							</template>
-						</v-btn>
+					<span>{{ $t('jw') }}:</span>
+					<div class="text-primary">{{ formatNum(event.cast.jw) }}</div>
+				</div>
+				<div class="d-flex flex-row align-center justify-space-between">
+					<span>កម្ទេចពុម្ភ:</span>
+					<div class="text-accent">
+						{{ formatNum(event.cast.debris) }}
 					</div>
 				</div>
+			
 			</div>
 			<v-sheet
 				width="100"
@@ -74,6 +66,35 @@ const isExpand = defineModel<boolean>('expand', {
 					:main="event.count.jewelryCount"
 				/>
 			</v-sheet>
+		</div>
+		<div class="d-flex flex-row align-center justify-space-between pl-1 ">
+			<span>ដុំទទួល:</span>
+			<v-spacer/>
+			<div
+				class="pa-1"
+				:class="event.burned.materialCode ? 'border-dashed rounded border-sm bg-success-light' : ''"
+			>
+				<UtilMaterialView
+					v-if="event.burned.materialCode"
+					variant="tonal"
+					size="small"
+					:code="event.burned.materialCode"
+					:level="event.burned.netLevel"
+				>
+				</UtilMaterialView>
+				<v-btn
+					rounded
+					size="small"
+					:class="event.burned.weightDebris ? 'font-weight-bold' : ''"
+					:color="event.burned.weightDebris ? 'primary' : 'accent'"
+					:variant="event.burned.weightDebris ? 'text' : 'flat'"
+					@click="emit('input:debris')"
+				>
+					<template #default>
+						<b>{{ event.burned.weightDebris || 'បញ្ជូលដុំ' }}</b>
+					</template>
+				</v-btn>
+			</div>
 		</div>
 		<v-row
 			dense
@@ -93,12 +114,12 @@ const isExpand = defineModel<boolean>('expand', {
 				class=" text-caption"
 				align="end"
 			><span>គ្រឿងខ្វះ៖</span>
-				<b class="ml-1 text-accent">
-					{{ formatNum(0) }}
-				</b>
+				<span class="ml-1 text-primary-light">
+					{{ formatNum(event.cast.cutComplement) }}
+				</span>
 			</v-col>
 		</v-row>
-		<table class="w-100 text-caption">
+		<table class="w-100 text-body-2">
 			<thead>
 			<tr>
 				<th class="text-start">{{ $t('jeweller') }}</th>
@@ -158,7 +179,7 @@ const isExpand = defineModel<boolean>('expand', {
 			<v-chip
 				size="x-small"
 				class="font-weight-bold"
-				color="accent"
+				color="error"
 			>{{ formatNum(Math.abs(event.cast.loss + event.entry.loss)) }}
 			</v-chip>
 			<v-spacer/>
@@ -179,29 +200,29 @@ const isExpand = defineModel<boolean>('expand', {
 				<span class="text-error">{{ formatNum(Math.abs(event.entry.loss)) }}</span>
 			</div>
 		</div>
-		<div class="d-flex flex-row align-center px-2 pb-2">
-			<div>{{ $t('debris') }}</div>
-			<v-spacer/>
-			<div>សល់៖<b>{{ formatNum(event.statement.remainingMaterial) }}</b></div>
-			<span
-				v-if="event.statement.remainingMaterialAudit"
-				class="px-1"
-			>(<v-icon
-				icon="$debris"
-				size="x-small"
-			/>: {{
-					formatNum(event.statement.remainingMaterialAudit)
-				}})</span>
-		</div>
+		<dev-only>
+			<div class="d-flex flex-row align-center px-2 pb-2">
+				<div>{{ $t('debris') }}</div>
+				<v-spacer/>
+				<div>សល់៖<b>{{ formatNum(event.statement.remainingMaterial) }}</b></div>
+				<span
+					v-if="event.statement.remainingMaterialAudit"
+					class="px-1"
+				>(<v-icon
+					icon="$debris"
+					size="x-small"
+				/>: {{
+						formatNum(event.statement.remainingMaterialAudit)
+					}})</span>
+			</div>
+		</dev-only>
 		<v-card
 			variant="tonal"
 			class="pa-2  d-flex flex-row justify-space-between align-center"
 			:color="colorPercent(event.count.jewelryFinished/event.count.jewelryCount * 100)"
 		>
 			<span>ដំណើរការ៖</span>
-			<div
-			
-			>
+			<div>
 				{{ formatNum(0) }}
 			</div>
 			<v-divider vertical/>
