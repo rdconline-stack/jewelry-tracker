@@ -8,23 +8,6 @@ const {back} = useRouter();
 
 
 const date = ref();
-const onPickDate = () => {
-	component.value = StatementCreatePickDate
-	eventAndProp.value = {
-		prop: {},
-		event: {
-			close: () => {
-				dialog.value = false
-			},
-			selected: (event: any) => {
-				date.value = event
-				dialog.value = false
-			}
-		}
-	}
-	
-	dialog.value = true
-}
 
 const {data, status} = await useLazyAsyncData(`cast-by-day`, () => useCast().listCast({
 	dateFilter: 'cast_date',
@@ -195,7 +178,7 @@ const onCloseDialog = (event: any) => {
 
 <template>
 	<v-toolbar
-		density="comfortable"
+		density="compact"
 		elevation="0"
 	>
 		<template #prepend>
@@ -212,62 +195,53 @@ const onCloseDialog = (event: any) => {
 				{{ $t('closeEntryJewellerByDay') }}
 			</strong>
 		</template>
-		<template #append>
-			<div>
-				<v-btn
-					variant="tonal"
-					color="primary"
-					height="50"
-					block
-					append-icon="$date"
-					:text="$t('pickDate')"
-					@click="onPickDate"
-				/>
+	</v-toolbar>
+	<v-sheet
+		:height="$vuetify.display.height - 105"
+	>
+		<template v-if="!date">
+			<StatementCreatePickDate/>
+		</template>
+		<template v-else>
+			<div
+				v-if="status == 'pending'"
+				class="fill-height d-flex flex-column align-center justify-center"
+			>
+				<UtilLoading/>
 			</div>
-			<div class="pa-1">
-				<v-text-field
-					active
-					variant="solo"
-					width="200"
-					hide-details
-					clearable
-					readonly
-					:model-value="date"
-				/>
+			<div
+				class="d-flex flex-row ga-1 pa-1"
+				v-if="status == 'success'"
+			>
+				<div class="flex-fill">
+					<v-chip-group
+						v-model="selectedCast"
+						selected-class="text-primary font-weight-bold"
+						mandatory
+					>
+						<v-chip
+							v-for="cast in casts"
+							:key="cast.id"
+							:text="cast.remark"
+							:value="cast.id"
+						></v-chip>
+					</v-chip-group>
+					<v-divider/>
+					<v-data-table-virtual
+						:loading="entryStatus == 'pending'"
+						:items="entry || []"
+					>
+					
+					</v-data-table-virtual>
+				</div>
+				<v-card
+					width="800"
+					:height="$vuetify.display.height - 115"
+					border
+				></v-card>
 			</div>
 		</template>
-	</v-toolbar>
-	<div class="d-flex flex-row ga-1 pa-1">
-		<div class="flex-fill">
-			<UtilLoading v-if="status == 'pending'"/>
-			<template v-if="status == 'success'">
-				<v-chip-group
-					v-model="selectedCast"
-					selected-class="text-primary font-weight-bold"
-					mandatory
-				>
-					<v-chip
-						v-for="cast in casts"
-						:key="cast.id"
-						:text="cast.remark"
-						:value="cast.id"
-					></v-chip>
-				</v-chip-group>
-				<v-divider/>
-				<v-data-table-virtual
-					:loading="entryStatus == 'pending'"
-					:items="entry || []"
-				>
-				
-				</v-data-table-virtual>
-			</template>
-		</div>
-		<v-card
-			width="800"
-			:height="$vuetify.display.height - 115"
-			border
-		></v-card>
-	</div>
+	</v-sheet>
 	<!--	<div class="d-flex flex-row">-->
 	<!--		<v-sheet class="flex-fill">-->
 	<!--			<UtilTableServer-->

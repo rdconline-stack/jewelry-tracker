@@ -1,5 +1,6 @@
 {
   "en": {
+    "overDate": "over date",
     "pickDate": "pick date",
     "closeEntryJewellerByDay": "close entry jeweller by day",
     "addOnMaterialJeweller": "add on material jeweller",
@@ -557,6 +558,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "overDate": "លើសថ្ងៃ",
     "pickDate": "ជ្រើសរើសថ្ងៃ",
     "closeEntryJewellerByDay": "បិទបញ្ជីជាងតាមថ្ងៃ",
     "addOnMaterialJeweller": "លស់ ស្តុកបន្ថែមសម្រាប់ជាង",
