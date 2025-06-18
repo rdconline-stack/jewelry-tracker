@@ -2,7 +2,7 @@
 	setup
 	lang="ts"
 >
-import {JewelryProgressAssembly, PrintOrder} from "#components";
+import {JewelryProgressAssembly, PrintOrder, UtilImgGridAndFull} from "#components";
 import {UseClipboard} from "@vueuse/components";
 
 const prop = withDefaults(defineProps<{
@@ -160,6 +160,11 @@ const getTotalByCat = (id: number): number => {
 	}
 	return total
 }
+const photoUrls = (src?: string) => {
+	componentDialog.value = UtilImgGridAndFull
+	
+	dialog.value = true;
+}
 </script>
 
 <template>
@@ -276,18 +281,27 @@ const getTotalByCat = (id: number): number => {
 				</div>
 			</LogicCustomer>
 		</template>
-		<template #item.avatarUrl="{value}">
-			<div class="py-1 d-flex justify-center">
+		<template #item.avatarUrl="{value, item}">
+			<div class="py-1 d-flex justify-center align-center ga-1">
 				<UtilImage
 					:width="120"
 					:height="80"
 					:src="value"
 					:dialog="true"
 				/>
+				<v-btn
+					color="accent"
+					variant="text"
+					icon="$photo"
+					@click="photoUrls(item.photoUrls)"
+				/>
 			</div>
 		</template>
 		<template #item.jewelry="{item}">
-			<div class="d-flex flex-column">
+			<div
+				class="d-flex flex-column"
+			
+			>
 				<span class="font-weight-bold pl-3">{{ item.jewelryCode }}</span>
 				<div class=" d-flex flex-row align-center">
 					<UtilMaterialView
