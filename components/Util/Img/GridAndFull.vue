@@ -39,7 +39,16 @@ const icons = ref([
 const iconByValue = (type: string) => {
 	return icons.value.find((icon: any) => icon.value === type);
 }
-
+const imageToPrint = ref();
+const loading = ref(false);
+const printImage = (src: string) => {
+	loading.value = true;
+	imageToPrint.value = src;
+	setTimeout(() => {
+		loading.value = false;
+		printElement('printImage')
+	}, 1200)
+}
 </script>
 
 <template>
@@ -112,20 +121,39 @@ const iconByValue = (type: string) => {
 							variant="tonal"
 							@click="viewState = 'grid'"
 						/>
-						<div>
+						<div class="d-flex flex-column align-end ga-3">
 							<v-chip
 								label
-								variant="flat"
+								variant="tonal"
 								:color="iconByValue(image.type)?.color"
 								:append-icon="iconByValue(image.type)?.icon"
 							>{{ $t(image.type) }}
 							</v-chip>
+							<v-btn
+								:loading
+								text="print"
+								append-icon="mdi-printer"
+								@click="printImage(image.src)"
+							/>
 						</div>
 					</div>
 				</template>
 			</v-carousel-item>
 		</v-carousel>
 	</v-sheet>
+	<div
+		id="printImage"
+		class="d-none "
+	>
+		<div class="d-flex flex-row justify-center">
+			<img
+				:width="710"
+				:src="useImageUrl(imageToPrint, 0, 0)"
+				alt=""
+			/>
+		</div>
+	
+	</div>
 </template>
 
 <style scoped>

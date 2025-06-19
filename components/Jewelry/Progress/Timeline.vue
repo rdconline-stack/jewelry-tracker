@@ -8,74 +8,72 @@ const prop = defineProps<{
 }>();
 
 
-const records = computed(() => {
-	if (prop.timelines.length > 0) {
-		return prop.timelines.reverse()
-	}
-	return []
-})
 </script>
 <template>
 	<v-timeline
 		side="end"
-		align="start"
+		align="center"
 	>
-		<template v-for="item in records">
-			<v-timeline-item
-				dot-color="grey"
-				size="x-small"
-				rounded
-				fill-dot
-			>
-				<template #opposite>
-					<v-sheet
-						min-width="200"
-						max-width="200"
-						class="d-flex flex-column align-start pl-2"
-					>
-						<strong class="text-body-2 font-weight-bold text-indigo">{{ item.description }}</strong>
-						<div class="text-caption">{{ item.taskNumber }}</div>
-					</v-sheet>
-				</template>
-				<div class="d-flex flex-column">
-					<div class="d-flex flex-row">
-						<div v-if="item.createdAt && !item.updatedAt">
-							<UtilDateView
-								class="text-caption"
-								:show-day="true"
-								:date="item.createdAt"
-								format="DD/MM/YY hh:mm A"
-							></UtilDateView>
-						</div>
-						<div
-							v-if="item.updatedAt"
+		<template v-for="(item, index) in timelines">
+			<v-hover #default="{props, isHovering}">
+				<v-timeline-item
+					v-bind="props"
+					rounded
+					class="text-body-2"
+					fill-dot
+					size="small"
+					:dot-color="isHovering ? 'accent': 'primary'"
+				>
+					<template #opposite>
+						<v-sheet
+							width="200"
+							class="d-flex flex-column align-start pl-3"
 						>
-							<UtilDateView
-								class="text-caption"
-								:show-day="true"
-								:date="item.updatedAt"
-								format="DD/MM/YY hh:mm A"
-							></UtilDateView>
-						</div>
-					</div>
-					<div
-						class="d-flex flex-row ga-2"
-						v-for="img in item.photos"
-					>
+							<div>{{ item.description }}</div>
+							<div class="text-caption font-weight-bold">{{ item.taskNumber }}</div>
+						</v-sheet>
+					</template>
+					<template #icon>
+						<span>{{ index + 1 }}</span>
+					</template>
+					
+					<div class="d-flex flex-row-reverse align-start ga-1 pr-2">
+						<div
+							class="d-flex flex-row ga-1"
+							v-for="img in item.photos"
+						>
+							
+							<div>
+								<UtilImage
+									:dialog="true"
+									:src="img"
+									:cover="true"
+									:width="120"
+									:height="80"
+								/>
+							</div>
 						
-						<div>
-							<UtilImage
-								:dialog="true"
-								:src="img"
-								:cover="true"
-								:width="120"
-								:height="70"
-							/>
 						</div>
+						<v-sheet>
+							<UtilUserCreatedByProfile
+								:width="200"
+								v-if="item.createdAt"
+								:item="item.createdByProfile"
+								:date="item.createdAt"
+								:show-time-ago="true"
+							></UtilUserCreatedByProfile>
+							
+							<UtilUserCreatedByProfile
+								:width="200"
+								v-else-if="item.updatedAt"
+								:item="item.updatedByProfile"
+								:date="item.updatedAt"
+								:show-time-ago="true"
+							></UtilUserCreatedByProfile>
+						</v-sheet>
 					</div>
-				
-				</div>
-			</v-timeline-item>
+				</v-timeline-item>
+			</v-hover>
 		</template>
 	</v-timeline>
 
