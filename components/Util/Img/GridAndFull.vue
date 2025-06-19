@@ -2,72 +2,129 @@
 	setup
 	lang="ts"
 >
+interface ImgDetail {
+	type: string;
+	src: string;
+}
+
+defineProps({
+	images: Array<ImgDetail>,
+})
+
 const viewState = ref<'grid' | 'carousel'>('grid');
 
-const selectedIndex = ref<number>(2);
-const images = computed(() => {
-	return [
-		'https://i.pinimg.com/736x/b8/19/14/b8191448d07759f862b8a6592fa25113.jpg',
-		'https://i.pinimg.com/736x/87/39/6a/87396af0629fda5e2c8f951bccbe9bce.jpg',
-		'https://i.pinimg.com/736x/c3/a9/37/c3a937bb2845d80953dcc19098a8167b.jpg',
-		'https://i.pinimg.com/736x/8f/2f/f1/8f2ff12a85d3626f75179aefbece68e6.jpg',
-	];
-})
+const selectedIndex = ref<number>();
 const fullImage = (index: number) => {
 	selectedIndex.value = index;
 	viewState.value = 'carousel';
+}
+
+const icons = ref([
+	{
+		value: 'avatar',
+		icon: 'mdi-image-filter-hdr',
+		color: 'primary',
+	},
+	{
+		value: 'sample',
+		icon: 'mdi-image-sync',
+		color: 'success',
+	},
+	{
+		value: 'design',
+		icon: 'mdi-pencil',
+		color: 'accent',
+	}
+]);
+const iconByValue = (type: string) => {
+	return icons.value.find((icon: any) => icon.value === type);
 }
 
 </script>
 
 <template>
 	<v-sheet
-		max-width="1655"
-		max-height="800"
-		class="d-flex flex-wrap "
+		width="1670"
+		max-height="815"
+		min-height="815"
+		class="d-flex flex-row flex-wrap align-baseline  overflow-y-auto ga-1 pa-1"
+		v-if="viewState == 'grid'"
 	>
-		<template v-if="viewState == 'grid'">
-			<v-card
-				width="540"
+		<v-card
+			width="540"
+			height="400"
+			v-for="(image, index) in images"
+			@click="fullImage(index)"
+		>
+			<v-img
 				height="400"
-				v-for="(image, index) in images"
 				class="pa-1 cursor-pointer"
-				@click="fullImage(index)"
+				:cover="false"
+				:src="useImageUrl(image.src, 400, 400)"
 			>
-				<v-img :src="image"/>
-			</v-card>
-		</template>
-		<template v-if="viewState == 'carousel'">
-			<v-sheet
-				min-width="1655"
+				<v-chip
+					label
+					size="small"
+					:color="iconByValue(image.type)?.color"
+					:append-icon="iconByValue(image.type)?.icon"
+				>{{ $t(image.type) }}
+				</v-chip>
+				<template #placeholder>
+					<div class="d-flex align-center justify-center fill-height">
+						<v-progress-circular
+							color="grey-lighten-4"
+							indeterminate
+						></v-progress-circular>
+					</div>
+				</template>
+			</v-img>
+		</v-card>
+	</v-sheet>
+	<v-sheet
+		v-if="viewState == 'carousel'"
+		min-width="1670"
+	>
+		<v-carousel
+			height="815"
+			hide-delimiters
+			progress="primary"
+			v-model="selectedIndex"
+		>
+			<v-carousel-item
+				v-for="(image, index) in images"
+				:src="useImageUrl(image.src, 0,0)"
+				:value="index"
 			>
-				<v-carousel
-					height="800"
-					hide-delimiters
-					progress="primary"
-					v-model="selectedIndex"
-				>
-					<v-carousel-item
-						v-for="(image, index) in images"
-						:src="image"
-						:value="index"
+				<template #placeholder>
+					<div class="d-flex align-center justify-center fill-height">
+						<v-progress-circular
+							color="grey-lighten-4"
+							indeterminate
+						></v-progress-circular>
+					</div>
+				</template>
+				<template #default>
+					<div
+						class="pa-2 d-flex flex-row justify-space-between ga-2"
 					>
-						<template #default>
-							<div
-								class="pa-2"
-								@click="viewState = 'grid'"
-							>
-								<v-btn
-									icon="$exit"
-									variant="tonal"
-								/>
-							</div>
-						</template>
-					
-					</v-carousel-item>
-				</v-carousel>
-			</v-sheet>
-		</template>
+						<v-btn
+							icon="$exit"
+							variant="tonal"
+							@click="viewState = 'grid'"
+						/>
+						<div>
+							<v-chip
+								label
+								variant="flat"
+								:color="iconByValue(image.type)?.color"
+								:append-icon="iconByValue(image.type)?.icon"
+							>{{ $t(image.type) }}
+							</v-chip>
+						</div>
+					</div>
+				</template>
+			</v-carousel-item>
+		</v-carousel>
 	</v-sheet>
 </template>
 

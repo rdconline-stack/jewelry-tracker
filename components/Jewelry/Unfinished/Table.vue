@@ -160,10 +160,40 @@ const getTotalByCat = (id: number): number => {
 	}
 	return total
 }
-const photoUrls = (src?: string) => {
-	componentDialog.value = UtilImgGridAndFull
+
+const photoUrls = (item: any) => {
+	let imgs: { type: string, src: string }[] = [];
+	if (item.avatarUrl) {
+		imgs.push({
+			type: 'avatar',
+			src: item.avatarUrl
+		})
+	}
+	if (item.samplePhotos && item.samplePhotos.length > 0) {
+		item.samplePhotos.forEach((src: string) => {
+			imgs.push({
+				type: 'sample',
+				src
+			})
+		})
+	}
+	if (item.designAvatarUrl) {
+		imgs.push({
+			type: 'design',
+			src: item.designAvatarUrl
+		})
+	}
+	componentDialog.value = UtilImgGridAndFull;
 	
-	dialog.value = true;
+	eventAndPropDialog.value = {
+		prop: {
+			images: imgs
+		},
+		event: {}
+	}
+	if (imgs.length > 0) {
+		dialog.value = true;
+	}
 }
 </script>
 
@@ -281,20 +311,26 @@ const photoUrls = (src?: string) => {
 				</div>
 			</LogicCustomer>
 		</template>
+		<template #header.avatarUrl="{column}">
+			<span>{{ column.title }}</span><b> / អ្នករចនា</b>
+		</template>
 		<template #item.avatarUrl="{value, item}">
-			<div class="py-1 d-flex justify-center align-center ga-1">
+			<div class="py-1 d-flex flex-row justify-center align-center ga-1">
 				<UtilImage
 					:width="120"
 					:height="80"
 					:src="value"
 					:dialog="true"
 				/>
-				<v-btn
-					color="accent"
-					variant="text"
-					icon="$photo"
-					@click="photoUrls(item.photoUrls)"
-				/>
+				<div class="d-flex flex-column align-center justify-space-between">
+					<v-btn
+						color="accent"
+						variant="text"
+						icon="$photo"
+						@click="photoUrls(item)"
+					/>
+					<div class="text-caption opacity-80"> {{ item?.modelingStaff }}</div>
+				</div>
 			</div>
 		</template>
 		<template #item.jewelry="{item}">

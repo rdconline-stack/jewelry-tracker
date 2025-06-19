@@ -1,5 +1,8 @@
 {
   "en": {
+    "avatar": "avatar",
+    "sample": "sample",
+    "design": "design",
     "addOnMaterialJeweller": "add on material jeweller",
     "model": "model",
     "mainCategory": "main category",
@@ -555,6 +558,9 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "avatar": "តំណាង",
+    "sample": "គំរូ",
+    "design": "រចនា",
     "addOnMaterialJeweller": "លស់ ស្តុកបន្ថែមសម្រាប់ជាង",
     "model": "ម៉ូត",
     "mainCategory": "ប្រភេទដើម",
