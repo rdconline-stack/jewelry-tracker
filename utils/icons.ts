@@ -30,6 +30,8 @@ export const iconsAlias = {
     reset: 'mdi-restart',
     stone: 'mdi-diamond',
     material: 'mdi-pliers',
+    photo: 'mdi-image-text',
+    exit: 'mdi-close-circle-outline',
     'labour-clean': 'mdi-faucet-variant',
     'cart': 'mdi-cart-variant',
     'trash-variant': 'mdi-recycle-variant',
