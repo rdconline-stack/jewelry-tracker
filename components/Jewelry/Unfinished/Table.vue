@@ -64,6 +64,13 @@ const headers: readonly any[] = [
 		width: 120
 	},
 	{
+		title: $t('designer'),
+		key: 'modelingStaff',
+		sortable: false,
+		align: 'end',
+		width: 160
+	},
+	{
 		title: $t('deadline'),
 		key: 'deadline',
 		sortable: true,
@@ -269,11 +276,62 @@ const photoUrls = (item: any) => {
 			</div>
 			<v-spacer/>
 		</template>
-		<template #item.index="{index}">
-			<b>{{ (currentPage - 1) * itemPerPage + index + 1 }}.</b>
-		</template>
 		<template #header.categoryId="{column}">
 			{{ column.title }} / <b class="text-indigo">{{ $t('model') }}</b>
+		</template>
+		<template #header.avatarUrl="{column}">
+			<span>{{ column.title }}</span><b> / អ្នករចនា</b>
+		</template>
+		<template #header.stage="{column}">
+			<div class="fill-height border-e border-s d-flex align-center justify-center"><b>{{ column.title }}</b>
+			</div>
+		</template>
+		<template #header.updatedAt>
+			<div class="d-flex flex-row ga-2 align-center justify-center">
+				<v-btn-toggle
+					density="compact"
+					border
+					mandatory
+					divided
+					v-model="viewDateType"
+				>
+					<v-btn
+						prepend-icon="mdi-calendar-plus"
+						size="small"
+						value="created"
+						:text="$t('create')"
+					/>
+					<v-btn
+						size="small"
+						value="updated"
+						:text="$t('edit')"
+					/>
+				</v-btn-toggle>
+				<v-btn
+					variant="text"
+					icon="mdi-sort"
+					v-if="sortDirection == 'asc'"
+					@click="sortDirection = 'desc'"
+				></v-btn>
+				<v-btn
+					variant="text"
+					icon="mdi-sort"
+					v-if="sortDirection == 'desc'"
+					@click="sortDirection = 'asc'"
+				></v-btn>
+			</div>
+		</template>
+		
+		<template #header.modelingStaff="{column}">
+			<span class="pr-1">{{ column.title }}</span>
+			<v-icon
+				size="small"
+				icon="$designer"
+			/>
+		</template>
+		
+		<template #item.index="{index}">
+			<b>{{ (currentPage - 1) * itemPerPage + index + 1 }}.</b>
 		</template>
 		<template #item.categoryId="{value}">
 			<LogicJewelryCategory
@@ -310,9 +368,7 @@ const photoUrls = (item: any) => {
 					</div>
 				</div>
 			</LogicCustomer>
-		</template>
-		<template #header.avatarUrl="{column}">
-			<span>{{ column.title }}</span><b> / អ្នករចនា</b>
+		
 		</template>
 		<template #item.avatarUrl="{value, item}">
 			<div class="py-1 d-flex flex-row justify-center align-center ga-1">
@@ -329,14 +385,12 @@ const photoUrls = (item: any) => {
 						icon="$photo"
 						@click="photoUrls(item)"
 					/>
-					<div class="text-caption opacity-80"> {{ item?.modelingStaff }}</div>
 				</div>
 			</div>
 		</template>
 		<template #item.jewelry="{item}">
 			<div
 				class="d-flex flex-column"
-			
 			>
 				<span class="font-weight-bold pl-3">{{ item.jewelryCode }}</span>
 				<div class=" d-flex flex-row align-center">
@@ -401,6 +455,30 @@ const photoUrls = (item: any) => {
 				></v-icon>
 			</v-badge>
 		</template>
+		<template #item.modelingStaff="{value}">
+			
+			<div class="d-flex flex-row justify-end">
+				<StateStaff
+					v-if="value"
+					:code="value"
+					#="{staff}"
+				>
+					<v-card
+						min-width="150"
+						class="d-flex flex-row align-center justify-space-between"
+					>
+						<v-avatar
+							size="55"
+							:image="useImageUrl(staff?.avatarUrl, 100, 100)"
+						/>
+						<div class="d-flex flex-column align-end flex-fill">
+							<div class="text-body-2">{{ staff?.fullName || staff?.latinName }}</div>
+							<div class="text-caption font-weight-bold text-end">{{ value }}</div>
+						</div>
+					</v-card>
+				</StateStaff>
+			</div>
+		</template>
 		<template #item.deadline="{value}">
 			<UtilDateView
 				v-if="value"
@@ -417,41 +495,7 @@ const photoUrls = (item: any) => {
 				:show-time-ago="true"
 			/>
 		</template>
-		<template #header.updatedAt>
-			<div class="d-flex flex-row ga-2 align-center justify-center">
-				<v-btn-toggle
-					density="compact"
-					border
-					mandatory
-					divided
-					v-model="viewDateType"
-				>
-					<v-btn
-						prepend-icon="mdi-calendar-plus"
-						size="small"
-						value="created"
-						:text="$t('create')"
-					/>
-					<v-btn
-						size="small"
-						value="updated"
-						:text="$t('edit')"
-					/>
-				</v-btn-toggle>
-				<v-btn
-					variant="text"
-					icon="mdi-sort"
-					v-if="sortDirection == 'asc'"
-					@click="sortDirection = 'desc'"
-				></v-btn>
-				<v-btn
-					variant="text"
-					icon="mdi-sort"
-					v-if="sortDirection == 'desc'"
-					@click="sortDirection = 'asc'"
-				></v-btn>
-			</div>
-		</template>
+		
 		<template #item.createdAt="{value}">
 			<UtilDateView
 				v-if="value"
@@ -468,10 +512,7 @@ const photoUrls = (item: any) => {
 			
 			/>
 		</template>
-		<template #header.stage="{column}">
-			<div class="fill-height border-e border-s d-flex align-center justify-center"><b>{{ column.title }}</b>
-			</div>
-		</template>
+		
 		<template #item.stage="{value, item}">
 			<div
 				class="d-flex justify-center border-e border-s fill-height"

@@ -1,5 +1,6 @@
 {
   "en": {
+    "designer": "designer",
     "avatar": "avatar",
     "sample": "sample",
     "design": "design",
@@ -558,6 +559,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "designer": "អ្នករចនា",
     "avatar": "តំណាង",
     "sample": "គំរូ",
     "design": "រចនា",

@@ -27,8 +27,8 @@ withDefaults(defineProps<{
 		border
 	>
 		<v-avatar
-			v-if="item.avatarUrl"
-			:image="useImageUrl(item.avatarUrl, 80,80)"
+			v-if="item?.avatarUrl"
+			:image="useImageUrl(item?.avatarUrl, 80,80)"
 			:size="size == 'small' ? 30 : 40"
 		>
 		</v-avatar>
@@ -41,7 +41,7 @@ withDefaults(defineProps<{
 			class="text-end text-caption font-weight-bold bg-transparent"
 		>
 			<div>
-				<span>{{ item.fullName }}</span>
+				<span>{{ item?.fullName }}</span>
 			</div>
 			<div
 				class="text-indigo"
