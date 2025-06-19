@@ -56,7 +56,6 @@ const iconReturn = (record: any) => {
 		border
 		divided
 		class="my-1"
-		density="compact"
 		variant="flat"
 		color="indigo"
 		mandatory

@@ -31,6 +31,7 @@ export const iconsAlias = {
     stone: 'mdi-diamond',
     material: 'mdi-pliers',
     photo: 'mdi-image-text',
+    designer: 'mdi-pencil-ruler-outline',
     exit: 'mdi-close-circle-outline',
     'labour-clean': 'mdi-faucet-variant',
     'cart': 'mdi-cart-variant',

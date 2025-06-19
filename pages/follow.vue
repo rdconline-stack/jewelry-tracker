@@ -11,12 +11,10 @@ import {
 } from "#components";
 
 const onlyMe = ref(false);
-
 const stageMap = useState<any>('StageJewelryMap');
 const statusMap = useState<any>('CurrentStatusStage', () => {
 	return {}
 });
-
 
 const customerName = ref()
 const filter = ref<any>({
