@@ -6,7 +6,9 @@
 import type {Icon} from "~/components/Util/User/SelectIcon.vue";
 
 const dialog = ref(false);
-const selectedIcon = ref<Icon[]>([])
+const selectedIcon = ref<Icon[]>([]);
+
+
 </script>
 <template>
 	
@@ -25,5 +27,4 @@ const selectedIcon = ref<Icon[]>([])
 			}"
 		/>
 	</v-dialog>
-	<PrintJeweryLabel/>
 </template>
