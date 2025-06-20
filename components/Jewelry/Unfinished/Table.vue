@@ -2,7 +2,7 @@
 	setup
 	lang="ts"
 >
-import {JewelryProgressAssembly, PrintOrder} from "#components";
+import {JewelryProgressAssembly, PrintOrder, UtilImgGridAndFull} from "#components";
 import {UseClipboard} from "@vueuse/components";
 
 const prop = withDefaults(defineProps<{
@@ -34,27 +34,27 @@ const headers: readonly any[] = [
 		title: $t('type'),
 		key: 'categoryId',
 		sortable: false,
-		width: 200,
+		width: 180,
 		
 	},
 	{
 		title: $t('customer'),
 		key: 'customerId',
 		sortable: false,
-		width: 220
+		width: 210
 	},
 	{
 		title: $t('photo'),
 		key: 'avatarUrl',
 		sortable: false,
 		align: 'center',
-		width: 130
 	},
 	{
 		title: $t('jw') + $t('info'),
 		key: 'jewelry',
 		sortable: false,
-		width: 250
+		width: 310,
+		align: 'center',
 	},
 	{
 		title: $t('complement'),
@@ -62,6 +62,13 @@ const headers: readonly any[] = [
 		sortable: false,
 		align: 'center',
 		width: 120
+	},
+	{
+		title: $t('designer'),
+		key: 'modelingStaff',
+		sortable: false,
+		align: 'end',
+		width: 160
 	},
 	{
 		title: $t('deadline'),
@@ -160,6 +167,41 @@ const getTotalByCat = (id: number): number => {
 	}
 	return total
 }
+
+const photoUrls = (item: any) => {
+	let imgs: { type: string, src: string }[] = [];
+	if (item.avatarUrl) {
+		imgs.push({
+			type: 'avatar',
+			src: item.avatarUrl
+		})
+	}
+	if (item.samplePhotos && item.samplePhotos.length > 0) {
+		item.samplePhotos.forEach((src: string) => {
+			imgs.push({
+				type: 'sample',
+				src
+			})
+		})
+	}
+	if (item.designAvatarUrl) {
+		imgs.push({
+			type: 'design',
+			src: item.designAvatarUrl
+		})
+	}
+	componentDialog.value = UtilImgGridAndFull;
+	
+	eventAndPropDialog.value = {
+		prop: {
+			images: imgs
+		},
+		event: {}
+	}
+	if (imgs.length > 0) {
+		dialog.value = true;
+	}
+}
 </script>
 
 <template>
@@ -234,138 +276,19 @@ const getTotalByCat = (id: number): number => {
 			</div>
 			<v-spacer/>
 		</template>
-		<template #item.index="{index}">
-			<b>{{ (currentPage - 1) * itemPerPage + index + 1 }}.</b>
-		</template>
 		<template #header.categoryId="{column}">
 			{{ column.title }} / <b class="text-indigo">{{ $t('model') }}</b>
 		</template>
-		<template #item.categoryId="{value}">
-			<LogicJewelryCategory
-				v-if="value"
-				:id="value"
-				#default="{title, description, parent, code}"
-			>
-				<v-chip
-					size="small"
-					class="font-weight-bold"
-				>{{ parent ? parent?.description : description }}
-				</v-chip>
-				<div class="text-indigo text-caption mt-1"><b>{{ code }}-</b>{{ description }}</div>
-			</LogicJewelryCategory>
-		</template>
-		<template #item.customerId="{value, item}">
-			<LogicCustomer
-				:id="value"
-				#default="{customerName, group}"
-			>
-				<div class="d-flex flex-column ga-2">
-					<div><b>{{ group }}</b>-<span>{{ customerName }}</span></div>
-					<div
-						v-if="item.orderNumber"
-						class="text-caption"
-					>{{ $t('orderNumber') }} :
-						<v-hover #default="{props, isHovering}">
-							<b
-								v-bind="props"
-								class="text-indigo cursor-pointer text-body-2 font-weight-bold"
-								:class="{'text-decoration-underline': isHovering}"
-							>{{ item.orderNumber }}</b>
-						</v-hover>
-					</div>
-				</div>
-			</LogicCustomer>
-		</template>
-		<template #item.avatarUrl="{value}">
-			<div class="py-1 d-flex justify-center">
-				<UtilImage
-					:width="120"
-					:height="80"
-					:src="value"
-					:dialog="true"
-				/>
-			</div>
-		</template>
-		<template #item.jewelry="{item}">
-			<div class="d-flex flex-column">
-				<span class="font-weight-bold pl-3">{{ item.jewelryCode }}</span>
-				<div class=" d-flex flex-row align-center">
-					<UtilMaterialView
-						:code="item.materialCode"
-						:level="item.netLevel"
-					/>
-					<v-menu location="end">
-						<template
-							#activator="{props}"
-						>
-							
-							<v-btn
-								v-if="item.referenceCode"
-								size="x-small"
-								icon="mdi-history"
-								v-bind="props"
-							/>
-						</template>
-						<v-card
-							class="px-2 py-1 text-caption"
-							color="primary"
-						>
-							<UseClipboard
-								v-slot="{copy, copied}"
-								:source="item.referenceCode"
-							>
-								{{ item.referenceCode }}
-								<v-btn
-									color="white"
-									variant="text"
-									:icon="copied ? 'mdi-clipboard-check':'mdi-clipboard-outline'"
-									@click="copy()"
-									size="small"
-								/>
-							</UseClipboard>
-						</v-card>
-					</v-menu>
-				</div>
-				<div class="pl-3">
-					<span>{{ $t('weight') }}</span>:
-					<v-chip
-						variant="flat"
-						size="small"
-						class="font-weight-bold"
-						:color="item.updatedWeight ? 'primary' : 'error'"
-					>{{ formatNumber(item.updatedWeight) }}
-					</v-chip>
-				</div>
-			</div>
-		</template>
-		<template #item.complements="{value}">
-			<v-badge
-				v-if="value.length>0"
-				:content="value.length"
-				color="error"
-			>
-				<v-icon
-					color="indigo"
-					icon="mdi-lock"
-					size="x-large"
-				></v-icon>
-			</v-badge>
-		</template>
-		<template #item.deadline="{value}">
-			<UtilDateView
-				v-if="value"
-				format="DD/MM/YYYY"
-				:date="value"
+		<template #header.avatarUrl="{column}">
+			<b class="mr-1">{{ column.title }}</b>
+			<v-icon
+				icon="$photo"
+				size="large"
 			/>
 		</template>
-		<template #item.updatedAt="{item}">
-			<UtilUserCreatedByProfile
-				v-if="item[viewDateType+'ByProfile']"
-				:item="item[viewDateType+'ByProfile']"
-				:date="item[viewDateType+'At']"
-				:width="210"
-				:show-time-ago="true"
-			/>
+		<template #header.stage="{column}">
+			<div class="fill-height border-e border-s d-flex align-center justify-center"><b>{{ column.title }}</b>
+			</div>
 		</template>
 		<template #header.updatedAt>
 			<div class="d-flex flex-row ga-2 align-center justify-center">
@@ -402,14 +325,180 @@ const getTotalByCat = (id: number): number => {
 				></v-btn>
 			</div>
 		</template>
-		<template #item.createdAt="{value}">
+		
+		<template #header.modelingStaff="{column}">
+			<span class="pr-1">{{ column.title }}</span>
+			<v-icon
+				size="small"
+				icon="$designer"
+			/>
+		</template>
+		
+		<template #item.index="{index}">
+			<b>{{ (currentPage - 1) * itemPerPage + index + 1 }}.</b>
+		</template>
+		<template #item.categoryId="{value}">
+			<LogicJewelryCategory
+				v-if="value"
+				:id="value"
+				#default="{title, description, parent, code}"
+			>
+				<v-chip
+					size="small"
+					class="font-weight-bold"
+				>{{ parent ? parent?.description : description }}
+				</v-chip>
+				<div class="text-indigo text-caption mt-1"><b>{{ code }}-</b>{{ description }}</div>
+			</LogicJewelryCategory>
+		</template>
+		<template #item.customerId="{value, item}">
+			<LogicCustomer
+				:id="value"
+				#default="{customerName, group}"
+			>
+				<div class="d-flex flex-column ga-2">
+					<div><b>{{ group }}</b>-<span>{{ customerName }}</span></div>
+					<div
+						v-if="item.orderNumber"
+						class="text-caption"
+					>{{ $t('orderNumber') }} :
+						<v-hover #default="{props, isHovering}">
+							<b
+								v-bind="props"
+								class="text-indigo cursor-pointer text-body-2 font-weight-bold"
+								:class="{'text-decoration-underline': isHovering}"
+							>{{ item.orderNumber }}</b>
+						</v-hover>
+					</div>
+				</div>
+			</LogicCustomer>
+		
+		</template>
+		<template #item.avatarUrl="{value, item}">
+			<div class="py-1 d-flex flex-row justify-center align-center ga-1">
+				<UtilImage
+					:width="120"
+					:height="80"
+					:src="value"
+					:dialog="true"
+				/>
+				<div class="d-flex flex-column align-center justify-space-between">
+					<v-btn
+						color="accent"
+						variant="text"
+						icon="$photo"
+						@click="photoUrls(item)"
+					/>
+				</div>
+			</div>
+		</template>
+		<template #item.jewelry="{item}">
+			<div
+				class="d-flex flex-column align-start"
+			>
+				<span class=" text-start text-primary font-weight-bold">{{ item.jewelryCode }}</span>
+				<div class="d-flex flex-row align-center">
+					<UtilMaterialView
+						:code="item.materialCode"
+						:level="item.netLevel"
+					/>
+					<v-menu location="end">
+						<template
+							#activator="{props}"
+						>
+							<v-btn
+								v-if="item.referenceCode"
+								size="x-small"
+								icon="mdi-history"
+								v-bind="props"
+							/>
+						</template>
+						<v-card
+							class="px-2 py-1 text-caption"
+							color="primary"
+						>
+							<UseClipboard
+								v-slot="{copy, copied}"
+								:source="item.referenceCode"
+							>
+								{{ item.referenceCode }}
+								<v-btn
+									color="white"
+									variant="text"
+									:icon="copied ? 'mdi-clipboard-check':'mdi-clipboard-outline'"
+									@click="copy()"
+									size="small"
+								/>
+							</UseClipboard>
+						</v-card>
+					</v-menu>
+				</div>
+				<div class="">
+					<span>{{ $t('weight') }}</span>:
+					<v-chip
+						variant="flat"
+						size="small"
+						class="font-weight-bold"
+						:color="item.updatedWeight ? 'primary' : 'error'"
+					>{{ formatNumber(item.updatedWeight) }}
+					</v-chip>
+				</div>
+			</div>
+		</template>
+		<template #item.complements="{value}">
+			<v-badge
+				v-if="value.length>0"
+				:content="value.length"
+				color="error"
+			>
+				<v-icon
+					color="indigo"
+					icon="mdi-lock"
+					size="x-large"
+				></v-icon>
+			</v-badge>
+		</template>
+		<template #item.modelingStaff="{value}">
+			
+			<div class="d-flex flex-row justify-end">
+				<StateStaff
+					v-if="value"
+					:code="value"
+					#="{staff}"
+				>
+					<v-card
+						min-width="190"
+						class="d-flex flex-row align-center justify-space-between"
+					>
+						<v-avatar
+							size="55"
+							:image="useImageUrl(staff?.avatarUrl, 100, 100)"
+						/>
+						<div class="d-flex flex-column align-end flex-fill">
+							<div class="text-body-2">{{ staff?.name }}</div>
+							<div class="text-caption font-weight-bold text-end">{{ value }}</div>
+						</div>
+					</v-card>
+				</StateStaff>
+			</div>
+		</template>
+		<template #item.deadline="{value}">
 			<UtilDateView
 				v-if="value"
-				class="text-indigo text-right"
-				format="DD/MM/YYYY hh:mm A"
+				format="DD/MM/YYYY"
 				:date="value"
 			/>
 		</template>
+		<template #item.updatedAt="{item}">
+			<UtilUserCreatedByProfile
+				v-if="item[viewDateType+'ByProfile']"
+				:item="item[viewDateType+'ByProfile']"
+				:date="item[viewDateType+'At']"
+				:width="210"
+				:show-time-ago="true"
+			/>
+		</template>
+		
 		<template #item.createdByProfile="{value}">
 			<UtilUserCreatedByProfile
 				v-if="value"
@@ -418,20 +507,23 @@ const getTotalByCat = (id: number): number => {
 			
 			/>
 		</template>
-		<template #header.stage="{column}">
-			<div class="fill-height border-e border-s d-flex align-center justify-center"><b>{{ column.title }}</b>
-			</div>
-		</template>
+		
 		<template #item.stage="{value, item}">
 			<div
 				class="d-flex justify-center border-e border-s fill-height"
 				@click="timeline(item)"
 			>
-				<JewelryStageStatus :value/>
+				<JewelryStageStatus
+					size="small"
+					:value
+				/>
 			</div>
 		</template>
 		<template #item.stageStatus="{value}">
-			<JewelryStageCurrent :value/>
+			<JewelryStageCurrent
+				size="small"
+				:value
+			/>
 		</template>
 		<template #item.detail="{item}">
 			<v-btn

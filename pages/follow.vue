@@ -7,16 +7,15 @@ import {
 	JewelryUnfinishedChart,
 	JewelryUnfinishedTable,
 	UtilCustomerPickable,
-	UtilParentCategoryJewelry
+	UtilParentCategoryJewelry,
+	UtilPickableStaff
 } from "#components";
 
 const onlyMe = ref(false);
-
 const stageMap = useState<any>('StageJewelryMap');
 const statusMap = useState<any>('CurrentStatusStage', () => {
 	return {}
 });
-
 
 const customerName = ref()
 const filter = ref<any>({
@@ -29,6 +28,7 @@ const filter = ref<any>({
 	groupId: null,
 	customerId: null,
 	search: null,
+	designer: null,
 	isManufacturing: true,
 })
 
@@ -56,17 +56,22 @@ const itemsWithParent = computed(() => {
 
 
 const statusAvailable = ref<any[]>([]);
-const summary = ref<any>()
+const summary = ref<any>();
+const designers = ref<Array<string>>([]);
 const itemsComputed = computed(() => {
 	let items: any[] = [];
 	if (status.value == 'success') {
 		items = itemsWithParent.value;
 		summary.value = data.value.summary;
 		statusAvailable.value = [...new Set(items.map((item: any) => item.stageStatus))]
+		designers.value = [...new Set(items.map((item: any) => item.modelingStaff))].filter(item => item);
 	}
 	items = items.sort((a: any, b: any) => new Date(a.updatedAt) - new Date(b.updatedAt));
 	if (filter.value.status) {
 		items = items.filter((item: any) => item.stageStatus === filter.value.status)
+	}
+	if (filter.value.designer) {
+		items = items.filter((item: any) => item.modelingStaff === filter.value.designer)
 	}
 	if (filter.value.jwCategory && filter.value.jwCategory.length > 0) {
 		items = items.filter((item: any) => filter.value.jwCategory.includes(item.categoryId));
@@ -133,6 +138,7 @@ const view = ref<'table' | 'chart' | 'group'>('table');
 
 
 const categoryLabel = ref()
+const designerLabel = ref()
 const pickCategory = () => {
 	componentPickable.value = UtilParentCategoryJewelry;
 	propAndEventPickable.value = {
@@ -150,6 +156,30 @@ const pickCategory = () => {
 		},
 	}
 	dialog.value = true;
+}
+const pickDesigner = () => {
+	componentPickable.value = UtilPickableStaff;
+	propAndEventPickable.value = {
+		prop: {
+			designers: designers.value,
+		},
+		event: {
+			close: (event: string) => {
+				if (event) {
+					filter.value.designer = event
+					designerLabel.value = event;
+					refresh()
+				}
+				dialog.value = false;
+				
+			}
+		},
+	}
+	dialog.value = true;
+}
+const clearDesigner = () => {
+	designerLabel.value = null
+	filter.value.designer = null
 }
 callOnce(() => {
 	useJewelry().stages();
@@ -187,13 +217,27 @@ const printable = computed(() => {
 			v-model="filter.isComplement"
 			@update:model-value="updateData"
 		></v-checkbox>
+		<div>
+			<v-btn
+				v-if="!designerLabel"
+				icon="$designer"
+				@click="pickDesigner"
+			/>
+			<v-chip
+				v-else
+				:text="designerLabel"
+				closable
+				@click:close="clearDesigner"
+			>
+			
+			</v-chip>
+		</div>
 		<v-responsive
 			inline
-			min-width="220"
 			class="py-3"
 		>
 			<v-text-field
-				width="250"
+				min-width="180"
 				:label="$t('type')"
 				hide-details
 				clearable
@@ -216,10 +260,10 @@ const printable = computed(() => {
 		</v-responsive>
 		<v-responsive
 			inline
-			min-width="230"
 			class="py-3"
 		>
 			<v-select
+				min-width="180"
 				:label="$t('stage')"
 				:items="(data?.summary?.stages || [])"
 				hide-details
@@ -251,12 +295,12 @@ const printable = computed(() => {
 		</v-responsive>
 		<v-responsive
 			inline
-			min-width="170"
 			class="py-3"
 		>
 			<v-select
 				:label="$t('status')"
 				:items="statusAvailable"
+				min-width="130"
 				hide-details
 				clearable
 				chips
@@ -284,10 +328,10 @@ const printable = computed(() => {
 			</v-select>
 		</v-responsive>
 		<v-responsive
-			max-width="230"
 			class="py-3"
 		>
 			<v-select
+				max-width="180"
 				:label="$t('group')"
 				:items="(data?.summary?.customerGroups || [])"
 				hide-details
@@ -303,11 +347,11 @@ const printable = computed(() => {
 			/>
 		</v-responsive>
 		<v-responsive
-			min-width="220"
 			class="py-3 cursor-pointer"
 			@click="onPickCustomer"
 		>
 			<v-text-field
+				min-width="180"
 				readonly
 				class="cursor-pointer"
 				:disabled="!customerName"
@@ -323,10 +367,10 @@ const printable = computed(() => {
 			></v-text-field>
 		</v-responsive>
 		<v-responsive
-			max-width="220"
 			class="py-3"
 		>
 			<v-text-field
+				min-width="200"
 				:label="$t('search')"
 				append-inner-icon="$search"
 				hide-details

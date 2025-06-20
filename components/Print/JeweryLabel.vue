@@ -17,17 +17,31 @@ const netLevelSymbol = computed(() => {
 		title="Print Label!"
 		icon="tag"
 	>
-		<v-sheet
+		<div
 			id="printLabel"
 		>
-			<div class="fill-height d-flex flex-column align-start justify-center pa-1">
-				<span>{{ item.code }}</span>
-				<span>{{ netLevelSymbol }}</span>
-				<span>
-					W: <b>{{ formatNum(item.updatedWeight) }}</b>
-				</span>
+			<div class="d-flex flex-row align-center">
+				<v-sheet
+					class="d-flex flex-column align-start justify-center "
+				>
+					<div class="custom-width">{{ item.code }}</div>
+					<span>{{ netLevelSymbol }}</span>
+					<div>
+						W: <b>{{ formatNum(item.updatedWeight) }}</b>
+					</div>
+				</v-sheet>
+				<v-sheet
+					class="d-flex flex-column align-start justify-center "
+				>
+					<div class="custom-width">{{ item.code }}</div>
+					<span>{{ netLevelSymbol }}</span>
+					<div>
+						W: <b>{{ formatNum(item.updatedWeight) }}</b>
+					</div>
+				</v-sheet>
+			
 			</div>
-		</v-sheet>
+		</div>
 		<template #submit>
 			<v-btn
 				text="print"
@@ -39,9 +53,16 @@ const netLevelSymbol = computed(() => {
 </template>
 
 <style scoped>
-span {
+div, span, b {
 	@media print {
 		font-size: 8px;
+	}
+}
+
+.custom-width {
+	@media print {
+		padding-top: 2px;
+		width: 92px;
 	}
 }
 

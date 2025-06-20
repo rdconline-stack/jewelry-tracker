@@ -17,6 +17,15 @@ export const useStaff = () => {
         })
         return staffs;
     };
+    const listV2 = async () => {
+        const staffList = useState<any[]>('staffV2', () => {
+            return []
+        });
+        const data = await useAuthFetch<any[]>('/api/staff/v2.list',);
+        // @ts-ignore
+        staffList.value = (data ?? []);
+        return staffList.value;
+    };
     const map = async () => {
         const map = useState<any>('staffMap', () => {
             return null
@@ -53,6 +62,7 @@ export const useStaff = () => {
     };
     return ({
         list,
+        listV2,
         map,
         positionList,
         positionMap
