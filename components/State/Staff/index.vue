@@ -6,7 +6,8 @@ const prop = defineProps<{
 	code: string
 }>()
 
-const staffs = useState<any[]>('staffs', () => {
+
+const staffs = useState<any[]>('staffV2', () => {
 	return []
 });
 const staffByCode = computed(() => {
@@ -18,6 +19,7 @@ const staffByCode = computed(() => {
 </script>
 
 <template>
+	
 	<slot
 		:staffs="staffs"
 		:staff="staffByCode"

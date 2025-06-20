@@ -13,6 +13,7 @@ await callOnce(async () => {
 	await useEntryCategory().list(true);
 	await useJewelry().categories();
 	await useStaff().list(true);
+	await useStaff().listV2()
 	await useMaterial().list(true);
 })
 

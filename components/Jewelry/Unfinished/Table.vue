@@ -34,27 +34,27 @@ const headers: readonly any[] = [
 		title: $t('type'),
 		key: 'categoryId',
 		sortable: false,
-		width: 200,
+		width: 180,
 		
 	},
 	{
 		title: $t('customer'),
 		key: 'customerId',
 		sortable: false,
-		width: 220
+		width: 210
 	},
 	{
 		title: $t('photo'),
 		key: 'avatarUrl',
 		sortable: false,
 		align: 'center',
-		width: 130
 	},
 	{
 		title: $t('jw') + $t('info'),
 		key: 'jewelry',
 		sortable: false,
-		width: 250
+		width: 310,
+		align: 'center',
 	},
 	{
 		title: $t('complement'),
@@ -280,7 +280,11 @@ const photoUrls = (item: any) => {
 			{{ column.title }} / <b class="text-indigo">{{ $t('model') }}</b>
 		</template>
 		<template #header.avatarUrl="{column}">
-			<span>{{ column.title }}</span><b> / អ្នករចនា</b>
+			<b class="mr-1">{{ column.title }}</b>
+			<v-icon
+				icon="$photo"
+				size="large"
+			/>
 		</template>
 		<template #header.stage="{column}">
 			<div class="fill-height border-e border-s d-flex align-center justify-center"><b>{{ column.title }}</b>
@@ -390,10 +394,10 @@ const photoUrls = (item: any) => {
 		</template>
 		<template #item.jewelry="{item}">
 			<div
-				class="d-flex flex-column"
+				class="d-flex flex-column align-start"
 			>
-				<span class="font-weight-bold pl-3">{{ item.jewelryCode }}</span>
-				<div class=" d-flex flex-row align-center">
+				<span class=" text-start text-primary font-weight-bold">{{ item.jewelryCode }}</span>
+				<div class="d-flex flex-row align-center">
 					<UtilMaterialView
 						:code="item.materialCode"
 						:level="item.netLevel"
@@ -402,7 +406,6 @@ const photoUrls = (item: any) => {
 						<template
 							#activator="{props}"
 						>
-							
 							<v-btn
 								v-if="item.referenceCode"
 								size="x-small"
@@ -430,7 +433,7 @@ const photoUrls = (item: any) => {
 						</v-card>
 					</v-menu>
 				</div>
-				<div class="pl-3">
+				<div class="">
 					<span>{{ $t('weight') }}</span>:
 					<v-chip
 						variant="flat"
@@ -464,7 +467,7 @@ const photoUrls = (item: any) => {
 					#="{staff}"
 				>
 					<v-card
-						min-width="150"
+						min-width="190"
 						class="d-flex flex-row align-center justify-space-between"
 					>
 						<v-avatar
@@ -472,7 +475,7 @@ const photoUrls = (item: any) => {
 							:image="useImageUrl(staff?.avatarUrl, 100, 100)"
 						/>
 						<div class="d-flex flex-column align-end flex-fill">
-							<div class="text-body-2">{{ staff?.fullName || staff?.latinName }}</div>
+							<div class="text-body-2">{{ staff?.name }}</div>
 							<div class="text-caption font-weight-bold text-end">{{ value }}</div>
 						</div>
 					</v-card>
@@ -496,14 +499,6 @@ const photoUrls = (item: any) => {
 			/>
 		</template>
 		
-		<template #item.createdAt="{value}">
-			<UtilDateView
-				v-if="value"
-				class="text-indigo text-right"
-				format="DD/MM/YYYY hh:mm A"
-				:date="value"
-			/>
-		</template>
 		<template #item.createdByProfile="{value}">
 			<UtilUserCreatedByProfile
 				v-if="value"
@@ -518,11 +513,17 @@ const photoUrls = (item: any) => {
 				class="d-flex justify-center border-e border-s fill-height"
 				@click="timeline(item)"
 			>
-				<JewelryStageStatus :value/>
+				<JewelryStageStatus
+					size="small"
+					:value
+				/>
 			</div>
 		</template>
 		<template #item.stageStatus="{value}">
-			<JewelryStageCurrent :value/>
+			<JewelryStageCurrent
+				size="small"
+				:value
+			/>
 		</template>
 		<template #item.detail="{item}">
 			<v-btn
