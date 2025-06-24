@@ -40,80 +40,87 @@ const events = computed(() => {
 
 <template>
 	
-	<v-calendar
-		:events
-		hide-day-header
-		hide-week-number
+	<div>
+		<UtilPickableMonth @selected:month="selectDate"/>
+	</div>
+	<v-sheet
+		:height="$vuetify.display.height - 150"
+		class="overflow-y-auto"
 	>
-		<template #header>
-			<UtilPickableMonth @selected:month="selectDate"/>
-		</template>
-		<template #event="{event, day}">
-			<v-hover #="{isHovering, props}">
-				<v-card
-					@click="emit('selected', day?.isoDate)"
-					class="pa-1 d-flex flex-column align-center text-body-2 ga-1"
-					:color="isHovering? 'primary': ''"
-					v-bind="props"
-				>
-					<v-card-item v-if="event.warning">
-						<template v-slot:subtitle>
-							<v-icon
-								color="error"
-								icon="mdi-alert"
-								size="18"
-							></v-icon>
-							{{ $t('overDate') }}
-						</template>
-					</v-card-item>
-					<v-card-item v-else>
-						<template v-slot:subtitle>
-							<v-icon
-								color="error"
-								size="18"
-							></v-icon>
-						</template>
-					</v-card-item>
-					
-					<v-card-text class="py-0">
-						<v-row
-							align="center"
-							dense
-						>
-							<v-col
-								class="text-h5"
-							>
-								{{ event.qty }}
-							</v-col>
-							
-							<v-col
-								class="text-right"
-							>
-							</v-col>
-						</v-row>
-					</v-card-text>
-					
-					<div class="d-flex py-1 justify-space-between">
-						<v-list-item
-							density="compact"
-							prepend-icon="mdi-weather-windy"
-						>
-							<v-list-item-subtitle>123 km/h</v-list-item-subtitle>
-						</v-list-item>
+		<v-calendar
+			:events
+			hide-header
+			hide-day-header
+			hide-week-number
+		>
+			<template #event="{event, day}">
+				<v-hover #="{isHovering, props}">
+					<v-card
+						@click="emit('selected', day?.isoDate)"
+						class="pa-1 d-flex flex-column align-center text-body-2 ga-1"
+						:color="isHovering? 'primary': ''"
+						v-bind="props"
+					>
+						<v-card-item v-if="event.warning">
+							<template v-slot:subtitle>
+								<v-icon
+									color="error"
+									icon="mdi-alert"
+									size="18"
+								></v-icon>
+								{{ $t('overDate') }}
+							</template>
+						</v-card-item>
+						<v-card-item v-else>
+							<template v-slot:subtitle>
+								<v-icon
+									color="error"
+									size="18"
+								></v-icon>
+							</template>
+						</v-card-item>
 						
-						<v-list-item
-							density="compact"
-							prepend-icon="mdi-weather-pouring"
-						>
-							<v-list-item-subtitle>48%</v-list-item-subtitle>
-						</v-list-item>
-					</div>
-				
-				
-				</v-card>
-			</v-hover>
-		</template>
-	</v-calendar>
+						<v-card-text class="py-0">
+							<v-row
+								align="center"
+								dense
+							>
+								<v-col
+									class="text-h5"
+								>
+									{{ event.qty }}
+								</v-col>
+								
+								<v-col
+									class="text-right"
+								>
+								</v-col>
+							</v-row>
+						</v-card-text>
+						
+						<div class="d-flex py-1 justify-space-between">
+							<v-list-item
+								density="compact"
+								prepend-icon="mdi-weather-windy"
+							>
+								<v-list-item-subtitle>123 km/h</v-list-item-subtitle>
+							</v-list-item>
+							
+							<v-list-item
+								density="compact"
+								prepend-icon="mdi-weather-pouring"
+							>
+								<v-list-item-subtitle>48%</v-list-item-subtitle>
+							</v-list-item>
+						</div>
+					
+					
+					</v-card>
+				</v-hover>
+			</template>
+		</v-calendar>
+	</v-sheet
+		:height="$vuetify.display.height>
 </template>
 
 <style scoped>

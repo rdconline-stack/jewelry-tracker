@@ -83,7 +83,7 @@ export const useEntry = () => {
     }
 
 
-    const list = async (filter: any): Promise<PaginatedData<any>> => {
+    const list = async (filter: any): Promise<PaginatedData<any>, any> => {
         if (filter.jewellerIds && filter.jewellerIds.length) {
             filter.jewellerIds = filter.jewellerIds.join(',');
         }

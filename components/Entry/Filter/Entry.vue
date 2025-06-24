@@ -90,6 +90,7 @@ onMounted(() => {
 		>
 			<EntryUtilStatus
 				v-model:status="filter.status"
+				@update:status="onSearch"
 			/>
 		</v-sheet>
 		<v-sheet width="180">

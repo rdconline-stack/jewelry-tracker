@@ -4,7 +4,6 @@
 >
 
 import type {Action} from "~/types/action";
-import type {Header} from "~/types/type";
 import {UseClipboard} from '@vueuse/components'
 import {reasons} from "~/types/reason";
 import {EntryNote, EntryReturn, UtilAskToDelete, UtilFreezeItem} from "#components";
@@ -30,7 +29,7 @@ const statusMap = useState<any>('detailStatusMap');
 
 const dateValue = ref<'duration' | 'updated'>('updated');
 
-const headers = ref<Header[]>([
+const headers: readonly any[] = [
 	{
 		title: $t('index'),
 		align: 'start',
@@ -55,7 +54,6 @@ const headers = ref<Header[]>([
 		align: 'start',
 		key: 'complements',
 		sortable: false,
-		width: 'auto'
 	},
 	{
 		title: $t('jeweller'),
@@ -111,7 +109,7 @@ const headers = ref<Header[]>([
 		sortable: false,
 		width: 20
 	},
-]);
+]
 
 
 const fetchServerItems = async () => {
@@ -301,7 +299,7 @@ const routeToEntry = (number: string) => {
 		name: 'entry-list',
 		query: {
 			entryNumber: number,
-			status: null
+			
 		}
 		
 	})

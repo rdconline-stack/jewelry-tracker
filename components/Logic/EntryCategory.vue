@@ -17,7 +17,13 @@ const categoriesComputed = computed(() => {
 	}
 	return entryCategories.value?.filter(c => c.isAudit === false && c.stage !== 'SETTING')
 })
-const entryCategoryMap = useState<any>('entryCategoryMap');
+const entryCategoryMap = useState<any>('entryCategoryMap', () => {
+	return {}
+});
+
+const entryObj = computed(() => {
+	return entryCategories.value.find((item: any) => item.id === prop.id) || {}
+})
 const titleComputed = computed(() => {
 	if (entryCategoryMap.value && prop.id) {
 		return entryCategoryMap.value[prop.id]?.title;
@@ -65,6 +71,7 @@ const strictReturnWeight = computed(() => {
 	<slot
 		:categories="categoriesComputed"
 		:entryMap="entryCategoryMap"
+		:entry="entryObj"
 		:title="titleComputed"
 		:icon="iconComputed"
 		:color="colorComputed"

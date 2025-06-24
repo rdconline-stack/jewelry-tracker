@@ -3,51 +3,47 @@
 	lang="ts"
 >
 
-const categoryIdFilter = ref(null)
 const menus = [
 	{
 		title: $t('entry'),
 		icon: 'mdi-note-multiple-outline',
 		color: 'success',
+		value: 'TABLE',
 		path: '/entry/list'
 	},
 	{
 		title: $t('entryDetail'),
 		icon: 'mdi-inbox-full',
 		color: 'amber-darken-4',
+		value: 'DETAIL',
 		path: '/entry/detail'
 	}
 ];
+
+const viewState = ref<'TABLE' | 'DETAIL'>('TABLE');
 
 const {data: categories, status} = await useLazyAsyncData('entry-category', () => useEntryCategory().list(true, {
 	entry_count: 'in_progress',
 }));
 const categoryIndex = ref(0)
-const filterCategory = (index: any) => {
-	if (index > 0) {
-		categoryIdFilter.value = (categories.value || [])[index - 1].id;
+const entryCatId = computed(() => {
+	if (categoryIndex.value > 0) {
+		return (categories.value || [])[categoryIndex.value - 1].id;
 	} else {
-		categoryIdFilter.value = null;
+		return null;
 	}
-	useRouter().push({
-		query: {
-			categoryId: categoryIdFilter.value
-		}
-	})
-	
-}
-onMounted(() => {
-	useStaff().positionList();
-	useMaterial().list();
-	useStone().listShape();
-	useStone().list();
-	useStone().listSizeChart();
 })
+// onMounted(() => {
+// 	useStaff().positionList();
+// 	useMaterial().list();
+// 	useStone().listShape();
+// 	useStone().list();
+// 	useStone().listSizeChart();
+// })
 </script>
 
 <template>
 	<v-card
-		elevation="0"
 		class="d-flex justify-space-between align-center pr-2 bg-indigo-lighten-5"
 	>
 		<v-sheet
@@ -57,13 +53,14 @@ onMounted(() => {
 			<v-btn-toggle
 				border
 				mandatory
+				v-model="viewState"
 			>
 				<v-btn
 					v-for="m in menus"
 					:append-icon="m.icon"
-					:to="m.path"
 					:text="m.title"
 					:color="m.color"
+					:value="m.value"
 				/>
 			</v-btn-toggle>
 		</v-sheet>
@@ -79,8 +76,9 @@ onMounted(() => {
 				<v-slide-group
 					show-arrows
 					mandatory
+					center-active
 					v-model="categoryIndex"
-					@update:model-value="filterCategory"
+				
 				>
 					<v-slide-group-item
 						v-slot="{ isSelected, toggle }"
@@ -89,8 +87,8 @@ onMounted(() => {
 							class="ma-2 font-weight-bold"
 							rounded
 							:value="null"
-							@click="toggle"
 							:color="isSelected ? 'primary' : ''"
+							@click="toggle"
 						>
 							{{ $t('all') }}
 						</v-btn>
@@ -104,9 +102,9 @@ onMounted(() => {
 							class="my-2"
 							rounded
 							:color="isSelected ? 'primary': ''"
-							variant="elevated"
 							:value="ec.id"
-							@click="toggle(ec)"
+							variant="elevated"
+							@click="toggle"
 						>
 							<v-icon
 								:color="ec.color"
@@ -118,13 +116,13 @@ onMounted(() => {
 								inline
 								:model-value="!!(ec.entryCount)"
 								:content="ec.entryCount"
-							><span>{{ ec.title }}</span></v-badge>
+							>
+								<span>{{ ec.title }}</span>
+							</v-badge>
 						</v-btn>
 					</v-slide-group-item>
 				</v-slide-group>
 			</div>
-			<!--			<LogicEntryCategory v-slot="{categories}">-->
-			<!--			</LogicEntryCategory>-->
 		</v-sheet>
 		<!--</editor-fold>-->
 		<v-menu>
@@ -180,8 +178,22 @@ onMounted(() => {
 		</v-menu>
 	</v-card>
 	<v-divider class="border-dashed"/>
-	<NuxtPage keepalive/>
-
+	<div>
+		<template
+			v-if="viewState== 'TABLE'"
+		>
+			<EntryTable
+				v-model:ec-id="entryCatId"
+			/>
+		</template>
+		<template
+			v-if="viewState == 'DETAIL'"
+		>
+			<EntryDetail
+				v-model:ec-id="entryCatId"
+			/>
+		</template>
+	</div>
 </template>
 
 <style scoped>

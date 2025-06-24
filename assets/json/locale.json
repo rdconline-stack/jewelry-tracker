@@ -1,5 +1,6 @@
 {
   "en": {
+    "isRecyclable": "is recyclable",
     "overDate": "over date",
     "pickDate": "pick date",
     "closeEntryJewellerByDay": "close entry jeweller by day",
@@ -558,6 +559,10 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "isRecyclable": "ច្នៃត្រលប់",
+    "overDate": "លើសថ្ងៃ",
+    "pickDate": "រើសថ្ងៃ",
+    "closeEntryJewellerByDay": "បិទបញ្ជីតាមថ្ងៃ",
     "addOnMaterialJeweller": "លស់ ស្តុកបន្ថែមសម្រាប់ជាង",
     "model": "ម៉ូត",
     "mainCategory": "ប្រភេទដើម",

@@ -16,6 +16,18 @@ export interface Action {
     onChange(item: any): void
 }
 
+export interface ActionEntry<T> {
+    title: string;
+    icon: string;
+    color?: 'success' | 'indigo' | 'error' | 'warning',
+
+    disable(item?: T, category?: any): boolean;
+
+    enable(item?: T, category?: any): boolean;
+
+    onChange(item: T): void
+}
+
 export interface GroupAction<T> {
     title: string;
     icon: string;
