@@ -33,13 +33,24 @@ const entryCatId = computed(() => {
 		return null;
 	}
 })
-// onMounted(() => {
-// 	useStaff().positionList();
-// 	useMaterial().list();
-// 	useStone().listShape();
-// 	useStone().list();
-// 	useStone().listSizeChart();
-// })
+
+const entryNumber = ref()
+const eventEntry = (event: any) => {
+	entryNumber.value = event;
+	if (entryNumber.value) {
+		viewState.value = 'DETAIL'
+	}
+}
+const eventDetail = (event: any) => {
+	entryNumber.value = event;
+	if (entryNumber.value) {
+		viewState.value = 'TABLE'
+	}
+}
+
+callOnce(async () => {
+	await useStaff().list()
+})
 </script>
 
 <template>
@@ -54,6 +65,7 @@ const entryCatId = computed(() => {
 				border
 				mandatory
 				v-model="viewState"
+				@update:model-value="entryNumber=null"
 			>
 				<v-btn
 					v-for="m in menus"
@@ -184,6 +196,8 @@ const entryCatId = computed(() => {
 		>
 			<EntryTable
 				v-model:ec-id="entryCatId"
+				v-model:entry-number="entryNumber"
+				@switch="eventEntry"
 			/>
 		</template>
 		<template
@@ -191,6 +205,8 @@ const entryCatId = computed(() => {
 		>
 			<EntryDetail
 				v-model:ec-id="entryCatId"
+				v-model:entry-number="entryNumber"
+				@switch="eventDetail"
 			/>
 		</template>
 	</div>

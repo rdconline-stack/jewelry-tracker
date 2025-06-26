@@ -1,5 +1,7 @@
 {
   "en": {
+    "canMergeOnlyKindRecycleEntry": "can merge only kind recycle entry",
+    "mergeJWToEntry": "merge jewelry to entry jeweller",
     "isRecyclable": "is recyclable",
     "overDate": "over date",
     "pickDate": "pick date",
@@ -559,6 +561,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "canMergeOnlyKindRecycleEntry": "អាចផ្គុំបានតែប្រភេទបញ្ជីកម្ទេច",
+    "mergeJWToEntry": "ផ្គុំគ្រឿងខ្វះចូលបញ្ជីជាង",
     "isRecyclable": "ច្នៃត្រលប់",
     "overDate": "លើសថ្ងៃ",
     "pickDate": "រើសថ្ងៃ",

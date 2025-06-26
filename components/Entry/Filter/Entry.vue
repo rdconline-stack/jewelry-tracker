@@ -54,19 +54,6 @@ const onSearch = (event: string | 'keyEnter' | 'button' | 'debounce' = 'debounce
 const throttleSearch = useDebounceFn(onSearch, 1500);
 
 
-watch(
-	() => queryComputed.value,
-	() => {
-		filter.value = {
-			...filter.value,
-			...queryComputed.value,
-		};
-		setTimeout(() => {
-			emit('search', filter.value);
-		}, 200)
-	}
-)
-
 onMounted(() => {
 	filter.value = {
 		...filter.value,

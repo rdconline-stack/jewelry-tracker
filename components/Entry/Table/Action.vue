@@ -41,7 +41,7 @@ const props = withDefaults(defineProps<{
 					<slot name="top"></slot>
 					<template v-for="action in actions">
 						<v-list-item
-							:class="['text-body-2 font-weight-bold', action.color ? `text-${action.color}` : '']"
+							:class="['text-body-2 font-weight-bold border-b' , action.color ? `text-${action.color}` : '']"
 							:disabled="action.disable(item, entry)"
 							v-show="action.enable(item, entry)"
 							@click="action.onChange(item)"
@@ -53,7 +53,6 @@ const props = withDefaults(defineProps<{
 								<v-icon :icon="action.icon"/>
 							</template>
 						</v-list-item>
-						<v-divider></v-divider>
 					</template>
 					<slot name="bottom"></slot>
 				</v-list>

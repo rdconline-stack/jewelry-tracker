@@ -5,11 +5,27 @@
 
 import type {ActionEntry} from "~/types/action";
 import type {Pagination} from "~/types/pagination";
-import {EntryAccessory, EntryFilterDeep, EntryFormUpsertJeweller, PrintEntry, UtilTransactionNote} from "#components";
+import {
+	EntryAccessory,
+	EntryCloseForm,
+	EntryDeleted,
+	EntryFilterDeep,
+	EntryFormUpsertJeweller,
+	EntrySpare,
+	PrintEntry,
+	UtilAskToDelete,
+	UtilTransactionNote
+} from "#components";
 
 const entryCategoryId = defineModel('ec-id', {
 	default: null
 })
+const entryNumber = defineModel('entry-number', {
+	default: null
+})
+const emit = defineEmits<{
+	(e: 'switch', filter: any): void
+}>()
 
 const filter = ref<any>({
 	status: 'in_progress',
@@ -19,10 +35,10 @@ const filter = ref<any>({
 	dateFilter: null,
 	startDate: null,
 	endDate: null,
-	search: null,
+	entryNumber: entryNumber.value,
 	sortBy: null,
 	orderBy: 'created_at',
-	dir: 'asc'
+	orderDir: 'asc'
 });
 const loading = ref(false);
 const overloading = ref(false);
@@ -222,8 +238,8 @@ const actions: ActionEntry<any>[] = [
 		enable(item: any) {
 			return !(item.isClosed || item.status == 'deleted')
 		},
-		disable(): boolean {
-			return false
+		disable(item: any): boolean {
+			return item.isStatement
 		},
 		onChange(item: any) {
 			dynamicPropsAndEvents.value = {
@@ -234,91 +250,92 @@ const actions: ActionEntry<any>[] = [
 			dialog.value = true;
 		}
 	},
-	// {
-	// 	title: $t('spareEntry'),
-	// 	icon: 'mdi-text-box-minus-outline',
-	// 	enable(item: any, category?: any) {
-	// 		return !item.isClosed
-	// 	},
-	// 	disable(item: any, category?: any): boolean {
-	// 		return false
-	// 	},
-	// 	onChange(item: any) {
-	// 		dynamicPropsAndEvents.value = {
-	// 			props: {item},
-	// 			events: {close: closeDialog}
-	// 		}
-	// 		dialogComponent.value = EntrySpare;
-	// 		dialog.value = true;
-	// 	}
-	// },
-	// {
-	// 	title: $t('closeEntry'),
-	// 	icon: 'mdi-tooltip-check-outline',
-	// 	enable(item: any, category?: any) {
-	// 		return true
-	// 	},
-	// 	disable(item: any, category?: any): boolean {
-	// 		return false
-	// 	},
-	// 	onChange(item: any) {
-	// 		dynamicPropsAndEvents.value = {
-	// 			props: {item},
-	// 			events: {close: closeDialog}
-	// 		}
-	// 		dialogComponent.value = EntryCloseForm;
-	// 		dialog.value = true;
-	// 	}
-	// },
-	// {
-	// 	title: $t('reviewClosedEntry'),
-	// 	icon: 'mdi-tooltip-check-outline',
-	// 	enable(item: any, category?: any) {
-	// 		return true
-	// 	},
-	// 	disable(item: any, category?: any): boolean {
-	// 		return false
-	// 	},
-	// 	onChange(item: any) {
-	// 		selectedItem.value = item
-	// 		dynamicPropsAndEvents.value = {
-	// 			props: {text: `${$t('areYouSure')} ${$t('return')} ? ${item.entryNumber}`},
-	// 			events: {disprove: closeDialog, confirm: cancelClosedEntry}
-	// 		}
-	// 		dialogComponent.value = UtilAskToDelete;
-	// 		dialog.value = true;
-	// 	}
-	// },
-	// {
-	// 	title: $t('delete'),
-	// 	icon: 'mdi-delete-circle-outline',
-	// 	color: 'error',
-	// 	enable(item: any, category?: any) {
-	// 		return true
-	// 	},
-	// 	disable(item: any, category?: any): boolean {
-	// 		return false
-	// 	},
-	// 	onChange(item: any) {
-	// 		dialogComponent.value = EntryDeleted;
-	// 		dynamicPropsAndEvents.value = {
-	// 			props: {
-	// 				icon: 'mdi-delete-circle-outline',
-	// 				item: item,
-	// 			},
-	// 			events: {
-	// 				close: (isDeleted: boolean) => {
-	// 					if (isDeleted) {
-	// 						fetchServerItems()
-	// 					}
-	// 					dialog.value = false
-	//
-	// 				}
-	// 			}
-	// 		}
-	// 		dialog.value = true;
-	// 	}
-	// }
+	{
+		title: $t('spareEntry'),
+		icon: 'mdi-text-box-minus-outline',
+		enable(item: any) {
+			return !(item.isClosed || item.isStatement || item.status == 'deleted')
+		},
+		disable(item: any, category: any): boolean {
+			return !(item.isStatement || category.isRecyclable)
+		},
+		onChange(item: any) {
+			dynamicPropsAndEvents.value = {
+				props: {item},
+				events: {close: closeDialog}
+			}
+			dialogComponent.value = EntrySpare;
+			dialog.value = true;
+		}
+	},
+	{
+		title: $t('closeEntry'),
+		icon: 'mdi-tooltip-check-outline',
+		color: 'success',
+		enable(item: any) {
+			return item.isClosable && item.status != 'closed'
+		},
+		disable(item: any, category?: any): boolean {
+			return category.isRecyclable
+		},
+		onChange(item: any) {
+			dynamicPropsAndEvents.value = {
+				props: {item},
+				events: {close: closeDialog}
+			}
+			dialogComponent.value = EntryCloseForm;
+			dialog.value = true;
+		}
+	},
+	{
+		title: $t('reviewClosedEntry'),
+		icon: 'mdi-tooltip-check-outline',
+		enable(item: any) {
+			return item.isClosed && item.status == 'closed'
+		},
+		disable(item: any): boolean {
+			return item.isStatement
+		},
+		onChange(item: any) {
+			selectedItem.value = item
+			dynamicPropsAndEvents.value = {
+				props: {text: `${$t('areYouSure')} ${$t('return')} ? ${item.entryNumber}`},
+				events: {disprove: closeDialog, confirm: cancelClosedEntry}
+			}
+			dialogComponent.value = UtilAskToDelete;
+			dialog.value = true;
+		}
+	},
+	{
+		title: $t('delete'),
+		icon: 'mdi-delete-circle-outline',
+		color: 'error',
+		enable(item: any) {
+			return item.status == 'in_progress'
+		},
+		disable(item: any): boolean {
+			return item.totalProgress > 0
+		},
+		onChange(item: any) {
+			dialogComponent.value = EntryDeleted;
+			dynamicPropsAndEvents.value = {
+				props: {
+					icon: 'mdi-delete-circle-outline',
+					item: item,
+				},
+				events: {
+					close: (isDeleted: boolean) => {
+						if (isDeleted) {
+							fetchServerItems()
+						}
+						dialog.value = false
+						
+					}
+				}
+			}
+			dialog.value = true;
+		}
+	}
 ];
 
 const dateState = ref<'created' | 'closable' | 'closed'>('created');
@@ -330,9 +347,6 @@ const closeDialog = (event: any) => {
 		fetchServerItems();
 	}
 }
-// const percent = (finished: number, total: number) => {
-// 	return (finished / total) * 100;
-// }
 const fetchServerItems = async () => {
 	loading.value = true;
 	const {records, pagination, summary, counts} = await useEntry().list({
@@ -370,20 +384,13 @@ const cancelClosedEntry = async () => {
 		await fetchServerItems();
 	}
 }
-const onFilter = (event: any) => {
-	filter.value = {...filter.value, ...event};
+const onFilter = () => {
 	currentPage.value = 1
 	fetchServerItems();
 }
 
 const routeByEntryId = (entryNumber: string) => {
-	// useRouter().push({
-	// 	path: '/entry/detail',
-	// 	query: {
-	// 		entryNumber: entryNumber,
-	// 		onlyMe: 'false'
-	// 	}
-	// })
+	emit('switch', entryNumber);
 }
 const deepFilter = () => {
 	dialogComponent.value = EntryFilterDeep;
@@ -410,7 +417,7 @@ const categoryMap = useState<any>('entryCategoryMap');
 const onReset = () => {
 	filter.value = {
 		categoryId: null,
-		onlyMe: filter.value.onlyMe,
+		onlyMe: false,
 		dateFilter: null,
 		status: null,
 		isClosed: false,
@@ -429,7 +436,7 @@ onMounted(() => {
 	useStone().listStock();
 })
 watch(() => entryCategoryId.value, () => {
-	fetchServerItems();
+	onFilter();
 })
 await callOnce(async () => {
 	await useMaterial().listCategory();
@@ -447,6 +454,7 @@ await callOnce(async () => {
 		:loading
 		:height="$vuetify.display.height-245"
 	>
+		
 		<template #top>
 			<div class="d-flex flex-row align-center justify-space-between pr-2">
 				<EntryFilterEntry

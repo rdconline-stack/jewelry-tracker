@@ -48,22 +48,22 @@ export const useEntry = () => {
 
         const statuses: any[] = [
             {
-                title: 'កំពុងដំណើរការ',
+                title: 'នៅជាង',
                 value: 'in_progress',
                 icon: 'mdi-account-hard-hat',
                 color: ''
             },
 
             {
-                title: 'រួចរាល់',
+                title: 'ទទួលរួច',
                 value: 'finished',
-                icon: 'mdi-checkbox-outline',
+                icon: 'mdi-check-circle-outline',
                 color: 'green'
             },
             {
                 title: 'បង្កក់',
                 value: 'frozen',
-                icon: 'mdi-pause-box',
+                icon: 'mdi-snowflake',
                 color: 'grey'
             },
             {
@@ -83,7 +83,7 @@ export const useEntry = () => {
     }
 
 
-    const list = async (filter: any): Promise<PaginatedData<any>, any> => {
+    const list = async (filter: any): Promise<PaginatedData<any>> => {
         if (filter.jewellerIds && filter.jewellerIds.length) {
             filter.jewellerIds = filter.jewellerIds.join(',');
         }
@@ -150,13 +150,7 @@ export const useEntry = () => {
     const upsertDetail = async (body: any) => {
         return await useAuthFetch<any>('/api/entry/detail/upsert', {body, method: 'put'});
     };
-    const upsertComplement = async (body: {
-        entryId: number,
-        jewelryId: number,
-        childJewelryCode: string,
-        description: string | null,
-        photoUrls: string | null
-    }) => {
+    const upsertComplement = async (body: any) => {
         return await useAuthFetch<any>('/api/entry/detail/upsert_complement', {body, method: 'put'});
     };
     const add = async (body: any) => {

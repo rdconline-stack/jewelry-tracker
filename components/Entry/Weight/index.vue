@@ -172,7 +172,8 @@ const categoryMap = useState<any>('entryCategoryMap');
 					class="flex-fill text-caption d-flex align-center ga-2 text-right justify-end "
 					v-if="item.status === 'closable' || item.status === 'closed'"
 				>
-					<span>{{ item.weightLoss > 0 ? 'បាត់' : 'លើស' }}៖</span>
+					<span v-if="item.weightLoss > 0">បាត់ ៖</span>
+					<span v-if="item.weightLoss < 0">លើស ៖</span>
 					<v-card
 						rounded
 						width="50"
