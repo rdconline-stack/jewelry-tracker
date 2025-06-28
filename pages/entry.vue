@@ -3,6 +3,8 @@
 	lang="ts"
 >
 
+const route = useRoute();
+const {replace} = useRouter()
 const menus = [
 	{
 		title: $t('entry'),
@@ -13,14 +15,18 @@ const menus = [
 	},
 	{
 		title: $t('entryDetail'),
-		icon: 'mdi-inbox-full',
+		icon: 'mdi-progress-wrench',
 		color: 'amber-darken-4',
 		value: 'DETAIL',
 		path: '/entry/detail'
 	}
 ];
-
 const viewState = ref<'TABLE' | 'DETAIL'>('TABLE');
+const resetQuery = () => {
+	replace({
+		query: {}
+	})
+}
 
 const {data: categories, status} = await useLazyAsyncData('entry-category', () => useEntryCategory().list(true, {
 	entry_count: 'in_progress',
@@ -34,22 +40,109 @@ const entryCatId = computed(() => {
 	}
 })
 
-const entryNumber = ref()
-const eventEntry = (event: any) => {
-	entryNumber.value = event;
-	if (entryNumber.value) {
-		viewState.value = 'DETAIL'
-	}
+provide('entry-category-id', entryCatId)
+const eventEntry = (event: string) => {
+	resetQuery()
+	filterDetail.value.status = null
+	filterDetail.value.entryNumber = event
+	viewState.value = 'DETAIL'
 }
-const eventDetail = (event: any) => {
-	entryNumber.value = event;
-	if (entryNumber.value) {
-		viewState.value = 'TABLE'
-	}
+const eventDetail = (event: string) => {
+	resetQuery()
+	filterEntry.value.status = null
+	filterEntry.value.entryNumber = event
+	viewState.value = 'TABLE'
 }
 
+const dateTypes = ref<any[]>([
+	{
+		title: 'បង្កើត',
+		value: 'created_at'
+	},
+	{
+		title: 'អាចបិទបាន',
+		value: 'closable_at'
+	},
+	{
+		title: 'បិទរួច',
+		value: 'closed_at'
+	},
+]);
+const filterEntry = ref<any>({
+	status: 'in_progress',
+	onlyMe: false,
+	searchBy: 'multi',
+	dateFilter: null,
+	startDate: null,
+	endDate: null,
+	entryNumber: null,
+	orderBy: 'created_at',
+	orderDir: 'desc'
+})
+
+
+const isExpand = ref(false);
+const filterDetail = ref<any>({
+	onlyMe: false,
+	entryNumber: null,
+	status: null,
+	isClosed: false,
+	jewellerIds: null,
+	materialCode: null,
+	netLevel: null,
+	weight: null,
+	dateFilter: null,
+	startDate: null,
+	endDate: null,
+	orderNumber: null,
+	search: null,
+	orderBy: 'updated_at',
+	orderDir: 'desc'
+});
+
+const reset = () => {
+	resetQuery()
+	filterEntry.value = {
+		status: 'in_progress',
+		onlyMe: false,
+		searchBy: 'multi',
+		dateFilter: null,
+		startDate: null,
+		endDate: null,
+		entryNumber: null,
+		orderBy: 'created_at',
+		orderDir: 'desc'
+	}
+	filterDetail.value = {
+		onlyMe: false,
+		entryNumber: null,
+		status: null,
+		isClosed: false,
+		jewellerIds: null,
+		materialCode: null,
+		netLevel: null,
+		weight: null,
+		dateFilter: null,
+		startDate: null,
+		endDate: null,
+		orderNumber: null,
+		search: null,
+		orderBy: 'updated_at',
+		orderDir: 'desc'
+	}
+	
+}
 callOnce(async () => {
+	await useStaff().positionList()
 	await useStaff().list()
+})
+onMounted(() => {
+	if (route.query) {
+		filterEntry.value.entryNumber = route.query.entryNumber
+		setTimeout(() => {
+			resetQuery()
+		}, 500)
+	}
 })
 </script>
 
@@ -65,7 +158,7 @@ callOnce(async () => {
 				border
 				mandatory
 				v-model="viewState"
-				@update:model-value="entryNumber=null"
+				@update:model-value="reset"
 			>
 				<v-btn
 					v-for="m in menus"
@@ -90,7 +183,6 @@ callOnce(async () => {
 					mandatory
 					center-active
 					v-model="categoryIndex"
-				
 				>
 					<v-slide-group-item
 						v-slot="{ isSelected, toggle }"
@@ -98,7 +190,6 @@ callOnce(async () => {
 						<v-btn
 							class="ma-2 font-weight-bold"
 							rounded
-							:value="null"
 							:color="isSelected ? 'primary' : ''"
 							@click="toggle"
 						>
@@ -195,19 +286,191 @@ callOnce(async () => {
 			v-if="viewState== 'TABLE'"
 		>
 			<EntryTable
-				v-model:ec-id="entryCatId"
-				v-model:entry-number="entryNumber"
+				v-model:filter="filterEntry"
 				@switch="eventEntry"
-			/>
+			>
+				<template #filter="{refresh, resetFilter}">
+					<div class="d-flex flex-row align-center justify-space-between">
+						<div class="d-flex flex-row pa-2 ga-2 align-center">
+							<v-checkbox
+								color="indigo"
+								v-model="filterEntry.onlyMe"
+								:label="$t('myEntry')"
+								hide-details
+							/>
+							<v-sheet
+								width="220"
+							>
+								<EntryUtilStatus
+									v-model:status="filterEntry.status"
+									@update:status="refresh"
+								/>
+							</v-sheet>
+							
+							<v-sheet
+								width="190"
+								class="bg-transparent"
+							>
+								<v-text-field
+									placeholder="លេខបញ្ជីជាង,...."
+									:label="$t('entryNumber')"
+									hide-details
+									clearable
+									@keydown.enter="refresh"
+									v-model.lazy="filterEntry.entryNumber"
+								/>
+							
+							</v-sheet>
+							<v-btn
+								variant="flat"
+								color="primary"
+								icon="mdi-magnify"
+								@click="refresh"
+							></v-btn>
+							<v-btn
+								color="accent"
+								variant="text"
+								text="reset"
+								append-icon="$reset"
+								@click="resetFilter"
+							/>
+						</div>
+					
+					</div>
+				</template>
+			</EntryTable>
 		</template>
 		<template
 			v-if="viewState == 'DETAIL'"
 		>
 			<EntryDetail
-				v-model:ec-id="entryCatId"
-				v-model:entry-number="entryNumber"
 				@switch="eventDetail"
-			/>
+				v-model:filter="filterDetail"
+			>
+				<template #filter="{refresh, resetFilter}">
+					<div class="d-flex flex-row pa-2 ga-2 align-center">
+						<v-checkbox
+							color="indigo"
+							v-model="filterDetail.onlyMe"
+							:label="$t('myEntry')"
+							hide-details
+						>
+							<template #label>
+								<b>{{ $t('myEntry') }}</b>
+							</template>
+						</v-checkbox>
+						<v-sheet
+							min-width="220"
+						>
+							<EntryUtilDetailStatus
+								type="toggle"
+								v-model:status="filterDetail.status"
+								@update:status="refresh"
+							/>
+						</v-sheet>
+						<v-btn
+							variant="text"
+							:icon="isExpand ? 'mdi-chevron-left' :'mdi-chevron-right'"
+							@click="isExpand = !isExpand"
+						></v-btn>
+						<template v-if="isExpand">
+							<v-sheet width="150">
+								<v-select
+									:label="$t('dateType')"
+									variant="outlined"
+									hide-details
+									density="comfortable"
+									hide-spin-buttons
+									hide-selected
+									clearable
+									:menu="false"
+									:items="dateTypes"
+									v-model="filterDetail.dateFilter"
+								></v-select>
+							</v-sheet>
+							<UtilDateRange
+								:disabled="!filterDetail.dateFilter"
+								:width="330"
+								@select="args => {
+                                  filterDetail.startDate = args.start;
+                                  filterDetail.endDate = args.end;
+                                }"
+							/>
+							<v-sheet
+								width="310"
+								class="bg-transparent"
+							>
+								<UtilPickStaff
+									variant="multi"
+									:label="$t('jeweller')"
+									@selected="arg => {
+                                        filterDetail.jewellerIds = arg;
+                                     }"
+									@clear="() => {
+                                        filterDetail.jewellerIds = null;
+                                    }"
+								/>
+							</v-sheet>
+							<v-sheet
+								width="180"
+								class="bg-transparent"
+							>
+								<UtilMaterialAndNetLevel
+									:show-weight="false"
+									:label="$t('material')"
+									v-model:net-level="filterDetail.netLevel"
+									v-model:material-code="filterDetail.materialCode"
+								/>
+							</v-sheet>
+						</template>
+						<v-sheet
+							width="190"
+							class="bg-transparent"
+						>
+							<v-text-field
+								append-inner-icon="mdi-symbol"
+								variant="solo-inverted"
+								density="comfortable"
+								:placeholder="$t('entryNumber')"
+								hide-details
+								class="text-body-2"
+								clearable
+								@keydown.enter="refresh"
+								v-model.lazy="filterDetail.entryNumber"
+							/>
+						
+						</v-sheet>
+						
+						<v-sheet
+							width="220"
+							class="bg-transparent"
+						>
+							<v-text-field
+								:label="$t('search')"
+								append-inner-icon="$search"
+								placeholder="លេខកូដគ្រឿង"
+								v-model="filterDetail.search"
+								hide-details
+								clearable
+								@keydown.enter="refresh"
+							/>
+						</v-sheet>
+						<v-btn
+							variant="flat"
+							color="primary"
+							icon="mdi-magnify"
+							@click="refresh"
+						></v-btn>
+						<v-btn
+							icon="mdi-refresh"
+							variant="text"
+							color="warning"
+							@click="resetFilter"
+						></v-btn>
+					
+					</div>
+				</template>
+			</EntryDetail>
 		</template>
 	</div>
 </template>

@@ -19,7 +19,7 @@ export interface Action {
 export interface ActionEntry<T> {
     title: string;
     icon: string;
-    color?: 'success' | 'indigo' | 'error' | 'warning',
+    color?: 'success' | 'primary' | 'error' | 'warning',
 
     disable(item?: T, category?: any): boolean;
 

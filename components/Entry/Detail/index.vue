@@ -3,39 +3,35 @@
 	lang="ts"
 >
 import {UseClipboard} from "@vueuse/components";
-import type {Action} from "~/types/action";
+import type {ActionEntry} from "~/types/action";
 import {reasons} from "~/types/reason";
 import {EntryNote, EntryReturn, UtilAskToDelete, UtilFreezeItem} from "#components";
+
+const {replace} = useRouter()
 
 const emit = defineEmits<{
 	(e: 'switch', filter: any): void
 }>()
 
-
-const entryCategoryId = defineModel('ec-id', {
-	default: null
-});
-const entryNumber = defineModel('entry-number', {
-	default: null
-})
+const categoryId = inject<any>('entry-category-id')
 
 const itemsPerPage = ref(15);
 const currentPage = ref(1)
-const filter = ref<any>({
-	categoryId: entryCategoryId.value,
-	onlyMe: false,
-	entryNumber: entryNumber.value,
-	status: null,
-	isClosed: false,
-	jewellerIds: null,
-	materialCode: null,
-	netLevel: null,
-	weight: null,
-	dateFilter: null,
-	startDate: null,
-	endDate: null,
-	orderNumber: null,
-	search: null,
+const filter = defineModel<any>('filter', {
+	default: {
+		status: null,
+		onlyMe: false,
+		isClosed: false,
+		jewellerIds: null,
+		materialCode: null,
+		netLevel: null,
+		weight: null,
+		dateFilter: null,
+		startDate: null,
+		endDate: null,
+		search: null,
+		orderNumber: null
+	}
 });
 
 
@@ -56,7 +52,7 @@ const componentEvents = ref();
 const statusMap = useState<any>('detailStatusMap');
 
 
-const dateValue = ref<'duration' | 'updated'>('updated');
+const dateValue = ref<'created' | 'updated'>('updated');
 
 const headers: readonly any[] = [
 	{
@@ -68,20 +64,15 @@ const headers: readonly any[] = [
 	},
 	{
 		title: $t('status'),
-		align: 'center',
+		align: 'start',
 		key: 'status',
 		sortable: false,
+		width: 70
 	},
 	{
 		title: $t('createdAt'),
 		align: 'start',
 		key: 'createdAt',
-		sortable: false,
-	},
-	{
-		title: $t('complement') + ' ⚠',
-		align: 'start',
-		key: 'complements',
 		sortable: false,
 	},
 	{
@@ -140,12 +131,33 @@ const headers: readonly any[] = [
 	},
 ]
 
+const reset = (): void => {
+	filter.value = {
+		status: null,
+		onlyMe: false,
+		isClosed: false,
+		jewellerIds: null,
+		materialCode: null,
+		netLevel: null,
+		weight: null,
+		dateFilter: null,
+		startDate: null,
+		endDate: null,
+		search: null,
+		orderNumber: null
+	}
+	setTimeout(() => {
+		
+		updateFilter()
+	}, 500)
+}
 
 const fetchServerItems = async () => {
 	loading.value = true;
 	const {records, pagination, summary} = await useEntry().detailList({
 		limit: itemsPerPage.value,
 		page: currentPage.value,
+		categoryId: categoryId.value,
 		...filter.value
 	});
 	if (records) {
@@ -209,11 +221,15 @@ const rowClass = (row: any) => {
 		class: 'bg-red-lighten-5'
 	} : ''
 }
-const actions: Action[] = [
+const actions: ActionEntry<any>[] = [
 	{
 		title: $t('entryDetailNotes'),
 		icon: 'mdi-note-search-outline',
-		enableState: 'id',
+		enable: () => false,
+		disable(): boolean {
+			return false
+		},
+		
 		onChange(item: any) {
 			componentProps.value = {
 				title: $t('entryDetailNotes'),
@@ -229,10 +245,13 @@ const actions: Action[] = [
 	{
 		title: $t('returnJewelryFromJeweller'),
 		icon: 'mdi-arrow-down-box',
-		coverState: 'isFinished',
-		showState: '',
-		enableState: '',
-		disableState: 'isFrozen',
+		color: 'primary',
+		enable(item?: any): boolean {
+			return !item.isFinished
+		},
+		disable(item?: any): boolean {
+			return item.isFrozen
+		},
 		onChange(item: any) {
 			componentProps.value = {
 				item: item
@@ -247,10 +266,14 @@ const actions: Action[] = [
 	{
 		title: $t('cancelReturnFromJeweller'),
 		icon: 'mdi-undo',
-		showState: 'isFinished',
-		coverState: '',
-		enableState: '',
-		disableState: 'isFrozen',
+		color: 'error',
+		enable(item?: any): boolean {
+			return item.isFinished
+		},
+		disable(): boolean {
+			return false
+		},
+		
 		onChange(item: any) {
 			selectedItem.value = item;
 			componentProps.value = {
@@ -269,10 +292,12 @@ const actions: Action[] = [
 	{
 		title: $t('freeze'),
 		icon: 'mdi-snowflake',
-		showState: '',
-		coverState: 'isFrozen',
-		enableState: '',
-		disableState: 'isFrozen',
+		enable(item?: any): boolean {
+			return !item.isFrozen
+		},
+		disable(item?: any): boolean {
+			return item.isFinished
+		},
 		onChange(item: any) {
 			frozenState.value = true
 			selectedItem.value = item
@@ -290,8 +315,12 @@ const actions: Action[] = [
 	{
 		title: $t('unFreeze'),
 		icon: 'mdi-snowflake-off',
-		showState: 'isFrozen',
-		enableState: 'isFrozen',
+		enable(item?: any): boolean {
+			return item.isFrozen
+		},
+		disable(item?: any): boolean {
+			return item.isFinished
+		},
 		onChange(item: any) {
 			selectedItem.value = item;
 			frozenState.value = false
@@ -309,40 +338,27 @@ const actions: Action[] = [
 		}
 	}
 ];
-const durationDate = (status: string, item: any) => {
-	switch (status) {
-		case 'in_progress':
-			return useUtil().calculateDuration(new Date(item.createdAt), new Date()).displayDate.value;
-		case 'finished':
-			return useUtil().calculateDuration(new Date(item.createdAt), new Date(item.updatedAt)).displayDate.value;
-		case 'frozen':
-			return useUtil().calculateDuration(new Date(item.updatedAt), new Date()).displayDate.value;
-	}
-}
+
 const routeToEntry = (number: string) => {
 	emit('switch', number);
 }
 
-const reset = () => {
-	filter.value.onlyMe = false;
-	filter.value.entryNumber = null;
-	filter.value.status = null;
-	filter.value.jewellerIds = null;
-	filter.value.materialCode = null;
-	filter.value.netLevel = null;
-	filter.value.weight = null;
-	filter.value.dateFilter = null;
-	filter.value.startDate = null;
-	filter.value.endDate = null;
-	filter.value.orderNumber = null;
-	filter.value.search = null;
+const returnJWFromJeweller = (item: any) => {
+	componentProps.value = {
+		item: item
+	}
+	componentEvents.value = {
+		close: onClose
+	}
+	dialogComponent.value = EntryReturn;
+	dialog.value = true;
 }
-watch(() => entryCategoryId.value, () => {
-	filter.value.categoryId = entryCategoryId.value;
-	reset()
-	updateFilter();
+watch(() => categoryId.value, () => {
+	updateFilter()
 })
-
+onMounted(() => {
+	fetchServerItems()
+})
 </script>
 
 <template>
@@ -358,10 +374,10 @@ watch(() => entryCategoryId.value, () => {
 		:row-props="rowClass"
 	>
 		<template #top>
-			<EntryFilterDetail
-				v-model:filter="filter"
-				:loading
-				@search="updateFilter"
+			<slot
+				name="filter"
+				:refresh="updateFilter"
+				:resetFilter="reset"
 			/>
 			<v-divider/>
 		</template>
@@ -380,17 +396,17 @@ watch(() => entryCategoryId.value, () => {
 		
 		</template>
 		<template #header.createdAt>
-			<div>
+			<div class="d-flex flex-row justify-center align-center ">
 				<v-btn-toggle
-					density="compact"
 					border
 					mandatory
 					divided
+					density="comfortable"
 					v-model="dateValue"
 				>
 					<v-btn
 						size="small"
-						value="duration"
+						value="created"
 						:text="$t('create')"
 					/>
 					<v-btn
@@ -402,72 +418,14 @@ watch(() => entryCategoryId.value, () => {
 			</div>
 		</template>
 		<template #item.createdAt="{value, item}">
-			<div v-if="dateValue == 'updated'">
-				<UtilUserCreatedByProfile
-					:item="item[dateValue+'ByProfile']"
-					:date="item[dateValue+'At']"
-					:show-time-ago="true"
-				/>
-			</div>
-			<div v-if="dateValue == 'duration'">
-				<UtilDateView
-					v-if="value"
-					format="DD/MM/YY hh:mm"
-					class="text-caption"
-					:show-time-ago="false"
-					:date="value"
-					:show-day="true"
-				/>
-				<div
-					class="d-flex flex-row text-caption"
-					v-if="item.status !== 'deleted'"
-				>
-					<pre>ពេល៖</pre>
-					<b>{{ durationDate(item.status, item) }}</b>
-				</div>
-			</div>
+			<UtilUserCreatedByProfile
+				:item="item[dateValue+'ByProfile']"
+				:date="item[dateValue+'At']"
+				:show-time-ago="true"
+			/>
 		</template>
 		<template #item.complements="{value}">
-			<v-menu>
-				<template #activator="{props}">
-					<v-badge
-						color="error"
-						:model-value="value.length > 0"
-						:content="`x${value.length}`"
-					>
-						<v-btn
-							variant="tonal"
-							rounded
-							size="small"
-							v-if="value.length > 0"
-							v-bind="props"
-							append-icon="mdi-key-star"
-							:text="$t('complement')"
-						/>
-					</v-badge>
-				</template>
-				<v-sheet class="bg-white d-flex flex-column ga-1 pa-2">
-					<template v-for="complement in value">
-						<UseClipboard
-							v-slot="{copy, copied}"
-							:source="complement"
-						>
-							<div
-								class="font-weight-bold text-body-2 d-flex flex-row align-center ga-2 cursor-pointer"
-								:class="{'text-primary': copied}"
-							>
-								{{ complement }}
-								<v-btn
-									variant="tonal"
-									size="small"
-									@click="copy()"
-									:icon="copied ? '$copied' : '$copy'"
-								/>
-							</div>
-						</UseClipboard>
-					</template>
-				</v-sheet>
-			</v-menu>
+		
 		</template>
 		<template #item.jewellerIds={value,item}>
 			<v-card
@@ -535,8 +493,51 @@ watch(() => entryCategoryId.value, () => {
 			/>
 		</template>
 		<template #item.entryInfo="{item}">
-			<div class="d-flex flex-column ga-1">
-				<div class="d-flex flex-row ga-1">
+			<div class="d-flex flex-column ga-1 py-1 justify-start">
+				<div v-if="item.complements.length > 0">
+					<v-menu>
+						<template #activator="{props}">
+							<v-badge
+								color="error"
+								floating
+								inline
+								:model-value="item.complements.length > 0"
+								:content="`x${item.complements.length}`"
+							>
+								<v-btn
+									variant="flat"
+									size="small"
+									v-if="item.complements.length > 0"
+									v-bind="props"
+									append-icon="mdi-key-star"
+									:text="$t('complement')"
+								/>
+							</v-badge>
+						</template>
+						<v-sheet class="bg-white d-flex flex-column ga-1 pa-2">
+							<template v-for="complement in item.complements">
+								<UseClipboard
+									v-slot="{copy, copied}"
+									:source="complement"
+								>
+									<div
+										class="font-weight-bold text-body-2 d-flex flex-row align-center ga-2 cursor-pointer"
+										:class="{'text-primary': copied}"
+									>
+										{{ complement }}
+										<v-btn
+											variant="tonal"
+											size="small"
+											@click="copy()"
+											:icon="copied ? '$copied' : '$copy'"
+										/>
+									</div>
+								</UseClipboard>
+							</template>
+						</v-sheet>
+					</v-menu>
+				</div>
+				<div class="d-flex flex-row ga-1 pl-1">
 					<pre class="text-caption">{{ $t('entryNumber') }}៖</pre>
 					<v-hover #="{props, isHovering}">
 						<div
@@ -642,6 +643,7 @@ watch(() => entryCategoryId.value, () => {
 			<EntryUtilWeightDetail
 				v-if="item.status !== 'deleted'"
 				:item
+				@update="returnJWFromJeweller(item)"
 			/>
 		</template>
 		
@@ -660,10 +662,10 @@ watch(() => entryCategoryId.value, () => {
 			</div>
 		</template>
 		<template #item.action="{item}">
-			<UtilActions
+			<EntryTableAction
 				v-if="item.status !== 'deleted'"
-				:lists="actions"
-				:item="item"
+				:actions
+				:item
 			/>
 		</template>
 		<template #bottom>

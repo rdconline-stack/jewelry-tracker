@@ -34,10 +34,6 @@ const props = withDefaults(defineProps<{
 					v-if="actions.length > 0"
 					class="pa-0"
 				>
-					<!--					<v-card>-->
-					<!--						<div>{{ item.isStatement }}</div>-->
-					<!--						{{ !(entry.isRecyclable || entry.stage.toLowerCase() === 'setting' || item.isStatement) }}-->
-					<!--					</v-card>-->
 					<slot name="top"></slot>
 					<template v-for="action in actions">
 						<v-list-item

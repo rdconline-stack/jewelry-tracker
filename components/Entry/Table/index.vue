@@ -17,31 +17,30 @@ import {
 	UtilTransactionNote
 } from "#components";
 
-const entryCategoryId = defineModel('ec-id', {
-	default: null
-})
-const entryNumber = defineModel('entry-number', {
-	default: null
-})
+const {replace} = useRouter()
 const emit = defineEmits<{
 	(e: 'switch', filter: any): void
 }>()
 
-const filter = ref<any>({
-	status: 'in_progress',
-	onlyMe: false,
-	isClosed: false,
-	searchBy: 'multi',
-	dateFilter: null,
-	startDate: null,
-	endDate: null,
-	entryNumber: entryNumber.value,
-	sortBy: null,
-	orderBy: 'created_at',
-	orderDir: 'asc'
-});
+const categoryId = inject<any>('entry-category-id')
+
+const filter = defineModel<any>(
+	'filter',
+	{
+		default: {
+			status: 'in_progress',
+			onlyMe: false,
+			searchBy: 'multi',
+			dateFilter: null,
+			startDate: null,
+			endDate: null,
+			entryNumber: null,
+			orderBy: 'created_at',
+			orderDir: 'desc'
+		}
+	}
+);
 const loading = ref(false);
-const overloading = ref(false);
 
 const headers: readonly any[] =
 	[
@@ -173,7 +172,6 @@ const actions: ActionEntry<any>[] = [
 		onChange(item: any) {
 			dialogComponent.value = UtilTransactionNote;
 			selectedItem.value = item
-			overloading.value = true;
 			dynamicPropsAndEvents.value = {
 				props: {
 					serviceId: item.id,
@@ -182,7 +180,6 @@ const actions: ActionEntry<any>[] = [
 				},
 				events: {close: closeDialog}
 			}
-			overloading.value = false;
 			dialog.value = true;
 		}
 	},
@@ -340,7 +337,26 @@ const actions: ActionEntry<any>[] = [
 
 const dateState = ref<'created' | 'closable' | 'closed'>('created');
 
-
+const onFilter = () => {
+	currentPage.value = 1
+	fetchServerItems();
+}
+const resetFilter = () => {
+	filter.value = {
+		status: 'in_progress',
+		onlyMe: false,
+		searchBy: 'multi',
+		dateFilter: null,
+		startDate: null,
+		endDate: null,
+		entryNumber: null,
+		orderBy: 'created_at',
+		orderDir: 'asc'
+	}
+	setTimeout(() => {
+		onFilter()
+	}, 500)
+}
 const closeDialog = (event: any) => {
 	dialog.value = false;
 	if (event) {
@@ -352,7 +368,7 @@ const fetchServerItems = async () => {
 	const {records, pagination, summary, counts} = await useEntry().list({
 		limit: itemsPerPage.value,
 		page: currentPage.value,
-		categoryId: entryCategoryId.value,
+		categoryId: categoryId.value,
 		...filter.value,
 	})
 	if (records) {
@@ -384,10 +400,6 @@ const cancelClosedEntry = async () => {
 		await fetchServerItems();
 	}
 }
-const onFilter = () => {
-	currentPage.value = 1
-	fetchServerItems();
-}
 
 const routeByEntryId = (entryNumber: string) => {
 	emit('switch', entryNumber);
@@ -400,9 +412,10 @@ const deepFilter = () => {
 				dialog.value = false
 			},
 			search: (event: any) => {
-				currentPage.value = 1
 				filter.value = {...filter.value, ...event};
-				fetchServerItems();
+				if (event) {
+					onFilter();
+				}
 				dialog.value = false;
 			}
 		},
@@ -414,32 +427,15 @@ const deepFilter = () => {
 	
 }
 const categoryMap = useState<any>('entryCategoryMap');
-const onReset = () => {
-	filter.value = {
-		categoryId: null,
-		onlyMe: false,
-		dateFilter: null,
-		status: null,
-		isClosed: false,
-		jewellerIds: null,
-		entryNumber: null,
-		materialCode: null,
-		netLevel: null,
-		weight: null,
-		startDate: null,
-		endDate: null,
-		search: null,
-	};
-	fetchServerItems();
-}
-onMounted(() => {
-	useStone().listStock();
-})
-watch(() => entryCategoryId.value, () => {
-	onFilter();
-})
 await callOnce(async () => {
 	await useMaterial().listCategory();
+})
+
+watch(() => categoryId.value, () => {
+	onFilter();
+})
+onMounted(() => {
+	fetchServerItems();
 })
 
 </script>
@@ -454,20 +450,14 @@ await callOnce(async () => {
 		:loading
 		:height="$vuetify.display.height-245"
 	>
-		
 		<template #top>
-			<div class="d-flex flex-row align-center justify-space-between pr-2">
-				<EntryFilterEntry
-					v-model:filter="filter"
-					@search="onFilter"
-					v-model:loading="loading"
-				/>
-				<v-btn
-					icon="mdi-refresh"
-					variant="tonal"
-					color="warning"
-					@click="onReset"
-				></v-btn>
+			<div class="d-flex flex-row align-center ga-1 pr-2">
+				<slot
+					name="filter"
+					:refresh="onFilter"
+					:resetFilter="resetFilter"
+				></slot>
+				
 				<v-spacer/>
 				<v-btn
 					rounded
@@ -475,9 +465,9 @@ await callOnce(async () => {
 					color="accent"
 					class="font-weight-bold"
 					append-icon="mdi-filter-menu"
+					:text=" $t('deepFilter')"
 					@click="deepFilter"
-				>{{ $t('deepFilter') }}
-				</v-btn>
+				/>
 			</div>
 			<v-divider/>
 		</template>
@@ -815,16 +805,6 @@ await callOnce(async () => {
 			</template>
 		</component>
 	</v-dialog>
-	<v-overlay
-		:model-value="overloading"
-		class="align-center justify-center"
-	>
-		<v-progress-circular
-			color="primary"
-			size="64"
-			indeterminate
-		></v-progress-circular>
-	</v-overlay>
 </template>
 
 <style scoped>
