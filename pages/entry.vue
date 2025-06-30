@@ -74,6 +74,7 @@ const filterEntry = ref<any>({
 	searchBy: 'multi',
 	dateFilter: null,
 	startDate: null,
+	isStatement: null,
 	endDate: null,
 	entryNumber: null,
 	orderBy: 'created_at',
@@ -110,6 +111,7 @@ const reset = () => {
 		startDate: null,
 		endDate: null,
 		entryNumber: null,
+		isStatement: null,
 		orderBy: 'created_at',
 		orderDir: 'desc'
 	}
@@ -306,7 +308,16 @@ onMounted(() => {
 									@update:status="refresh"
 								/>
 							</v-sheet>
-							
+							<div v-if="filterEntry.status == 'closable'">
+								<v-checkbox
+									color="warning"
+									class="text-body-2"
+									hide-details
+									density="comfortable"
+									:label="$t('mustDoDebris')"
+									v-model="filterEntry.isStatement"
+								></v-checkbox>
+							</div>
 							<v-sheet
 								width="190"
 								class="bg-transparent"

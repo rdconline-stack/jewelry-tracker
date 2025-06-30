@@ -32,6 +32,7 @@ const filter = defineModel<any>(
 			onlyMe: false,
 			searchBy: 'multi',
 			dateFilter: null,
+			isStatement: null,
 			startDate: null,
 			endDate: null,
 			entryNumber: null,
@@ -49,7 +50,7 @@ const headers: readonly any[] =
 			align: 'start',
 			sortable: false,
 			key: 'index',
-			width: 25
+			width: 20
 		},
 		{
 			title: $t('entryNumber') + '/' + $t('cast'),
@@ -349,9 +350,10 @@ const resetFilter = () => {
 		dateFilter: null,
 		startDate: null,
 		endDate: null,
+		isStatement: null,
 		entryNumber: null,
 		orderBy: 'created_at',
-		orderDir: 'asc'
+		orderDir: 'desc'
 	}
 	setTimeout(() => {
 		onFilter()
