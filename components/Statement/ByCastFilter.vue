@@ -62,11 +62,9 @@ const reset = () => {
 <template>
 	<div class="d-flex flex-row align-center ga-2 pa-2">
 		<div>
-			<v-checkbox
-				hide-details
-				density="comfortable"
-				:label="$t('myEntry')"
-				v-model="filter.onlyMe"
+			<UtilCheckOnlyMe
+				v-model:model-value="filter.onlyMe"
+				
 				@update:model-value="emit('search')"
 			/>
 		</div>

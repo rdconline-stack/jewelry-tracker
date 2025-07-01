@@ -1,5 +1,6 @@
 {
   "en": {
+    "canPutEntryDebris": "can put entry debris",
     "designer": "designer",
     "avatar": "avatar",
     "sample": "sample",
@@ -559,6 +560,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "canPutEntryDebris": "អាចចូលបញ្ជីកម្ទេច",
     "designer": "អ្នករចនា",
     "avatar": "តំណាង",
     "sample": "គំរូ",

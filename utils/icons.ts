@@ -33,6 +33,7 @@ export const iconsAlias = {
     photo: 'mdi-image-text',
     designer: 'mdi-pencil-ruler-outline',
     exit: 'mdi-close-circle-outline',
+    'my-entry': 'mdi-lock',
     'labour-clean': 'mdi-faucet-variant',
     'cart': 'mdi-cart-variant',
     'trash-variant': 'mdi-recycle-variant',

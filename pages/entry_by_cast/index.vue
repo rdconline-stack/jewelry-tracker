@@ -5,7 +5,7 @@
 import {CastActionPrint, CastDialogEntryByCastId, CastDialogJewelryByCastId} from "#components";
 
 const filter = ref<any>({
-	onlyMe: true,
+	onlyMe: false,
 	search: null,
 	isClosed: false,
 	status: 'cut',
@@ -49,7 +49,7 @@ const onPick = (item: any) => {
 		event: {
 			close: (event: any) => {
 				if (event) {
-					getFetch()
+					onFilter()
 				}
 				dialog.value = false
 			}
