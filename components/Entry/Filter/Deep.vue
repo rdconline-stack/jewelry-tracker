@@ -21,6 +21,20 @@ const filter = ref<any>({
 });
 const materials = useState<any[]>('materials');
 const jeweller = ref<any>()
+const dateTypes = ref<any[]>([
+	{
+		title: 'បង្កើត',
+		value: 'created_at'
+	},
+	{
+		title: 'អាចបិទបាន',
+		value: 'closable_at'
+	},
+	{
+		title: 'បិទរួច',
+		value: 'closed_at'
+	},
+]);
 onMounted(() => {
 	filter.value = prop.filter
 })
@@ -88,6 +102,25 @@ const onClear = () => {
 						/>
 					</v-col>
 				</v-row>
+				<v-sheet width="180">
+					<v-select
+						:label="$t('dateType')"
+						variant="outlined"
+						hide-details
+						density="comfortable"
+						clearable
+						:items="dateTypes"
+						v-model="filter.dateFilter"
+					></v-select>
+				</v-sheet>
+				<UtilDateRange
+					:disabled="!filter.dateFilter"
+					:width="350"
+					@select="args => {
+                                    filter.startDate = args.start;
+                                    filter.endDate = args.end;
+                      }"
+				/>
 			</div>
 		</div>
 		<template #submit>

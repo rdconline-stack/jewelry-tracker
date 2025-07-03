@@ -11,17 +11,13 @@ const emit = defineEmits<{
 const loading = ref(false)
 
 
-const {data, status, pending} = await useLazyAsyncData('details-complement', async () => {
-	const [entry, entryDetail] = await Promise.all([
-		useEntry().findById({entryId: prop.item.entryId}),
-		useEntry().detail({entryId: prop.item.entryId})
-	])
-	return {entry, entryDetail}
-})
+const {data, status} = useLazyAsyncData('entry-detail', () => useEntry().detail({
+	entryId: prop.item.entryId,
+}))
 
 const parentItem = computed(() => {
 	if (status.value == 'success') {
-		return data.value?.entryDetail.find(dt => dt.jewelryCode === prop.item.parentCode)
+		return data.value?.find(dt => dt.jewelryCode === prop.item.parentCode)
 	}
 	return undefined
 });
@@ -34,118 +30,90 @@ const submitData = ref({
 })
 const submitMerge = async () => {
 	loading.value = true;
-	submitData.value.jewelryId = parentItem.value.jewelryId
-	const res = await useEntry().upsertComplement(submitData.value)
-	if (res) {
-		emit('close', res)
+	if (parentItem.value) {
+		submitData.value.jewelryId = parentItem.value.jewelryId;
+		const res = await useEntry().upsertComplement(submitData.value)
+		if (res) {
+			emit('close', res)
+		}
 	}
 	loading.value = false
 }
 </script>
 
 <template>
-	<v-card>
-		<v-card-title
-			class="d-flex flex-row align-center ga-2 text-body-2 font-weight-bold"
-		
-		>
-			<v-icon icon="mdi-plus-network"/>
-			<span>{{ $t('mergeJewelryIntoEntry') }}</span>
-			<LogicEntryCategory
-				:id="item.entryCategoryId"
-				#default="{color, title , icon}"
+	<UtilDialogCard
+		:title="$t('mergeJWToEntry') + item.code"
+		icon="view-grid-plus-outline"
+		@close="emit('close', null)"
+	>
+		<div class="d-flex flex-row">
+			<v-sheet
+				height="600"
+				class="overflow-y-auto"
 			>
-				
-				<div>{{ item.entryNumber }}</div>
-				<v-chip
-					variant="flat"
-					label
-					:text="title"
-					:color
-					:append-icon="icon"
+				<PrintEntry
+					:item="{
+						id: item.entryId
+					}"
+					:print-only="false"
+					:child="item"
 				/>
-			</LogicEntryCategory>
-		</v-card-title>
-		<v-divider/>
-		<v-card-text class="pa-2">
-			<div
-				v-if="pending"
-				class="text-center pa-3"
-			>loading data!
-			</div>
-			<div v-if="!pending && data">
-				<v-alert border>
-					<template #title>
-						<div class="text-body-1">បន្ថែមទម្ងន់ទៅលើបញ្ជី</div>
-					</template>
-					<template #append>
-						<v-sheet
-							rounded
-							width="200"
-							class="d-flex flex-column pa-2 ga-1 text-body-2"
-						>
-							<div class="d-flex flex-row justify-space-between">
-								<div>ទម្ងន់បញ្ជី៖</div>
-								<div class=" text-indigo">
-									<span
-										class="mr-1"
-										v-tooltip="'ទម្ងន់គ្រឿងក្នុងកញ្ចប់'"
-									>({{ parentItem.weightInit || null }})</span>
-									<b>{{ data.entry.weightInit }}</b>
-								</div>
-							</div>
-							<div class="text-end">+</div>
-							<div class="d-flex flex-row justify-space-between">
-								<div>ទម្ងន់គ្រឿងខ្វះ៖</div>
-								<div class="font-weight-bold text-purple">{{ prop.item.initWeight }}</div>
-							</div>
-							<v-divider
-								thickness="2"
-								color="purple"
-								class="my-2 border-dashed"
-							/>
-							<div class="text-end text-purple font-weight-bold">{{
-									data.entry.weightInit + prop.item.initWeight
-								}}
-							</div>
-						</v-sheet>
-					</template>
-				</v-alert>
-				<div class="d-flex flex-row py-2 ga-2">
-					<UtilViewUpload
-						:width="120"
-						:height="120"
-						:crop="true"
-						@uploaded="photoUrl => {submitData.photoUrls = photoUrl}"
-					/>
+			</v-sheet>
+			<div class="d-flex flex-column align-center pa-2 ga-2">
+				<UtilViewUpload
+					:width="200"
+					:height="150"
+					:crop="true"
+					@uploaded="photoUrl => {submitData.photoUrls = photoUrl}"
+				/>
+				<div>
 					<v-textarea
 						:label="$t('note')"
-						rows="4"
+						rows="2"
+						width="250"
 						hide-details
 						v-model="submitData.description"
 					/>
 				</div>
 			</div>
-		
-		</v-card-text>
-		<v-divider/>
-		<v-card-actions>
-			<v-btn
-				text="close"
-				@click="emit('close', null)"
-			/>
-			<v-spacer></v-spacer>
-			<v-btn
-				variant="flat"
-				color="indigo"
-				:loading
-				:disabled="loading"
-				:text="$t('merge')"
-				append-icon="mdi-plus-network"
-				@click="submitMerge"
-			/>
-		</v-card-actions>
-	</v-card>
+		</div>
+		<template #submit>
+			<LogicEntryCategory
+				:id="item.entryCategoryId"
+				#="{entry}"
+			>
+				<v-alert
+					border="start"
+					density="compact"
+					min-width="250"
+					max-width="300"
+					color="error"
+					variant="tonal"
+					
+					v-if="!entry.isRecyclable"
+				>
+					<template #prepend>
+						<v-icon
+							icon="$warning"
+						/>
+					</template>
+					<template #append>
+						<span class="text-body-2">{{ $t('canMergeOnlyKindRecycleEntry') }}</span>
+					</template>
+				</v-alert>
+				<v-btn
+					variant="flat"
+					color="primary"
+					:loading
+					:disabled="loading || !entry.isRecyclable"
+					:text="$t('merge')"
+					append-icon="mdi-plus-network"
+					@click="submitMerge"
+				/>
+			</LogicEntryCategory>
+		</template>
+	</UtilDialogCard>
 </template>
 
 <style scoped>

@@ -16,6 +16,7 @@ const light: ThemeDefinition = {
         'success-light': '#F1F8E9',
         warning: '#FF9100',
         accent: '#DC5F00',
+        'accent-light': '#F0F4C3',
         error: '#F44336',
         'error-darken-1': '#E53935'
     }

@@ -21,6 +21,7 @@ const emit = defineEmits<{
 }>();
 const res = ref(null)
 const selectSection = ref<'Material' | 'Stone'>('Material');
+
 useAsyncData('stones', () => useStone().list())
 useAsyncData('stoneShape', () => useStone().listShape())
 useAsyncData('sizeChart', () => useStone().listSizeChart());
@@ -55,11 +56,13 @@ onMounted(() => {
 					append-icon="mdi-weather-hail"
 					:text="$t('material')"
 					value="Material"
+					:disabled="categoryMap[item.categoryId].stage.toLowerCase() === 'setting'"
 				></v-btn>
 				<v-btn
 					append-icon="mdi-diamond-stone"
 					:text="$t('stone')"
 					value="Stone"
+					:disabled="categoryMap[item.categoryId].stage.toLowerCase() !== 'setting'"
 				></v-btn>
 			</v-btn-toggle>
 			<v-sheet>
