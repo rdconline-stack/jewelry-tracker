@@ -1,5 +1,10 @@
 {
   "en": {
+    "canPutEntryDebris": "can put entry debris",
+    "designer": "designer",
+    "avatar": "avatar",
+    "sample": "sample",
+    "design": "design",
     "general": "general",
     "byDay": "byDay",
     "clearDebris": "clear debris",
@@ -575,6 +580,11 @@
     "overDate": "លើសថ្ងៃ",
     "pickDate": "រើសថ្ងៃ",
     "closeEntryJewellerByDay": "បិទបញ្ជីតាមថ្ងៃ",
+    "canPutEntryDebris": "អាចចូលបញ្ជីកម្ទេច",
+    "designer": "អ្នករចនា",
+    "avatar": "តំណាង",
+    "sample": "គំរូ",
+    "design": "រចនា",
     "addOnMaterialJeweller": "លស់ ស្តុកបន្ថែមសម្រាប់ជាង",
     "model": "ម៉ូត",
     "mainCategory": "ប្រភេទដើម",

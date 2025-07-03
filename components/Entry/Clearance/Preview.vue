@@ -3,11 +3,13 @@
 	lang="ts"
 >
 import {useDateFormat} from "@vueuse/core";
-import type {Header} from "~/types/type";
 
-const prop = defineProps<{
+const prop = withDefaults(defineProps<{
 	item?: any;
-}>();
+	isByCast?: boolean;
+}>(), {
+	isByCast: false
+});
 
 const emit = defineEmits<{
 	(e: 'close', item: any | null): void
@@ -45,82 +47,155 @@ const onSubmit = async () => {
 	loading.value = false
 }
 
-const headers = ref<readonly Header[]>([
-	{
-		title: $t('index'),
-		key: 'index',
-		width: 20,
-		sortable: false,
-	},
-	{
-		title: $t('cast'),
-		key: 'cast',
-		sortable: false,
-		width: 120,
-	},
-	{
-		title: $t('entry') + $t('jeweller'),
-		key: 'entry',
-		sortable: false,
-		width: 120,
-	},
-	{
-		title: $t('quantity') + $t('jw'),
-		key: 'quantity',
-		sortable: false,
-		align: 'center',
-		fixed: true,
-		width: 110,
-	},
-	{
-		title: $t('init'),
-		key: 'weightInit',
-		sortable: false,
-		align: 'start',
-		width: 100,
-	},
-	{
-		title: $t('add'),
-		key: 'weightAddedMaterial',
-		sortable: false,
-		width: 80,
-		align: 'end',
-	},
-	{
-		title: $t('spare'),
-		key: 'weightSpare',
-		sortable: false,
-		align: 'end',
-		width: 80,
-	},
-	{
-		title: $t('return') + '/' + $t('debris'),
-		key: 'weightReturn',
-		sortable: false,
-		align: 'end',
-		width: 130,
-	}, {
-		title: $t('update'),
-		key: 'weightUpdate',
-		sortable: false,
-		align: 'end',
-		width: 100,
-	},
-	{
-		title: $t('loss'),
-		key: 'weightLoss',
-		sortable: false,
-		align: 'end',
-		width: 100,
-	},
-	{
-		title: '',
-		key: 'action',
-		sortable: false,
-		align: 'end'
+const headers = computed<any[]>(() => {
+	const defaultHeaders = [
+		{
+			title: $t('index'),
+			key: 'index',
+			width: 20,
+			sortable: false,
+		},
+		{
+			title: $t('cast'),
+			key: 'cast',
+			sortable: false,
+			width: 120,
+		},
+		{
+			title: $t('entry') + $t('jeweller'),
+			key: 'entry',
+			sortable: false,
+			width: 120,
+		},
+		{
+			title: $t('quantity') + $t('jw'),
+			key: 'quantity',
+			sortable: false,
+			align: 'center',
+			fixed: true,
+			width: 110,
+		},
+		{
+			title: $t('init'),
+			key: 'weightInit',
+			sortable: false,
+			align: 'start',
+			width: 100,
+		},
+		{
+			title: $t('add'),
+			key: 'weightAddedMaterial',
+			sortable: false,
+			width: 80,
+			align: 'end',
+		},
+		{
+			title: $t('spare'),
+			key: 'weightSpare',
+			sortable: false,
+			align: 'end',
+			width: 80,
+		},
+		{
+			title: $t('return') + '/' + $t('debris'),
+			key: 'weightReturn',
+			sortable: false,
+			align: 'end',
+			width: 130,
+		}, {
+			title: $t('update'),
+			key: 'weightUpdate',
+			sortable: false,
+			align: 'end',
+			width: 100,
+		},
+		{
+			title: $t('loss'),
+			key: 'weightLoss',
+			sortable: false,
+			align: 'end',
+			width: 100,
+			
+		},
+		{
+			title: '',
+			key: 'action',
+			sortable: false,
+			align: 'end'
+		}
+	];
+	const byCastHeaders = [
+		{
+			title: $t('index'),
+			key: 'index',
+			width: 20,
+			sortable: false,
+		},
+		
+		{
+			title: $t('entry') + $t('jeweller'),
+			key: 'entry',
+			sortable: false,
+			width: 120,
+		},
+		{
+			title: $t('quantity') + $t('jw'),
+			key: 'quantity',
+			sortable: false,
+			align: 'center',
+			fixed: true,
+			width: 110,
+		},
+		{
+			title: $t('init'),
+			key: 'weightInit',
+			sortable: false,
+			align: 'start',
+			width: 100,
+		},
+		{
+			title: $t('add'),
+			key: 'weightAddedMaterial',
+			sortable: false,
+			width: 80,
+			align: 'end',
+		},
+		{
+			title: $t('spare'),
+			key: 'weightSpare',
+			sortable: false,
+			align: 'end',
+			width: 80,
+		},
+		{
+			title: $t('return') + '/' + $t('debris'),
+			key: 'weightReturn',
+			sortable: false,
+			align: 'end',
+			width: 130,
+		}, {
+			title: $t('update'),
+			key: 'weightUpdate',
+			sortable: false,
+			align: 'end',
+			width: 100,
+		},
+		{
+			title: $t('loss'),
+			key: 'weightLoss',
+			sortable: false,
+			align: 'end',
+			width: 100,
+			
+		},
+	
+	];
+	if (prop.isByCast) {
+		return byCastHeaders;
+	} else {
+		return defaultHeaders;
 	}
-]);
-
+})
 
 </script>
 
@@ -128,7 +203,7 @@ const headers = ref<readonly Header[]>([
 	<UtilDialogCard
 		v-if="isPreview"
 		icon="card-search-outline"
-		title="បញ្ជីត្រៀមបិទ"
+		title="បញ្ជីត្រៀមបិទកម្ទេច♻"
 		@close="emit('close', null)"
 	>
 		<div

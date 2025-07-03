@@ -35,6 +35,7 @@ export const iconsAlias = {
     photo: 'mdi-image-text',
     designer: 'mdi-pencil-ruler-outline',
     exit: 'mdi-close-circle-outline',
+    'my-entry': 'mdi-lock',
     create: 'mdi-arrow-right-top',
     closable: 'mdi-progress-check',
     update: 'mdi-check',
