@@ -3,6 +3,7 @@
 	lang="ts"
 >
 
+
 const prop = withDefaults(defineProps<{
 	item: any;
 	printOnly?: boolean;
@@ -21,8 +22,7 @@ const print = () => {
 	printElement('paper')
 };
 
-
-const {data, status} = await useLazyAsyncData(`print-entry-${prop.item.id}`, async () => {
+const {data, status} = await useLazyAsyncData(`print-entry-detail`, async () => {
 	const [details, info, materials, stones] = await Promise.all([
 		useEntry().detail({
 			entryId: prop.item.id
@@ -37,6 +37,7 @@ const {data, status} = await useLazyAsyncData(`print-entry-${prop.item.id}`, asy
 			entryId: prop.item.id
 		})
 	]);
+	
 	return {
 		details, info, materials, stones
 	}

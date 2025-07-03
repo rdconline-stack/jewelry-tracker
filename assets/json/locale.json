@@ -1,5 +1,8 @@
 {
   "en": {
+    "general": "general",
+    "byDay": "byDay",
+    "clearDebris": "clear debris",
     "mustDoDebris": "must clear debris",
     "canMergeOnlyKindRecycleEntry": "can merge only kind recycle entry",
     "mergeJWToEntry": "merge jewelry to entry jeweller",
@@ -562,8 +565,11 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "general": "ជាទូទៅ",
+    "byDay": "តាមកាលបរិច្ឆេទ",
+    "clearDebris": "បិតកម្ទេច",
     "mustDoDebris": "តម្រូវទូទាត់កម្ទេច",
-    "canMergeOnlyKindRecycleEntry": "អាចផ្គុំបានតែប្រភេទបញ្ជីកម្ទេច",
+    "canMergeOnlyKindRecycleEntry": "អាចបានតែប្រភេទបញ្ជីកម្ទេច",
     "mergeJWToEntry": "ផ្គុំគ្រឿងខ្វះចូលបញ្ជីជាង",
     "isRecyclable": "ច្នៃត្រលប់",
     "overDate": "លើសថ្ងៃ",

@@ -242,26 +242,45 @@ onMounted(() => {
 				</v-btn>
 			</template>
 			<template #default>
-				<LogicEntryCategory v-slot="{categories}">
+				<LogicEntryCategory v-slot="{categories }">
 					<v-list
 						class="pa-0"
 						density="default"
 					>
-						<v-list-item
+						<template
 							v-for="type in categories"
-							:to="`/entry_add?category_id=${type.id}`"
-							class="text-body-2 font-weight-bold border-b"
 						>
-							<template #prepend>
-								{{ type.title }}
-							</template>
-							<template #append>
-								<v-icon
-									:color="type.color"
-								>{{ type.icon }}
-								</v-icon>
-							</template>
-						</v-list-item>
+							<v-hover #default="{props, isHovering}">
+								<v-list-item
+									:to="`/entry_add?category_id=${type.id}`"
+									class="text-body-2 border-b"
+									v-bind="props"
+									:class="isHovering? 'py-2':''"
+								>
+									<template #prepend>
+										<div class="d-flex flex-column align-start">
+											<div
+												:class="isHovering ? 'font-weight-bold':''"
+											>{{ type.title }}
+											</div>
+											<v-chip
+												color="accent"
+												v-if="type.isRecyclable"
+												size="small"
+												append-icon="$debris"
+												text="បញ្ជីកម្ទេច"
+											/>
+										</div>
+									</template>
+									<template #append>
+										<v-icon
+											:color="type.color"
+										>{{ type.icon }}
+										</v-icon>
+									</template>
+								</v-list-item>
+							</v-hover>
+						</template>
 						<v-divider class="border-dashed my-3"></v-divider>
 						<v-list-item
 							class="text-body-2 font-weight-bold border-t bg-deep-orange-accent-1"
