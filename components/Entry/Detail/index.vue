@@ -2,18 +2,39 @@
 	setup
 	lang="ts"
 >
-
-import type {Action} from "~/types/action";
-import type {Header} from "~/types/type";
-import {UseClipboard} from '@vueuse/components'
+import {UseClipboard} from "@vueuse/components";
+import type {ActionEntry} from "~/types/action";
 import {reasons} from "~/types/reason";
-import UtilAskToDelete from "~/components/Util/AskToDelete.vue";
-import UtilFreezeItem from "~/components/Util/FreezeItem.vue";
-import EntryReturn from "~/components/Entry/Return/index.vue";
-import EntryNote from "~/components/Entry/Note/index.vue";
+import {EntryNote, EntryReturn, UtilAskToDelete, UtilFreezeItem} from "#components";
 
-const itemsPerPage = ref(25);
-const filter = ref<any>();
+const {replace} = useRouter()
+
+const emit = defineEmits<{
+	(e: 'switch', filter: any): void
+}>()
+
+const categoryId = inject<any>('entry-category-id')
+
+const itemsPerPage = ref(15);
+const currentPage = ref(1)
+const filter = defineModel<any>('filter', {
+	default: {
+		status: null,
+		onlyMe: false,
+		isClosed: false,
+		jewellerIds: null,
+		materialCode: null,
+		netLevel: null,
+		weight: null,
+		dateFilter: null,
+		startDate: null,
+		endDate: null,
+		search: null,
+		orderNumber: null
+	}
+});
+
+
 const serverPagination = ref<any>({});
 const serverItems = ref<any[]>();
 const serverSummary = ref<any>({});
@@ -22,6 +43,7 @@ const selectedItem = ref<any>();
 const frozenState = ref<boolean>()
 const freezeReason = reasons;
 const otherReasonValue = ref(null);
+
 const dialog = ref(false);
 const dialogComponent = shallowRef();
 const componentProps = ref();
@@ -29,7 +51,10 @@ const componentEvents = ref();
 
 const statusMap = useState<any>('detailStatusMap');
 
-const headers = ref<Header[]>([
+
+const dateValue = ref<'created' | 'updated'>('updated');
+
+const headers: readonly any[] = [
 	{
 		title: $t('index'),
 		align: 'start',
@@ -39,9 +64,10 @@ const headers = ref<Header[]>([
 	},
 	{
 		title: $t('status'),
-		align: 'center',
+		align: 'start',
 		key: 'status',
 		sortable: false,
+		width: 70
 	},
 	{
 		title: $t('createdAt'),
@@ -50,17 +76,11 @@ const headers = ref<Header[]>([
 		sortable: false,
 	},
 	{
-		title: $t('complement') + ' ⚠',
-		align: 'start',
-		key: 'complements',
-		sortable: false,
-	},
-	{
 		title: $t('jeweller'),
 		align: 'center',
 		key: 'jewellerIds',
 		sortable: false,
-		minWidth: '120'
+		width: 100
 	},
 	{
 		title: $t('photo'),
@@ -78,7 +98,7 @@ const headers = ref<Header[]>([
 	},
 	{
 		title: $t('remark'),
-		align: 'start',
+		align: 'center',
 		key: 'remark',
 		sortable: false,
 	},
@@ -109,11 +129,37 @@ const headers = ref<Header[]>([
 		sortable: false,
 		width: 20
 	},
-]);
+]
+
+const reset = (): void => {
+	filter.value = {
+		status: null,
+		onlyMe: false,
+		isClosed: false,
+		jewellerIds: null,
+		materialCode: null,
+		netLevel: null,
+		weight: null,
+		dateFilter: null,
+		startDate: null,
+		endDate: null,
+		search: null,
+		orderNumber: null
+	}
+	setTimeout(() => {
+		
+		updateFilter()
+	}, 500)
+}
 
 const fetchServerItems = async () => {
 	loading.value = true;
-	const {records, pagination, summary} = await useEntry().detailList(filter.value || {});
+	const {records, pagination, summary} = await useEntry().detailList({
+		limit: itemsPerPage.value,
+		page: currentPage.value,
+		categoryId: categoryId.value,
+		...filter.value
+	});
 	if (records) {
 		serverItems.value = records || [];
 	}
@@ -125,16 +171,8 @@ const fetchServerItems = async () => {
 	}
 	loading.value = false
 }
-const updateFilter = (event: any) => {
-	filter.value = event;
-	fetchServerItems();
-}
-const onPageChange = (event: any) => {
-	const pagination = useUtil().handlePageChange(event, filter.value);
-	filter.value = {
-		...filter.value,
-		...pagination
-	};
+const updateFilter = () => {
+	currentPage.value = 1
 	fetchServerItems();
 }
 
@@ -183,11 +221,15 @@ const rowClass = (row: any) => {
 		class: 'bg-red-lighten-5'
 	} : ''
 }
-const actions: Action[] = [
+const actions: ActionEntry<any>[] = [
 	{
 		title: $t('entryDetailNotes'),
 		icon: 'mdi-note-search-outline',
-		enableState: 'id',
+		enable: () => false,
+		disable(): boolean {
+			return false
+		},
+		
 		onChange(item: any) {
 			componentProps.value = {
 				title: $t('entryDetailNotes'),
@@ -203,10 +245,13 @@ const actions: Action[] = [
 	{
 		title: $t('returnJewelryFromJeweller'),
 		icon: 'mdi-arrow-down-box',
-		coverState: 'isFinished',
-		showState: '',
-		enableState: '',
-		disableState: 'isFrozen',
+		color: 'primary',
+		enable(item?: any): boolean {
+			return !item.isFinished
+		},
+		disable(item?: any): boolean {
+			return item.isFrozen
+		},
 		onChange(item: any) {
 			componentProps.value = {
 				item: item
@@ -221,10 +266,14 @@ const actions: Action[] = [
 	{
 		title: $t('cancelReturnFromJeweller'),
 		icon: 'mdi-undo',
-		showState: 'isFinished',
-		coverState: '',
-		enableState: '',
-		disableState: 'isFrozen',
+		color: 'error',
+		enable(item?: any): boolean {
+			return item.isFinished
+		},
+		disable(): boolean {
+			return false
+		},
+		
 		onChange(item: any) {
 			selectedItem.value = item;
 			componentProps.value = {
@@ -243,10 +292,12 @@ const actions: Action[] = [
 	{
 		title: $t('freeze'),
 		icon: 'mdi-snowflake',
-		showState: '',
-		coverState: 'isFrozen',
-		enableState: '',
-		disableState: 'isFrozen',
+		enable(item?: any): boolean {
+			return !item.isFrozen
+		},
+		disable(item?: any): boolean {
+			return item.isFinished
+		},
 		onChange(item: any) {
 			frozenState.value = true
 			selectedItem.value = item
@@ -264,8 +315,12 @@ const actions: Action[] = [
 	{
 		title: $t('unFreeze'),
 		icon: 'mdi-snowflake-off',
-		showState: 'isFrozen',
-		enableState: 'isFrozen',
+		enable(item?: any): boolean {
+			return item.isFrozen
+		},
+		disable(item?: any): boolean {
+			return item.isFinished
+		},
 		onChange(item: any) {
 			selectedItem.value = item;
 			frozenState.value = false
@@ -283,82 +338,94 @@ const actions: Action[] = [
 		}
 	}
 ];
-const durationDate = (status: string, item: any) => {
-	switch (status) {
-		case 'in_progress':
-			return useUtil().calculateDuration(new Date(item.createdAt), new Date()).displayDate.value;
-		case 'finished':
-			return useUtil().calculateDuration(new Date(item.createdAt), new Date(item.updatedAt)).displayDate.value;
-		case 'frozen':
-			return useUtil().calculateDuration(new Date(item.updatedAt), new Date()).displayDate.value;
-	}
+
+const routeToEntry = (number: string) => {
+	emit('switch', number);
 }
+
+const returnJWFromJeweller = (item: any) => {
+	componentProps.value = {
+		item: item
+	}
+	componentEvents.value = {
+		close: onClose
+	}
+	dialogComponent.value = EntryReturn;
+	dialog.value = true;
+}
+watch(() => categoryId.value, () => {
+	updateFilter()
+})
+onMounted(() => {
+	fetchServerItems()
+})
 </script>
 
 <template>
-	<v-data-table-server
+	<v-data-table-virtual
 		fixed-header
-		fixed-footer
+		hover
 		:height="$vuetify.display.height - 250"
 		:headers
 		:items="serverItems"
-		:itemsPerPage="itemsPerPage"
-		:items-length="serverPagination.totalRecord || 0"
-		@update:itemsPerPage="onPageChange({limit: $event})"
-		@update:page="onPageChange({page: $event})"
-		@update:sortBy="onPageChange({sortBy: $event})"
-		:loading="loading"
-		item-value="id"
-		hover
+		:loading
 		:items-per-page-text="$t('itemsPerPageText')"
 		:cell-props="cellClass"
 		:row-props="rowClass"
 	>
 		<template #top>
-			<EntryFilterDetail @search="updateFilter"/>
+			<slot
+				name="filter"
+				:refresh="updateFilter"
+				:resetFilter="reset"
+			/>
 			<v-divider/>
 		</template>
 		<template #loading>
-			<v-skeleton-loader
-				type="table-row@2"
-			></v-skeleton-loader>
+			<UtilLoading/>
+		</template>
+		<template #no-data>
+			<UtilEmpty :text="$t('notFound')"/>
 		</template>
 		
-		<template #item.index="{index}">
-			{{ index + 1 }}.
+		<template #item.index="{value}">
+			{{ value }}.
 		</template>
 		<template #item.status="{value}">
 			<EntryUtilDetailStatusView :status="value"/>
 		
 		</template>
-		<template #item.createdAt="{value, item}">
-			<UtilDateView
-				v-if="value"
-				format="DD/MM/YY hh:mm A"
-				class="text-caption"
-				:show-time-ago="false"
-				:date="value"
-				:show-day="true"
-			/>
-			<div v-if="item.status !== 'deleted'">
-				<v-icon
-					icon="mdi-clock"
-				/>
-				:
-				{{ durationDate(item.status, item) }}
+		<template #header.createdAt>
+			<div class="d-flex flex-row justify-center align-center ">
+				<v-btn-toggle
+					border
+					mandatory
+					divided
+					density="comfortable"
+					v-model="dateValue"
+				>
+					<v-btn
+						size="small"
+						value="created"
+						:text="$t('create')"
+					/>
+					<v-btn
+						size="small"
+						value="updated"
+						:text="$t('edit')"
+					/>
+				</v-btn-toggle>
 			</div>
 		</template>
+		<template #item.createdAt="{value, item}">
+			<UtilUserCreatedByProfile
+				:item="item[dateValue+'ByProfile']"
+				:date="item[dateValue+'At']"
+				:show-time-ago="true"
+			/>
+		</template>
 		<template #item.complements="{value}">
-			<div class="d-flex flex-column ga-1 ">
-				<v-chip
-					size="small"
-					label
-					color="error"
-					v-for="complement in value"
-				>
-					{{ complement }}
-				</v-chip>
-			</div>
+		
 		</template>
 		<template #item.jewellerIds={value,item}>
 			<v-card
@@ -367,7 +434,7 @@ const durationDate = (status: string, item: any) => {
 				variant="text"
 			>
 				<EntryJewellerUpdate
-					:width="170"
+					:width="160"
 					:entry-detail="item"
 				>
 					<div
@@ -426,16 +493,64 @@ const durationDate = (status: string, item: any) => {
 			/>
 		</template>
 		<template #item.entryInfo="{item}">
-			<div class="d-flex flex-column ga-2">
-				<div>
-					{{ $t('entryNumber') }}៖
-					<a
-						href="#"
-						@click="$emit('viewEntry', item.entryNumber)"
-						class="font-weight-bold"
-					>{{ item.entryNumber }}</a>
+			<div class="d-flex flex-column ga-1 py-1 justify-start">
+				<div v-if="item.complements.length > 0">
+					<v-menu>
+						<template #activator="{props}">
+							<v-badge
+								color="error"
+								floating
+								inline
+								:model-value="item.complements.length > 0"
+								:content="`x${item.complements.length}`"
+							>
+								<v-btn
+									variant="flat"
+									size="small"
+									v-if="item.complements.length > 0"
+									v-bind="props"
+									append-icon="mdi-key-star"
+									:text="$t('complement')"
+								/>
+							</v-badge>
+						</template>
+						<v-sheet class="bg-white d-flex flex-column ga-1 pa-2">
+							<template v-for="complement in item.complements">
+								<UseClipboard
+									v-slot="{copy, copied}"
+									:source="complement"
+								>
+									<div
+										class="font-weight-bold text-body-2 d-flex flex-row align-center ga-2 cursor-pointer"
+										:class="{'text-primary': copied}"
+									>
+										{{ complement }}
+										<v-btn
+											variant="tonal"
+											size="small"
+											@click="copy()"
+											:icon="copied ? '$copied' : '$copy'"
+										/>
+									</div>
+								</UseClipboard>
+							</template>
+						</v-sheet>
+					</v-menu>
 				</div>
-				<div>{{ $t('entryType') }}៖
+				<div class="d-flex flex-row ga-1 pl-1">
+					<pre class="text-caption">{{ $t('entryNumber') }}៖</pre>
+					<v-hover #="{props, isHovering}">
+						<div
+							v-bind="props"
+							:class="{'text-decoration-underline text-indigo cursor-pointer': isHovering}"
+							@click="routeToEntry(item.entryNumber)"
+							class="font-weight-bold"
+						>{{ item.entryNumber }}
+						</div>
+					</v-hover>
+				</div>
+				<div class="d-flex flex-row align-center">
+					<!--					<pre class="text-caption">{{ $t('type') }}៖</pre>-->
 					<LogicEntryCategory
 						:id="item.entryCategoryId"
 						v-slot="{icon, title, color}"
@@ -451,13 +566,22 @@ const durationDate = (status: string, item: any) => {
 			</div>
 		</template>
 		<template #item.remark="{value}">
-			<UtilNoteView
-				:note="value"
-				:width="120"
-			/>
+			<div class="d-flex justify-center">
+				<UtilNoteView
+					:note="value || ''"
+					:width="120"
+					:height="80"
+				/>
+			</div>
 		</template>
 		<template #item.jewelryInfo="{item}">
 			<div class="d-flex flex-column">
+				<LogicJewelryCategory
+					:id="item.jewelryCategoryId"
+					#="{description}"
+				>
+					<div class="text-caption font-weight-bold">{{ description }}</div>
+				</LogicJewelryCategory>
 				<v-badge
 					icon="mdi-lock"
 					color="error"
@@ -468,7 +592,7 @@ const durationDate = (status: string, item: any) => {
 						v-slot="{copy, copied}"
 						:source="item.jewelryCode"
 					>
-						<div class="font-weight-bold text-indigo">
+						<div class="font-weight-bold text-indigo text-body-2 d-flex flex-row align-center ga-2">
 							{{ item.jewelryCode }}
 							<v-btn
 								variant="text"
@@ -480,10 +604,21 @@ const durationDate = (status: string, item: any) => {
 						</div>
 					</UseClipboard>
 				</v-badge>
-				<UtilMaterialView
-					:code="item.materialCode"
-					:level="item.netLevel"
-				/>
+				<div class="d-flex flex-row">
+					<div
+						v-tooltip="'លេខបញ្ជីកម្ម៉ង់'"
+						class=" font-weight-bold text-body-2"
+						v-if="item.orderNumber"
+					>
+						<v-icon icon="mdi-clipboard-list-outline"/>
+						:
+						{{ item.orderNumber || '' }}
+					</div>
+					<UtilMaterialView
+						:code="item.materialCode"
+						:level="item.netLevel"
+					/>
+				</div>
 			</div>
 		</template>
 		
@@ -508,6 +643,7 @@ const durationDate = (status: string, item: any) => {
 			<EntryUtilWeightDetail
 				v-if="item.status !== 'deleted'"
 				:item
+				@update="returnJWFromJeweller(item)"
 			/>
 		</template>
 		
@@ -526,18 +662,32 @@ const durationDate = (status: string, item: any) => {
 			</div>
 		</template>
 		<template #item.action="{item}">
-			<UtilActions
+			<EntryTableAction
 				v-if="item.status !== 'deleted'"
-				:lists="actions"
-				:item="item"
+				:actions
+				:item
 			/>
 		</template>
-		<template #no-data>
-			<UtilEmpty
-				:title="$t('noData')"
-			/>
+		<template #bottom>
+			<v-divider/>
+			<div class="d-flex flex-row align-center pa-2">
+				<dev-only>
+					<div>
+						{{ serverSummary }}
+					</div>
+				</dev-only>
+				<v-spacer/>
+				<UtilTablePagination
+					deep
+					v-model:items-per-page="itemsPerPage"
+					v-model:current-page="currentPage"
+					:pagination="serverPagination"
+					@updated="fetchServerItems"
+				/>
+			</div>
+		
 		</template>
-	</v-data-table-server>
+	</v-data-table-virtual>
 	<v-dialog
 		v-model="dialog"
 		width="auto"

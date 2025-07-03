@@ -3,10 +3,12 @@
 	lang="ts"
 >
 
+
 const prop = withDefaults(defineProps<{
 	item: any;
 	printOnly?: boolean;
 	showClose?: boolean;
+	child?: any
 }>(), {
 	printOnly: false,
 	showClose: false
@@ -20,8 +22,7 @@ const print = () => {
 	printElement('paper')
 };
 
-
-const {data, status} = await useLazyAsyncData(`print-entry-${prop.item.id}`, async () => {
+const {data, status} = await useLazyAsyncData(`print-entry-detail`, async () => {
 	const [details, info, materials, stones] = await Promise.all([
 		useEntry().detail({
 			entryId: prop.item.id
@@ -36,6 +37,7 @@ const {data, status} = await useLazyAsyncData(`print-entry-${prop.item.id}`, asy
 			entryId: prop.item.id
 		})
 	]);
+	
 	return {
 		details, info, materials, stones
 	}
@@ -63,6 +65,12 @@ const previewState = computed(() => {
 	}
 	return false
 })
+const findParent = (parentCode: number) => {
+	if (prop.child) {
+		return prop.child.parentCode == parentCode
+	}
+	return false
+}
 onBeforeMount(() => {
 	useMaterial().listCategory();
 	useStone().listShape()
@@ -111,12 +119,32 @@ onBeforeMount(() => {
 							</div>
 						</div>
 						<v-sheet
-							width="150"
+							:width="child ? 200 : 150"
 							class="d-flex flex-column justify-start align-end"
 						>
 							<div class="flex-row w-100 d-flex justify-space-between">
 								<div>កញ្ចប់៖</div>
-								<div>{{ formatNum(data.info?.weightInit) }}</div>
+								<div>{{ formatNum(data.info?.weightInit) }}
+									<template
+										v-if="child"
+									>
+										<span>+</span>
+										<v-badge
+											dot
+											color="primary"
+										>
+											<v-chip
+												size="small"
+												class="font-weight-bold"
+												color="accent"
+											>
+												{{ formatNum(child.initWeight) }}
+											</v-chip>
+										</v-badge>
+										= <b class="text-body-2">{{
+											formatNum(data.info?.weightInit + child.initWeight)
+										}}</b></template>
+								</div>
 							</div>
 							<div class="flex-row w-100 d-flex justify-space-between">
 								<div>នៅជាង៖</div>
@@ -176,7 +204,7 @@ onBeforeMount(() => {
 							<template
 								v-for="(item, index) in data.details"
 							>
-								<tr :class="item.isBroken && !printOnly  ? 'bg-red-lighten-5': ''">
+								<tr :class="item.isBroken && !printOnly  ? 'bg-red-lighten-5': findParent(item.jewelryCode) ? 'bg-accent-light': ''">
 									<td
 										:rowspan="!printOnly ? item.stones.length + 1 : 1"
 										width="20"
@@ -227,7 +255,9 @@ onBeforeMount(() => {
 														<b>{{ group }}-{{ customerName }}</b>
 													</LogicCustomer>
 												</div>
-												<div><span>កូដ៖</span> <b>{{ item.jewelryCode }}</b></div>
+												<div><span>កូដ៖</span> <b class="text-primary">{{
+														item.jewelryCode
+													}}</b></div>
 												<div>
 													<span>ទឹក៖</span> <b>{{ item.materialCode }}-{{
 														item.netLevel
@@ -238,8 +268,31 @@ onBeforeMount(() => {
 													v-if="item.size"
 												>-{{ item.size }}</b>
 												</div>
-												<div>
-													<span>ទម្ងន់៖ <b class="text-body-2">{{ item.weightInit }}</b>&nbsp;&nbsp;&nbsp;&nbsp;</span>
+												<div class="d-flex flex-row align-center ga-1">
+													<span>
+														ទម្ងន់៖ <b class="text-body-2">{{
+															formatNum(item.weightInit)
+														}}</b>&nbsp;&nbsp;&nbsp;
+													</span>
+													<template
+														v-if="findParent(item.jewelryCode)"
+													>
+														<span>+</span>
+														<v-badge
+															dot
+															color="primary"
+														>
+															<v-chip
+																size="small"
+																class="font-weight-bold"
+																color="accent"
+															>
+																{{ formatNum(child.initWeight) }}
+															</v-chip>
+														</v-badge>
+														= <b class="text-body-2">{{
+															formatNum(item.weightInit + child.initWeight)
+														}}</b></template>
 												</div>
 											</div>
 										</div>
@@ -918,7 +971,26 @@ onBeforeMount(() => {
 										height="25"
 										align="center"
 										class="text-body-2"
-									>{{ formatNum(data.info?.weightJeweller) }}
+									>{{ formatNum(data.info?.weightInit) }}
+										<template
+											v-if="child"
+										>
+											<span>+</span>
+											<v-badge
+												dot
+												color="primary"
+											>
+												<v-chip
+													size="small"
+													class="font-weight-bold"
+													color="accent"
+												>
+													{{ formatNum(child.initWeight) }}
+												</v-chip>
+											</v-badge>
+											= <b class="text-body-2">{{
+												formatNum(data.info?.weightInit + child.initWeight)
+											}}</b></template>
 									</td>
 									<td
 										align="center"

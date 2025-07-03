@@ -94,7 +94,7 @@ export const useMenu = () => {
                 {
                     title: $t('entry'),
                     icon: 'mdi-note-text-outline',
-                    link: '/entry/list',
+                    link: '/entry',
                     viewKey: 'entry:list',
                     authCheck: 'view_check_assembly',
                     devOnly: false,

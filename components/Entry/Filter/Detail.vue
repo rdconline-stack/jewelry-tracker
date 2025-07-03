@@ -4,19 +4,21 @@
 >
 import {useDebounceFn} from "@vueuse/core";
 
-const filter = ref<any>({
-	status: null,
-	onlyMe: true,
-	isClosed: false,
-	jewellerIds: null,
-	materialCode: null,
-	netLevel: null,
-	weight: null,
-	dateFilter: null,
-	startDate: null,
-	endDate: null,
-	search: null,
-	orderNumber: null
+const filter = defineModel<any>('filter', {
+	default: {
+		status: null,
+		onlyMe: false,
+		isClosed: false,
+		jewellerIds: null,
+		materialCode: null,
+		netLevel: null,
+		weight: null,
+		dateFilter: null,
+		startDate: null,
+		endDate: null,
+		search: null,
+		orderNumber: null
+	}
 });
 
 const isExpand = ref(false);
@@ -69,7 +71,7 @@ const onReset = () => {
 	filter.value = {
 		entryNumber: null,
 		status: null,
-		onlyMe: filter.value.onlyMe,
+		onlyMe: false,
 		dateFilter: null,
 		jewellerIds: null,
 		search: null,
@@ -119,10 +121,12 @@ onMounted(() => {
 			</template>
 		</v-checkbox>
 		<v-sheet
-			width="220"
+			min-width="220"
 		>
 			<EntryUtilDetailStatus
+				type="toggle"
 				v-model:status="filter.status"
+				@update:status="onSearch('button')"
 			/>
 		</v-sheet>
 		<v-btn

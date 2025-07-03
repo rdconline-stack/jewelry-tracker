@@ -5,7 +5,6 @@
 
 import type {Action} from "~/types/action";
 import type {Pagination} from "~/types/pagination";
-import type {Header} from "~/types/type";
 import {
 	EntryAccessory,
 	EntryCloseForm,
@@ -30,13 +29,13 @@ const filter = ref<any>({
 	endDate: null,
 	search: null,
 	sortBy: null,
-	orderBy: 'updated_at',
+	orderBy: 'created_at',
 	dir: 'asc'
 });
 const loading = ref(false);
 const overloading = ref(false);
 
-const headers = ref<Header[]>(
+const headers: readonly any[] =
 	[
 		{
 			title: $t('index'),
@@ -117,16 +116,15 @@ const headers = ref<Header[]>(
 			sortable: false
 		},
 	
-	]
-);
+	];
 
-const itemsPerPage = ref(25);
-const serverPagination = ref<Pagination | any>({});
+const itemsPerPage = ref(15);
+const currentPage = ref(1);
+const serverPagination = ref<Pagination>();
 const serverItems = ref<any[]>([]);
 const serverSummary = ref<any>({});
 const counted = ref<any>();
 const selectedItem = ref<any>();
-
 
 const dialogComponent = shallowRef();
 const dialog = ref(false);
@@ -311,7 +309,7 @@ const actions: Action[] = [
 	}
 ];
 
-const dateState = ref<'createdAt' | 'closableAt' | 'closedAt'>('createdAt');
+const dateState = ref<'created' | 'closable' | 'closed'>('created');
 
 
 const closeDialog = (event: any) => {
@@ -325,7 +323,11 @@ const getTotalProgress = (finished: number, total: number) => {
 }
 const fetchServerItems = async () => {
 	loading.value = true;
-	const {records, pagination, summary, counts} = await useEntry().list({...(filter.value || {})})
+	const {records, pagination, summary, counts} = await useEntry().list({
+		limit: itemsPerPage.value,
+		page: currentPage.value,
+		...filter.value,
+	})
 	if (records) {
 		const categoryMap = await useEntryCategory().map();
 		serverItems.value = (records || []).map((rc: any) => {
@@ -355,21 +357,12 @@ const cancelClosedEntry = async () => {
 		await fetchServerItems();
 	}
 }
-const handlerPagination = (event: any) => {
-	filter.value = {...filter.value, ...useUtil().handlePageChange(event, filter.value)};
-	fetchServerItems();
-}
 const onFilter = (event: any) => {
 	filter.value = {...filter.value, ...event};
+	currentPage.value = 1
 	fetchServerItems();
 }
 
-const cellClass = (cell: any) => {
-	// console.log(cell.item.status)
-	// return {
-	// 	class: `bg-${statusMap.value[cell.item.status].color}-lighten-5`
-	// }
-};
 const routeByEntryId = (entryNumber: string) => {
 	useRouter().push({
 		path: '/entry/detail',
@@ -387,6 +380,7 @@ const deepFilter = () => {
 				dialog.value = false
 			},
 			search: (event: any) => {
+				currentPage.value = 1
 				filter.value = {...filter.value, ...event};
 				fetchServerItems();
 				dialog.value = false;
@@ -404,17 +398,17 @@ const onReset = () => {
 	filter.value = {
 		categoryId: null,
 		onlyMe: filter.value.onlyMe,
-		status: null,
 		dateFilter: null,
+		status: null,
 		isClosed: false,
 		jewellerIds: null,
-		search: null,
 		entryNumber: null,
 		materialCode: null,
 		netLevel: null,
 		weight: null,
 		startDate: null,
-		endDate: null
+		endDate: null,
+		search: null,
 	};
 	fetchServerItems();
 }
@@ -427,21 +421,14 @@ await callOnce(async () => {
 </script>
 
 <template>
-	<v-data-table-server
+	<v-data-table-virtual
 		hover
 		fixed-header
 		fixed-footer
-		:headers="headers"
+		:headers
 		:items="serverItems"
-		:loading="loading"
-		:height="$vuetify.display.height-249"
-		:itemsPerPage="itemsPerPage"
-		:itemsLength="serverPagination.totalRecord || 0"
-		:itemsPerPageText="$t('itemsPerPageText')"
-		@update:itemsPerPage="handlerPagination({limit: $event})"
-		@update:page="handlerPagination({page: $event})"
-		@update:sortBy="handlerPagination({sortBy: $event})"
-		:cell-props="cellClass"
+		:loading
+		:height="$vuetify.display.height-245"
 	>
 		<template #top>
 			<div class="d-flex flex-row align-center justify-space-between pr-2">
@@ -460,6 +447,8 @@ await callOnce(async () => {
 				<v-btn
 					rounded
 					variant="tonal"
+					color="accent"
+					class="font-weight-bold"
 					append-icon="mdi-filter-menu"
 					@click="deepFilter"
 				>{{ $t('deepFilter') }}
@@ -470,7 +459,6 @@ await callOnce(async () => {
 		<template #loading>
 			<UtilLoading/>
 		</template>
-		<!--      @update:options="fetchServerItems"-->
 		
 		<template #item.id="{item}">
 			<div class="d-flex flex-column align-start py-1 ga-1">
@@ -521,7 +509,7 @@ await callOnce(async () => {
 				border="dashed thin"
 				min-width="120"
 				max-width="300"
-				:class="['pa-2']"
+				:class="['pa-1']"
 			>
 				<div
 					class="d-flex flex-row align-center "
@@ -563,7 +551,7 @@ await callOnce(async () => {
 			</v-sheet>
 		</template>
 		
-		<template #header.createdAt>
+		<template #header.createdBy>
 			<v-responsive
 				width="170"
 				class="pa-2 text-caption"
@@ -571,17 +559,11 @@ await callOnce(async () => {
 				<EntryUtilDateView v-model:state="dateState"/>
 			</v-responsive>
 		</template>
-		<template #item.createdAt="{item}">
-			<EntryUtilDateTime
-				:item
-				:state="dateState"
-			/>
-		</template>
 		
 		<template #item.createdBy="{item}">
 			<UtilUserCreatedByProfile
-				:item="item.createdByProfile"
-				:date="item.createdAt"
+				:item="dateState != 'created' ? item.updatedByProfile : item[dateState + 'ByProfile']"
+				:date="item[dateState + 'At']"
 				:show-time-ago="true"
 			/>
 		</template>
@@ -716,34 +698,50 @@ await callOnce(async () => {
 				:title="$t('noData')"
 			/>
 		</template>
-		<template #footer.prepend>
-			<div
-				class="d-flex flex-row align-center ga-1 pl-2"
-				v-if="counted"
-			>
+		
+		<template #bottom>
+			<v-divider/>
+			<div class="d-flex flex-row pa-1 ">
 				<div
-					class="border-e"
-					v-for="count in counted"
+					v-if="counted"
+					class="d-flex flex-row align-center ga-1"
 				>
-					<LogicEntryCategory
-						:id="count.categoryId"
-						#="{title}"
+					<div
+						class="border-e"
+						v-for="count in counted"
 					>
-						<span>{{ title }}:</span>
-						<v-chip
-							color="indigo"
-							size="small"
-							class="font-weight-bold mx-1"
+						<LogicEntryCategory
+							:id="count.categoryId"
+							#="{title}"
 						>
-							{{ count.count }}
-						</v-chip>
-					
-					</LogicEntryCategory>
+							<span>{{ title }}:</span>
+							<v-chip
+								color="indigo"
+								size="small"
+								class="font-weight-bold mx-1"
+							>
+								{{ count.count }}
+							</v-chip>
+						
+						</LogicEntryCategory>
+					</div>
 				</div>
+				<v-spacer/>
+				<UtilTablePagination
+					:pagination="serverPagination"
+					:loading
+					deep
+					v-model:items-per-page="itemsPerPage"
+					v-model:current-page="currentPage"
+					@updated="fetchServerItems"
+				/>
 			</div>
-			<v-spacer></v-spacer>
 		</template>
-	</v-data-table-server>
+		<!--		<template #footer.prepend>-->
+		
+		<!--			<v-spacer></v-spacer>-->
+		<!--		</template>-->
+	</v-data-table-virtual>
 	<v-dialog
 		v-model="dialog"
 		width="auto"

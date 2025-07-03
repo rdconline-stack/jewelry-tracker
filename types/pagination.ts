@@ -1,4 +1,4 @@
-export interface Pagination{
+export interface Pagination {
     page: number;
     limit: number;
     offset: number;
@@ -9,5 +9,8 @@ export interface Pagination{
 export interface PaginatedData<T> {
     records: T[]
     pagination: Pagination;
-    summary: any
+    summary: any,
+
+    [key: string]: any
+
 }

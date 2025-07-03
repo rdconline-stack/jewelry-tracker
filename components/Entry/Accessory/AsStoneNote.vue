@@ -23,11 +23,7 @@ const headers = ref<Header[]>([
 		sortable: false,
 		align: 'center'
 	},
-	// {
-	// 	title: $t('photo'),
-	// 	key: 'avatarUrl',
-	// 	sortable: false
-	// },
+	
 	{
 		title: $t('photo'),
 		key: 'samplePhotos',

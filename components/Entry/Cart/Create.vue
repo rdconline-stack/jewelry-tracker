@@ -105,7 +105,7 @@ const onSubmit = async () => {
 	if (res) {
 		emit('close', null)
 		await push({
-			name: 'entry-list',
+			name: 'entry',
 			query: {
 				entryNumber: res.entryNumber,
 			}
