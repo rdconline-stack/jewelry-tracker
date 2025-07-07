@@ -14,7 +14,7 @@ const categoryMap = useState<any>('entryCategoryMap');
 	<v-card
 		border
 		:min-width="300"
-		:max-width="380"
+		:max-width="400"
 		elevation="0"
 		class="text-body-2"
 	>
@@ -34,7 +34,13 @@ const categoryMap = useState<any>('entryCategoryMap');
 						icon="mdi-weight"
 					/>
 					{{ $t('init') }}៖
-					<b class="text-body-2 font-weight-bold text-indigo-accent-4"> {{ item.weightInit }}</b>
+					<v-chip
+						size="small"
+						class="font-weight-bold "
+					> {{
+							formatNum(item.weightInit)
+						}}
+					</v-chip>
 				</div>
 				<div class="d-flex align-center ga-1">
 					<v-icon
@@ -42,7 +48,7 @@ const categoryMap = useState<any>('entryCategoryMap');
 						icon="mdi-pin"
 						size="small"
 					/>
-					{{ $t('spare') }}៖ <span class="text-red-accent-4">{{ item.weightSpare }}</span></div>
+					{{ $t('spare') }}៖ <span class="text-red-accent-4">{{ formatNum(item.weightSpare) }}</span></div>
 				<div class="d-flex align-center ga-1">
 					<v-icon
 						icon="mdi-account"
@@ -50,12 +56,11 @@ const categoryMap = useState<any>('entryCategoryMap');
 						color="warning"
 					/>
 					<span>{{ $t('jeweller') }}៖</span>
-					<b class="text-orange-accent-4">{{ item.weightJeweller }}</b>
+					<b class="text-accent">{{ formatNum(item.weightJeweller) }}</b>
 				</div>
 			</v-col>
 			<v-col
 				cols="7"
-				class="text-caption"
 			>
 				<div class="d-flex flex-row align-center ga-1 justify-space-between ">
 					<v-icon
@@ -139,7 +144,7 @@ const categoryMap = useState<any>('entryCategoryMap');
 					</v-chip>
 					<v-sheet
 						class="font-weight-bold"
-						width="40"
+						min-width="40"
 					>
 						{{ formatNumber(item.remainingAuditPercent, 'standard', 1) }} %
 					</v-sheet>
@@ -147,7 +152,7 @@ const categoryMap = useState<any>('entryCategoryMap');
 			</v-col>
 		</v-row>
 		<v-alert
-			:color="item.weightLoss > 0 ? 'indigo' : 'error' "
+			:color="item.weightLoss > 0 ? 'primary' : 'error' "
 			border="start"
 			variant="tonal"
 			density="compact"
@@ -167,17 +172,19 @@ const categoryMap = useState<any>('entryCategoryMap');
 					class="flex-fill text-caption d-flex align-center ga-2 text-right justify-end "
 					v-if="item.status === 'closable' || item.status === 'closed'"
 				>
-					<span>{{ item.weightLoss > 0 ? 'បាត់' : 'លើស' }}៖</span>
+					<span v-if="item.weightLoss > 0">បាត់ ៖</span>
+					<span v-if="item.weightLoss < 0">លើស ៖</span>
 					<v-card
 						rounded
 						width="50"
 						elevation="0"
-						class="text-center font-weight-bold text-error"
+						class="text-center font-weight-bold "
+						:class="`text-${percentColor(item.lossPercent)}`"
 					>
 						{{ formatNumber(Math.abs(item.weightLoss), 'standard', 1) }}
 					</v-card>
 					<v-sheet
-						width="50"
+						min-width="50"
 						class="text-black text-start"
 					>{{ formatNumber(item.lossPercent, 'standard', 1) }} %
 					</v-sheet>

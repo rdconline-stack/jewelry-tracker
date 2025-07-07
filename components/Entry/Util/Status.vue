@@ -17,6 +17,7 @@ const emit = defineEmits<{
 		density="comfortable"
 		v-model="status"
 		hide-details
+		hide-selected
 		clearable
 		@update:model-value="emit('update:model-value')"
 	>

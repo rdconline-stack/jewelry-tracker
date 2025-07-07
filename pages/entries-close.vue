@@ -2,17 +2,28 @@
 	setup
 	lang="ts"
 >
-import type {Header} from "~/types/type";
 import type {GroupsAction} from "~/types/action";
 import {EntryClearanceAskApproved, EntryClearanceAskDeleted, EntryClearanceDetail} from "#components";
 
-const routeToAdd = () => {
-	navigateTo({
-		name: 'entries-close-add'
-	})
-};
 
-const headers = ref<Header[]>([
+const routesAdd = [
+	{
+		title: $t('byDay'),
+		icon: 'mdi-calendar-badge',
+		description: 'ប្រើប្រាស់ជាថ្ងៃជាគោល',
+		path: '/statement_by_day',
+		isDev: true
+	},
+	{
+		title: $t('general'),
+		icon: 'mdi-list-box-outline',
+		description: '',
+		path: '/entries-close-add',
+		isDev: false
+	}
+]
+
+const headers = ref<readonly any[]>([
 	{
 		title: $t('index'),
 		key: 'index',
@@ -255,13 +266,36 @@ onMounted(() => {
 			<span class="text-body-1 font-weight-bold">{{ $t('close') + $t('entry') + $t('jeweller') }}</span>
 		</template>
 		<template #append>
-			<v-btn
-				variant="flat"
-				color="indigo"
-				append-icon="mdi-plus"
-				@click="routeToAdd"
-			>{{ $t('create') + $t('close') + $t('entry') }}
-			</v-btn>
+			<v-menu location="bottom">
+				<template #activator="{props}">
+					<v-btn
+						v-bind="props"
+						elevation="3"
+						variant="elevated"
+						color="primary"
+						append-icon="mdi-archive-arrow-down-outline"
+					>{{ $t('clearDebris') }}
+					</v-btn>
+				</template>
+				<template #default>
+					<v-list
+						density="comfortable"
+						class="ma-0 pa-0"
+					>
+						<template
+							v-for="(route,index) in routesAdd"
+						>
+							<v-list-item
+								:title="route.title"
+								:append-icon="route.icon"
+								:to="route.path"
+								:disabled="route.isDev"
+								:class="index < routesAdd.length ? 'border-b': ''"
+							/>
+						</template>
+					</v-list>
+				</template>
+			</v-menu>
 		</template>
 	</v-toolbar>
 	<UtilTableServer

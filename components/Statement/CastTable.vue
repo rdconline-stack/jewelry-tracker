@@ -2,7 +2,6 @@
 	setup
 	lang="ts"
 >
-import type {Header} from "~/types/type";
 
 const prop = defineProps<{ items: any[], height: number }>();
 const emit = defineEmits<{
@@ -15,7 +14,7 @@ const sort = defineModel<'desc' | 'asc'>('sort', {
 })
 
 
-const headers: readonly Header[] = [
+const headers: readonly any[] = [
 	{
 		title: $t('index'),
 		key: 'index',
@@ -322,23 +321,10 @@ onMounted(() => {
 			</div>
 		</template>
 		<template #item.statement="{item}">
-			<div
-				class="border rounded-xl cursor-pointer py-3"
-				@click="emit('pick', item)"
-			>
-				<div v-if="item.statementApprovedCount || item.statementPendingCount">
-					<b>{{
-							item.statementApprovedCount
-						}} / </b>
-					{{
-						item.statementPendingCount + item.statementApprovedCount
-					}}
-				</div>
-				<div v-else>
-					<div class="text-error">{{ $t('emptyStatement') }}</div>
-				</div>
-			</div>
-		
+			<StatementState
+				@selected="emit('pick', item)"
+				:item
+			/>
 		</template>
 	</v-data-table-virtual>
 </template>

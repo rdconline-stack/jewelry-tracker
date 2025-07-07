@@ -4,7 +4,6 @@
 >
 import {useDebounceFn} from "@vueuse/core";
 
-const queryComputed = computed(() => useRoute().query);
 const filter = defineModel<any>('filter', {
 	default: {
 		status: 'in_progress',
@@ -18,6 +17,9 @@ const filter = defineModel<any>('filter', {
 		dir: 'asc'
 	}
 });
+const emit = defineEmits<{
+	(e: 'search', filter: any): void;
+}>();
 
 const dateTypes = ref<any[]>([
 	{
@@ -33,10 +35,6 @@ const dateTypes = ref<any[]>([
 		value: 'closed_at'
 	},
 ]);
-const loading = defineModel<boolean>('loading');
-const emit = defineEmits<{
-	(e: 'search', filter: any): void;
-}>();
 const keyEnter = ref<boolean>(false);
 const onSearch = (event: string | 'keyEnter' | 'button' | 'debounce' = 'debounce') => {
 	if (keyEnter.value === true) {
@@ -54,27 +52,6 @@ const onSearch = (event: string | 'keyEnter' | 'button' | 'debounce' = 'debounce
 const throttleSearch = useDebounceFn(onSearch, 1500);
 
 
-watch(
-	() => queryComputed.value,
-	() => {
-		filter.value = {
-			...filter.value,
-			...queryComputed.value,
-		};
-		setTimeout(() => {
-			emit('search', filter.value);
-		}, 200)
-	}
-)
-
-onMounted(() => {
-	filter.value = {
-		...filter.value,
-		...queryComputed.value,
-	};
-	onSearch();
-})
-
 </script>
 
 <template>
@@ -90,6 +67,7 @@ onMounted(() => {
 		>
 			<EntryUtilStatus
 				v-model:status="filter.status"
+				@update:status="onSearch"
 			/>
 		</v-sheet>
 		<v-sheet width="180">
@@ -131,11 +109,9 @@ onMounted(() => {
 		</v-sheet>
 		
 		<v-btn
-			:disabled="loading"
 			variant="flat"
 			color="primary"
 			icon="mdi-magnify"
-			:loading="loading"
 			@click="onSearch('button')"
 		></v-btn>
 	

@@ -17,7 +17,7 @@
 			:height="$vuetify.display.height- 75"
 			border
 			min-width="300"
-			class="flex-grow-1 flex-shrink-0"
+			class="flex-grow-1 flex-shrink-0 overflow-auto"
 		>
 			<NuxtPage/>
 		</v-sheet>

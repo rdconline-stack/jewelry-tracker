@@ -2,35 +2,45 @@
 	setup
 	lang="ts"
 >
-const dateState = defineModel('state');
-const typeToViews = ref<any>([
+const dateState = defineModel('state', {
+	default: 'created'
+});
+const typeToViews = ref<any[]>([
 	{
 		title: 'បង្កើត',
-		value: 'createdAt'
+		value: 'created',
+		icon: '$create'
 	},
 	{
 		title: 'ទទួលគ្រប់',
-		value: 'closableAt'
+		value: 'closableUpdated',
+		icon: '$closable'
 	},
 	{
-		title: 'ត្រួតពិនិត្យរួច',
-		value: 'closedAt'
+		title: 'ចុងក្រោយ',
+		value: 'updated',
+		icon: '$update'
 	}
 ])
 </script>
 
 <template>
 	<v-select
-		class="text-caption"
+		icon-color="primary"
+		variant="solo-filled"
+		width="160"
 		:items="typeToViews"
-		color="indigo"
-		density="compact"
 		hide-details
-		variant="outlined"
 		v-model="dateState"
 	>
 		<template #selection="{item}">
-			<b class="text-body-2 font-weight-bold">{{ item.title }}</b>
+			<b class="text-body-2 font-weight-bold"> {{ item.title }}</b>
+		</template>
+		<template #item="{item, props}">
+			<v-list-item
+				v-bind="props"
+				:append-icon="item.raw.icon"
+			></v-list-item>
 		</template>
 	</v-select>
 </template>
