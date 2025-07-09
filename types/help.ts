@@ -1,0 +1,1 @@
+export type Variant = 'tonal' | 'text' | 'outlined' | 'flat' | 'elevated';

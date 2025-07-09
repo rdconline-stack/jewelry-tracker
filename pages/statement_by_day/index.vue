@@ -2,7 +2,7 @@
 	setup
 	lang="ts"
 >
-import {StatementCreatePickDate} from "#components";
+import {StatementCreateEntriesByCast, StatementCreatePickDate} from "#components";
 
 const {back} = useRouter();
 
@@ -18,7 +18,7 @@ const {data, status} = await useLazyAsyncData(`cast-by-day`, () => useCast().lis
 	startDate: useDateFormat(date.value, 'YYYY-MM-DD').value,
 	endDate: useDateFormat(date.value, 'YYYY-MM-DD').value,
 	status: 'cut',
-	limit: 100
+	limit: 200
 }), {
 	immediate: false,
 	watch: [date]
@@ -30,34 +30,54 @@ const casts = computed(() => {
 	return []
 });
 
-const selectedCast = ref(null)
 
-
-const categories = computed<any>(() => {
-	const cats = useState('entryCategories');
-	return cats.value ? cats.value : [];
-})
-
-const filter = ref({
-	createdBys: null,
-	status: 'closable',
-	categoryId: null,
-	entryNumber: null,
-	isStatement: true,
-});
-const selectedItems = ref<any[]>([]);
-
-const resetFilter = () => {
-	filter.value.createdBys = null;
-	filter.value.categoryId = null;
-	filter.value.entryNumber = null;
-	selectedItems.value = [];
-	
-}
+const arraySelectedEntries = ref<any[]>([]);
 
 const currentPage = ref(1);
+const notes = [
+	{
+		title: 'កំពុងដំណើរការ',
+		description: 'គ្រឿងទាំងអស់ស្ថិតក្នុងដំណើរការជាង ដូច្នេះមិនអាចបង្កើតបញ្ជីកំទេចបានទេ',
+		color: 'primary-light',
+	},
+	{
+		title: 'អាចបង្កើត',
+		color: 'accent',
+		description: 'គ្រឿងទាំងអស់ត្រូវបានបញ្ចប់ ដូច្នេះអាចបង្កើតបញ្ជីទូទាត់កម្ទេចបាន'
+	},
+	{
+		title: 'បានបង្កើត',
+		color: 'primary',
+		description: 'អ្នកបានបង្កើតបញ្ជីកម្ទេចរួចរាល់ ប៉ុន្តែរង់ចាំទទួល'
+	},
+	{
+		title: 'បានទទួល',
+		color: 'success',
+		description: 'បញ្ជីកម្ទេចបានទូទាត់រួច'
+	}
+]
 
+const dialog = ref(false);
+const component = shallowRef();
+const eventAndProp = shallowRef({
+	event: {},
+	prop: {}
+})
 
+const selectedCast = (cast: any) => {
+	component.value = StatementCreateEntriesByCast
+	eventAndProp.value = {
+		prop: {
+			cast: cast
+		},
+		event: {
+			close: () => {
+				dialog.value = false
+			}
+		}
+	};
+	dialog.value = true;
+}
 </script>
 
 <template>
@@ -79,6 +99,38 @@ const currentPage = ref(1);
 				{{ $t('closeEntryJewellerByDay') }}
 			</strong>
 		</template>
+		<template #append>
+			<v-menu>
+				<template #activator="{  props }">
+					<v-btn
+						v-bind="props"
+						variant="text"
+						:text="$t('note')"
+						append-icon="$alert"
+					></v-btn>
+				</template>
+				<v-card
+					min-width="200"
+					max-width="300"
+					min-height="200"
+					variant="tonal"
+					class="pa-1"
+				>
+					<h5 class="pa-2">លក្ខខ័ណ្ឌ៖</h5>
+					<ul>
+						<li
+							v-for="(note, index) in notes"
+							class="pa-2 text-body-2"
+						>{{ index + 1 }}.
+							<b :class="`text-${note.color}`">{{ note.title }}៖</b> <span class="text-medium-emphasis">{{
+									note.description
+								}}</span>
+						</li>
+					</ul>
+				</v-card>
+			</v-menu>
+		
+		</template>
 	</v-toolbar>
 	<v-sheet
 		:height="$vuetify.display.height - 105"
@@ -97,30 +149,55 @@ const currentPage = ref(1);
 				class="d-flex flex-row ga-1 pa-1"
 				v-if="status == 'success'"
 			>
-				<div class="flex-fill">
-					<v-chip-group
-						v-model="selectedCast"
-						selected-class="text-primary font-weight-bold"
-						mandatory
-					>
-						<v-chip
-							v-for="cast in casts"
-							:key="cast.id"
-							:text="cast.remark"
-							:value="cast.id"
-						></v-chip>
-					</v-chip-group>
-					<v-divider/>
-					<StatementCreateTable v-model:cast-id="selectedCast"/>
+				<div
+					class="flex-fill overflow-x-auto d-flex flex-row flex-wrap align-content-start pa-1 ga-1"
+					v-if="casts && casts.length >0"
+				>
+					<template v-for="cast in casts">
+						<StatementCreateCastCard
+							@selected="selectedCast(cast)"
+							:cast
+						/>
+					</template>
 				</div>
+				<!--<editor-fold desc="Empty Array Cast">-->
+				<div
+					class="d-flex flex-fill d-flex flex-column align-center  justify-center"
+					v-if="casts && casts.length == 0"
+				>
+					<v-empty-state
+						icon="mdi-fire-off"
+					>
+						<template #text>
+							<div>មិនមានចាក់សម្រាប់ថ្ងៃ</div>
+							<b>{{ useDateFormat(date, 'ddd DD/MM/YYYY') }}</b>
+						</template>
+					</v-empty-state>
+				
+				</div>
+				<!--</editor-fold>-->
 				<v-card
-					width="800"
+					min-width="785"
 					:height="$vuetify.display.height - 115"
 					border
-				></v-card>
+				>
+					{{ arraySelectedEntries }}
+				</v-card>
 			</div>
 		</template>
 	</v-sheet>
+	
+	<v-dialog
+		v-model="dialog"
+		persistent
+		fullscreen
+	>
+		<component
+			:is="component"
+			v-bind="eventAndProp.prop"
+			v-on="eventAndProp.event"
+		></component>
+	</v-dialog>
 
 
 </template>

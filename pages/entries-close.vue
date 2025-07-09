@@ -12,7 +12,7 @@ const routesAdd = [
 		icon: 'mdi-calendar-badge',
 		description: 'ប្រើប្រាស់ជាថ្ងៃជាគោល',
 		path: '/statement_by_day',
-		isDev: true
+		isDev: false
 	},
 	{
 		title: $t('general'),
@@ -263,7 +263,7 @@ onMounted(() => {
 <template>
 	<v-toolbar density="compact">
 		<template #prepend>
-			<span class="text-body-1 font-weight-bold">{{ $t('close') + $t('entry') + $t('jeweller') }}</span>
+			<span class="text-body-1 font-weight-bold pl-2">{{ $t('close') + $t('entry') + $t('jeweller') }}</span>
 		</template>
 		<template #append>
 			<v-menu location="bottom">

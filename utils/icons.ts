@@ -37,6 +37,7 @@ export const iconsAlias = {
     exit: 'mdi-close-circle-outline',
     'my-entry': 'mdi-lock',
     create: 'mdi-arrow-right-top',
+    alert: 'mdi-alert-rhombus-outline',
     closable: 'mdi-progress-check',
     update: 'mdi-check',
     balance: 'mdi-scale-balance',
