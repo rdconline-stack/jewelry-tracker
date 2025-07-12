@@ -12,23 +12,38 @@ const date = ref();
 const updateDate = (event: any) => {
 	date.value = event
 }
-
-const {data, status} = await useLazyAsyncData(`cast-by-day`, () => useCast().listCast({
-	dateFilter: 'cast_date',
-	startDate: useDateFormat(date.value, 'YYYY-MM-DD').value,
-	endDate: useDateFormat(date.value, 'YYYY-MM-DD').value,
-	status: 'cut',
-	limit: 200
-}), {
+const {data, status} = await useLazyAsyncData('cast-by-day', async () => {
+	const [cast, jewelry] = await Promise.all([
+		useCast().listCast({
+			dateFilter: 'cast_date',
+			startDate: useDateFormat(date.value, 'YYYY-MM-DD').value,
+			endDate: useDateFormat(date.value, 'YYYY-MM-DD').value,
+			status: 'cut',
+			limit: 200
+		}),
+		useCast().listCastedDaily({cast_date: useDateFormat(date.value, 'YYYY-MM-DD').value})
+	])
+	return {cast, jewelry}
+}, {
 	immediate: false,
 	watch: [date]
 })
 const casts = computed(() => {
 	if (status.value == 'success') {
-		return data.value?.records
+		return data.value?.cast.records
 	}
 	return []
 });
+const jewelries = (castId?: number) => {
+	if (status.value == 'success') {
+		const arrayJewelries = data.value?.jewelry.records
+		if (castId) {
+			return arrayJewelries.filter((item: any) => item.castId === castId).sort((a, b) => a.isFinished - b.isFinished)
+		}
+		return arrayJewelries
+	}
+	return []
+};
 
 
 const arraySelectedEntries = ref<any[]>([]);
@@ -68,10 +83,17 @@ const selectedCast = (cast: any) => {
 	component.value = StatementCreateEntriesByCast
 	eventAndProp.value = {
 		prop: {
-			cast: cast
+			cast: cast,
+			jewelries: jewelries(cast.id)
 		},
 		event: {
 			close: () => {
+				dialog.value = false
+			},
+			selected: (arrayEntry: any[]) => {
+				if (arrayEntry.length > 0) {
+					arraySelectedEntries.value.concat(arrayEntry)
+				}
 				dialog.value = false
 			}
 		}
@@ -178,10 +200,18 @@ const selectedCast = (cast: any) => {
 				<!--</editor-fold>-->
 				<v-card
 					min-width="785"
-					:height="$vuetify.display.height - 115"
+					max-width="785"
+					:height="$vuetify.display.height - 105 "
 					border
+					class="overflow-y-auto"
 				>
-					{{ arraySelectedEntries }}
+					<div>{{ arraySelectedEntries.length }}</div>
+					<div
+						class="border ma-2 pa-2"
+						v-for="item in arraySelectedEntries"
+					>
+						{{ item }}
+					</div>
 				</v-card>
 			</div>
 		</template>

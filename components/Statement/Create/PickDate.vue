@@ -69,7 +69,7 @@ const statusByValue = (value: string) => {
 const events = computed(() => {
 	let randomEvents: any[] = [];
 	let statementStatus: StatementStatus;
-	for (let i = 1; i <= 9; i++) {
+	for (let i = 1; i <= 11; i++) {
 		let warning = false
 		warning = i < 11;
 		
