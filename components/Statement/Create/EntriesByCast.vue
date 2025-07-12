@@ -3,7 +3,7 @@
 	lang="ts"
 >
 
-import {PrintEntry} from "#components";
+import {JewelryProgressAssembly, PrintEntry} from "#components";
 
 const prop = defineProps<{
 	cast: any;
@@ -11,7 +11,7 @@ const prop = defineProps<{
 }>()
 const emit = defineEmits<{
 	(e: 'close'): void,
-	(e: 'selected', arrayEntries: any[]): void
+	(e: 'selected', castObject: any): void
 }>();
 
 const entryCategoryMap = useState<any>('entryCategoryMap');
@@ -237,23 +237,52 @@ const rowClass = (row: any) => {
 		class: 'bg-lime-lighten-5'
 	} : ''
 }
+const jewelryProgress = (item: any) => {
+	component.value = JewelryProgressAssembly;
+	eventAndProp.value = {
+		prop: {
+			item: item,
+			keyId: 'jewelryId'
+		},
+		event: {
+			close: () => {
+				dialog.value = false
+			}
+		}
+	}
+	dialog.value = true
+}
+const addToCart = () => {
+	emit('selected',
+		{
+			id: prop.cast.id,
+			remark: prop.cast.remark,
+			entryNumber: prop.cast.entryNumber,
+			entriesDetail: availableEntryToCreateStatement.value
+		}
+	)
+}
 onMounted(() => {
 	useEntry().entryStatuses()
 })
 </script>
 
 <template>
-	<v-toolbar density="compact">
-		<template #prepend>
+	<v-toolbar
+		density="compact"
+	>
+		<div class="d-flex flex-row ga-1 align-center justify-space-between px-2">
 			<v-btn
-				variant="flat"
 				rounded
+				class="font-weight-bold"
+				variant="tonal"
+				color="accent"
 				:text="$t('close')"
+				prepend-icon="mdi-close"
 				@click="emit('close')"
 			/>
-			<div>សរុបសម្រាប់ការងារជាង</div>
-		</template>
-		<template #append>
+			<h4>សរុបសម្រាប់ការងារជាង</h4>
+			<v-spacer/>
 			<v-sheet
 				width="45"
 				class="d-flex bg-indigo rounded-xl justify-center py-1"
@@ -261,7 +290,8 @@ onMounted(() => {
 				{{ cast.remark }}
 			</v-sheet>
 			<span>{{ cast.entryNumber }}</span>
-		</template>
+			<v-spacer/>
+		</div>
 	</v-toolbar>
 	<v-stepper
 		mandatory
@@ -284,7 +314,10 @@ onMounted(() => {
 			</v-stepper-header>
 			
 			<v-stepper-window class="ma-0">
+				<!--region JW-->
 				<v-stepper-window-item
+					:transition="false"
+					:reverse-transition="false"
 					value="jewelry"
 				>
 					<v-sheet
@@ -294,115 +327,18 @@ onMounted(() => {
 						<template
 							v-for="jw in jewelries"
 						>
-							<v-card
-								class="pa-1 text-body-2"
-								border
-								width="355"
-								variant="text"
-							
-							
-							>
-								<div class="d-flex flex-row ga-1 pb-1">
-									<div class="d-flex flex-column ga-1 flex-fill">
-										<v-badge
-											bordered
-											inline
-											color="error"
-											:content="$t('broken')"
-											:model-value="jw.manufacturingStageStatus == 'BROKEN'"
-										>
-											<div class="text-primary py-1">{{
-													jw.jewelryCode
-												}}
-											</div>
-										</v-badge>
-										<LogicCustomer
-											:id="jw.customerId"
-											#="{customerName, group}"
-										>
-											<div class="text-caption pl-1">
-												<b>{{ group }}</b>
-												<span>-{{ customerName }}</span>
-											</div>
-										</LogicCustomer>
-										<div class="pl-1">ទម្ងន់កាត់៖ <b class="text-accent">{{
-												formatNum(jw.weightResult)
-											}}</b></div>
-										<div class="pl-1">ទម្ងន់ចុងក្រោយ៖ <b class="text-primary">{{
-												formatNum(jw.lastJewelryUpdatedWeight)
-											}}</b></div>
-									</div>
-									<v-img
-										rounded
-										width="140"
-										height="120"
-										:lazy-src="useImageUrl(jw.avatarUrl, 45, 45)"
-										:src="useImageUrl(jw.avatarUrl, 220, 220)"
-									>
-										<template v-slot:placeholder>
-											<div class="d-flex align-center justify-center fill-height">
-												<v-progress-circular
-													color="grey-lighten-4"
-													indeterminate
-												></v-progress-circular>
-											</div>
-										</template>
-									</v-img>
-								</div>
-								
-								<LogicJewelryStage
-									:value="jw.manufacturingStage"
-									#default="{stageMap}"
-								>
-									<v-divider/>
-									<v-card-actions
-										v-if="stageMap"
-										class="text-center d-flex flex-row justify-space-evenly rounded align-center"
-									>
-										<v-spacer></v-spacer>
-										<v-icon
-											:color="stageMap.color"
-											:icon="stageMap.icon"
-										/>
-										<span>{{ stageMap.title ? $t(stageMap?.title) : '' }}</span>
-										<v-spacer></v-spacer>
-										<v-divider vertical/>
-										<v-spacer></v-spacer>
-										<v-sheet width="80">
-											<v-progress-linear
-												:color="jw.isFinished ?'success': 'accent'"
-												:model-value="100"
-												:height="30"
-												:striped="!jw.isFinished"
-											>
-												<template #default>
-													<span
-														v-if="jw.isFinished"
-														class="text-caption text-white"
-													>បិទបញ្ចប់</span>
-												</template>
-											</v-progress-linear>
-										</v-sheet>
-										<v-spacer></v-spacer>
-										<!--										<v-chip-->
-										<!--											label-->
-										<!--											size="small"-->
-										<!--											color="success"-->
-										<!--											v-if=" jw.isFinished "-->
-										<!--										>-->
-										<!--											<v-icon-->
-										<!--												icon="mdi-label"-->
-										<!--												start-->
-										<!--											></v-icon>-->
-										<!--											បិទបញ្ចប់-->
-										<!--										</v-chip>-->
-									</v-card-actions>
-								</LogicJewelryStage>
-							</v-card>
+							<StatementCreateStepJewelry
+								:jw
+								@selected="jewelryProgress(jw)"
+							/>
 						</template>
 					</v-sheet>
 				</v-stepper-window-item>
+				<!--endregion-->
+				
 				<v-stepper-window-item
+					:reverse-transition="false"
+					:transition="false"
 					value="entry"
 				>
 					<v-row
@@ -415,13 +351,12 @@ onMounted(() => {
 							class="pa-0 ma-0"
 						>
 							<v-data-table-virtual
-								
 								hover
 								density="compact"
 								fixed-header
 								class="text-body-2 flex-fill border"
 								:headers
-								:height="$vuetify.display.height - 110"
+								:height="$vuetify.display.height - 160"
 								:items
 								:loading="status == 'pending'"
 								:row-props="rowClass"
@@ -948,7 +883,7 @@ onMounted(() => {
 							variant="elevated"
 							color="primary"
 							append-icon="mdi-cart-arrow-down"
-							@click="emit('selected', availableEntryToCreateStatement)"
+							@click="addToCart"
 						>ដាក់ចូលបញ្ជីកម្ទេច
 						</v-btn>
 						<v-alert

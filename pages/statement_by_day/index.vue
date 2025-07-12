@@ -90,10 +90,8 @@ const selectedCast = (cast: any) => {
 			close: () => {
 				dialog.value = false
 			},
-			selected: (arrayEntry: any[]) => {
-				if (arrayEntry.length > 0) {
-					arraySelectedEntries.value.concat(arrayEntry)
-				}
+			selected: (entryObject: any) => {
+				arraySelectedEntries.value.push(entryObject)
 				dialog.value = false
 			}
 		}
@@ -202,16 +200,8 @@ const selectedCast = (cast: any) => {
 					min-width="785"
 					max-width="785"
 					:height="$vuetify.display.height - 105 "
-					border
-					class="overflow-y-auto"
 				>
-					<div>{{ arraySelectedEntries.length }}</div>
-					<div
-						class="border ma-2 pa-2"
-						v-for="item in arraySelectedEntries"
-					>
-						{{ item }}
-					</div>
+					<StatementCreateCart v-model:cart="arraySelectedEntries"/>
 				</v-card>
 			</div>
 		</template>
