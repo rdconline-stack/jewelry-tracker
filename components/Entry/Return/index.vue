@@ -113,7 +113,7 @@ onMounted(() => {
 <template>
 	<LogicEntryCategory
 		:id="item?.entryCategoryId"
-		#="{color, icon, title, isPhotoRequired, isWeightShellUpdate}"
+		#="{color, icon, title, isPhotoRequired, isWeightShellUpdate, entry}"
 	>
 		<v-form
 			v-model="form"
@@ -169,29 +169,34 @@ onMounted(() => {
 							</div>
 						</div>
 						<div class="d-flex flex-row justify-space-between align-center">
-							<pre>រូបភាពទម្ងន់លើជញ្ជីង៖</pre>
-							<div class="d-flex flex-column  justify-center ga-1">
-								<UtilViewUpload
-									:width="220"
-									:height="180"
-									:crop="false"
-									@uploaded="args => {
+							<div class="d-flex flex-column align-start">
+								<pre>រូបភាពទម្ងន់លើជញ្ជីង៖</pre>
+							
+							</div>
+							
+							<div class="d-flex flex-column justify-center">
+								<v-badge
+									offset-x="150"
+									color="error"
+									:model-value="isPhotoRequired && !submitData.photoUrl"
+								>
+									<template #badge>
+										<div class="d-flex ga-1">
+											<v-icon
+												icon="mdi-alert-octagon-outline"
+											/>
+											<span>{{ $t('photoRequired') }}</span>
+										</div>
+									</template>
+									<UtilViewUpload
+										:width="220"
+										:height="180"
+										:crop="false"
+										@uploaded="args => {
                                          submitData.photoUrl = args
                                     }"
-								/>
-								<v-alert
-									v-if="isPhotoRequired && !submitData.photoUrl"
-									color="error"
-									variant="tonal"
-									density="compact"
-									border
-								
-								>
-									<template #prepend>
-										<v-icon icon="mdi-alert-box-outline"/>
-									</template>
-									<pre>{{ $t('photoRequired') }}!</pre>
-								</v-alert>
+									/>
+								</v-badge>
 							</div>
 						
 						</div>
@@ -209,7 +214,9 @@ onMounted(() => {
 									:value="false"
 								>{{ $t('usable') }}
 								</v-btn>
+								
 								<v-btn
+									v-if="entry.isRecyclable"
 									color="error"
 									append-icon="mdi-image-broken-variant"
 									:value="true"
@@ -377,7 +384,7 @@ onMounted(() => {
 						variant="elevated"
 						color="indigo"
 						:text="$t('submit')"
-						:disabled="!form || (isPhotoRequired && !submitData.photoUrl)"
+						:disabled="!form || (isPhotoRequired && !submitData.photoUrl) || loading"
 						:loading="checkWarning ? false : loading"
 						@click="checkWarning ? showWarning() : onSubmit()"
 					/>
