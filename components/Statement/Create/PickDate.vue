@@ -3,7 +3,6 @@
 	lang="ts"
 >
 import {useDate} from "vuetify";
-import {rand} from "@vueuse/core";
 
 type StatementStatus = {
 	status: 'progress',
@@ -21,6 +20,7 @@ type StatementStatus = {
 	weightLoss: number;
 }
 
+const today = ref([new Date()])
 const emit = defineEmits<{
 	(e: 'selected', date: string): void
 }>();
@@ -30,9 +30,12 @@ const selectedDate = ref(new Date());
 const startDayOfMonth = ref(startOfMonth(selectedDate.value));
 const endDayOfMonth = ref(endOfMonth(selectedDate.value));
 const selectDate = (monthIndex: number, year: number): void => {
-	selectedDate.value = new Date(year, monthIndex, 15);
+	today.value[0] = new Date(year, monthIndex, 1)
+	selectedDate.value = new Date(year, monthIndex, 1);
+	
 	startDayOfMonth.value = startOfMonth(selectedDate.value)
 	endDayOfMonth.value = endOfMonth(selectedDate.value)
+	refresh()
 }
 
 
@@ -65,34 +68,32 @@ const statues = ref([
 const statusByValue = (value: string) => {
 	return statues.value.find((item) => item.value === value) || {};
 }
+const {
+	data,
+	status,
+	refresh
+} = useLazyAsyncData('casted_monthly', async () => await useCast().listCastedMonthly({
+	start_date: useDateFormat(<any>startDayOfMonth.value, 'YYYY-MM-DD').value,
+	end_date: useDateFormat(<any>endDayOfMonth.value, 'YYYY-MM-DD').value,
+}));
 
-const events = computed(() => {
-	let randomEvents: any[] = [];
-	let statementStatus: StatementStatus;
-	for (let i = 1; i <= 11; i++) {
-		let warning = false
-		warning = i < 11;
-		
-		let finishedCount = rand(0, 30);
-		let totalCount = rand(10, 30);
-		if (finishedCount > totalCount) {
-			finishedCount = rand(0, totalCount);
-		}
-		const randomStatus = randomArray(['progress', 'pending', 'approved', 'waiting'])
-		statementStatus = {
-			status: 'progress',
-		};
-		randomEvents.push({
-			statement: statementStatus,
-			status: randomStatus,
-			castCounts: rand(1, 10),
-			jewelryFinishedCounts: finishedCount,
-			jewelryTotalCounts: totalCount,
-			start: new Date(getYear(selectedDate.value), getMonth(selectedDate.value), i),
-			end: new Date(getYear(selectedDate.value), getMonth(selectedDate.value), i),
+const eventsComputed = computed(() => {
+	let evts: any[] = [];
+	if (status.value == 'success') {
+		const responseRecords = data.value?.records;
+		responseRecords.forEach((record: any) => {
+			evts.push({
+				statement: null,
+				status: 'waiting',
+				castCounts: record.totalEntryCount,
+				jewelryFinishedCounts: record.totalJewelryFinished,
+				jewelryTotalCounts: record.totalJewelryCount,
+				start: new Date(record.castDate),
+				end: new Date(record.castDate),
+			});
 		})
 	}
-	return randomEvents
+	return evts
 })
 
 const dialog = ref(false);
@@ -104,26 +105,31 @@ const bindingData = shallowRef({
 const detailJW = (item: any) => {
 	jsonLog(item)
 }
-
 </script>
 
 <template>
-	
 	<div class="pb-1">
 		<UtilPickableMonth @selected:month="selectDate"/>
 	</div>
 	<v-sheet
+		v-if="status === 'pending'"
+		:height="$vuetify.display.height - 150"
+	>
+		<UtilLoading/>
+	</v-sheet>
+	<v-sheet
+		v-if="status === 'success'"
 		:height="$vuetify.display.height - 150"
 		class="overflow-y-auto"
 	>
 		<v-calendar
-			:events
 			hide-header
-			hide-day-header
-			hide-week-number
+			v-model="today"
+			view-mode="month"
+			:events="<any[]>eventsComputed"
 		>
 			<template #event="{event, day}">
-				<v-hover #="{isHovering, props}">
+				<v-hover v-if="event" #="{isHovering, props}">
 					<v-card
 						min-width="200"
 						class="pa-1 d-flex flex-column align-center text-body-2 ga-1 mx-3 mb-3"
@@ -171,7 +177,8 @@ const detailJW = (item: any) => {
 								:append-icon="statusByValue(<string>event.status).icon"
 							>
 								<div>
-									<span class="text-body-2 font-weight-bold" >{{statusByValue(<string>event.status).title}}</span>
+									<span class="text-body-2 font-weight-bold">{{
+											statusByValue(<string>event.status)?.title}}</span>
 								</div>
 							
 							</v-btn>

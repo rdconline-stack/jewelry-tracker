@@ -29,10 +29,25 @@ const {data, status} = await useLazyAsyncData('cast-by-day', async () => {
 	watch: [date]
 })
 const casts = computed(() => {
+	let arrayCast: any[] = []
 	if (status.value == 'success') {
-		return data.value?.cast.records
+		arrayCast = data.value?.cast.records
 	}
-	return []
+	arrayCast.forEach(cast => {
+		if (cast.totalFinished == cast.totalCount && cast.complementCount == cast.totalCount) {
+			arraySelectedEntries.value.push({
+				id: cast.id,
+				remark: cast.remark,
+				entryNumber: cast.entryNumber,
+				materialCode: cast.materialCode,
+				netLevel: cast.netLevel,
+				isComplement: true,
+				entriesDetail: []
+			})
+		}
+	})
+	console.log(arrayCast)
+	return arrayCast
 });
 const jewelries = (castId?: number) => {
 	if (status.value == 'success') {
@@ -79,6 +94,11 @@ const eventAndProp = shallowRef({
 	prop: {}
 })
 
+const closeDate = () => {
+	arraySelectedEntries.value = [];
+	date.value = null
+}
+
 const selectedCast = (cast: any) => {
 	component.value = StatementCreateEntriesByCast
 	eventAndProp.value = {
@@ -98,6 +118,7 @@ const selectedCast = (cast: any) => {
 	};
 	dialog.value = true;
 }
+const validateCast = (castId: number) => !!(arraySelectedEntries.value.find(cast => cast.id === castId));
 </script>
 
 <template>
@@ -113,7 +134,7 @@ const selectedCast = (cast: any) => {
 				rounded
 				variant="tonal"
 				:text="$t('return')"
-				@click="date ? date=null: back()"
+				@click="date ? closeDate(): back()"
 			/>
 			<strong class="pl-2">
 				{{ $t('closeEntryJewellerByDay') }}
@@ -170,19 +191,20 @@ const selectedCast = (cast: any) => {
 				v-if="status == 'success'"
 			>
 				<div
-					class="flex-fill overflow-x-auto d-flex flex-row flex-wrap align-content-start pa-1 ga-1"
+					class="flex-fill overflow-x-auto d-flex flex-row flex-wrap align-content-start pa-1 ga-1 elevation-3 rounded"
 					v-if="casts && casts.length >0"
 				>
 					<template v-for="cast in casts">
 						<StatementCreateCastCard
 							@selected="selectedCast(cast)"
+							:selected="validateCast(cast.id)"
 							:cast
 						/>
 					</template>
 				</div>
 				<!--<editor-fold desc="Empty Array Cast">-->
 				<div
-					class="d-flex flex-fill d-flex flex-column align-center  justify-center"
+					class="d-flex flex-fill d-flex flex-column align-center justify-center"
 					v-if="casts && casts.length == 0"
 				>
 					<v-empty-state
@@ -196,13 +218,30 @@ const selectedCast = (cast: any) => {
 				
 				</div>
 				<!--</editor-fold>-->
-				<v-card
-					min-width="785"
-					max-width="785"
-					:height="$vuetify.display.height - 105 "
-				>
-					<StatementCreateCart v-model:cart="arraySelectedEntries"/>
-				</v-card>
+				
+				<div class="d-flex flex-column">
+					<v-card
+						min-width="785"
+						max-width="785"
+					>
+						<StatementCreateCart v-model:cart="arraySelectedEntries"/>
+					</v-card>
+					<v-divider/>
+					<div class="pa-2">
+						<v-btn
+							disabled
+							height="50"
+							block
+							:text="$t('createStatement')"
+						>
+							<template #default>
+								<div>{{ arraySelectedEntries.length }}</div>
+								/
+								<div>{{ casts.length }}</div>
+							</template>
+						</v-btn>
+					</div>
+				</div>
 			</div>
 		</template>
 	</v-sheet>

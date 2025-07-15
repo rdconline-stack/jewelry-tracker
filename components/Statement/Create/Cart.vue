@@ -4,30 +4,44 @@
 >
 const arraySelectedEntries = defineModel<any[]>('cart', {
 	default: []
-})
+});
+
+const mapEntries = computed(() =>
+	arraySelectedEntries.value.flatMap((item) => item.entriesDetail)
+)
 </script>
 
 <template>
-	<table
+	
+	<v-table
+		:height="$vuetify.display.height - 171"
+		fixed-header
+		fixed-footer
 		width="100%"
-		class="text-body-2"
+		class="text-body-2 border-s border-black table-border"
 	>
 		<thead>
-		<tr>
-			<th>{{ $t('index') }}</th>
+		<tr class="bg-indigo-lighten-5">
+			<th width="10">{{ $t('index') }}</th>
 			<th>{{ $t('entryNumber') }}</th>
 			<th>{{ $t('init') }}</th>
 			<th>{{ $t('add') }}</th>
 			<th>{{ $t('spare') }}</th>
-			<th class="text-accent">{{ $t('debris') }}</th>
+			<th
+				class="text-accent text-center"
+				width="110"
+			>{{ $t('debris') }}
+			</th>
 			<th>{{ $t('update') }}</th>
 			<th class="text-error">{{ $t('loss') }}</th>
+			<th width="50"></th>
 		</tr>
 		</thead>
 		<tbody>
 		<template
 			v-for="(cast, index) in arraySelectedEntries"
 		>
+			<!--region Entries-->
 			<tr v-for="(entry, i) in cast.entriesDetail">
 				<td
 					class="text-center"
@@ -43,13 +57,14 @@ const arraySelectedEntries = defineModel<any[]>('cart', {
 					>
 						<div>{{ title }}</div>
 					</LogicEntryCategory>
-					<div>{{ entry.entryNumber }}</div>
+					<div class="text-caption">{{ entry.entryNumber }}</div>
 				</td>
 				<td>{{ formatNum(entry.weightInit) }}</td>
-				<td><span v-if="entry.weightAddedStone || entry.weightAddedMaterial">+{{
-						formatNum(entry.weightAddedStone + entry.weightAddedMaterial)
-					}}</span></td>
-				<td><span v-if="entry.weightSpare">{{ formatNum(entry.weightSpare) }}</span></td>
+				<td class="text-end pr-1">
+					<span v-if="entry.weightAddedStone || entry.weightAddedMaterial">+{{
+							formatNum(entry.weightAddedStone + entry.weightAddedMaterial)
+						}}</span></td>
+				<td class="pr-1 text-end"><span v-if="entry.weightSpare">{{ formatNum(entry.weightSpare) }}</span></td>
 				<td>
 					<div
 						class="d-flex flex-column align-end pr-2"
@@ -66,7 +81,7 @@ const arraySelectedEntries = defineModel<any[]>('cart', {
 					</div>
 				
 				</td>
-				<td class="text-end pr-1 text-primary">
+				<td class="text-end pr-1">
 					{{ formatNum(entry.weightUpdate) }}
 				</td>
 				<td>
@@ -74,54 +89,141 @@ const arraySelectedEntries = defineModel<any[]>('cart', {
 						<span class="text-error">{{ formatNum(entry.weightLoss) }}</span>
 					</div>
 				</td>
+				<td
+					width="50"
+					class="text-center px-2"
+					:rowspan="cast.entriesDetail.length + 1"
+					v-if="i === 0"
+				>
+					<v-btn
+						variant="text"
+						icon="mdi-close-circle-outline"
+						@click="arraySelectedEntries.splice(index, 1)"
+					/>
+				</td>
 			</tr>
-			<tr>
-				<td>ពុម្ភលេខ: <b>{{ cast.remark }}</b></td>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
+			<!--endregion-->
+			<tr class="font-weight-bold bg-grey-lighten-3">
+				<td
+					class="text-center bg-white"
+					v-if="cast.entriesDetail.length == 0"
+				
+				>{{ index + 1 }}.
+				</td>
+				<td>
+					<div class="d-flex flex-row ga-1">ពុម្ភលេខ: <b class="text-primary">{{ cast.remark }}</b><span
+						class="font-weight-light text-caption text-medium-emphasis"
+						v-if="cast.isComplement"
+					>(គ្រឿងខ្វះសុទ្ធ)</span>
+					</div>
+					<div class="text-caption">{{ cast.entryNumber }}
+						<UtilMaterialView
+							size="small"
+							:code="cast.materialCode"
+							:level="cast.netLevel"
+						/>
+					</div>
+				</td>
+				<td>{{ formatNum(sumArray(cast.entriesDetail, 'weightInit')) }}</td>
+				<td class="text-end pr-1 text-medium-emphasis">{{
+						formatNum(sumArray(cast.entriesDetail, 'weightAddedMaterial') + sumArray(cast.entriesDetail, 'weightAddedStone'))
+					}}
+				</td>
+				<td class="text-end pr-1 text-medium-emphasis">{{
+						formatNum(sumArray(cast.entriesDetail, 'weightSpare'))
+					}}
+				</td>
+				<td>
+					<div class="d-flex flex-column align-end pr-1">
+						<div>{{
+								formatNum(sumArray(cast.entriesDetail, 'weightRemainingMaterial'))
+							}}
+						</div>
+						<div>
+							<v-icon
+								size="small"
+								icon="$debris"
+							/>
+							:
+							<span class="text-medium-emphasis">{{
+									formatNum(sumArray(cast.entriesDetail, 'weightRemainingMaterialAudit'))
+								}}</span>
+						</div>
+					</div>
+				</td>
+				<td class="pr-1 text-end text-primary">
+					{{ formatNum(sumArray(cast.entriesDetail, 'weightUpdate')) }}
+				</td>
+				<td class="pr-1 text-error text-end">
+					{{ formatNum(sumArray(cast.entriesDetail, 'weightLoss')) }}
+				</td>
+				<td
+					width="50"
+					v-if="cast.entriesDetail.length == 0"
+				></td>
 			</tr>
 		</template>
 		</tbody>
-	</table>
+		<tfoot>
+		<tr class="font-weight-bold bg-indigo-lighten-5">
+			<td colspan="2">សរុប(x{{ mapEntries.length }})</td>
+			<td>
+				{{ formatNum(sumArray(mapEntries, 'weightInit')) }}
+			</td>
+			<td class="text-end pr-1 text-medium-emphasis">{{
+					formatNum(sumArray(mapEntries, 'weightAddedMaterial') + sumArray(mapEntries, 'weightAddedStone'))
+				}}
+			</td>
+			<td class="text-end pr-1 text-medium-emphasis">{{
+					formatNum(sumArray(mapEntries, 'weightSpare'))
+				}}
+			</td>
+			<td>
+				<div class="d-flex flex-column align-end pr-1">
+					<div>{{
+							formatNum(sumArray(mapEntries, 'weightRemainingMaterial'))
+						}}
+					</div>
+					<div>
+						<v-icon
+							size="small"
+							icon="$debris"
+						/>
+						:
+						<span class="text-medium-emphasis">{{
+								formatNum(sumArray(mapEntries, 'weightRemainingMaterialAudit'))
+							}}</span>
+					</div>
+				</div>
+			</td>
+			<td class="pr-1 text-end text-primary">
+				{{ formatNum(sumArray(mapEntries, 'weightUpdate')) }}
+			</td>
+			<td class="pr-1 text-error text-end">
+				{{ formatNum(sumArray(mapEntries, 'weightLoss')) }}
+			</td>
+			<td></td>
+		</tr>
+		</tfoot>
+	</v-table>
 </template>
 
 <style scoped>
-table, th, td {
-	border: 1px solid grey;
-	border-collapse: collapse;
-	@media print {
-		font-size: 10px;
-		
-	}
-}
-
-thead {
-	@media print {
-		page-break-inside: unset;
-		
-	}
-}
-
-th, td {
-	padding-left: 3px;
-	padding-top: 3px;
-	padding-bottom: 3px;
-}
-
 tr {
-	@media print {
-		page-break-inside: avoid;
-	}
+	border-left: 1px solid grey;
+	
+	border-collapse: collapse;;
 }
 
-#break_page {
-	@media print {
-		page-break-inside: avoid;
-	}
+th {
+	text-align: center;
+}
+
+td, th {
+	
+	border-collapse: collapse;;
+	border-right: 1px solid grey;
+	border-top: 1px solid grey;
 }
 
 </style>

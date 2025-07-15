@@ -3,7 +3,8 @@
 	lang="ts"
 >
 defineProps<{
-	cast: any
+	cast: any;
+	selected: boolean;
 }>();
 const emit = defineEmits<{
 	(e: 'selected'): void
@@ -13,7 +14,7 @@ const emit = defineEmits<{
 <template>
 	<v-hover #default="{props, isHovering}">
 		<v-card
-			@click="emit('selected')"
+			@click="selected ?undefined : emit('selected')"
 			v-bind="props"
 			width="275"
 			class="overflow-auto pa-2 cursor-pointer text-body-2"
@@ -90,8 +91,14 @@ const emit = defineEmits<{
 							</div>
 						</template>
 					</v-progress-circular>
-					<div>{{ cast.status }}</div>
-				
+					<div class="d-flex flex-row justify-end">
+						<v-checkbox
+							color="success"
+							hide-details
+							density="compact"
+							:model-value="selected"
+						/>
+					</div>
 				</v-col>
 			</v-row>
 		

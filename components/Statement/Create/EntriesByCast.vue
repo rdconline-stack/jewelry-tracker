@@ -258,6 +258,9 @@ const addToCart = () => {
 			id: prop.cast.id,
 			remark: prop.cast.remark,
 			entryNumber: prop.cast.entryNumber,
+			materialCode: prop.cast.materialCode,
+			netLevel: prop.cast.netLevel,
+			isComplement: false,
 			entriesDetail: availableEntryToCreateStatement.value
 		}
 	)
