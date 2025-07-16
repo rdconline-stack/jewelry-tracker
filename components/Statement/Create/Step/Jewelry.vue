@@ -35,6 +35,7 @@ const emit = defineEmits<{
 						</div>
 					</v-badge>
 					<LogicJewelryCategory
+						v-if="jw.categoryId"
 						:id="jw.categoryId"
 						#="{description}"
 					>

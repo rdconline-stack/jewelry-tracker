@@ -85,8 +85,12 @@ const mapEntries = computed(() =>
 					{{ formatNum(entry.weightUpdate) }}
 				</td>
 				<td>
-					<div class="d-flex flex-column align-end pr-2">
-						<span class="text-error">{{ formatNum(entry.weightLoss) }}</span>
+					<div class="d-flex flex-column align-end pr-1">
+						<span
+							v-if="entry.weightLoss < 0"
+							class="text-medium-emphasis text-caption"
+						>{{ $t('over') }}</span>
+						<span class="text-error">{{ formatNum(Math.abs(entry.weightLoss)) }}</span>
 					</div>
 				</td>
 				<td
@@ -163,6 +167,16 @@ const mapEntries = computed(() =>
 				></td>
 			</tr>
 		</template>
+		<tr
+			class="border-b"
+			v-if="arraySelectedEntries.length == 0"
+		>
+			<td
+				colspan="9"
+			>
+				<UtilEmpty/>
+			</td>
+		</tr>
 		</tbody>
 		<tfoot>
 		<tr class="font-weight-bold bg-indigo-lighten-5">
@@ -216,6 +230,7 @@ tr {
 }
 
 th {
+	font-weight: bolder;
 	text-align: center;
 }
 

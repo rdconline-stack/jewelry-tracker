@@ -2,13 +2,15 @@
 	setup
 	lang="ts"
 >
+
 defineProps<{
 	cast: any;
 	selected: boolean;
 }>();
 const emit = defineEmits<{
 	(e: 'selected'): void
-}>()
+}>();
+const warningDay = computed(() => countsBetweenTwoDate(new Date(), new Date(2025, 5, 1)))
 </script>
 
 <template>
@@ -18,7 +20,7 @@ const emit = defineEmits<{
 			v-bind="props"
 			width="275"
 			class="overflow-auto pa-2 cursor-pointer text-body-2"
-			:variant="isHovering ? 'tonal': 'text'"
+			:variant="(isHovering || selected) ? 'tonal': 'text'"
 			:elevation="isHovering ? 3: 0"
 			:border="!isHovering"
 		>

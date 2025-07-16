@@ -129,7 +129,10 @@ const detailJW = (item: any) => {
 			:events="<any[]>eventsComputed"
 		>
 			<template #event="{event, day}">
-				<v-hover v-if="event" #="{isHovering, props}">
+				<v-hover
+					v-if="event"
+					#="{isHovering, props}"
+				>
 					<v-card
 						min-width="200"
 						class="pa-1 d-flex flex-column align-center text-body-2 ga-1 mx-3 mb-3"
@@ -137,6 +140,13 @@ const detailJW = (item: any) => {
 						v-bind="props"
 						min-height="150"
 					>
+						<v-chip
+							color="error"
+							v-if="countsBetweenTwoDate(new Date(day?.isoDate),new Date()) > 10"
+							label
+							append-icon="mdi-alert"
+						>ហួសថ្ងៃទូទាត់កម្ទេច
+						</v-chip>
 						<div class="d-flex flex-row align-center justify-space-between">
 							<pre>ចំនួនពុម្ភ៖</pre>
 							<v-spacer/>
@@ -178,7 +188,8 @@ const detailJW = (item: any) => {
 							>
 								<div>
 									<span class="text-body-2 font-weight-bold">{{
-											statusByValue(<string>event.status)?.title}}</span>
+											statusByValue(
+										<string>event.status)?.title}}</span>
 								</div>
 							
 							</v-btn>

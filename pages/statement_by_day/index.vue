@@ -2,7 +2,7 @@
 	setup
 	lang="ts"
 >
-import {StatementCreateEntriesByCast, StatementCreatePickDate} from "#components";
+import {EntryClearanceDetail, StatementCreateEntriesByCast, StatementCreatePickDate} from "#components";
 
 const {back} = useRouter();
 
@@ -12,7 +12,7 @@ const date = ref();
 const updateDate = (event: any) => {
 	date.value = event
 }
-const {data, status} = await useLazyAsyncData('cast-by-day', async () => {
+const {data, status, refresh} = await useLazyAsyncData('cast-by-day', async () => {
 	const [cast, jewelry] = await Promise.all([
 		useCast().listCast({
 			dateFilter: 'cast_date',
@@ -46,7 +46,6 @@ const casts = computed(() => {
 			})
 		}
 	})
-	console.log(arrayCast)
 	return arrayCast
 });
 const jewelries = (castId?: number) => {
@@ -99,7 +98,13 @@ const closeDate = () => {
 	date.value = null
 }
 
+const fullScreen = ref(false);
+const isDynamicComponent = ref(false);
+const transition = ref(false)
 const selectedCast = (cast: any) => {
+	fullScreen.value = true
+	isDynamicComponent.value = true
+	transition.value = false
 	component.value = StatementCreateEntriesByCast
 	eventAndProp.value = {
 		prop: {
@@ -119,6 +124,59 @@ const selectedCast = (cast: any) => {
 	dialog.value = true;
 }
 const validateCast = (castId: number) => !!(arraySelectedEntries.value.find(cast => cast.id === castId));
+
+const validate = computed(() => {
+	const arr1 = arraySelectedEntries.value.map((item: any) => item.id)
+	const arr2 = casts.value.map((item: any) => item.id)
+	return (
+		Array.isArray(arr1) &&
+		Array.isArray(arr2) &&
+		arr1.length === arr2.length &&
+		arr1.slice().sort().every((val, index) => val === arr2.slice().sort()[index])
+	);
+});
+const loading = ref(false);
+const photos = ref([]);
+const note = ref();
+
+const onForm = () => {
+	isDynamicComponent.value = false
+	fullScreen.value = false;
+	transition.value = true;
+	dialog.value = true
+}
+
+
+const printPreview = (responseId: number) => {
+	component.value = EntryClearanceDetail;
+	isDynamicComponent.value = true;
+	fullScreen.value = false;
+	transition.value = true;
+	eventAndProp.value = {
+		event: {
+			close: () => {
+				dialog.value = false
+				closeDate()
+			}
+		},
+		prop: {
+			id: responseId,
+		}
+	}
+}
+const onSubmit = async () => {
+	loading.value = true;
+	const res = await useEntry().createStatement({
+		entryIds: arraySelectedEntries.value.flatMap(item => item.entriesDetail).map(item => item.id),
+		photoUrls: photos.value.join(';'),
+		note: note.value,
+	});
+	if (res) {
+		printPreview(res.id);
+	}
+	loading.value = false
+}
+
 </script>
 
 <template>
@@ -229,15 +287,26 @@ const validateCast = (castId: number) => !!(arraySelectedEntries.value.find(cast
 					<v-divider/>
 					<div class="pa-2">
 						<v-btn
-							disabled
 							height="50"
 							block
-							:text="$t('createStatement')"
+							:variant="validate ? 'elevated' : 'text'"
+							@click="validate ? onForm() : undefined"
 						>
 							<template #default>
-								<div>{{ arraySelectedEntries.length }}</div>
-								/
-								<div>{{ casts.length }}</div>
+								<v-sheet
+									class="bg-transparent"
+									width="300"
+									v-if="!validate"
+								>
+									<v-progress-linear
+										height="30"
+										:model-value="percent(arraySelectedEntries.length, casts.length)"
+										:color="colorPercent(percent(arraySelectedEntries.length, casts.length))"
+									/>
+								</v-sheet>
+								<div v-else>
+									{{ $t('createStatement') }}
+								</div>
 							</template>
 						</v-btn>
 					</div>
@@ -249,13 +318,32 @@ const validateCast = (castId: number) => !!(arraySelectedEntries.value.find(cast
 	<v-dialog
 		v-model="dialog"
 		persistent
-		fullscreen
+		width="auto"
+		v-model:fullscreen="fullScreen"
+		v-model:transition="transition"
 	>
 		<component
+			v-if="isDynamicComponent"
 			:is="component"
 			v-bind="eventAndProp.prop"
 			v-on="eventAndProp.event"
 		></component>
+		
+		<EntryClearanceAskPending
+			v-else
+			:photo-rq="true"
+			v-model:photos="photos"
+			v-model:note="note"
+			@close="dialog = false"
+		>
+			<template #default>
+				<UtilBtnSubmit
+					:disabled="loading || photos.length == 0"
+					:loading
+					@submit="onSubmit"
+				/>
+			</template>
+		</EntryClearanceAskPending>
 	</v-dialog>
 
 

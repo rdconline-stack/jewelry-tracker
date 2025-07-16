@@ -39,6 +39,7 @@ const steps = ref([
 		value: 'entry'
 	}
 ])
+const isAvailable = ref(false)
 const items = computed<any[]>(() => {
 	let fetchItems: any[] = [];
 	let arrayItems: any[] = [];
@@ -52,6 +53,9 @@ const items = computed<any[]>(() => {
 				isRecyclable: entryCategoryMap.value[item.categoryId].isRecyclable,
 			});
 		})
+	}
+	if (isAvailable.value) {
+		arrayItems = arrayItems.filter((item: any) => item.isRecyclable && !item.isFinished)
 	}
 	return arrayItems;
 });
@@ -266,6 +270,7 @@ const addToCart = () => {
 	)
 }
 onMounted(() => {
+	isAvailable.value = false
 	useEntry().entryStatuses()
 })
 </script>
@@ -319,8 +324,6 @@ onMounted(() => {
 			<v-stepper-window class="ma-0">
 				<!--region JW-->
 				<v-stepper-window-item
-					:transition="false"
-					:reverse-transition="false"
 					value="jewelry"
 				>
 					<v-sheet
@@ -340,8 +343,6 @@ onMounted(() => {
 				<!--endregion-->
 				
 				<v-stepper-window-item
-					:reverse-transition="false"
-					:transition="false"
 					value="entry"
 				>
 					<v-row
@@ -880,15 +881,25 @@ onMounted(() => {
 						next
 					</v-btn>
 					<template v-else>
-						<v-btn
+						<div
 							v-if="statementState=='check' || statementState=='available'"
-							:disabled="availableEntryToCreateStatement.length == 0"
-							variant="elevated"
-							color="primary"
-							append-icon="mdi-cart-arrow-down"
-							@click="addToCart"
-						>ដាក់ចូលបញ្ជីកម្ទេច
-						</v-btn>
+						>
+							<v-btn
+								v-if="!isAvailable"
+								@click="isAvailable = true"
+							>
+							
+							</v-btn>
+							<v-btn
+								v-if="isAvailable"
+								:disabled="availableEntryToCreateStatement.length == 0"
+								variant="elevated"
+								color="primary"
+								append-icon="mdi-cart-arrow-down"
+								@click="addToCart"
+							>ដាក់ចូលបញ្ជីកម្ទេច
+							</v-btn>
+						</div>
 						<v-alert
 							min-width="330"
 							max-width="400"
