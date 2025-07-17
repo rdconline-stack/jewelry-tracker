@@ -141,6 +141,8 @@ const detailJW = (item: any) => {
 						min-height="150"
 					>
 						<v-chip
+							variant="elevated"
+							size="small"
 							color="error"
 							v-if="countsBetweenTwoDate(new Date(day?.isoDate),new Date()) > 10"
 							label

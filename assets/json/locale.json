@@ -1,5 +1,7 @@
 {
   "en": {
+    "via": "via",
+    "createStatement": "create statement",
     "canPutEntryDebris": "can put entry debris",
     "designer": "designer",
     "avatar": "avatar",
@@ -570,6 +572,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "via": "តាមរយះ",
+    "createStatement": "បង្កើតបញ្ជីកម្ទេច",
     "general": "ជាទូទៅ",
     "byDay": "តាមកាលបរិច្ឆេទ",
     "clearDebris": "បិតកម្ទេច",
@@ -732,7 +736,7 @@
     "pickUnit": "រើសខ្នាត",
     "pricePerUnit": "តម្លៃក្នុងមួយខ្នាត",
     "entryRecap": "សង្ខេបការងារបញ្ជី",
-    "approved": "បានត្រូតពិនិត្យ",
+    "approved": "បានពិនិត្យ",
     "import": "ទទួលចូលស្តុក",
     "export": "ផ្ទេរចេញ",
     "send": "បានផ្ញើរ",

@@ -10,7 +10,6 @@ defineProps<{
 const emit = defineEmits<{
 	(e: 'selected'): void
 }>();
-const warningDay = computed(() => countsBetweenTwoDate(new Date(), new Date(2025, 5, 1)))
 </script>
 
 <template>

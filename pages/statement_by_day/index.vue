@@ -169,6 +169,7 @@ const onSubmit = async () => {
 	const res = await useEntry().createStatement({
 		entryIds: arraySelectedEntries.value.flatMap(item => item.entriesDetail).map(item => item.id),
 		photoUrls: photos.value.join(';'),
+		castDate: useDateFormat(date.value, 'YYYY-MM-DD').value,
 		note: note.value,
 	});
 	if (res) {
@@ -294,7 +295,7 @@ const onSubmit = async () => {
 						>
 							<template #default>
 								<v-sheet
-									class="bg-transparent"
+									class="bg-transparent d-flex flex-row align-center ga-2"
 									width="300"
 									v-if="!validate"
 								>
@@ -306,6 +307,10 @@ const onSubmit = async () => {
 								</v-sheet>
 								<div v-else>
 									{{ $t('createStatement') }}
+								</div>
+								<div class="text-body-2 font-weight-bold ml-2">{{
+										useDateFormat(date, 'DD/MMM/YYYY').value
+									}}
 								</div>
 							</template>
 						</v-btn>

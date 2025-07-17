@@ -35,7 +35,12 @@ const headers = ref<readonly any[]>([
 		key: 'statementNumber',
 		sortable: false,
 	},
-	
+	{
+		title: $t('via'),
+		key: 'by',
+		sortable: false,
+		
+	},
 	{
 		title: $t('status'),
 		key: 'status',
@@ -253,6 +258,25 @@ const switchDate = (status: string) => {
 	}
 	return {profile, date};
 }
+
+const type = (item: any): any => {
+	if (!item.castId && !item.castDate) {
+		return 'general'
+	} else if (item.castId && !item.castDate) {
+		return {
+			title: 'cst',
+			remark: item.castRemark,
+			entryNumber: item.castEntryNumber,
+		}
+	} else if (!item.castId && item.castDate) {
+		return {
+			title: 'castDate',
+			date: item.castDate
+		}
+	} else {
+		return undefined
+	}
+}
 onMounted(() => {
 	useEntryCategory().list()
 	refButton.value.click()
@@ -367,7 +391,15 @@ onMounted(() => {
 				<v-divider/>
 			</template>
 			<template #header.statementNumber>
-				{{ $t('entryNumber') + $t('debris') }} / <b>{{ $t('castNumber') }}</b>
+				<b> {{ $t('entryNumber') }}</b>
+			</template>
+			<template #header.by="{column}">
+				<div class="d-flex flex-row align-center ga-1"><b class="text-accent"> {{ column.title }}</b>
+					<v-icon
+						size="small"
+						icon="mdi-tune-vertical-variant"
+					/>
+				</div>
 			</template>
 			<template #item.statementNumber="{value, item}">
 				<div class="d-flex flex-column align-start">
@@ -377,33 +409,20 @@ onMounted(() => {
 							:class="{'text-decoration-underline font-weight-bold cursor-pointer': isHovering}"
 						>{{ value }}</strong>
 					</v-hover>
-					<template
-						v-if="item.castId"
-					>
-						<v-chip
-							color="indigo"
-							size="small"
-							variant="elevated"
-							elevation="5"
-						>{{ item.castRemark }}
-						</v-chip>
-						<div>{{ item.castEntryNumber }}</div>
-					</template>
 				</div>
 			</template>
 			<template #item.status="{value}">
 				<v-sheet
 					class="d-flex d-block"
-					width="140"
+					width="105"
 				>
 					<v-chip
-						class="w-100 d-flex flex-row justify-center "
+						class="w-100 d-flex flex-row ga-2 justify-center "
 						label
 						v-if="value=='pending'"
 						color="indigo"
 					>
 						<v-icon icon="mdi-clock"/>
-						<v-sheet width="5"></v-sheet>
 						<span>{{ $t(value) }}</span>
 					</v-chip>
 					<v-chip
@@ -414,7 +433,6 @@ onMounted(() => {
 						variant="flat"
 					>
 						<v-icon icon="mdi-check-decagram"/>
-						<v-sheet width="5"></v-sheet>
 						<span>{{ $t(value) }}</span>
 					</v-chip>
 					<v-chip
@@ -424,7 +442,6 @@ onMounted(() => {
 						color="error"
 					>
 						<v-icon icon="mdi-delete-variant"/>
-						<v-sheet width="5"></v-sheet>
 						<span>{{ $t(value) }}</span>
 					</v-chip>
 				</v-sheet>
@@ -449,6 +466,39 @@ onMounted(() => {
 						/>
 						:
 						<pre class="font-weight-bold"> {{ formatNumber(item.weightUpdate) }}</pre>
+					</div>
+				</div>
+			</template>
+			<template #item.by="{item}">
+				<div
+					class="d-flex flex-column align-start ga-1 py-1"
+					v-if="type(item)"
+				>
+					<v-chip
+						label
+						size="small"
+						v-if="type(item)?.title"
+					>{{ $t(type(item)?.title) }}
+					</v-chip>
+					<div
+						class="text-caption font-weight-bold"
+						v-if="type(item)?.date"
+					>{{ useDateFormat(type(item)?.date, 'DD/MM/YYYY') }}
+					</div>
+					<div
+						class="text-caption"
+						v-if="type(item)?.remark"
+					>
+						<v-sheet
+							min-width="20"
+							class="bg-primary pa-1 text-center rounded"
+						>
+							{{ type(item)?.remark }}
+						</v-sheet>
+						<span
+							v-if="type(item)?.entryNumber"
+							class="text-primary text-medium-emphasis"
+						>{{ type(item)?.entryNumber }}</span>
 					</div>
 				</div>
 			</template>
