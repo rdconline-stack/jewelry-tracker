@@ -2,33 +2,48 @@
 	setup
 	lang="ts"
 >
-import {Doughnut} from 'vue-chartjs'
+import {Pie} from 'vue-chartjs'
+
+const resourceData = ref([
+	{
+		label: 'progress',
+		qty: 25,
+		value: 5003
+	},
+	{
+		label: 'finished',
+		qty: 15,
+		value: 10838
+	},
+	{
+		label: 'error',
+		qty: 20,
+		value: 23332
+	}
+])
 
 const config = computed<any>(() => {
 	const data = {
-		labels: ['progress', 'finished', 'a week sale'],
+		labels: resourceData.value.map(item => item.label),
 		datasets: [
 			{
-				data: [788, 2222, 999],
+				data: resourceData.value.map(item => item.value),
 				backgroundColor: ['#7B1FA2', '#536DFE', '#B0BEC5'],
+				returns: (ctx: any) => {
+					jsonLog(ctx)
+				},
+				datalabels: {
+					listeners: {
+						click: function (context: any) {
+							jsonLog(resourceData.value[context.dataIndex]);
+						}
+					}
+				}
 			}
 		]
 		
 	}
-	let delayed;
 	const options = {
-		animation: {
-			onComplete: () => {
-				delayed = true;
-			},
-			delay: (context) => {
-				let delay = 0;
-				if (context.type === 'data' && context.mode === 'default' && !delayed) {
-					delay = context.dataIndex * 300 + context.datasetIndex * 100;
-				}
-				return delay;
-			},
-		},
 		legend: {
 			display: false,
 		},
@@ -47,6 +62,7 @@ const config = computed<any>(() => {
 			mode: 'index',
 		},
 		plugins: {
+			
 			datalabels: {
 				anchor: 'center',
 				borderRadius: 4,
@@ -54,15 +70,16 @@ const config = computed<any>(() => {
 				backgroundColor: function (context: any) {
 					return context.dataset.backgroundColor;
 				},
-				formatter: function (value: number, context: any) {
-					console.log('value', value);
-					console.log('context', context);
-					return context.chart.data.labels[context.dataIndex] + '\n ' + formatNum(value, 'compact', 1);
+				formatter: function (value: number, ctx: any) {
+					console.log(ctx)
+					return ctx.chart.data.labels[ctx.dataIndex]
+						+ '\n' + $t('quantity') + ':' + resourceData.value[ctx.dataIndex].qty
+						+ '\n' + $t('weight') + ':' + formatNum(value, 'compact', 1);
 				},
-				padding: 6,
+				padding: 10,
 			},
 			legend: {
-				display: false,
+				display: true,
 				position: 'left', // 'top', 'left', 'bottom', 'right'
 				labels: {
 					font: useChart().scaleFont,
@@ -83,9 +100,9 @@ const config = computed<any>(() => {
 <template>
 	<div>
 		<ReportDashboardElement
-			:height="$vuetify.display.height - 200"
+			:height="$vuetify.display.height - 135"
 		>
-			<Doughnut
+			<Pie
 				:data="config.data"
 				:options="config.options"
 			/>
