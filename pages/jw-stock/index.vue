@@ -32,7 +32,7 @@ const menus = ref<any[]>(
 			icon: 'mdi-plex',
 		},
 		{
-			title: 'sale',
+			title: 'last 7 days',
 			value: 'sale',
 			color: 'success',
 			icon: 'mdi-invoice-text-check-outline',
