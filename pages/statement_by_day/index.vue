@@ -28,31 +28,33 @@ const {data, status, refresh} = await useLazyAsyncData('cast-by-day', async () =
 	immediate: false,
 	watch: [date]
 })
-const casts = computed(() => {
+const casts = computed<any>(() => {
 	let arrayCast: any[] = []
 	if (status.value == 'success') {
-		arrayCast = data.value?.cast.records
+		arrayCast = data.value?.cast?.records
 	}
-	arrayCast.forEach(cast => {
-		if (cast.totalFinished == cast.totalCount && cast.complementCount == cast.totalCount) {
-			arraySelectedEntries.value.push({
-				id: cast.id,
-				remark: cast.remark,
-				entryNumber: cast.entryNumber,
-				materialCode: cast.materialCode,
-				netLevel: cast.netLevel,
-				isComplement: true,
-				entriesDetail: []
-			})
-		}
-	})
+	if (arrayCast && arrayCast.length > 0) {
+		arrayCast.forEach(cast => {
+			if (cast.totalFinished == cast.totalCount && cast.complementCount == cast.totalCount) {
+				arraySelectedEntries.value.push({
+					id: cast.id,
+					remark: cast.remark,
+					entryNumber: cast.entryNumber,
+					materialCode: cast.materialCode,
+					netLevel: cast.netLevel,
+					isComplement: true,
+					entriesDetail: []
+				})
+			}
+		})
+	}
 	return arrayCast
 });
 const jewelries = (castId?: number) => {
 	if (status.value == 'success') {
 		const arrayJewelries = data.value?.jewelry.records
 		if (castId) {
-			return arrayJewelries.filter((item: any) => item.castId === castId).sort((a, b) => a.isFinished - b.isFinished)
+			return arrayJewelries.filter((item: any) => item.castId === castId).sort((a: any, b: any) => a.isFinished - b.isFinished)
 		}
 		return arrayJewelries
 	}
