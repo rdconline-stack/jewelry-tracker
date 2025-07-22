@@ -23,6 +23,7 @@ const emit = defineEmits<{
 			:elevation="isHovering ? 3: 0"
 			:border="!isHovering"
 		>
+			
 			<v-row
 				dense
 				no-gutters
@@ -92,8 +93,18 @@ const emit = defineEmits<{
 							</div>
 						</template>
 					</v-progress-circular>
-					<div class="d-flex flex-row justify-end">
+					<div class="d-flex flex-row align-center justify-end">
+						<v-chip
+							variant="flat"
+							color="error"
+							class="mt-2"
+							append-icon="$lock"
+							size="small"
+							v-if="!!(cast.statementApprovedCount || cast.statementPendingCount)"
+						>មានបញ្ជីរួច
+						</v-chip>
 						<v-checkbox
+							v-else
 							color="success"
 							hide-details
 							density="compact"

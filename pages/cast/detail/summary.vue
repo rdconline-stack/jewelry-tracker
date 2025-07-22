@@ -45,7 +45,7 @@ const eventsComputed = computed<any>(() => {
 				start: new Date(item.castDate),
 				end: new Date(item.castDate),
 				count: {
-					entryCount: item.totalEntryCount,
+					entryCount: item.totalCastCount,
 					jewelryCount: item.totalJewelryCount,
 					jewelryBroken: item.totalJewelryBroken,
 					jewelryMerge: item.totalJewelryMerged,

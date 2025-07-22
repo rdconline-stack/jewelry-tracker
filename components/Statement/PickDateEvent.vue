@@ -101,7 +101,6 @@ const statusByValue = (value: string): any => {
 					:color="statusByValue(<string>event.status)?.color"
 					:append-icon="statusByValue(<string>event.status).icon"
 				>
-					<div>{{ event.status }}</div>
 					<div>
 						<span class="text-body-2 font-weight-bold">{{ statusByValue(event.status)?.title }}</span>
 					</div>

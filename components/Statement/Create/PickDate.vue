@@ -22,7 +22,6 @@ const selectDate = (monthIndex: number, year: number): void => {
 	refresh()
 }
 
-
 const {
 	data,
 	status,

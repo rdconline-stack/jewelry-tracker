@@ -418,6 +418,7 @@ const headers = computed<any[]>(() => {
 			<template #default>
 				<UtilBtnSubmit
 					:loading
+					:disabled="loading"
 					@submit="onSubmit"
 				/>
 			</template>

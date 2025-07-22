@@ -31,7 +31,7 @@ const {data, status, refresh} = await useLazyAsyncData('cast-by-day', async () =
 const casts = computed<any>(() => {
 	let arrayCast: any[] = []
 	if (status.value == 'success') {
-		arrayCast = data.value?.cast?.records
+		arrayCast = data.value?.cast?.records || []
 	}
 	if (arrayCast && arrayCast.length > 0) {
 		arrayCast.forEach(cast => {
@@ -128,8 +128,8 @@ const selectedCast = (cast: any) => {
 const validateCast = (castId: number) => !!(arraySelectedEntries.value.find(cast => cast.id === castId));
 
 const validate = computed(() => {
-	const arr1 = arraySelectedEntries.value.map((item: any) => item.id)
-	const arr2 = casts.value.map((item: any) => item.id)
+	const arr1 = arraySelectedEntries.value.map((item: any) => item.id) || []
+	const arr2 = casts.value.map((item: any) => item.id) || []
 	return (
 		Array.isArray(arr1) &&
 		Array.isArray(arr2) &&

@@ -54,5 +54,6 @@ export const iconsAlias = {
     'circle-6': 'mdi-circle-slice-6',
     'circle-7': 'mdi-circle-slice-7',
     'circle-8': 'mdi-circle-slice-8',
+    'lock': 'mdi-lock'
 
 }
