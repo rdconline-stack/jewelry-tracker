@@ -1,5 +1,6 @@
 {
   "en": {
+    "followUp": "follow up",
     "canPutEntryDebris": "can put entry debris",
     "designer": "designer",
     "avatar": "avatar",
@@ -570,6 +571,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "followUp": "តាមដាន",
     "general": "ជាទូទៅ",
     "byDay": "តាមកាលបរិច្ឆេទ",
     "clearDebris": "បិតកម្ទេច",
