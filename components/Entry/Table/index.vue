@@ -254,8 +254,8 @@ const actions: ActionEntry<any>[] = [
 		enable(item: any) {
 			return !(item.isClosed || item.isStatement || item.status == 'deleted')
 		},
-		disable(item: any, category: any): boolean {
-			return !(item.isStatement || category.isRecyclable)
+		disable(item: any): boolean {
+			return item.isStatement;
 		},
 		onChange(item: any) {
 			dynamicPropsAndEvents.value = {
