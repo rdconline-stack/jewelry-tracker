@@ -4,7 +4,7 @@
 >
 import {useDate} from "vuetify";
 import {useDateFormat} from "@vueuse/core";
-import {CastSummaryInputDebrisByDay, CastTableCastedInfoByDay} from "#components";
+import {CastActionPrintJewelryCastedDaily, CastSummaryInputDebrisByDay, CastTableCastedInfoByDay} from "#components";
 
 const {back} = useRouter()
 const today = ref([new Date()])
@@ -106,7 +106,7 @@ const eventsComputed = computed<any>(() => {
 
 const dialog = ref(false)
 const componentType = shallowRef();
-const propAndProp = shallowRef({
+const propAndEvent = shallowRef({
 	event: {},
 	prop: {}
 })
@@ -119,7 +119,7 @@ const kgUnit = ref(false)
 const detail = (item: any) => {
 	isFullscreen.value = true
 	componentType.value = CastTableCastedInfoByDay;
-	propAndProp.value = {
+	propAndEvent.value = {
 		prop: {item},
 		event: {
 			close: () => {
@@ -133,7 +133,7 @@ const detail = (item: any) => {
 const onAddedDebris = (event: any) => {
 	isFullscreen.value = false
 	componentType.value = CastSummaryInputDebrisByDay
-	propAndProp.value = {
+	propAndEvent.value = {
 		prop: {event},
 		event: {
 			close: () => {
@@ -164,7 +164,21 @@ const updateSwitchView = (event: any) => {
 		kgUnit.value = false
 	}
 }
-
+const selectDay = (day: any) => {
+	componentType.value = CastActionPrintJewelryCastedDaily;
+	propAndEvent.value = {
+		event: {
+			close: () => {
+				dialog.value = false
+			}
+		},
+		prop: {
+			castDate: day
+		}
+	}
+	isFullscreen.value = false
+	dialog.value = true
+}
 </script>
 
 <template>
@@ -233,7 +247,7 @@ const updateSwitchView = (event: any) => {
 	<v-sheet
 		:height="$vuetify.display.height - 145"
 		class="overflow-y-auto pa-1"
-		v-if="status === 'success'"
+		v-else-if="status === 'success'"
 	>
 		<v-calendar
 			hide-header
@@ -243,7 +257,9 @@ const updateSwitchView = (event: any) => {
 		>
 			<template #event="{ event }">
 				<CastSummaryByDay
+					
 					:event
+					@selected:day="selectDay"
 					@selected="detail(event)"
 					@input:debris="onAddedDebris(event)"
 				/>
@@ -456,8 +472,8 @@ const updateSwitchView = (event: any) => {
 	>
 		<component
 			:is="componentType"
-			v-on="propAndProp.event"
-			v-bind="propAndProp.prop"
+			v-on="propAndEvent.event"
+			v-bind="propAndEvent.prop"
 		/>
 	</v-dialog>
 </template>

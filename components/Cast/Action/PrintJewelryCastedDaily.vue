@@ -2,219 +2,204 @@
 	setup
 	lang="ts"
 >
-import {useDateFormat} from "@vueuse/core";
 
 const prop = defineProps<{
 	castDate: any;
-	summary: any;
-	items: any[]
 }>();
 const emit = defineEmits<{
 	(e: 'close'): void
 }>();
-
-const indexItems = computed(() => prop.items.map((item: any, index) => {
+const {data, status} = await useLazyAsyncData('cast_date_info', async () => {
+	const [cast, jewelry] = await Promise.all([
+		useCast().listCast({
+			limit: 200,
+			dateFilter: 'cast_date',
+			startDate: useDateFormat(prop.castDate, 'YYYY-MM-DD').value,
+			endDate: useDateFormat(prop.castDate, 'YYYY-MM-DD').value,
+		}),
+		useCast().listCastedDaily({
+			cast_date: useDateFormat(prop.castDate, 'YYYY-MM-DD').value
+		})
+	])
 	return {
-		...item,
-		globalIndex: index + 1,
+		cast,
+		jewelry,
 	}
-}));
-const arrayEntryNumber = computed(() => [...new Set(prop.items.map((item: any) => item.entryNumber))])
+})
+const castResponse = computed(() => {
+	if (status.value == 'success' && data.value) {
+		const {records, summary} = data.value.cast
+		return {
+			casts: records,
+			summary: summary,
+		}
+	}
+	return {}
+})
 
-
+const jewelries = computed(() => {
+	if (status.value == 'success' && data.value) {
+		const {records, summary} = data.value.jewelry
+		return {
+			items: records,
+			summary: summary,
+		}
+	}
+	return {}
+});
+const entryCategories = useState<any[]>('entryCategories', () => {
+	return []
+});
 const onPrint = () => {
-	printElement('castedByDayPrint');
+	printElement('castedByDayPrint', true);
 }
 </script>
 
 <template>
 	<v-card
-		min-width="900"
+		max-height="700"
 	>
 		<v-divider/>
 		<v-sheet
 			class="pa-2 overflow-y-auto"
-			height="800"
 		>
-			<div id="castedByDayPrint">
-				<div class="text-body-2">
-					<h4 class="text-capitalize text-center mb-2">
-						បញ្ជីគ្រឿងចាក់ពុម្ភប្រចាំថ្ងៃ ({{ useDateFormat(castDate, 'ddd DD/MM/YYYY').value }})
-					</h4>
-					<!--					<div class="w-100 mb-2 d-print-none">-->
-					<!--						<CastActionPieCast :summary/>-->
+			<div v-if="status== 'pending'">
+				<UtilLoading/>
+			</div>
+			<div v-else-if="status== 'success'">
+				<div
+					class="text-body-2"
+					id="castedByDayPrint"
+				>
+					<!--					<div class="d-flex flex-row justify-space-between">-->
+					<!--						<div class="d-flex flex-column align-start">-->
+					<!--							<div>-->
+					<!--								<v-icon-->
+					<!--									size="small"-->
+					<!--									icon="mdi-printer"-->
+					<!--								/>-->
+					<!--								:-->
+					<!--								<span>{{ useDateFormat(new Date(), 'DD/MM/YYYY hh:mm A') }}</span>-->
+					<!--							</div>-->
+					<!--						-->
+					<!--						</div>-->
+					<!--						<div class="d-flex flex-column align-end"></div>-->
 					<!--					</div>-->
-					<table class="w-100 mb-2">
+					<div class="text-center">គ្រឿងចាក់ប្រចាំថ្ងៃ៖ <strong>{{
+							useDateFormat(castDate, 'DD/MM/YYYY').value
+						}}</strong>
+					</div>
+					<h4>សរុបពុម្ភចាក់រួច៖</h4>
+					<table width="100%">
 						<thead>
 						<tr>
 							<th>ចំនួនពុម្ភ</th>
 							<th>ចំនួនគ្រឿង</th>
-							<th>គ្រឿងខ្វះ</th>
-							<th>ចាក់ខូច</th>
+							<th class="text-error">គ្រឿងខូច</th>
+							<th>ទម្ងន់ជ័រ</th>
 							<th>ទម្ងន់ប្រើប្រាស់</th>
-							<th>ដើមកាត់</th>
-							<th>គ្រឿង</th>
+							<th>ទម្ងន់ចាក់រួច</th>
+							<th>ទម្ងន់ដើម</th>
+							<th>ទម្ងន់គ្រឿងកាត់</th>
 							<th>បាត់</th>
-							<th>កំទេច</th>
-							<th>ជាក់ស្តែងកំទេច</th>
+							<th>កម្ទេច/ដុំ</th>
 						</tr>
 						</thead>
 						<tbody>
-						<tr>
-							<td class="text-center font-weight-bold">
-								{{ summary.totalEntryCount }}
+						<tr class="text-center">
+							<td>
+								{{ jewelries.summary.totalEntryCount }}
 							</td>
-							<td class="text-center font-weight-bold">
-								{{ summary.totalJewelryCount }}
+							<td>{{ jewelries.summary.totalJewelryCount }}</td>
+							<td class="text-error">{{ jewelries.summary.totalJewelryBroken }}</td>
+							<td>{{ formatNum(jewelries.summary.weightWax) }}</td>
+							<td>{{ formatNum(jewelries.summary.weightActual) }}</td>
+							<td>{{ formatNum(jewelries.summary.weightResult) }}</td>
+							<td>{{ formatNum(jewelries.summary.weightRoot) }}</td>
+							<td class="font-weight-bold text-primary">{{
+									formatNum(jewelries.summary.weightJewelryCut)
+								}}
 							</td>
-							<td class="text-center">{{ summary.totalJewelryComplementCount }}</td>
-							<td class="text-center text-error">{{ summary.totalJewelryBroken }}</td>
-							<td class="text-center">{{ formatNumber(summary.weightActual) }}</td>
-							<td class="text-center">{{ formatNumber(summary.weightRoot) }}</td>
-							<td class="text-center text-indigo font-weight-bold">
-								{{ formatNumber(summary.weightJewelry) }}
-							</td>
-							<td class="text-center text-error font-weight-bold">
-								{{ formatNumber(summary.castWeightDebris) }}
-							</td>
-							<td class="text-center text-error font-weight-bold">
-								{{ formatNumber(summary.castWeightTotalLoss) }}
-							</td>
+							<td>{{ formatNum(jewelries.summary.castWeightTotalLoss) }}</td>
+							<td>{{ jewelries.summary.castWeightDebris }}</td>
 						</tr>
 						</tbody>
 					</table>
-					<!--<editor-fold desc="Detail">-->
-					<table class="w-100 rounded">
+					<h4>គ្រឿងតាមពុម្ភ៖</h4>
+					<table>
 						<thead>
 						<tr>
-							<th>Nº</th>
-							<th>លេខពុម្ភ</th>
-							<th>រូបភាព</th>
-							<th>ពត៏មានគ្រឿង</th>
-							<th>អតិថិជន</th>
-							<th>ទឹក</th>
-							<th>ទម្ងន់កាត់</th>
-							<th>បញ្ចប់</th>
+							<th
+								rowspan="2"
+							>ល.រ
+							</th>
+							<th rowspan="2">ពត៏មានគ្រឿង</th>
+							<th
+								rowspan="2"
+							>កាត់
+							</th>
+							<template v-for="category  in entryCategories">
+								<th
+									colspan="2"
+									class="font-weight-medium"
+								>{{ category.title }}
+								</th>
+							</template>
+							<th rowspan="2">បញ្ចប់</th>
 						</tr>
+						<tr>
+							<template v-for="_  in entryCategories">
+								<th
+									class="font-weight-medium"
+								>
+									ទៅ
+								</th>
+								
+								<th>
+									ទទួល
+								</th>
+							</template>
+						</tr>
+						
+						
 						</thead>
 						<tbody>
-						<template
-							v-for="entry in arrayEntryNumber"
-						>
-							<tr
-								v-for="(item, index) in indexItems.filter((it: any) => it.entryNumber === entry)"
-								:key="index"
-								:class="item.status== 'broken' ? 'bg-red-lighten-5' : ''"
-							>
-								<td
-									width="20"
-									class="text-center pa-1 "
-								>{{ item.globalIndex }}
-								</td>
-								<td
-									class="bg-white"
-									v-if="index === 0"
-									:rowspan="indexItems.filter((it: any) => it.entryNumber === entry).length"
-								>
-									<div class="d-flex flex-column fill-height align-center justify-center">
-										<div
-											class="font-weight-bold text-indigo pa-2 rounded "
-										>{{ item.remark }}
-										</div>
-										<div
-											class="text-caption"
-											v-if="item.remark==0"
-										>ពុម្ភដៃ
-										</div>
-									</div>
-								</td>
-								<td
-									width="65"
-								>
-									<v-img
-										v-if="item.avatarUrl"
-										:width="50"
-										:height="30"
-										:src="useImageUrl(item.avatarUrl, 200, 0)"
-									/>
-									<v-sheet
-										height="45"
-										v-else
+						
+						<tr v-for="(item, index) in jewelries.items">
+							<td class="text-center">{{ index + 1 }}</td>
+							<td>
+								<div class="d-flex flex-column">
+									<pre>{{ item.jewelryCode }}</pre>
+									<LogicCustomer
+										:id="item.customerId"
+										#default="{
+										group, customerName
+									}"
 									>
+										<div><b>{{ group }}</b>- <span>{{ customerName }}</span></div>
+									</LogicCustomer>
+									<div>{{ item.materialCode }}-{{ item.netLevel }}%</div>
+								</div>
+							</td>
+							<td class="text-center">{{ formatNum(item.weightResult) }}</td>
+							<template v-for="category  in entryCategories">
+								<td
 									
-									</v-sheet>
+									class="font-weight-medium"
+								>
+									<v-sheet width="50"/>
 								</td>
+								
 								<td>
-									<div class="d-flex flex-row justify-center">
-										<div class="flex-fill d-flex flex-column align-start justify-start">
-											<strong>{{ item.jewelryCode }}</strong>
-											<div>
-												<!--													<div>លេខបញ្ជី៖{{ item.orderNumber }}</div>-->
-												<span v-if="item.grade || item.size">កម្រិត៖ </span>
-												<b v-if="item.grade">{{ item.grade }}</b>
-												<b v-if="item.size">-{{ item.size }}</b>
-											</div>
-											<div class="d-flex flex-row ga-2 ">{{ item.entryNumber }}</div>
-										</div>
-									</div>
+									<v-sheet width="50"/>
 								
 								</td>
-								<td>
-									<LogicCustomer
-										:id="item?.customerId"
-										#="{ group, customerName }"
-									>
-										<b>{{ group }}-{{ customerName }}</b>
-									</LogicCustomer>
-									<div
-										v-if="item.deadline"
-									
-									>{{ $t('deadline') }}:
-										<span
-											:class="[
-														useUtil().calculateDuration(new Date(), new Date(item.deadline)).days <= 0 ?
-															'text-decoration-underline' : ''
-												]"
-										>
-												{{ useDateFormat(new Date(item.deadline), 'DD/MM/YYYY').value }}
-											</span>
-									</div>
-								</td>
-								<td
-									align="center"
-									class="text-center"
-								>
-									<strong>{{ item.materialCode }}-{{ item.netLevel }}% </strong>
-								</td>
-								<td
-									width="50"
-									align="center"
-								>
-									<span
-										class="font-weight-bold"
-										v-if="item.status== 'cut' || item.status=='broken'"
-										:class="item.status == 'broken' ? 'text-error': 'text-indigo'"
-									>{{ formatNumber(item.weightResult) }}</span>
-									<div v-if="item.status == 'broken'">ខូច</div>
-								</td>
-								<td width="50">
-								</td>
-							</tr>
-						</template>
+							</template>
+							<td></td>
+						</tr>
 						</tbody>
 					</table>
-					<div
-						class="d-none d-print-block"
-						style="position: fixed; bottom: 0; left: 0; padding-top: 5px; font-size: 8px"
-					>
-						{{ useDateFormat(new Date(), 'DD/MM/YYYY hh:mm A').value }} (Printed)
-					</div>
-					<div
-						class="d-none d-print-block"
-						style="position: fixed; bottom: 0; right: 0; padding-top: 5px; font-size: 8px"
-					>
-						ថ្ងៃចាក់៖ {{ useDateFormat(castDate, 'DD/MM/YYYY').value }}
-					</div>
+				
 				</div>
 			</div>
 		</v-sheet>
@@ -243,7 +228,7 @@ td {
 	border-collapse: collapse;
 	
 	@media print {
-		font-size: 9px;
+		font-size: 11px;
 		
 	}
 }
@@ -257,7 +242,7 @@ td {
 
 tr {
 	@media print {
-		page-break-before: avoid;
+		page-break-before: auto;
 	}
 }
 

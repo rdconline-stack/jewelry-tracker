@@ -43,6 +43,8 @@ const eventsComputed = computed(() => {
 				jewelryTotalCounts: record.totalJewelryCount,
 				start: new Date(record.castDate),
 				end: new Date(record.castDate),
+				statementCount: record.totalStatementCount,
+				entryCount: record.totalEntryCount
 			});
 		})
 	}

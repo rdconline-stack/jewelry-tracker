@@ -68,6 +68,8 @@ const statusByValue = (value: string): any => {
 				<v-spacer/>
 				<div class="text-h5 px-3">{{ formatNum(event?.castCount) }}</div>
 			</div>
+			<div>{{ event.statementCount || 'hh' }}</div>
+			<div>{{ event.entryCount || 'hh' }}</div>
 			
 			<v-hover #default="{props, isHovering}">
 				<v-card-actions
@@ -104,7 +106,7 @@ const statusByValue = (value: string): any => {
 					<div>
 						<span class="text-body-2 font-weight-bold">{{ statusByValue(event.status)?.title }}</span>
 					</div>
-				
+					<div> {{ event.status }}</div>
 				</v-btn>
 			</div>
 		</v-card>
