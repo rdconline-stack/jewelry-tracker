@@ -47,9 +47,14 @@ const jewelries = computed(() => {
 	}
 	return {}
 });
-const entryCategories = useState<any[]>('entryCategories', () => {
-	return []
-});
+const entriesUsage = computed(() => {
+	const entryCategories = useState<any[]>('entryCategories', () => {
+		return []
+	});
+	
+	return entryCategories.value.filter(item => item.isPrint)
+})
+
 const onPrint = () => {
 	printElement('castedByDayPrint', true);
 }
@@ -57,6 +62,7 @@ const onPrint = () => {
 
 <template>
 	<v-card
+		min-width="800"
 		max-height="700"
 	>
 		<v-divider/>
@@ -85,11 +91,10 @@ const onPrint = () => {
 					<!--						</div>-->
 					<!--						<div class="d-flex flex-column align-end"></div>-->
 					<!--					</div>-->
-					<div class="text-center">គ្រឿងចាក់ប្រចាំថ្ងៃ៖ <strong>{{
-							useDateFormat(castDate, 'DD/MM/YYYY').value
-						}}</strong>
+					<div class="text-center">គ្រឿងចាក់ប្រចាំថ្ងៃ៖
+						<strong>{{ useDateFormat(castDate, 'DD/MM/YYYY').value }}</strong>
 					</div>
-					<h4>សរុបពុម្ភចាក់រួច៖</h4>
+					<h5 class="py-1">សរុបពុម្ភចាក់រួច៖</h5>
 					<table width="100%">
 						<thead>
 						<tr>
@@ -125,7 +130,7 @@ const onPrint = () => {
 						</tr>
 						</tbody>
 					</table>
-					<h4>គ្រឿងតាមពុម្ភ៖</h4>
+					<h5 class="py-1">គ្រឿងតាមពុម្ភ៖</h5>
 					<table>
 						<thead>
 						<tr>
@@ -138,17 +143,26 @@ const onPrint = () => {
 								rowspan="2"
 							>កាត់
 							</th>
-							<template v-for="category  in entryCategories">
+							<template v-for="category  in entriesUsage">
 								<th
 									colspan="2"
 									class="font-weight-medium"
 								>{{ category.title }}
 								</th>
 							</template>
-							<th rowspan="2">បញ្ចប់</th>
+							<th
+								rowspan="2"
+								width="70"
+							>បញ្ចប់
+							</th>
+							<th
+								rowspan="2"
+								width="70"
+							>DATE
+							</th>
 						</tr>
 						<tr>
-							<template v-for="_  in entryCategories">
+							<template v-for="_  in entriesUsage">
 								<th
 									class="font-weight-medium"
 								>
@@ -182,7 +196,7 @@ const onPrint = () => {
 								</div>
 							</td>
 							<td class="text-center">{{ formatNum(item.weightResult) }}</td>
-							<template v-for="category  in entryCategories">
+							<template v-for="category  in entriesUsage">
 								<td
 									
 									class="font-weight-medium"
@@ -196,10 +210,16 @@ const onPrint = () => {
 								</td>
 							</template>
 							<td></td>
+							<td></td>
 						</tr>
 						</tbody>
 					</table>
-				
+					<h5>សរុប៖</h5>
+					<table width="100%">
+						<thead>
+						<th></th>
+						</thead>
+					</table>
 				</div>
 			</div>
 		</v-sheet>
