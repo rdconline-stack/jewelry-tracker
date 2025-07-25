@@ -3,6 +3,7 @@
 	lang="ts"
 >
 import {useDateFormat} from "@vueuse/core";
+import {FollowUpDialogList} from "#components";
 
 const filter = ref<any>({
 	onlyMe: false,
@@ -42,6 +43,28 @@ const today = ref([new Date()])
 const updateFilter = (monthIndex: number, year: number) => {
 	today.value[0] = new Date(year, monthIndex, 1)
 }
+
+const dialog = ref(false);
+const component = shallowRef();
+const eventAndProp = shallowRef({
+	event: {},
+	props: {}
+});
+const onItems = (designs: any) => {
+	dialog.value = true;
+	
+	eventAndProp.value = {
+		event: {
+			close: () => {
+				dialog.value = false;
+			}
+		},
+		props: {
+			items: designs,
+		}
+	}
+	component.value = FollowUpDialogList;
+}
 </script>
 
 <template>
@@ -60,34 +83,24 @@ const updateFilter = (monthIndex: number, year: number) => {
 			:events="<any[]>items"
 		>
 			<template #event="{ event }">
-				<v-card
-					min-width="200"
-					class="d-flex flex-column align-center justify-center pa-2 text-caption"
-				>
-					<v-row justify="space-between" no-gutters>
-						<v-col>រង់ចាំ៖</v-col>
-						<v-col>{{ event.pending }}</v-col>
-					</v-row>
-					<div>{{ event.progress }}</div>
-					<div>{{ event.completed }}</div>
-					<div>{{ event.designs.length }}</div>
-					<v-progress-linear
-						:location="null"
-						bg-color="#2196F3"
-						buffer-color="#9575CD"
-						color="#E91E63"
-						buffer-opacity="1"
-						:buffer-value="event.progress + event.pending"
-						height="12"
-						:max="event.designs.length"
-						min="0"
-						:model-value="event.pending"
-						rounded
-					></v-progress-linear>
-				</v-card>
+				<FollowUpDesign
+					@selected="onItems(event.designs)"
+					:event
+				/>
 			</template>
 		</v-calendar>
 	</div>
+	<v-dialog
+		v-model="dialog"
+		persistent
+		width="auto"
+	>
+		<component
+			:is="component"
+			v-bind="eventAndProp.props"
+			v-on="eventAndProp.event"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped>
