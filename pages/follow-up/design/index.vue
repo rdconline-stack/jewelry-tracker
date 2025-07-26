@@ -6,16 +6,18 @@ import {useDateFormat} from "@vueuse/core";
 import {FollowUpDialogList} from "#components";
 
 const filter = ref<any>({
+	isManufacturing: true,
 	onlyMe: false,
 })
 const {data, status} = await useLazyAsyncData('unfinished-jw', () => useJewelry().unfinished(filter.value));
 const orderDates = ref<string[]>([]);
+
 const items = computed<any[]>(() => {
 	let designItems: any[] = [];
 	let responseRecords: any[] = data.value.records || [];
 	let newItemsWithOrderDay: any[] = []
-	
-	responseRecords = responseRecords.filter(item => item.productionStep.toLowerCase() == 'designing');
+	responseRecords = responseRecords.filter(item => item.stage.toLowerCase() == 'designing');
+	console.log([...new Set(responseRecords.map(item => item.stage))])
 	responseRecords.forEach(item => {
 		newItemsWithOrderDay.push({
 			...item,
@@ -75,6 +77,7 @@ const onItems = (designs: any) => {
 		<UtilLoading/>
 	</div>
 	<div v-else-if="status=='success'">
+		<div>{{ data.records.length }}</div>
 		<UtilPickableMonth @selected:month="updateFilter"/>
 		<v-calendar
 			hide-header

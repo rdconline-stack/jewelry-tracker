@@ -90,7 +90,7 @@ const emit = defineEmits<{
 						<v-sheet
 							min-width="40"
 							class="text-end font-weight-bold"
-						>{{ formatNum(event.progress) }}
+						>{{ formatNum(event.completed) }}
 						</v-sheet>
 					</template>
 				</v-list-item>
