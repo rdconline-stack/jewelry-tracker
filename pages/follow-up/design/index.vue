@@ -17,7 +17,6 @@ const items = computed<any[]>(() => {
 	let responseRecords: any[] = data.value.records || [];
 	let newItemsWithOrderDay: any[] = []
 	responseRecords = responseRecords.filter(item => item.stage.toLowerCase() == 'designing');
-	console.log([...new Set(responseRecords.map(item => item.stage))])
 	responseRecords.forEach(item => {
 		newItemsWithOrderDay.push({
 			...item,
@@ -77,21 +76,29 @@ const onItems = (designs: any) => {
 		<UtilLoading/>
 	</div>
 	<div v-else-if="status=='success'">
-		<div>{{ data.records.length }}</div>
-		<UtilPickableMonth @selected:month="updateFilter"/>
-		<v-calendar
-			hide-header
-			v-model="today"
-			view-mode="month"
-			:events="<any[]>items"
+		<UtilPickableMonth
+			@selected:month="updateFilter"
+			:designs="items"
+		/>
+		<v-divider class="my-2"/>
+		<v-sheet
+			class="overflow-auto"
+			:height="$vuetify.display.height - 130"
 		>
-			<template #event="{ event }">
-				<FollowUpDesign
-					@selected="onItems(event.designs)"
-					:event
-				/>
-			</template>
-		</v-calendar>
+			<v-calendar
+				hide-header
+				v-model="today"
+				view-mode="month"
+				:events="<any[]>items"
+			>
+				<template #event="{ event }">
+					<FollowUpDesign
+						@selected="onItems(event.designs)"
+						:event
+					/>
+				</template>
+			</v-calendar>
+		</v-sheet>
 	</div>
 	<v-dialog
 		v-model="dialog"

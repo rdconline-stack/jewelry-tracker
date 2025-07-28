@@ -2,12 +2,15 @@
 	setup
 	lang="ts"
 >
+import {useDate} from "vuetify";
+
 const prop = defineProps<{
 	event: any
 }>();
 const emit = defineEmits<{
 	(e: 'selected'): void
-}>()
+}>();
+const {getMonth} = useDate()
 
 </script>
 
@@ -18,7 +21,7 @@ const emit = defineEmits<{
 			v-bind="props"
 			min-width="200"
 			:elevation="isHovering? 5 : 0"
-			class="d-flex flex-column align-center justify-center pa-2 text-body-2 ma-2 cursor-pointer"
+			class="d-flex flex-column  ga-2 align-center justify-center pa-2 text-body-2 ma-2 cursor-pointer"
 		>
 			<v-list
 				density="compact"
@@ -98,7 +101,7 @@ const emit = defineEmits<{
 			<v-progress-linear
 				:location="null"
 				bg-color="#2196F3"
-				buffer-color="#9575CD"
+				buffer-color="#7986CB"
 				color="#E91E63"
 				buffer-opacity="1"
 				:buffer-value="event.progress + event.pending"
