@@ -68,6 +68,21 @@ export const useMenu = () => {
             devOnly: false
         },
         {
+            title: $t('followUp'),
+            icon: 'mdi-follow-up',
+            viewKey: 'follow-up',
+            devOnly: false,
+            children: [
+                {
+                    title: $t('design'),
+                    icon: 'mdi-poll',
+                    link: '/follow-up/design',
+                    viewKey: 'follow-up:design',
+                    devOnly: false,
+                },
+            ]
+        },
+        {
             title: $t('entry'),
             notify: 'assemblyRequest',
             icon: 'mdi-note-text-outline',
