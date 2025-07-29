@@ -2,9 +2,14 @@
 	setup
 	lang="ts"
 >
+import {PrintOrder} from "#components";
+
 const props = defineProps<{
 	items: any[]
 }>();
+const emit = defineEmits<{
+	(e: 'close'): void;
+}>()
 
 const filter = ref({
 	status: null
@@ -17,6 +22,13 @@ const itemsComputed = computed(() => {
 	}
 	return arrayItems;
 })
+const component = shallowRef();
+const eventAndProp = shallowRef({
+	props: {},
+	event: {}
+});
+
+const dialog = ref(false)
 
 const statues = ref([
 	{
@@ -55,6 +67,19 @@ const warningDeadline = (date: string) => {
 		color = '';
 	}
 	return {value: Math.abs(countDay.value), text: text, color: color};
+};
+
+const detail = (selectedItem: any) => {
+	component.value = PrintOrder
+	eventAndProp.value = {
+		props: {item: selectedItem},
+		event: {
+			close: () => {
+				dialog.value = false
+			}
+		}
+	}
+	dialog.value = true;
 }
 </script>
 
@@ -62,15 +87,22 @@ const warningDeadline = (date: string) => {
 	<UtilDialogCard
 		title="តារាងគ្រឿងរចនា"
 		icon="pencil-circle"
+		@close="emit('close')"
 	>
 		<template #header>
 			<div class="d-flex flex-row align-center">
-				<v-icon icon="mdi-calendar-end"/>
+				<v-icon
+					class="mr-2"
+					size="small"
+					icon="mdi-calendar-end"
+				/>
+				<span>ថ្ងៃកម្ម៉ង់</span>
 				:
 				<div class="font-weight-bold text-primary mx-1">{{
 						useDateFormat(items[0].createdAt, 'DD/MM/YYYY')
 					}}
 				</div>
+				<div class="text-medium-emphasis text-capitalize">{{ useTimeAgo(items[0].createdAt).value }}</div>
 			</div>
 			<v-spacer/>
 		</template>
@@ -102,6 +134,7 @@ const warningDeadline = (date: string) => {
 				<div v-for="item in itemsComputed">
 					<v-hover #default="{isHovering, props}">
 						<v-card
+							@click="detail(item)"
 							v-bind="props"
 							class="text-body-2 cursor-pointer"
 							:border="!isHovering"
@@ -218,6 +251,17 @@ const warningDeadline = (date: string) => {
 			</template>
 		</v-sheet>
 	</UtilDialogCard>
+	<v-dialog
+		v-model="dialog"
+		width="auto"
+		persistent
+	>
+		<component
+			:is="component"
+			v-bind="eventAndProp.props"
+			v-on="eventAndProp.event"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped>

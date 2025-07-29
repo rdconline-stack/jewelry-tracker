@@ -71,14 +71,14 @@ export const useMenu = () => {
             title: $t('followUp'),
             icon: 'mdi-follow-up',
             viewKey: 'follow-up',
-            devOnly: true,
+            devOnly: false,
             children: [
                 {
                     title: $t('design'),
                     icon: 'mdi-poll',
                     link: '/follow-up/design',
                     viewKey: 'follow-up:design',
-                    devOnly: true,
+                    devOnly: false,
                 },
             ]
         },

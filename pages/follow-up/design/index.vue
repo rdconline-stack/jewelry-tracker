@@ -77,10 +77,11 @@ const onItems = (designs: any) => {
 	</div>
 	<div v-else-if="status=='success'">
 		<UtilPickableMonth
+			size="medium"
 			@selected:month="updateFilter"
 			:designs="items"
 		/>
-		<v-divider class="my-2"/>
+		<v-divider class="mb-2"/>
 		<v-sheet
 			class="overflow-auto"
 			:height="$vuetify.display.height - 130"
