@@ -202,6 +202,7 @@ const onSubmit = async () => {
 			</strong>
 		</template>
 		<template #append>
+			<v-spacer/>
 			<v-menu>
 				<template #activator="{  props }">
 					<v-btn
@@ -231,7 +232,6 @@ const onSubmit = async () => {
 					</ul>
 				</v-card>
 			</v-menu>
-		
 		</template>
 	</v-toolbar>
 	<v-sheet
@@ -251,6 +251,7 @@ const onSubmit = async () => {
 				class="d-flex flex-row ga-1 pa-1"
 				v-if="status == 'success'"
 			>
+				
 				<div
 					class="flex-fill overflow-x-auto d-flex flex-row flex-wrap align-content-start pa-1 ga-1 elevation-3 rounded"
 					v-if="casts && casts.length >0"

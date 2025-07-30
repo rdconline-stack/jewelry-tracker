@@ -54,47 +54,64 @@ const statusByValue = (value: string): any => {
 			v-bind="props"
 			min-height="150"
 		>
-			<v-chip
-				variant="elevated"
-				size="small"
-				color="error"
-				v-if="countsBetweenTwoDate(new Date(day?.isoDate),new Date()) > 10 && event.status !='pending'"
-				label
-				append-icon="mdi-alert"
-			>ហួសថ្ងៃទូទាត់កម្ទេច
-			</v-chip>
-			<div class="d-flex flex-row align-center justify-space-between">
+			
+			<v-sheet
+				width="220"
+				class="d-flex flex-row align-center justify-space-between"
+			>
 				<pre>ចំនួនពុម្ភ៖</pre>
 				<v-spacer/>
-				<div class="text-h5 px-3">{{ formatNum(event?.castCount) }}</div>
-			</div>
-			<div>{{ event.statementCount || 'hh' }}</div>
-			<div>{{ event.entryCount || 'hh' }}</div>
-			
-			<v-hover #default="{props, isHovering}">
-				<v-card-actions
-					v-bind="props"
-					:class="{'border rounded': isHovering}"
-					class="d-flex flex-row justify-space-between pa-1 align-center text-body-2 cursor-pointer  px-3"
+				<v-badge
+					color="error"
+					dot
+					offset-y="5"
+					floating
+					:model-value="countsBetweenTwoDate(new Date(day?.isoDate),new Date()) > 10 && event.status !='pending'"
 				>
-					<b>{{ $t('jw') }}:</b>
-					<v-sheet width="100">
-						<v-progress-linear
-							rounded-bar
-							height="25"
-							:model-value="percent(event.jewelryFinishedCounts, event.jewelryTotalCounts)"
-							:color="colorPercent(percent(event.jewelryFinishedCounts, event.jewelryTotalCounts))"
-						>
-							<template v-slot:default="{ value }">
-								<span>{{ Math.ceil(value) }}%</span>
-							</template>
-						</v-progress-linear>
-					</v-sheet>
-					<div>{{ event.jewelryFinishedCounts }} / <b>{{ event.jewelryTotalCounts }}</b></div>
-				</v-card-actions>
-			</v-hover>
+					<div class="text-h6">{{ formatNum(event?.castCount) }}</div>
+				</v-badge>
+			</v-sheet>
+			<v-sheet
+				width="220"
+				class="d-flex flex-row align-center justify-space-between"
+			>
+				<pre>ចំនួនបញ្ជី៖</pre>
+				<v-spacer/>
+				<div class="text-subtitle-2 ">{{ formatNum(event.record.totalEntryCount) }}</div>
+			</v-sheet>
+			<v-sheet
+				width="220"
+				class="d-flex flex-row align-center justify-space-between"
+			>
+				<pre>បញ្ជីកម្ទេច៖</pre>
+				<v-spacer/>
+				<div class="text-subtitle-2 text-accent">{{ formatNum(event.record.totalStatementEntryCount) }}</div>
+			</v-sheet>
+			
+			<v-sheet
+				width="220"
+				v-bind="props"
+				class="d-flex flex-row justify-space-between py-1 align-center text-body-2 cursor-pointer  "
+			>
+				<div>{{ $t('jw') }}:</div>
+				<v-sheet width="100">
+					<v-progress-linear
+						rounded-bar
+						height="25"
+						:model-value="percent(event.jewelryFinishedCounts, event.jewelryTotalCounts)"
+						:color="colorPercent(percent(event.jewelryFinishedCounts, event.jewelryTotalCounts))"
+					>
+						<template v-slot:default="{ value }">
+							<span>{{ Math.ceil(value) }}%</span>
+						</template>
+					</v-progress-linear>
+				</v-sheet>
+				<div>{{ event.jewelryFinishedCounts }} / <b>{{ event.jewelryTotalCounts }}</b></div>
+			</v-sheet>
 			<div class="pt-2">
 				<v-btn
+					height="50"
+					width="220"
 					v-if="event.status"
 					@click="emit('showCast', day?.isoDate)"
 					min-width="200"
@@ -106,9 +123,9 @@ const statusByValue = (value: string): any => {
 					<div>
 						<span class="text-body-2 font-weight-bold">{{ statusByValue(event.status)?.title }}</span>
 					</div>
-					<div> {{ event.status }}</div>
 				</v-btn>
 			</div>
+			<HelpJsonObj :obj="event.record"/>
 		</v-card>
 	</v-hover>
 </template>

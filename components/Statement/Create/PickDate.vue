@@ -35,7 +35,7 @@ const eventsComputed = computed(() => {
 	let evts: any[] = [];
 	if (status.value == 'success') {
 		const responseRecords = data.value?.records;
-		responseRecords.forEach((record: any) => {
+		responseRecords.forEach((record: any, index: number) => {
 			evts.push({
 				status: record.statementStatus,
 				castCount: record.totalCastCount,
@@ -44,7 +44,8 @@ const eventsComputed = computed(() => {
 				start: new Date(record.castDate),
 				end: new Date(record.castDate),
 				statementCount: record.totalStatementCount,
-				entryCount: record.totalEntryCount
+				entryCount: record.totalEntryCount,
+				record: {...record}
 			});
 		})
 	}
