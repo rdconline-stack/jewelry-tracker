@@ -15,22 +15,7 @@ const emit = defineEmits<{
 	(e: 'close'): void;
 }>()
 
-const sampleData = ref<any>({
-	entryNumber: 'pos221314',
-	ref: '123412',
-	group: 'SAMNANG',
-	customerName: 'ហាងពេជ្រចិន្តា',
-	orderBy: 'Office Leakhena',
-	jewelryCode: 'RDBA3809B2-SMN',
-	deadline: new Date(2025, 0, 5),
-	manufacturingNumber: 'RDBA3809B2-SMN-001',
-	size: '1T70',
-	grade: 'B2',
-	materialCode: 'K',
-	netLevel: 60,
-	description: 'មានគំរូ RDBA3773-SMN យកមកកែរជាខ្សែដៃ មុខយក14គ្រាប់',
-	photos: ['https://i.pinimg.com/736x/c2/6b/f3/c26bf3ee1cf5ba00f44de074c3ff30eb.jpg', 'https://i.pinimg.com/736x/47/39/50/473950a994ac1d7686ce09ac2c1c926e.jpg', 'https://i.pinimg.com/736x/52/c2/48/52c248543802e460422c2f68395a64be.jpg']
-});
+
 const categories = await useEntryCategory().list();
 const categoriesUsage = computed(() => categories && categories.length > 0 ? categories.filter((category: any) => category.isPrint) : []);
 const {data: detail, status} = useAsyncData(`getBy${prop.item.id}`, async () =>
@@ -53,19 +38,19 @@ const print = () => {
 		<template #default>
 			<v-sheet
 				v-if="status == 'pending'"
-				class="border-dashed border-indigo pa-1 overflow-y-auto"
+				class="border-dashed border-indigo pa-1 overflow-y-auto d-flex flex-column align-center justify-center"
 				border
 				rounded
-				width="700"
+				width="730"
 				height="700"
 			>
 				<UtilLoading/>
 			</v-sheet>
 			<v-sheet
-				class="border-dashed border-indigo pa-1 overflow-y-auto"
+				class="border-dashed border-indigo pa-3 overflow-y-auto"
 				border
 				rounded
-				width="700"
+				width="730"
 				height="700"
 				v-if="status == 'success'"
 			>
@@ -128,7 +113,7 @@ const print = () => {
 								<div class="d-flex flex-row ga-1 flex-wrap">
 									<template v-for="img in detail.samplePhotos">
 										<img
-											:src="useImageUrl(img, 300, 300)"
+											:src="useImageUrl(img, 450, 450)"
 											:width="180"
 											:height="150"
 										/>
