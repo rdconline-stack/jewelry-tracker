@@ -7,7 +7,7 @@ import {useDate} from "vuetify";
 
 const today = ref([new Date()])
 const emit = defineEmits<{
-	(e: 'selected', date: string): void
+	(e: 'selected', date: string, obj?: any): void
 }>();
 const {endOfMonth, startOfMonth} = useDate()
 
@@ -35,19 +35,19 @@ const eventsComputed = computed(() => {
 	let evts: any[] = [];
 	if (status.value == 'success') {
 		const responseRecords = data.value?.records;
-		responseRecords.forEach((record: any, index: number) => {
-			evts.push({
-				status: record.statementStatus,
-				castCount: record.totalCastCount,
-				jewelryFinishedCounts: record.totalJewelryFinished,
-				jewelryTotalCounts: record.totalJewelryCount,
-				start: new Date(record.castDate),
-				end: new Date(record.castDate),
-				statementCount: record.totalStatementCount,
-				entryCount: record.totalEntryCount,
-				record: {...record}
-			});
-		})
+		if (responseRecords.length > 0) {
+			responseRecords.forEach((record: any) => {
+				evts.push({
+					status: record.statementStatus,
+					castCount: record.totalCastCount,
+					jewelryFinishedCounts: record.totalJewelryFinished,
+					jewelryTotalCounts: record.totalJewelryCount,
+					start: new Date(record.castDate),
+					end: new Date(record.castDate),
+					record: {...record}
+				});
+			})
+		}
 	}
 	return evts
 })
@@ -58,9 +58,6 @@ const bindingData = shallowRef({
 	event: {},
 	prop: {}
 })
-const detailJW = (item: any) => {
-	jsonLog(item)
-}
 </script>
 
 <template>
@@ -88,7 +85,7 @@ const detailJW = (item: any) => {
 				<StatementPickDateEvent
 					:event
 					:day
-					@showCast="emit('selected',$event)"
+					@showCast="emit('selected',$event, event)"
 				/>
 			</template>
 		</v-calendar>

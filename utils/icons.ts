@@ -41,6 +41,7 @@ export const iconsAlias = {
     closable: 'mdi-progress-check',
     update: 'mdi-check',
     balance: 'mdi-scale-balance',
+    printer: 'mdi-printer',
     'create-merge': 'mdi-view-grid-plus-outline',
     'labour-clean': 'mdi-faucet-variant',
     'cart': 'mdi-cart-variant',

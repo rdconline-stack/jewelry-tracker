@@ -64,9 +64,16 @@ const emit = defineEmits<{
 					<div><span>កំទេច♻៖ </span><b class="text-accent pl-2">{{
 							formatNum(cast.entryWeightRemainingMaterialAudit)
 						}}</b></div>
-					<div><span>បាត់ជាង៖ </span><span class="text-error pl-2">{{
-							formatNum(cast.entryWeightLoss)
-						}}</span>
+					<div>
+						<span>បាត់ជាង៖ </span>
+						<span class="text-error pl-2">
+							<span
+								class="text-caption text-medium-emphasis"
+								v-if="cast.entryWeightLoss < 0"
+							>លើស</span>
+						{{
+								formatNum(Math.abs(cast.entryWeightLoss))
+							}}</span>
 					</div>
 				</v-col>
 				<v-col
@@ -103,6 +110,7 @@ const emit = defineEmits<{
 							v-if="!!(cast.statementApprovedCount || cast.statementPendingCount)"
 						>មានបញ្ជីរួច
 						</v-chip>
+						
 						<v-checkbox
 							v-else
 							color="success"

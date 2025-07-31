@@ -9,7 +9,9 @@ const {back} = useRouter();
 
 const date = ref();
 
-const updateDate = (event: any) => {
+const selectedDateObject = ref();
+const updateDate = (event: any, castDateObj: any) => {
+	selectedDateObject.value = castDateObj;
 	date.value = event
 }
 const {data, status, refresh} = await useLazyAsyncData('cast-by-day', async () => {
@@ -290,6 +292,7 @@ const onSubmit = async () => {
 					</v-card>
 					<v-divider/>
 					<div class="pa-2">
+						<div></div>
 						<v-btn
 							height="50"
 							block
@@ -297,6 +300,7 @@ const onSubmit = async () => {
 							@click="validate ? onForm() : undefined"
 						>
 							<template #default>
+								{{ selectedDateObject.status }}
 								<v-sheet
 									class="bg-transparent d-flex flex-row align-center ga-2"
 									width="300"
