@@ -18,12 +18,11 @@ const emit = defineEmits<{
 			@click="selected ?undefined : emit('selected')"
 			v-bind="props"
 			width="275"
-			class="overflow-auto pa-2 cursor-pointer text-body-2"
+			class="overflow-auto pa-2 cursor-pointer text-body-2 pb-0"
 			:variant="(isHovering || selected) ? 'tonal': 'text'"
 			:elevation="isHovering ? 3: 0"
 			:border="!isHovering"
 		>
-			
 			<v-row
 				dense
 				no-gutters
@@ -102,26 +101,31 @@ const emit = defineEmits<{
 					</v-progress-circular>
 					<div class="d-flex flex-row align-center justify-end">
 						<v-chip
-							variant="flat"
+							v-if="!!(cast.statementApprovedCount || cast.statementPendingCount)"
+							variant="tonal"
 							color="error"
 							class="mt-2"
 							append-icon="$lock"
 							size="small"
-							v-if="!!(cast.statementApprovedCount || cast.statementPendingCount)"
 						>មានបញ្ជីរួច
 						</v-chip>
-						
-						<v-checkbox
-							v-else
-							color="success"
-							hide-details
-							density="compact"
-							:model-value="selected"
-						/>
 					</div>
 				</v-col>
 			</v-row>
-		
+			<v-divider class="mt-2"/>
+			<div class="d-flex flex-row align-center justify-center">
+				<v-checkbox
+					class="text-body-2"
+					color="primary"
+					hide-details
+					density="compact"
+					:model-value="selected"
+				>
+					<template #label>
+						<div class="text-body-2 text-high-emphasis">ត្រួតពិនិត្យ</div>
+					</template>
+				</v-checkbox>
+			</div>
 		</v-card>
 	</v-hover>
 </template>

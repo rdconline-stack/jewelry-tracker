@@ -69,7 +69,7 @@ const arraySelectedEntries = ref<any[]>([]);
 const currentPage = ref(1);
 const notes = [
 	{
-		title: 'កំពុងដំណើរការ',
+		title: 'ស្ថិតក្នុងការងារជាង',
 		description: 'គ្រឿងទាំងអស់ស្ថិតក្នុងដំណើរការជាង ដូច្នេះមិនអាចបង្កើតបញ្ជីកំទេចបានទេ',
 		color: 'primary-light',
 	},
@@ -129,6 +129,17 @@ const selectedCast = (cast: any) => {
 }
 const validateCast = (castId: number) => !!(arraySelectedEntries.value.find(cast => cast.id === castId));
 
+const validateCannotCreated = computed(() => {
+	const isCreatedStatementCast = casts.value.some((cast: any) => cast.statementApprovedCount || cast.statementPendingCount);
+	const isNotFinishedAllJewelry = casts.value.some((cast: any) => cast.totalFinished < cast.totalCount);
+	return (
+		selectedDateObject.value.status === 'created' ||
+		selectedDateObject.value.status === 'approved' ||
+		isCreatedStatementCast ||
+		isNotFinishedAllJewelry
+	)
+})
+
 const validate = computed(() => {
 	const arr1 = arraySelectedEntries.value.map((item: any) => item.id) || []
 	const arr2 = casts.value.map((item: any) => item.id) || []
@@ -136,7 +147,10 @@ const validate = computed(() => {
 		Array.isArray(arr1) &&
 		Array.isArray(arr2) &&
 		arr1.length === arr2.length &&
-		arr1.slice().sort().every((val, index) => val === arr2.slice().sort()[index])
+		arr1.slice().sort().every((val, index) => val === arr2.slice().sort()[index]) &&
+		selectedDateObject.value.status === 'pending' &&
+		arr1.length > 0 &&
+		arr2.length > 0
 	);
 });
 const loading = ref(false);
@@ -149,7 +163,6 @@ const onForm = () => {
 	transition.value = true;
 	dialog.value = true
 }
-
 
 const printPreview = (responseId: number) => {
 	component.value = EntryClearanceDetail;
@@ -205,6 +218,21 @@ const onSubmit = async () => {
 		</template>
 		<template #append>
 			<v-spacer/>
+			<div>
+				<v-alert
+					density="compact"
+					variant="tonal"
+					color="error"
+					border="start"
+				>
+					<v-icon
+						size="small"
+						start
+						icon="mdi-calendar-remove-outline"
+					/>
+					<span class="text-caption text-medium-emphasis">គ្រឿងទាំងអស់គួរបញ្ចប់ត្រឹម ១០ថ្ងៃហើយទូទាត់កម្ទេច!</span>
+				</v-alert>
+			</div>
 			<v-menu>
 				<template #activator="{  props }">
 					<v-btn
@@ -253,7 +281,6 @@ const onSubmit = async () => {
 				class="d-flex flex-row ga-1 pa-1"
 				v-if="status == 'success'"
 			>
-				
 				<div
 					class="flex-fill overflow-x-auto d-flex flex-row flex-wrap align-content-start pa-1 ga-1 elevation-3 rounded"
 					v-if="casts && casts.length >0"
@@ -291,23 +318,35 @@ const onSubmit = async () => {
 						<StatementCreateCart v-model:cart="arraySelectedEntries"/>
 					</v-card>
 					<v-divider/>
-					<div class="pa-2">
-						<div></div>
-						<v-btn
+					<v-sheet
+						class="pa-2"
+					>
+						<v-alert
+							v-if="validateCannotCreated"
 							height="50"
+							color="error"
+							class="fill-height d-flex flex-row  justify-center align-center pa-3"
+							border="start"
+							variant="tonal"
+						>
+							<v-icon left>mdi-strategy</v-icon>
+							មិនគ្រប់ល័ក្ខខ័ណ្ឌបង្កើត
+						</v-alert>
+						<v-btn
+							v-else
 							block
+							height="50"
 							:variant="validate ? 'elevated' : 'text'"
-							@click="validate ? onForm() : undefined"
+							@click="(validate && !validateCannotCreated) ? onForm() : undefined"
 						>
 							<template #default>
-								{{ selectedDateObject.status }}
 								<v-sheet
 									class="bg-transparent d-flex flex-row align-center ga-2"
 									width="300"
 									v-if="!validate"
 								>
 									<v-progress-linear
-										height="30"
+										height="35"
 										:model-value="percent(arraySelectedEntries.length, casts.length)"
 										:color="colorPercent(percent(arraySelectedEntries.length, casts.length))"
 									/>
@@ -321,7 +360,7 @@ const onSubmit = async () => {
 								</div>
 							</template>
 						</v-btn>
-					</div>
+					</v-sheet>
 				</div>
 			</div>
 		</template>

@@ -43,6 +43,12 @@ const statusByValue = (value: string, isAvailable?: any): any => {
 	}
 	return statues.value[0]
 }
+
+const isOverDay = computed(() => {
+	return countsBetweenTwoDate(new Date(), new Date(prop.event.start)) < 10 &&
+		!(prop.event.status == 'created' || prop.event.status == 'approved');
+	
+})
 </script>
 
 <template>
@@ -66,10 +72,11 @@ const statusByValue = (value: string, isAvailable?: any): any => {
 				<v-spacer/>
 				<v-badge
 					color="error"
-					dot
+					offset-x="5"
 					offset-y="5"
 					floating
-					:model-value="countsBetweenTwoDate(new Date(day?.isoDate),new Date()) > 10 && event.status !='pending'"
+					icon="mdi-calendar-remove-outline"
+					:model-value="isOverDay"
 				>
 					<div class="text-h6">{{ formatNum(event?.castCount) }}</div>
 				</v-badge>

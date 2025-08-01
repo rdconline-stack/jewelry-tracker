@@ -15,6 +15,13 @@ const routesAdd = [
 		isDev: false
 	},
 	{
+		title: $t('byCast'),
+		icon: 'mdi-fire',
+		description: 'តាមពុម្ភ',
+		path: '/entry_by_cast',
+		isDev: false
+	},
+	{
 		title: $t('general'),
 		icon: 'mdi-list-box-outline',
 		description: '',
