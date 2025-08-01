@@ -3,7 +3,6 @@
 	lang="ts"
 >
 import {useDateFormat} from "@vueuse/core";
-import type {Header} from "~/types/type";
 import {CastDialogEntryByCastId, CastUtilJwProgressById} from "#components";
 
 const prop = defineProps<{
@@ -15,7 +14,7 @@ const emit = defineEmits<{
 }>();
 const summary = ref<any>();
 
-const headers = ref<readonly Header[]>([
+const headers = ref<readonly any[]>([
 	{
 		title: $t('index'),
 		key: 'index',
@@ -104,7 +103,7 @@ const {
 } = useLazyAsyncData('cast_jewelry_daily', async () => await useCast().listCastedDaily({
 	cast_date: useDateFormat(prop.item.start, 'YYYY-MM-DD').value
 }));
-const items = computed<any>(() => {
+const items = computed<any[]>(() => {
 	let list: any[] = [];
 	if (status.value === 'success') {
 		list = data.value.records;
@@ -154,6 +153,7 @@ const componentEventAndProp = shallowRef({
 const isFinished = ref<true | false | 'all'>('all')
 
 const switchSide = ref<'parent' | 'child'>('parent')
+const selectedCast = ref()
 const stageDetail = (item: any) => {
 	component.value = CastUtilJwProgressById;
 	componentEventAndProp.value = {
@@ -168,7 +168,6 @@ const stageDetail = (item: any) => {
 	}
 	dialog.value = true
 };
-const selectedCast = ref()
 const percentCastProgress = computed(() => parseFloat(selectedCast.value.totalFinished) / parseFloat(selectedCast.value.totalCount) * 100)
 const {
 	data: cast,

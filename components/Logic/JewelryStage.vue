@@ -2,15 +2,15 @@
 	setup
 	lang="ts"
 >
-defineProps<{
+const prop = defineProps<{
 	value: string;
 }>()
-
-const stageMap = useState<any>('StageJewelryMap')
+const stages = useJewelry().stages()
+const stageMap = computed(() => stages.find(item => item.value.toLowerCase() == prop.value.toLowerCase()))
 </script>
 
 <template>
-	<slot :stageMap="stageMap[value]"></slot>
+	<slot :stageMap="stageMap"></slot>
 </template>
 
 <style scoped>

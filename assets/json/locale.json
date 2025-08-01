@@ -1,5 +1,7 @@
 {
   "en": {
+    "via": "via",
+    "createStatement": "create statement",
     "designed": "designed",
     "followUp": "follow up",
     "canPutEntryDebris": "can put entry debris",
@@ -574,6 +576,8 @@
   "kh": {
     "designed": "រចនារួច",
     "followUp": "តាមដាន",
+    "via": "តាមរយះ",
+    "createStatement": "បង្កើតបញ្ជីកម្ទេច",
     "general": "ជាទូទៅ",
     "byDay": "តាមកាលបរិច្ឆេទ",
     "clearDebris": "បិតកម្ទេច",

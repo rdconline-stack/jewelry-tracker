@@ -1,4 +1,4 @@
-export const printElement = async (elementId: string) => {
+export const printElement = async (elementId: string, landscape: boolean = false) => {
     // Get HTML to print from element
     const dom = document.getElementById(elementId) as HTMLElement;
     const prtHtml = dom.innerHTML;
@@ -17,7 +17,7 @@ export const printElement = async (elementId: string) => {
                         ${stylesHtml}
                         <style>
                             body{
-                                max-width: 800px;
+                                max-width: ${landscape ? 'auto' : '800px'};
                                 margin: 0 auto;
                             }
                             @media print{

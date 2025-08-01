@@ -39,14 +39,6 @@ const headers = ref<readonly Header[]>([
 		width: 120,
 		
 	},
-	// {
-	// 	title: $t('progress'),
-	// 	key: 'productionStep',
-	// 	sortable: false,
-	// 	align: 'center',
-	// 	width: 150,
-	//
-	// },
 	{
 		title: $t('progress'),
 		key: 'manufacturingStage',
@@ -160,8 +152,6 @@ const onPrint = () => {
 			}
 		},
 		prop: {
-			items: items.value,
-			summary: summary.value,
 			castDate: filter.value.cast_date
 		}
 	}

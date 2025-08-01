@@ -37,9 +37,11 @@ export const iconsAlias = {
     exit: 'mdi-close-circle-outline',
     'my-entry': 'mdi-lock',
     create: 'mdi-arrow-right-top',
+    alert: 'mdi-alert-rhombus-outline',
     closable: 'mdi-progress-check',
     update: 'mdi-check',
     balance: 'mdi-scale-balance',
+    printer: 'mdi-printer',
     'create-merge': 'mdi-view-grid-plus-outline',
     'labour-clean': 'mdi-faucet-variant',
     'cart': 'mdi-cart-variant',
@@ -53,5 +55,6 @@ export const iconsAlias = {
     'circle-6': 'mdi-circle-slice-6',
     'circle-7': 'mdi-circle-slice-7',
     'circle-8': 'mdi-circle-slice-8',
+    'lock': 'mdi-lock'
 
 }

@@ -24,9 +24,11 @@ ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale,
 
 withDefaults(
 	defineProps<{
+		border?: boolean;
 		height?: number
 	}>(),
 	{
+		border: true,
 		height: 400
 	}
 )
@@ -34,7 +36,8 @@ withDefaults(
 
 <template>
 	<v-card
-		border
+		width="100%"
+		:border
 	>
 		<slot name="top"></slot>
 		<v-sheet

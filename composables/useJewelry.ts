@@ -70,12 +70,13 @@ export const useJewelry = () => {
                 value: 'PRINTING',
                 color: 'green-darken-3'
             },
-            // {
-            //     title: 'waxStage',
-            //     icon: 'mdi-printer-3d',
-            //     value: 'WAX_PREPARING',
-            //     color: 'blue-grey-darken-2'
-            // },
+            {
+                index: 2,
+                title: 'waxStage',
+                icon: 'mdi-printer-3d',
+                value: 'WAX_PREPARING',
+                color: 'blue-grey-darken-2'
+            },
             {
                 index: 3,
                 title: 'castStage',
@@ -103,6 +104,13 @@ export const useJewelry = () => {
                 icon: 'mdi-progress-helper',
                 value: 'FINISHING',
                 color: 'grey-darken-3'
+            },
+            {
+                index: 7,
+                title: 'finished',
+                value: 'FINISHED',
+                icon: 'mdi-checkbox-marked-outline',
+                color: 'success'
             }
         ];
         stages.forEach(s => {
@@ -156,32 +164,38 @@ export const useJewelry = () => {
             },
 
             {
-                index: 7,
+                index: 8,
                 title: 'ASSEMBLY',
                 value: 'ASSEMBLY',
                 icon: 'mdi-robot-industrial-outline'
             },
             {
-                index: 8,
+                index: 9,
                 title: 'FINISHING',
                 value: 'FINISHING',
                 icon: 'mdi-progress-wrench'
             },
 
             {
-                index: 9,
+                index: 10,
                 title: 'SETTING',
                 value: 'SETTING',
                 icon: 'mdi-diamond-stone'
             },
             {
-                index: 10,
+                index: 11,
+                title: 'finished',
+                value: 'FINISHED',
+                icon: 'mdi-checkbox-marked-outline'
+            },
+            {
+                index: 12,
                 title: 'finish',
                 value: 'finish',
                 icon: 'mdi-crown-circle'
             },
             {
-                index: 11,
+                index: 13,
                 title: 'broken',
                 value: 'broken',
                 icon: 'mdi-image-broken-variant'

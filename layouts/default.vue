@@ -8,6 +8,13 @@ const online = useOnline();
 const profile = useState<any>('authProfile', () => {
 	return {}
 });
+const onFetch = async () => {
+	const {data} = await $fetch('/api/userProfile');
+	if (data) {
+		profile.value = data
+	}
+}
+
 await callOnce(async () => {
 	await useCustomer().list();
 	await useEntryCategory().list(true);
@@ -15,6 +22,7 @@ await callOnce(async () => {
 	await useStaff().list(true);
 	await useStaff().listV2()
 	await useMaterial().list(true);
+	await onFetch();
 })
 
 </script>
