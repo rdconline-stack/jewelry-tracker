@@ -45,9 +45,8 @@ const statusByValue = (value: string, isAvailable?: any): any => {
 }
 
 const isOverDay = computed(() => {
-	return countsBetweenTwoDate(new Date(), new Date(prop.event.start)) < 10 &&
-		!(prop.event.status == 'created' || prop.event.status == 'approved');
-	
+	return countsBetweenTwoDate(new Date(), new Date(prop.event.start)) < -10 &&
+		prop.event.status === 'pending';
 })
 </script>
 
@@ -63,7 +62,6 @@ const isOverDay = computed(() => {
 			v-bind="props"
 			min-height="150"
 		>
-			
 			<v-sheet
 				width="220"
 				class="d-flex flex-row align-center justify-space-between"
@@ -78,7 +76,7 @@ const isOverDay = computed(() => {
 					icon="mdi-calendar-remove-outline"
 					:model-value="isOverDay"
 				>
-					<div class="text-h6">{{ formatNum(event?.castCount) }}</div>
+					<div class="text-h6 text-primary font-weight-bold">{{ formatNum(event?.castCount) }}</div>
 				</v-badge>
 			</v-sheet>
 			<v-sheet
@@ -141,6 +139,7 @@ const isOverDay = computed(() => {
 					</div>
 				</v-btn>
 			</div>
+			<!--			<div>{{ isOverDay }}</div>-->
 			<!--			<HelpJsonObj :obj="event.record"/>-->
 		</v-card>
 	</v-hover>
