@@ -103,6 +103,13 @@ export const useEntry = () => {
             }
         });
     };
+    const listByCastDate = async (castDate: string): Promise<any> => {
+        return await useAuthFetch<any>('/api/entry/list/by_cast_id', {
+            params: {
+                cast_id: castDate,
+            }
+        });
+    };
     const detail = async (filter: { entryId: number }): Promise<any[]> => {
         return await useAuthFetch<any[]>('/api/entry/detail', {
             params: filter
@@ -212,6 +219,7 @@ export const useEntry = () => {
         list,
         listStatement,
         listByCastId,
+        listByCastDate,
         edit,
         delete: del,
         detail,
