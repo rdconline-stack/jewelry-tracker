@@ -2,9 +2,12 @@
 	setup
 	lang="ts"
 >
-const prop = defineProps<{
+const prop = withDefaults(defineProps<{
 	item: any;
-}>();
+	keyId?: string;
+}>(), {
+	keyId: 'id'
+});
 const emit = defineEmits<{
 	(e: 'close'): void
 }>();
@@ -13,7 +16,7 @@ const updateJewelryId = (id: number) => {
 	currentId.value = id
 };
 onMounted(() => {
-	currentId.value = prop.item.id
+	currentId.value = prop.item[prop.keyId]
 })
 </script>
 

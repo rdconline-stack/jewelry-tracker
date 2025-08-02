@@ -152,7 +152,6 @@ const headers: readonly any[] = [
 			}
 		]
 	},
-
 ];
 
 const dataToRefresh = ref<any>(null)

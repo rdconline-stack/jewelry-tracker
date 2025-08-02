@@ -6,6 +6,9 @@
 const emit = defineEmits<{
 	(e: 'close'): void
 }>();
+const isPhotoRq = defineModel('photo-rq', {
+	default: false
+})
 const loading = ref(false);
 const photos = defineModel('photos', {
 	default: []
@@ -22,7 +25,7 @@ const onUploaded = (event: string) => {
 <template>
 	<v-card
 		rounded
-		class="pa-2"
+		class="pa-2 text-body-2"
 	>
 		<v-card-title class="text-body-2 pb-2 d-flex flex-row ga-2 align-center">
 			<v-icon icon="mdi-check-decagram"/>
@@ -30,6 +33,10 @@ const onUploaded = (event: string) => {
 		</v-card-title>
 		<v-divider/>
 		<v-card-text class="pa-2">
+			<pre class="pa-2">រូបទម្ងន់លើជញ្ជីង <span
+				v-if="isPhotoRq"
+				class="text-error"
+			>(ទាមទារដាក់រូប)</span></pre>
 			<UtilUploadMulti
 				:width="380"
 				:no-select="true"

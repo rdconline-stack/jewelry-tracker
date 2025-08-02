@@ -6,6 +6,7 @@ const prop = defineProps<{
 	event: any
 }>();
 const emit = defineEmits<{
+	(e: 'selected:day', date: string): void
 	(e: 'selected'): void;
 	(e: 'input:debris'): void
 }>();
@@ -26,6 +27,7 @@ const emit = defineEmits<{
 						color="success"
 					>
 						<v-chip
+							@click="emit('selected:day', event.start)"
 							prepend-icon="$fire"
 							variant="flat"
 							size="small"

@@ -17,6 +17,10 @@ const emit = defineEmits<{
 	(e: 'close', res: any | null): void;
 	(e: 'loading', loading: boolean): void;
 }>();
+
+const profile = useState<any>('authProfile', () => {
+	return {}
+});
 const variant = ref<string>('detail');
 const print = () => {
 	printElement('paper')
@@ -97,6 +101,25 @@ onBeforeMount(() => {
 			border
 		>
 			<div id="paper">
+				<!--<editor-fold desc="Fixed Position">-->
+				<div
+					class="d-none d-print-block text-medium-emphasis"
+					style="position: fixed; bottom: 0; left: 0;  font-size: 11px"
+				>
+					<v-icon
+						size="small"
+						icon="$printer"
+					/>
+					:{{ useDateFormat(new Date(), 'DD/MM/YY hh:mm A') }}
+				</div>
+				<div
+					class="text-center d-none d-print-block text-medium-emphasis"
+					style="position: fixed; bottom: 0; right: 0; font-size: 11px"
+					v-if="profile"
+				>
+					{{ profile.fullName }}
+				</div>
+				<!--</editor-fold>-->
 				<div class="text-caption">
 					<!--<editor-fold desc="Header">-->
 					<div class="d-flex flex-row justify-space-between text-caption">
@@ -107,16 +130,23 @@ onBeforeMount(() => {
 								<b v-if="data.info?.status != 'in_progress'"> ({{ $t(data.info?.status) }})</b>
 							</div>
 							<div>{{ useDateFormat(data.info?.createdAt, 'DD/MM/YYYY hh:mm a').value }}</div>
-							<div>{{ useDateFormat(new Date(), 'DD/MM/YYYY hh:mm a').value }} (ថ្ងៃព្រីន)</div>
 							<div>
 								<span>បង្កើតដោយ៖</span> <b>{{ data.info?.createdByProfile?.fullName }}</b>
 							</div>
-							<div>
-								<span v-if="data.info?.castRemark ||data.info?.castEntryNumber">ពុម្ភប្រើប្រាស់៖</span>
-								<span
-								>{{ data.info?.castEntryNumber }}</span>
-								<b v-if="data.info?.castRemark ">({{ data.info?.castRemark }})</b>
+							<div class="d-flex flex-row align-center ga-2">
+									<span v-if="data.info?.castRemark ||data.info?.castEntryNumber">ពុម្ភ៖ {{
+											data.info?.castEntryNumber
+										}}</span>
+								<div
+									class="bg-primary rounded-xl px-3"
+									v-if="data.info?.castRemark "
+								>{{ data.info?.castRemark }}
+								</div>
 							</div>
+							<div v-if="data.info?.castDate">ថ្ងៃចាក់៖ <b>{{
+									useDateFormat(data.info?.castDate, 'DD/MM/YY')
+								}}</b></div>
+						
 						</div>
 						<v-sheet
 							:width="child ? 200 : 150"
