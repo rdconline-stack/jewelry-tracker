@@ -8,7 +8,8 @@ const prop = defineProps<{
 const emit = defineEmits<{
 	(e: 'selected:day', date: string): void
 	(e: 'selected'): void;
-	(e: 'input:debris'): void
+	(e: 'input:debris'): void;
+	(e: 'castDate:entries', date?: string): void;
 }>();
 </script>
 
@@ -236,6 +237,13 @@ const emit = defineEmits<{
 				{{ formatNum(event.final) }}
 			</div>
 		</v-card>
+		<v-btn
+			block
+			class="pa-3"
+			@click="emit('castDate:entries')"
+		>
+			<div><b>{{ event.record.totalStatementEntryCount }}</b> /{{ event.record.totalEntryCount }}</div>
+		</v-btn>
 	</div>
 
 </template>

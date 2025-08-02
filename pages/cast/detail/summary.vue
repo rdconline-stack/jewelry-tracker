@@ -4,7 +4,12 @@
 >
 import {useDate} from "vuetify";
 import {useDateFormat} from "@vueuse/core";
-import {CastActionPrintJewelryCastedDaily, CastSummaryInputDebrisByDay, CastTableCastedInfoByDay} from "#components";
+import {
+	CastActionPrintJewelryCastedDaily,
+	CastSummaryInputDebrisByDay,
+	CastTableCastedInfoByDay,
+	EntryByCastDate
+} from "#components";
 
 const {back} = useRouter()
 const today = ref([new Date()])
@@ -98,6 +103,7 @@ const eventsComputed = computed<any>(() => {
 					photoUrls: item.photoUrls,
 				},
 				isReportClosed: item.isReportClosed,
+				record: {...item}
 			});
 		})
 	}
@@ -150,7 +156,6 @@ const onAddedDebris = (event: any) => {
 	dialog.value = true
 }
 
-
 const showWeight = (value: any) => {
 	if (kgUnit.value) {
 		return formatNum(parseFloat(value) / 26.6666 / 1000, "standard", 3) + 'kg'
@@ -177,6 +182,21 @@ const selectDay = (day: any) => {
 		}
 	}
 	isFullscreen.value = false
+	dialog.value = true
+}
+
+const entryListCastDate = (castDate: string) => {
+	componentType.value = EntryByCastDate;
+	propAndEvent.value = {
+		prop: {
+			date: castDate
+		},
+		event: {
+			close: () => {
+				dialog.value = false
+			}
+		}
+	}
 	dialog.value = true
 }
 </script>
@@ -257,11 +277,11 @@ const selectDay = (day: any) => {
 		>
 			<template #event="{ event }">
 				<CastSummaryByDay
-					
 					:event
 					@selected:day="selectDay"
 					@selected="detail(event)"
 					@input:debris="onAddedDebris(event)"
+					@cast-date:entries="entryListCastDate(String(event.start))"
 				/>
 			</template>
 		</v-calendar>
