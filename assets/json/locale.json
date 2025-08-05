@@ -1,5 +1,6 @@
 {
   "en": {
+    "incentive": "sale incentive",
     "via": "via",
     "createStatement": "create statement",
     "designed": "designed",
@@ -574,6 +575,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "incentive": "ភាគរយ Sale",
     "designed": "រចនារួច",
     "followUp": "តាមដាន",
     "via": "តាមរយះ",
