@@ -38,13 +38,13 @@ withDefaults(defineProps<{
 		></v-avatar>
 		<v-sheet
 			width="140"
-			class="text-end text-caption font-weight-bold bg-transparent"
+			class="text-end text-caption  bg-transparent"
 		>
 			<div>
-				<span>{{ item?.fullName }}</span>
+				<span class="font-weight-bold">{{ item?.fullName }}</span>
 			</div>
 			<div
-				class="text-indigo"
+				class="text-indigo font-weight-bold"
 				v-if="date"
 			>{{ useDateFormat(date, format).value }}
 			</div>

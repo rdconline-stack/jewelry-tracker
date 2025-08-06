@@ -1,5 +1,10 @@
 {
   "en": {
+    "labor": "labor",
+    "chrome": "chrome",
+    "servicePrice": "service price",
+    "indebted": "indebted",
+    "weightCost": "weight cost",
     "incentive": "sale incentive",
     "via": "via",
     "createStatement": "create statement",
@@ -575,6 +580,11 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "labor": "ឈ្នួល",
+    "chrome": "ក្រូម៉េ",
+    "servicePrice": "តម្លៃសេវាកម្ម",
+    "indebted": "ជំពាក់",
+    "weightCost": "តម្លៃទម្ងន់",
     "incentive": "ភាគរយ Sale",
     "designed": "រចនារួច",
     "followUp": "តាមដាន",

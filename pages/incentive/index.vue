@@ -29,20 +29,23 @@ const bindDataEvent = shallowRef({
 	prop: {},
 	event: {}
 });
-const onFormCreate = () => {
+const onFormCreate = (group: any) => {
 	component.value = IncentiveFormCreate;
 	isFullScreen.value = true;
-	bindDataEvent.value= {
-		prop:{},
+	bindDataEvent.value = {
+		prop: {
+			group: group,
+		},
 		event: {
-			close: ()=>{
+			close: () => {
 				dialog.value = false;
 			}
 		}
 	}
-	dialog.value= true
+	if (group)
+		dialog.value = true
 }
-
+const groups = await useCustomer().groupList(true, true)
 
 </script>
 
@@ -56,12 +59,28 @@ const onFormCreate = () => {
 			<div class="pl-2 text-body-2">{{ $t('table') + $t('incentive') }}</div>
 		</template>
 		<template #append>
-			<v-btn
-				variant="flat"
-				append-icon="mdi-loupe"
-				:text="$t('create')"
-				@click="onFormCreate"
-			/>
+			<v-menu location="bottom">
+				<template #activator="{props}">
+					<v-btn
+						v-bind="props"
+						variant="flat"
+						append-icon="mdi-loupe"
+						:text="$t('create')"
+					/>
+				</template>
+				<v-list
+					class="ma-0 pa-0"
+				>
+					<template v-for="group in groups">
+						<v-list-item
+							@click="onFormCreate(group)"
+							class="text-body-2"
+						>
+							{{ group.code }}
+						</v-list-item>
+					</template>
+				</v-list>
+			</v-menu>
 		</template>
 	</v-toolbar>
 	<v-data-table-virtual
