@@ -39,7 +39,7 @@ const headersComputed = computed<any>(() => {
 			title: $t('invoiceNumber'),
 			key: 'invoiceNumber',
 			sortable: false,
-			width: 160,
+			width: 135,
 			fixed: isAdvance.value,
 		},
 		{
@@ -48,7 +48,7 @@ const headersComputed = computed<any>(() => {
 			key: 'customerId',
 			sortable: false,
 			align: 'center',
-			width: 250,
+			maxWidth: 150,
 		},
 		{
 			index: 4,
@@ -78,7 +78,7 @@ const headersComputed = computed<any>(() => {
 			key: 'totalCost',
 			sortable: false,
 			align: 'start',
-			width: 100,
+			width: 80,
 			value: (item: any) => formatCurrency(item.totalCost),
 		},
 		{
@@ -179,8 +179,10 @@ const headersComputed = computed<any>(() => {
 	if (isAdvance.value) {
 		return headers;
 	} else {
+		if (prop.mode === 'normal') {
+		}
 		if (prop.mode === 'incentive') {
-			return headers.filter((item) => ![3, 5, 11].includes(item.index));
+			return headers.filter((item) => ![5, 11].includes(item.index));
 		}
 		if (prop.mode === 'payment') {
 			return headers.filter((item) => ![5, 10].includes(item.index));
@@ -203,6 +205,10 @@ const serverPagination = ref<Pagination>();
 const summaryServer = ref()
 const loading = ref(false);
 
+const validateAction = (obj: any, additionCondition?: false) => {
+	const idExist = selected.value.some((item: any) => item.id === obj.id);
+	return idExist || additionCondition;
+}
 
 const onFetchData = async () => {
 	loading.value = true;
@@ -234,11 +240,19 @@ const rowSelected = (a: any, b: any) => {
 	component.value = InvoiceSaleDetail
 	bindDataEvent.value = {
 		prop: {
-			invoice: b.item
+			invoice: b.item,
+			variant: 'select',
+			isSelected: validateAction(b.item, b.item.isDeleted)
 		},
 		event: {
 			close: () => {
 				dialog.value = false;
+			},
+			select: (item: any) => {
+				if (item) {
+					selected.value.push({...item})
+				}
+				dialog.value = false
 			}
 		}
 	}
@@ -269,12 +283,10 @@ onMounted(() => {
 		<template #loading>
 			<UtilLoading
 				color="warning"
-				:height="$vuetify.display.height - 246"
 			/>
 		</template>
 		<template #no-data>
 			<UtilEmpty
-				:height="$vuetify.display.height - 246"
 				color="warning"
 				text="Not Found!"
 			/>
@@ -289,7 +301,8 @@ onMounted(() => {
 		<template #item.invoiceNumber="{value,item}">
 			<v-hover #default="{isHovering, props}">
 				<v-badge
-					offset-x="5"
+					offset-x="15"
+					offset-y="-5"
 					floating
 					color="error"
 					:content="$t('deleted')"
@@ -331,8 +344,8 @@ onMounted(() => {
 				:id="value"
 				#default="{group, customerName, phone, color}"
 			>
-				<div class="text-high-emphasis d-flex flex-column ga-1 py-1 align-start text-body-2">
-					<div class="d-flex flex-row ga-1"><b :class="`text-${color}`">{{ group }}</b><span>-{{
+				<div class="text-high-emphasis ga-1 d-flex flex-column  py-1 align-start text-body-2">
+					<div class="d-flex flex-row"><b :class="`text-${color}`">{{ group }}</b><span>-{{
 							customerName
 						}}</span></div>
 					<div class="text-medium-emphasis text-caption">{{ phone }}</div>
@@ -373,19 +386,17 @@ onMounted(() => {
 			>x{{ value }}
 			</v-chip>
 		</template>
-		
+		<template #item.laborCost="{value}">
+			<span :class="{'font-weight-bold text-accent':mode=='incentive'}">{{ value }}</span>
+		</template>
 		<template #header.action="{column}">
-			<div class="d-flex flex-row justify-end">
-				<v-switch
-					color="accent"
-					inset
-					v-model="isAdvance"
-					hide-details
-				/>
-			</div>
 		</template>
 		<template #item.action="{item}">
-			<HelpJsonObj :obj="item"/>
+			<v-checkbox
+				density="compact"
+				hide-details
+				:model-value="validateAction(item)"
+			/>
 		</template>
 		
 		<template #top>
@@ -401,13 +412,21 @@ onMounted(() => {
 						@click="onFilter()"
 					/>
 				</div>
+				<v-spacer/>
+				<v-switch
+					label="លម្អិត"
+					density="compact"
+					color="accent"
+					inset
+					v-model="isAdvance"
+					hide-details
+				/>
 			</div>
 			<v-divider/>
 		</template>
 		<template #bottom>
 			<v-divider/>
 			<div class="d-flex flex-row justify-space-between align-center pb-1">
-				<div>{{ filter }}</div>
 				<v-spacer/>
 				<UtilTablePagination
 					deep

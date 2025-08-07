@@ -2,9 +2,18 @@
 	setup
 	lang="ts"
 >
-const prop = defineProps<{
-	invoice: any
-}>();
+const prop = withDefaults(defineProps<{
+	invoice: any;
+	variant?: 'print' | 'select' | 'default'
+	isSelected?: boolean;
+}>(), {
+	isSelected: false,
+	variant: 'default'
+});
+const emit = defineEmits<{
+	(e: 'close'): void;
+	(e: 'select', item: any): void;
+}>()
 const loading = ref(false);
 const detail = ref<any>()
 const fetchDetail = async () => {
@@ -33,6 +42,7 @@ onMounted(() => {
 	<UtilDialogCard
 		:title="invoice.invoiceNumber"
 		icon="invoice-import"
+		@close="emit('close')"
 	>
 		<UtilLoading
 			width="800"
@@ -50,12 +60,13 @@ onMounted(() => {
 			<div
 				id="invoiceSale"
 				v-if="detail"
+				class="override-print-font-size"
 			>
 				<!--<editor-fold desc="Header & Detail">-->
 				<div class="d-flex flex-row justify-center">
 					<h4>Invoice</h4>
 				</div>
-				<div class="d-flex flex-row justify-space-between">
+				<div class="d-flex flex-row justify-space-between override-print-font-size">
 					<div class="d-flex flex-column">
 						<div>អ្នកលក់៖ <span>{{ detail?.createdByProfile.fullName }}</span></div>
 						<div class="d-none d-print-block">Tels: <span>(+855) 085 5555 58</span></div>
@@ -111,6 +122,7 @@ onMounted(() => {
 							</td>
 							<td class="text-center pt-1">
 								<img
+									alt=""
 									width="50"
 									height="45"
 									:src="useImageUrl(item.avatarUrl, 220, 220)"
@@ -182,7 +194,10 @@ onMounted(() => {
 					</template>
 					</tbody>
 				</table>
-				<div class="d-flex flex-row justify-space-evenly pt-2">
+				<div
+					id="break_page"
+					class="d-flex flex-row justify-space-evenly pt-2 override-print-font-size"
+				>
 					<v-spacer/>
 					<div class="font-weight-bold">អ្នកលក់/Seller</div>
 					<v-spacer/>
@@ -247,20 +262,30 @@ onMounted(() => {
 		</v-sheet>
 		<template #submit>
 			<v-btn
+				v-if="variant==='print'"
 				variant="flat"
 				color="primary"
 				append-icon="$printer"
+				:disabled="loading"
 				@click="print"
 			>Print
 			</v-btn>
+			<v-btn
+				v-if="variant==='select'"
+				variant="flat"
+				text="select"
+				:disabled="loading || isSelected"
+				append-icon="mdi-loupe"
+				@click="emit('select', detail)"
+			/>
 		</template>
 	</UtilDialogCard>
 </template>
 
 <style scoped>
-div, span {
+.override-print-font-size {
 	@media print {
-		font-size: 11px;
+		font-size: 13px;
 		
 	}
 }
@@ -274,7 +299,7 @@ table, th {
 	border: 1px solid grey;
 	border-collapse: collapse;
 	@media print {
-		font-size: 10px;
+		font-size: 13px;
 	}
 }
 
