@@ -1,0 +1,314 @@
+<script
+	setup
+	lang="ts"
+>
+const prop = defineProps<{
+	invoice: any
+}>();
+const loading = ref(false);
+const detail = ref<any>()
+const fetchDetail = async () => {
+	loading.value = true;
+	const response = await useSale().invoiceDetail(prop.invoice.invoiceNumber);
+	if (response) {
+		detail.value = response;
+	}
+	loading.value = false;
+}
+
+
+const print = () => {
+	printElement('invoiceSale')
+}
+const totalRowPrice = (item: any) => {
+	const weightPrice = Number((item.weight * item.netLevel / 100) * (item.materialAskRate / 1000))
+	return weightPrice + Number(item.laborCost + item.chromeCost + item.settingCost)
+}
+onMounted(() => {
+	fetchDetail();
+})
+</script>
+
+<template>
+	<UtilDialogCard
+		:title="invoice.invoiceNumber"
+		icon="invoice-import"
+	>
+		<UtilLoading
+			width="800"
+			height="700"
+			v-if="loading"
+		/>
+		<v-sheet
+			v-else
+			border
+			rounded
+			width="800"
+			height="700"
+			class="overflow-y-auto pa-2 text-body-2"
+		>
+			<div
+				id="invoiceSale"
+				v-if="detail"
+			>
+				<!--<editor-fold desc="Header & Detail">-->
+				<div class="d-flex flex-row justify-center">
+					<h4>Invoice</h4>
+				</div>
+				<div class="d-flex flex-row justify-space-between">
+					<div class="d-flex flex-column">
+						<div>អ្នកលក់៖ <span>{{ detail?.createdByProfile.fullName }}</span></div>
+						<div class="d-none d-print-block">Tels: <span>(+855) 085 5555 58</span></div>
+						<div class="d-none d-print-block">(+855) 016 66 77 86</div>
+						<div class="d-none d-print-block">(+855) 070 90 57 77</div>
+					</div>
+					<div class="d-flex flex-column align-end">
+						<div>No: <span class="font-weight-bold">{{ detail?.invoiceNumber }}</span></div>
+						<div>កាលបរិច្ឆេទ: <span>{{ useDateFormat(detail?.createdAt, 'DD/MM/YYYY hh:mm A') }}</span>
+						</div>
+						<LogicCustomer
+							:id="detail?.customerId"
+							#default="{group, customerName,phone}"
+						>
+							<div>អតិថិជន:
+								<span class="font-weight-bold">{{ group }}-{{ customerName }}</span>
+							</div>
+							<div>លេខទូរស័ព្ទ: <span>{{ phone }}</span></div>
+						</LogicCustomer>
+					</div>
+				</div>
+				<!--</editor-fold>-->
+				<table
+					class="mt-2"
+					width="100%"
+				>
+					<thead>
+					<tr>
+						<th>ល.រ</th>
+						<th>រូបភាព</th>
+						<th>កូដ</th>
+						<th>ទឹក</th>
+						<th>ទម្ងន់</th>
+						<th>អត្រា</th>
+						<th>ឈ្នួល</th>
+						<th>ក្រូម៉េ</th>
+						<th>ដាំ</th>
+						<th>សរុប</th>
+					</tr>
+					</thead>
+					<tbody>
+					<template
+						v-for="(item, i) in detail.details"
+					>
+						<tr
+							class="border-bottom"
+							:class="{'text-decoration-line-through':item.isCancelled}"
+						>
+							<td
+								width="20px"
+								class="text-center"
+							>{{ i + 1 }}.
+							</td>
+							<td class="text-center pt-1">
+								<img
+									width="50"
+									height="45"
+									:src="useImageUrl(item.avatarUrl, 220, 220)"
+								>
+							</td>
+							<td>{{ item.jewelryCode }}</td>
+							<td
+								class="text-center print-fix-width"
+							><span class="d-print-none">{{ item.materialCode }}-</span>{{ item.netLevel }}%
+							</td>
+							<td class="text-center print-fix-width">{{ formatNum(item.weight) }}</td>
+							<td class="text-center print-fix-width">{{ formatNum(item.materialAskRate) }}</td>
+							<td class="text-center print-fix-width">{{ formatCurrency(item.laborCost) }}</td>
+							<td class="text-center print-fix-width">{{ formatCurrency(item.chromeCost) }}</td>
+							<td class="text-center print-fix-width">{{ formatCurrency(item.settingCost) }}</td>
+							<td class="text-end pr-2">{{ formatCurrency(totalRowPrice(item)) }}</td>
+						</tr>
+						<tr
+							class="border-bottom"
+							v-if="item.stones && item.stones.length > 0"
+						>
+							<td colspan="10">
+								<ul>
+									<li v-for="stone in item.stones">
+										<div class="d-flex flex-row justify-end py-1 pl-4">
+											<v-icon icon="mdi-circle-small"/>
+											<v-sheet
+												width="380"
+											>
+												{{ stone.code }}
+												<span> {{ stone.typeName }}</span>
+												<v-avatar
+													size="15"
+													:image="useImageUrl(stone.shapeAvatarUrl, 20,20)"
+												/>
+												<span class="text-capitalize">({{ stone.shapeName }} {{
+														stone.color
+													}})</span>
+												ខ្នាត:
+												<span v-if="stone.length > 0">{{ stone.length }}mm</span>
+												<span v-if="stone.width > 0 && stone.length !== stone.width">x{{
+														stone.width
+													}}</span>
+												<span v-if="stone.dept > 0">x{{ stone.dept }}</span>
+											
+											</v-sheet>
+											<v-sheet
+												width="70"
+												class="text-end"
+											> {{ stone.quantity }} {{ stone.unit }} x
+											</v-sheet>
+											<v-sheet
+												width="60"
+												class="pl-1"
+											>
+												{{ formatCurrency(stone.price, 'standard', 1) }}
+											</v-sheet>
+											=
+											<v-sheet
+												width="70"
+												class="pr-1 text-end"
+											> {{ formatCurrency(stone.price * stone.quantity, 'standard', 2) }}
+											</v-sheet>
+										</div>
+									</li>
+								</ul>
+							</td>
+						</tr>
+					</template>
+					</tbody>
+				</table>
+				<div class="d-flex flex-row justify-space-evenly pt-2">
+					<v-spacer/>
+					<div class="font-weight-bold">អ្នកលក់/Seller</div>
+					<v-spacer/>
+					<div class="font-weight-bold">អ្នកទិញ/Buyer</div>
+					<v-spacer/>
+					<div class="text-end">
+						<table width="200px">
+							<thead>
+							<tr class="font-weight-medium">
+								<th
+									width="100px"
+									class="text-end pr-1 font-weight-medium"
+								>សរុបដុល្លារ
+								</th>
+								<th
+									width="100px"
+									class="text-end pr-1"
+								>{{ formatCurrency(detail.amount.totalPayment) }}
+								</th>
+							</tr>
+							<tr class="font-weight-medium">
+								<th
+									width="100px"
+									class="text-end pr-1 font-weight-medium"
+								>ចុះតម្លៃ
+								</th>
+								<th
+									width="100px"
+									class="text-end pr-1"
+								>{{ formatCurrency(0) }}
+								</th>
+							</tr>
+							<tr class="font-weight-medium">
+								<th
+									width="100px"
+									class="text-end pr-1 font-weight-medium"
+								>ប្រាក់កក់
+								</th>
+								<th
+									width="100px"
+									class="text-end pr-1"
+								>{{ formatCurrency(0) }}
+								</th>
+							</tr>
+							<tr class="font-weight-medium">
+								<th
+									width="100px"
+									class="text-end pr-1 font-weight-medium"
+								>នៅខ្វះ
+								</th>
+								<th
+									width="100px"
+									class="text-end pr-1"
+								>{{ formatCurrency(detail.amount.totalPayment - detail.amount.totalReturn) }}
+								</th>
+							</tr>
+							</thead>
+						</table>
+					</div>
+				</div>
+			</div>
+		</v-sheet>
+		<template #submit>
+			<v-btn
+				variant="flat"
+				color="primary"
+				append-icon="$printer"
+				@click="print"
+			>Print
+			</v-btn>
+		</template>
+	</UtilDialogCard>
+</template>
+
+<style scoped>
+div, span {
+	@media print {
+		font-size: 11px;
+		
+	}
+}
+
+th {
+	padding: 3px;
+	text-align: center;
+}
+
+table, th {
+	border: 1px solid grey;
+	border-collapse: collapse;
+	@media print {
+		font-size: 10px;
+	}
+}
+
+thead {
+	@media print {
+		page-break-inside: unset;
+	}
+}
+
+td {
+	padding: 1px 1px 0 0;
+}
+
+.print-fix-width {
+	@media print {
+		width: 38px;
+	}
+}
+
+.border-bottom {
+	border-bottom: 1px solid grey;
+	border-collapse: collapse;
+}
+
+tr {
+	@media print {
+		page-break-inside: avoid;
+	}
+}
+
+#break_page {
+	@media print {
+		page-break-inside: avoid;
+	}
+}
+
+</style>

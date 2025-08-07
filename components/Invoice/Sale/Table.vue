@@ -3,6 +3,7 @@
 	lang="ts"
 >
 import type {Pagination} from "~/types/pagination";
+import {InvoiceSaleDetail} from "#components";
 
 const prop = withDefaults(defineProps<{
 	mode?: 'normal' | 'incentive' | 'payment'
@@ -24,7 +25,7 @@ const filter = defineModel<any>('filter-model', {
 	}
 });
 
-const headersComputed = computed(() => {
+const headersComputed = computed<any>(() => {
 	const headers = [
 		{
 			index: 1,
@@ -188,6 +189,13 @@ const headersComputed = computed(() => {
 	}
 })
 
+const dialog = ref(false);
+const component = shallowRef();
+const bindDataEvent = shallowRef({
+	event: {},
+	prop: {}
+})
+
 const serverItems = ref<any[]>([]);
 const itemsPerPage = ref(15);
 const currentPage = ref(1);
@@ -223,7 +231,19 @@ const rowClass = (row: any) => {
 	} : ''
 }
 const rowSelected = (a: any, b: any) => {
-	jsonLog(b.item)
+	component.value = InvoiceSaleDetail
+	bindDataEvent.value = {
+		prop: {
+			invoice: b.item
+		},
+		event: {
+			close: () => {
+				dialog.value = false;
+			}
+		}
+	}
+	if (b.item.invoiceNumber)
+		dialog.value = true;
 }
 
 onMounted(() => {
@@ -292,7 +312,7 @@ onMounted(() => {
 						>Ref:
 							<v-chip
 								size="small"
-								:text="referenceOrderNumber"
+								:text="item.referenceOrderNumber"
 							/>
 						</div>
 					</div>
@@ -343,7 +363,7 @@ onMounted(() => {
 		</template>
 		<template #item.remainPayment="{value,item}">
 			<span
-				:class="{'text-error font-weight-bold':item.remainPayment > 0, 'text-error font-weight-bold':item.remainPayment < 0,}"
+				:class="{'text-error font-weight-bold':item.remainPayment > 0||item.remainPayment < 0}"
 			>{{ value }}</span>
 		</template>
 		<template #item.jewelryCount="{value}">
@@ -399,6 +419,17 @@ onMounted(() => {
 			</div>
 		</template>
 	</v-data-table-virtual>
+	<v-dialog
+		v-model="dialog"
+		persistent
+		width="auto"
+	>
+		<component
+			:is="component"
+			v-bind="bindDataEvent.prop"
+			v-on="bindDataEvent.event"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped>

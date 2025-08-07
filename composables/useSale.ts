@@ -4,7 +4,11 @@ export const useSale = () => {
     const invoiceList = async (filter: any): Promise<PaginatedData<any>> => {
         return await useAuthFetch<PaginatedData<any>>('/api/sale/list', {key: 'sale', params: filter});
     }
+    const invoiceDetail = async (invoiceNumber: string) => {
+        return await useAuthFetch<any>('/api/sale/detail', {key: 'sale', params: {invoiceNumber}});
+    }
     return {
         invoiceList,
+        invoiceDetail,
     }
 }
