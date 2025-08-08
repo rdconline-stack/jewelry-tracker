@@ -1,7 +1,3 @@
-<template >
-	<h1 >Loading...</h1 >
-</template >
-
 <script setup>
 
 definePageMeta({
@@ -25,8 +21,13 @@ if (redirect.value) {
 		})
 	}
 }
-</script >
+</script>
+<template>
+	<div class="h-screen bg-blue-grey-lighten-5 d-flex flex-row justify-center ma-auto">
+		<UtilLoading text="Logging........!"/>
+	</div>
+</template>
 
 <style scoped>
 
-</style >
+</style>

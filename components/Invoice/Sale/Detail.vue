@@ -193,6 +193,25 @@ onMounted(() => {
 						</tr>
 					</template>
 					</tbody>
+					<tfoot class="d-print-none">
+					<tr class="font-weight-bold">
+						<td
+							class="pl-1 py-2"
+							colspan="4"
+						>សរុប៖
+						</td>
+						<td
+							class="text-center py-2"
+						>
+						</td>
+						<td>
+						
+						</td>
+						<td class="text-center">{{ formatCurrency(detail.amount?.laborCost) }}</td>
+						<td class="text-center">{{ formatCurrency(detail.amount?.chromeCost) }}</td>
+						<td class="text-center">{{ formatCurrency(detail.amount?.settingCost) }}</td>
+					</tr>
+					</tfoot>
 				</table>
 				<div
 					id="break_page"

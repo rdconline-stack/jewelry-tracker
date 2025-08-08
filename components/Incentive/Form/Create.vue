@@ -2,11 +2,13 @@
 	setup
 	lang="ts"
 >
+import {IncentiveFormSubmit} from "#components";
+
 const prop = defineProps<{
 	group?: any
 }>()
 const emit = defineEmits<{
-	(e: 'close'): void;
+	(e: 'close', response?: any): void;
 }>();
 const filter = ref({
 	isPaid: true,
@@ -61,7 +63,32 @@ const totalLaborCost = computed(() => {
 	return (selectedArray.value ?? []).reduce((acc, cur) =>
 		acc + cur.amount.laborCost, 0
 	)
+});
+
+const dialog = ref(false);
+const component = shallowRef();
+const bindDataEvent = shallowRef({
+	event: {},
+	prop: {}
 })
+const onFormSubmit = () => {
+	component.value = IncentiveFormSubmit;
+	bindDataEvent.value = {
+		prop: {
+			arrayObj: selectedArray.value
+		},
+		event: {
+			close: (response: any) => {
+				if (response) {
+					emit('close', response);
+				}
+				dialog.value = false
+			}
+		}
+	}
+	if (selectedArray.value && selectedArray.value.length > 0)
+		dialog.value = true;
+}
 </script>
 
 <template>
@@ -75,17 +102,17 @@ const totalLaborCost = computed(() => {
 					variant="tonal"
 					@click="emit('close')"
 				/>
-			</template>
-			<template #append>
-				<div class="d-flex flex-row justify-space-between">
+				<div class="d-flex flex-row align-center ga-2 px-2 justify-space-between text-body-1">
+					<div>បង្កើតបញ្ជីភាគរយលក់សម្រាប់៖</div>
 					<v-chip
 						class="font-weight-bold"
-						variant="flat"
+						variant="outlined"
 						:color="group.color"
 					>{{ group.code }}
 					</v-chip>
-					<v-spacer/>
 				</div>
+			</template>
+			<template #append>
 			</template>
 		</v-toolbar>
 		<div class="d-flex flex-row">
@@ -132,6 +159,12 @@ const totalLaborCost = computed(() => {
 					:height="$vuetify.display.height- 156"
 					v-model:items="selectedArray"
 				>
+					<template #no-data>
+						<UtilEmpty
+							text="Empty List!"
+							color="error"
+						/>
+					</template>
 					<template #item.index="{index}">{{ index + 1 }}.</template>
 					<template #item.customerId="{value}">
 						<LogicCustomer
@@ -160,11 +193,23 @@ const totalLaborCost = computed(() => {
 							<v-chip class="font-weight-bold">{{ selectedArray.length }}</v-chip>
 							<v-spacer/>
 							<div>{{ $t('laborCost') + $t('total') }}:</div>
-							<v-chip class="font-weight-bold">{{ formatCurrency(totalLaborCost) }}</v-chip>
-							<div>x 10% = {{ formatCurrency(totalLaborCost * 0.1) }}</div>
+							<v-sheet
+								min-width="70"
+								class="text-end font-weight-bold text-body-1 mr-1"
+							>{{ formatCurrency(totalLaborCost) }}
+							</v-sheet>
+							<div>x 10% =
+							</div>
+							<v-sheet
+								min-width="70"
+								class="text-end"
+							>{{ formatCurrency(totalLaborCost * 0.1, 'standard', 2) }}
+							</v-sheet>
 						</div>
 						<div class="pa-1">
 							<v-btn
+								@click="onFormSubmit"
+								:disabled="selectedArray.length === 0"
 								block
 								height="50"
 							>Create
@@ -175,6 +220,17 @@ const totalLaborCost = computed(() => {
 			</v-sheet>
 		</div>
 	</v-card>
+	<v-dialog
+		v-model="dialog"
+		width="auto"
+		persistent
+	>
+		<component
+			:is="component"
+			v-bind="bindDataEvent.prop"
+			v-on="bindDataEvent.event"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped>

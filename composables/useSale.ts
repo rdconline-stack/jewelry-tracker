@@ -7,8 +7,12 @@ export const useSale = () => {
     const invoiceDetail = async (invoiceNumber: string) => {
         return await useAuthFetch<any>('/api/sale/detail', {key: 'sale', params: {invoiceNumber}});
     }
+    const createdIncentive = async (body: any) => {
+        return await useAuthFetch<any>('/api/sale/incentive/create', {body, method: 'post'});
+    }
     return {
         invoiceList,
         invoiceDetail,
+        createdIncentive
     }
 }
