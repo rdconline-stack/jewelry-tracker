@@ -10,9 +10,13 @@ export const useSale = () => {
     const createdIncentive = async (body: any) => {
         return await useAuthFetch<any>('/api/sale/incentive/create', {body, method: 'post'});
     }
+    const listIncentive = async (filter: any): Promise<PaginatedData<any>> => {
+        return await useAuthFetch<PaginatedData<any>>('/api/sale/incentive/list', {key: 'sale', params: filter});
+    }
     return {
         invoiceList,
         invoiceDetail,
-        createdIncentive
+        createdIncentive,
+        listIncentive,
     }
 }

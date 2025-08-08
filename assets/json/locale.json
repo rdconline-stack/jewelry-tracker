@@ -1,5 +1,7 @@
 {
   "en": {
+    "totalAmount": "total amount",
+    "totalIncentiveAmount": "total incentive amount",
     "labor": "labor",
     "chrome": "chrome",
     "servicePrice": "service price",
@@ -580,12 +582,14 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "totalAmount": "សរុបលក់",
+    "totalIncentiveAmount": "សរុបភាគរយលក់ទទួល",
     "labor": "ឈ្នួល",
     "chrome": "ក្រូម៉េ",
     "servicePrice": "តម្លៃសេវាកម្ម",
     "indebted": "ជំពាក់",
     "weightCost": "តម្លៃទម្ងន់",
-    "incentive": "ភាគរយ Sale",
+    "incentive": "ភាគរយលក់",
     "designed": "រចនារួច",
     "followUp": "តាមដាន",
     "via": "តាមរយះ",

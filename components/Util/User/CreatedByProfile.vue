@@ -6,7 +6,7 @@ import type {Profile} from "~/types/type";
 
 withDefaults(defineProps<{
 	item: Profile,
-	width?: number,
+	width?: number | string,
 	date?: string,
 	format?: string,
 	size?: 'small' | 'medium' | 'large',
