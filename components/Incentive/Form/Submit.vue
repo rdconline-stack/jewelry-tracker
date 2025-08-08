@@ -24,6 +24,7 @@ const submit = async () => {
 	const response = ref(null)
 	Object.entries(submitData.value).forEach(([key, value]) => {
 		if (!value) {
+			console.log(key)
 			validate.value = false
 		}
 	})
