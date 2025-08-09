@@ -13,10 +13,18 @@ export const useSale = () => {
     const listIncentive = async (filter: any): Promise<PaginatedData<any>> => {
         return await useAuthFetch<PaginatedData<any>>('/api/sale/incentive/list', {key: 'sale', params: filter});
     }
+    const detailIncentiveById = async (id: number) => {
+        return await useAuthFetch<any>('/api/sale/incentive/detail', {key: 'sale', params: {id}});
+    }
+    const updateStatusIncentive = async (body: any) => {
+        return await useAuthFetch<any>('/api/sale/incentive/update_status', {body, method: 'patch'});
+    }
     return {
         invoiceList,
         invoiceDetail,
         createdIncentive,
         listIncentive,
+        detailIncentiveById,
+        updateStatusIncentive,
     }
 }

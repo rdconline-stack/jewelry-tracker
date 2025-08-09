@@ -1,5 +1,6 @@
 {
   "en": {
+    "updateInfo": "update info",
     "totalAmount": "total amount",
     "totalIncentiveAmount": "total incentive amount",
     "labor": "labor",
@@ -582,6 +583,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "updateInfo": "កែប្រែពត៏មាន",
     "totalAmount": "សរុបលក់",
     "totalIncentiveAmount": "សរុបភាគរយលក់ទទួល",
     "labor": "ឈ្នួល",

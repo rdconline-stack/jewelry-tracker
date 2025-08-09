@@ -2,24 +2,36 @@
 	setup
 	lang="ts"
 >
-import {IncentiveFormCreate} from "#components";
+import {IncentiveFormCreate, IncentiveFormDetail} from "#components";
 import type {Pagination} from "~/types/pagination";
 
-const showAdvance = ref(false);
+const showAdvance = ref(true);
 const statues = ref([
 	{
 		title: 'រង់ចាំ',
+		color: 'blue-grey',
+		icon: 'mdi-clock-time-ten-outline',
 		value: 'pending'
 	},
 	{
 		title: 'ទូទាត់រូច',
+		color: 'success',
+		icon: 'mdi-checkbox-marked-circle-outline',
 		value: 'approved'
 	},
 	{
 		title: 'បានលុប',
+		color: 'error',
+		icon: 'mdi-delete-variant',
 		value: 'deleted'
 	}
-])
+]);
+const statusMap = useState('incentiveMap', () => {
+	return {}
+})
+const groups = useState<any[]>('customerGroups', () => {
+	return []
+});
 const headers = computed<any>(() => {
 	const defaultHeader = [
 		{
@@ -94,19 +106,31 @@ const headers = computed<any>(() => {
 	return defaultHeader
 })
 
-
+const viewDateRange = ref('')
 const filter = ref({
 	status: null,
 	search: null,
 	customerGroup: null,
+	startDate: null,
+	endDate: null,
 })
-const items = ref<any[]>([])
 
+const items = ref<any[]>([])
 const loading = ref(false);
+
 const itemsPerPage = ref(15);
 const currentPage = ref(1);
 const paginationServer = ref<Pagination>();
 const summaryServer = ref<any>();
+const dialog = ref(false);
+
+const isFullScreen = ref(false);
+
+const component = shallowRef();
+const bindDataEvent = shallowRef({
+	prop: {},
+	event: {}
+});
 
 const onFetchData = async () => {
 	loading.value = true;
@@ -125,14 +149,6 @@ const onFetchData = async () => {
 		loading.value = false;
 	}
 }
-
-const dialog = ref(false);
-const isFullScreen = ref(false);
-const component = shallowRef();
-const bindDataEvent = shallowRef({
-	prop: {},
-	event: {}
-});
 const onFormCreate = (group: any) => {
 	component.value = IncentiveFormCreate;
 	isFullScreen.value = true;
@@ -143,7 +159,7 @@ const onFormCreate = (group: any) => {
 		event: {
 			close: (response: any) => {
 				if (response) {
-				
+					resetFilter()
 				}
 				dialog.value = false;
 			}
@@ -157,12 +173,52 @@ const onFilter = () => {
 	if (!loading.value)
 		onFetchData()
 }
-const groups = useState<any[]>('customerGroups', () => {
-	return []
-});
+const eventDateRange = (event: any) => {
+	filter.value.startDate = event.start
+	filter.value.endDate = event.end;
+	onFilter()
+}
+const resetFilter = () => {
+	const defaultFilter = {
+		status: null,
+		search: null,
+		customerGroup: null,
+		startDate: null,
+		endDate: null,
+	}
+	Object.keys(defaultFilter).forEach(key => {
+		filter.value[key] = defaultFilter[key];
+	});
+	viewDateRange.value = ''
+	onFilter()
+}
+
+const rowSelected = (a: any, b: any) => {
+	component.value = IncentiveFormDetail;
+	bindDataEvent.value = {
+		prop: {
+			item: b.item
+		},
+		event: {
+			close: (response: any) => {
+				if (response) {
+					onFetchData()
+				}
+				dialog.value = false;
+			}
+		}
+	}
+	isFullScreen.value = false;
+	if (b.item)
+		dialog.value = true
+}
+
 onMounted(() => {
 	useCustomer().groupList(true, true)
 	onFetchData();
+	statues.value.forEach((item: any) => {
+		statusMap.value[item.value] = item
+	})
 })
 
 </script>
@@ -180,6 +236,7 @@ onMounted(() => {
 			<v-menu location="bottom">
 				<template #activator="{props}">
 					<v-btn
+						v-if="useMenu().checkKey('incentive:created')"
 						v-bind="props"
 						variant="flat"
 						append-icon="mdi-loupe"
@@ -209,6 +266,7 @@ onMounted(() => {
 		:headers
 		v-model:items="items"
 		:height="$vuetify.display.height - 210"
+		@click:row="rowSelected"
 	>
 		<template #top>
 			<div class="pa-2 d-flex flex-row align-center ga-1">
@@ -222,6 +280,8 @@ onMounted(() => {
 						<v-btn
 							v-for="status in statues"
 							:value="status.value"
+							:append-icon="status.icon"
+							:color="status.color"
 						>{{ status.title }}
 						</v-btn>
 					</v-btn-toggle>
@@ -233,10 +293,18 @@ onMounted(() => {
 						hide-details
 						item-title="code"
 						item-value="code"
+						clearable
 						:items="groups"
 						v-model="filter.customerGroup"
 						@update:model-value="onFilter"
 					></v-select>
+				</div>
+				<div class="pl-3">
+					<UtilDateRange
+						v-model:view="viewDateRange"
+						title="កាលបរិច្ឆេទបង្កើត"
+						@select="eventDateRange"
+					/>
 				</div>
 				<div>
 					<v-text-field
@@ -244,6 +312,7 @@ onMounted(() => {
 						hide-details
 						width="220"
 						append-inner-icon="$search"
+						clearable
 						v-model="filter.search"
 						@keydown.enter="onFilter"
 					/>
@@ -255,19 +324,34 @@ onMounted(() => {
 						@click="onFilter"
 					/>
 				</div>
+				<div class="pl-4">
+					<v-btn
+						color="accent"
+						variant="text"
+						icon="mdi-restart"
+						@click="resetFilter"
+					/>
+				</div>
+				<v-spacer/>
+				<v-switch
+					density="comfortable"
+					hide-details
+					label="បង្ហាញលម្អិត"
+					v-model="showAdvance"
+				/>
 			</div>
 			<v-divider/>
 		</template>
 		<template #no-data>
 			<UtilEmpty
-				:height="$vuetify.display.height - 243"
-				:text="$t('noData')"
+				:height="500"
+				:text="$t('noData') + '!'"
+				color="error"
 			/>
 		</template>
 		<template #bottom>
 			<v-divider/>
 			<div class="pb-1 d-flex flex-row align-center">
-				<div>{{ filter }}</div>
 				<v-spacer/>
 				<UtilTablePagination
 					deep
@@ -275,17 +359,26 @@ onMounted(() => {
 					:pagination="paginationServer"
 					v-model:current-page="currentPage"
 					v-model:items-per-page="itemsPerPage"
+					@updated="onFetchData"
 				/>
 			</div>
 		</template>
 		
 		<template #loading>
-			<UtilLoading/>
+			<UtilLoading :height="460"/>
 		</template>
 		<template #item.icNumber="{value, item}">
 			<div class="d-flex flex-column ga-0 py-1">
 				<div class="text-primary font-weight-bold">{{ value }}</div>
-				<div>{{ item.status }}</div>
+				<div>
+					<v-chip
+						size="small"
+						variant="flat"
+						:color="statusMap[item.status]?.color"
+						:append-icon="statusMap[item.status]?.icon"
+					>{{ statusMap[item.status].title }}
+					</v-chip>
+				</div>
 			</div>
 		</template>
 		<template #item.customerGroup="{value}">
@@ -296,10 +389,10 @@ onMounted(() => {
 				{{ value }}
 			</div>
 		</template>
-		<template #item.percentIncentive="{value}">
+		<template #item.percentIncentive="{value, item}">
 			<v-chip
 				color="primary"
-				variant="elevated"
+				:variant="item.percentIncentive !== 10 ? 'text': 'elevated'"
 			>{{ value }}
 			</v-chip>
 		</template>
@@ -325,8 +418,8 @@ onMounted(() => {
 		<template #item.updatedAt="{value, item}">
 			<div class="d-flex flex-row justify-center">
 				<UtilUserCreatedByProfile
-					v-if="item.deletedAt || item.approvedAt"
-					:item="item.status=== 'deleted' ? item.deletedByProfile: item.updatedByProfile"
+					v-if="item.status != 'pending'"
+					:item="item.updatedByProfile"
 					:date="value"
 					show-time-ago
 				/>
