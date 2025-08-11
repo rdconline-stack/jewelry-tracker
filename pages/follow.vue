@@ -60,46 +60,46 @@ const summary = ref<any>();
 const designers = ref<Array<string>>([]);
 const itemsComputed = computed(() => {
 	let items: any[] = [];
-	if (status.value === 'success') {
+	if (status.value == 'success') {
 		items = itemsWithParent.value;
 		summary.value = data.value.summary;
 		statusAvailable.value = [...new Set(items.map((item: any) => item.stageStatus))]
 		designers.value = [...new Set(items.map((item: any) => item.modelingStaff))].filter(item => item);
 	}
 	items = items.sort((a: any, b: any) => new Date(a.updatedAt) - new Date(b.updatedAt));
-	// if (filter.value.status) {
-	// 	items = items.filter((item: any) => item.stageStatus === filter.value.status)
-	// }
-	// if (filter.value.designer) {
-	// 	items = items.filter((item: any) => item.modelingStaff === filter.value.designer)
-	// }
-	// if (filter.value.jwCategory && filter.value.jwCategory.length > 0) {
-	// 	items = items.filter((item: any) => filter.value.jwCategory.includes(item.categoryId));
-	// }
-	// if (filter.value.isManufacturing == true) {
-	// 	items = items.filter((item: any) => item.isManufacturing == true);
-	// }
-	// if (filter.value.isManufacturing == false) {
-	// 	items = items.filter((item: any) => item.isManufacturing == false);
-	// }
-	// if (filter.value.isComplement == true) {
-	// 	items = items.filter((item: any) => item.complements.length > 0)
-	// }
-	// if (filter.value.stages && filter.value.stages.length > 0) {
-	// 	items = items.filter((item: any) => filter.value.stages.includes(item.stage))
-	// }
-	// if (filter.value.groupId) {
-	// 	items = items.filter((item: any) => item.customerGroup.includes(filter.value.groupId))
-	// }
-	// if (filter.value.customerId) {
-	// 	items = items.filter((item: any) => item.customerId === filter.value.customerId);
-	// }
-	// if (filter.value.createdBy) {
-	// 	items = items.filter((item: any) => item.createdBy === filter.value.createdBy);
-	// }
-	// if (filter.value.search) {
-	// 	items = items.filter((item: any) => item.jewelryCode.toLowerCase().includes(String(filter.value.search).toLowerCase()));
-	// }
+	if (filter.value.status) {
+		items = items.filter((item: any) => item.stageStatus === filter.value.status)
+	}
+	if (filter.value.designer) {
+		items = items.filter((item: any) => item.modelingStaff === filter.value.designer)
+	}
+	if (filter.value.jwCategory && filter.value.jwCategory.length > 0) {
+		items = items.filter((item: any) => filter.value.jwCategory.includes(item.categoryId));
+	}
+	if (filter.value.isManufacturing == true) {
+		items = items.filter((item: any) => item.isManufacturing == true);
+	}
+	if (filter.value.isManufacturing == false) {
+		items = items.filter((item: any) => item.isManufacturing == false);
+	}
+	if (filter.value.isComplement == true) {
+		items = items.filter((item: any) => item.complements.length > 0)
+	}
+	if (filter.value.stages && filter.value.stages.length > 0) {
+		items = items.filter((item: any) => filter.value.stages.includes(item.stage))
+	}
+	if (filter.value.groupId) {
+		items = items.filter((item: any) => item.customerGroup.includes(filter.value.groupId))
+	}
+	if (filter.value.customerId) {
+		items = items.filter((item: any) => item.customerId === filter.value.customerId);
+	}
+	if (filter.value.createdBy) {
+		items = items.filter((item: any) => item.createdBy === filter.value.createdBy);
+	}
+	if (filter.value.search) {
+		items = items.filter((item: any) => item.jewelryCode.toLowerCase().includes(String(filter.value.search).toLowerCase()));
+	}
 	return items;
 });
 const printDialog = ref(false);
@@ -181,18 +181,24 @@ const clearDesigner = () => {
 	designerLabel.value = null
 	filter.value.designer = null
 }
-// const printable = computed(() => {
-// 	return true;
-// });
-onMounted(() => {
+callOnce(() => {
 	useJewelry().stages();
 	useJewelry().currenStatus();
 })
 
+const printable = computed(() => {
+	return true;
+});
 
 </script>
 
 <template>
+	<div
+		v-if="status === 'error'"
+		class="pt-5 text-center"
+	>
+		Fetch error data!!
+	</div>
 	
 	<div class="d-flex flex-row justify-start align-center ga-2 px-3">
 		<v-checkbox
@@ -227,6 +233,7 @@ onMounted(() => {
 			</v-chip>
 		</div>
 		<v-responsive
+			inline
 			class="py-3"
 		>
 			<v-text-field
@@ -379,20 +386,20 @@ onMounted(() => {
 			icon="mdi-restart"
 			@click="refresh"
 		/>
-<!--		<v-dialog-->
-<!--			v-model="printDialog"-->
-<!--			width="1000"-->
-<!--		>-->
-<!--			<template v-slot:activator="{ props: activatorProps }">-->
-<!--				<v-btn-->
-<!--					:disabled="status=='pending'"-->
-<!--					v-bind="activatorProps"-->
-<!--					v-if="printable"-->
-<!--					icon="mdi-printer"-->
-<!--				></v-btn>-->
-<!--			</template>-->
-<!--			<PrintUnfinishedJewelry :items="itemsComputed"/>-->
-<!--		</v-dialog>-->
+		<v-dialog
+			v-model="printDialog"
+			width="1000"
+		>
+			<template v-slot:activator="{ props: activatorProps }">
+				<v-btn
+					:disabled="status=='pending'"
+					v-bind="activatorProps"
+					v-if="printable"
+					icon="mdi-printer"
+				></v-btn>
+			</template>
+			<PrintUnfinishedJewelry :items="itemsComputed"/>
+		</v-dialog>
 		<v-spacer/>
 		
 		
@@ -435,15 +442,15 @@ onMounted(() => {
 		/>
 	</div>
 	<div v-if="status === 'success'">
-<!--		<JewelryUnfinishedTable-->
-<!--			v-if="view === 'table'"-->
-<!--			:items="itemsComputed"-->
-<!--			:summary="summary"-->
-<!--		/>-->
-<!--		<JewelryUnfinishedChart-->
-<!--			v-if="view === 'chart'"-->
-<!--			:items=" itemsComputed"-->
-<!--		/>-->
+		<JewelryUnfinishedTable
+			v-if="view == 'table'"
+			:items=" itemsComputed"
+			:summary="summary"
+		/>
+		<JewelryUnfinishedChart
+			v-if="view=='chart'"
+			:items=" itemsComputed"
+		/>
 	
 	</div>
 	<v-dialog
