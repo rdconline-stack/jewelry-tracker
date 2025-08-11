@@ -131,17 +131,21 @@ onMounted(() => {
 						<th>ល.រ</th>
 						<th>កាលបរិច្ឆេទចេញ</th>
 						<th>អតិថិជន</th>
-						<th>លេខវិក្កយប័ត្រ</th>
-						<th>តម្លៃឈ្នួល</th>
+						<th width="100">លេខវិក្កយប័ត្រ</th>
+						<th width="110">តម្លៃឈ្នួល</th>
 					</tr>
 					</thead>
 					<tbody>
 					<tr v-for="(invoice, index) in (responseData?.invoices ?? [])">
 						<td class="text-center">{{ index + 1 }}.</td>
-						<td class="text-center">{{ useDateFormat(invoice.createdAt, 'DD/MM/YYYY') }}</td>
-						<td width="100">{{ invoice.customerId }}</td>
-						<td class="text-center">{{ invoice.invoiceNumber }}</td>
-						<td width="110">{{ invoice.laborCost }}
+						<td class="text-center">{{ useDateFormat(invoice?.createdAt, 'DD/MM/YYYY') }}</td>
+						<td>{{ invoice.customerId }}</td>
+						<td
+							class="text-center"
+						
+						>{{ invoice.invoiceNumber }}
+						</td>
+						<td>{{ invoice.laborCost }}
 						</td>
 					</tr>
 					</tbody>
@@ -152,7 +156,7 @@ onMounted(() => {
 				>
 					<div></div>
 					<div>
-						<table width="200">
+						<table>
 							<thead>
 							<tr>
 								<th class="font-weight-regular">សរុបឈ្នួល៖</th>
@@ -164,16 +168,16 @@ onMounted(() => {
 							<tr>
 								<th class="font-weight-regular">ភាគរយ៖</th>
 								<th class="text-end font-weight-regular pr-2">{{
-										Math.ceil(responseData.percentIncentive)
+										Math.ceil(responseData?.percentIncentive)
 									}}%
 								</th>
 							</tr>
 							<tr>
-								<th>សរុបទទួល៖</th>
+								<th width="100">សរុបទទួល៖</th>
 								<th
 									width="110"
 									class="text-end pr-2"
-								>{{ formatCurrency(responseData.totalIncentiveAmount) }}
+								>{{ formatCurrency(responseData?.totalIncentiveAmount, 'standard', 2) }}
 								</th>
 							</tr>
 							</thead>

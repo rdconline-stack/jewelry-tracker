@@ -344,9 +344,11 @@ onMounted(() => {
 		</template>
 		<template #no-data>
 			<UtilEmpty
+				image="/png/empty-data.png"
 				:height="500"
-				:text="$t('noData') + '!'"
-				color="error"
+				:title="$t('noData') + '!'"
+				color="primary"
+				text="សូមត្រួតពិនិត្យម្តងទៀត!"
 			/>
 		</template>
 		<template #bottom>

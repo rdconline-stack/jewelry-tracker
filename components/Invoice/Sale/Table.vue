@@ -22,6 +22,9 @@ const filter = defineModel<any>('filter-model', {
 	default: {
 		invoiceNumber: null,
 		isPaid: true,
+		startDate: null,
+		endDate: null,
+		search: null,
 	}
 });
 
@@ -405,6 +408,25 @@ onMounted(() => {
 					name="filter"
 					:eventFilter="onFilter"
 				></slot>
+				<div>
+					<v-checkbox
+						:label="$t('paid')"
+						density="compact"
+						hide-details
+						v-model="filter.isPaid"
+					/>
+				</div>
+				<div>
+					<v-text-field
+						placeholder="លេខវក្កយបត្រ"
+						:label="$t('search')"
+						min-width="180"
+						hide-details
+						append-inner-icon="$search"
+						v-model="filter.invoiceNumber"
+						@keydown.enter="onFilter()"
+					/>
+				</div>
 				<div>
 					<v-btn
 						:loading

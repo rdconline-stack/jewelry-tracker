@@ -118,30 +118,12 @@ const onFormSubmit = () => {
 		<div class="d-flex flex-row">
 			<div class="flex-fill overflow-x-auto">
 				<InvoiceSaleTable
-					v-model:selected="selectedArray"
 					mode="incentive"
+					v-model:selected="selectedArray"
 					v-model:filter-model="filter"
 				>
 					<template #filter="{eventFilter}">
-						<div>
-							<v-checkbox
-								:label="$t('paid')"
-								density="compact"
-								hide-details
-								v-model="filter.isPaid"
-							/>
-						</div>
-						<div>
-							<v-text-field
-								placeholder="លេខវក្កយបត្រ"
-								:label="$t('search')"
-								min-width="180"
-								hide-details
-								append-inner-icon="$search"
-								v-model="filter.invoiceNumber"
-								@keydown.enter="eventFilter"
-							/>
-						</div>
+					
 					</template>
 				</InvoiceSaleTable>
 			</div>
@@ -160,9 +142,8 @@ const onFormSubmit = () => {
 					v-model:items="selectedArray"
 				>
 					<template #no-data>
-						<UtilEmpty
-							text="Empty List!"
-							color="error"
+						<UtilEmptyList
+							text="ជ្រើសរើសវិក្កយបត្រ!"
 						/>
 					</template>
 					<template #item.index="{index}">{{ index + 1 }}.</template>

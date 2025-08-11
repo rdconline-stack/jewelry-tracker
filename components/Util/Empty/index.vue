@@ -31,7 +31,14 @@ withDefaults(defineProps<{
 		:text-width="width"
 	>
 		<template #media>
+			<v-img
+				v-if="image"
+				:min-width="size"
+				:min-height="size"
+				:src="image"
+			/>
 			<v-icon
+				v-if="!image"
 				icon="mdi-magnify-remove-outline"
 				:size
 				:color
@@ -39,16 +46,15 @@ withDefaults(defineProps<{
 		</template>
 		<template v-slot:title>
 			<div
+				class="text-subtitle-1 font-weight-bold"
 				:class="`opacity-${opacity} text-${color}`"
-				class="text-h6 text-high-emphasis"
 			>{{ title }}
 			</div>
 		</template>
 		
 		<template v-slot:text>
 			<div
-				class="text-body-2 text-medium-emphasis"
-				:class="`opacity-${opacity} text-${color}`"
+				class="text-caption text-medium-emphasis text-blue-grey"
 			>{{ text }}
 			</div>
 		</template>
