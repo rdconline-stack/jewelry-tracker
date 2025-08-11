@@ -7,7 +7,7 @@ import {UseClipboard} from "@vueuse/components";
 
 const prop = withDefaults(defineProps<{
 	items: any[],
-	minusHeight?: number,
+	minusHeight?: number | string,
 	summary?: any,
 }>(), {
 	minusHeight: 184
@@ -95,7 +95,8 @@ const headers: readonly any[] = [
 		sortable: true,
 		width: 190,
 		align: 'end'
-	}, {
+	},
+	{
 		title: $t('detail'),
 		key: 'detail',
 		sortable: false,
@@ -191,7 +192,6 @@ const photoUrls = (item: any) => {
 		})
 	}
 	componentDialog.value = UtilImgGridAndFull;
-	
 	eventAndPropDialog.value = {
 		prop: {
 			images: imgs
@@ -341,7 +341,7 @@ const photoUrls = (item: any) => {
 			<LogicJewelryCategory
 				v-if="value"
 				:id="value"
-				#default="{title, description, parent, code}"
+				#default="{ description, parent, code}"
 			>
 				<v-chip
 					size="small"
@@ -514,7 +514,6 @@ const photoUrls = (item: any) => {
 				@click="timeline(item)"
 			>
 				<JewelryStageStatus
-					size="small"
 					:value
 				/>
 			</div>
