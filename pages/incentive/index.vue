@@ -275,6 +275,7 @@ onMounted(() => {
 						v-model="filter.status"
 						border
 						divided
+						:disabled="loading"
 						@update:model-value="onFilter"
 					>
 						<v-btn

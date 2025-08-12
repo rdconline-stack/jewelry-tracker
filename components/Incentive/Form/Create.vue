@@ -11,6 +11,7 @@ const emit = defineEmits<{
 	(e: 'close', response?: any): void;
 }>();
 const filter = ref({
+	isIncentive: false,
 	isPaid: true,
 	invoiceNumber: null,
 	customerGroup: prop.group ? prop.group.code : null,
@@ -35,8 +36,8 @@ const headers: readonly any[] = [
 		title: $t('customer'),
 		key: 'customerId',
 		sortable: false,
-		align: 'center',
-		width: 150
+		align: 'start',
+		width: 120
 	},
 	{
 		title: $t('invoice'),
@@ -53,16 +54,39 @@ const headers: readonly any[] = [
 		value: (item: any) => formatCurrency(item.amount.laborCost),
 	},
 	{
+		title: 'ដកឈ្នួល',
+		key: 'additionalLaborCost',
+		sortable: false,
+		align: 'end',
+		value: (item: any) => item.additionalLaborCost < 0 ? formatCurrency(item.additionalLaborCost) : 0,
+	},
+	{
+		title: 'សរុប',
+		key: 'total',
+		sortable: false,
+		align: 'end',
+		value: (item: any) => formatCurrency(item.amount.laborCost + item.additionalLaborCost),
+	},
+	{
 		title: '',
 		key: 'action',
 		align: 'end',
 		sortable: false,
+		width: 30
 	}
 ];
-const totalLaborCost = computed(() => {
-	return (selectedArray.value ?? []).reduce((acc, cur) =>
+const total = computed(() => {
+	const totalLaborCost = (selectedArray.value ?? []).reduce((acc, cur) =>
 		acc + cur.amount.laborCost, 0
 	)
+	const totalAdditionalLaborCost = (selectedArray.value ?? []).reduce((acc, cur) =>
+		acc + cur.additionalLaborCost, 0
+	)
+	return {
+		laborCost: totalLaborCost,
+		additionalLaborCost: totalAdditionalLaborCost,
+		sum: Number(totalLaborCost + totalAdditionalLaborCost)
+	}
 });
 
 const dialog = ref(false);
@@ -128,8 +152,8 @@ const onFormSubmit = () => {
 				</InvoiceSaleTable>
 			</div>
 			<v-sheet
-				min-width="600"
-				max-width="600"
+				min-width="670"
+				max-width="670"
 				class="ma-1 rounded pa-0 text-body-2"
 				elevation="2"
 			>
@@ -169,22 +193,24 @@ const onFormSubmit = () => {
 						/>
 					</template>
 					<template #bottom>
-						<div class="border-b border-t d-flex flex-row align-center pa-1">
+						<div class="border-b border-t d-flex flex-row align-center pa-1 ga-1">
 							<div>បញ្ជីសរុប៖</div>
 							<v-chip class="font-weight-bold">{{ selectedArray.length }}</v-chip>
 							<v-spacer/>
 							<div>{{ $t('laborCost') + $t('total') }}:</div>
+							<div>{{ formatCurrency(total.laborCost) }}</div>
+							<div>{{ formatCurrency(total.additionalLaborCost) }} =</div>
 							<v-sheet
-								min-width="70"
+								min-width="50"
 								class="text-end font-weight-bold text-body-1 mr-1"
-							>{{ formatCurrency(totalLaborCost) }}
+							>{{ formatCurrency(total.sum) }}
 							</v-sheet>
 							<div>x 10% =
 							</div>
 							<v-sheet
 								min-width="70"
 								class="text-end"
-							>{{ formatCurrency(totalLaborCost * 0.1, 'standard', 2) }}
+							>{{ formatCurrency(total.sum * 0.1, 'standard', 2) }}
 							</v-sheet>
 						</div>
 						<div class="pa-1">

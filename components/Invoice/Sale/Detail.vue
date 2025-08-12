@@ -15,7 +15,7 @@ const emit = defineEmits<{
 	(e: 'select', item: any): void;
 }>()
 const loading = ref(false);
-const detail = ref<any>()
+const detail = ref<any>();
 const fetchDetail = async () => {
 	loading.value = true;
 	const response = await useSale().invoiceDetail(prop.invoice.invoiceNumber);
@@ -32,6 +32,12 @@ const print = () => {
 const totalRowPrice = (item: any) => {
 	const weightPrice = Number((item.weight * item.netLevel / 100) * (item.materialAskRate / 1000))
 	return weightPrice + Number(item.laborCost + item.chromeCost + item.settingCost)
+};
+const additionalLaborCost = ref<number>(0);
+const onSelected = () => {
+	const minusAdditionalLaborCost = -additionalLaborCost.value;
+	const obj = {...detail.value, additionalLaborCost: minusAdditionalLaborCost};
+	emit('select', obj);
 }
 onMounted(() => {
 	fetchDetail();
@@ -275,6 +281,27 @@ onMounted(() => {
 							</tr>
 							</thead>
 						</table>
+						<div
+							class="d-print-none pt-3"
+							v-if="variant === 'select'"
+						>
+							<v-text-field
+								autofocus
+								max-width="200"
+								type="number"
+								hide-spin-buttons
+								color="primary"
+								active
+								label="ដកឈ្នួល"
+								suffix="$"
+								:rules="[
+									v => v >= 0 || $t('cannotSmallerThan') + '0',
+									v => !!v || $t('needToFill')
+								]"
+								v-model="additionalLaborCost"
+								@keydown.enter="onSelected"
+							/>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -295,7 +322,7 @@ onMounted(() => {
 				text="select"
 				:disabled="loading || isSelected"
 				append-icon="mdi-loupe"
-				@click="emit('select', detail)"
+				@click="onSelected"
 			/>
 		</template>
 	</UtilDialogCard>

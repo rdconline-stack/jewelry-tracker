@@ -11,23 +11,17 @@ const emit = defineEmits<{
 }>()
 
 const loading = ref(false);
-const detail = ref<any>()
+const responseData = ref<any>()
 const fetchDetail = async () => {
 	loading.value = true;
 	try {
-		detail.value = await useSale().detailIncentiveById(prop.item.id);
+		responseData.value = await useSale().detailIncentiveById(prop.item.id);
 	} catch (error) {
 		console.error(error);
 	} finally {
 		loading.value = false;
 	}
 };
-const responseData = computed<any>(() => {
-	if (detail.value && detail.value.length > 0) {
-		return detail.value[0]
-	}
-	return {}
-});
 
 const actions = computed(() => {
 	return [
@@ -93,7 +87,7 @@ onMounted(() => {
 	>
 		<template #header>
 			<v-chip
-				v-if="responseData.status !== 'pending'"
+				v-if="responseData && responseData.status !== 'pending'"
 				size="small"
 				variant="flat"
 				:append-icon="statusMap[responseData.status]?.icon"
@@ -115,7 +109,7 @@ onMounted(() => {
 		>
 			<UtilLoading v-if="loading"/>
 			<div
-				v-else
+				v-else-if="responseData"
 				:id="'incentive'+item.id"
 				class="override-print-font-size"
 			>
@@ -139,13 +133,22 @@ onMounted(() => {
 					<tr v-for="(invoice, index) in (responseData?.invoices ?? [])">
 						<td class="text-center">{{ index + 1 }}.</td>
 						<td class="text-center">{{ useDateFormat(invoice?.createdAt, 'DD/MM/YYYY') }}</td>
-						<td>{{ invoice.customerId }}</td>
+						<td>
+							<LogicCustomer
+								:id="invoice.customerId"
+								#default="{
+								customerName
+							}"
+							>
+								{{ customerName }}
+							</LogicCustomer>
+						</td>
 						<td
 							class="text-center"
 						
 						>{{ invoice.invoiceNumber }}
 						</td>
-						<td>{{ invoice.laborCost }}
+						<td class="text-end pr-2">{{ formatCurrency(invoice.laborCost) }}
 						</td>
 					</tr>
 					</tbody>
@@ -161,7 +164,7 @@ onMounted(() => {
 							<tr>
 								<th class="font-weight-regular">សរុបឈ្នួល៖</th>
 								<th class="text-end font-weight-regular pr-2">{{
-										formatCurrency(responseData.totalLaborCost)
+										formatCurrency(responseData?.totalLaborCost)
 									}}
 								</th>
 							</tr>
@@ -185,6 +188,7 @@ onMounted(() => {
 					</div>
 				</div>
 			</div>
+		
 		</v-sheet>
 		<template #submit>
 			<v-menu
@@ -192,7 +196,7 @@ onMounted(() => {
 			>
 				<template v-slot:activator="{ props }">
 					<v-btn
-						v-if="responseData.status == 'pending'"
+						v-if="responseData && responseData.status == 'pending'"
 						variant="elevated"
 						color="primary"
 						append-icon="mdi-menu-up"
@@ -248,7 +252,6 @@ onMounted(() => {
 					Cancel
 				</v-btn>
 				<v-spacer></v-spacer>
-				
 				<v-btn
 					variant="flat"
 					:loading="loadingUpdate"

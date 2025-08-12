@@ -20,6 +20,7 @@ const isAdvance = ref<boolean>(false);
 
 const filter = defineModel<any>('filter-model', {
 	default: {
+		isIncentive: false,
 		invoiceNumber: null,
 		isPaid: true,
 		startDate: null,
@@ -311,7 +312,7 @@ onMounted(() => {
 					:content="$t('deleted')"
 					:model-value="item.isDeleted"
 				>
-					<div class="d-flex flex-column text-high-emphasis align-start ">
+					<div class="d-flex flex-column text-high-emphasis align-start ga-1">
 						<div
 							class="text-primary"
 							:class="{
@@ -331,6 +332,15 @@ onMounted(() => {
 								:text="item.referenceOrderNumber"
 							/>
 						</div>
+						<v-chip
+							variant="flat"
+							label
+							color="success"
+							size="small"
+							prepend-icon="mdi-label-percent"
+							text="ទូទាត់ភាគរយរួច"
+							v-if="mode == 'incentive' && item.icNumber"
+						/>
 					</div>
 				</v-badge>
 			</v-hover>
@@ -348,7 +358,10 @@ onMounted(() => {
 				#default="{group, customerName, phone, color}"
 			>
 				<div class="text-high-emphasis ga-1 d-flex flex-column  py-1 align-start text-body-2">
-					<div class="d-flex flex-row"><b :class="`text-${color}`">{{ group }}</b><span>-{{
+					<div class="d-flex flex-row"><b
+						:class="`text-${color}`"
+						v-if="mode!=='incentive'"
+					>{{ group }}-</b><span>{{
 							customerName
 						}}</span></div>
 					<div class="text-medium-emphasis text-caption">{{ phone }}</div>
