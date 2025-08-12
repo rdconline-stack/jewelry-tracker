@@ -31,14 +31,14 @@ const staffItems = computed(() => {
 
 <template>
 	<UtilDialogCard
-		:title
-		:icon
+		:title="title"
+		:icon="icon"
 		@close="emit('close')"
 	>
 		<v-sheet
 			width="700"
 			height="600"
-			class="d-flex flex-row flex-wrap pa-1 overflow-auto ga-1"
+			class="d-flex flex-row flex-wrap pa-1 align-content-start overflow-auto ga-1"
 		>
 			<template
 				v-for="staff in staffItems"

@@ -31,7 +31,7 @@ export default defineNuxtPlugin((nuxtApp) => {
         },
         directives,
         theme: {
-            defaultTheme: 'light',
+            defaultTheme: 'dark',
             themes: {
                 light,
             }

@@ -5,7 +5,26 @@
 import {UtilCustomerPickable, UtilParentCategoryJewelry, UtilPickableStaff} from "#components";
 
 
+const summary = defineModel<any>('summary', {
+	required: true,
+	default: {}
+});
+const designers = defineModel<Array<string>>('modeling-staff', {
+	default: []
+});
+const statusAvailable = defineModel<Array<string>>('statues', {
+	default: []
+});
+
+const grades = defineModel<Array<{
+	title: string,
+	qty: number,
+}>>('grades', {
+	default: []
+});
+
 const stageMap = useState<any>('StageJewelryMap');
+
 const statusMap = useState<any>('CurrentStatusStage', () => {
 	return {}
 });
@@ -27,27 +46,16 @@ const filter = defineModel<any>('filter',
 		}
 	}
 );
-
 //Dynamic dialog component!
 const dialog = ref(false);
-const componentPickable = shallowRef()
 
+const componentPickable = shallowRef()
 const propAndEventPickable = shallowRef({
 	event: {},
 	prop: {}
 })
-const summary = defineModel<any>('summary', {
-	required: true,
-	default: {}
-});
-
-
-const statusAvailable = ref<any[]>([]);
-const designers = ref<Array<string>>([]);
 
 const customerName = ref('');
-
-
 const categoryLabel = ref()
 const designerLabel = ref();
 
@@ -74,6 +82,8 @@ const pickDesigner = () => {
 	componentPickable.value = UtilPickableStaff;
 	propAndEventPickable.value = {
 		prop: {
+			title: 'រើសអ្នករចនា',
+			icon: 'account-clock',
 			designers: designers.value,
 		},
 		event: {
@@ -155,9 +165,10 @@ const updateData = () => {
 		<div>
 			<v-text-field
 				min-width="180"
-				:label="$t('type')"
+				max-width="220"
 				hide-details
 				clearable
+				:label="$t('type')"
 				:model-value="categoryLabel"
 				@click:clear="()=> {
 					filter.jwCategory = []
@@ -180,7 +191,7 @@ const updateData = () => {
 				v-if="summary.stages"
 				min-width="180"
 				:label="$t('stage')"
-				:items="(summary?.stages || [])"
+				:items="(summary?.stages ?? [])"
 				hide-details
 				clearable
 				chips
@@ -245,6 +256,7 @@ const updateData = () => {
 			class="py-3"
 		>
 			<v-select
+				min-width="90"
 				max-width="180"
 				:label="$t('group')"
 				:items="(summary?.customerGroups || [])"
@@ -253,7 +265,7 @@ const updateData = () => {
 				v-model="filter.groupId"
 				@update:model-value="updateData"
 				@click:clear="()=> {
-					customerName = 'null'
+					customerName = ''
 					filter.groupId = null
 					filter.customerId = null
 				}"
@@ -344,7 +356,7 @@ const updateData = () => {
 		<!--			/>-->
 		<!--		</v-btn-toggle>-->
 	</div>
-	<div>{{ summary }}</div>
+	<div>{{grades}}</div>
 	<v-dialog
 		v-model="dialog"
 		width="auto"
