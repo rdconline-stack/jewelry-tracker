@@ -16,7 +16,9 @@ withDefaults(defineProps<Props>(), {
 	width: 350
 });
 const dialog = ref(false);
-const fullDateRange = ref<any>();
+const fullDateRange = defineModel<string>('view', {
+	default: ''
+});
 const start = ref<any>(null);
 const end = ref<any>(null);
 const emit = defineEmits<{
@@ -48,19 +50,19 @@ const onClear = () => {
 
 <template>
 	<v-text-field
-		:width
+		:min-width="width"
 		variant="outlined"
 		density="comfortable"
 		:label="title"
-		class="font-weight-bold"
-		v-model="fullDateRange"
+		:model-value="fullDateRange"
 		hide-details
 		clearable
 		:disabled="disabled"
 		@click:clear="onClear"
 	>
-		<template #append>
+		<template #prepend>
 			<v-btn
+				class="mr-0"
 				variant="tonal"
 				color="indigo"
 				icon="mdi-calendar-weekend-outline"
