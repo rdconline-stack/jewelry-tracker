@@ -68,6 +68,14 @@ export const useMenu = () => {
             devOnly: false
         },
         {
+            title: $t('incentive'),
+            icon: 'mdi-percent-circle',
+            link: '/incentive',
+            viewKey: 'incentive',
+            devOnly: true
+
+        },
+        {
             title: $t('followUp'),
             icon: 'mdi-follow-up',
             viewKey: 'follow-up',
