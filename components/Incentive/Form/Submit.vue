@@ -10,21 +10,29 @@ const prop = defineProps<{
 }>()
 const submitData = ref({
 	customerGroup: prop.arrayObj[0].customerGroup,
-	invoiceNumbers: prop.arrayObj.flatMap((item: any) => item.invoiceNumber),
+	invoices: prop.arrayObj.map((item: any) => {
+		return {
+			invoiceNumber: item.invoiceNumber,
+			laborCost: item.amount.laborCost,
+			additionalLaborCost: item.additionalLaborCost,
+		}
+	}),
 	totalAmount: (prop.arrayObj ?? []).reduce((acc, cur) => acc + cur.amount.totalPayment, 0),
 	totalLaborCost: (prop.arrayObj ?? []).reduce((acc, cur) => acc + cur.amount.laborCost, 0),
+	totalAdditionalLaborCost: (prop.arrayObj ?? []).reduce((acc, cur) => acc + cur.additionalLaborCost, 0),
 	percentIncentive: 10,
 	totalIncentiveAmount: 0,
 });
 const form = ref();
 const loading = ref(false);
+
+const totalIncentiveAmount = computed(() => Number(submitData.value.totalLaborCost + submitData.value.totalAdditionalLaborCost) * Number(submitData.value.percentIncentive) / 100);
 const submit = async () => {
-	submitData.value.totalIncentiveAmount = Number(submitData.value.totalLaborCost) * Number(submitData.value.percentIncentive) / 100;
+	submitData.value.totalIncentiveAmount = totalIncentiveAmount.value;
 	const validate = ref(true);
 	const response = ref(null)
-	Object.entries(submitData.value).forEach(([key, value]) => {
+	Object.entries(submitData.value).forEach((value) => {
 		if (!value) {
-			console.log(key)
 			validate.value = false
 		}
 	})
@@ -69,6 +77,30 @@ const submit = async () => {
 					<div>
 						<v-text-field
 							reverse
+							:model-value="formatCurrency(submitData.totalAdditionalLaborCost)"
+							width="150"
+							readonly
+							label="បំរែបំរួលឈ្នូល"
+							hide-spin-buttons
+							prefix="$"
+						/>
+					</div>
+				</div>
+				<div class="d-flex flex-row align-center ga-1">
+					<div>
+						<v-text-field
+							class="font-weight-bold text-accent"
+							reverse
+							readonly
+							suffix="="
+							:model-value="formatCurrency(submitData.totalLaborCost + submitData.totalAdditionalLaborCost)"
+							width="150"
+							label="ឈ្នួលសល់"
+						/>
+					</div>
+					<div>
+						<v-text-field
+							reverse
 							v-model="submitData.percentIncentive"
 							width="150"
 							:label="$t('percent')"
@@ -90,14 +122,13 @@ const submit = async () => {
 							class="font-weight-bold text-primary"
 							reverse
 							width="150"
-							:model-value="formatCurrency(submitData.totalLaborCost * submitData.percentIncentive / 100, 'standard', 2)"
+							:model-value="formatCurrency(totalIncentiveAmount, 'standard', 2)"
 							readonly
 							hide-details
 						/>
 					</div>
 				</div>
 			</div>
-			
 			<template #submit>
 				<v-btn
 					:loading

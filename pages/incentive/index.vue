@@ -64,6 +64,13 @@ const headers = computed<any>(() => {
 			value: (item: any) => formatCurrency(item.totalLaborCost),
 		},
 		{
+			title: $t('total') + 'បំរែបំរួលឈ្នួល',
+			key: 'totalAdditionalLaborCost',
+			sortable: false,
+			align: 'end',
+			value: (item: any) => item.totalAdditionalLaborCost ? formatCurrency(item.totalAdditionalLaborCost) : undefined,
+		},
+		{
 			title: $t('percent'),
 			key: 'percentIncentive',
 			sortable: false,
@@ -275,6 +282,7 @@ onMounted(() => {
 						v-model="filter.status"
 						border
 						divided
+						:disabled="loading"
 						@update:model-value="onFilter"
 					>
 						<v-btn
@@ -301,8 +309,8 @@ onMounted(() => {
 				</div>
 				<div class="pl-3">
 					<UtilDateRange
-						v-model:view="viewDateRange"
 						title="កាលបរិច្ឆេទបង្កើត"
+						v-model:view="viewDateRange"
 						@select="eventDateRange"
 					/>
 				</div>
@@ -387,7 +395,12 @@ onMounted(() => {
 			<div class="font-weight-bold">{{ value }}</div>
 		</template>
 		<template #item.totalLaborCost="{value}">
-			<div class="font-weight-bold text-accent">
+			<div class="font-weight-bold text-primary">
+				{{ value }}
+			</div>
+		</template>
+		<template #item.totalAdditionalLaborCost="{value}">
+			<div class="text-error">
 				{{ value }}
 			</div>
 		</template>

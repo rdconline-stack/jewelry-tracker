@@ -20,6 +20,7 @@ const isAdvance = ref<boolean>(false);
 
 const filter = defineModel<any>('filter-model', {
 	default: {
+		isIncentive: false,
 		invoiceNumber: null,
 		isPaid: true,
 		startDate: null,
@@ -194,6 +195,8 @@ const headersComputed = computed<any>(() => {
 	}
 })
 
+const viewDateRange = ref('')
+
 const dialog = ref(false);
 const component = shallowRef();
 const bindDataEvent = shallowRef({
@@ -208,8 +211,8 @@ const serverPagination = ref<Pagination>();
 const summaryServer = ref()
 const loading = ref(false);
 
-const validateAction = (obj: any, additionCondition?: false) => {
-	const idExist = selected.value.some((item: any) => item.id === obj.id);
+const validateAction = (obj: { id: string | number }, additionCondition = false): boolean => {
+	const idExist = selected.value.some(item => item.id === obj.id);
 	return idExist || additionCondition;
 }
 
@@ -234,6 +237,11 @@ const onFilter = () => {
 	currentPage.value = 1
 	if (!loading.value) onFetchData()
 };
+const eventDateRange = (event: any) => {
+	filter.value.startDate = event.start
+	filter.value.endDate = event.end;
+	onFilter()
+}
 const rowClass = (row: any) => {
 	return row.item.isDeleted ? {
 		class: 'bg-red-lighten-5'
@@ -245,7 +253,7 @@ const rowSelected = (a: any, b: any) => {
 		prop: {
 			invoice: b.item,
 			variant: 'select',
-			isSelected: validateAction(b.item, b.item.isDeleted)
+			isSelected: validateAction(b.item, !!(b.item.isDeleted || b.item.remainPayment != 0 || b.item.icNumber)),
 		},
 		event: {
 			close: () => {
@@ -290,8 +298,11 @@ onMounted(() => {
 		</template>
 		<template #no-data>
 			<UtilEmpty
-				color="warning"
-				text="Not Found!"
+				image="/png/empty-data.png"
+				:height="500"
+				:title="$t('noData') + '!'"
+				color="primary"
+				text="សូមត្រួតពិនិត្យម្តងទៀត!"
 			/>
 		</template>
 		<template #header.invoiceNumber="{column}">
@@ -311,7 +322,7 @@ onMounted(() => {
 					:content="$t('deleted')"
 					:model-value="item.isDeleted"
 				>
-					<div class="d-flex flex-column text-high-emphasis align-start ">
+					<div class="d-flex flex-column text-high-emphasis align-start ga-1">
 						<div
 							class="text-primary"
 							:class="{
@@ -331,6 +342,15 @@ onMounted(() => {
 								:text="item.referenceOrderNumber"
 							/>
 						</div>
+						<v-chip
+							variant="flat"
+							label
+							color="success"
+							size="small"
+							prepend-icon="mdi-label-percent"
+							text="ទូទាត់ភាគរយរួច"
+							v-if="mode == 'incentive' && item.icNumber"
+						/>
 					</div>
 				</v-badge>
 			</v-hover>
@@ -348,7 +368,10 @@ onMounted(() => {
 				#default="{group, customerName, phone, color}"
 			>
 				<div class="text-high-emphasis ga-1 d-flex flex-column  py-1 align-start text-body-2">
-					<div class="d-flex flex-row"><b :class="`text-${color}`">{{ group }}</b><span>-{{
+					<div class="d-flex flex-row"><b
+						:class="`text-${color}`"
+						v-if="mode!=='incentive'"
+					>{{ group }}-</b><span>{{
 							customerName
 						}}</span></div>
 					<div class="text-medium-emphasis text-caption">{{ phone }}</div>
@@ -414,6 +437,13 @@ onMounted(() => {
 						density="compact"
 						hide-details
 						v-model="filter.isPaid"
+					/>
+				</div>
+				<div>
+					<UtilDateRange
+						title="កាលបរិច្ឆេទបង្កើត"
+						v-model:view="viewDateRange"
+						@select="eventDateRange"
 					/>
 				</div>
 				<div>

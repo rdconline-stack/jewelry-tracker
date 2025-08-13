@@ -11,23 +11,17 @@ const emit = defineEmits<{
 }>()
 
 const loading = ref(false);
-const detail = ref<any>()
+const responseData = ref<any>()
 const fetchDetail = async () => {
 	loading.value = true;
 	try {
-		detail.value = await useSale().detailIncentiveById(prop.item.id);
+		responseData.value = await useSale().detailIncentiveById(prop.item.id);
 	} catch (error) {
 		console.error(error);
 	} finally {
 		loading.value = false;
 	}
 };
-const responseData = computed<any>(() => {
-	if (detail.value && detail.value.length > 0) {
-		return detail.value[0]
-	}
-	return {}
-});
 
 const actions = computed(() => {
 	return [
@@ -93,7 +87,7 @@ onMounted(() => {
 	>
 		<template #header>
 			<v-chip
-				v-if="responseData.status !== 'pending'"
+				v-if="responseData && responseData.status !== 'pending'"
 				size="small"
 				variant="flat"
 				:append-icon="statusMap[responseData.status]?.icon"
@@ -115,11 +109,15 @@ onMounted(() => {
 		>
 			<UtilLoading v-if="loading"/>
 			<div
-				v-else
+				v-else-if="responseData"
 				:id="'incentive'+item.id"
 				class="override-print-font-size"
 			>
-				<div class="d-flex flex-row justify-center align-center override-print-font-size">
+				<div class="d-flex flex-row justify-space-between override-print-font-size">
+					<div class="font-weight-bold">{{ responseData?.icNumber }}</div>
+					<div>{{ useDateFormat(responseData?.createdAt, 'DD/MM/YYYY hh:mm A') }}</div>
+				</div>
+				<div class="d-flex flex-row justify-center align-center override-print-font-size ">
 					<span>បញ្ជីភាគរយកម្ទេច៖</span><b> {{ responseData?.customerGroup }}</b>
 				</div>
 				<table
@@ -132,20 +130,40 @@ onMounted(() => {
 						<th>កាលបរិច្ឆេទចេញ</th>
 						<th>អតិថិជន</th>
 						<th width="100">លេខវិក្កយប័ត្រ</th>
-						<th width="110">តម្លៃឈ្នួល</th>
+						<th width="40">ឈ្នួល</th>
+						<th width="30">បំរែបំរួល</th>
+						<th width="40">សរុប</th>
 					</tr>
 					</thead>
 					<tbody>
 					<tr v-for="(invoice, index) in (responseData?.invoices ?? [])">
 						<td class="text-center">{{ index + 1 }}.</td>
 						<td class="text-center">{{ useDateFormat(invoice?.createdAt, 'DD/MM/YYYY') }}</td>
-						<td>{{ invoice.customerId }}</td>
+						<td>
+							<LogicCustomer
+								:id="invoice.customerId"
+								#default="{
+								customerName
+							}"
+							>
+								{{ customerName }}
+							</LogicCustomer>
+						</td>
 						<td
 							class="text-center"
 						
 						>{{ invoice.invoiceNumber }}
 						</td>
-						<td>{{ invoice.laborCost }}
+						<td class="text-end pr-2">{{ formatCurrency(invoice.laborCost) }}
+						</td>
+						<td class="text-end pr-2 text-error">
+							<span v-if="invoice.additionalLaborCost">{{
+									formatCurrency(invoice.additionalLaborCost)
+								}}</span>
+						</td>
+						<td class="text-end pr-2">{{
+								formatCurrency(Number(invoice.laborCost) + Number(invoice.additionalLaborCost))
+							}}
 						</td>
 					</tr>
 					</tbody>
@@ -161,7 +179,14 @@ onMounted(() => {
 							<tr>
 								<th class="font-weight-regular">សរុបឈ្នួល៖</th>
 								<th class="text-end font-weight-regular pr-2">{{
-										formatCurrency(responseData.totalLaborCost)
+										formatCurrency(responseData?.totalLaborCost)
+									}}
+								</th>
+							</tr>
+							<tr>
+								<th class="font-weight-regular">បំរែបំរួល៖</th>
+								<th class="text-end font-weight-regular pr-2 text-error">{{
+										formatCurrency(responseData?.totalAdditionalLaborCost)
 									}}
 								</th>
 							</tr>
@@ -185,6 +210,7 @@ onMounted(() => {
 					</div>
 				</div>
 			</div>
+		
 		</v-sheet>
 		<template #submit>
 			<v-menu
@@ -192,7 +218,7 @@ onMounted(() => {
 			>
 				<template v-slot:activator="{ props }">
 					<v-btn
-						v-if="responseData.status == 'pending'"
+						v-if="responseData && responseData.status == 'pending'"
 						variant="elevated"
 						color="primary"
 						append-icon="mdi-menu-up"
@@ -248,7 +274,6 @@ onMounted(() => {
 					Cancel
 				</v-btn>
 				<v-spacer></v-spacer>
-				
 				<v-btn
 					variant="flat"
 					:loading="loadingUpdate"
@@ -274,14 +299,16 @@ onMounted(() => {
 th {
 	padding: 5px 0 5px 0;
 	text-align: center;
+	font-size: 12px;
+	@media print {
+		font-size: 11px;
+	}
 }
 
 table, th, td {
 	border: 1px solid grey;
 	border-collapse: collapse;
-	@media print {
-		font-size: 13px;
-	}
+	
 }
 
 thead {
@@ -292,6 +319,9 @@ thead {
 
 td {
 	padding: 5px 0 5px 5px;
+	@media print {
+		font-size: 13px;
+	}
 }
 
 

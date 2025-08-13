@@ -15,7 +15,7 @@ const emit = defineEmits<{
 	(e: 'select', item: any): void;
 }>()
 const loading = ref(false);
-const detail = ref<any>()
+const detail = ref<any>();
 const fetchDetail = async () => {
 	loading.value = true;
 	const response = await useSale().invoiceDetail(prop.invoice.invoiceNumber);
@@ -32,6 +32,17 @@ const print = () => {
 const totalRowPrice = (item: any) => {
 	const weightPrice = Number((item.weight * item.netLevel / 100) * (item.materialAskRate / 1000))
 	return weightPrice + Number(item.laborCost + item.chromeCost + item.settingCost)
+};
+const additionalLaborCost = ref<number>(0);
+const onSelected = (invalid: boolean) => {
+	const addit = Number(additionalLaborCost.value)
+	const obj = {
+		...detail.value,
+		additionalLaborCost: addit
+	};
+	if (!invalid) {
+		emit('select', obj);
+	}
 }
 onMounted(() => {
 	fetchDetail();
@@ -275,6 +286,26 @@ onMounted(() => {
 							</tr>
 							</thead>
 						</table>
+						<div
+							class="d-print-none pt-3"
+							v-if="variant === 'select'"
+						>
+							<v-text-field
+								:disabled="isSelected"
+								autofocus
+								reverse
+								max-width="200"
+								type="number"
+								hide-spin-buttons
+								color="primary"
+								active
+								label="បំរែបំរួលឈ្នូល"
+								suffix="$"
+								v-model="additionalLaborCost"
+								@focus="$event.target.select()"
+								@keydown.enter="onSelected(loading || isSelected)"
+							/>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -289,13 +320,32 @@ onMounted(() => {
 				@click="print"
 			>Print
 			</v-btn>
+			<template v-if="variant === 'select' && isSelected">
+				<v-alert
+					variant="tonal"
+					max-width="170"
+					color="error"
+					density="compact"
+					class="text-caption"
+					close-icon="mdi-printer"
+				>
+					<div class="d-flex flex-row justify-space-between">
+						<span>មិនអាចចូលបញ្ជីបាន</span>
+						<v-spacer/>
+						<v-icon
+							end
+							icon="mdi-alert-circle-outline"
+						/>
+					</div>
+				</v-alert>
+			</template>
 			<v-btn
 				v-if="variant==='select'"
 				variant="flat"
 				text="select"
 				:disabled="loading || isSelected"
 				append-icon="mdi-loupe"
-				@click="emit('select', detail)"
+				@click="onSelected(loading || isSelected)"
 			/>
 		</template>
 	</UtilDialogCard>

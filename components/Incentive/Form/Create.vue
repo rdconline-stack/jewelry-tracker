@@ -11,6 +11,7 @@ const emit = defineEmits<{
 	(e: 'close', response?: any): void;
 }>();
 const filter = ref({
+	isIncentive: false,
 	isPaid: true,
 	invoiceNumber: null,
 	customerGroup: prop.group ? prop.group.code : null,
@@ -21,7 +22,7 @@ const headers: readonly any[] = [
 		title: $t('index'),
 		key: 'index',
 		sortable: false,
-		width: 20
+		width: 20,
 	},
 	{
 		title: $t('date'),
@@ -35,8 +36,8 @@ const headers: readonly any[] = [
 		title: $t('customer'),
 		key: 'customerId',
 		sortable: false,
-		align: 'center',
-		width: 150
+		align: 'start',
+		width: 120
 	},
 	{
 		title: $t('invoice'),
@@ -46,23 +47,49 @@ const headers: readonly any[] = [
 		width: 100
 	},
 	{
-		title: $t('laborCost'),
+		title: 'ឈ្នួល',
 		key: 'labourCost',
 		sortable: false,
 		align: 'end',
 		value: (item: any) => formatCurrency(item.amount.laborCost),
+		width: 75
+	},
+	{
+		title: 'បំរែបំរួល',
+		key: 'additionalLaborCost',
+		sortable: false,
+		align: 'end',
+		value: (item: any) => item.additionalLaborCost ? formatCurrency(item.additionalLaborCost) : undefined,
+		width: 65
+	},
+	{
+		title: 'សរុប',
+		key: 'total',
+		sortable: false,
+		align: 'end',
+		value: (item: any) => formatCurrency(Number(item.amount.laborCost) + Number(item.additionalLaborCost)),
+		width: 75
 	},
 	{
 		title: '',
 		key: 'action',
 		align: 'end',
 		sortable: false,
+		width: 30
 	}
 ];
-const totalLaborCost = computed(() => {
-	return (selectedArray.value ?? []).reduce((acc, cur) =>
+const total = computed(() => {
+	const totalLaborCost = (selectedArray.value ?? []).reduce((acc, cur) =>
 		acc + cur.amount.laborCost, 0
 	)
+	const totalAdditionalLaborCost = (selectedArray.value ?? []).reduce((acc, cur) =>
+		acc + cur.additionalLaborCost, 0
+	)
+	return {
+		laborCost: totalLaborCost,
+		additionalLaborCost: totalAdditionalLaborCost,
+		sum: Number(totalLaborCost + totalAdditionalLaborCost)
+	}
 });
 
 const dialog = ref(false);
@@ -106,7 +133,7 @@ const onFormSubmit = () => {
 					<div>បង្កើតបញ្ជីភាគរយលក់សម្រាប់៖</div>
 					<v-chip
 						class="font-weight-bold"
-						variant="outlined"
+						variant="elevated"
 						:color="group.color"
 					>{{ group.code }}
 					</v-chip>
@@ -128,15 +155,14 @@ const onFormSubmit = () => {
 				</InvoiceSaleTable>
 			</div>
 			<v-sheet
-				min-width="600"
-				max-width="600"
+				min-width="680"
+				max-width="680"
 				class="ma-1 rounded pa-0 text-body-2"
 				elevation="2"
 			>
 				<v-data-table-virtual
 					hover
 					fixed-header
-					density="comfortable"
 					:headers
 					:height="$vuetify.display.height- 156"
 					v-model:items="selectedArray"
@@ -158,6 +184,12 @@ const onFormSubmit = () => {
 					<template #item.labourCost="{value}">
 						<span class="font-weight-bold">{{ value }}</span>
 					</template>
+					<template #item.additionalLaborCost="{value}">
+						<span class="text-error">{{ value }}</span>
+					</template>
+					<template #item.total="{value}">
+						<b class="text-primary">{{ value }}</b>
+					</template>
 					<template #item.action="{index}">
 						<v-btn
 							color="error"
@@ -169,22 +201,29 @@ const onFormSubmit = () => {
 						/>
 					</template>
 					<template #bottom>
-						<div class="border-b border-t d-flex flex-row align-center pa-1">
+						<div class="border-b border-t d-flex flex-row align-center pa-1 ga-1">
 							<div>បញ្ជីសរុប៖</div>
 							<v-chip class="font-weight-bold">{{ selectedArray.length }}</v-chip>
 							<v-spacer/>
 							<div>{{ $t('laborCost') + $t('total') }}:</div>
+							<div class="font-weight-bold">{{ formatCurrency(total.laborCost) }}</div>
+							<div
+								class="text-error"
+								v-if="total.additionalLaborCost"
+							>{{ formatCurrency(total.additionalLaborCost) }}
+							</div>
+							=
 							<v-sheet
-								min-width="70"
+								min-width="50"
 								class="text-end font-weight-bold text-body-1 mr-1"
-							>{{ formatCurrency(totalLaborCost) }}
+							>{{ formatCurrency(total.sum) }}
 							</v-sheet>
 							<div>x 10% =
 							</div>
 							<v-sheet
 								min-width="70"
 								class="text-end"
-							>{{ formatCurrency(totalLaborCost * 0.1, 'standard', 2) }}
+							>{{ formatCurrency(total.sum * 0.1, 'standard', 2) }}
 							</v-sheet>
 						</div>
 						<div class="pa-1">
