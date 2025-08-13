@@ -257,6 +257,7 @@ const entryListCastDate = (castDate: string) => {
 		></v-checkbox>
 	
 	</div>
+	<div></div>
 	<v-sheet
 		:height="$vuetify.display.height - 145"
 		class="d-flex flex-column justify-center ga-2 align-center"

@@ -15,7 +15,9 @@ export const useCustomer = () => {
         return customers;
     };
     const groupList = async (forceFetch: boolean = false, isActive?: boolean) => {
-        const groups = useState<any[]>('customerGroups');
+        const groups = useState<any[]>('customerGroups', () => {
+            return []
+        });
         if (!groups.value || forceFetch) {
             const data = await useAuthFetch<any[]>('/api/customer_group', {key: 'customerGroups'});
             // @ts-ignore
@@ -30,7 +32,7 @@ export const useCustomer = () => {
         groups.value.forEach(l => {
             customerGroupMap.value[l.code] = l;
         })
-        return groups;
+        return groups.value;
     };
 
     const findById = (id: number) => {

@@ -12,7 +12,7 @@ withDefaults(defineProps<{
 	color?: 'primary' | 'error' | 'success' | 'warning';
 	height?: number
 }>(), {
-	size: 200,
+	size: 100,
 	width: 250,
 	height: 250,
 	title: '',
@@ -24,7 +24,7 @@ withDefaults(defineProps<{
 
 <template>
 	<v-empty-state
-		class="primary bg-transparent cursor-help ma-0 pa-0 pb-3 indigo"
+		class="primary bg-transparent cursor-help ma-0 pa-0 pb-3 indigo border-0"
 		:height
 		:color
 		:size="size"
@@ -32,22 +32,29 @@ withDefaults(defineProps<{
 	>
 		<template #media>
 			<v-img
-				height="100"
-				:src="image || '/no-data-search.jpg'"
+				v-if="image"
+				:min-width="size"
+				:min-height="size"
+				:src="image"
+			/>
+			<v-icon
+				v-if="!image"
+				icon="mdi-magnify-remove-outline"
+				:size
+				:color
 			/>
 		</template>
 		<template v-slot:title>
 			<div
+				class="text-subtitle-1 font-weight-bold"
 				:class="`opacity-${opacity} text-${color}`"
-				class="text-h6 text-high-emphasis"
 			>{{ title }}
 			</div>
 		</template>
 		
 		<template v-slot:text>
 			<div
-				class="text-body-1 "
-				:class="`opacity-${opacity} text-${color}`"
+				class="text-caption text-medium-emphasis text-blue-grey"
 			>{{ text }}
 			</div>
 		</template>
