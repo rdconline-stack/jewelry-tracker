@@ -45,10 +45,7 @@ const jwCategories = useState<any[]>('jewelryCategories', () => {
 
 const statues = ref<Array<string>>([])
 const designers = ref<Array<string>>([])
-const grades = ref<Array<{
-	title: string,
-	qty: number,
-}>>([]);
+const grades = ref<Array<any>>([]);
 const itemsComputed = computed(() => {
 	let items = responseRecords.value.map((item: any) => {
 		const parentCategory = jwCategories.value.find((cat: any) => cat.id == item.categoryId);
@@ -57,7 +54,7 @@ const itemsComputed = computed(() => {
 			...item,
 		}
 	})
-	statues.value = [... new Set(items.map((item: any) => item.stageStatus))];
+	statues.value = [...new Set(items.map((item: any) => item.stageStatus))];
 	designers.value = [...new Set(items.map((item: any) => item.modelingStaff))].filter(item => item != null)
 	const gradeMap = items.reduce((acc, item) => {
 		if (item.grade != null) {
@@ -70,6 +67,7 @@ const itemsComputed = computed(() => {
 		title: grade,
 		qty
 	}));
+	grades.value = grades.value.sort((a, b) => a.title.localeCompare(b.title));
 	
 	
 	// Sort by updatedAt

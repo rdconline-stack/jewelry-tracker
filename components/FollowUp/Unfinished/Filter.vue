@@ -150,6 +150,22 @@ const updateData = () => {
 			@update:model-value="updateData"
 		></v-checkbox>
 		<div>
+			<v-select
+				min-width="120"
+				:label="$t('grade')"
+				:items="grades"
+				hide-details
+			>
+				<template #item="{props, item}">
+					<v-list-item v-bind="props">
+						<template #append>
+							<v-chip>{{ item.raw.qty }}</v-chip>
+						</template>
+					</v-list-item>
+				</template>
+			</v-select>
+		</div>
+		<div>
 			<v-btn
 				v-if="!designerLabel"
 				icon="$designer"
@@ -356,7 +372,7 @@ const updateData = () => {
 		<!--			/>-->
 		<!--		</v-btn-toggle>-->
 	</div>
-	<div>{{grades}}</div>
+	<div>{{ grades }}</div>
 	<v-dialog
 		v-model="dialog"
 		width="auto"
