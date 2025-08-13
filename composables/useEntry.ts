@@ -104,9 +104,9 @@ export const useEntry = () => {
         });
     };
     const listByCastDate = async (castDate: string): Promise<any> => {
-        return await useAuthFetch<any>('/api/entry/list/by_cast_id', {
+        return await useAuthFetch<any>('/api/entry/list/by_cast_date', {
             params: {
-                cast_id: castDate,
+                cast_date: castDate,
             }
         });
     };

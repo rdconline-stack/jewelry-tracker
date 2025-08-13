@@ -16,10 +16,14 @@ const arrayData = defineModel<SampleDataPie[]>('data', {
 	default: []
 })
 
-withDefaults(defineProps<{
+const prop = withDefaults(defineProps<{
+	height?: number,
 	variant?: Variant,
 	label?: string,
+	isHorizontal?: boolean,
 }>(), {
+	height: 250,
+	isHorizontal: false,
 	label: $t('label'),
 	variant: 'text',
 });
@@ -48,12 +52,13 @@ const config = computed<any>(() => {
 		]
 	};
 	const options = {
+		indexAxis: prop.isHorizontal ? 'y' : 'x',
 		legend: {
 			display: false,
 		},
 		layout: {
 			padding: {
-				top: 32,
+				top: 20,
 				right: 10,
 				bottom: 0,
 				left: 0
@@ -76,8 +81,17 @@ const config = computed<any>(() => {
 			}
 		},
 		scales: {
+			x: {
+				display: true,
+				suggestedMin: 100,
+				suggestedMax: suggestMax.value
+			},
 			y: {
-				display: false,
+				display: prop.isHorizontal,
+				ticks: {
+					maxRotation: 60,
+					minRotation: 60,
+				}
 			}
 		},
 		plugins: {
@@ -125,13 +139,18 @@ const config = computed<any>(() => {
 	
 	return {data, options};
 });
+
+const suggestMax = computed(() => {
+	const numbers = arrayData.value.map((item: any) => item.value)
+	return Math.max(...numbers) + 50;
+})
 </script>
 
 <template>
 	<ReportDashboardElement
 		:border="false"
 		:variant
-		:height="250"
+		:height
 	>
 		<template #default>
 			<Bar

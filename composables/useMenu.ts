@@ -72,7 +72,7 @@ export const useMenu = () => {
             icon: 'mdi-percent-circle',
             link: '/incentive',
             viewKey: 'incentive',
-            devOnly: true
+            devOnly: false
 
         },
         {
