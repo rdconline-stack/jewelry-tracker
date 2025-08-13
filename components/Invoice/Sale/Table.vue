@@ -195,6 +195,8 @@ const headersComputed = computed<any>(() => {
 	}
 })
 
+const viewDateRange = ref('')
+
 const dialog = ref(false);
 const component = shallowRef();
 const bindDataEvent = shallowRef({
@@ -209,8 +211,8 @@ const serverPagination = ref<Pagination>();
 const summaryServer = ref()
 const loading = ref(false);
 
-const validateAction = (obj: any, additionCondition?: false) => {
-	const idExist = selected.value.some((item: any) => item.id === obj.id);
+const validateAction = (obj: { id: string | number }, additionCondition = false): boolean => {
+	const idExist = selected.value.some(item => item.id === obj.id);
 	return idExist || additionCondition;
 }
 
@@ -235,6 +237,11 @@ const onFilter = () => {
 	currentPage.value = 1
 	if (!loading.value) onFetchData()
 };
+const eventDateRange = (event: any) => {
+	filter.value.startDate = event.start
+	filter.value.endDate = event.end;
+	onFilter()
+}
 const rowClass = (row: any) => {
 	return row.item.isDeleted ? {
 		class: 'bg-red-lighten-5'
@@ -246,7 +253,7 @@ const rowSelected = (a: any, b: any) => {
 		prop: {
 			invoice: b.item,
 			variant: 'select',
-			isSelected: validateAction(b.item, b.item.isDeleted)
+			isSelected: validateAction(b.item, !!(b.item.isDeleted || b.item.remainPayment != 0 || b.item.icNumber)),
 		},
 		event: {
 			close: () => {
@@ -291,8 +298,11 @@ onMounted(() => {
 		</template>
 		<template #no-data>
 			<UtilEmpty
-				color="warning"
-				text="Not Found!"
+				image="/png/empty-data.png"
+				:height="500"
+				:title="$t('noData') + '!'"
+				color="primary"
+				text="សូមត្រួតពិនិត្យម្តងទៀត!"
 			/>
 		</template>
 		<template #header.invoiceNumber="{column}">
@@ -427,6 +437,13 @@ onMounted(() => {
 						density="compact"
 						hide-details
 						v-model="filter.isPaid"
+					/>
+				</div>
+				<div>
+					<UtilDateRange
+						title="កាលបរិច្ឆេទបង្កើត"
+						v-model:view="viewDateRange"
+						@select="eventDateRange"
 					/>
 				</div>
 				<div>

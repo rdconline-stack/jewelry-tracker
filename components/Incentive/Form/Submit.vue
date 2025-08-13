@@ -14,7 +14,7 @@ const submitData = ref({
 		return {
 			invoiceNumber: item.invoiceNumber,
 			laborCost: item.amount.laborCost,
-			additionalLaborCost: 0,
+			additionalLaborCost: item.additionalLaborCost,
 		}
 	}),
 	totalAmount: (prop.arrayObj ?? []).reduce((acc, cur) => acc + cur.amount.totalPayment, 0),
@@ -28,7 +28,7 @@ const loading = ref(false);
 
 const totalIncentiveAmount = computed(() => Number(submitData.value.totalLaborCost + submitData.value.totalAdditionalLaborCost) * Number(submitData.value.percentIncentive) / 100);
 const submit = async () => {
-	submitData.value.totalIncentiveAmount = Number(submitData.value.totalLaborCost) * Number(submitData.value.percentIncentive) / 100;
+	submitData.value.totalIncentiveAmount = totalIncentiveAmount.value;
 	const validate = ref(true);
 	const response = ref(null)
 	Object.entries(submitData.value).forEach((value) => {
@@ -79,7 +79,8 @@ const submit = async () => {
 							reverse
 							:model-value="formatCurrency(submitData.totalAdditionalLaborCost)"
 							width="150"
-							label="ដកឈ្នួល"
+							readonly
+							label="បំរែបំរួលឈ្នូល"
 							hide-spin-buttons
 							prefix="$"
 						/>

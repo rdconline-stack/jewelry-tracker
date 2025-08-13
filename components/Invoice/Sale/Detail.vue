@@ -34,10 +34,15 @@ const totalRowPrice = (item: any) => {
 	return weightPrice + Number(item.laborCost + item.chromeCost + item.settingCost)
 };
 const additionalLaborCost = ref<number>(0);
-const onSelected = () => {
-	const minusAdditionalLaborCost = -additionalLaborCost.value;
-	const obj = {...detail.value, additionalLaborCost: minusAdditionalLaborCost};
-	emit('select', obj);
+const onSelected = (invalid: boolean) => {
+	const addit = Number(additionalLaborCost.value)
+	const obj = {
+		...detail.value,
+		additionalLaborCost: addit
+	};
+	if (!invalid) {
+		emit('select', obj);
+	}
 }
 onMounted(() => {
 	fetchDetail();
@@ -286,20 +291,19 @@ onMounted(() => {
 							v-if="variant === 'select'"
 						>
 							<v-text-field
+								:disabled="isSelected"
 								autofocus
+								reverse
 								max-width="200"
 								type="number"
 								hide-spin-buttons
 								color="primary"
 								active
-								label="ដកឈ្នួល"
+								label="បំរែបំរួលឈ្នូល"
 								suffix="$"
-								:rules="[
-									v => v >= 0 || $t('cannotSmallerThan') + '0',
-									v => !!v || $t('needToFill')
-								]"
 								v-model="additionalLaborCost"
-								@keydown.enter="onSelected"
+								@focus="$event.target.select()"
+								@keydown.enter="onSelected(loading || isSelected)"
 							/>
 						</div>
 					</div>
@@ -316,13 +320,32 @@ onMounted(() => {
 				@click="print"
 			>Print
 			</v-btn>
+			<template v-if="variant === 'select' && isSelected">
+				<v-alert
+					variant="tonal"
+					max-width="170"
+					color="error"
+					density="compact"
+					class="text-caption"
+					close-icon="mdi-printer"
+				>
+					<div class="d-flex flex-row justify-space-between">
+						<span>មិនអាចចូលបញ្ជីបាន</span>
+						<v-spacer/>
+						<v-icon
+							end
+							icon="mdi-alert-circle-outline"
+						/>
+					</div>
+				</v-alert>
+			</template>
 			<v-btn
 				v-if="variant==='select'"
 				variant="flat"
 				text="select"
 				:disabled="loading || isSelected"
 				append-icon="mdi-loupe"
-				@click="onSelected"
+				@click="onSelected(loading || isSelected)"
 			/>
 		</template>
 	</UtilDialogCard>

@@ -22,7 +22,7 @@ const headers: readonly any[] = [
 		title: $t('index'),
 		key: 'index',
 		sortable: false,
-		width: 20
+		width: 20,
 	},
 	{
 		title: $t('date'),
@@ -47,25 +47,28 @@ const headers: readonly any[] = [
 		width: 100
 	},
 	{
-		title: $t('laborCost'),
+		title: 'ឈ្នួល',
 		key: 'labourCost',
 		sortable: false,
 		align: 'end',
 		value: (item: any) => formatCurrency(item.amount.laborCost),
+		width: 75
 	},
 	{
-		title: 'ដកឈ្នួល',
+		title: 'បំរែបំរួល',
 		key: 'additionalLaborCost',
 		sortable: false,
 		align: 'end',
-		value: (item: any) => item.additionalLaborCost < 0 ? formatCurrency(item.additionalLaborCost) : 0,
+		value: (item: any) => item.additionalLaborCost ? formatCurrency(item.additionalLaborCost) : undefined,
+		width: 65
 	},
 	{
 		title: 'សរុប',
 		key: 'total',
 		sortable: false,
 		align: 'end',
-		value: (item: any) => formatCurrency(item.amount.laborCost + item.additionalLaborCost),
+		value: (item: any) => formatCurrency(Number(item.amount.laborCost) + Number(item.additionalLaborCost)),
+		width: 75
 	},
 	{
 		title: '',
@@ -130,7 +133,7 @@ const onFormSubmit = () => {
 					<div>បង្កើតបញ្ជីភាគរយលក់សម្រាប់៖</div>
 					<v-chip
 						class="font-weight-bold"
-						variant="outlined"
+						variant="elevated"
 						:color="group.color"
 					>{{ group.code }}
 					</v-chip>
@@ -152,15 +155,14 @@ const onFormSubmit = () => {
 				</InvoiceSaleTable>
 			</div>
 			<v-sheet
-				min-width="670"
-				max-width="670"
+				min-width="680"
+				max-width="680"
 				class="ma-1 rounded pa-0 text-body-2"
 				elevation="2"
 			>
 				<v-data-table-virtual
 					hover
 					fixed-header
-					density="comfortable"
 					:headers
 					:height="$vuetify.display.height- 156"
 					v-model:items="selectedArray"
@@ -182,6 +184,12 @@ const onFormSubmit = () => {
 					<template #item.labourCost="{value}">
 						<span class="font-weight-bold">{{ value }}</span>
 					</template>
+					<template #item.additionalLaborCost="{value}">
+						<span class="text-error">{{ value }}</span>
+					</template>
+					<template #item.total="{value}">
+						<b class="text-primary">{{ value }}</b>
+					</template>
 					<template #item.action="{index}">
 						<v-btn
 							color="error"
@@ -198,8 +206,13 @@ const onFormSubmit = () => {
 							<v-chip class="font-weight-bold">{{ selectedArray.length }}</v-chip>
 							<v-spacer/>
 							<div>{{ $t('laborCost') + $t('total') }}:</div>
-							<div>{{ formatCurrency(total.laborCost) }}</div>
-							<div>{{ formatCurrency(total.additionalLaborCost) }} =</div>
+							<div class="font-weight-bold">{{ formatCurrency(total.laborCost) }}</div>
+							<div
+								class="text-error"
+								v-if="total.additionalLaborCost"
+							>{{ formatCurrency(total.additionalLaborCost) }}
+							</div>
+							=
 							<v-sheet
 								min-width="50"
 								class="text-end font-weight-bold text-body-1 mr-1"

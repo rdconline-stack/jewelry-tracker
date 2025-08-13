@@ -113,7 +113,11 @@ onMounted(() => {
 				:id="'incentive'+item.id"
 				class="override-print-font-size"
 			>
-				<div class="d-flex flex-row justify-center align-center override-print-font-size">
+				<div class="d-flex flex-row justify-space-between override-print-font-size">
+					<div class="font-weight-bold">{{ responseData?.icNumber }}</div>
+					<div>{{ useDateFormat(responseData?.createdAt, 'DD/MM/YYYY hh:mm A') }}</div>
+				</div>
+				<div class="d-flex flex-row justify-center align-center override-print-font-size ">
 					<span>បញ្ជីភាគរយកម្ទេច៖</span><b> {{ responseData?.customerGroup }}</b>
 				</div>
 				<table
@@ -126,7 +130,9 @@ onMounted(() => {
 						<th>កាលបរិច្ឆេទចេញ</th>
 						<th>អតិថិជន</th>
 						<th width="100">លេខវិក្កយប័ត្រ</th>
-						<th width="110">តម្លៃឈ្នួល</th>
+						<th width="40">ឈ្នួល</th>
+						<th width="30">បំរែបំរួល</th>
+						<th width="40">សរុប</th>
 					</tr>
 					</thead>
 					<tbody>
@@ -150,6 +156,15 @@ onMounted(() => {
 						</td>
 						<td class="text-end pr-2">{{ formatCurrency(invoice.laborCost) }}
 						</td>
+						<td class="text-end pr-2 text-error">
+							<span v-if="invoice.additionalLaborCost">{{
+									formatCurrency(invoice.additionalLaborCost)
+								}}</span>
+						</td>
+						<td class="text-end pr-2">{{
+								formatCurrency(Number(invoice.laborCost) + Number(invoice.additionalLaborCost))
+							}}
+						</td>
 					</tr>
 					</tbody>
 				</table>
@@ -165,6 +180,13 @@ onMounted(() => {
 								<th class="font-weight-regular">សរុបឈ្នួល៖</th>
 								<th class="text-end font-weight-regular pr-2">{{
 										formatCurrency(responseData?.totalLaborCost)
+									}}
+								</th>
+							</tr>
+							<tr>
+								<th class="font-weight-regular">បំរែបំរួល៖</th>
+								<th class="text-end font-weight-regular pr-2 text-error">{{
+										formatCurrency(responseData?.totalAdditionalLaborCost)
 									}}
 								</th>
 							</tr>
@@ -277,14 +299,16 @@ onMounted(() => {
 th {
 	padding: 5px 0 5px 0;
 	text-align: center;
+	font-size: 12px;
+	@media print {
+		font-size: 11px;
+	}
 }
 
 table, th, td {
 	border: 1px solid grey;
 	border-collapse: collapse;
-	@media print {
-		font-size: 13px;
-	}
+	
 }
 
 thead {
@@ -295,6 +319,9 @@ thead {
 
 td {
 	padding: 5px 0 5px 5px;
+	@media print {
+		font-size: 13px;
+	}
 }
 
 
