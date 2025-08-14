@@ -115,7 +115,7 @@ const headersComputed = computed<any>(() => {
 					key: 'laborCost',
 					sortable: false,
 					align: 'start',
-					width: 70,
+					width: 65,
 					value: (item: any) => formatCurrency(item.laborCost),
 				},
 				{
@@ -123,7 +123,7 @@ const headersComputed = computed<any>(() => {
 					key: 'settingCost',
 					sortable: false,
 					align: 'center',
-					width: 70,
+					width: 65,
 					value: (item: any) => formatCurrency(item.settingCost),
 				},
 				{
@@ -131,7 +131,7 @@ const headersComputed = computed<any>(() => {
 					key: 'chromeCost',
 					sortable: false,
 					align: 'end',
-					width: 70,
+					width: 65,
 					value: (item: any) => formatCurrency(item.chromeCost),
 				}
 			]
@@ -368,10 +368,10 @@ onMounted(() => {
 				#default="{group, customerName, phone, color}"
 			>
 				<div class="text-high-emphasis ga-1 d-flex flex-column  py-1 align-start text-body-2">
-					<div class="d-flex flex-row"><b
+					<div class="d-flex flex-row justify-start"><b
 						:class="`text-${color}`"
 						v-if="mode!=='incentive'"
-					>{{ group }}-</b><span>{{
+					>{{ group }}-</b><span class="text-start">{{
 							customerName
 						}}</span></div>
 					<div class="text-medium-emphasis text-caption">{{ phone }}</div>

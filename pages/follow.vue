@@ -38,7 +38,8 @@ const {
 	status,
 	refresh
 } = await useLazyAsyncData('unfinishedJwTable', () => useJewelry().unfinished({
-	onlyMe: onlyMe.value, orderBy: 'updated_at',
+	onlyMe: onlyMe.value,
+	orderBy: 'updated_at',
 	orderDir: 'desc',
 }));
 const jwCategories = useState<any[]>('jewelryCategories', () => {

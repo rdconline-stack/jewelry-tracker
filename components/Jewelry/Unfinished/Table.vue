@@ -2,12 +2,12 @@
 	setup
 	lang="ts"
 >
-import {JewelryProgressAssembly, PrintOrder, UtilImgGridAndFull} from "#components";
+import {JewelryProgressAssembly, PrintOrder, PrintUnfinishedJewelry, UtilImgGridAndFull} from "#components";
 import {UseClipboard} from "@vueuse/components";
 
 const prop = withDefaults(defineProps<{
 	items: any[],
-	minusHeight?: number,
+	minusHeight?: number | string,
 	summary?: any,
 }>(), {
 	minusHeight: 184
@@ -95,7 +95,8 @@ const headers: readonly any[] = [
 		sortable: true,
 		width: 190,
 		align: 'end'
-	}, {
+	},
+	{
 		title: $t('detail'),
 		key: 'detail',
 		sortable: false,
@@ -116,17 +117,15 @@ const switchToCategory = ref(false);
 const sortDirection = ref('desc');
 
 const filteredItems = computed(() => {
-	let filtered: any[] = [];
-	filtered = prop.items;
-	if (sortDirection.value == 'asc') {
-		return filtered.sort((a, b) => new Date(a[viewDateType.value + 'At']).getTime() - new Date(b[viewDateType.value + 'At']).getTime());
-	}
-	if (sortDirection.value == 'desc') {
-		return filtered.sort((a, b) => new Date(b[viewDateType.value + 'At']).getTime() - new Date(a[viewDateType.value + 'At']).getDay());
-	}
-	return filtered
-})
-
+	let filtered: any[] = prop.items;
+	
+	return filtered.sort((a, b) => {
+		const dateA = new Date(a[viewDateType.value + 'At']).getDay();
+		const dateB = new Date(b[viewDateType.value + 'At']).getDay();
+		
+		return sortDirection.value === 'asc' ? dateA - dateB : dateB - dateA;
+	});
+});
 const timeline = (item: any) => {
 	componentDialog.value = JewelryProgressAssembly;
 	eventAndPropDialog.value = {
@@ -191,7 +190,6 @@ const photoUrls = (item: any) => {
 		})
 	}
 	componentDialog.value = UtilImgGridAndFull;
-	
 	eventAndPropDialog.value = {
 		prop: {
 			images: imgs
@@ -201,6 +199,16 @@ const photoUrls = (item: any) => {
 	if (imgs.length > 0) {
 		dialog.value = true;
 	}
+}
+const onPrint = () => {
+	componentDialog.value = PrintUnfinishedJewelry;
+	eventAndPropDialog.value = {
+		prop: {
+			items: prop.items
+		},
+		event: {}
+	}
+	dialog.value = true
 }
 </script>
 
@@ -275,6 +283,13 @@ const photoUrls = (item: any) => {
 				</template>
 			</div>
 			<v-spacer/>
+			<v-btn
+				@click="onPrint"
+				variant="tonal"
+				rounded
+				text="print"
+				append-icon="mdi-printer"
+			/>
 		</template>
 		<template #header.categoryId="{column}">
 			{{ column.title }} / <b class="text-indigo">{{ $t('model') }}</b>
@@ -341,7 +356,7 @@ const photoUrls = (item: any) => {
 			<LogicJewelryCategory
 				v-if="value"
 				:id="value"
-				#default="{title, description, parent, code}"
+				#default="{ description, parent, code}"
 			>
 				<v-chip
 					size="small"
@@ -396,7 +411,13 @@ const photoUrls = (item: any) => {
 			<div
 				class="d-flex flex-column align-start"
 			>
-				<span class=" text-start text-primary font-weight-bold">{{ item.jewelryCode }}</span>
+				<v-badge
+					color="accent"
+					:content="item.grade"
+					floating
+				><span class=" text-start text-primary font-weight-bold">{{
+						item.jewelryCode
+					}}</span></v-badge>
 				<div class="d-flex flex-row align-center">
 					<UtilMaterialView
 						:code="item.materialCode"
@@ -436,7 +457,7 @@ const photoUrls = (item: any) => {
 				<div class="">
 					<span>{{ $t('weight') }}</span>:
 					<v-chip
-						variant="flat"
+						variant="tonal"
 						size="small"
 						class="font-weight-bold"
 						:color="item.updatedWeight ? 'primary' : 'error'"
@@ -514,7 +535,6 @@ const photoUrls = (item: any) => {
 				@click="timeline(item)"
 			>
 				<JewelryStageStatus
-					size="small"
 					:value
 				/>
 			</div>
