@@ -168,6 +168,7 @@ const clearFilter = () => {
 		orderBy: 'updated_at',
 		orderDir: 'desc',
 		stage: null,
+		dateFilter: 'order_date'
 	}
 	Object.keys(defaultFilter).forEach((key: string) => {
 		filter.value[key] = defaultFilter[key];
