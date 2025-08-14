@@ -15,6 +15,9 @@ const emit = defineEmits<{
 const map = useState<any>('CurrentStatusStage', () => {
 	return {}
 });
+const profile = useState<any>('authProfile', () => {
+	return {}
+});
 const onPrint = () => {
 	printElement('unfinishedPrint');
 }
@@ -36,9 +39,30 @@ const filteredItems = computed(() => {
 			class="pa-2 ma-2 border-dashed overflow-y-auto"
 			height="800"
 			rounded
-			border
 		>
-			<div id="unfinishedPrint">
+			<div
+				id="unfinishedPrint"
+				class="override-print-font-size"
+			>
+				<!--<editor-fold desc="Fixed Position">-->
+				<div
+					class="d-none d-print-block text-medium-emphasis"
+					style="position: fixed; bottom: 0; left: 0;  font-size: 11px"
+				>
+					<v-icon
+						size="small"
+						icon="mdi-printer"
+					/>
+					:{{ useDateFormat(new Date(), 'DD/MM/YY hh:mm A') }}
+				</div>
+				<div
+					class="text-center d-none d-print-block text-medium-emphasis"
+					style="position: fixed; bottom: 0; right: 0; font-size: 11px"
+					v-if="profile"
+				>
+					{{ profile?.fullName }}
+				</div>
+				<!--</editor-fold>-->
 				<div class="text-body-2">
 					<!--<editor-fold desc="Header">-->
 					<!--</editor-fold>-->
@@ -71,8 +95,7 @@ const filteredItems = computed(() => {
 							</thead>
 							<tbody>
 							<template v-for="(item, index) in filteredItems">
-								
-								<tr>
+								<tr id="break_page">
 									<td
 										width="20"
 										class="text-center pa-1"
@@ -108,10 +131,10 @@ const filteredItems = computed(() => {
 												<div>
 													<div>លេខបញ្ជី៖{{ item.orderNumber }}</div>
 													<span v-if="item.grade || item.size"> ,កម្រិត៖ </span>
-													<b v-if="item.grade">{{ item.grade }}</b>
-													<b v-if="item.size">-{{
+													<span v-if="item.grade">{{ item.grade }}</span>
+													<span v-if="item.size">-{{
 															item.size
-														}}</b>
+														}}</span>
 												</div>
 											</div>
 										</div>
@@ -122,7 +145,7 @@ const filteredItems = computed(() => {
 											:id="item?.customerId"
 											#="{ group, customerName }"
 										>
-											<b>{{ group }}-{{ customerName }}</b>
+											<span>{{ group }}-{{ customerName }}</span>
 										</LogicCustomer>
 										<div
 											v-if="item.deadline"
@@ -146,7 +169,7 @@ const filteredItems = computed(() => {
 										<strong>{{ item.materialCode }}-{{ item.netLevel }}% </strong>
 									</td>
 									<td align="center">
-										<div class="font-weight-bold">{{ $t(item.stage) }}</div>
+										<div>{{ $t(item.stage) }}</div>
 										<div :class="`text-${map[item.stageStatus]?.color}`">{{
 												$t(map[item.stageStatus]?.title)
 											}}
@@ -173,6 +196,7 @@ const filteredItems = computed(() => {
 				</div>
 			</div>
 		</v-sheet>
+		<v-divider/>
 		<v-card-actions>
 			<v-btn
 				icon="mdi-printer"
@@ -183,32 +207,30 @@ const filteredItems = computed(() => {
 </template>
 
 <style scoped>
-table,
-th,
-td {
-	border: 1px solid grey;
-	border-collapse: collapse;
-	
+.override-print-font-size {
+	font-size: 13px;
 	@media print {
-		font-size: 8px;
+		font-size: 9px;
 		
 	}
 }
 
-th,
-td {
-	padding-left: 3px;
-	padding-top: 3px;
-	padding-bottom: 3px;
-	
-	
-}
-
-tr {
+table, th, td {
+	border: 1px solid grey;
+	border-collapse: collapse;
+	font-size: 13px;
 	@media print {
-		page-break-inside: avoid;
+		font-size: 9px;
 	}
 }
+
+th,
+td {
+	padding-left: 1px;
+	padding-top: 1px;
+	padding-bottom: 1px;
+}
+
 
 #break_page {
 	@media print {

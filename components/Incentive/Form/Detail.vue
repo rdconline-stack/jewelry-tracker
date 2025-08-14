@@ -291,7 +291,7 @@ onMounted(() => {
 .override-print-font-size {
 	font-size: 14px;
 	@media print {
-		font-size: 13px;
+		font-size: 11px;
 		
 	}
 }
@@ -320,7 +320,7 @@ thead {
 td {
 	padding: 5px 0 5px 5px;
 	@media print {
-		font-size: 13px;
+		font-size: 11px;
 	}
 }
 

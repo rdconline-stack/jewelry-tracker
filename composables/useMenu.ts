@@ -77,15 +77,22 @@ export const useMenu = () => {
         },
         {
             title: $t('followUp'),
-            icon: 'mdi-follow-up',
+            icon: 'mdi-resistor-nodes',
             viewKey: 'follow-up',
             devOnly: false,
             children: [
                 {
                     title: $t('design'),
-                    icon: 'mdi-poll',
+                    icon: 'mdi-progress-pencil',
                     link: '/follow-up/design',
                     viewKey: 'follow-up:design',
+                    devOnly: false,
+                },
+                {
+                    title: $t('jw') + $t('unfinished'),
+                    icon: 'mdi-progress-tag',
+                    link: '/follow-up/unfinished',
+                    viewKey: 'follow-up:unfinished',
                     devOnly: false,
                 },
             ]
