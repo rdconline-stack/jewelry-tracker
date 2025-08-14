@@ -117,7 +117,7 @@ onBeforeMount(() => {
 					style="position: fixed; bottom: 0; right: 0; font-size: 11px"
 					v-if="profile"
 				>
-					{{ profile.fullName }}
+					{{ profile?.fullName }}
 				</div>
 				<!--</editor-fold>-->
 				<div class="text-caption">

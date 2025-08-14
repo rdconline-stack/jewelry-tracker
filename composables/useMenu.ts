@@ -77,7 +77,7 @@ export const useMenu = () => {
         },
         {
             title: $t('followUp'),
-            icon: 'mdi-follow-up',
+            icon: 'mdi-resistor-nodes',
             viewKey: 'follow-up',
             devOnly: false,
             children: [
@@ -93,7 +93,7 @@ export const useMenu = () => {
                     icon: 'mdi-progress-tag',
                     link: '/follow-up/unfinished',
                     viewKey: 'follow-up:unfinished',
-                    devOnly: true,
+                    devOnly: false,
                 },
             ]
         },

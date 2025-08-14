@@ -4,6 +4,8 @@
 >
 
 
+import {JewelryUnfinishedChart, JewelryUnfinishedTable} from "#components";
+
 const filter = ref<any>({
 	jwCategory: [],
 	grade: null,
@@ -42,10 +44,8 @@ const fetchData = async () => {
 const jwCategories = useState<any[]>('jewelryCategories', () => {
 	return []
 });
+const view = ref('table')
 
-const statues = ref<Array<string>>([])
-const designers = ref<Array<string>>([])
-const grades = ref<Array<any>>([]);
 const itemsComputed = computed(() => {
 	let items = responseRecords.value.map((item: any) => {
 		const parentCategory = jwCategories.value.find((cat: any) => cat.id == item.categoryId);
@@ -54,21 +54,6 @@ const itemsComputed = computed(() => {
 			...item,
 		}
 	})
-	statues.value = [...new Set(items.map((item: any) => item.stageStatus))];
-	designers.value = [...new Set(items.map((item: any) => item.modelingStaff))].filter(item => item != null)
-	const gradeMap = items.reduce((acc, item) => {
-		if (item.grade != null) {
-			acc[item.grade] = (acc[item.grade] || 0) + 1;
-		}
-		return acc;
-	}, {} as Record<string, number>);
-	
-	grades.value = Object.entries(gradeMap).map(([grade, qty]) => ({
-		title: grade,
-		qty
-	}));
-	grades.value = grades.value.sort((a, b) => a.title.localeCompare(b.title));
-	
 	
 	// Sort by updatedAt
 	items.sort((a, b) => new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime());
@@ -101,21 +86,57 @@ onMounted(() => {
 </script>
 
 <template>
-	<FollowUpUnfinishedFilter
-		v-model:filter="filter"
-		v-model:summary="responseSummary"
-		v-model:statues="statues"
-		v-model:modeling-staff="designers"
-		v-model:grades="grades"
-	/>
-	<div>{{ filter }}</div>
+	<div class="d-flex flex-row justify-space-between align-center pr-2">
+		<FollowUpUnfinishedFilter
+			v-model:filter="filter"
+			:summary="responseSummary"
+			:items="responseRecords"
+			@refresh="fetchData"
+		/>
+		
+		<v-btn-toggle
+			mandatory
+			variant="flat"
+			border
+			divided
+			rounded
+			color="indigo"
+			v-model="view"
+		>
+			<v-btn
+				append-icon="$menu"
+				:text="$t('table')"
+				value="table"
+			>
+			
+			</v-btn>
+			<v-btn
+				:text="$t('chart') + $t('inactive')"
+				append-icon="mdi-chart-bar"
+				value="chart"
+			></v-btn>
+			<v-btn
+				append-icon="mdi-face-agent"
+				:text="$t('group')"
+				value="group"
+				to="/follow-group"
+			/>
+		</v-btn-toggle>
+	</div>
+	<v-divider/>
 	<div v-if="loading">
 		<UtilLoading/>
 	</div>
 	<div v-else>
-		<div>{{ formatNum(responseRecords.length) }}</div>
-		<div>{{ itemsComputed.length }}</div>
-		<HelpJsonObj :obj="responseSummary"/>
+		<JewelryUnfinishedTable
+			v-if="view == 'table'"
+			:items="itemsComputed"
+			:summary="responseSummary"
+		/>
+		<JewelryUnfinishedChart
+			v-if="view=='chart'"
+			:items="itemsComputed"
+		/>
 	</div>
 </template>
 

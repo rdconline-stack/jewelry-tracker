@@ -47,37 +47,11 @@ const paginationServer = ref<any>();
 const summaryServer = ref<any>();
 
 
-const fetchData = async () => {
-	loading.value = true;
-	const {records, pagination, summary} = await useJewelry().list({
-		...filter.value,
-		limit: itemsPerPage.value,
-		page: currentPage.value
-	});
-	if (records) {
-		recordsServer.value = records;
-	}
-	if (pagination) {
-		paginationServer.value = pagination;
-	}
-	if (summary) {
-		summaryServer.value = summary;
-	}
-	loading.value = false;
-}
-
-const onFilter = () => {
-	currentPage.value = 1;
-	fetchData();
-}
-
 const actionComponent = shallowRef();
-
 const actionComponentEventProp = shallowRef({
 	event: {},
 	prop: {}
 });
-
 
 const closeDialog = (event: any) => {
 	if (event) {
@@ -101,6 +75,7 @@ const addJewelry = () => {
 	}
 }
 
+
 const detailJewelry = (event: any) => {
 	actionComponent.value = JewelryProgressAssembly;
 	actionComponentEventProp.value = {
@@ -112,6 +87,30 @@ const detailJewelry = (event: any) => {
 		}
 	}
 	dialog.value = true
+}
+
+const fetchData = async () => {
+	loading.value = true;
+	const {records, pagination, summary} = await useJewelry().list({
+		...filter.value,
+		limit: itemsPerPage.value,
+		page: currentPage.value
+	});
+	if (records) {
+		recordsServer.value = records;
+	}
+	if (pagination) {
+		paginationServer.value = pagination;
+	}
+	if (summary) {
+		summaryServer.value = summary;
+	}
+	loading.value = false;
+}
+
+const onFilter = () => {
+	currentPage.value = 1;
+	fetchData();
 }
 const actions = ref<GroupsAction<any>[]>([
 	{
@@ -329,8 +328,7 @@ onMounted(() => {
 			v-model:filter="filter"
 			v-model:loading="loading"
 			@filter="onFilter"
-		>
-		</JewelryFilterFixType>
+		/>
 		<div class="flex-fill text-right">
 			<v-btn-group>
 				<v-btn

@@ -5,34 +5,42 @@
 import {UtilCustomerPickable, UtilParentCategoryJewelry, UtilPickableStaff} from "#components";
 
 
-const summary = defineModel<any>('summary', {
-	required: true,
-	default: {}
-});
-const designers = defineModel<Array<string>>('modeling-staff', {
-	default: []
-});
-const statusAvailable = defineModel<Array<string>>('statues', {
-	default: []
-});
+const prop = defineProps<{
+	summary: any,
+	items: any[]
+}>()
+const emit = defineEmits<{
+	(e: 'refresh'): void
+}>()
 
-const grades = defineModel<Array<{
-	title: string,
-	qty: number,
-}>>('grades', {
-	default: []
-});
+const designers = computed(() => {
+	return [...new Set(prop.items.map((item: any) => item.modelingStaff))].filter(item => item != null)
+})
+const statusAvailable = [...new Set(prop.items.map((item: any) => item.stageStatus))];
+const grades = computed(() => {
+	const gradeMap = prop.items.reduce((acc, item) => {
+		if (item.grade != null) {
+			acc[item.grade] = (acc[item.grade] || 0) + 1;
+		}
+		return acc;
+	}, {} as Record<string, number>);
+	
+	return Object.entries(gradeMap).map(([grade, qty]) => ({
+		title: grade,
+		qty
+	})).sort((a, b) => a.title.localeCompare(b.title));
+})
 
 const stageMap = useState<any>('StageJewelryMap');
 
 const statusMap = useState<any>('CurrentStatusStage', () => {
 	return {}
 });
-
 const filter = defineModel<any>('filter',
 	{
 		default: {
 			jwCategory: [],
+			grade: null,
 			isComplement: false,
 			isBroken: false,
 			createdBy: null,
@@ -47,17 +55,42 @@ const filter = defineModel<any>('filter',
 	}
 );
 //Dynamic dialog component!
-const dialog = ref(false);
 
+const dialog = ref(false);
 const componentPickable = shallowRef()
+
 const propAndEventPickable = shallowRef({
 	event: {},
 	prop: {}
 })
-
 const customerName = ref('');
 const categoryLabel = ref()
+
 const designerLabel = ref();
+
+const clearFilter = () => {
+	const defaultFilter = {
+		jwCategory: [],
+		grade: null,
+		isComplement: false,
+		isBroken: false,
+		createdBy: null,
+		stages: [],
+		status: null,
+		groupId: null,
+		customerId: null,
+		search: null,
+		designer: null,
+		isManufacturing: true,
+	}
+	Object.keys(defaultFilter).forEach(key => {
+		filter.value[key] = defaultFilter[key];
+	});
+	clearDesigner();
+	customerName.value = '';
+	categoryLabel.value = '';
+	emit('refresh')
+}
 
 
 const pickCategory = () => {
@@ -119,7 +152,7 @@ const onPickCustomer = () => {
 		},
 		prop: {
 			group: filter.value.groupId,
-			customerFilter: summary.value?.customerIds
+			customerFilter: prop.summary?.customerIds
 		}
 	}
 	dialog.value = true;
@@ -127,12 +160,12 @@ const onPickCustomer = () => {
 
 
 const updateData = () => {
-
+	
 }
 </script>
 
 <template>
-	<div class="d-flex flex-row justify-start align-center ga-2 px-3">
+	<div class="d-flex flex-row justify-start align-center ga-2 pl-3 overflow-x-auto">
 		<v-checkbox
 			color="success"
 			:label="$t('គ្រឿងផលិត')"
@@ -153,9 +186,15 @@ const updateData = () => {
 			<v-select
 				min-width="120"
 				:label="$t('grade')"
-				:items="grades"
+				:items="grades || []"
 				hide-details
+				item-title="title"
+				v-model="filter.grade"
+				clearable
 			>
+				<template #selection="{item}">
+					{{ item.title }}
+				</template>
 				<template #item="{props, item}">
 					<v-list-item v-bind="props">
 						<template #append>
@@ -201,13 +240,13 @@ const updateData = () => {
 				</template>
 			</v-text-field>
 		</div>
-		<div
+		<v-responsive
+			class="pa-0"
 		>
 			<v-select
-				v-if="summary.stages"
-				min-width="180"
-				:label="$t('stage')"
-				:items="(summary?.stages ?? [])"
+				min-width="150"
+				:placeholder="$t('stage')"
+				:items="(summary?.stages || [])"
 				hide-details
 				clearable
 				chips
@@ -234,7 +273,7 @@ const updateData = () => {
 					></v-list-item>
 				</template>
 			</v-select>
-		</div>
+		</v-responsive>
 		<div
 		
 		>
@@ -315,8 +354,19 @@ const updateData = () => {
 				append-inner-icon="$search"
 				hide-details
 				clearable
+				autofocus
 				v-model="filter.search"
 				@update:model-value="updateData"
+			/>
+		</div>
+		<div>
+			<v-btn
+				append-icon="mdi-restore"
+				rounded
+				color="accent"
+				variant="tonal"
+				text="clear"
+				@click="clearFilter"
 			/>
 		</div>
 		<!--		<v-btn-->
@@ -341,38 +391,9 @@ const updateData = () => {
 		<!--			<PrintUnfinishedJewelry :items="itemsComputed"/>-->
 		<!--		</v-dialog>-->
 		<v-spacer/>
-		
-		
-		<!--		<v-btn-toggle-->
-		<!--			mandatory-->
-		<!--			variant="flat"-->
-		<!--			border-->
-		<!--			divided-->
-		<!--			rounded-->
-		<!--			color="indigo"-->
-		<!--			v-model="view"-->
-		<!--		>-->
-		<!--			<v-btn-->
-		<!--				append-icon="$menu"-->
-		<!--				:text="$t('table')"-->
-		<!--				value="table"-->
-		<!--			>-->
-		<!--			-->
-		<!--			</v-btn>-->
-		<!--			<v-btn-->
-		<!--				:text="$t('chart') + $t('inactive')"-->
-		<!--				append-icon="mdi-chart-bar"-->
-		<!--				value="chart"-->
-		<!--			></v-btn>-->
-		<!--			<v-btn-->
-		<!--				append-icon="mdi-face-agent"-->
-		<!--				:text="$t('group')"-->
-		<!--				value="group"-->
-		<!--				to="/follow-group"-->
-		<!--			/>-->
-		<!--		</v-btn-toggle>-->
+	
+	
 	</div>
-	<div>{{ grades }}</div>
 	<v-dialog
 		v-model="dialog"
 		width="auto"
