@@ -4,7 +4,9 @@
 >
 withDefaults(defineProps<{
 	width?: number;
+	autoFocus?: boolean;
 }>(), {
+	autoFocus: false,
 	width: 200
 })
 const type = defineModel<'order' | 'jewelry'>('type', {
@@ -22,6 +24,7 @@ const emit = defineEmits<{
 	<v-text-field
 		:width
 		hide-details
+		:autofocus="autoFocus"
 		placeholder="Search"
 		v-model="modelValue"
 		@keydown.enter="emit('keydown:enter')"

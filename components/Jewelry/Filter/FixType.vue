@@ -27,6 +27,7 @@ const filter = defineModel<any>('filter', {
 		categoryIds: [],
 		orderBy: 'updated_at',
 		orderDir: 'desc',
+		stage: null,
 	}
 });
 
@@ -152,21 +153,25 @@ const onAdvanceFilter = () => {
 }
 
 const clearFilter = () => {
-	filter.value.onlyMe = false;
-	filter.value.status_stock = null;
-	filter.value.isManufacturing = true;
-	filter.value.materialCode = null;
-	filter.value.netLevel = null;
-	filter.value.orderNumber = null;
-	filter.value.search = null;
-	filter.value.customerGroup = null;
-	filter.value.orderBy = 'updated_at';
-	filter.value.orderDir = 'desc';
-	filter.value.customerId = null;
-	filter.value.stage = null;
-	filter.value.categoryId = null;
-	filter.value.categoryIds = [];
-	
+	const defaultFilter = {
+		onlyMe: false,
+		status_stock: null,
+		isManufacturing: true,
+		materialCode: null,
+		netLevel: null,
+		orderNumber: null,
+		search: null,
+		customerGroup: null,
+		customerId: null,
+		categoryId: null,
+		categoryIds: [],
+		orderBy: 'updated_at',
+		orderDir: 'desc',
+		stage: null,
+	}
+	Object.keys(defaultFilter).forEach((key: string) => {
+		filter.value[key] = defaultFilter[key];
+	})
 	
 	categoryLabel.value = null
 	clearCustomer();
@@ -251,6 +256,7 @@ const clearFilter = () => {
 		<v-sheet class="py-3">
 			<UtilMultiSearch
 				:width="250"
+				auto-focus
 				v-model:type="searchType"
 				v-model:value="searchValue"
 				@keydown:enter="onFilter"
