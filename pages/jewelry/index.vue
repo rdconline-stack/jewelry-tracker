@@ -303,7 +303,8 @@ const actions = ref<GroupsAction<any>[]>([
 ])
 
 onMounted(() => {
-	fetchData()
+	fetchData();
+	useJewelry().listGrade(true)
 })
 </script>
 

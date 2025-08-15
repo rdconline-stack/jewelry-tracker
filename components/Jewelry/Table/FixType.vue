@@ -113,9 +113,11 @@ const showReference = ref<boolean>(false);
 				:id="value"
 				#default="{ description}"
 			>
-				<div class="d-flex flex-column">
-					<b>{{ description }}</b>
-				</div>
+				<v-sheet
+					max-width="110"
+				>
+					<span>{{ description }}</span>
+				</v-sheet>
 			</LogicJewelryCategory>
 		
 		</template>
@@ -172,8 +174,6 @@ const showReference = ref<boolean>(false);
 				</div>
 			</v-sheet>
 		</template>
-		
-		
 		<template #header.jewelryInfo>
 			<v-btn-toggle
 				mandatory

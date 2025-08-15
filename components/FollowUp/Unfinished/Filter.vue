@@ -8,7 +8,7 @@ import {UtilCustomerPickable, UtilParentCategoryJewelry, UtilPickableStaff} from
 const prop = defineProps<{
 	summary: any,
 	items: any[]
-}>()
+}>();
 const emit = defineEmits<{
 	(e: 'refresh'): void
 }>()
@@ -17,25 +17,6 @@ const designers = computed(() => {
 	return [...new Set(prop.items.map((item: any) => item.modelingStaff))].filter(item => item != null)
 })
 const statusAvailable = [...new Set(prop.items.map((item: any) => item.stageStatus))];
-const grades = computed(() => {
-	const gradeMap = prop.items.reduce((acc, item) => {
-		if (item.grade != null) {
-			acc[item.grade] = (acc[item.grade] || 0) + 1;
-		}
-		return acc;
-	}, {} as Record<string, number>);
-	
-	return Object.entries(gradeMap).map(([grade, qty]) => ({
-		title: grade,
-		qty
-	})).sort((a, b) => a.title.localeCompare(b.title));
-})
-
-const stageMap = useState<any>('StageJewelryMap');
-
-const statusMap = useState<any>('CurrentStatusStage', () => {
-	return {}
-});
 const filter = defineModel<any>('filter',
 	{
 		default: {
@@ -54,6 +35,28 @@ const filter = defineModel<any>('filter',
 		}
 	}
 );
+
+const gradesFetch = useState<any[]>('jewelryGrades', () => {
+	return []
+});
+// const grades = computed(() => {
+// 	const gradeMap = prop.items.reduce((acc, item) => {
+// 		if (item.grade != null) {
+// 			acc[item.grade] = (acc[item.grade] || 0) + 1;
+// 		}
+// 		return acc;
+// 	}, {} as Record<string, number>);
+// 	return Object.entries(gradeMap).map(([grade, qty]) => ({
+// 		title: grade,
+// 		qty
+// 	})).sort((a, b) => a.title.localeCompare(b.title))
+// })
+
+
+const stageMap = useState<any>('StageJewelryMap');
+const statusMap = useState<any>('CurrentStatusStage', () => {
+	return {}
+});
 //Dynamic dialog component!
 
 const dialog = ref(false);
@@ -186,9 +189,10 @@ const updateData = () => {
 			<v-select
 				min-width="120"
 				:label="$t('grade')"
-				:items="grades || []"
+				:items="gradesFetch || []"
 				hide-details
-				item-title="title"
+				item-title="code"
+				item.value="code"
 				v-model="filter.grade"
 				clearable
 			>
@@ -197,8 +201,8 @@ const updateData = () => {
 				</template>
 				<template #item="{props, item}">
 					<v-list-item v-bind="props">
-						<template #append>
-							<v-chip>{{ item.raw.qty }}</v-chip>
+						<template #subtitle>
+							<span class="text-caption">{{ item.raw.description }}</span>
 						</template>
 					</v-list-item>
 				</template>
@@ -369,27 +373,6 @@ const updateData = () => {
 				@click="clearFilter"
 			/>
 		</div>
-		<!--		<v-btn-->
-		<!--			:disabled="status == 'pending'"-->
-		<!--			variant="tonal"-->
-		<!--			color="error"-->
-		<!--			icon="mdi-restart"-->
-		<!--			@click="refresh"-->
-		<!--		/>-->
-		<!--		<v-dialog-->
-		<!--			v-model="printDialog"-->
-		<!--			width="1000"-->
-		<!--		>-->
-		<!--			<template v-slot:activator="{ props: activatorProps }">-->
-		<!--				<v-btn-->
-		<!--					:disabled="status=='pending'"-->
-		<!--					v-bind="activatorProps"-->
-		<!--					v-if="printable"-->
-		<!--					icon="mdi-printer"-->
-		<!--				></v-btn>-->
-		<!--			</template>-->
-		<!--			<PrintUnfinishedJewelry :items="itemsComputed"/>-->
-		<!--		</v-dialog>-->
 		<v-spacer/>
 	
 	

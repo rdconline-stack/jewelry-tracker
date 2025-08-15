@@ -118,7 +118,7 @@ onMounted(() => {
 					<div>{{ useDateFormat(responseData?.createdAt, 'DD/MM/YYYY hh:mm A') }}</div>
 				</div>
 				<div class="d-flex flex-row justify-center align-center override-print-font-size ">
-					<span>បញ្ជីភាគរយកម្ទេច៖</span><b> {{ responseData?.customerGroup }}</b>
+					<span>បញ្ជីភាគរយលក់៖</span><b> {{ responseData?.customerGroup }}</b>
 				</div>
 				<table
 					class="mt-2"

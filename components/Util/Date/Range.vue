@@ -16,7 +16,8 @@ withDefaults(defineProps<Props>(), {
 	width: 350
 });
 const dialog = ref(false);
-const fullDateRange = defineModel<string>('view', {
+const fullDateRange = defineModel('view', {
+	type: String,
 	default: ''
 });
 const start = ref<any>(null);

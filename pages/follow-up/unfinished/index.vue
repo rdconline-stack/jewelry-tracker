@@ -78,6 +78,7 @@ const itemsComputed = computed(() => {
 
 
 onMounted(() => {
+	useJewelry().listGrade(true)
 	useJewelry().currenStatus();
 	useJewelry().stages()
 	fetchData()
