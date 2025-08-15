@@ -225,7 +225,11 @@ const onPrint = () => {
 		fixed-header
 	>
 		<template #no-data>
-			<UtilEmpty :text="$t('notFound')"/>
+			<UtilEmpty
+				image="/png/empty-data.png"
+				color="error"
+				:title="$t('notFound') + '!'"
+			/>
 		</template>
 		<template #footer.prepend>
 			<div class="pl-2">

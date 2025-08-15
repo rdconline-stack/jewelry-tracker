@@ -8,12 +8,14 @@ const emit = defineEmits<{
 	(e: 'filter'): void
 }>();
 
-const loading = defineModel<boolean>('loading', {
+const loading = defineModel('loading', {
+	type: Boolean,
 	default: false
 })
 
 const filter = defineModel<any>('filter', {
 	default: {
+		grade: null,
 		onlyMe: false,
 		status_stock: null,
 		isManufacturing: true,
@@ -25,8 +27,12 @@ const filter = defineModel<any>('filter', {
 		customerId: null,
 		categoryId: null,
 		categoryIds: [],
+		startDate: null,
+		endDate: null,
+		date_filter: null,
 		orderBy: 'updated_at',
 		orderDir: 'desc',
+		stage: null,
 	}
 });
 
@@ -129,6 +135,8 @@ const onFilter = () => {
 	}
 	emit('filter');
 }
+
+
 const onAdvanceFilter = () => {
 	componentType.value = JewelryFilterAdvance;
 	propsAndEvents.value = {
@@ -136,14 +144,14 @@ const onAdvanceFilter = () => {
 			filter: filter.value
 		},
 		events: {
-			close: (event: any) => {
-				if (event) {
-					filter.value.isManufacturing = event.isManufacturing;
-					filter.value.stage = event.stage;
-					filter.value.materialCode = event.materialCode;
-					filter.value.netLevel = event.netLevel;
-					emit('filter');
-				}
+			close: () => {
+				dialog.value = false
+			},
+			filter: (event: any) => {
+				Object.keys(event).forEach(key => {
+					filter.value[key] = event[key];
+				})
+				emit('filter');
 				dialog.value = false
 			}
 		}
@@ -152,21 +160,29 @@ const onAdvanceFilter = () => {
 }
 
 const clearFilter = () => {
-	filter.value.onlyMe = false;
-	filter.value.status_stock = null;
-	filter.value.isManufacturing = true;
-	filter.value.materialCode = null;
-	filter.value.netLevel = null;
-	filter.value.orderNumber = null;
-	filter.value.search = null;
-	filter.value.customerGroup = null;
-	filter.value.orderBy = 'updated_at';
-	filter.value.orderDir = 'desc';
-	filter.value.customerId = null;
-	filter.value.stage = null;
-	filter.value.categoryId = null;
-	filter.value.categoryIds = [];
-	
+	const defaultFilter = {
+		grade: null,
+		onlyMe: false,
+		status_stock: null,
+		isManufacturing: true,
+		materialCode: null,
+		netLevel: null,
+		orderNumber: null,
+		search: null,
+		customerGroup: null,
+		customerId: null,
+		categoryId: null,
+		categoryIds: [],
+		startDate: null,
+		endDate: null,
+		dateFilter: null,
+		orderBy: 'updated_at',
+		orderDir: 'desc',
+		stage: null,
+	}
+	Object.keys(defaultFilter).forEach((key: string) => {
+		filter.value[key] = defaultFilter[key];
+	})
 	
 	categoryLabel.value = null
 	clearCustomer();
@@ -251,6 +267,7 @@ const clearFilter = () => {
 		<v-sheet class="py-3">
 			<UtilMultiSearch
 				:width="250"
+				auto-focus
 				v-model:type="searchType"
 				v-model:value="searchValue"
 				@keydown:enter="onFilter"
@@ -277,6 +294,7 @@ const clearFilter = () => {
 	<v-dialog
 		v-model="dialog"
 		width="auto"
+		persistent
 	>
 		<component
 			:is="componentType"

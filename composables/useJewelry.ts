@@ -208,7 +208,6 @@ export const useJewelry = () => {
         return {listStep: steps, stepMap: map};
     }
 
-
     const types = [
         {value: false, title: 'គ្រឿងជួសជុល', icon: 'mdi-git', color: 'purple'},
         {value: true, title: 'គ្រឿងផលិត', icon: 'mdi-lan', color: 'indigo'}
@@ -224,6 +223,21 @@ export const useJewelry = () => {
         return await useAuthFetch<PaginatedData<any>>('/api/jewelry_list', {
             params: filter
         });
+    };
+    const listGrade = async (forceFetch: boolean = false) => {
+        const grades = useState<any[]>('jewelryGrades', () => {
+            return []
+        });
+        if (forceFetch) {
+            const data = await useAuthFetch<any[]>('/api/jewelry/grade/list')
+            grades.value = (data || []).map((g: any) => {
+                return {
+                    ...g
+                }
+            })
+            grades.value.sort((a, b) => a.code.localeCompare(b.code));
+        }
+        return grades.value;
     };
     const getDetailById = async (filter: any): Promise<any> => {
         return await useAuthFetch('/api/jewelry/detail_by_id', {
@@ -313,6 +327,7 @@ export const useJewelry = () => {
         categories,
         categoryMap: useState<any[]>('jewelryCategories'),
         list,
+        listGrade,
         listJewelryEntryStep,
         getDetailById,
         listObtainableToCast,
