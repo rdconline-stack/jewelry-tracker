@@ -16,16 +16,21 @@ const emit = defineEmits<{
 }>()
 const loading = ref(false);
 const detail = ref<any>();
+const additionalLaborCost = ref<number>(0);
 const fetchDetail = async () => {
 	loading.value = true;
-	const response = await useSale().invoiceDetail(prop.invoice.invoiceNumber);
-	if (response) {
-		detail.value = response;
+	try {
+		const response = await useSale().invoiceDetail(prop.invoice.invoiceNumber);
+		if (response)
+			detail.value = response;
+	} catch (e) {
+		console.error(e);
+	} finally {
+		loading.value = false;
 	}
-	loading.value = false;
+	
+	
 }
-
-
 const print = () => {
 	printElement('invoiceSale')
 }
@@ -33,17 +38,19 @@ const totalRowPrice = (item: any) => {
 	const weightPrice = Number((item.weight * item.netLevel / 100) * (item.materialAskRate / 1000))
 	return weightPrice + Number(item.laborCost + item.chromeCost + item.settingCost)
 };
-const additionalLaborCost = ref<number>(0);
 const onSelected = (invalid: boolean) => {
-	const addit = Number(additionalLaborCost.value)
+	const addit = Number(additionalLaborCost.value);
 	const obj = {
 		...detail.value,
 		additionalLaborCost: addit
 	};
+	
 	if (!invalid) {
 		emit('select', obj);
 	}
-}
+};
+
+
 onMounted(() => {
 	fetchDetail();
 })
