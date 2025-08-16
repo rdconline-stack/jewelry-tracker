@@ -100,7 +100,8 @@ const showReference = ref<boolean>(false);
 		</template>
 		<template #no-data>
 			<UtilEmpty
-				:text="$t('noData')"
+				:title="$t('noData')+ '!'"
+				text="សូមពិនិត្យទិន្នន័យម្តងទៀត"
 			/>
 		</template>
 		<template #item.index="{value}">

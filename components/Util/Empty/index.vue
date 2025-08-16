@@ -9,14 +9,15 @@ withDefaults(defineProps<{
 	size?: number;
 	width?: number;
 	opacity?: number;
-	color?: 'primary' | 'error' | 'success' | 'warning';
+	color?: 'primary' | 'error' | 'success' | 'warning' | 'orange-lighten-3';
 	height?: number
 }>(), {
+	image: '/png/empty-default.png',
 	size: 100,
 	width: 250,
 	height: 250,
-	title: '',
-	text: '',
+	title: $t('noData') + '!',
+	text: 'សូមត្រួតពិនិត្យមើលទិន្នន័យម្តងទៀត',
 	color: 'primary',
 	opacity: 100
 });
