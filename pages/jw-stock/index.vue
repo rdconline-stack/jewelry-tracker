@@ -10,7 +10,7 @@ import {
 	JWStockComponentSale
 } from "#components";
 
-const menuValue = ref<string>('chart')
+const menuValue = ref<string>('progress')
 const menus = ref<any[]>(
 	[
 		{
@@ -49,7 +49,7 @@ const switchComponent = () => {
 	eventAndProp.value = {
 		event: {},
 		prop: {
-			filter: {title: `filter-${menuValue.value}`},
+			filterProp: {title: `filter-${menuValue.value}`, isFinished: false,},
 		}
 	}
 	switch (menuValue.value) {
@@ -71,7 +71,8 @@ const switchComponent = () => {
 	}
 }
 onMounted(() => {
-	component.value = JWStockComponentChart
+	useJewelry().listGrade(true)
+	switchComponent();
 })
 </script>
 

@@ -2,22 +2,19 @@
 	setup
 	lang="ts"
 >
-import {undefined} from "zod";
 
-defineProps<{
-	filter: any
+const prop = defineProps<{
+	filterProp: any
 }>();
 const loading = ref(false);
 
-const onSearch = () => {
-	currentPage.value = 1
-	fetchData()
-}
-
 const items = ref<any[]>([])
+
 const filter = ref<any>(
 	{
-		isFinished: false,
+		grade: null,
+		size: null,
+		stage: null,
 		isManufacturing: true,
 		search: null
 	}
@@ -26,35 +23,79 @@ const paginationServer = ref();
 const summaryServer = ref();
 const itemsPerPage = ref(15);
 const currentPage = ref(1);
+const filterComputed = computed(() => {
+	return {
+		...filter.value,
+		...prop.filterProp
+	};
+})
 const fetchData = async () => {
 	loading.value = true;
 	const {records, summary, pagination} = await useJewelry().list({
-		...filter.value,
+		...filterComputed.value,
 		limit: itemsPerPage.value,
 		page: currentPage.value,
 	});
-	if (records) {
+	if (records)
 		items.value = records;
-	}
-	if (pagination) {
+	if (pagination)
 		paginationServer.value = pagination;
-	}
-	if (summary) {
+	if (summary)
 		summaryServer.value = summary;
-	}
 	loading.value = false;
 }
+const onSearch = () => {
+	currentPage.value = 1
+	if (!loading.value)
+		fetchData()
+}
+const onReset = () => {
+	const defaultFilter = {
+		grade: null,
+		size: null,
+		stage: null,
+		isManufacturing: true,
+		search: null
+	}
+	Object.keys(defaultFilter).forEach((key) => {
+		filter.value[key] = defaultFilter[key];
+	})
+	onSearch()
+}
+onMounted(() => {
+	fetchData()
+})
 </script>
 
 <template>
-	<div class="d-flex flex-row ga-2">
+	<div class="d-flex flex-row ga-2 text-body-2">
 		<v-sheet
 			min-width="350"
 			width="350"
-			class="fill-height  h-100 pa-2"
+			class="fill-height h-100 pa-2"
 		>
+			<div class="d-flex justify-center font-weight-bold">ច្រោះទិន្នន័យ</div>
+			<v-divider class="ma-2 mb-4"/>
+			
+			<!--<editor-fold desc="grade & size">-->
+			<div class="d-flex flex-row justify-space-between ga-2">
+				<div>
+					<JewelryUtilGradeSelect
+						v-model="filter.grade"
+						@update:model-value="onSearch"
+					/>
+				</div>
+				<JewelryUtilSize
+					v-model="filter.size"
+					@keyup:enter="onSearch"
+				/>
+			</div>
+			<!--</editor-fold>-->
 			<div>
-				<v-select :label="$t('stage')"/>
+				<JewelryUtilStage
+					:exclude-index="[7]"
+					v-model="filter.stage"
+				/>
 			</div>
 			<div>
 				<v-select :label="$t('category')"/>
@@ -80,15 +121,25 @@ const fetchData = async () => {
 				/>
 			</div>
 			<v-btn
-				:disabled="loading"
 				:loading
 				height="50"
 				block
-				placeholder="លេខកូដគ្រឿង,...."
 				append-icon="$search"
 				@click="onSearch"
 			>Search
 			</v-btn>
+			<div class="pt-2">
+				<v-btn
+					color="accent"
+					variant="tonal"
+					height="50"
+					block
+					text="reset"
+					append-icon="$restart"
+					@click="onReset"
+				>
+				</v-btn>
+			</div>
 		</v-sheet>
 		<div class="flex-fill bg-white">
 			<v-sheet
@@ -105,7 +156,7 @@ const fetchData = async () => {
 					class="flex-fill "
 					v-else-if="items.length == 0"
 				>
-					<UtilEmpty :text="$t('notFound')"/>
+					<UtilEmpty/>
 				</div>
 				<template v-else-if="items.length>0">
 					<JWStockCartItem

@@ -11,7 +11,7 @@ export const useEntryCategory = () => {
         const entryCategoryMap = useState<any>('entryCategoryMap', () => {
             return {}
         });
-        entryCategories.value.forEach(l => {
+        (entryCategories.value ?? []).forEach(l => {
             entryCategoryMap.value[l.id] = l;
         })
         return entryCategories.value;

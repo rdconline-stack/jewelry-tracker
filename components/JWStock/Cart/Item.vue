@@ -38,12 +38,22 @@ const emit = defineEmits<{
 				</template>
 			</v-img>
 			<div class="pa-2">
-				<div class="d-flex justify-space-between pt-1">
-					<h4>
-						{{ jw.code }}
-					</h4>
+				<div class="d-flex justify-space-between pt-1 px-0">
+					<v-badge
+						color="accent"
+						floating
+						inline
+						:content="jw.grade"
+					>
+						<span class="text-high-emphasis font-weight-bold">
+							{{ jw.code }}
+						</span>
+					</v-badge>
 					<v-spacer/>
-					<div v-tooltip:top="useDateFormat(jw.updatedAt, 'ddd DD/MM/YYYY hh:mm A').value">{{
+					<div
+						class="text-medium-emphasis text-caption text-capitalize"
+						v-tooltip:top="useDateFormat(jw.updatedAt, 'ddd DD/MM/YYYY hh:mm A').value"
+					>{{
 							useTimeAgo(jw.updatedAt)
 						}}
 					</div>
@@ -83,10 +93,14 @@ const emit = defineEmits<{
 						:
 						<v-sheet
 							min-width="50"
-							class="text-end  text-accent"
+							class="text-end font-weight-bold  text-accent"
 						>{{ formatNum(jw.updatedWeight) }}
 						</v-sheet>
 					</template>
+				</div>
+				
+				<div>
+					<HelpJsonObj :obj="jw"/>
 				</div>
 			</div>
 		

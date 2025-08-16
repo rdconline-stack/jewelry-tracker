@@ -62,55 +62,63 @@ export const useJewelry = () => {
                 icon: 'mdi-ruler-square-compass',
                 value: 'DESIGNING',
                 color: 'blue-darken-2',
+                description: ''
             },
             {
                 index: 2,
                 title: 'printStage',
                 icon: 'mdi-tray-full',
                 value: 'PRINTING',
-                color: 'green-darken-3'
+                color: 'green-darken-3',
+                description: ''
             },
             {
                 index: 2,
                 title: 'waxStage',
                 icon: 'mdi-printer-3d',
                 value: 'WAX_PREPARING',
-                color: 'blue-grey-darken-2'
+                color: 'blue-grey-darken-2',
+                description: ''
             },
             {
                 index: 3,
                 title: 'castStage',
                 icon: 'mdi-fire',
                 value: 'CASTING',
-                color: 'pink-darken-2'
+                color: 'pink-darken-2',
+                description: 'គិតពិគ្រឿងស្ថីតតម្លើងជ័រ ចាក់រួច កាត់'
             },
             {
                 index: 4,
                 title: 'assemblyStage',
                 icon: 'mdi-account-hard-hat',
                 value: 'ASSEMBLY',
-                color: 'indigo-darken-1'
+                color: 'indigo-darken-1',
+                description: 'នៅជាងប្រទាក់ សម្អាត ចិត ឫជួសជុល'
             },
             {
                 index: 5,
                 title: 'settingStage',
                 icon: 'mdi-diamond-stone',
                 value: 'SETTING',
-                color: 'indigo-darken-1'
+                color: 'indigo-darken-1',
+                description: 'នៅជាងដាំ'
             },
             {
                 index: 6,
                 title: 'finishingStage',
                 icon: 'mdi-progress-helper',
                 value: 'FINISHING',
-                color: 'grey-darken-3'
+                color: 'grey-darken-3',
+                description: 'ប៉ូលា, ប៉ូលាអគ្គិសនី, ....'
             },
             {
                 index: 7,
                 title: 'finished',
                 value: 'FINISHED',
                 icon: 'mdi-checkbox-marked-outline',
-                color: 'success'
+                color: 'success',
+                description: ''
             }
         ];
         stages.forEach(s => {

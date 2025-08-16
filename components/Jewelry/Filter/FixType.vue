@@ -183,6 +183,7 @@ const clearFilter = () => {
 	Object.keys(defaultFilter).forEach((key: string) => {
 		filter.value[key] = defaultFilter[key];
 	})
+	isSold.value = false
 	
 	categoryLabel.value = null
 	clearCustomer();
