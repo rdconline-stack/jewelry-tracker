@@ -105,12 +105,10 @@ const onRemove = (i) => {
 			<v-list
 				class="overflow-y-auto pa-0"
 				border
-				:height
+				:height="height || 270"
 			>
 				<template v-if="uploadingImages.length === 0">
-					<UtilEmpty
-						:size="150"
-					/>
+					<UtilEmptyImg/>
 				</template>
 				<template
 					v-if="uploadingImages"

@@ -36,7 +36,6 @@ const col = ref(2)
 				:height="$vuetify.display.height - height"
 			>
 				<UtilEmpty
-					:title="$t('noData')"
 				/>
 			</v-sheet>
 		</template>
