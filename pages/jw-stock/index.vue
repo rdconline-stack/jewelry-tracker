@@ -71,7 +71,9 @@ const switchComponent = () => {
 	}
 }
 onMounted(() => {
-	useJewelry().listGrade(true)
+	useJewelry().listGrade(true);
+	useJewelry().categories(true);
+	useCustomer().groupList(true, true);
 	switchComponent();
 })
 </script>

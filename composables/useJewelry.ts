@@ -236,14 +236,42 @@ export const useJewelry = () => {
         const grades = useState<any[]>('jewelryGrades', () => {
             return []
         });
+        const gradeMap = useState<any>('jewelryGradeMap', () => {
+            return {}
+        });
+        const colors = [
+            {
+                value: 'A',
+                color: 'accent'
+            },
+            {
+                value: 'B',
+                color: 'primary'
+            },
+            {
+                value: 'C',
+                color: 'blue-grey'
+            },
+            {
+                value: 'D',
+                color: 'grey'
+            }
+        ]
         if (forceFetch) {
-            const data = await useAuthFetch<any[]>('/api/jewelry/grade/list')
+            const data = await useAuthFetch<any[]>('/api/jewelry/grade/list');
             grades.value = (data || []).map((g: any) => {
+                const firstChar = g.code[0] || '';
+                const matched = colors.find(c => c.value === firstChar);
+                const color = matched?.color || 'default';
                 return {
+                    color,
                     ...g
                 }
             })
             grades.value.sort((a, b) => a.code.localeCompare(b.code));
+            grades.value.forEach((g: any) => {
+                gradeMap.value[g.code] = g
+            })
         }
         return grades.value;
     };

@@ -15,8 +15,11 @@ const filter = ref<any>(
 		grade: null,
 		size: null,
 		stage: null,
+		categoryIds: [],
 		isManufacturing: true,
-		search: null
+		search: null,
+		customerGroup: null,
+		customerName: null
 	}
 )
 const paginationServer = ref();
@@ -54,7 +57,10 @@ const onReset = () => {
 		grade: null,
 		size: null,
 		stage: null,
+		categoryIds: [],
 		isManufacturing: true,
+		customerGroup: null,
+		customerName: null,
 		search: null
 	}
 	Object.keys(defaultFilter).forEach((key) => {
@@ -98,23 +104,19 @@ onMounted(() => {
 				/>
 			</div>
 			<div>
-				<v-select :label="$t('category')"/>
+				<JewelryUtilCategorySelect
+					v-model="filter.categoryIds"
+					@update:model-value="onSearch"
+				/>
 			</div>
 			<div>
-			
+				<CustomerUtilSelect v-model:group="filter.customerGroup"/>
 			</div>
-			<v-row dense>
-				<v-col>
-					<v-select :label="$t('group')"/>
-				</v-col>
-				<v-col>
-					<v-select :label="$t('customer')"></v-select>
-				</v-col>
-			</v-row>
+			
 			<div>
 				<v-text-field
 					autofocus
-					label="Search"
+					:label="$t('search')"
 					append-inner-icon="$search"
 					v-model="filter.search"
 					@keydown.enter="onSearch"

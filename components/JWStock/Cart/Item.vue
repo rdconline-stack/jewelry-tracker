@@ -7,7 +7,14 @@ const prop = defineProps<{
 }>();
 const emit = defineEmits<{
 	(e: 'selected', item: any): void
-}>()
+}>();
+const gradeMap = useState<any>('jewelryGradeMap', () => {
+	return {}
+});
+const stageMap = useState<any>('StageJewelryMap', () => {
+	return {}
+});
+
 
 </script>
 
@@ -24,8 +31,9 @@ const emit = defineEmits<{
 			:variant="isHovering? 'tonal': 'text'"
 		>
 			<v-img
+				cover
 				height="200px"
-				:src="useImageUrl(jw.avatarUrl, 220, 220)"
+				:src="useImageUrl(jw.avatarUrl, 170, 170)"
 				:lazy-src="useImageUrl(jw.avatarUrl, 20, 20)"
 			>
 				<template v-slot:placeholder>
@@ -40,7 +48,7 @@ const emit = defineEmits<{
 			<div class="pa-2">
 				<div class="d-flex justify-space-between pt-1 px-0">
 					<v-badge
-						color="accent"
+						:color="gradeMap[jw.grade]?.color"
 						floating
 						inline
 						:content="jw.grade"
@@ -52,12 +60,12 @@ const emit = defineEmits<{
 					<v-spacer/>
 					<div
 						class="text-medium-emphasis text-caption text-capitalize"
+						:class="{'text-error': countsBetweenTwoDate(new Date(jw.createdAt), new Date()) > 10}"
 						v-tooltip:top="useDateFormat(jw.updatedAt, 'ddd DD/MM/YYYY hh:mm A').value"
 					>{{
 							useTimeAgo(jw.updatedAt)
 						}}
 					</div>
-				
 				</div>
 				<div>
 					<LogicCustomer
@@ -82,7 +90,9 @@ const emit = defineEmits<{
 						size="small"
 						label
 						class="font-weight-bold"
-					>{{ $t(jw.manufacturingStage) }}
+						:append-icon="stageMap[jw.manufacturingStage]?.icon"
+						:color="stageMap[jw.manufacturingStage]?.color"
+					>{{ $t(stageMap[jw.manufacturingStage]?.title) }}
 					</v-chip>
 					<v-spacer/>
 					<template v-if="jw.updatedWeight">
@@ -97,10 +107,6 @@ const emit = defineEmits<{
 						>{{ formatNum(jw.updatedWeight) }}
 						</v-sheet>
 					</template>
-				</div>
-				
-				<div>
-					<HelpJsonObj :obj="jw"/>
 				</div>
 			</div>
 		

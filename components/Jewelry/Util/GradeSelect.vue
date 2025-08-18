@@ -38,11 +38,17 @@ const gradeModel = defineModel({
 		hide-selected
 		append-inner-icon="mdi-star-box-multiple"
 	>
-		<template #selection="{item}">
-			{{ item.title }}
+		<template #chip="{item}">
+			<span
+				class="font-weight-bold"
+				:class="`text-${item.raw.color}`"
+			>{{ item.title }}</span>
 		</template>
 		<template #item="{props, item}">
-			<v-list-item v-bind="props">
+			<v-list-item
+				v-bind="props"
+				:base-color="item.raw.color"
+			>
 				<template #subtitle>
 					<span class="text-caption">{{ item.raw.description }}</span>
 				</template>
