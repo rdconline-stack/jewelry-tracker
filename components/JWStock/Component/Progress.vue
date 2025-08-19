@@ -19,7 +19,7 @@ const filter = ref<any>(
 		isManufacturing: true,
 		search: null,
 		customerGroup: null,
-		customerName: null
+		customerId: null
 	}
 )
 const paginationServer = ref();
@@ -60,7 +60,7 @@ const onReset = () => {
 		categoryIds: [],
 		isManufacturing: true,
 		customerGroup: null,
-		customerName: null,
+		customerId: null,
 		search: null
 	}
 	Object.keys(defaultFilter).forEach((key) => {
@@ -110,7 +110,10 @@ onMounted(() => {
 				/>
 			</div>
 			<div>
-				<CustomerUtilSelect v-model:group="filter.customerGroup"/>
+				<CustomerUtilSelect
+					v-model:group="filter.customerGroup"
+					v-model:customer-id="filter.customerId"
+				/>
 			</div>
 			
 			<div>

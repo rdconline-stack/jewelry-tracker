@@ -2,8 +2,18 @@
 	setup
 	lang="ts"
 >
+
+defineProps({
+	paymentStatus: {
+		type: Boolean,
+		default: false
+	}
+})
 const groupValue = defineModel('group', {
 	type: String,
+	default: null
+})
+const customerId = defineModel('customerId', {
 	default: null
 })
 const dialog = ref(false);
@@ -11,16 +21,85 @@ const dialog = ref(false);
 const groups = useState<any[]>('customerGroups', () => {
 	return []
 });
-const search = ref()
+const customerGroupMap = useState<any>('customerGroupMap', () => {
+	return {}
+});
+const groupFilter = ref('all');
+
+const paymentStatusMap = computed(() => {
+	type PaymentStatus = {
+		title: string,
+		value: string,
+		icon: string,
+		color: string,
+	}
+	let map: Record<string, PaymentStatus> = {};
+	const statues: Array<PaymentStatus> = [
+		{
+			title: 'ជំពាក់ច្រើនខ្លាំង',
+			value: 'critical',
+			icon: 'mdi-alert-remove-outline',
+			color: 'error'
+		},
+		{
+			title: 'ជំពាក់មធ្យម',
+			icon: 'mdi-alert-outline',
+			value: 'warning',
+			color: 'accent'
+		},
+		{
+			title: '',
+			icon: '',
+			value: 'normal',
+			color: ''
+		}
+	]
+	statues.forEach(st => {
+		map[st.value] = st;
+	})
+	return map;
+})
+const search = ref();
 const customers = computed(() => {
 	const customersState = useState<any[]>('customers', () => []);
 	let filterCustomers = customersState.value;
-	if (groupValue.value) filterCustomers = filterCustomers.filter((customer) => customer.group === groupValue.value);
-	if (search.value) filterCustomers = filterCustomers.filter((customer) => customer.name.localeCompare(search.value));
+	if (groupFilter.value != 'all') {
+		filterCustomers = filterCustomers.filter((customer) => customer.group === groupFilter.value);
+		groupValue.value = groupFilter.value;
+	}
+	if (search.value) {
+		const query = search.value.toLowerCase();
+		filterCustomers = filterCustomers.filter((customer) =>
+			[customer.name, customer.phone].some(field =>
+				field?.toLowerCase().includes(query)
+			)
+		);
+	}
 	filterCustomers = filterCustomers.sort((a, b) => a.name.localeCompare(b.name));
 	return filterCustomers;
 });
+const customerLabel = ref('')
 
+const activeCustomer = () => {
+	search.value = '';
+	if (groupValue.value) groupFilter.value = groupValue.value;
+	else groupFilter.value = 'all';
+	dialog.value = true;
+};
+const selectCustomer = (obj: any) => {
+	if (groupFilter.value == 'all') groupValue.value = null;
+	
+	customerLabel.value = obj.name;
+	customerId.value = obj.id;
+	dialog.value = false
+}
+const clearCustomer = () => {
+	customerLabel.value = '';
+	customerId.value = null;
+}
+watchEffect(() => {
+	if (!customerId.value) customerLabel.value = ''
+})
 </script>
 
 <template>
@@ -61,14 +140,20 @@ const customers = computed(() => {
 		</v-col>
 		<v-col cols="6">
 			<v-text-field
+				class="cursor-pointer"
+				readonly
 				:label="$t('customer')"
-				@click="dialog=true"
+				:model-value="customerLabel"
+				clearable
+				@click="activeCustomer"
+				@click:clear="clearCustomer"
 			></v-text-field>
 		</v-col>
 	</v-row>
 	<v-dialog
 		width="auto"
 		v-model="dialog"
+		persistent
 	>
 		<UtilDialogCard
 			icon="account-heart-outline"
@@ -76,38 +161,83 @@ const customers = computed(() => {
 			@close="dialog=false"
 		>
 			<template #default>
-				<div>
+				<v-sheet
+					max-width="450"
+					class="pb-2 "
+				>
+					<v-chip-group
+						selected-class="text-accent font-weight-bold"
+						center-active
+						v-model="groupFilter"
+					>
+						<v-chip
+							variant="outlined"
+							value='all'
+						>ទាំងអស់
+						</v-chip>
+						<template v-for="group in groups">
+							<v-chip
+								variant="outlined"
+								:value="group.code"
+								filter
+							>{{ group.code }}
+							</v-chip>
+						</template>
+					</v-chip-group>
+				</v-sheet>
+				<div class="pb-2">
 					<v-text-field
 						:label="$t('search')"
+						hide-details
+						placeholder="ស្វែងរក ឈ្មោះ, លេខទូរស័ព្ទ"
+						autofocus
+						clearable
 						v-model="search"
 					/>
 				</div>
 				<v-list
 					density="compact"
-					min-width="350"
+					min-width="450"
 					:height="550"
 					lines="two"
-					class="overflow-y-auto ma-0 pa-0"
+					class="overflow-y-auto ma-0 pa-0 border-t"
 				>
-					<template v-for="(customer, index) in customers">
+					<template v-if="customers.length > 0">
 						<v-list-item
+							v-for="(customer, index) in customers"
 							class="text-body-2 border-b"
+							@click="selectCustomer(customer)"
 						>
 							<template #title>
-								
-								<div class="text-body-2">{{ index + 1 }}.<b>{{ customer.group }}</b>-{{ customer.name }}
+								<div class="text-body-2">
+									<span>{{ index + 1 }}</span>.<b>{{ customer.group }}</b>-{{ customer.name }}
 								</div>
 							</template>
 							<template #subtitle>
 								<div class="text-caption">{{ customer.phone }}</div>
 							</template>
 							<template #append>
+								<v-chip
+									v-if="customer.paymentStatus != 'normal' && paymentStatus"
+									label
+									variant="elevated"
+									size="small"
+									:append-icon="paymentStatusMap[customer.paymentStatus]?.icon"
+									:color="paymentStatusMap[customer.paymentStatus]?.color"
+								>{{ paymentStatusMap[customer.paymentStatus]?.title }}
+								</v-chip>
 								<v-avatar
 									variant="tonal"
-									:text="customer.name[0]"
+									class="font-weight-bold"
+									:color="customerGroupMap[customer.group]?.color"
+									:text="customer.avatarUrl ? undefined : customer.name[0]"
+									:image="customer.avatarUrl ? useImageUrl(customer.avatarUrl, 100, 100) : undefined"
 								/>
 							</template>
 						</v-list-item>
+					</template>
+					<template v-else>
+						<UtilEmpty/>
 					</template>
 				</v-list>
 			</template>
