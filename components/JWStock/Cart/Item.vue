@@ -14,7 +14,9 @@ const gradeMap = useState<any>('jewelryGradeMap', () => {
 const stageMap = useState<any>('StageJewelryMap', () => {
 	return {}
 });
-
+const materialMap = useState<any>('materialMap', () => {
+	return {}
+});
 
 </script>
 
@@ -68,6 +70,15 @@ const stageMap = useState<any>('StageJewelryMap', () => {
 					</div>
 				</div>
 				<div>
+					<v-chip
+						variant="outlined"
+						class="font-weight-bold"
+						size="small"
+						:color="materialMap[jw.materialCode]?.color"
+					>{{ jw.materialCode }}-{{ jw.netLevel }}%
+					</v-chip>
+				</div>
+				<div>
 					<LogicCustomer
 						:id="jw.customerId"
 						#default="{group, customerName}"
@@ -84,6 +95,7 @@ const stageMap = useState<any>('StageJewelryMap', () => {
 					>
 						{{ description }}
 					</LogicJewelryCategory>
+					<div></div>
 				</div>
 				<div class="d-flex flex-row justify-space-between mt-1">
 					<v-chip

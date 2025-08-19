@@ -19,7 +19,7 @@ const id = computed(() => prop.jewelryId);
 const {
 	data: detail,
 	status,
-} = await useLazyAsyncData('progressJW', () => useJewelry().historyById(prop.jewelryId), {
+} = await useLazyAsyncData<any>('progressJW', () => useJewelry().historyById(prop.jewelryId), {
 	watch: [id]
 });
 const filterState = ref('all');

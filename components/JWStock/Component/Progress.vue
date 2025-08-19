@@ -3,6 +3,8 @@
 	lang="ts"
 >
 
+import {JewelryProgressFullTimeline} from "#components";
+
 const prop = defineProps<{
 	filterProp: any
 }>();
@@ -19,7 +21,9 @@ const filter = ref<any>(
 		isManufacturing: true,
 		search: null,
 		customerGroup: null,
-		customerId: null
+		customerId: null,
+		materialCode: null,
+		netLevel: null
 	}
 )
 const paginationServer = ref();
@@ -31,7 +35,15 @@ const filterComputed = computed(() => {
 		...filter.value,
 		...prop.filterProp
 	};
-})
+});
+
+const component = shallowRef();
+const bindData = shallowRef({
+	event: {},
+	prop: {}
+});
+const dialog = ref(false)
+
 const fetchData = async () => {
 	loading.value = true;
 	const {records, summary, pagination} = await useJewelry().list({
@@ -51,7 +63,9 @@ const onSearch = () => {
 	currentPage.value = 1
 	if (!loading.value)
 		fetchData()
-}
+};
+
+
 const onReset = () => {
 	const defaultFilter = {
 		grade: null,
@@ -61,12 +75,27 @@ const onReset = () => {
 		isManufacturing: true,
 		customerGroup: null,
 		customerId: null,
-		search: null
+		search: null,
+		materialCode: null,
+		netLevel: null,
 	}
 	Object.keys(defaultFilter).forEach((key) => {
 		filter.value[key] = defaultFilter[key];
 	})
 	onSearch()
+}
+
+const onSelected = (event: any) => {
+	component.value = JewelryProgressFullTimeline;
+	bindData.value = {
+		prop: {item: event},
+		event: {
+			close: () => {
+				dialog.value = false
+			}
+		}
+	}
+	if (event) dialog.value = true
 }
 onMounted(() => {
 	fetchData()
@@ -115,7 +144,13 @@ onMounted(() => {
 					v-model:customer-id="filter.customerId"
 				/>
 			</div>
-			
+			<div>
+				<JewelryUtilMaterialSelect
+					v-model:code="filter.materialCode"
+					v-model:level="filter.netLevel"
+					@keydown:enter="onSearch"
+				/>
+			</div>
 			<div>
 				<v-text-field
 					autofocus
@@ -167,6 +202,7 @@ onMounted(() => {
 					<JWStockCartItem
 						v-for="item in items"
 						:jw="item"
+						@selected="onSelected"
 					/>
 				</template>
 			</v-sheet>
@@ -195,6 +231,18 @@ onMounted(() => {
 			</div>
 		</div>
 	</div>
+	<v-dialog
+		v-model="dialog"
+		persistent
+		:transition="false"
+		fullscreen
+	>
+		<component
+			:is="component"
+			v-bind="bindData.prop"
+			v-on="bindData.event"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped>

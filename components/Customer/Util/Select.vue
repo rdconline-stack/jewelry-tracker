@@ -10,11 +10,11 @@ defineProps({
 	}
 })
 const groupValue = defineModel('group', {
-	type: String,
-	default: null
+	default: null,
+	required: true
 })
 const customerId = defineModel('customerId', {
-	default: null
+	default: null, required: true
 })
 const dialog = ref(false);
 
