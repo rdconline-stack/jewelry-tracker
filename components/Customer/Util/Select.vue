@@ -7,6 +7,10 @@ defineProps({
 	paymentStatus: {
 		type: Boolean,
 		default: false
+	},
+	hideDetails: {
+		type: Boolean,
+		default: false
 	}
 })
 const groupValue = defineModel('group', {
@@ -112,9 +116,11 @@ watchEffect(() => {
 				item-title="code"
 				item-value="code"
 				hide-selected
+				:hide-details="hideDetails"
 				clearable
 				:label="$t('group')"
 				v-model="groupValue"
+				@update:model-value="customerId = null"
 			>
 				<template #selection="{item}">
 					<div
@@ -144,6 +150,7 @@ watchEffect(() => {
 				readonly
 				:label="$t('customer')"
 				:model-value="customerLabel"
+				:hide-details="hideDetails"
 				clearable
 				@click="activeCustomer"
 				@click:clear="clearCustomer"

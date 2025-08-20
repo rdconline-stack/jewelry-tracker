@@ -2,6 +2,11 @@
 	setup
 	lang="ts"
 >
+const prop = withDefaults(defineProps<{
+	hideDetails: boolean
+}>(), {
+	hideDetails: false
+})
 const emit = defineEmits<{
 	(e: 'keydown:enter'): void
 }>();
@@ -20,12 +25,13 @@ const materials = useState<any[]>('materials', () => []);
 
 <template>
 	<v-row dense>
-		<v-col cols="5">
+		<v-col cols="6">
 			<v-select
 				:label="$t('material')"
 				item-value="code"
 				:items="materials"
 				hide-selected
+				:hide-details="hideDetails"
 				clearable
 				v-model="materialCode"
 			>
@@ -52,12 +58,13 @@ const materials = useState<any[]>('materials', () => []);
 				</template>
 			</v-select>
 		</v-col>
-		<v-col cols="7">
+		<v-col cols="6">
 			<v-text-field
 				:label="$t('netLevel') + '(%)'"
 				suffix="%"
 				type="number"
 				clearable
+				:hide-details
 				hide-spin-buttons
 				v-model="netLevel"
 				@keydown.enter="emit('keydown:enter')"

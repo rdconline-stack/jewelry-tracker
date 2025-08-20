@@ -214,54 +214,17 @@ const clearFilter = () => {
 				<span>{{ $t('sold') }}</span>
 			</template>
 		</v-checkbox>
-		<v-text-field
-			width="250"
-			:label="$t('type')"
-			hide-details
-			clearable
-			:model-value="categoryLabel"
-			@click:clear="()=> {
-				filter.categoryIds = null
-				categoryLabel = null
-			}"
-		>
-			<template #append-inner>
-				<v-btn
-					size="small"
-					variant="tonal"
-					icon="mdi-arrow-right-circle"
-					@click="openCategory"
-				></v-btn>
-			</template>
-		</v-text-field>
-		<v-text-field
-			width="250"
-			:label="$t('model')"
-			hide-details
-			clearable
-			:model-value="displayCategory"
-			@click:clear="clearCategory"
-		>
-			<template #append-inner>
-				<v-btn
-					size="small"
-					variant="tonal"
-					icon="mdi-arrow-right-circle"
-					@click="openModel"
-				></v-btn>
-			</template>
-		</v-text-field>
-		<v-sheet width="280">
-			<v-text-field
-				:placeholder="$t('customer')"
-				variant="outlined"
-				density="comfortable"
-				readonly
-				hide-details
-				clearable
-				v-model="displayCustomer"
-				@click:clear="clearCustomer"
-				@click="openCustomer"
+		<v-sheet min-width="280">
+			<JewelryUtilCategorySelect
+				:hide-detail="true"
+				v-model="filter.categoryIds"
+			/>
+		</v-sheet>
+		<v-sheet min-width="400">
+			<CustomerUtilSelect
+				v-model:group="filter.customerGroup"
+				v-model:customer-id="filter.customerId"
+				:hide-details="true"
 			/>
 		</v-sheet>
 		

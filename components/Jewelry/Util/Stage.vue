@@ -11,6 +11,10 @@ const prop = defineProps({
 	multiple: {
 		type: Boolean,
 		default: false
+	},
+	hideDetails: {
+		type: Boolean,
+		default: false
 	}
 })
 const modelValue = defineModel({
@@ -31,6 +35,7 @@ const stages = computed(() => {
 		:multiple
 		:label="$t('stage')"
 		:items="stages"
+		:hide-details="hideDetails"
 		v-model="modelValue"
 	>
 		<template #chip="{item, props}">

@@ -16,12 +16,7 @@ const prop = withDefaults(defineProps<{
 });
 const id = computed(() => prop.jewelryId);
 
-const {
-	data: detail,
-	status,
-} = await useLazyAsyncData<any>('progressJW', () => useJewelry().historyById(prop.jewelryId), {
-	watch: [id]
-});
+
 const filterState = ref('all');
 const castStatues = statuesWax;
 const castStatusMap = computed(() => {
@@ -31,14 +26,13 @@ const castStatusMap = computed(() => {
 	})
 	return map
 })
-
-const iconReturn = (record: any) => {
+const iconReturn = (entry: any) => {
 	let icon: string = '';
 	let color: string = ''
-	if (record.status === 'finished' && !record.isBroken) {
+	if (entry.status === 'finished' && !entry.isBroken) {
 		icon = 'mdi-arrow-left-circle-outline'
 		color = 'success'
-	} else if (record.status === 'finished' && record.isBroken) {
+	} else if (entry.status === 'finished' && entry.isBroken) {
 		icon = 'mdi-image-broken-variant'
 		color = 'red'
 	} else {
@@ -49,6 +43,36 @@ const iconReturn = (record: any) => {
 		icon, color
 	}
 }
+
+const loading = ref(false);
+const cast = ref<any[]>([]);
+const complements = ref([]);
+const entries = ref<any[]>([]);
+const timeline = ref([])
+
+const fetchData = async () => {
+	loading.value = true;
+	try {
+		const {
+			cast: castResponse,
+			complements: complementsResponse,
+			entries: entriesResponse,
+			timeline: timelineResponse,
+		} = await useJewelry().historyById(id.value);
+		if (castResponse) cast.value = castResponse;
+		if (complementsResponse) complements.value = complementsResponse;
+		if (entriesResponse) entries.value = entriesResponse;
+		if (timelineResponse) timeline.value = timelineResponse;
+	} catch (e) {
+		console.error(e);
+	} finally {
+		loading.value = false;
+	}
+};
+onMounted(() => {
+	fetchData();
+})
+
 </script>
 
 <template>
@@ -87,15 +111,15 @@ const iconReturn = (record: any) => {
 		class="border-dashed overflow-y-auto"
 	>
 		<div
-			v-if="status==='pending'"
+			v-if="loading"
 			class="text-center pt-5"
 		>
 			Loading
 		</div>
-		<div v-if="status==='success'">
-			<slot :progress="detail?.timelines"/>
+		<div v-else>
+			<slot :progress="timeline"/>
 			<v-timeline
-				v-if="showEntry && detail.entries || detail.cast"
+				v-if="showEntry && entries || cast"
 				class="text-body-2 mr-4"
 				dot-color="white"
 				density="comfortable"
@@ -110,7 +134,7 @@ const iconReturn = (record: any) => {
 						rounded
 						min-height="100"
 						size="small"
-						v-for="cast in detail?.cast"
+						v-for="cst in cast"
 					>
 						<template #opposite>
 							<div class="d-flex flex-column align-start ml-5 text-caption">
@@ -119,16 +143,16 @@ const iconReturn = (record: any) => {
 									color="indigo"
 									class="font-weight-bold"
 									size="small"
-								>{{ cast.remark }}
+								>{{ cst?.remark }}
 								</v-chip>
-								#{{ cast.entryNumber }}
+								#{{ cst?.entryNumber }}
 							</div>
 						</template>
 						<template #icon>
 							<v-icon
 								size="25"
-								:color="castStatusMap[cast.status].color"
-								:icon="castStatusMap[cast.status].icon"
+								:color="castStatusMap[cst.status]?.color"
+								:icon="castStatusMap[cst.status]?.icon"
 							/>
 						</template>
 						<div class="d-flex">
@@ -137,7 +161,7 @@ const iconReturn = (record: any) => {
 								class="me-1"
 							>
 								<UtilDateView
-									:date="cast.updatedAt"
+									:date="cst.updatedAt"
 									format="DD/MM/YYYY hh:mm A"
 								/>
 							</v-sheet>
@@ -145,13 +169,13 @@ const iconReturn = (record: any) => {
 								min-width="100"
 								class="d-flex flex-column ga-1"
 							>
-								<strong> {{ castStatusMap[cast.status].title }}</strong>
-								<div v-if="cast.status=='cut'">{{ $t('weight') + $t('cut') }}៖
+								<strong> {{ castStatusMap[cst.status].title }}</strong>
+								<div v-if="cst.status=='cut'">{{ $t('weight') + $t('cut') }}៖
 									<v-chip
 										size="small"
 										class="font-weight-bold text-purple"
 									
-									>{{ formatNum(cast.weightResult) }}
+									>{{ formatNum(cst?.weightResult) }}
 									</v-chip>
 								</div>
 							</v-sheet>
@@ -161,7 +185,7 @@ const iconReturn = (record: any) => {
 				<!--</editor-fold>-->
 				<template v-if="filterState == 'entry' || filterState == 'all'">
 					<LogicEntryCategory
-						v-for="record in (detail?.entries || [])"
+						v-for="record in entries"
 						:id="record.categoryId"
 						#="{color, icon, title}"
 					>
@@ -174,7 +198,7 @@ const iconReturn = (record: any) => {
 						>
 							<template #opposite>
 								<div class="d-flex flex-column align-start ml-5 text-caption">
-									#{{ record.entryNumber }}
+									#{{ record?.entryNumber }}
 									<UtilUserCreatedByProfile
 										size="small"
 										:width="145"
@@ -226,45 +250,45 @@ const iconReturn = (record: any) => {
 											<pre>{{ $t('give') }}៖</pre>
 											<div
 												class="font-weight-bold  "
-											>{{ formatNum(record.weightJeweller) }}
+											>{{ formatNum(record?.weightJeweller) }}
 											</div>
 										</v-sheet>
 										<v-sheet
 											class="d-flex flex-row align-center justify-space-between text-caption"
-											v-if="record.weightComplement > 0 || record.weightSpare > 0"
+											v-if="record?.weightComplement > 0 || record.weightSpare > 0"
 										>
 											<pre> {{ $t('complement') }}៖</pre>
 											<b
 												class="font-weight-bold text-indigo "
-											> + {{ formatNum(record.weightComplement) }}
+											> + {{ formatNum(record?.weightComplement) }}
 											</b>
 										</v-sheet>
 									</div>
 									<div
 										class="text-caption d-flex flex-row justify-space-between"
-										v-if="record.weightAddedMaterial > 0 || record.weightAddedMaterial > 0"
+										v-if="record?.weightAddedMaterial > 0 || record?.weightAddedMaterial > 0"
 									>
 										<pre>{{ $t('add') }}៖</pre>
 										<v-chip
-											v-if="record.weightAddedMaterial > 0"
+											v-if="record?.weightAddedMaterial > 0"
 											size="x-small"
 											class="font-weight-bold text-indigo "
 										
 										>
-											+{{ formatNum(record.weightAddedMaterial) }}
+											+{{ formatNum(record?.weightAddedMaterial) }}
 										</v-chip>
 										<v-chip
-											v-if="record.weightAddedStone > 0"
+											v-if="record?.weightAddedStone > 0"
 											size="x-small"
 											class="font-weight-bold text-indigo "
 											prepend-icon="mdi-diamond"
 										>
-											+{{ formatNum(record.weightAddedStone) }}
+											+{{ formatNum(record?.weightAddedStone) }}
 										</v-chip>
 									</div>
 									<div>
 										<v-sheet
-											v-if="record.jewellers?.length == 0 || !record.jewellers"
+											v-if="record?.jewellers?.length == 0 || !record?.jewellers"
 											rounded
 											border="dashed thin"
 											
@@ -279,11 +303,11 @@ const iconReturn = (record: any) => {
 											border="dashed thin"
 											min-width="120"
 											max-width="300"
-											v-if="record.jewellers?.length > 0"
+											v-if="record?.jewellers.length > 0"
 											class="pa-1 d-flex flex-row ga-1"
 										>
 											<template
-												v-for="jewelerId in record.jewellers"
+												v-for="jewelerId in record?.jewellers"
 												:key="jewelerId"
 											>
 												<LogicStaff
@@ -358,19 +382,19 @@ const iconReturn = (record: any) => {
 											:color="record.isBroken ? 'red' : 'success'"
 											size="small"
 											class="font-weight-bold"
-										>{{ formatNum(record.weightUpdate) }}
+										>{{ formatNum(record?.weightUpdate) }}
 										</v-chip>
 									</div>
 									<div
 										class="text-caption d-flex flex-row justify-space-between"
-										v-if="record.weightRemainingMaterialAudit > 0"
+										v-if="record?.weightRemainingMaterialAudit > 0"
 									>
 										<pre>{{ $t('debris') }}៖</pre>
 										<v-chip
 											size="x-small"
 											class="font-weight-bold text-indigo "
 										>
-											{{ formatNum(record.weightRemainingMaterialAudit) }}
+											{{ formatNum(record?.weightRemainingMaterialAudit) }}
 										</v-chip>
 									</div>
 									
@@ -382,7 +406,7 @@ const iconReturn = (record: any) => {
 											color="error"
 											class="font-weight-bold "
 										>
-											{{ formatNum(Math.abs(record.weightLoss)) }}
+											{{ formatNum(Math.abs(record?.weightLoss)) }}
 										</v-chip>
 									</div>
 								
@@ -419,58 +443,78 @@ const iconReturn = (record: any) => {
 								</v-sheet>
 							</div>
 						</v-timeline-item>
-						<v-timeline-item
-							dot-color="grey"
-							v-if="record.status === 'frozen'"
-						>
-							<template #icon>
-								<v-icon
-									size="20"
-									color="white"
-									icon="mdi-pause-box-outline"
-								/>
-							</template>
-							<div class="d-flex">
-								<v-sheet
-									width="130"
-									class="me-1"
-								>
-									<UtilDateView
-										:show-time-ago="false"
-										:date="record.updatedAt"
-										format="DD/MM/YYYY hh:mm A"
+						<v-hover #default="{props,isHovering}">
+							<v-timeline-item
+								dot-color="grey"
+								v-if="record.status === 'frozen'"
+							>
+								<template #icon>
+									<v-icon
+										size="20"
+										color="white"
+										icon="mdi-pause-box-outline"
 									/>
-								</v-sheet>
-								<v-sheet
-									min-width="140"
-									class="d-flex flex-column ga-1 text-grey"
-								>
-									<strong>{{ $t('freeze') }}</strong>
-								</v-sheet>
-							</div>
-						</v-timeline-item>
+								</template>
+								<div class="d-flex">
+									<v-sheet
+										width="130"
+										class="me-1"
+									>
+										<UtilDateView
+											:show-time-ago="false"
+											:date="record.updatedAt"
+											format="DD/MM/YYYY hh:mm A"
+										/>
+									</v-sheet>
+									<v-sheet
+										min-width="140"
+										class="d-flex flex-column ga-1 text-grey"
+									>
+										<strong>{{ $t('freeze') }}</strong>
+										<v-badge
+											offset-x="15"
+											rounded
+											color="white"
+										>
+											<UtilNoteView
+												class="cursor-help"
+												v-bind="props"
+												width="170"
+												textColor="error"
+												:note="record.note || ''"
+											/>
+											<template #badge>
+												<v-icon
+													:size="isHovering ? 35:25"
+													color="error"
+													icon="mdi-alert-circle-outline"
+												>
+												</v-icon>
+											</template>
+										</v-badge>
+									</v-sheet>
+								</div>
+							</v-timeline-item>
+						</v-hover>
 						<!--			</editor-fold>-->
 					</LogicEntryCategory>
 				</template>
 			
 			</v-timeline>
 			<v-sheet
-				v-if="!detail.cast && filterState != 'timeline'"
+				v-if="!cast || cast.length == 0 && filterState != 'timeline'"
 				class="text-center text-body-2  pt-6"
 			>មិនទាន់ពត៏មានចាក់ពុម្ភ!
 			</v-sheet>
 			<v-sheet
-				v-if="detail.cast && !detail.entries"
+				v-if="cast && cast.length > 0 && entries && entries.length === 0"
 				class="text-center text-body-2 border-t pt-6"
 			>មិនទាន់ពត៏មានជាង!
 			</v-sheet>
 			<JewelryProgressTimeline
 				v-if="filterState == 'timeline'"
-				:timelines="detail.timeline"
+				:timelines="timeline"
 			/>
-		</div>
-		<div v-if="status=== 'error'">
-			Fetch error!
 		</div>
 	</v-sheet>
 </template>

@@ -5,6 +5,12 @@
 
 import {categoryIcon} from "~/types/util";
 
+const prop = withDefaults(defineProps<{
+	hideDetail?: boolean
+}>(), {
+	hideDetail: false
+})
+
 const categoryValue = defineModel({
 	type: Array<Number>,
 	default: []
@@ -75,6 +81,7 @@ onBeforeMount(() => {
 		:model-value="view"
 		clearable
 		readonly
+		:hide-details="hideDetail"
 		@click:clear="clearance"
 	>
 		<template #prepend-inner>

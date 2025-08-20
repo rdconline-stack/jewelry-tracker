@@ -153,25 +153,25 @@ const actions = ref<GroupsAction<any>[]>([
 			dialog.value = true
 		}
 	},
-	{
-		title: $t('edit'),
-		icon: 'mdi-pencil-circle',
-		color: '',
-		show: (item: any) => !item.isManufacturing,
-		disable: (item: any) => item.isLocked,
-		onClick: (item: any) => {
-			actionComponent.value = JewelryFormAdd;
-			actionComponentEventProp.value = {
-				event: {
-					close: closeDialog
-				},
-				prop: {
-					edit: item
-				}
-			}
-			dialog.value = true
-		}
-	},
+	// {
+	// 	title: $t('edit'),
+	// 	icon: 'mdi-pencil-circle',
+	// 	color: '',
+	// 	show: (item: any) => !item.isManufacturing,
+	// 	disable: (item: any) => item.isLocked,
+	// 	onClick: (item: any) => {
+	// 		actionComponent.value = JewelryFormAdd;
+	// 		actionComponentEventProp.value = {
+	// 			event: {
+	// 				close: closeDialog
+	// 			},
+	// 			prop: {
+	// 				edit: item
+	// 			}
+	// 		}
+	// 		dialog.value = true
+	// 	}
+	// },
 	{
 		title: $t('updateInformationJewelry'),
 		icon: 'mdi-pencil-circle',
@@ -192,11 +192,11 @@ const actions = ref<GroupsAction<any>[]>([
 		}
 	},
 	{
-		title: $t('clone'),
+		title: 'បង្កើតជាគ្រឿងជួសជុល',
 		icon: 'mdi-clipboard-file-outline',
-		color: '',
+		color: 'accent',
 		show: () => true,
-		disable: () => false,
+		disable: (item: any) => !item.isManufacturing,
 		onClick: (item: any) => {
 			actionComponent.value = JewelryFormAdd;
 			actionComponentEventProp.value = {
@@ -305,6 +305,7 @@ const actions = ref<GroupsAction<any>[]>([
 onMounted(() => {
 	fetchData();
 	useJewelry().listGrade(true)
+	useCustomer().groupList(true)
 })
 </script>
 
