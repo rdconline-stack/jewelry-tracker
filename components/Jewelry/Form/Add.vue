@@ -2,14 +2,15 @@
 	setup
 	lang="ts"
 >
-import {netLevels} from "~/types/util";
 
-const emit = defineEmits(['close']);
 const props = defineProps<{
-	edit?: any,
-	clone?: boolean
+	item?: any
 }>();
+
+const emit = defineEmits<{}>();
 const form = ref<boolean>();
+const groupCustomer = ref();
+const categoryIds = ref([]);
 const submitData = ref<any>({
 	id: null,
 	categoryId: null,
@@ -21,62 +22,101 @@ const submitData = ref<any>({
 	customerId: null,
 	referenceCode: null
 });
-const dialogCustomer = ref(false);
-const levels = netLevels;
+
 const loading = ref(false);
 const onSubmit = async () => {
-	loading.value = true
-	const response = await useJewelry().upsert(submitData.value);
-	if (response) {
-		emit('close', submitData);
+	loading.value = true;
+	submitData.value.categoryId = categoryIds.value[0];
+	try {
+		const response = await useJewelry().upsert(submitData.value);
+		if (response) {
+			emit('close', submitData);
+		}
+	} catch (e) {
+		console.error(e);
+	} finally {
+		loading.value = false;
 	}
 	loading.value = false
 }
-const selectCustomer = (event: any) => {
-	if (event) {
-		submitData.value.customerId = event.id;
-	}
-	dialogCustomer.value = false;
-	
-}
-const clearCustomerSelected = () => {
-	submitData.value.customerId = null
-}
 const title = computed(() => {
-	if (props.edit && props.edit.id) {
-		return props.clone ? $t('clone') : $t('edit');
-	}
-	return $t('addJewelryFixType');
+	return props.item ? 'បង្កើតគ្រឿងជួសជុលបន្ត' : $t('addJewelryFixType');
+});
+const validate = computed(() => {
+	submitData.value.categoryId = categoryIds.value[0];
+	return [
+		{
+			icon: 'mdi-tooltip-image-outline',
+			title: 'រូបភាព',
+			description: 'តម្រូវបញ្ចូល!',
+			key: 'avatarUrl',
+			value: !!(submitData.value.avatarUrl),
+		},
+		{
+			icon: 'mdi-reiterate',
+			title: 'លេខកូដយោង',
+			description: 'តម្រូវបញ្ចូល!',
+			key: 'referenceCode',
+			value: !!(submitData.value.referenceCode),
+		},
+		{
+			icon: 'mdi-shape-outline',
+			title: 'ម៉ូតគ្រឿង',
+			description: 'តម្រូវជ្រើសរើស និងបំពេញ',
+			key: 'categoryId',
+			value: !!(submitData.value.categoryId),
+		},
+		{
+			icon: 'mdi-account-heart',
+			title: 'អតិថិជន',
+			description: 'តម្រូវជ្រើសរើស និងបំពេញ',
+			key: 'customerId',
+			value: !!(submitData.value.customerId),
+		},
+		{
+			icon: 'mdi-water-percent',
+			title: 'វត្ថុធាតុ និងទឹកគ្រឿង..',
+			description: 'តម្រូវជ្រើសរើសធាតុ ហើយបញ្ជូលកម្រិតនៅចន្លោះ 1->100',
+			key: 'materialCode',
+			value: (submitData.value.materialCode && submitData.value.netLevel > 0 && submitData.value.netLevel <= 100),
+		},
+		{
+			icon: 'mdi-scale-unbalanced',
+			title: 'ទម្ងន់គ្រឿង',
+			description: 'តម្រូវបញ្ជូលយ៉ាងតិច 1',
+			key: 'initWeight',
+			value: (submitData.value.initWeight && submitData.value.initWeight > 0),
+		},
+	]
 })
 onMounted(() => {
-	if (props.edit && props.edit.id) {
-		submitData.value = {
-			...submitData.value,
-			...props.edit,
-			...(props.clone ? {id: null, referenceCode: props.edit.code} : {})
-		}
+	if (props.item) {
+		categoryIds.value = [props.item.categoryId];
+		Object.keys(submitData.value).forEach((key) => {
+			submitData.value[key] = props.item[key];
+		})
+		submitData.value.referenceCode = props.item.code;
+		submitData.value.initWeight = null;
+		submitData.value.id = null;
 	}
 })
 
-</script >
+</script>
 
-<template >
-	<v-card width="800">
+<template>
+	<UtilDialogCard
+		:title
+		icon="tag-plus-outline"
+	>
 		<v-form
 			v-model="form"
-			@submit.prevent="onSubmit"
 		>
-			<v-card-title class="d-flex align-center ga-3 text-body-2 font-weight-bold text-indigo">
-				<v-icon >mdi-tag-plus-outline</v-icon >
-				<span >{{ title }}</span >
-			</v-card-title >
-			<v-divider ></v-divider >
-			<v-card-text class="pa-1 d-flex flex-row justify-center">
+			<v-card-text class="pa-0 d-flex flex-row">
 				<v-sheet
 					width="250"
 					class="text-center d-flex flex-column align-center ga-3 justify-center"
 				>
-					<h4 >{{ $t('jewelry') + $t('photo') }}</h4 >
+					<h4>{{ $t('jewelry') + $t('photo') }}</h4>
 					<UtilViewUpload
 						:width="200"
 						:height="200"
@@ -87,142 +127,129 @@ onMounted(() => {
                              submitData.avatarUrl = args
                         }"
 					/>
-				</v-sheet >
-				<div class="flex-fill d-flex flex-column ga-3 pa-3">
-					<div class="d-flex flex-row align-center ga-2">
-						<v-sheet width="250">
-							<LogicJewelryCategoryList
-								#="{categories}"
-							>
-								<v-select
-									:label="$t('type') + $t('jewelry')"
-									variant="outlined"
-									prepend-inner-icon="mdi-shape-outline"
-									:rules="[
-                                        v => !!v || $t('needToFill')
-                                    ]"
-									v-model="submitData.categoryId"
-									:items="<any[]>categories"
-									item-value="id"
-								></v-select >
-							</LogicJewelryCategoryList >
-						</v-sheet >
-						<LogicCustomer
-							:id="submitData.customerId"
-							#="{customerName}"
-						>
-							<v-text-field
-								readonly
-								class="flex-fill"
-								:label="$t('pick') + $t('customer')"
-								variant="outlined"
-								:model-value="customerName"
-								@click:clear="clearCustomerSelected"
-							>
-								<template #append>
-									<v-btn
-										color="success"
-										variant="tonal"
-										icon="mdi-account-question"
-										@click="dialogCustomer = true"
-									>
-									</v-btn >
-								</template >
-							</v-text-field >
-						</LogicCustomer >
-					</div >
-					<div class="d-flex flex-row align-center ga-2">
-						<v-sheet
-							width="250"
-						>
-							<LogicMaterialList #="{materials}">
-								<v-select
-									:label="$t('material')"
-									variant="outlined"
-									prepend-inner-icon="mdi-gold"
-									class="text-uppercase font-weight-bold"
-									item-value="code"
-									:rules="[
-                                        v => !!v || $t('needToFill')
-                                    ]"
-									:items="<any[]>materials"
-									@click:clear="submitData.netLevel = null"
-									v-model="submitData.materialCode"
-								></v-select >
-							</LogicMaterialList >
-						</v-sheet >
-						<v-sheet width="150">
-							<v-select
-								:label="$t('percent')"
-								variant="outlined"
-								hide-spin-buttons
-								:rules="[
-                                    v=> !!v || $t('needToFill')
-                                ]"
-								v-model="submitData.netLevel"
-								:items="levels"
-							>
-								<template #append-inner>
-									<span >%</span >
-								</template >
-							</v-select >
-						</v-sheet >
+				</v-sheet>
+				<div class="flex-fill d-flex flex-column pt-2 pr-2">
+					<div class="d-flex flex-row ga-2">
 						<v-text-field
-							variant="outlined"
-							type="number"
-							:label="$t('weight')+$t('jewelry')"
-							class="font-weight-bold"
-							:rules="[
-                                    v => !!v || $t('needToFill'),
-                                ]"
-							reverse
-							hide-spin-buttons
-							v-model="submitData.initWeight"
-							@focusin="$event.target.select()"
-						></v-text-field >
-					</div >
+							:label="$t('referenceCode')"
+							placeholder="ex: គ្រឿងភ្ងៀវ..."
+							min-width="130"
+							max-width="130"
+							:autofocus="!item"
+							:readonly="!!item"
+							@focus="$event.target.select()"
+							v-model="submitData.referenceCode"
+						/>
+						<JewelryUtilCategorySelect
+							:read-only="!!item"
+							mode-only
+							v-model="categoryIds"
+						/>
+					</div>
+					<v-sheet>
+						<CustomerUtilSelect
+							:readonly="!!item"
+							v-model:group="groupCustomer"
+							v-model:customer-id="submitData.customerId"
+						/>
+					</v-sheet>
+					<v-sheet
+						class="d-flex flex-row align-center ga-2"
+					>
+						<v-sheet width="275">
+							<JewelryUtilMaterialSelect
+								:readonly="!!item"
+								v-model:code="submitData.materialCode"
+								v-model:level="submitData.netLevel"
+							/>
+						</v-sheet>
+						<div>
+							<v-text-field
+								max-width="120"
+								:label="$t('weightInit')"
+								hide-spin-buttons
+								type="number"
+								:autofocus="!!item"
+								v-model="submitData.initWeight"
+							></v-text-field>
+						</div>
+					</v-sheet>
+					
 					<v-textarea
-						rows="2"
+						class="text-caption"
+						rows="3"
 						:label="$t('remark')"
 						variant="outlined"
-						hide-details
 						v-model="submitData.description"
-					></v-textarea >
-				</div >
-			</v-card-text >
-			<v-divider ></v-divider >
-			<v-card-actions >
-				<UtilBtnClose @close="emit('close')"/>
-				<v-spacer ></v-spacer >
-				<v-btn
-					variant="elevated"
-					elevation="5"
-					color="success"
-					:text="$t('submit')"
-					append-icon="mdi-arrow-down"
-					:disabled="!(form&&submitData.customerId)"
-					:loading="loading"
-					type="submit"
-				></v-btn >
-			</v-card-actions >
-		</v-form >
-		<div >
-			<v-dialog
-				width="auto"
-				persistent
-				no-click-animation
-				v-model="dialogCustomer"
+					></v-textarea>
+				</div>
+			</v-card-text>
+		</v-form>
+		<template #submit>
+			<v-menu
+				location="bottom center"
+				open-on-hover
 			>
-				<UtilSelectCustomer
-					:title="$t('pick')+$t('customer')"
-					@close="selectCustomer"
-				/>
-			</v-dialog >
-		</div >
-	</v-card >
+				<template v-slot:activator="{ props }">
+					<div
+						v-bind="props"
+					>
+						<v-btn
+							variant="elevated"
+							elevation="5"
+							color="success"
+							:text="$t('submit')"
+							append-icon="mdi-arrow-down"
+							:loading="loading"
+							:disabled="loading || !validate.every(item => item.value)"
+							@click="loading ? undefined : onSubmit()"
+						></v-btn>
+					</div>
+				</template>
+				
+				<v-list
+					v-if="!validate.every(item => item.value)"
+					min-width="300"
+					lines="two"
+					class="ma-0 pa-0"
+				>
+					<v-list-item
+						class="text-body-2"
+						density="compact"
+						v-for="(item, index) in validate"
+						:key="index"
+						:class="{'border-b': index < validate.length}"
+					>
+						<template #prepend>
+							<v-avatar
+								:icon="item.icon"
+								variant="tonal"
+							/>
+						</template>
+						<template #title><span class="text-body-2">{{ item.title }}</span></template>
+						<template #subtitle>
+							<span class="text-caption">{{ item.description }}</span>
+						</template>
+						<template #append>
+							<v-icon
+								v-if="item.value"
+								color="success"
+								icon="mdi-check-circle-outline"
+							/>
+							<v-icon
+								v-else
+								color="error"
+								icon="mdi-alert-circle"
+							/>
+						</template>
+					</v-list-item>
+				</v-list>
+			</v-menu>
+		</template>
+	</UtilDialogCard>
 
-</template >
+</template>
 
 <style scoped>
 
-</style >
+</style>

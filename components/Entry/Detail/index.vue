@@ -36,9 +36,11 @@ const filter = defineModel<any>('filter', {
 
 
 const serverPagination = ref<any>({});
-const serverItems = ref<any[]>();
+const serverItems = ref<any[]>([]);
 const serverSummary = ref<any>({});
 const loading = ref(false);
+const loadingFrozen = ref(false);
+
 const selectedItem = ref<any>();
 const frozenState = ref<boolean>()
 const freezeReason = reasons;
@@ -131,96 +133,6 @@ const headers: readonly any[] = [
 	},
 ]
 
-const reset = (): void => {
-	filter.value = {
-		status: null,
-		onlyMe: false,
-		isClosed: false,
-		jewellerIds: null,
-		materialCode: null,
-		netLevel: null,
-		weight: null,
-		dateFilter: null,
-		startDate: null,
-		endDate: null,
-		search: null,
-		orderNumber: null
-	}
-	setTimeout(() => {
-		
-		updateFilter()
-	}, 500)
-}
-
-const fetchServerItems = async () => {
-	loading.value = true;
-	const {records, pagination, summary} = await useEntry().detailList({
-		limit: itemsPerPage.value,
-		page: currentPage.value,
-		categoryId: categoryId.value,
-		...filter.value
-	});
-	if (records) {
-		serverItems.value = records || [];
-	}
-	if (pagination) {
-		serverPagination.value = pagination;
-	}
-	if (summary) {
-		serverSummary.value = summary;
-	}
-	loading.value = false
-}
-const updateFilter = () => {
-	currentPage.value = 1
-	fetchServerItems();
-}
-
-const onCancelReturn = async () => {
-	const submit = {
-		entryId: selectedItem.value.entryId,
-		jewelryId: selectedItem.value.jewelryId,
-		isFinished: false
-	}
-	const res = await useEntry().toggleFinishDetail(submit);
-	if (res) {
-		dialog.value = false;
-		await fetchServerItems();
-	}
-}
-const onSubmitFrozenItem = async () => {
-	const submit: any = {
-		id: selectedItem.value.id,
-		entryId: selectedItem.value.entryId,
-		jewelryId: selectedItem.value.jewelryId,
-		isFrozen: frozenState.value,
-		photoUrls: '',
-		note: otherReasonValue.value,
-	}
-	const res = await useEntry().toggleFreezeDetail(submit);
-	if (res) {
-		dialog.value = false;
-		await fetchServerItems();
-	}
-};
-const onClose = (event: any) => {
-	if (event) {
-		fetchServerItems()
-	}
-	dialog.value = false;
-}
-
-const cellClass = (cell: any) => {
-	return cell.column.key === 'status' ? {
-		class: `bg-${statusMap.value[cell.item.status].color}-darken-3`
-	} : ''
-}
-
-const rowClass = (row: any) => {
-	return row.item.status === 'deleted' ? {
-		class: 'bg-red-lighten-5'
-	} : ''
-}
 const actions: ActionEntry<any>[] = [
 	{
 		title: $t('entryDetailNotes'),
@@ -302,10 +214,11 @@ const actions: ActionEntry<any>[] = [
 			frozenState.value = true
 			selectedItem.value = item
 			componentProps.value = {
-				title: ($t('freezeJewelryCode') + item.jewelryCode + ' ?')
+				title: ($t('freezeJewelryCode') + item.jewelryCode + ' ?'),
+				loading: loadingFrozen.value
 			}
 			componentEvents.value = {
-				confirm: onSubmitFrozenItem,
+				confirm: toggleFrozen,
 				disprove: onClose
 			}
 			dialogComponent.value = UtilFreezeItem;
@@ -330,7 +243,7 @@ const actions: ActionEntry<any>[] = [
 				'icon': "mdi-snowflake-off"
 			};
 			componentEvents.value = {
-				confirm: onSubmitFrozenItem,
+				confirm: toggleFrozen,
 				disprove: onClose
 			}
 			dialogComponent.value = UtilAskToDelete;
@@ -338,6 +251,103 @@ const actions: ActionEntry<any>[] = [
 		}
 	}
 ];
+const reset = (): void => {
+	const defaultFilter = {
+		status: null,
+		onlyMe: false,
+		isClosed: false,
+		jewellerIds: null,
+		materialCode: null,
+		netLevel: null,
+		weight: null,
+		dateFilter: null,
+		startDate: null,
+		endDate: null,
+		search: null,
+		orderNumber: null
+	}
+	Object.keys(defaultFilter).forEach((key: string): void => {
+		filter.value[key] = defaultFilter[key]
+	})
+	setTimeout(() => {
+		updateFilter()
+	}, 300)
+}
+
+const fetchServerItems = async () => {
+	loading.value = true;
+	try {
+		const {records, pagination, summary} = await useEntry().detailList({
+			limit: itemsPerPage.value,
+			page: currentPage.value,
+			categoryId: categoryId.value,
+			...filter.value
+		});
+		if (records) serverItems.value = records;
+		if (pagination) serverPagination.value = pagination;
+		if (summary) serverSummary.value = summary;
+	} catch (e) {
+		console.error(e);
+	} finally {
+		loading.value = false
+	}
+}
+const updateFilter = () => {
+	currentPage.value = 1
+	if (!loading.value) fetchServerItems();
+}
+
+const onCancelReturn = async () => {
+	const submit = {
+		entryId: selectedItem.value.entryId,
+		jewelryId: selectedItem.value.jewelryId,
+		isFinished: false,
+	}
+	const res = await useEntry().toggleFinishDetail(submit);
+	if (res) {
+		dialog.value = false;
+		await fetchServerItems();
+	}
+}
+
+
+const toggleFrozen = async () => {
+	const submit: any = {
+		id: selectedItem.value.id,
+		entryId: selectedItem.value.entryId,
+		jewelryId: selectedItem.value.jewelryId,
+		isFrozen: frozenState.value,
+		photoUrls: frozenState.value ? null : '',
+		note: otherReasonValue.value,
+	}
+	loadingFrozen.value = true;
+	try {
+		await useEntry().toggleFreezeDetail(submit);
+	} catch (e) {
+		console.error(e)
+	} finally {
+		loadingFrozen.value = false;
+		dialog.value = false;
+		await fetchServerItems();
+	}
+};
+const onClose = (event: any) => {
+	if (event) fetchServerItems()
+	dialog.value = false;
+}
+
+const cellClass = (cell: any) => {
+	return cell.column.key === 'status' ? {
+		class: `bg-${statusMap.value[cell.item.status].color}-darken-3`
+	} : ''
+}
+
+const rowClass = (row: any) => {
+	return row.item.status === 'deleted' ? {
+		class: 'bg-red-lighten-5'
+	} : ''
+}
+
 
 const routeToEntry = (number: string) => {
 	emit('switch', number);
@@ -723,9 +733,7 @@ onMounted(() => {
 					</template>
 					<v-list-item class="pa-2">
 						<v-textarea
-							rows="2"
-							variant="outlined"
-							density="comfortable"
+							rows="3"
 							hide-details
 							v-model="otherReasonValue"
 							placeholder="ផ្សេងៗ"

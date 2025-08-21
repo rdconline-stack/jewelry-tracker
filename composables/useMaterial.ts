@@ -5,17 +5,37 @@ export const useMaterial = () => {
         const materials = useState<any[]>('materials');
         if (!materials.value || forceFetch) {
             const data = await useAuthFetch<any[]>('/api/material', {key: 'materials'});
+            const setColor = (code: any) => {
+                // not use color code because easy to use with vuetify
+                switch (code) {
+                    case 'K' : {
+                        return 'orange-darken-4'
+                    }
+                    case 'KW' : {
+                        return 'orange-darken-1'
+                    }
+                    case 'S': {
+                        return 'blue-grey-lighten-3'
+                    }
+                    default: {
+                        return ''
+                    }
+                }
+            }
             // @ts-ignore
             materials.value = (data || []).map(m => {
+                m.color = setColor(m.code)
                 m.title = m.code + ' - ' + m.name;
                 return m;
             });
+            materials.value = materials.value.sort((a, b) => a.code.localeCompare(b.code));
         }
         const materialMap = useState<any>('materialMap', () => {
             return {}
         });
         materials.value.forEach((l: any) => {
             materialMap.value[l.id] = l;
+            materialMap.value[l.code] = l;
         })
         return materials;
     };

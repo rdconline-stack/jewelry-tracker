@@ -74,27 +74,10 @@ onMounted(() => {
 			>
 				<pre>{{ $t('grade') }}:</pre>
 				<div>
-					<v-select
-						min-width="120"
-						:label="$t('grade')"
-						:items="grades || []"
-						hide-details
-						item-title="code"
-						item.value="code"
+					<JewelryUtilGradeSelect
+						:hide-details="true"
 						v-model="filter.grade"
-						clearable
-					>
-						<template #selection="{item}">
-							{{ item.title }}
-						</template>
-						<template #item="{props, item}">
-							<v-list-item v-bind="props">
-								<template #subtitle>
-									<span class="text-caption">{{ item.raw.description }}</span>
-								</template>
-							</v-list-item>
-						</template>
-					</v-select>
+					/>
 				</div>
 			</div>
 			<div class="d-flex flex-row justify-space-between align-center">
@@ -128,57 +111,28 @@ onMounted(() => {
 				class="d-flex flex-row justify-space-between align-center"
 			>
 				<pre>{{ $t('stage') }}:</pre>
-				<LogicStages #="{stages}">
-					<div>
-						<v-select
-							width="272"
-							hide-details
-							clearable
-							:items="stages"
-							v-model="filter.stage"
-						>
-							<template #item="{item, props}">
-								<v-list-item
-									v-bind="props"
-									:title="$t(item.value)"
-								>
-								</v-list-item>
-							</template>
-							<template #selection="{item}">
-								{{ $t(item.value) }}
-							</template>
-						</v-select>
-					</div>
-				</LogicStages>
+				<v-sheet min-width="280">
+					<JewelryUtilStage
+						:hide-details="true"
+						v-model="filter.stage"
+					/>
+				</v-sheet>
 			</div>
 			<div
 				class="d-flex flex-row justify-space-between align-center ga-1"
 			>
 				<pre>{{ $t('កម្រិតគ្រឿង') }}:</pre>
 				<v-spacer/>
-				<div>
-					<v-select
-						width="160"
-						:label="$t('material')"
-						:items="materials"
-						item-value="code"
-						item-title="name"
-						clearable
+				<v-sheet
+					min-width="280"
+					max-width="280"
+				>
+					<JewelryUtilMaterialSelect
 						hide-details
-						v-model="filter.materialCode"
+						v-model:code="filter.materialCode"
+						v-model:level="filter.netLevel"
 					/>
-				</div>
-				<div>
-					<v-text-field
-						width="110"
-						:label="$t('netLevel')"
-						hide-details
-						type="number"
-						hide-spin-buttons
-						suffix="%"
-						v-model="filter.netLevel"
-					/>
-				</div>
+				</v-sheet>
 			</div>
 		</v-sheet>
 		<template #submit>

@@ -62,55 +62,63 @@ export const useJewelry = () => {
                 icon: 'mdi-ruler-square-compass',
                 value: 'DESIGNING',
                 color: 'blue-darken-2',
+                description: ''
             },
             {
                 index: 2,
                 title: 'printStage',
                 icon: 'mdi-tray-full',
                 value: 'PRINTING',
-                color: 'green-darken-3'
+                color: 'green-darken-3',
+                description: ''
             },
             {
                 index: 2,
                 title: 'waxStage',
                 icon: 'mdi-printer-3d',
                 value: 'WAX_PREPARING',
-                color: 'blue-grey-darken-2'
+                color: 'blue-grey-darken-2',
+                description: ''
             },
             {
                 index: 3,
                 title: 'castStage',
                 icon: 'mdi-fire',
                 value: 'CASTING',
-                color: 'pink-darken-2'
+                color: 'pink-darken-2',
+                description: 'គិតពិគ្រឿងស្ថីតតម្លើងជ័រ ចាក់រួច កាត់'
             },
             {
                 index: 4,
                 title: 'assemblyStage',
                 icon: 'mdi-account-hard-hat',
                 value: 'ASSEMBLY',
-                color: 'indigo-darken-1'
+                color: 'indigo-darken-1',
+                description: 'នៅជាងប្រទាក់ សម្អាត ចិត ឫជួសជុល'
             },
             {
                 index: 5,
                 title: 'settingStage',
                 icon: 'mdi-diamond-stone',
                 value: 'SETTING',
-                color: 'indigo-darken-1'
+                color: 'indigo-darken-1',
+                description: 'នៅជាងដាំ'
             },
             {
                 index: 6,
                 title: 'finishingStage',
                 icon: 'mdi-progress-helper',
                 value: 'FINISHING',
-                color: 'grey-darken-3'
+                color: 'grey-darken-3',
+                description: 'ប៉ូលា, ប៉ូលាអគ្គិសនី, ....'
             },
             {
                 index: 7,
                 title: 'finished',
                 value: 'FINISHED',
                 icon: 'mdi-checkbox-marked-outline',
-                color: 'success'
+                color: 'success',
+                description: ''
             }
         ];
         stages.forEach(s => {
@@ -228,14 +236,42 @@ export const useJewelry = () => {
         const grades = useState<any[]>('jewelryGrades', () => {
             return []
         });
+        const gradeMap = useState<any>('jewelryGradeMap', () => {
+            return {}
+        });
+        const colors = [
+            {
+                value: 'A',
+                color: 'accent'
+            },
+            {
+                value: 'B',
+                color: 'primary'
+            },
+            {
+                value: 'C',
+                color: 'blue-grey'
+            },
+            {
+                value: 'D',
+                color: 'grey'
+            }
+        ]
         if (forceFetch) {
-            const data = await useAuthFetch<any[]>('/api/jewelry/grade/list')
+            const data = await useAuthFetch<any[]>('/api/jewelry/grade/list');
             grades.value = (data || []).map((g: any) => {
+                const firstChar = g.code[0] || '';
+                const matched = colors.find(c => c.value === firstChar);
+                const color = matched?.color || 'default';
                 return {
+                    color,
                     ...g
                 }
             })
             grades.value.sort((a, b) => a.code.localeCompare(b.code));
+            grades.value.forEach((g: any) => {
+                gradeMap.value[g.code] = g
+            })
         }
         return grades.value;
     };

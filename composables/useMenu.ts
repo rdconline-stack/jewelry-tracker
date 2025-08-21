@@ -206,6 +206,13 @@ export const useMenu = () => {
             devOnly: false,
             children: [
                 {
+                    title: $t('jewelry'),
+                    icon: 'mdi-chevron-right-circle',
+                    link: '/jw-stock',
+                    viewKey: 'inventory:manufacturing',
+                    devOnly: false,
+                },
+                {
                     title: $t('inventory'),
                     icon: 'mdi-storefront',
                     link: '/inventory',

@@ -1,45 +1,54 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
+
 interface Props {
-    title: string;
+	title: string;
+	loading: boolean;
 }
 
-defineProps<Props>();
+withDefaults(defineProps<Props>(), {
+	loading: false,
+});
 const emits = defineEmits(['confirm', 'disprove']);
 </script>
 
 <template>
-    <v-card>
-        <v-card-title
-            class="text-body-2 font-weight-bold"
-        >
-            <v-icon>mdi-snowflake</v-icon>
-            &nbsp;
-            {{ title }}
-        </v-card-title>
-        <v-divider></v-divider>
-        <v-card-text class="pa-1">
-            <slot
-                name="body"
-            >
-            </slot>
-        </v-card-text>
-        <v-divider></v-divider>
-        <v-card-actions>
-            <v-btn
-                :text="$t('cancel')"
-                variant="tonal"
-                @click="emits('disprove')"
-            ></v-btn>
-            <v-spacer></v-spacer>
-            <v-btn
-                :text="$t('submit')"
-                variant="elevated"
-                color="success"
-                @click="emits('confirm')"
-            ></v-btn>
-        </v-card-actions>
-    </v-card
-    >
+	<v-card>
+		<v-card-title
+			class="text-body-2 font-weight-bold"
+		>
+			<v-icon>mdi-snowflake</v-icon>
+			&nbsp;
+			{{ title }}
+		</v-card-title>
+		<v-divider></v-divider>
+		<v-card-text class="pa-1">
+			<slot
+				name="body"
+			>
+			</slot>
+		</v-card-text>
+		<v-divider></v-divider>
+		<v-card-actions>
+			<v-btn
+				:text="$t('cancel')"
+				variant="tonal"
+				@click="emits('disprove')"
+			></v-btn>
+			<v-spacer></v-spacer>
+			<v-btn
+				:text="$t('submit')"
+				variant="elevated"
+				color="success"
+				:disabled="loading"
+				:loading="loading"
+				@click="emits('confirm')"
+			></v-btn>
+		</v-card-actions>
+	</v-card
+	>
 </template>
 
 <style scoped>
