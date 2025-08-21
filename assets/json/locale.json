@@ -1,5 +1,6 @@
 {
   "en": {
+    "referenceCode": "reference code",
     "mode": "mode",
     "updateInfo": "update info",
     "totalAmount": "total amount",
@@ -584,6 +585,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "referenceCode": "កូដយោង",
     "mode": "ម៉ូត",
     "updateInfo": "កែប្រែពត៏មាន",
     "totalAmount": "សរុបលក់",

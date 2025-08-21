@@ -2,9 +2,9 @@
 	setup
 	lang="ts"
 >
-
 const props = defineProps<{
-	item: any
+	isFinished: boolean
+	item: any;
 }>();
 const emit = defineEmits<{
 	(e: 'close', res: boolean): void
@@ -14,7 +14,7 @@ const submit = ref<any>({
 	updatedPhotoUrl: null,
 	photoUrls: null,
 	updatedWeight: null,
-	isFinished: true,
+	isFinished: null,
 	isShellWeightUpdate: true,
 	note: null,
 });
@@ -55,17 +55,17 @@ const weightDiff = computed(() => {
 	return {weight: compareNumber, text, color, validate};
 })
 onMounted(() => {
+	submit.value.isFinished = props.isFinished;
 	submit.value.jewelryCode = props.item.code;
 	submit.value.updatedWeight = props.item.updatedWeight;
-	submit.value.isFinished = (props.item.productionStep != 'FINISHED');
 })
 </script>
 
 <template>
 	<UtilDialogCard
 		@close="emit('close', false)"
-		:title="`បញ្ចប់គ្រឿង ${item.code}`"
-		icon="checkbox-marked-circle-auto-outline"
+		:title="isFinished ? 'បញ្ចប់គ្រឿង'  + item.code: 'ត្រលប់គ្រឿង' + item.code"
+		:icon="isFinished ? 'checkbox-marked-circle-auto-outline' : 'reply'"
 	>
 		<v-divider/>
 		<v-card-text class="pa-2 d-flex ga-3">
@@ -187,10 +187,6 @@ onMounted(() => {
 							</v-chip>
 						</template>
 					</div>
-					<!--						<v-text-field-->
-					<!--							:label="$t('weightShell')"-->
-					<!--							v-model="submit.updatedWeight"-->
-					<!--						></v-text-field >-->
 				</div>
 				<v-textarea
 					hide-details
@@ -209,12 +205,6 @@ onMounted(() => {
 		</v-card-text>
 		<v-divider/>
 		<template #submit>
-			<v-checkbox
-				density="compact"
-				v-model="submit.isFinished"
-				:label="$t('finish')"
-				hide-details
-			/>
 			<UtilBtnSubmit
 				:loading
 				:disabled="!submit.updatedWeight || weightDiff.validate || photos.length == 0"

@@ -4,6 +4,10 @@
 >
 
 defineProps({
+	readonly: {
+		type: Boolean,
+		default: false
+	},
 	paymentStatus: {
 		type: Boolean,
 		default: false
@@ -64,6 +68,7 @@ const paymentStatusMap = computed(() => {
 	return map;
 })
 const search = ref();
+const map = ref<any>({})
 const customers = computed(() => {
 	const customersState = useState<any[]>('customers', () => []);
 	let filterCustomers = customersState.value;
@@ -82,7 +87,10 @@ const customers = computed(() => {
 	filterCustomers = filterCustomers.sort((a, b) => a.name.localeCompare(b.name));
 	return filterCustomers;
 });
-const customerLabel = ref('')
+const customerLabel = computed(() => {
+	groupValue.value = map.value[customerId.value]?.group;
+	return map.value[customerId.value]?.name;
+})
 
 const activeCustomer = () => {
 	search.value = '';
@@ -92,18 +100,20 @@ const activeCustomer = () => {
 };
 const selectCustomer = (obj: any) => {
 	if (groupFilter.value == 'all') groupValue.value = null;
-	
-	customerLabel.value = obj.name;
 	customerId.value = obj.id;
 	dialog.value = false
 }
 const clearCustomer = () => {
-	customerLabel.value = '';
 	customerId.value = null;
 }
 watchEffect(() => {
-	if (!customerId.value) customerLabel.value = ''
-})
+	map.value = {};
+	customers.value.forEach(cat => {
+		if (cat.id) {
+			map.value[cat.id] = cat;
+		}
+	});
+});
 </script>
 
 <template>
@@ -118,6 +128,7 @@ watchEffect(() => {
 				hide-selected
 				:hide-details="hideDetails"
 				clearable
+				:readonly
 				:label="$t('group')"
 				v-model="groupValue"
 				@update:model-value="customerId = null"
@@ -151,8 +162,8 @@ watchEffect(() => {
 				:label="$t('customer')"
 				:model-value="customerLabel"
 				:hide-details="hideDetails"
-				clearable
-				@click="activeCustomer"
+				:clearable="!readonly"
+				@click="readonly ? undefined : activeCustomer()"
 				@click:clear="clearCustomer"
 			></v-text-field>
 		</v-col>

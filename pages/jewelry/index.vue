@@ -193,7 +193,7 @@ const actions = ref<GroupsAction<any>[]>([
 	},
 	{
 		title: 'បង្កើតជាគ្រឿងជួសជុល',
-		icon: 'mdi-clipboard-file-outline',
+		icon: 'mdi-copyright',
 		color: 'accent',
 		show: () => true,
 		disable: (item: any) => !item.isManufacturing,
@@ -204,8 +204,7 @@ const actions = ref<GroupsAction<any>[]>([
 					close: closeDialog
 				},
 				prop: {
-					edit: item,
-					clone: true
+					item: item,
 				}
 			}
 			dialog.value = true
@@ -216,7 +215,9 @@ const actions = ref<GroupsAction<any>[]>([
 		color: 'orange',
 		icon: 'mdi-gesture-spread',
 		show: (item: any) => {
-			return item.productionStep != 'FINISHED' && useMenu().checkKey('jewelry:can-create-separate')
+			return item.productionStep != 'FINISHED'
+				&& useMenu().checkKey('jewelry:can-create-separate')
+				&& item.isManufacturing
 			
 		},
 		disable: () => false,
@@ -235,13 +236,13 @@ const actions = ref<GroupsAction<any>[]>([
 	},
 	{
 		title: $t('finish') + $t('jw'),
-		color: 'orange',
+		color: 'success',
 		icon: 'mdi-tag-check-outline',
 		show: (item: any) => {
 			return item.productionStep != 'FINISHED' && item.initWeight
 		},
 		disable: (item: any) => {
-			return item.isLocked || item.updatedWeight == 0
+			return item.isLocked || item.updatedWeight == 0 || item.isBroken
 		},
 		onClick: (item: any) => {
 			actionComponent.value = JewelryFormFinish;
@@ -250,6 +251,7 @@ const actions = ref<GroupsAction<any>[]>([
 					close: closeDialog
 				},
 				prop: {
+					isFinished: true,
 					item: item
 				}
 			}
@@ -261,7 +263,7 @@ const actions = ref<GroupsAction<any>[]>([
 		color: 'orange',
 		icon: 'mdi-tag-check-outline',
 		show: (item: any) => {
-			return item.productionStep == 'FINISHED'
+			return item.productionStep == 'FINISHED' && useMenu().checkKey('jewelry:return')
 		},
 		disable: (item: any) => {
 			return item.stockStatus == 'SOLD'
@@ -273,6 +275,7 @@ const actions = ref<GroupsAction<any>[]>([
 					close: closeDialog
 				},
 				prop: {
+					isFinished: false,
 					item: item
 				}
 			}

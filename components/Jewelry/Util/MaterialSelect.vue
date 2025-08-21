@@ -3,9 +3,11 @@
 	lang="ts"
 >
 const prop = withDefaults(defineProps<{
-	hideDetails: boolean
+	hideDetails?: boolean,
+	readonly?: boolean,
 }>(), {
-	hideDetails: false
+	hideDetails: false,
+	readonly: false,
 })
 const emit = defineEmits<{
 	(e: 'keydown:enter'): void
@@ -30,9 +32,10 @@ const materials = useState<any[]>('materials', () => []);
 				:label="$t('material')"
 				item-value="code"
 				:items="materials"
-				hide-selected
 				:hide-details="hideDetails"
-				clearable
+				:readonly
+				:clearable="readonly"
+				hide-selected
 				v-model="materialCode"
 			>
 				<template #chip="{item}">
@@ -63,9 +66,10 @@ const materials = useState<any[]>('materials', () => []);
 				:label="$t('netLevel') + '(%)'"
 				suffix="%"
 				type="number"
-				clearable
+				:clearable="!readonly"
 				:hide-details
 				hide-spin-buttons
+				:readonly
 				v-model="netLevel"
 				@keydown.enter="emit('keydown:enter')"
 			></v-text-field>

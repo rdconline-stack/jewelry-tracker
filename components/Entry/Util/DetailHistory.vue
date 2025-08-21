@@ -287,23 +287,13 @@ onMounted(() => {
 										</v-chip>
 									</div>
 									<div>
+										
 										<v-sheet
-											v-if="record?.jewellers?.length == 0 || !record?.jewellers"
-											rounded
-											border="dashed thin"
-											
-											min-width="120"
-											max-width="300"
-											class="pa-2 d-flex flex-row ga-1 text-caption text-error justify-center"
-										>
-											មិនទាន់កំណត់ជាង
-										</v-sheet>
-										<v-sheet
+											v-if="record?.jewellers && record?.jewellers.length > 0"
 											rounded
 											border="dashed thin"
 											min-width="120"
 											max-width="300"
-											v-if="record?.jewellers.length > 0"
 											class="pa-1 d-flex flex-row ga-1"
 										>
 											<template
@@ -330,7 +320,16 @@ onMounted(() => {
 													</v-avatar>
 												</LogicStaff>
 											</template>
-										
+										</v-sheet>
+										<v-sheet
+											v-else
+											rounded
+											border="dashed thin"
+											min-width="120"
+											max-width="300"
+											class="pa-2 d-flex flex-row ga-1 text-caption text-error justify-center"
+										>
+											មិនទាន់កំណត់ជាង
 										</v-sheet>
 									</div>
 								</v-sheet>
