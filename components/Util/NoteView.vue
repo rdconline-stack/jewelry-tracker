@@ -4,11 +4,13 @@
 >
 interface Props {
 	note: string;
+	textColor?: string;
 	height?: number | string;
 	width?: number | string;
 }
 
 const prop = withDefaults(defineProps<Props>(), {
+	note: '',
 	width: 120,
 	height: 50
 });
@@ -23,6 +25,7 @@ const viewNote = computed(() => {
 		:height
 		border
 		class="overflow-y-auto"
+		:class="`text-${textColor}`"
 		variant="text"
 	>
 		<v-card-text

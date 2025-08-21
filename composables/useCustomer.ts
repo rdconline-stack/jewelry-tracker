@@ -18,7 +18,7 @@ export const useCustomer = () => {
         const groups = useState<any[]>('customerGroups', () => {
             return []
         });
-        if (!groups.value || forceFetch) {
+        if (!groups.value || groups.value.length === 0 || forceFetch) {
             const data = await useAuthFetch<any[]>('/api/customer_group', {key: 'customerGroups'});
             // @ts-ignore
             groups.value = (data || []);
