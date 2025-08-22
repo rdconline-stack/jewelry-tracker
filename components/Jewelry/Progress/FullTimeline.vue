@@ -2,19 +2,21 @@
 	setup
 	lang="ts"
 >
+
+type StageStatus = 'completed' | 'processing' | 'coming';
 const prop = defineProps<{
 	item: any
 }>();
+
 const emit = defineEmits<{
 	(e: 'close'): void;
 }>()
-
 const loading = ref(false);
 const cast = ref([]);
 const complements = ref([]);
 const entries = ref([]);
-const timeline = ref([])
 
+const timeline = ref([])
 const fetchData = async () => {
 	loading.value = true;
 	try {
@@ -34,17 +36,33 @@ const fetchData = async () => {
 		loading.value = false;
 	}
 };
-type StageStatus = 'completed' | 'processing' | 'coming';
 
 const stages = computed(() => {
 	const stagesState = useJewelry().stages();
-	const mergedAsEntryWork = ['ASSEMBLY', 'SETTING', 'FINISHING']
-	const filterStages = stagesState.filter(stage => !mergedAsEntryWork.includes(stage.value))
-	console.log(filterStages)
-	const currentStageIndex = stagesState.findIndex(
-		stage => stage.value === prop.item.manufacturingStage
-	);
-	return filterStages.map((stage, index): any & { status: StageStatus } => {
+	const mergedAsEntryWork = ['ASSEMBLY', 'SETTING', 'FINISHING'];
+	const filterStages = stagesState.filter(stage => !mergedAsEntryWork.includes(stage.value));
+	const newArray = [
+		...filterStages.slice(0, 4),
+		{
+			index: 5,
+			title: "entryStage",
+			icon: "mdi-account-wrench",
+			value: "ENTRY",
+			color: "light-blue-darken-1",
+			description: "គិតពិគ្រឿងស្ថីតតម្លើងជ័រ ចាក់រួច កាត់",
+			status: "completed"
+		},
+		...filterStages.slice(4)
+	];
+	const currentStageIndex = newArray.findIndex(stage => {
+		const isMergedStage = ['ASSEMBLY', 'SETTING', 'FINISHING'].includes(prop.item.manufacturingStage);
+		return isMergedStage
+			? stage.value === 'ENTRY'
+			: stage.value === prop.item.manufacturingStage;
+	});
+	
+	console.log(currentStageIndex)
+	return newArray.map((stage, index): any & { status: StageStatus } => {
 		let status: StageStatus =
 			index < currentStageIndex
 				? 'completed'
@@ -93,7 +111,7 @@ onMounted(() => {
 			/>
 			<div
 				v-if="!loading"
-				class="pa-2 overflow-x-auto"
+				class="pa-2 overflow-x-auto d-flex flex-row"
 			>
 				<v-timeline
 					align="center"
@@ -122,20 +140,26 @@ onMounted(() => {
 						</template>
 						<v-card
 							min-width="300"
-							max-width="400"
+							max-width="300"
 							v-if="item.status === 'processing' || item.status === 'completed'"
 						>
 							<v-card-title :class="['text-body-2 text-center', `bg-${item.color}`]">
-								{{ item.title }}
+								{{ $t(item.title) }}
 							</v-card-title>
-							<v-card-text class="bg-white text-primary">
-								{{ item }}
+							<v-card-text class="bg-white text-primary pa-1">
+								
+								<div v-if="item.value==='ENTRY'">
+								
+								</div>
+								<div v-else>
+									{{ item }}
+								</div>
 							</v-card-text>
 						</v-card>
 					</v-timeline-item>
 				</v-timeline>
 			</div>
-			<div>{{ item.productionStep }}</div>
+			<div>{{ item.manufacturingStage }}</div>
 		</div>
 		<div class="d-flex flex-column">
 			<HelpJsonObj :obj="item"/>
