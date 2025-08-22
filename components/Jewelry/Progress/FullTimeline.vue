@@ -8,24 +8,6 @@ const prop = defineProps<{
 const emit = defineEmits<{
 	(e: 'close'): void;
 }>()
-const items = [
-	{
-		color: 'red-lighten-2',
-		icon: 'mdi-star',
-	},
-	{
-		color: 'purple-lighten-2',
-		icon: 'mdi-book-variant',
-	},
-	{
-		color: 'green-lighten-1',
-		icon: 'mdi-airballoon',
-	},
-	{
-		color: 'indigo-lighten-2',
-		icon: 'mdi-layers-triple',
-	},
-];
 
 const loading = ref(false);
 const cast = ref([]);
@@ -51,7 +33,29 @@ const fetchData = async () => {
 	} finally {
 		loading.value = false;
 	}
-}
+};
+type StageStatus = 'completed' | 'processing' | 'coming';
+
+const stages = computed(() => {
+	const stagesState = useJewelry().stages();
+	const mergedAsEntryWork = ['ASSEMBLY', 'SETTING', 'FINISHING']
+	const filterStages = stagesState.filter(stage => !mergedAsEntryWork.includes(stage.value))
+	console.log(filterStages)
+	const currentStageIndex = stagesState.findIndex(
+		stage => stage.value === prop.item.manufacturingStage
+	);
+	return filterStages.map((stage, index): any & { status: StageStatus } => {
+		let status: StageStatus =
+			index < currentStageIndex
+				? 'completed'
+				: index === currentStageIndex
+					? 'processing'
+					: 'coming';
+		
+		return {...stage, status};
+	});
+});
+
 onMounted(() => {
 	fetchData();
 })
@@ -67,50 +71,74 @@ onMounted(() => {
 					variant="tonal"
 					rounded
 					text="close"
+					color="primary"
+					class="font-weight-bold"
 					@click="emit('close')"
 				>
 				
 				</v-btn>
 			</template>
+			<template #append>
+				<v-btn
+					size="small"
+					icon="$reset"
+					@click="fetchData()"
+				/>
+			</template>
 		</v-toolbar>
-		<div>{{ cast.length }}</div>
-		<div>{{ complements }}</div>
-		<div>{{ entries.length }}</div>
-		<div class="pa-2">
-			<v-timeline
-				direction="horizontal"
-				align="start"
-				density="comfortable"
+		<div>
+			<UtilLoading
+				color="info"
+				v-if="loading"
+			/>
+			<div
+				v-if="!loading"
+				class="pa-2 overflow-x-auto"
 			>
-				<v-timeline-item
-					v-for="(item, i) in items"
-					:key="i"
-					:dot-color="item.color"
-					:icon="item.icon"
+				<v-timeline
+					align="center"
+					direction="horizontal"
+					density="comfortable"
+					line-thickness="1"
 					fill-dot
 				>
-					<template #opposite>
-						hello
-					</template>
-					<v-card>
-						<v-card-title :class="['text-h6', `bg-${item.color}`]">
-							Lorem Ipsum Dolor
-						</v-card-title>
-						<v-card-text class="bg-white text--primary">
-							<p>Lorem ipsum dolor sit amet, no nam oblique veritus. Commune scaevola imperdiet nec
-								ut, sed euismod convenire principes at. Est et nobis iisque percipit, an vim zril
-								disputando voluptatibus, vix an salutandi sententiae.</p>
-							<v-btn
-								:color="item.color"
-								variant="outlined"
-							>
-								Button
-							</v-btn>
-						</v-card-text>
-					</v-card>
-				</v-timeline-item>
-			</v-timeline>
-		
+					<v-timeline-item
+						v-for="(item, i) in stages"
+						:key="i"
+						dot-color="white"
+					>
+						<template #opposite>
+							<v-chip
+								class="ma-0"
+								v-if="item.status=== 'processing'"
+							>current
+							</v-chip>
+						</template>
+						<template #icon>
+							<v-avatar
+								:color="item.status  === 'completed' ? 'transparent': item.status === 'processing' ?  item.color : 'white'"
+								:icon="item.icon"
+							/>
+						</template>
+						<v-card
+							min-width="300"
+							max-width="400"
+							v-if="item.status === 'processing' || item.status === 'completed'"
+						>
+							<v-card-title :class="['text-body-2 text-center', `bg-${item.color}`]">
+								{{ item.title }}
+							</v-card-title>
+							<v-card-text class="bg-white text-primary">
+								{{ item }}
+							</v-card-text>
+						</v-card>
+					</v-timeline-item>
+				</v-timeline>
+			</div>
+			<div>{{ item.productionStep }}</div>
+		</div>
+		<div class="d-flex flex-column">
+			<HelpJsonObj :obj="item"/>
 		</div>
 	</v-card>
 </template>
