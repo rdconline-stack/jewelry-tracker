@@ -109,60 +109,66 @@ onMounted(() => {
 				color="info"
 				v-if="loading"
 			/>
-			<div
+			<v-sheet
 				v-if="!loading"
-				class="pa-2 overflow-x-auto d-flex flex-row"
+				:height="$vuetify.display.height -50"
+				class="pa-2 overflow-y-auto"
 			>
 				<v-timeline
-					align="center"
-					direction="horizontal"
+					align="start"
+					direction="vertical"
 					density="comfortable"
+					class="overflow-y-auto"
 					line-thickness="1"
 					fill-dot
 				>
 					<v-timeline-item
-						v-for="(item, i) in stages"
+						v-for="(stage, i) in stages"
 						:key="i"
 						dot-color="white"
 					>
 						<template #opposite>
 							<v-chip
 								class="ma-0"
-								v-if="item.status=== 'processing'"
+								v-if="stage.status=== 'processing'"
 							>current
 							</v-chip>
 						</template>
 						<template #icon>
 							<v-avatar
-								:color="item.status  === 'completed' ? 'transparent': item.status === 'processing' ?  item.color : 'white'"
-								:icon="item.icon"
+								:color="stage.status  === 'completed'
+								? 'transparent' : stage.status === 'processing'
+								?  stage.color : 'white'"
+								:icon="stage.icon"
 							/>
 						</template>
 						<v-card
 							min-width="300"
-							max-width="300"
-							v-if="item.status === 'processing' || item.status === 'completed'"
+							v-if="stage.status === 'processing' || stage.status === 'completed'"
 						>
-							<v-card-title :class="['text-body-2 text-center', `bg-${item.color}`]">
-								{{ $t(item.title) }}
+							<v-card-title :class="['text-body-2 text-center', `bg-${stage.color}`]">
+								{{ $t(stage.title) }}
 							</v-card-title>
-							<v-card-text class="bg-white text-primary pa-1">
-								
-								<div v-if="item.value==='ENTRY'">
-								
-								</div>
+							<v-card-text class="bg-white  pa-1">
+								<v-sheet
+									v-if="stage.value==='ENTRY'"
+									class="d-flex flex-column"
+								>
+									<EntryUtilDetailHistory
+										:jewelry-id="item.id"
+										:min-height="400"
+									/>
+								</v-sheet>
 								<div v-else>
-									{{ item }}
+									<v-timeline>
+										<v-timeline-item>{{ stage.title }}</v-timeline-item>
+									</v-timeline>
 								</div>
 							</v-card-text>
 						</v-card>
 					</v-timeline-item>
 				</v-timeline>
-			</div>
-			<div>{{ item.manufacturingStage }}</div>
-		</div>
-		<div class="d-flex flex-column">
-			<HelpJsonObj :obj="item"/>
+			</v-sheet>
 		</div>
 	</v-card>
 </template>

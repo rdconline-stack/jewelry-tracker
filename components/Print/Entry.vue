@@ -4,6 +4,8 @@
 >
 
 
+import {JewelryProgressAssembly} from "#components";
+
 const prop = withDefaults(defineProps<{
 	item: any;
 	printOnly?: boolean;
@@ -75,6 +77,29 @@ const findParent = (parentCode: number) => {
 	}
 	return false
 }
+
+const dialog = ref(false);
+const component = shallowRef()
+const bind = shallowRef({
+	prop: {},
+	event: {}
+})
+
+const recordJw = (itemRef: any) => {
+	component.value = JewelryProgressAssembly;
+	bind.value = {
+		prop: {
+			item: itemRef,
+			keyId: 'jewelryId'
+		}, event: {
+			close: () => {
+				dialog.value = false
+			}
+		}
+	}
+	if (itemRef) dialog.value = true
+}
+
 onBeforeMount(() => {
 	useMaterial().listCategory();
 	useStone().listShape()
@@ -234,7 +259,11 @@ onBeforeMount(() => {
 							<template
 								v-for="(item, index) in data.details"
 							>
-								<tr :class="item.isBroken && !printOnly  ? 'bg-red-lighten-5': findParent(item.jewelryCode) ? 'bg-accent-light': ''">
+								<tr
+									@click="recordJw(item)"
+									class="cursor-pointer"
+									:class="item.isBroken && !printOnly  ? 'bg-red-lighten-5': findParent(item.jewelryCode) ? 'bg-accent-light': ''"
+								>
 									<td
 										:rowspan="!printOnly ? item.stones.length + 1 : 1"
 										width="20"
@@ -1121,6 +1150,17 @@ onBeforeMount(() => {
 			</template>
 		</v-card-actions>
 	</v-card>
+	<v-dialog
+		v-model="dialog"
+		width="auto"
+	>
+		<component
+			:is="component"
+			v-bind="bind.prop"
+			v-on="bind.event"
+		/>
+	</v-dialog>
+
 </template>
 
 <style scoped>

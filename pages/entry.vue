@@ -136,7 +136,8 @@ const reset = () => {
 }
 callOnce(async () => {
 	await useStaff().positionList()
-	await useStaff().list()
+	await useStaff().list();
+	await useJewelry().listGrade(true)
 })
 onMounted(() => {
 	if (route.query) {
