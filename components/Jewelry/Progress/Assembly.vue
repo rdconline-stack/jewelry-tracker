@@ -12,6 +12,9 @@ const emit = defineEmits<{
 	(e: 'close'): void
 }>();
 const currentId = ref<number>()
+const gradeMap = useState<any>('jewelryGradeMap', () => {
+	return {}
+});
 const updateJewelryId = (id: number) => {
 	currentId.value = id
 };
@@ -22,7 +25,18 @@ onMounted(() => {
 
 <template>
 	<v-card>
-		<v-card-title class="text-body-2">{{ item.code || item.jewelryCode }}</v-card-title>
+		<v-card-title class="text-body-2 font-weight-bold d-flex flex-row align-center">{{
+				item.code || item.jewelryCode
+			}}
+			<v-chip
+				v-if="item.grade"
+				size="small"
+				variant="elevated"
+				:color="gradeMap[item.grade]?.color"
+			>{{ item.grade }}
+			</v-chip>
+		</v-card-title>
+		<v-divider/>
 		<template v-if="item.complements && item.complements.length > 0">
 			<v-divider/>
 			<div

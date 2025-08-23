@@ -128,7 +128,7 @@ onMounted(() => {
 			<!--</editor-fold>-->
 			<div>
 				<JewelryUtilStage
-					:exclude-index="[7]"
+					:exclude-index="[8]"
 					v-model="filter.stage"
 				/>
 			</div>

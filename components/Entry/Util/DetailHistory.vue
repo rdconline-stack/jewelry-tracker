@@ -7,6 +7,7 @@ import {statuesWax} from "~/types/utilities-filter";
 const prop = withDefaults(defineProps<{
 	jewelryId: number;
 	height?: number;
+	minHeight?: number;
 	showEntry?: boolean;
 	showFilter?: boolean;
 }>(), {
@@ -16,8 +17,10 @@ const prop = withDefaults(defineProps<{
 });
 const id = computed(() => prop.jewelryId);
 
-
 const filterState = ref('all');
+const showState = ref({
+	transaction: false,
+})
 const castStatues = statuesWax;
 const castStatusMap = computed(() => {
 	let map: any = {};
@@ -26,30 +29,12 @@ const castStatusMap = computed(() => {
 	})
 	return map
 })
-const iconReturn = (entry: any) => {
-	let icon: string = '';
-	let color: string = ''
-	if (entry.status === 'finished' && !entry.isBroken) {
-		icon = 'mdi-arrow-left-circle-outline'
-		color = 'success'
-	} else if (entry.status === 'finished' && entry.isBroken) {
-		icon = 'mdi-image-broken-variant'
-		color = 'red'
-	} else {
-		icon = 'mdi-clock-time-one-outline'
-		color = 'grey'
-	}
-	return {
-		icon, color
-	}
-}
-
 const loading = ref(false);
+
 const cast = ref<any[]>([]);
 const complements = ref([]);
 const entries = ref<any[]>([]);
 const timeline = ref([])
-
 const fetchData = async () => {
 	loading.value = true;
 	try {
@@ -69,6 +54,23 @@ const fetchData = async () => {
 		loading.value = false;
 	}
 };
+const iconReturn = (entry: any) => {
+	let icon: string = '';
+	let color: string = ''
+	if (entry.status === 'finished' && !entry.isBroken) {
+		icon = 'mdi-arrow-u-left-bottom-bold'
+		color = 'success'
+	} else if (entry.status === 'finished' && entry.isBroken) {
+		icon = 'mdi-image-broken-variant'
+		color = 'red'
+	} else {
+		icon = 'mdi-clock-time-one-outline'
+		color = 'blue-grey'
+	}
+	return {
+		icon, color
+	}
+}
 onMounted(() => {
 	fetchData();
 })
@@ -103,12 +105,33 @@ onMounted(() => {
 		>{{ $t('step') + $t('all') + $t('jw') }}
 		</v-btn>
 	</v-btn-toggle>
+	<v-divider/>
+	<div
+		v-if="entries.length > 0"
+		class="d-flex flex-row justify-space-between"
+	>
+		<v-spacer/>
+		<div>
+			<v-checkbox
+				density="comfortable"
+				hide-details
+				color="accent"
+				v-model="showState.transaction"
+			>
+				<template #prepend>
+					<span class="text-caption">បំរែបំំរួលទម្ងន់</span>
+				</template>
+			</v-checkbox>
+		</div>
+	</div>
 	<v-sheet
-		min-width="480"
+		min-width="590"
 		border
 		rounded
-		:height
-		class="border-dashed overflow-y-auto"
+		:height="minHeight ? undefined : height"
+		:min-height="minHeight"
+		:max-height="minHeight ? undefined : 650"
+		class="border-dashed overflow-y-auto "
 	>
 		<div
 			v-if="loading"
@@ -190,258 +213,298 @@ onMounted(() => {
 						#="{color, icon, title}"
 					>
 						<!--<editor-fold desc="Give">-->
-						<v-timeline-item
-							rounded
-							min-height="100"
-							size="small"
-						
-						>
-							<template #opposite>
-								<div class="d-flex flex-column align-start ml-5 text-caption">
-									#{{ record?.entryNumber }}
+						<v-hover #default="{props, isHovering}">
+							<v-timeline-item
+								v-bind="props"
+								rounded
+								min-height="100"
+								class="border"
+								:dot-color="isHovering ? 'accent' : 'white'"
+							>
+								<template #opposite>
+									<div :class="['d-flex flex-column align-start ml-5 text-caption', {'font-weight-bold': isHovering}]">
+										#{{ record?.entryNumber }}
+										<UtilUserCreatedByProfile
+											size="small"
+											:width="145"
+											:item="record.createdByProfile"
+										/>
+									</div>
+								</template>
+								<template #icon>
+									<v-icon
+										size="25"
+										:color="isHovering? 'white' : 'accent'"
+										icon="mdi-arrow-top-right"
+									/>
+								</template>
+								<template #default>
+									<v-sheet
+										class="d-flex flex-row pa-2 cursor-grabbing"
+									>
+										<v-sheet
+											width="130"
+											class="me-1 d-flex flex-column ga-1"
+										>
+											<UtilDateView
+												:show-time-ago="true"
+												:date="record.createdAt"
+												format="DD/MM/YY hh:mm A"
+											/>
+											<UtilPhotos
+												v-if="record.photoUrls"
+												:src="record.photoUrls"
+											/>
+										</v-sheet>
+										<v-sheet
+											width="140"
+											class="d-flex flex-column ga-1"
+										>
+											<div
+												:class="['d-flex flex-row align-start ga-2']"
+											>
+												<pre
+													class="text-body-2"
+													:class="{ 'font-weight-bold': isHovering}"
+												>{{ $t(title) }}</pre>
+												<v-avatar
+													:variant="isHovering ? 'elevated':'text'"
+													:color
+													:icon
+												/>
+											</div>
+											<div class="d-flex flex-column ga-1 ">
+												<v-sheet
+													min-width="140"
+													class="d-flex flex-row justify-space-between align-center"
+												>
+													<pre>{{ $t('give') }}៖</pre>
+													<div
+														class="font-weight-bold "
+													>{{ formatNum(record?.weightJeweller) }}
+													</div>
+												</v-sheet>
+												<v-sheet
+													class="d-flex flex-row align-center justify-space-between text-caption"
+													v-if="record?.weightComplement > 0 || record.weightSpare > 0"
+												>
+													<v-badge
+														color="error"
+														floating
+														location="start top"
+														dot
+													>
+														<pre> {{ $t('complement') }}៖</pre>
+													</v-badge>
+													<b
+														class="font-weight-bold text-indigo "
+													> + {{ formatNum(record?.weightComplement) }}
+													</b>
+												</v-sheet>
+											</div>
+											<div
+												class="text-caption d-flex flex-row justify-space-between"
+												v-if="record?.weightAddedMaterial > 0 || record?.weightAddedStone > 0"
+											>
+												<pre>{{ $t('add') }}៖</pre>
+												<v-chip
+													v-if="record?.weightAddedMaterial > 0"
+													size="x-small"
+													class="font-weight-bold text-indigo "
+												
+												>
+													+{{ formatNum(record?.weightAddedMaterial) }}
+												</v-chip>
+												<v-chip
+													v-if="record?.weightAddedStone > 0"
+													size="x-small"
+													class="font-weight-bold text-indigo "
+													prepend-icon="mdi-diamond"
+												>
+													+{{ formatNum(record?.weightAddedStone) }}
+												</v-chip>
+											</div>
+											<div>
+												<v-sheet
+													v-if="record?.jewellers && record?.jewellers.length > 0"
+													rounded
+													border="dashed thin"
+													min-width="120"
+													max-width="300"
+													class="pa-1 d-flex flex-row ga-1"
+												>
+													<template
+														v-for="jewelerId in record?.jewellers"
+														:key="jewelerId"
+													>
+														<LogicStaff
+															:id="jewelerId"
+															#default="{avatarUrl, fullName}"
+														>
+															<v-avatar
+																class="border"
+																v-tooltip="fullName"
+																:image="avatarUrl"
+															>
+																<UtilImage
+																	v-if="avatarUrl"
+																	:src="avatarUrl"
+																/>
+																<v-icon
+																	icon="mdi-account"
+																	v-if="!avatarUrl"
+																/>
+															</v-avatar>
+														</LogicStaff>
+													</template>
+												</v-sheet>
+												<v-sheet
+													v-else
+													rounded
+													border="dashed thin"
+													min-width="120"
+													max-width="300"
+													class="pa-2 d-flex flex-row ga-1 text-caption text-error justify-center"
+												>
+													មិនទាន់កំណត់ជាង
+												</v-sheet>
+											</div>
+										</v-sheet>
+									</v-sheet>
+								</template>
+							</v-timeline-item>
+							
+							<!--			</editor-fold>-->
+							<!--			<editor-fold desc="Return">-->
+							<v-timeline-item
+								v-bind="props"
+								v-if="record.status === 'finished'"
+								:dot-color="isHovering ? 'success': 'white'"
+							>
+								<template #icon>
+									<v-icon
+										size="25"
+										:color="isHovering ?'white' : iconReturn(record).color"
+										:icon="iconReturn(record).icon"
+									/>
+								</template>
+								<template #opposite>
 									<UtilUserCreatedByProfile
 										size="small"
 										:width="145"
-										:item="record.createdByProfile"
+										:item="record.updatedByProfile"
 									/>
-								</div>
-							</template>
-							<template #icon>
-								<v-icon
-									size="25"
-									color="warning"
-									icon="mdi-arrow-right-circle-outline"
-								/>
-							</template>
-							<div class="d-flex">
-								<v-sheet
-									width="130"
-									class="me-1 d-flex flex-column ga-1"
-								>
-									<UtilDateView
-										:show-time-ago="true"
-										:date="record.createdAt"
-										format="DD/MM/YY hh:mm A"
-									/>
-									<UtilPhotos
-										v-if="record.photoUrls"
-										:src="record.photoUrls"
-									/>
-								</v-sheet>
-								<v-sheet
-									width="140"
-									class="d-flex flex-column ga-1"
-								>
-									<div
-										:class="`text-${color}`"
-										class="d-flex flex-row ga-2"
-									>
-										<pre class="font-weight-bold">{{ $t(title) }}</pre>
-										<v-icon
-											size="20"
-											:icon
-										/>
-									</div>
-									<div class="d-flex flex-column ga-1 ">
-										<v-sheet
-											min-width="140"
-											class="d-flex flex-row justify-space-between align-center"
-										>
-											<pre>{{ $t('give') }}៖</pre>
-											<div
-												class="font-weight-bold  "
-											>{{ formatNum(record?.weightJeweller) }}
-											</div>
-										</v-sheet>
-										<v-sheet
-											class="d-flex flex-row align-center justify-space-between text-caption"
-											v-if="record?.weightComplement > 0 || record.weightSpare > 0"
-										>
-											<pre> {{ $t('complement') }}៖</pre>
-											<b
-												class="font-weight-bold text-indigo "
-											> + {{ formatNum(record?.weightComplement) }}
-											</b>
-										</v-sheet>
-									</div>
-									<div
-										class="text-caption d-flex flex-row justify-space-between"
-										v-if="record?.weightAddedMaterial > 0 || record?.weightAddedMaterial > 0"
-									>
-										<pre>{{ $t('add') }}៖</pre>
-										<v-chip
-											v-if="record?.weightAddedMaterial > 0"
-											size="x-small"
-											class="font-weight-bold text-indigo "
-										
-										>
-											+{{ formatNum(record?.weightAddedMaterial) }}
-										</v-chip>
-										<v-chip
-											v-if="record?.weightAddedStone > 0"
-											size="x-small"
-											class="font-weight-bold text-indigo "
-											prepend-icon="mdi-diamond"
-										>
-											+{{ formatNum(record?.weightAddedStone) }}
-										</v-chip>
-									</div>
-									<div>
-										
-										<v-sheet
-											v-if="record?.jewellers && record?.jewellers.length > 0"
-											rounded
-											border="dashed thin"
-											min-width="120"
-											max-width="300"
-											class="pa-1 d-flex flex-row ga-1"
-										>
-											<template
-												v-for="jewelerId in record?.jewellers"
-												:key="jewelerId"
-											>
-												<LogicStaff
-													:id="jewelerId"
-													#default="{avatarUrl, fullName}"
-												>
-													<v-avatar
-														class="border"
-														v-tooltip="fullName"
-														:image="avatarUrl"
-													>
-														<UtilImage
-															v-if="avatarUrl"
-															:src="avatarUrl"
-														/>
-														<v-icon
-															icon="mdi-account"
-															v-if="!avatarUrl"
-														/>
-													</v-avatar>
-												</LogicStaff>
-											</template>
-										</v-sheet>
-										<v-sheet
-											v-else
-											rounded
-											border="dashed thin"
-											min-width="120"
-											max-width="300"
-											class="pa-2 d-flex flex-row ga-1 text-caption text-error justify-center"
-										>
-											មិនទាន់កំណត់ជាង
-										</v-sheet>
-									</div>
-								</v-sheet>
-							</div>
-						</v-timeline-item>
-						<!--			</editor-fold>-->
-						<!--			<editor-fold desc="Return">-->
-						<v-timeline-item v-if="record.status === 'finished'">
-							<template #icon>
-								<v-icon
-									size="25"
-									:color="iconReturn(record).color"
-									:icon="iconReturn(record).icon"
-								/>
-							</template>
-							<template #opposite>
-								<UtilUserCreatedByProfile
-									size="small"
-									:width="145"
-									:item="record.updatedByProfile"
-								/>
-							
-							</template>
-							<div
-								class="d-flex"
-							
-							>
-								<v-sheet
-									width="130"
-									class="me-1"
-								>
-									<UtilDateView
-										:show-time-ago="true"
-										:date="record.updatedAt"
-										format="DD/MM/YY hh:mm A"
-									/>
-								</v-sheet>
-								<v-sheet
-									min-width="140"
-									class="d-flex flex-column ga-1"
-								>
-									<div class="d-flex flex-row justify-space-between align-center">
-										<pre>{{ $t('return') }}៖</pre>
-										<span
-											class="text-error"
-											v-if="record.isBroken"
-										>(ខូច)</span>
-										<v-chip
-											:color="record.isBroken ? 'red' : 'success'"
-											size="small"
-											class="font-weight-bold"
-										>{{ formatNum(record?.weightUpdate) }}
-										</v-chip>
-									</div>
-									<div
-										class="text-caption d-flex flex-row justify-space-between"
-										v-if="record?.weightRemainingMaterialAudit > 0"
-									>
-										<pre>{{ $t('debris') }}៖</pre>
-										<v-chip
-											size="x-small"
-											class="font-weight-bold text-indigo "
-										>
-											{{ formatNum(record?.weightRemainingMaterialAudit) }}
-										</v-chip>
-									</div>
-									
-									<div class="text-caption d-flex flex-row justify-space-between">
-										<pre>{{ $t('loss') }}៖</pre>
-										<span v-if="record.weightLoss < 0">(លើស ⚠)</span>
-										<v-chip
-											size="x-small"
-											color="error"
-											class="font-weight-bold "
-										>
-											{{ formatNum(Math.abs(record?.weightLoss)) }}
-										</v-chip>
-									</div>
 								
-								</v-sheet>
-							</div>
-						</v-timeline-item>
-						<v-timeline-item
-							v-if="record.status === 'deleted'"
-							dot-color="red"
-						>
-							<template #icon>
-								<v-icon
-									size="25"
-									color="white"
-									icon="mdi-delete-variant"
-								/>
-							</template>
-							<div class="d-flex">
+								</template>
 								<v-sheet
-									width="130"
-									class="me-1"
+									class="d-flex pa-2 rounded cursor-grabbing"
+									:class="isHovering ? `bg-${color}` : ''"
 								>
-									<UtilDateView
-										:show-time-ago="true"
-										:date="record.updatedAt"
-										format="DD/MM/YYYY hh:mm A"
+									<v-sheet
+										width="130"
+										class="me-1 bg-transparent pa-1"
+									>
+										<UtilDateView
+											:show-time-ago="true"
+											:date="record.updatedAt"
+											format="DD/MM/YY hh:mm A"
+										/>
+									</v-sheet>
+									<v-sheet
+										min-width="140"
+										class="d-flex flex-column ga-1 pa-1 rounded"
+									>
+										<div class="d-flex flex-row justify-space-between align-center">
+											<pre>{{ $t('return') }}៖</pre>
+											<span
+												class="text-error"
+												v-if="record.isBroken"
+											>(ខូច)</span>
+											<v-badge
+												:color="Number(record.weightUpdate - record.weightJeweller) > 0 ?  'primary-light' : 'accent'"
+												:model-value="showState.transaction"
+											>
+												<template #badge>
+													<span v-if="Number(record.weightUpdate - record.weightJeweller) > 0">+</span>
+													{{ Number(record?.weightUpdate - record?.weightJeweller) }}
+												</template>
+												<template #default>
+													<v-chip
+														:color="record.isBroken ? 'red' : 'success'"
+														size="small"
+														class="font-weight-bold"
+													>{{ formatNum(record?.weightUpdate) }}
+													</v-chip>
+												</template>
+											</v-badge>
+										</div>
+										<div
+											class="text-caption d-flex flex-row align-center ga-1 justify-space-between"
+										>
+											<template v-if="record?.weightRemainingMaterial > 0">
+												<pre>សំណល់គ្រឿង៖</pre>
+												<div
+													v-tooltip:top="`លាយកម្ទេច៖ ${formatNum(record?.weightRemainingMaterialAudit)}`"
+												>
+													{{ formatNum(record?.weightRemainingMaterial) }}
+												</div>
+											</template>
+											<template v-if="record?.weightRemainingStone > 0">
+												<pre>សំណល់ត្បូង៖</pre>
+												<div
+												>
+													{{ formatNum(record?.weightRemainingStone) }}
+												</div>
+											</template>
+										</div>
+										
+										
+										<div class="text-caption d-flex flex-row justify-space-between">
+											<pre>{{ $t('loss') }}៖</pre>
+											<span v-if="record.weightLoss < 0">(លើស ⚠)</span>
+											<v-chip
+												size="x-small"
+												color="error"
+												class="font-weight-bold "
+											>
+												{{ formatNum(Math.abs(record?.weightLoss)) }}
+											</v-chip>
+										</div>
+									
+									</v-sheet>
+								</v-sheet>
+							</v-timeline-item>
+							<v-timeline-item
+								v-if="record.status === 'deleted'"
+								dot-color="red"
+							>
+								<template #icon>
+									<v-icon
+										size="25"
+										color="white"
+										icon="mdi-delete-variant"
 									/>
-								</v-sheet>
-								<v-sheet
-									min-width="140"
-									class="d-flex flex-column ga-1 text-error"
-								>
-									<strong>{{ $t('deleted') }}</strong>
-								</v-sheet>
-							</div>
-						</v-timeline-item>
+								</template>
+								<div class="d-flex">
+									<v-sheet
+										width="130"
+										class="me-1"
+									>
+										<UtilDateView
+											:show-time-ago="true"
+											:date="record.updatedAt"
+											format="DD/MM/YYYY hh:mm A"
+										/>
+									</v-sheet>
+									<v-sheet
+										min-width="140"
+										class="d-flex flex-column ga-1 text-error"
+									>
+										<strong>{{ $t('deleted') }}</strong>
+									</v-sheet>
+								</div>
+							</v-timeline-item>
+						</v-hover>
 						<v-hover #default="{props,isHovering}">
 							<v-timeline-item
 								dot-color="grey"
