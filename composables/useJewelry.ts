@@ -73,7 +73,7 @@ export const useJewelry = () => {
                 description: ''
             },
             {
-                index: 2,
+                index: 3,
                 title: 'waxStage',
                 icon: 'mdi-printer-3d',
                 value: 'WAX_PREPARING',
@@ -81,7 +81,7 @@ export const useJewelry = () => {
                 description: ''
             },
             {
-                index: 3,
+                index: 4,
                 title: 'castStage',
                 icon: 'mdi-fire',
                 value: 'CASTING',
@@ -89,7 +89,7 @@ export const useJewelry = () => {
                 description: 'គិតពិគ្រឿងស្ថីតតម្លើងជ័រ ចាក់រួច កាត់'
             },
             {
-                index: 4,
+                index: 5,
                 title: 'assemblyStage',
                 icon: 'mdi-account-hard-hat',
                 value: 'ASSEMBLY',
@@ -97,7 +97,7 @@ export const useJewelry = () => {
                 description: 'នៅជាងប្រទាក់ សម្អាត ចិត ឫជួសជុល'
             },
             {
-                index: 5,
+                index: 6,
                 title: 'settingStage',
                 icon: 'mdi-diamond-stone',
                 value: 'SETTING',
@@ -105,7 +105,7 @@ export const useJewelry = () => {
                 description: 'នៅជាងដាំ'
             },
             {
-                index: 6,
+                index: 7,
                 title: 'finishingStage',
                 icon: 'mdi-progress-helper',
                 value: 'FINISHING',
@@ -113,7 +113,7 @@ export const useJewelry = () => {
                 description: 'ប៉ូលា, ប៉ូលាអគ្គិសនី, ....'
             },
             {
-                index: 7,
+                index: 8,
                 title: 'finished',
                 value: 'FINISHED',
                 icon: 'mdi-checkbox-marked-outline',

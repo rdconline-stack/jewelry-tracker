@@ -1,5 +1,6 @@
 {
   "en": {
+    "record": "record",
     "referenceCode": "reference code",
     "mode": "mode",
     "updateInfo": "update info",
@@ -585,6 +586,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "record": "កំណត់ត្រា",
     "referenceCode": "កូដយោង",
     "mode": "ម៉ូត",
     "updateInfo": "កែប្រែពត៏មាន",

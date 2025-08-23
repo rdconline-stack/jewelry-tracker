@@ -2,37 +2,21 @@
 	setup
 	lang="ts"
 >
+
+type StageStatus = 'completed' | 'processing' | 'coming';
 const prop = defineProps<{
 	item: any
 }>();
+
 const emit = defineEmits<{
 	(e: 'close'): void;
 }>()
-const items = [
-	{
-		color: 'red-lighten-2',
-		icon: 'mdi-star',
-	},
-	{
-		color: 'purple-lighten-2',
-		icon: 'mdi-book-variant',
-	},
-	{
-		color: 'green-lighten-1',
-		icon: 'mdi-airballoon',
-	},
-	{
-		color: 'indigo-lighten-2',
-		icon: 'mdi-layers-triple',
-	},
-];
-
 const loading = ref(false);
 const cast = ref([]);
 const complements = ref([]);
 const entries = ref([]);
-const timeline = ref([])
 
+const timeline = ref([])
 const fetchData = async () => {
 	loading.value = true;
 	try {
@@ -51,7 +35,45 @@ const fetchData = async () => {
 	} finally {
 		loading.value = false;
 	}
-}
+};
+
+const stages = computed(() => {
+	const stagesState = useJewelry().stages();
+	const mergedAsEntryWork = ['ASSEMBLY', 'SETTING', 'FINISHING'];
+	const filterStages = stagesState.filter(stage => !mergedAsEntryWork.includes(stage.value));
+	const newArray = [
+		...filterStages.slice(0, 4),
+		{
+			index: 5,
+			title: "entryStage",
+			icon: "mdi-account-wrench",
+			value: "ENTRY",
+			color: "light-blue-darken-1",
+			description: "គិតពិគ្រឿងស្ថីតតម្លើងជ័រ ចាក់រួច កាត់",
+			status: "completed"
+		},
+		...filterStages.slice(4)
+	];
+	const currentStageIndex = newArray.findIndex(stage => {
+		const isMergedStage = ['ASSEMBLY', 'SETTING', 'FINISHING'].includes(prop.item.manufacturingStage);
+		return isMergedStage
+			? stage.value === 'ENTRY'
+			: stage.value === prop.item.manufacturingStage;
+	});
+	
+	console.log(currentStageIndex)
+	return newArray.map((stage, index): any & { status: StageStatus } => {
+		let status: StageStatus =
+			index < currentStageIndex
+				? 'completed'
+				: index === currentStageIndex
+					? 'processing'
+					: 'coming';
+		
+		return {...stage, status};
+	});
+});
+
 onMounted(() => {
 	fetchData();
 })
@@ -67,50 +89,86 @@ onMounted(() => {
 					variant="tonal"
 					rounded
 					text="close"
+					color="primary"
+					class="font-weight-bold"
 					@click="emit('close')"
 				>
 				
 				</v-btn>
 			</template>
+			<template #append>
+				<v-btn
+					size="small"
+					icon="$reset"
+					@click="fetchData()"
+				/>
+			</template>
 		</v-toolbar>
-		<div>{{ cast.length }}</div>
-		<div>{{ complements }}</div>
-		<div>{{ entries.length }}</div>
-		<div class="pa-2">
-			<v-timeline
-				direction="horizontal"
-				align="start"
-				density="comfortable"
+		<div>
+			<UtilLoading
+				color="info"
+				v-if="loading"
+			/>
+			<v-sheet
+				v-if="!loading"
+				:height="$vuetify.display.height -50"
+				class="pa-2 overflow-y-auto"
 			>
-				<v-timeline-item
-					v-for="(item, i) in items"
-					:key="i"
-					:dot-color="item.color"
-					:icon="item.icon"
+				<v-timeline
+					align="start"
+					direction="vertical"
+					density="comfortable"
+					class="overflow-y-auto"
+					line-thickness="1"
 					fill-dot
 				>
-					<template #opposite>
-						hello
-					</template>
-					<v-card>
-						<v-card-title :class="['text-h6', `bg-${item.color}`]">
-							Lorem Ipsum Dolor
-						</v-card-title>
-						<v-card-text class="bg-white text--primary">
-							<p>Lorem ipsum dolor sit amet, no nam oblique veritus. Commune scaevola imperdiet nec
-								ut, sed euismod convenire principes at. Est et nobis iisque percipit, an vim zril
-								disputando voluptatibus, vix an salutandi sententiae.</p>
-							<v-btn
-								:color="item.color"
-								variant="outlined"
-							>
-								Button
-							</v-btn>
-						</v-card-text>
-					</v-card>
-				</v-timeline-item>
-			</v-timeline>
-		
+					<v-timeline-item
+						v-for="(stage, i) in stages"
+						:key="i"
+						dot-color="white"
+					>
+						<template #opposite>
+							<v-chip
+								class="ma-0"
+								v-if="stage.status=== 'processing'"
+							>current
+							</v-chip>
+						</template>
+						<template #icon>
+							<v-avatar
+								:color="stage.status  === 'completed'
+								? 'transparent' : stage.status === 'processing'
+								?  stage.color : 'white'"
+								:icon="stage.icon"
+							/>
+						</template>
+						<v-card
+							min-width="300"
+							v-if="stage.status === 'processing' || stage.status === 'completed'"
+						>
+							<v-card-title :class="['text-body-2 text-center', `bg-${stage.color}`]">
+								{{ $t(stage.title) }}
+							</v-card-title>
+							<v-card-text class="bg-white  pa-1">
+								<v-sheet
+									v-if="stage.value==='ENTRY'"
+									class="d-flex flex-column"
+								>
+									<EntryUtilDetailHistory
+										:jewelry-id="item.id"
+										:min-height="400"
+									/>
+								</v-sheet>
+								<div v-else>
+									<v-timeline>
+										<v-timeline-item>{{ stage.title }}</v-timeline-item>
+									</v-timeline>
+								</div>
+							</v-card-text>
+						</v-card>
+					</v-timeline-item>
+				</v-timeline>
+			</v-sheet>
 		</div>
 	</v-card>
 </template>

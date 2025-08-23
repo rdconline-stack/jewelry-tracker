@@ -3,7 +3,8 @@
 	lang="ts"
 >
 const emit = defineEmits<{
-	(e: 'update'): void
+	(e: 'update'): void,
+	(e: 'record'): void
 }>()
 
 const prop = defineProps<{
@@ -42,7 +43,7 @@ const classComputed = computed(() => {
 	<v-hover #="{props, isHovering}">
 		<template v-if="!item.isFrozen">
 			<v-card
-				@click="validateClick ? emit('update') : undefined"
+				@click="validateClick ? emit('update') : emit('record')"
 				v-bind="props"
 				:class="classComputed"
 				variant="tonal"
@@ -121,7 +122,7 @@ const classComputed = computed(() => {
 				color="white"
 			>
 				<UtilNoteView
-					class="cursor-help"
+					@click="emit('record')"
 					v-bind="props"
 					width="170"
 					textColor="error"

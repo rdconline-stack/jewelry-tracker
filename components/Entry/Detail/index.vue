@@ -5,7 +5,7 @@
 import {UseClipboard} from "@vueuse/components";
 import type {ActionEntry} from "~/types/action";
 import {reasons} from "~/types/reason";
-import {EntryNote, EntryReturn, UtilAskToDelete, UtilFreezeItem} from "#components";
+import {EntryNote, EntryReturn, JewelryProgressAssembly, UtilAskToDelete, UtilFreezeItem} from "#components";
 
 const {replace} = useRouter()
 
@@ -151,6 +151,26 @@ const actions: ActionEntry<any>[] = [
 				close: onClose
 			}
 			dialogComponent.value = EntryNote;
+			dialog.value = true;
+		}
+	},
+	{
+		title: $t('record') + $t('jw'),
+		icon: 'mdi-record-circle-outline',
+		enable: (item?: any) => item.isFinished,
+		disable(): boolean {
+			return false
+		},
+		
+		onChange(item: any) {
+			componentProps.value = {
+				item: item,
+				keyId: 'jewelryId'
+			}
+			componentEvents.value = {
+				close: onClose
+			}
+			dialogComponent.value = JewelryProgressAssembly;
 			dialog.value = true;
 		}
 	},
@@ -654,6 +674,7 @@ onMounted(() => {
 				v-if="item.status !== 'deleted'"
 				:item
 				@update="returnJWFromJeweller(item)"
+				@record="actions[1].onChange(item)"
 			/>
 		</template>
 		
