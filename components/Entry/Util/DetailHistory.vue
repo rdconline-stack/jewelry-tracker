@@ -18,8 +18,8 @@ const prop = withDefaults(defineProps<{
 const id = computed(() => prop.jewelryId);
 
 const filterState = ref('all');
-const showState = ref({
-	transaction: false,
+const showTransaction = defineModel('show', {
+	default: false
 })
 const castStatues = statuesWax;
 const castStatusMap = computed(() => {
@@ -116,7 +116,7 @@ onMounted(() => {
 				density="comfortable"
 				hide-details
 				color="accent"
-				v-model="showState.transaction"
+				v-model="showTransaction"
 			>
 				<template #prepend>
 					<span class="text-caption">បំរែបំំរួលទម្ងន់</span>
@@ -421,16 +421,35 @@ onMounted(() => {
 												v-if="record.isBroken"
 											>(ខូច)</span>
 											<v-badge
-												:color="Number(record.weightUpdate - record.weightJeweller) > 0 ?  'primary-light' : 'accent'"
-												:model-value="showState.transaction"
+												offset-x="10"
+												offset-y="3"
+												floating
+												:color="
+													Number(record.weightUpdate - record.weightJeweller) > 0 ?  'success' :
+												    Number(record.weightUpdate - record.weightJeweller) === 0 ?'blue-grey' : 'error'
+												"
+												:model-value="showTransaction"
 											>
 												<template #badge>
-													<span v-if="Number(record.weightUpdate - record.weightJeweller) > 0">+</span>
-													{{ Number(record?.weightUpdate - record?.weightJeweller) }}
+													<span class="text-caption font-weight-thin">{{
+															Math.abs(Number(record?.weightUpdate - record?.weightJeweller))
+														}}</span>
+													<v-icon
+														v-if="Number(record.weightUpdate - record.weightJeweller) > 0"
+														icon="mdi-arrow-up-thick"
+														class="ml-1"
+													/>
+													<v-icon
+														v-if="Number(record.weightUpdate - record.weightJeweller) < 0"
+														icon="mdi-arrow-down-thick"
+														class="ml-1"
+													/>
+												
 												</template>
 												<template #default>
 													<v-chip
-														:color="record.isBroken ? 'red' : 'success'"
+														:color="record.isBroken ? 'red' : 'primary'"
+														variant="elevated"
 														size="small"
 														class="font-weight-bold"
 													>{{ formatNum(record?.weightUpdate) }}
@@ -579,6 +598,21 @@ onMounted(() => {
 			/>
 		</div>
 	</v-sheet>
+	<div class="d-flex  flex-row align-center text-body-2 pa-2">
+		<b>{{ $t('total') + $t('average') }}:</b>
+		<v-spacer/>
+		<span>សំណល់គ្រឿង៖</span>
+		<span class="px-2 text-blue-grey ">{{ formatNum(sumArray(entries, 'weightRemainingMaterial')) }}</span>
+		
+		<span>បាត់៖</span>
+		<span
+			v-if="sumArray(entries, 'weightLoss') < 0"
+			class="px-1 text-caption font-weight-light text-blue-grey"
+		>({{ $t('over') }})</span>
+		<span class="px-2 text-error font-weight-bold text-body-1">{{
+				formatNum(Math.abs(sumArray(entries, 'weightLoss')))
+			}}</span>
+	</div>
 </template>
 
 <style scoped>

@@ -3,7 +3,7 @@
 	lang="ts"
 >
 
-import {JewelryProgressFullTimeline} from "#components";
+import {JewelryProgressAssembly} from "#components";
 
 const prop = defineProps<{
 	filterProp: any
@@ -42,7 +42,8 @@ const bindData = shallowRef({
 	event: {},
 	prop: {}
 });
-const dialog = ref(false)
+const dialog = ref(false);
+const isFullscreen = ref(false);
 
 const fetchData = async () => {
 	loading.value = true;
@@ -86,7 +87,9 @@ const onReset = () => {
 }
 
 const onSelected = (event: any) => {
-	component.value = JewelryProgressFullTimeline;
+	if (!event) return;
+	// component.value = JewelryProgressFullTimeline;
+	component.value = JewelryProgressAssembly;
 	bindData.value = {
 		prop: {item: event},
 		event: {
@@ -95,7 +98,7 @@ const onSelected = (event: any) => {
 			}
 		}
 	}
-	if (event) dialog.value = true
+	dialog.value = true
 }
 onMounted(() => {
 	fetchData()
@@ -201,6 +204,7 @@ onMounted(() => {
 				<template v-else-if="items.length>0">
 					<JWStockCartItem
 						v-for="item in items"
+						:is-finished="false"
 						:jw="item"
 						@selected="onSelected"
 					/>
@@ -233,9 +237,10 @@ onMounted(() => {
 	</div>
 	<v-dialog
 		v-model="dialog"
+		width="auto"
 		persistent
 		:transition="false"
-		fullscreen
+		v-model:fullscreen="isFullscreen"
 	>
 		<component
 			:is="component"

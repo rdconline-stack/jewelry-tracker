@@ -10,7 +10,7 @@ import {
 	JWStockComponentSale
 } from "#components";
 
-const menuValue = ref<string>('progress')
+const menuValue = ref<string>('finished')
 const menus = ref<any[]>(
 	[
 		{
@@ -48,9 +48,7 @@ const eventAndProp = shallowRef({
 const switchComponent = () => {
 	eventAndProp.value = {
 		event: {},
-		prop: {
-			filterProp: {title: `filter-${menuValue.value}`, isFinished: false,},
-		}
+		prop: {}
 	}
 	switch (menuValue.value) {
 		case 'chart':
@@ -58,10 +56,29 @@ const switchComponent = () => {
 			break;
 		case 'progress': {
 			component.value = JWStockComponentProgress;
+			eventAndProp.value = {
+				event: {},
+				prop: {
+					filterProp: {
+						title: `filter-${menuValue.value}`,
+						isFinished: false,
+					},
+				}
+			}
 			break;
 		}
 		case 'finished': {
 			component.value = JWStockComponentFinished;
+			eventAndProp.value = {
+				event: {},
+				prop: {
+					filterProp: {
+						title: `filter-${menuValue.value}`,
+						productionStep: 'FINISHED',
+						stockStatus: 'BOOKED'
+					},
+				}
+			}
 			break;
 		}
 		case 'sale': {
@@ -79,7 +96,8 @@ onMounted(() => {
 </script>
 
 <template>
-	<div class="pa-2 d-flex flex-row">
+	<div class="pa-2 d-flex flex-row align-center px-2">
+		<strong>តារាងស្តុកគ្រឿង</strong>
 		<v-spacer/>
 		<v-btn-toggle
 			border

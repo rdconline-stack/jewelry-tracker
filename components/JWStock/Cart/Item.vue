@@ -3,6 +3,7 @@
 	lang="ts"
 >
 const prop = defineProps<{
+	isFinished: boolean,
 	jw: any
 }>();
 const emit = defineEmits<{
@@ -17,6 +18,13 @@ const stageMap = useState<any>('StageJewelryMap', () => {
 const materialMap = useState<any>('materialMap', () => {
 	return {}
 });
+
+const assignedAccount = computed(() => {
+	return {
+		fullName: 'BCK Roses ',
+		avatarUrl: 'https://i.pinimg.com/736x/05/6f/f6/056ff6d1fa227713ef587c817f7efb53.jpg'
+	}
+})
 
 </script>
 
@@ -33,7 +41,7 @@ const materialMap = useState<any>('materialMap', () => {
 			:variant="isHovering? 'tonal': 'text'"
 		>
 			<v-img
-				cover
+				:cover="!isFinished"
 				height="200px"
 				:src="useImageUrl(jw.avatarUrl, 170, 170)"
 				:lazy-src="useImageUrl(jw.avatarUrl, 20, 20)"
@@ -69,7 +77,7 @@ const materialMap = useState<any>('materialMap', () => {
 						}}
 					</div>
 				</div>
-				<div>
+				<div class="py-1">
 					<v-chip
 						variant="outlined"
 						class="font-weight-bold"
@@ -86,18 +94,19 @@ const materialMap = useState<any>('materialMap', () => {
 						<span>{{ group }}</span>-<b>{{ customerName }}</b>
 					</LogicCustomer>
 				</div>
-				<div class="text-caption text-primary">
+				<div class="text-caption text-primary py-1">
 					<LogicJewelryCategory
 						:id="jw.categoryId"
-						#="{
-										description
-									}"
+						#="{description}"
 					>
 						{{ description }}
 					</LogicJewelryCategory>
 					<div></div>
 				</div>
-				<div class="d-flex flex-row justify-space-between mt-1">
+				<div
+					class="d-flex flex-row justify-space-between mt-1"
+					v-if="!isFinished"
+				>
 					<v-chip
 						size="small"
 						label
@@ -120,8 +129,30 @@ const materialMap = useState<any>('materialMap', () => {
 						</v-sheet>
 					</template>
 				</div>
+				<div
+					v-else
+					class="d-flex flex-row  align-center ga-1 "
+				>
+					<div>ទម្ងន់បញ្ចប់: <b>{{ formatNum(jw.updatedWeight) }}</b></div>
+					
+					<v-spacer/>
+					<div class="bg-blue-grey-lighten-5  rounded-xl pa-1 ga-1 d-flex align-center">
+						<v-avatar
+							size="small"
+							:icon="assignedAccount.avatarUrl ? undefined :'mdi-account'"
+							:image="assignedAccount.avatarUrl ? assignedAccount.avatarUrl : undefined"
+						/>
+						<v-sheet
+							max-width="90"
+							class="font-weight-bold bg-transparent overflow-x-hidden text-caption"
+						>{{
+								assignedAccount.fullName
+							}}
+						</v-sheet>
+					</div>
+				</div>
 			</div>
-		
+			<HelpJsonObj :obj="jw"/>
 		</v-card>
 	</v-hover>
 </template>
