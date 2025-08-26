@@ -19,12 +19,23 @@ const materialMap = useState<any>('materialMap', () => {
 	return {}
 });
 
-const assignedAccount = computed(() => {
-	return {
-		fullName: 'BCK Roses ',
-		avatarUrl: 'https://i.pinimg.com/736x/05/6f/f6/056ff6d1fa227713ef587c817f7efb53.jpg'
+const exampleUsers = ref<any[]>([
+	{
+		userId: 1,
+		fullName: 'Chhorn Sarun',
+		avatarUrl: 'https://i.pinimg.com/736x/eb/76/a4/eb76a46ab920d056b02d203ca95e9a22.jpg'
+	},
+	{
+		userId: 2,
+		fullName: 'Lim Chhunly',
+		avatarUrl: 'https://i.pinimg.com/736x/ff/30/ed/ff30edbb164bcee5c419ecac1ec3a357.jpg'
+	},
+	{
+		userId: 3,
+		fullName: 'ឆា ឆា',
+		avatarUrl: 'https://i.pinimg.com/736x/a1/13/b6/a113b66a70a5bb66eab4dfe8ca7a69e7.jpg'
 	}
-})
+])
 
 </script>
 
@@ -36,14 +47,14 @@ const assignedAccount = computed(() => {
 			border
 			class="text-body-2 cursor-pointer"
 			:key="jw.id"
-			min-width="299"
+			width="375"
 			min-height="250"
 			:variant="isHovering? 'tonal': 'text'"
 		>
 			<v-img
 				:cover="!isFinished"
-				height="200px"
-				:src="useImageUrl(jw.avatarUrl, 170, 170)"
+				height="250px"
+				:src="useImageUrl(jw.avatarUrl, 220, 220)"
 				:lazy-src="useImageUrl(jw.avatarUrl, 20, 20)"
 			>
 				<template v-slot:placeholder>
@@ -136,23 +147,12 @@ const assignedAccount = computed(() => {
 					<div>ទម្ងន់បញ្ចប់: <b>{{ formatNum(jw.updatedWeight) }}</b></div>
 					
 					<v-spacer/>
-					<div class="bg-blue-grey-lighten-5  rounded-xl pa-1 ga-1 d-flex align-center">
-						<v-avatar
-							size="small"
-							:icon="assignedAccount.avatarUrl ? undefined :'mdi-account'"
-							:image="assignedAccount.avatarUrl ? assignedAccount.avatarUrl : undefined"
-						/>
-						<v-sheet
-							max-width="90"
-							class="font-weight-bold bg-transparent overflow-x-hidden text-caption"
-						>{{
-								assignedAccount.fullName
-							}}
-						</v-sheet>
-					</div>
+					<JewelryUtilSellerAssign
+						type="mid"
+						v-model="exampleUsers"
+					/>
 				</div>
 			</div>
-			<HelpJsonObj :obj="jw"/>
 		</v-card>
 	</v-hover>
 </template>

@@ -1,5 +1,8 @@
 {
   "en": {
+    "assigned": "assigned",
+    "assign": "assign",
+    "seller": "seller",
     "record": "record",
     "referenceCode": "reference code",
     "mode": "mode",
@@ -586,6 +589,9 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "assigned": "បានកំណត់",
+    "assign": "កំណត់",
+    "seller": "អ្នកលក់",
     "record": "កំណត់ត្រា",
     "referenceCode": "កូដយោង",
     "mode": "ម៉ូត",

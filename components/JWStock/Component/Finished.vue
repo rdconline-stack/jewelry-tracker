@@ -12,6 +12,7 @@ const loading = ref(false);
 
 const items = ref<any[]>([])
 
+const isGrid = ref(false)
 const filter = ref<any>(
 	{
 		grade: null,
@@ -23,6 +24,7 @@ const filter = ref<any>(
 		customerId: null,
 		materialCode: null,
 		netLevel: null,
+		sellers: [],
 		orderBy: 'updated_at',
 		orderDir: 'desc',
 	}
@@ -45,6 +47,81 @@ const bindData = shallowRef({
 });
 const dialog = ref(false);
 const isFullscreen = ref(false);
+
+const exampleUsers = ref<any[]>([
+	{
+		userId: 1,
+		fullName: 'Chhorn Sarun',
+		avatarUrl: 'https://i.pinimg.com/736x/eb/76/a4/eb76a46ab920d056b02d203ca95e9a22.jpg'
+	},
+	{
+		userId: 2,
+		fullName: 'Lim Chhunly',
+		avatarUrl: 'https://i.pinimg.com/736x/ff/30/ed/ff30edbb164bcee5c419ecac1ec3a357.jpg'
+	},
+	{
+		userId: 3,
+		fullName: 'ឆា ឆា',
+		avatarUrl: 'https://i.pinimg.com/736x/a1/13/b6/a113b66a70a5bb66eab4dfe8ca7a69e7.jpg'
+	}
+]);
+const gradeMap = useState<any>('jewelryGradeMap', () => {
+	return {}
+});
+const materialMap = useState<any>('materialMap', () => {
+	return {}
+});
+
+const headers: readonly any[] = [
+	{
+		title: $t('index'),
+		key: 'index',
+		sortable: false,
+		width: 30,
+	},
+	{
+		title: $t('date'),
+		key: 'updatedByProfile',
+		align: 'center',
+		sortable: false,
+		width: 150
+	}, {
+		title: $t('photo'),
+		key: 'avatarUrl',
+		align: 'center',
+		sortable: false,
+		width: 150
+	},
+	{
+		title: $t('info') + $t('jw'),
+		key: 'info',
+		sortable: false,
+	},
+	{
+		title: $t('customer'),
+		key: 'customerId',
+		sortable: false,
+	},
+	{
+		title: $t('weight') + $t('finished'),
+		key: 'updatedWeight',
+		align: 'end',
+		sortable: false,
+		value: (item: any) => formatNum(item.updatedWeight)
+	},
+	{
+		title: $t('assigned') + $t('seller'),
+		key: 'seller',
+		sortable: false,
+		align: 'end',
+	},
+	// {
+	// 	title: '',
+	// 	align: 'end',
+	// 	key: 'action',
+	// 	sortable: false
+	// }
+]
 
 const fetchData = async () => {
 	loading.value = true;
@@ -72,14 +149,16 @@ const onReset = () => {
 	const defaultFilter = {
 		grade: null,
 		size: null,
-		stage: null,
 		categoryIds: [],
 		isManufacturing: true,
+		search: null,
 		customerGroup: null,
 		customerId: null,
-		search: null,
 		materialCode: null,
 		netLevel: null,
+		sellers: [],
+		orderBy: 'updated_at',
+		orderDir: 'desc',
 	}
 	Object.keys(defaultFilter).forEach((key) => {
 		filter.value[key] = defaultFilter[key];
@@ -101,6 +180,11 @@ const onSelected = (event: any) => {
 	}
 	dialog.value = true
 }
+const clickRow = (a, b: any) => {
+	onSelected(b.item)
+}
+
+
 onMounted(() => {
 	fetchData()
 })
@@ -180,8 +264,47 @@ onMounted(() => {
 			</div>
 		</v-sheet>
 		<div class="flex-fill bg-white">
+			<div class="pa-1 d-flex flex-row ga-2">
+				<v-chip-group
+					v-model="filter.sellers"
+					multiple
+					filter
+				>
+					<v-chip
+						color="primary"
+						v-for="seller in exampleUsers"
+						class="ma-0 mx-1"
+						variant="outlined"
+						:append-avatar="seller.avatarUrl"
+						text="Chhorn Sarun"
+						:value="seller.userId"
+					>{{ seller?.fullName }}
+					</v-chip>
+				</v-chip-group>
+				<v-spacer/>
+				<v-btn-toggle
+					density="comfortable"
+					v-model="isGrid"
+					border
+					mandatory
+					divided
+				>
+					<v-btn
+						color="primary"
+						:value="true"
+						icon="mdi-view-module"
+					/>
+					<v-btn
+						color="accent"
+						:value="false"
+						icon="mdi-list-box-outline"
+					/>
+				</v-btn-toggle>
+			</div>
+			<v-divider/>
 			<v-sheet
-				:height="$vuetify.display.height - 185"
+				v-if="isGrid"
+				:height="$vuetify.display.height - 233"
 				class="d-flex flex-row flex-wrap align-content-start pa-2 ga-1 overflow-y-auto"
 			>
 				<div
@@ -205,6 +328,101 @@ onMounted(() => {
 					/>
 				</template>
 			</v-sheet>
+			<v-data-table-virtual
+				v-else
+				fixed-header
+				hover
+				:height="$vuetify.display.height - 233"
+				:items
+				:loading
+				:headers
+				@click:row="clickRow"
+			>
+				<template #loading>
+					<UtilLoading/>
+				</template>
+				<template #no-data>
+					<UtilEmpty/>
+				</template>
+				<template #item.updatedByProfile="{value, item}">
+					<UtilUserCreatedByProfile
+						:item="value"
+						:date="item.updatedAt"
+						show-time-ago
+					/>
+				</template>
+				<template #item.avatarUrl="{value}">
+					<v-card
+						width="120"
+						height="80"
+					>
+						<v-img
+							max-height="80px"
+							:src="useImageUrl(value, 140, 140)"
+							:lazy-src="useImageUrl(value, 20, 20)"
+						>
+							<template v-slot:placeholder>
+								<div class="d-flex align-center justify-center fill-height">
+									<v-progress-circular
+										color="grey-lighten-4"
+										indeterminate
+									></v-progress-circular>
+								</div>
+							</template>
+						</v-img>
+					</v-card>
+				</template>
+				<template #item.customerId="{value}">
+					<LogicCustomer
+						:id="value"
+						#default="{group,customerName, color, phone}"
+					>
+						<div><b :class="`text-${color}`">{{ group }}</b>-<span>{{ customerName }}</span></div>
+						<div class="text-caption">{{ phone }}</div>
+					</LogicCustomer>
+				</template>
+				
+				<template #item.info="{item}">
+					<div class="d-flex flex-column align-start ga-1">
+						<v-badge
+							floating
+							inline
+							:content="item.grade"
+							:color="gradeMap[item.grade]?.color"
+						>
+							<div class="font-weight-bold">{{ item.code }}</div>
+						</v-badge>
+						<div class="d-flex flex-row align-center ga-1">
+							<v-chip
+								label
+								size="small"
+								variant="elevated"
+								elevation="4"
+								:color="materialMap[item.materialCode]?.color"
+							>{{ item.materialCode }}-{{ Math.ceil(item.netLevel) }}%
+							</v-chip>
+							<div>ទំហំ៖ {{ item.size }}</div>
+						</div>
+						<LogicJewelryCategory
+							:id="item.categoryId"
+							#="{description}"
+						>
+							<span class="text-caption text-primary font-weight-thin">{{ description }}</span>
+						</LogicJewelryCategory>
+					</div>
+				</template>
+				<template #item.seller="{value}">
+					<div class="d-flex justify-end">
+						<JewelryUtilSellerAssign
+							v-model="exampleUsers"
+							type="mid"
+						/>
+					</div>
+				</template>
+				<template #item.action="{item}">
+					<HelpJsonObj :obj="item"/>
+				</template>
+			</v-data-table-virtual>
 			<v-divider/>
 			<div class="pa-1 d-flex flex-row align-center">
 				<div class="d-flex flex-row text-caption">
