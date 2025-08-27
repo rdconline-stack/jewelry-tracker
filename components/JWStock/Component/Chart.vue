@@ -2,7 +2,6 @@
 	setup
 	lang="ts"
 >
-import {Pie} from 'vue-chartjs'
 
 const resourceData = ref([
 	{
@@ -99,14 +98,14 @@ const config = computed<any>(() => {
 
 <template>
 	<div>
-		<ReportDashboardElement
-			:height="$vuetify.display.height - 135"
-		>
-			<Pie
-				:data="config.data"
-				:options="config.options"
-			/>
-		</ReportDashboardElement>
+		<!--		<ReportDashboardElement-->
+		<!--			:height="$vuetify.display.height - 135"-->
+		<!--		>-->
+		<!--			<Pie-->
+		<!--				:data="config.data"-->
+		<!--				:options="config.options"-->
+		<!--			/>-->
+		<!--		</ReportDashboardElement>-->
 	</div>
 </template>
 

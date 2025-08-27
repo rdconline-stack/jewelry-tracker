@@ -19,23 +19,6 @@ const materialMap = useState<any>('materialMap', () => {
 	return {}
 });
 
-const exampleUsers = ref<any[]>([
-	{
-		userId: 1,
-		fullName: 'Chhorn Sarun',
-		avatarUrl: 'https://i.pinimg.com/736x/eb/76/a4/eb76a46ab920d056b02d203ca95e9a22.jpg'
-	},
-	{
-		userId: 2,
-		fullName: 'Lim Chhunly',
-		avatarUrl: 'https://i.pinimg.com/736x/ff/30/ed/ff30edbb164bcee5c419ecac1ec3a357.jpg'
-	},
-	{
-		userId: 3,
-		fullName: 'ឆា ឆា',
-		avatarUrl: 'https://i.pinimg.com/736x/a1/13/b6/a113b66a70a5bb66eab4dfe8ca7a69e7.jpg'
-	}
-])
 
 </script>
 
@@ -149,7 +132,7 @@ const exampleUsers = ref<any[]>([
 					<v-spacer/>
 					<JewelryUtilSellerAssign
 						type="mid"
-						v-model="exampleUsers"
+						:model-value="jw.sellers"
 					/>
 				</div>
 			</div>

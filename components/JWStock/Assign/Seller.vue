@@ -17,7 +17,9 @@ const submitData = ref({
 	users: []
 })
 const loadingSubmit = ref(false);
+const sellerArray = ref<any[]>([])
 
+const mapUser = ref<any>({})
 
 const fetchHolder = async () => {
 	loading.value = true;
@@ -25,19 +27,9 @@ const fetchHolder = async () => {
 		const data = await useUser().list(true);
 		if (data.value) holders.value = data.value
 			.filter(item => item.isActive)
-			.map(item => ({...item, stock: randomNumber(1, 7000)}));
-	} catch (e) {
-		console.error(e);
-	} finally {
-		loading.value = false;
-	}
-};
-const sellers = ref<any[]>([]);
-const fetchSeller = async () => {
-	loading.value = true;
-	try {
-		const data = await useJewelry().listSellerById(prop.item.id);
-		if (data.value) sellers.value = data.value
+		holders.value.forEach((item) => {
+			mapUser.value[item.id] = item
+		})
 	} catch (e) {
 		console.error(e);
 	} finally {
@@ -45,11 +37,11 @@ const fetchSeller = async () => {
 	}
 };
 const onSubmit = async () => {
-	submitData.value.users = submitData.value.users.map(user => ({
-		userId: user.id,
-		fullName: user.fullName,
-		avatarUrl: user.avatarUrl
-	}))
+	submitData.value.users = sellerArray.value.map(id => ({
+		userId: id,
+		fullName: mapUser.value[id]?.fullName ?? '',
+		avatarUrl: mapUser.value[id]?.avatarUrl ?? '',
+	}));
 	loadingSubmit.value = true;
 	try {
 		if (submitData.value.jewelryId) {
@@ -64,6 +56,7 @@ const onSubmit = async () => {
 }
 onMounted(() => {
 	fetchHolder();
+	sellerArray.value = prop.item.sellers.map(seller => seller.userId);
 })
 </script>
 
@@ -118,13 +111,14 @@ onMounted(() => {
 					class="ma-0 pa-0"
 					select-strategy="multiple"
 					color="success"
-					v-model:selected="submitData.users"
+					v-model:selected="sellerArray"
 				>
 					<template v-if="holders.length > 0">
 						<v-list-item
 							v-for="(holder, index) in holders"
 							:class="{'border-b': index + 1 < holders.length}"
-							:value="holder"
+							:value="holder.id"
+							:key="holder.id"
 						>
 							<template #prepend="{isActive}">
 								<v-avatar
@@ -147,6 +141,7 @@ onMounted(() => {
 									color="accent"
 									icon="mdi-checkbox-marked-circle-outline"
 								/>
+								<!--								<HelpJsonObj :obj="holder"/>-->
 							</template>
 						</v-list-item>
 					</template>
@@ -157,10 +152,10 @@ onMounted(() => {
 			</v-col>
 		</v-row>
 		<template #submit>
-			<JewelryUtilSellerAssign
-				type="full"
-				v-model="submitData.users"
-			/>
+			<!--			<JewelryUtilSellerAssign
+							type="full"
+							v-model="submitData.users"
+						/>-->
 			<v-btn
 				variant="elevated"
 				color="primary"

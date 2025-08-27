@@ -300,12 +300,9 @@ export const useJewelry = () => {
             body
         });
     };
-    const listSellerById = async (id: any): Promise<any> => {
+    const listSeller = async (): Promise<any> => {
         return await useAuthFetch<any>('/api/sale/seller/list', {
             method: 'GET',
-            params: {
-                jewelryId: id
-            }
         });
     };
     const categories = async (forceFetch: boolean = false) => {
@@ -392,6 +389,6 @@ export const useJewelry = () => {
         recover,
         updateAssemblyData,
         setSeller,
-        listSellerById
+        listSeller
     });
 }

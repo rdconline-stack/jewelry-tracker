@@ -24,7 +24,8 @@ const filter = ref<any>(
 		customerId: null,
 		materialCode: null,
 		netLevel: null,
-		sellers: [],
+		hasSeller: null,
+		sellerIds: [],
 		orderBy: 'updated_at',
 		orderDir: 'desc',
 	}
@@ -48,26 +49,11 @@ const bindData = shallowRef({
 const dialog = ref(false);
 const isFullscreen = ref(false);
 
-const exampleUsers = ref<any[]>([
-	{
-		userId: 1,
-		fullName: 'Chhorn Sarun',
-		avatarUrl: 'https://i.pinimg.com/736x/eb/76/a4/eb76a46ab920d056b02d203ca95e9a22.jpg'
-	},
-	{
-		userId: 2,
-		fullName: 'Lim Chhunly',
-		avatarUrl: 'https://i.pinimg.com/736x/ff/30/ed/ff30edbb164bcee5c419ecac1ec3a357.jpg'
-	},
-	{
-		userId: 3,
-		fullName: 'ឆា ឆា',
-		avatarUrl: 'https://i.pinimg.com/736x/a1/13/b6/a113b66a70a5bb66eab4dfe8ca7a69e7.jpg'
-	}
-]);
+const sellers = ref<any[]>([]);
 const gradeMap = useState<any>('jewelryGradeMap', () => {
 	return {}
 });
+
 const materialMap = useState<any>('materialMap', () => {
 	return {}
 });
@@ -107,44 +93,51 @@ const headers: readonly any[] = [
 		key: 'updatedWeight',
 		align: 'end',
 		sortable: false,
-		value: (item: any) => formatNum(item.updatedWeight)
+		value: (item: any) => formatNum(item.updatedWeight),
+		width: 120
 	},
 	{
 		title: $t('assigned') + $t('seller'),
-		key: 'seller',
+		key: 'sellers',
 		sortable: false,
 		align: 'end',
 	},
-	// {
-	// 	title: '',
-	// 	align: 'end',
-	// 	key: 'action',
-	// 	sortable: false
-	// }
+	/*{
+		title: '',
+		align: 'end',
+		key: 'action',
+		sortable: false
+	}*/
 ]
-
 const fetchData = async () => {
 	loading.value = true;
-	const {records, summary, pagination} = await useJewelry().list({
+	const {records: serverRecords, summary, pagination, sellers} = await useJewelry().list({
 		...filterComputed.value,
 		limit: itemsPerPage.value,
 		page: currentPage.value,
 	});
-	if (records)
-		items.value = records;
-	if (pagination)
+	items.value = (serverRecords || []).map(rc => {
+		return {
+			...rc,
+			sellers: (sellers || []).filter(s => s.jewelryId == rc.id)
+		}
+	});
+	if (pagination) {
 		paginationServer.value = pagination;
-	if (summary)
+	}
+	if (summary) {
 		summaryServer.value = summary;
+	}
 	loading.value = false;
 }
 const onSearch = () => {
 	currentPage.value = 1
-	if (!loading.value)
+	if (!loading.value) {
 		fetchData()
+	}
+	
+	
 };
-
-
 const onReset = () => {
 	const defaultFilter = {
 		grade: null,
@@ -164,8 +157,9 @@ const onReset = () => {
 		filter.value[key] = defaultFilter[key];
 	})
 	onSearch()
+	
+	
 }
-
 const onSelected = (event: any) => {
 	if (!event) return;
 	// component.value = JewelryProgressFullTimeline;
@@ -173,7 +167,8 @@ const onSelected = (event: any) => {
 	bindData.value = {
 		prop: {item: event},
 		event: {
-			close: () => {
+			close: (event: any) => {
+				if (event) fetchData()
 				dialog.value = false
 			}
 		}
@@ -183,10 +178,15 @@ const onSelected = (event: any) => {
 const clickRow = (a, b: any) => {
 	onSelected(b.item)
 }
+const fetchSeller = async () => {
+	const data = await useJewelry().listSeller()
+	if (data) sellers.value = data
+}
 
 
 onMounted(() => {
-	fetchData()
+	fetchData();
+	fetchSeller()
 })
 </script>
 
@@ -266,17 +266,19 @@ onMounted(() => {
 		<div class="flex-fill bg-white">
 			<div class="pa-1 d-flex flex-row ga-2">
 				<v-chip-group
-					v-model="filter.sellers"
-					multiple
+					v-model="filter.sellerIds"
 					filter
+					multiple
+					@update:model-value="onSearch"
 				>
+					
 					<v-chip
 						color="primary"
-						v-for="seller in exampleUsers"
+						v-for="seller in sellers"
 						class="ma-0 mx-1"
 						variant="outlined"
-						:append-avatar="seller.avatarUrl"
-						text="Chhorn Sarun"
+						size="large"
+						:append-avatar="useImageUrl(seller.avatarUrl, 120,120)"
 						:value="seller.userId"
 					>{{ seller?.fullName }}
 					</v-chip>
@@ -304,7 +306,7 @@ onMounted(() => {
 			<v-divider/>
 			<v-sheet
 				v-if="isGrid"
-				:height="$vuetify.display.height - 233"
+				:height="$vuetify.display.height - 239"
 				class="d-flex flex-row flex-wrap align-content-start pa-2 ga-1 overflow-y-auto"
 			>
 				<div
@@ -332,7 +334,7 @@ onMounted(() => {
 				v-else
 				fixed-header
 				hover
-				:height="$vuetify.display.height - 233"
+				:height="$vuetify.display.height - 239"
 				:items
 				:loading
 				:headers
@@ -411,10 +413,10 @@ onMounted(() => {
 						</LogicJewelryCategory>
 					</div>
 				</template>
-				<template #item.seller="{value}">
+				<template #item.sellers="{value}">
 					<div class="d-flex justify-end">
 						<JewelryUtilSellerAssign
-							v-model="exampleUsers"
+							:model-value="value"
 							type="mid"
 						/>
 					</div>
@@ -425,16 +427,19 @@ onMounted(() => {
 			</v-data-table-virtual>
 			<v-divider/>
 			<div class="pa-1 d-flex flex-row align-center">
-				<div class="d-flex flex-row text-caption">
-					<div
-						v-if="summaryServer"
-						v-for="[key, value] in Object.entries(summaryServer)"
+				<div class="d-flex flex-row align-center">
+					ទម្ងន់សរុប៖ <b class="text-body-1 font-weight-bold pl-2">{{
+						formatNum(summaryServer?.totalUpdatedWeight)
+					}}</b> <span class="px-2">≈</span>
+					<v-badge
+						floating
+						content="សុទ្ធ"
 					>
-						<div>{{ key }}: <b> {{
-								typeof value == 'number' ? formatNum(value, 'compact', 0) : undefined
-							}}</b>
+						<div
+							class="text-accent"
+						>{{ formatNum(summaryServer?.totalNetUpdatedWeight) }}
 						</div>
-					</div>
+					</v-badge>
 				</div>
 				<v-spacer/>
 				<UtilTablePagination
