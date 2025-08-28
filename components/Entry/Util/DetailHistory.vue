@@ -79,36 +79,38 @@ onMounted(() => {
 
 <template>
 	<div class="d-flex flex-column">
-		<v-btn-toggle
-			border
-			divided
-			class="my-1"
-			variant="flat"
-			color="indigo"
-			mandatory
-			v-model="filterState"
-			v-if="showFilter"
-		>
-			<v-btn value="all">{{ $t('all') }}</v-btn>
-			<v-btn
-				append-icon="mdi-fire"
-				value="cast"
-			>{{ $t('cast') }}
-			</v-btn>
-			<v-btn
-				append-icon="mdi-account"
-				value="entry"
-			>{{ $t('jeweller') }}
-			</v-btn>
-			<v-btn
-				append-icon="mdi-clock"
-				value="timeline"
-			>{{ $t('step') + $t('all') + $t('jw') }}
-			</v-btn>
-		</v-btn-toggle>
+		<div>
+			<v-btn-toggle
+				border
+				divided
+				class="my-1"
+				variant="flat"
+				color="indigo"
+				mandatory
+				v-model="filterState"
+				v-if="showFilter"
+			>
+				<v-btn value="all">{{ $t('all') }}</v-btn>
+				<v-btn
+					append-icon="mdi-fire"
+					value="cast"
+				>{{ $t('cast') }}
+				</v-btn>
+				<v-btn
+					append-icon="mdi-account"
+					value="entry"
+				>{{ $t('jeweller') }}
+				</v-btn>
+				<v-btn
+					append-icon="mdi-clock"
+					value="timeline"
+				>{{ $t('step') + $t('all') + $t('jw') }}
+				</v-btn>
+			</v-btn-toggle>
+		</div>
 		<v-divider/>
 		<div
-			v-if="entries.length > 0"
+			v-if="entries.length > 0 && filterState !== 'timeline'"
 			class="d-flex flex-row justify-space-between"
 		>
 			<v-spacer/>
@@ -131,7 +133,7 @@ onMounted(() => {
 			rounded
 			:height="minHeight ? undefined : height"
 			:min-height="minHeight"
-			:max-height="minHeight ? undefined : 650"
+			:max-height="minHeight ? undefined : 600"
 			class="border-dashed overflow-y-auto "
 		>
 			<div
@@ -599,7 +601,10 @@ onMounted(() => {
 				/>
 			</div>
 		</v-sheet>
-		<div class="d-flex  flex-row align-center text-body-2 pa-2">
+		<div
+			class="d-flex  flex-row align-center text-body-2 pa-2"
+			v-if="filterState !== 'timeline'"
+		>
 			<b>{{ $t('total') + $t('average') }}:</b>
 			<v-spacer/>
 			<span>សំណល់គ្រឿង៖</span>

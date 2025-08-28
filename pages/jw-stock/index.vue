@@ -75,7 +75,7 @@ const switchComponent = () => {
 					filterProp: {
 						title: `filter-${menuValue.value}`,
 						productionStep: 'FINISHED',
-						stockStatus: 'BOOKED;RETURN ',
+						
 						findSeller: true
 					},
 				}

@@ -25,6 +25,7 @@ const filter = ref<any>(
 		materialCode: null,
 		netLevel: null,
 		hasSeller: null,
+		stockStatus: 'BOOKED;RETURN',
 		sellerIds: [],
 		orderBy: 'updated_at',
 		orderDir: 'desc',
@@ -49,6 +50,7 @@ const bindData = shallowRef({
 const dialog = ref(false);
 const isFullscreen = ref(false);
 
+const hasSellerFilter = ref('all');
 const sellers = ref<any[]>([]);
 const gradeMap = useState<any>('jewelryGradeMap', () => {
 	return {}
@@ -102,12 +104,12 @@ const headers: readonly any[] = [
 		sortable: false,
 		align: 'end',
 	},
-	/*{
+	{
 		title: '',
 		align: 'end',
 		key: 'action',
 		sortable: false
-	}*/
+	}
 ]
 const fetchData = async () => {
 	loading.value = true;
@@ -149,7 +151,9 @@ const onReset = () => {
 		customerId: null,
 		materialCode: null,
 		netLevel: null,
-		sellers: [],
+		hasSeller: null,
+		stockStatus: 'BOOKED;RETURN',
+		sellerIds: [],
 		orderBy: 'updated_at',
 		orderDir: 'desc',
 	}
@@ -182,7 +186,12 @@ const fetchSeller = async () => {
 	const data = await useJewelry().listSeller()
 	if (data) sellers.value = data
 }
-
+const updateHasSeller = () => {
+	if (hasSellerFilter.value == 'all') filter.value.hasSeller = null
+	else filter.value.hasSeller = hasSellerFilter.value;
+	if (hasSellerFilter.value === false) filter.value.sellerIds = []
+	onSearch();
+}
 
 onMounted(() => {
 	fetchData();
@@ -264,32 +273,64 @@ onMounted(() => {
 			</div>
 		</v-sheet>
 		<div class="flex-fill bg-white">
-			<div class="pa-1 d-flex flex-row ga-2">
-				<v-chip-group
-					v-model="filter.sellerIds"
-					filter
-					multiple
-					@update:model-value="onSearch"
+			<div class="pa-2 d-flex flex-row align-center ga-2">
+				<v-checkbox
+					hide-details
+					density="comfortable"
+					label="គ្រឿងត្រលប់"
+				/>
+				<v-btn-toggle
+					v-model="hasSellerFilter"
+					divided
+					border
+					mandatory
+					@update:model-value="updateHasSeller"
 				>
+					<v-btn value="all">ទាំងអស់</v-btn>
+					<v-btn :value="false">មិនទាន់កំណត់</v-btn>
+					<v-btn :value="true">កំណត់រួច</v-btn>
+				</v-btn-toggle>
+				<div
+					v-if="hasSellerFilter"
+				>
+					<v-select
+						min-width="200"
+						:items="sellers"
+						hide-details
+						multiple
+						item-title="fullName"
+						chips
+						closable-chips
+						item-value="userId"
+						clearable
+						:label="$t('seller')"
+						v-model="filter.sellerIds"
+						@update:model-value="onSearch"
+					>
+						<template #item="{props,item}">
+							<v-list-item v-bind="props">
+								<template #prepend>
+									<v-avatar
+										size="50"
+										icon="mdi-account"
+										variant="tonal"
+										:image="useImageUrl(item.raw.avatarUrl,100,100)"
+									/>
+								</template>
+								<template #title>
+									<span class="text-body-1">{{ item.raw.fullName }}</span>
+								</template>
+							</v-list-item>
+						</template>
 					
-					<v-chip
-						color="primary"
-						v-for="seller in sellers"
-						class="ma-0 mx-1"
-						variant="outlined"
-						size="large"
-						:append-avatar="useImageUrl(seller.avatarUrl, 120,120)"
-						:value="seller.userId"
-					>{{ seller?.fullName }}
-					</v-chip>
-				</v-chip-group>
+					</v-select>
+				</div>
 				<v-spacer/>
 				<v-btn-toggle
-					density="comfortable"
-					v-model="isGrid"
 					border
 					mandatory
 					divided
+					v-model="isGrid"
 				>
 					<v-btn
 						color="primary"
@@ -306,7 +347,7 @@ onMounted(() => {
 			<v-divider/>
 			<v-sheet
 				v-if="isGrid"
-				:height="$vuetify.display.height - 239"
+				:height="$vuetify.display.height - 250"
 				class="d-flex flex-row flex-wrap align-content-start pa-2 ga-1 overflow-y-auto"
 			>
 				<div
@@ -334,7 +375,7 @@ onMounted(() => {
 				v-else
 				fixed-header
 				hover
-				:height="$vuetify.display.height - 239"
+				:height="$vuetify.display.height - 250"
 				:items
 				:loading
 				:headers
@@ -420,6 +461,20 @@ onMounted(() => {
 							type="mid"
 						/>
 					</div>
+				</template>
+				<template #item.updatedWeight="{value,item}">
+					<div class="d-flex flex-column align-end">
+						<v-chip
+							size="x-small"
+							color="accent"
+							variant="flat"
+							prepend-icon="mdi-hexagram"
+							v-if="item.stockStatus=== 'RETURN'"
+						>{{ $t(item.stockStatus) }}
+						</v-chip>
+						<div class="text-primary font-weight-bold">{{ value }}</div>
+					</div>
+				
 				</template>
 				<template #item.action="{item}">
 					<HelpJsonObj :obj="item"/>
