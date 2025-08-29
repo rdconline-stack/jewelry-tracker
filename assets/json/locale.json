@@ -1,5 +1,6 @@
 {
   "en": {
+    "returned": "returned",
     "assigned": "assigned",
     "assign": "assign",
     "seller": "seller",
@@ -589,6 +590,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "returned": "បានត្រលប់",
     "assigned": "បានកំណត់",
     "assign": "កំណត់",
     "seller": "អ្នកលក់",

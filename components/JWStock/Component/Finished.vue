@@ -51,6 +51,8 @@ const dialog = ref(false);
 const isFullscreen = ref(false);
 
 const hasSellerFilter = ref('all');
+const isReturn = ref(false);
+
 const sellers = ref<any[]>([]);
 const gradeMap = useState<any>('jewelryGradeMap', () => {
 	return {}
@@ -103,12 +105,6 @@ const headers: readonly any[] = [
 		key: 'sellers',
 		sortable: false,
 		align: 'end',
-	},
-	{
-		title: '',
-		align: 'end',
-		key: 'action',
-		sortable: false
 	}
 ]
 const fetchData = async () => {
@@ -192,7 +188,11 @@ const updateHasSeller = () => {
 	if (hasSellerFilter.value === false) filter.value.sellerIds = []
 	onSearch();
 }
-
+const updateReturnFilter = () => {
+	if (isReturn.value) filter.value.stockStatus = 'RETURN'
+	else filter.value.stockStatus = 'BOOKED;RETURN';
+	onSearch();
+}
 onMounted(() => {
 	fetchData();
 	fetchSeller()
@@ -274,11 +274,7 @@ onMounted(() => {
 		</v-sheet>
 		<div class="flex-fill bg-white">
 			<div class="pa-2 d-flex flex-row align-center ga-2">
-				<v-checkbox
-					hide-details
-					density="comfortable"
-					label="គ្រឿងត្រលប់"
-				/>
+				
 				<v-btn-toggle
 					v-model="hasSellerFilter"
 					divided
@@ -324,8 +320,22 @@ onMounted(() => {
 						</template>
 					
 					</v-select>
+				
 				</div>
 				<v-spacer/>
+				<div>
+					<v-checkbox
+						hide-details
+						density="comfortable"
+						class="text-body-2"
+						v-model="isReturn"
+						@update:model-value="updateReturnFilter"
+					>
+						<template #label>
+							<span class="text-body-2">{{ $t('returned') }}</span>
+						</template>
+					</v-checkbox>
+				</div>
 				<v-btn-toggle
 					border
 					mandatory
@@ -470,7 +480,7 @@ onMounted(() => {
 							variant="flat"
 							prepend-icon="mdi-hexagram"
 							v-if="item.stockStatus=== 'RETURN'"
-						>{{ $t(item.stockStatus) }}
+						>{{ $t('returned') }}
 						</v-chip>
 						<div class="text-primary font-weight-bold">{{ value }}</div>
 					</div>

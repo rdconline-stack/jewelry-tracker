@@ -84,28 +84,51 @@ onMounted(() => {
 				/>
 			</v-col>
 			<v-col>
+				<div
+					class="border pa-2 text-body-2"
+					v-if="item"
+				>
+					<div class="d-flex flex-row justify-space-between align-center">
+						<div>រូបតំណាងៈ</div>
+						<div>
+							<UtilImgWithHover
+								width="200"
+								height="160"
+								:init-size="200"
+								:src="item.avatarUrl"
+							/>
+						</div>
+					</div>
+					<template v-if="item.finishedPhotoUrls">
+						<div>រូបជញ្ជីងបញ្ចប់ៈ</div>
+						<v-sheet
+							border
+							max-height="300"
+							class="d-flex flex-row flex-wrap align-content-start pa-2  ga-2 overflow-auto"
+						>
+							<template v-for="sample in item.samplePhotos">
+								<UtilImgWithHover
+									width="100"
+									height="80"
+									cover
+									location="bottom center"
+									:init-size="200"
+									:src="sample"
+								/>
+							</template>
+						</v-sheet>
+					</template>
+				</div>
 				<div class="d-flex flex-row justify-center text-body-2 py-2 font-weight-bold text-accent">
 					<v-icon icon="mdi-export"/>
 					<span>{{
 							$t('assign') + $t('seller')
 						}}</span>
 				</div>
-				<v-sheet
-					v-if="loading"
-					rounded
-					width="400"
-					height="690"
-					border
-					lines="two"
-					class="ma-0 pa-0"
-				>
-					<UtilLoading/>
-				</v-sheet>
 				<v-list
-					v-else
 					rounded
 					width="400"
-					height="690"
+					height="400"
 					border
 					lines="two"
 					class="ma-0 pa-0"
@@ -113,7 +136,8 @@ onMounted(() => {
 					color="success"
 					v-model:selected="sellerArray"
 				>
-					<template v-if="holders.length > 0">
+					<UtilLoading v-if="loading"/>
+					<template v-else-if="holders.length > 0">
 						<v-list-item
 							v-for="(holder, index) in holders"
 							:class="{'border-b': index + 1 < holders.length}"
@@ -152,10 +176,6 @@ onMounted(() => {
 			</v-col>
 		</v-row>
 		<template #submit>
-			<!--			<JewelryUtilSellerAssign
-							type="full"
-							v-model="submitData.users"
-						/>-->
 			<v-btn
 				variant="elevated"
 				color="primary"
