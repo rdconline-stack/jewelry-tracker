@@ -10,7 +10,7 @@ import {
 	JWStockComponentSale
 } from "#components";
 
-const menuValue = ref<string>('finished')
+const menuValue = ref<string>('sold')
 const menus = ref<any[]>(
 	[
 		{
@@ -32,8 +32,8 @@ const menus = ref<any[]>(
 			icon: 'mdi-plex',
 		},
 		{
-			title: 'last 7 days',
-			value: 'sale',
+			title: 'sold',
+			value: 'sold',
 			color: 'success',
 			icon: 'mdi-invoice-text-check-outline',
 		}
@@ -75,15 +75,24 @@ const switchComponent = () => {
 					filterProp: {
 						title: `filter-${menuValue.value}`,
 						productionStep: 'FINISHED',
-						
 						findSeller: true
 					},
 				}
 			}
 			break;
 		}
-		case 'sale': {
+		case 'sold': {
 			component.value = JWStockComponentSale;
+			eventAndProp.value = {
+				event: {},
+				prop: {
+					filterProp: {
+						title: `filter-${menuValue.value}`,
+						stockStatus: 'SOLD',
+						findSeller: true
+					},
+				}
+			}
 			break;
 		}
 	}

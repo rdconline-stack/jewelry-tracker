@@ -399,8 +399,15 @@ onMounted(() => {
 				</template>
 				<template #item.updatedByProfile="{value, item}">
 					<UtilUserCreatedByProfile
+						v-if="!item.finishedAt"
 						:item="value"
 						:date="item.updatedAt"
+						show-time-ago
+					/>
+					<UtilUserCreatedByProfile
+						v-if="item.finishedAt"
+						:item="item.finishedByProfile"
+						:date="item.finishedAt"
 						show-time-ago
 					/>
 				</template>
@@ -474,14 +481,7 @@ onMounted(() => {
 				</template>
 				<template #item.updatedWeight="{value,item}">
 					<div class="d-flex flex-column align-end">
-						<v-chip
-							size="x-small"
-							color="accent"
-							variant="flat"
-							prepend-icon="mdi-hexagram"
-							v-if="item.stockStatus=== 'RETURN'"
-						>{{ $t('returned') }}
-						</v-chip>
+						<JewelryUtilSignReturnWeight v-if="item.stockStatus=== 'RETURN'"/>
 						<div class="text-primary font-weight-bold">{{ value }}</div>
 					</div>
 				

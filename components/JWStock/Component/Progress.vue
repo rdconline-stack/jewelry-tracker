@@ -212,16 +212,22 @@ onMounted(() => {
 			</v-sheet>
 			<v-divider/>
 			<div class="pa-1 d-flex flex-row align-center">
-				<div class="d-flex flex-row text-caption">
-					<div
-						v-if="summaryServer"
-						v-for="[key, value] in Object.entries(summaryServer)"
+				<div
+					class="d-flex flex-row align-center"
+					v-if="summaryServer"
+				>
+					ទម្ងន់សរុប៖ <b class="text-body-1 font-weight-bold pl-2">{{
+						formatNum(summaryServer?.totalUpdatedWeight)
+					}}</b> <span class="px-2">≈</span>
+					<v-badge
+						floating
+						content="សុទ្ធ"
 					>
-						<div>{{ key }}: <b> {{
-								typeof value == 'number' ? formatNum(value, 'compact', 0) : undefined
-							}}</b>
+						<div
+							class="text-accent"
+						>{{ formatNum(summaryServer?.totalNetUpdatedWeight) }}
 						</div>
-					</div>
+					</v-badge>
 				</div>
 				<v-spacer/>
 				<UtilTablePagination

@@ -54,9 +54,14 @@ const onSubmit = async () => {
 		loadingSubmit.value = false;
 	}
 }
-onMounted(() => {
-	fetchHolder();
-	sellerArray.value = prop.item.sellers.map(seller => seller.userId);
+
+onMounted(async () => {
+	await fetchHolder();
+	if (holders.value && holders.value.length > 0) {
+		const holderMapById = holders.value.map((item) => item.id);
+		sellerArray.value = prop.item.sellers.map(seller => seller.userId)
+			.filter(id => holderMapById.includes(id));
+	}
 })
 </script>
 
@@ -99,14 +104,14 @@ onMounted(() => {
 							/>
 						</div>
 					</div>
-					<template v-if="item.finishedPhotoUrls">
+					<template v-if="item.finishedPhotoUrl">
 						<div>រូបជញ្ជីងបញ្ចប់ៈ</div>
 						<v-sheet
 							border
 							max-height="300"
 							class="d-flex flex-row flex-wrap align-content-start pa-2  ga-2 overflow-auto"
 						>
-							<template v-for="sample in item.samplePhotos">
+							<template v-for="sample in item.finishedPhotoUrl.split(';')">
 								<UtilImgWithHover
 									width="100"
 									height="80"
@@ -176,6 +181,22 @@ onMounted(() => {
 			</v-col>
 		</v-row>
 		<template #submit>
+			<v-chip
+				v-for="(user, index) in sellerArray"
+				:key="index"
+				@click="sellerArray.splice(index, 1)"
+			>
+				<template #prepend>
+					{{ mapUser[user]?.fullName }}
+				</template>
+				<template #append>
+					<v-avatar
+						class="ml-1"
+						size="small"
+						:image="useImageUrl(mapUser[user]?.avatarUrl, 80, 80)"
+					></v-avatar>
+				</template>
+			</v-chip>
 			<v-btn
 				variant="elevated"
 				color="primary"

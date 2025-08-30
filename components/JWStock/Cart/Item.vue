@@ -127,7 +127,19 @@ const materialMap = useState<any>('materialMap', () => {
 					v-else
 					class="d-flex flex-row  align-center ga-1 "
 				>
-					<div>ទម្ងន់បញ្ចប់: <b>{{ formatNum(jw.updatedWeight) }}</b></div>
+					<div>ទម្ងន់បញ្ចប់:
+						<v-badge
+							floating
+							:model-value="jw.stockStatus === 'RETURN'"
+							color="transparent"
+							offset-y="3"
+						>
+							<template #default><b>{{ formatNum(jw.updatedWeight) }}</b></template>
+							<template #badge>
+								<JewelryUtilSignReturnWeight/>
+							</template>
+						</v-badge>
+					</div>
 					
 					<v-spacer/>
 					<JewelryUtilSellerAssign
