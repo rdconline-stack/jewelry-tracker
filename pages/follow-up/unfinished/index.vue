@@ -81,6 +81,7 @@ onMounted(() => {
 	useJewelry().listGrade(true)
 	useJewelry().currenStatus();
 	useJewelry().stages()
+	useCustomer().groupList(true);
 	fetchData()
 })
 
