@@ -21,6 +21,9 @@ const sellerArray = ref<any[]>([])
 
 const mapUser = ref<any>({})
 
+
+const showOrder = ref(false)
+
 const fetchHolder = async () => {
 	loading.value = true;
 	try {
@@ -69,24 +72,44 @@ onMounted(async () => {
 	<UtilDialogCard
 		icon="check-decagram"
 		title="គ្រឿងត្រួតពិនិត្យបញ្ចប់"
-		class-header="bg-blue"
-		class-name="pa-2"
+		class-header="bg-success-light"
+		class-name="pa-1"
 		@close="emit('close')"
 	>
 		<v-row
 			dense
 		>
 			<v-col>
-				<div class="d-flex flex-row justify-center text-body-2 py-2 font-weight-bold">
-					<v-icon icon="mdi-transit-connection"/>
-					<span class="text-decoration-underline">{{
-							$t('record') + $t('jw')
-						}}</span>
+				<div class="pb-1 d-flex justify-center">
+					<v-btn-toggle
+						border
+						divided
+						v-model="showOrder"
+						mandatory
+					>
+						<v-btn :value="true">{{ $t('order') }}</v-btn>
+						<v-btn
+							:value="false"
+							append-icon="mdi-transit-connection"
+						>{{ $t('jeweller') }}
+						</v-btn>
+					</v-btn-toggle>
 				</div>
-				<EntryUtilDetailHistory
-					:jewelry-id="item.id"
-					:show="true"
-				/>
+				<v-sheet
+					width="680"
+					height="700"
+					class="d-flex align-center justify-center"
+				>
+					<template v-if="showOrder">
+						<PrintElementOrder
+							:is-print="false"
+							:item
+						/>
+					</template>
+					<template v-if="!showOrder">
+						<JewelryRecord :jewelry-id="item.id"/>
+					</template>
+				</v-sheet>
 			</v-col>
 			<v-col>
 				<div
@@ -105,7 +128,7 @@ onMounted(async () => {
 						</div>
 					</div>
 					<template v-if="item.finishedPhotoUrl">
-						<div>រូបជញ្ជីងបញ្ចប់ៈ</div>
+						<div class="pb-2">រូបលើជញ្ជីងបញ្ចប់ៈ</div>
 						<v-sheet
 							border
 							max-height="300"

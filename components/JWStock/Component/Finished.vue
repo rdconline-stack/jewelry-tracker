@@ -156,6 +156,7 @@ const onReset = () => {
 	Object.keys(defaultFilter).forEach((key) => {
 		filter.value[key] = defaultFilter[key];
 	})
+	isReturn.value = false;
 	onSearch()
 	
 	

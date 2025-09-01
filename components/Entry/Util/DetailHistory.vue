@@ -71,6 +71,7 @@ const iconReturn = (entry: any) => {
 		icon, color
 	}
 }
+
 onMounted(() => {
 	fetchData();
 })

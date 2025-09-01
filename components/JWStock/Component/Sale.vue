@@ -101,6 +101,8 @@ const headers: readonly any[] = [
 const items = ref<any[]>([])
 
 const loading = ref(false);
+const viewDate = ref();
+
 const fetchData = async () => {
 	loading.value = true;
 	const {records, summary, pagination, sellers} = await useJewelry().list({
@@ -130,10 +132,33 @@ const onSearch = () => {
 	}
 };
 const onReset = () => {
-	const defaultFilter = {}
+	const defaultFilter = {
+		orderBy: 'updated_at',
+		orderDir: 'desc',
+		grade: null,
+		size: null,
+		categoryIds: [],
+		isManufacturing: true,
+		customerGroup: null,
+		customerId: null,
+		materialCode: null,
+		netLevel: null,
+		startDate: null,
+		endDate: null,
+		dateFilter: 'updated_at',
+		search: null,
+	}
 	Object.keys(defaultFilter).forEach((key) => {
 		filter.value[key] = defaultFilter[key];
 	})
+	viewDate.value = ''
+	onSearch()
+}
+const updateDateRange = (event: any) => {
+	if (event) {
+		filter.value.startDate = dateFilter(event?.start);
+		filter.value.endDate = dateFilter(event?.end);
+	}
 	onSearch()
 }
 onMounted(() => {
@@ -217,7 +242,12 @@ onMounted(() => {
 		<div class="flex-fill bg-white">
 			<div class="pa-2 d-flex flex-row align-center ga-2">
 				<div>
-					<v-select hide-details></v-select>
+					<UtilDateRange
+						show-days
+						valid-after-today
+						v-model:view="viewDate"
+						@select="updateDateRange"
+					/>
 				</div>
 				<!--				<div-->
 				<!--				>-->
