@@ -46,8 +46,12 @@ const fetchData = async () => {
 		} = await useJewelry().historyById(id.value);
 		if (castResponse) cast.value = castResponse;
 		if (complementsResponse) complements.value = complementsResponse;
-		if (entriesResponse) entries.value = entriesResponse;
 		if (timelineResponse) timeline.value = timelineResponse;
+		if (entriesResponse) {
+			entries.value = entriesResponse;
+		} else {
+			entries.value = [];
+		}
 	} catch (e) {
 		console.error(e);
 	} finally {
@@ -71,6 +75,9 @@ const iconReturn = (entry: any) => {
 		icon, color
 	}
 }
+watch(() => id.value, () => {
+	fetchData()
+})
 onMounted(() => {
 	fetchData();
 })
@@ -130,7 +137,7 @@ onMounted(() => {
 		rounded
 		:height="minHeight ? undefined : height"
 		:min-height="minHeight"
-		:max-height="minHeight ? undefined : 650"
+		:max-height="minHeight ? undefined : 630"
 		class="border-dashed overflow-y-auto "
 	>
 		<div

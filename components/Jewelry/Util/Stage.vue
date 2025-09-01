@@ -28,6 +28,8 @@ const stages = computed(() => {
 
 <template>
 	<v-select
+		min-width="160"
+		max-width="300"
 		hide-selected
 		item-value="value"
 		chips

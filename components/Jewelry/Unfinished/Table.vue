@@ -11,7 +11,13 @@ const prop = withDefaults(defineProps<{
 	summary?: any,
 }>(), {
 	minusHeight: 184
-})
+});
+
+
+const gradeMap = useState<any>('jewelryGradeMap', () => {
+	return {}
+});
+
 const stages = useJewelry().stages()
 const cats = useState<any[]>('jewelryCategories');
 const categories = computed(() => {
@@ -416,8 +422,9 @@ const onPrint = () => {
 				class="d-flex flex-column align-start"
 			>
 				<v-badge
-					color="accent"
+					:color="gradeMap[item.grade]?.color"
 					:content="item.grade"
+					:model-value="!!(item.grade)"
 					floating
 				><span class=" text-start text-primary font-weight-bold">{{
 						item.jewelryCode

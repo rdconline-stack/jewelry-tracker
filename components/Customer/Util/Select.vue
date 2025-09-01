@@ -3,7 +3,16 @@
 	lang="ts"
 >
 
-defineProps({
+const prop = defineProps({
+	filterGroups: {
+		type: Array<string>,
+		default: []
+	},
+	
+	filterCustomerIds: {
+		type: Array<string>,
+		default: []
+	},
 	readonly: {
 		type: Boolean,
 		default: false
@@ -26,9 +35,16 @@ const customerId = defineModel('customerId', {
 })
 const dialog = ref(false);
 
-const groups = useState<any[]>('customerGroups', () => {
-	return []
-});
+const groups = computed(() => {
+	const defaults = useState<any[]>('customerGroups', () => {
+		return []
+	});
+	if (prop.filterGroups && prop.filterGroups.length > 0) {
+		return defaults.value.filter(v => prop.filterGroups.includes(v.code))
+	}
+	
+	return defaults.value
+})
 const customerGroupMap = useState<any>('customerGroupMap', () => {
 	return {}
 });
@@ -71,7 +87,8 @@ const search = ref();
 const map = ref<any>({})
 const customers = computed(() => {
 	const customersState = useState<any[]>('customers', () => []);
-	let filterCustomers = customersState.value;
+	let filterCustomers: any[] = customersState.value;
+	if (prop.filterCustomerIds && prop.filterCustomerIds.length > 0) filterCustomers.filter(customer => prop.filterCustomerIds.includes(customer.id))
 	if (groupFilter.value != 'all') {
 		filterCustomers = filterCustomers.filter((customer) => customer.group === groupFilter.value);
 		groupValue.value = groupFilter.value;
@@ -122,6 +139,7 @@ watchEffect(() => {
 	>
 		<v-col cols="6">
 			<v-select
+				min-width="120"
 				:items="groups"
 				item-title="code"
 				item-value="code"
@@ -157,6 +175,7 @@ watchEffect(() => {
 		</v-col>
 		<v-col cols="6">
 			<v-text-field
+				min-width="180"
 				class="cursor-pointer"
 				readonly
 				:label="$t('customer')"
