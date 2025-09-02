@@ -46,8 +46,12 @@ const fetchData = async () => {
 		} = await useJewelry().historyById(id.value);
 		if (castResponse) cast.value = castResponse;
 		if (complementsResponse) complements.value = complementsResponse;
-		if (entriesResponse) entries.value = entriesResponse;
 		if (timelineResponse) timeline.value = timelineResponse;
+		if (entriesResponse) {
+			entries.value = entriesResponse;
+		} else {
+			entries.value = [];
+		}
 	} catch (e) {
 		console.error(e);
 	} finally {
@@ -71,7 +75,9 @@ const iconReturn = (entry: any) => {
 		icon, color
 	}
 }
-
+watch(() => id.value, () => {
+	fetchData()
+})
 onMounted(() => {
 	fetchData();
 })
@@ -79,6 +85,191 @@ onMounted(() => {
 </script>
 
 <template>
+	<v-btn-toggle
+		border
+		divided
+		class="my-1"
+		variant="flat"
+		color="indigo"
+		mandatory
+		v-model="filterState"
+		v-if="showFilter"
+	>
+		<v-btn value="all">{{ $t('all') }}</v-btn>
+		<v-btn
+			append-icon="mdi-fire"
+			value="cast"
+		>{{ $t('cast') }}
+		</v-btn>
+		<v-btn
+			append-icon="mdi-account"
+			value="entry"
+		>{{ $t('jeweller') }}
+		</v-btn>
+		<v-btn
+			append-icon="mdi-clock"
+			value="timeline"
+		>{{ $t('step') + $t('all') + $t('jw') }}
+		</v-btn>
+	</v-btn-toggle>
+	<v-divider/>
+	<div
+		v-if="entries.length > 0"
+		class="d-flex flex-row justify-space-between"
+	>
+		<v-spacer/>
+		<div>
+			<v-checkbox
+				density="comfortable"
+				hide-details
+				color="accent"
+				v-model="showState.transaction"
+			>
+				<template #prepend>
+					<span class="text-caption">បំរែបំំរួលទម្ងន់</span>
+				</template>
+			</v-checkbox>
+		</div>
+	</div>
+	<v-sheet
+		min-width="590"
+		border
+		rounded
+		:height="minHeight ? undefined : height"
+		:min-height="minHeight"
+		:max-height="minHeight ? undefined : 630"
+		class="border-dashed overflow-y-auto "
+	>
+		<div
+			v-if="loading"
+			class="text-center pt-5"
+		>
+			Loading
+		</div>
+		<div v-else>
+			<slot :progress="timeline"/>
+			<v-timeline
+				v-if="showEntry && entries || cast"
+				class="text-body-2 mr-4"
+				dot-color="white"
+				density="comfortable"
+				align="start"
+				side="end"
+				fill-dot
+			>
+				<!--<editor-fold desc="Cast">-->
+				
+				<template v-if="filterState=='cast' || filterState == 'all'">
+					<v-timeline-item
+						rounded
+						min-height="100"
+						size="small"
+						v-for="cst in cast"
+					>
+						<template #opposite>
+							<div class="d-flex flex-column align-start ml-5 text-caption">
+								<v-chip
+									variant="flat"
+									color="indigo"
+									class="font-weight-bold"
+									size="small"
+								>{{ cst?.remark }}
+								</v-chip>
+								#{{ cst?.entryNumber }}
+							</div>
+						</template>
+						<template #icon>
+							<v-icon
+								size="25"
+								:color="castStatusMap[cst.status]?.color"
+								:icon="castStatusMap[cst.status]?.icon"
+							/>
+						</template>
+						<div class="d-flex">
+							<v-sheet
+								width="130"
+								class="me-1"
+							>
+								<UtilDateView
+									:date="cst.updatedAt"
+									format="DD/MM/YYYY hh:mm A"
+								/>
+							</v-sheet>
+							<v-sheet
+								min-width="100"
+								class="d-flex flex-column ga-1"
+							>
+								<strong> {{ castStatusMap[cst.status].title }}</strong>
+								<div v-if="cst.status=='cut'">{{ $t('weight') + $t('cut') }}៖
+									<v-chip
+										size="small"
+										class="font-weight-bold text-purple"
+									
+									>{{ formatNum(cst?.weightResult) }}
+									</v-chip>
+								</div>
+							</v-sheet>
+						</div>
+					</v-timeline-item>
+				</template>
+				<!--</editor-fold>-->
+				<template v-if="filterState == 'entry' || filterState == 'all'">
+					<LogicEntryCategory
+						v-for="record in entries"
+						:id="record.categoryId"
+						#="{color, icon, title}"
+					>
+						<!--<editor-fold desc="Give">-->
+						<v-hover #default="{props, isHovering}">
+							<v-timeline-item
+								v-bind="props"
+								rounded
+								min-height="100"
+								class="border"
+								:dot-color="isHovering ? 'accent' : 'white'"
+							>
+								<template #opposite>
+									<div :class="['d-flex flex-column align-start ml-5 text-caption', {'font-weight-bold': isHovering}]">
+										#{{ record?.entryNumber }}
+										<UtilUserCreatedByProfile
+											size="small"
+											:width="145"
+											:item="record.createdByProfile"
+										/>
+									</div>
+								</template>
+								<template #icon>
+									<v-icon
+										size="25"
+										:color="isHovering? 'white' : 'accent'"
+										icon="mdi-arrow-top-right"
+									/>
+								</template>
+								<template #default>
+									<v-sheet
+										class="d-flex flex-row pa-2 cursor-grabbing"
+									>
+										<v-sheet
+											width="130"
+											class="me-1 d-flex flex-column ga-1"
+										>
+											<UtilDateView
+												:show-time-ago="true"
+												:date="record.createdAt"
+												format="DD/MM/YY hh:mm A"
+											/>
+											<UtilPhotos
+												v-if="record.photoUrls"
+												:src="record.photoUrls"
+											/>
+										</v-sheet>
+										<v-sheet
+											width="140"
+											class="d-flex flex-column ga-1"
+										>
+											<div
+												:class="['d-flex flex-row align-start ga-2']"
+											>
 	<div class="d-flex flex-column">
 		<div>
 			<v-btn-toggle
