@@ -35,14 +35,18 @@ const fetchData = async () => {
 		} = await useJewelry().historyById(prop.jewelryId);
 		if (castResponse) cast.value = castResponse;
 		if (complementsResponse) complements.value = complementsResponse;
-		if (entriesResponse) entries.value = entriesResponse;
 		if (timelineResponse) timeline.value = timelineResponse;
+		if (entriesResponse) entries.value = entriesResponse;
+		else entries.value = [];
 	} catch (e) {
 		console.error(e);
 	} finally {
 		loading.value = false;
 	}
 };
+onMounted(() => {
+	fetchData();
+})
 
 
 </script>
@@ -50,11 +54,17 @@ const fetchData = async () => {
 <template>
 	<v-sheet
 		height="700"
-		width="680"
+		min-width="680"
+		class="overflow-y-auto"
 	>
 		<UtilLoading v-if="loading"/>
 		<template v-else>
-			<JewelryRecordElementEntries v-model="entries"/>
+			<JewelryRecordElementEntries v-model="entries">
+				<template #cast>
+					<JewelryRecordElementCast v-model="cast"/>
+				
+				</template>
+			</JewelryRecordElementEntries>
 		</template>
 	
 	</v-sheet>

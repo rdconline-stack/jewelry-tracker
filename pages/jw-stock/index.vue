@@ -10,7 +10,7 @@ import {
 	JWStockComponentSale
 } from "#components";
 
-const menuValue = ref<string>('sold')
+const menuValue = ref<string>('progress')
 const menus = ref<any[]>(
 	[
 		{

@@ -3,7 +3,7 @@
 	lang="ts"
 >
 
-import {JewelryProgressAssembly} from "#components";
+import {JewelryRecordDialog} from "#components";
 
 const prop = defineProps<{
 	filterProp: any
@@ -89,7 +89,7 @@ const onReset = () => {
 const onSelected = (event: any) => {
 	if (!event) return;
 	// component.value = JewelryProgressFullTimeline;
-	component.value = JewelryProgressAssembly;
+	component.value = JewelryRecordDialog;
 	bindData.value = {
 		prop: {item: event},
 		event: {

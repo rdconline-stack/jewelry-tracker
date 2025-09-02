@@ -22,20 +22,20 @@ withDefaults(defineProps<{
 <template>
 	<v-card
 		:width
-		class="d-flex flex-row justify-space-between align-center pa-2 bg-transparent"
+		:class="[
+			'd-flex flex-row justify-space-between align-center bg-transparent',
+			size === 'small' ? 'pa-1 text-caption': 'pa-2',
+		]"
 		elevation="0"
 		border
 	>
 		<v-avatar
-			v-if="item?.avatarUrl"
-			:image="useImageUrl(item?.avatarUrl, 80,80)"
-			:size="size == 'small' ? 30 : 40"
+			variant="tonal"
+			:image="useImageUrl(item.avatarUrl, 100,100)"
+			size="40"
+			icon="mdi-account-circle"
 		>
 		</v-avatar>
-		<v-avatar
-			icon="mdi-account-circle"
-			v-else
-		></v-avatar>
 		<v-sheet
 			width="140"
 			class="text-end text-caption  bg-transparent"
@@ -49,7 +49,7 @@ withDefaults(defineProps<{
 			>{{ useDateFormat(date, format).value }}
 			</div>
 			<div
-				class=" text-capitalize"
+				class=" text-capitalize text-caption"
 				v-if="date && showTimeAgo"
 			>{{ useTimeAgo(date).value }}
 			</div>
