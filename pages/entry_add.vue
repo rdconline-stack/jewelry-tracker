@@ -139,7 +139,7 @@ onMounted(() => {
 							class="overflow-y-auto d-flex flex-row flex-wrap ga-1 justify-start align-content-start pa-1"
 						>
 							<JewelryStepEntryCardItem
-								v-for="item in itemsComputed"
+								v-for="item in (<any[]>itemsComputed || [])"
 								:key="item.id"
 								:item
 								:disabled="validatePickable(item, cartItems) || item.manufacturingStageStatus === 'BROKEN'"

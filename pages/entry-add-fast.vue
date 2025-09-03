@@ -2,13 +2,39 @@
 	setup
 	lang="ts"
 >
-import {PrintEntry} from "#components";
 
 definePageMeta({
 	layout: false,
 })
 
 const {back, push} = useRouter()
+
+
+const loading = ref(false);
+const filter = ref({});
+const currentPage = ref(1);
+const itemsPerPage = ref(15);
+const items = ref<any[]>([])
+const summaryServer = ref();
+const paginationServer = ref();
+
+const fetchData = async () => {
+	loading.value = true;
+	try {
+		const {records, summary, pagination} = await useJewelry().listJewelryEntryStep({
+			...filter.value,
+			limit: itemsPerPage.value,
+			page: currentPage.value
+		});
+		if (records) items.value = records;
+		if (summary) summaryServer.value = summary;
+		if (pagination) paginationServer.value = summary;
+	} catch (e) {
+		console.error(e)
+	} finally {
+		loading.value = false;
+	}
+}
 
 const availableRef = ref();
 const entryDetails = ref<any[]>([]);
@@ -22,17 +48,9 @@ const entryFormData = ref<any>({
 	remark: null,
 	description: ''
 });
-provide('entryFormData', entryFormData);
-provide('entryDetails', entryDetails);
 
-/*
-    UTILITY ACTION DATA
- */
+
 const pickDialog = ref(false);
-
-const loading = ref(false);
-
-
 const dialog = ref(false);
 const entryObj = ref<any>({})
 const componentDynamic = shallowRef();
@@ -72,21 +90,6 @@ const weightRules = [
 	(value: number) => value >= 0 || `ទម្ងន់មិនអាចតូចជាង ០ ⚠`
 ];
 
-
-const viewPrint = () => {
-	eventAndProp.value = {
-		prop: {
-			item: entryObj.value
-		},
-		event: {
-			close: () => {
-				dialog.value = false
-			}
-		}
-	}
-	componentDynamic.value = PrintEntry;
-	dialog.value = true
-}
 
 const onWeightUpdateChange = (weightUpdate: number, isWeightShellUpdate: boolean) => {
 	if (isWeightShellUpdate) {
@@ -132,6 +135,7 @@ const onSubmit = async () => {
 
 
 onMounted(() => {
+	fetchData();
 	useEntryCategory().list();
 })
 onUpdated(() => {
@@ -140,91 +144,68 @@ onUpdated(() => {
 </script>
 
 <template>
-	<suspense>
-		<v-card>
-			<v-toolbar
-				density="compact"
-				elevation="1"
+	<v-card>
+		<v-toolbar
+			density="compact"
+			elevation="5"
+		>
+			<v-btn
+				rounded
+				variant="tonal"
+				color="primary"
+				prepend-icon="mdi-arrow-left-circle"
+				class="font-weight-bold"
+				:text="$t('back')"
+				@click="back"
 			>
-				<v-btn
-					rounded
-					variant="tonal"
-					prepend-icon="mdi-arrow-left-circle"
-					:text="$t('back')"
-					dark
-					@click="back"
+			</v-btn>
+			<v-toolbar-title class="text-body-2 font-weight-bold">
+				{{ $t('fastEntry') }}
+				<v-icon color="purple">mdi-flash</v-icon>
+			</v-toolbar-title>
+			<v-spacer></v-spacer>
+			<v-toolbar-items>
+				<v-sheet
+					width="400"
+					class="bg-transparent"
 				>
-				</v-btn>
-				<v-toolbar-title class="text-body-1 font-weight-bold">
-					{{ $t('fastEntry') }}
-					<v-icon color="purple">mdi-flash</v-icon>
-				</v-toolbar-title>
-				<v-spacer></v-spacer>
-				<v-toolbar-items>
-					<v-sheet
-						width="400"
-						class="bg-transparent"
+					<LogicEntryCategory
+						:is-fast="true"
+						#="{categories}"
 					>
-						<LogicEntryCategory
-							:is-fast="true"
-							#="{categories}"
+						<v-select
+							variant="filled"
+							density="comfortable"
+							:items="categories"
+							item-value="id"
+							v-model="entryFormData.categoryId"
+							hide-details
 						>
-							<v-select
-								variant="filled"
-								density="comfortable"
-								:items="categories"
-								item-value="id"
-								v-model="entryFormData.categoryId"
-								hide-details
-							>
-								<template #prepend>
-									{{ $t('entryCategory') }}
-								</template>
-								<template #selection="{item}">
-									<v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
-									<span>&nbsp;{{ item.raw.title }}</span>
-								</template>
-								<template #item="{item, props}">
-									<v-list-item v-bind="props">
-										<template #prepend>
-											<v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
-										</template>
-										<template #title>
-											{{ item.raw.title }}
-										</template>
-									</v-list-item>
-								</template>
-							</v-select>
-						</LogicEntryCategory>
-					</v-sheet>
-				
-				</v-toolbar-items>
-			</v-toolbar>
+							<template #prepend>
+								{{ $t('entryCategory') }}
+							</template>
+							<template #selection="{item}">
+								<v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
+								<span>&nbsp;{{ item.raw.title }}</span>
+							</template>
+							<template #item="{item, props}">
+								<v-list-item v-bind="props">
+									<template #prepend>
+										<v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
+									</template>
+									<template #title>
+										{{ item.raw.title }}
+									</template>
+								</v-list-item>
+							</template>
+						</v-select>
+					</LogicEntryCategory>
+				</v-sheet>
 			
-			<div>
-				<div class="flex-fill px-1">
-					<JewelryTableAvailable
-						ref="availableRef"
-					>
-						<template #action="{item}">
-							<v-btn
-								variant="flat"
-								color="indigo"
-								append-icon="mdi-text-box-plus-outline"
-								:text="$t('choose')"
-								:disabled="!entryFormData.categoryId"
-								@click="onPickItem(item)"
-							></v-btn>
-						</template>
-					</JewelryTableAvailable>
-				</div>
-			
-			</div>
-		</v-card>
-		<template #fallback>
-			Loading...
-		</template>
-	</suspense>
+			</v-toolbar-items>
+		</v-toolbar>
+		<JewelryStepEntryTable :items="[]"/>
+	</v-card>
 	<v-dialog
 		persistent
 		width="auto"
@@ -259,10 +240,10 @@ onUpdated(() => {
 						v-if="entryFormData.categoryId"
 					>
 						<div>
-							<EntryUtilDetailHistory
-								:height="700"
-								:jewelry-id="pickingItem.jewelryId"
-							/>
+							<HelpJsonObj :obj="pickingItem.infoItem"></HelpJsonObj>
+							<!--							<JewelryRecord-->
+							<!--								:jewelry-id="pickingItem.infoItem.id"-->
+							<!--							/>-->
 						</div>
 						<div class="pa-2">
 							<div class="d-flex  ga-2 ">

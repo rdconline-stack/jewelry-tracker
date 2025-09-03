@@ -19,13 +19,18 @@ withDefaults(defineProps<{
 	<v-sheet
 		:width
 		:height
-		class="d-flex flex-column justify-center align-center ga-5 py-10 bg-transparent"
+		class="d-flex flex-column justify-center align-center ga-5 py-10 bg-transparent text-body-2"
 	>
 		<v-progress-circular
 			:color
-			size="40"
+			size="60"
+			width="5"
 			indeterminate
-		/>
+		>
+			<template #default>
+				<v-icon icon="mdi-ring"/>
+			</template>
+		</v-progress-circular>
 		<span :class="`text-${color}`">{{ text }}</span>
 	</v-sheet>
 </template>

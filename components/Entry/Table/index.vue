@@ -138,7 +138,6 @@ const dynamicPropsAndEvents = shallowRef<any>({
 	events: {}
 });
 const actions: ActionEntry<any>[] = [
-	
 	{
 		title: $t('print'),
 		icon: 'mdi-printer',
@@ -336,14 +335,22 @@ const actions: ActionEntry<any>[] = [
 	}
 ];
 
+const preview = (entry: any) => {
+	dialogComponent.value = PrintEntry;
+	dynamicPropsAndEvents.value = {
+		props: {item: entry, showClose: true},
+		events: {close: closeDialog}
+	}
+	if (entry) dialog.value = true;
+}
 const dateState = ref<'created' | 'closable' | 'closed'>('created');
 
 const onFilter = () => {
 	currentPage.value = 1
-	fetchServerItems();
+	if (!loading.value) fetchServerItems();
 }
 const resetFilter = () => {
-	filter.value = {
+	const defaultFilter = {
 		status: 'in_progress',
 		onlyMe: false,
 		searchBy: 'multi',
@@ -355,6 +362,9 @@ const resetFilter = () => {
 		orderBy: 'created_at',
 		orderDir: 'desc'
 	}
+	Object.keys(defaultFilter).forEach((key: string) => {
+		filter.value[key] = defaultFilter[key];
+	})
 	setTimeout(() => {
 		onFilter()
 	}, 500)
@@ -436,6 +446,7 @@ await callOnce(async () => {
 watch(() => categoryId.value, () => {
 	onFilter();
 })
+
 onMounted(() => {
 	fetchServerItems();
 })
@@ -479,9 +490,13 @@ onMounted(() => {
 		
 		<template #item.id="{item}">
 			<div class="d-flex flex-column align-start py-1 ga-1">
-				<pre
-					class="font-weight-bold"
+				<v-hover #default="{props, isHovering}"><pre
+					@click="preview(item)"
+					v-bind="props"
+					class="font-weight-bold "
+					:class="{'text-decoration-underline cursor-pointer':isHovering}"
 				>{{ item.entryNumber }}</pre>
+				</v-hover>
 				
 				<LabelCategory
 					:id="item.categoryId"
@@ -790,6 +805,7 @@ onMounted(() => {
 		width="auto"
 		persistent
 		no-click-animation
+		@after-leave="console.log('leave!')"
 	>
 		<component
 			:is="dialogComponent"
@@ -802,7 +818,7 @@ onMounted(() => {
 					v-if="selectedItem"
 				>
 					<v-icon icon="mdi-timetable"/>
-					{{ selectedItem.entryNumber }}
+					{{ selectedItem?.entryNumber }}
 				</div>
 			</template>
 		</component>

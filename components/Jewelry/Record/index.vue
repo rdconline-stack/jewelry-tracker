@@ -2,22 +2,14 @@
 	setup
 	lang="ts"
 >
-import {statuesWax} from "~/types/utilities-filter";
 
-const prop = defineProps<
-	{
-		jewelryId: number;
-	}
->()
-
-const castStatues = statuesWax;
-const castStatusMap = computed(() => {
-	let map: any = {};
-	castStatues.forEach(l => {
-		map[l.value] = l
-	})
-	return map
+const prop = withDefaults(defineProps<{
+	jewelryId: number;
+	validDialog?: boolean;
+}>(), {
+	validDialog: true,
 })
+
 const loading = ref(false);
 
 const cast = ref<any[]>([]);
@@ -61,7 +53,10 @@ onMounted(() => {
 		<template v-else>
 			<JewelryRecordElementEntries v-model="entries">
 				<template #cast>
-					<JewelryRecordElementCast v-model="cast"/>
+					<JewelryRecordElementCast
+						:valid-dialog="validDialog"
+						v-model="cast"
+					/>
 				
 				</template>
 			</JewelryRecordElementEntries>

@@ -2,17 +2,25 @@
 	setup
 	lang="ts"
 >
-const prop = defineProps<{
+const prop = withDefaults(defineProps<{
 	item: any
-}>()
+	keyId: string
+}>(), {
+	keyId: 'id'
+});
+const jewelryId = computed(() => prop.item[prop.keyId])
+
 </script>
 
 <template>
 	<UtilDialogCard
-		:title="item.code"
+		:title="item?.code || item.jewelryCode"
 		icon="record-rec"
 	>
-		<JewelryRecord :jewelry-id="item.id"/>
+		<JewelryRecord
+			:valid-dialog="false"
+			:jewelry-id="jewelryId"
+		/>
 	</UtilDialogCard>
 </template>
 

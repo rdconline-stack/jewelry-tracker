@@ -4,6 +4,7 @@
 >
 
 import {calculateDuration} from "~/types/util";
+import {PrintEntry} from "#components";
 
 const entries = defineModel({
 	default: []
@@ -20,34 +21,52 @@ const colorStatus = (status: string) => {
 		default:
 			return '';
 	}
+};
+
+
+const dialog = ref(false);
+const component = shallowRef();
+const bindData = shallowRef({
+	event: {},
+	prop: {}
+});
+
+const entryDetail = (e: any) => {
+	component.value = PrintEntry;
+	
+	
 }
+
 </script>
 
 <template>
 	<div>
 		<v-timeline
-			size="small"
 			dot-color="white"
 			density="comfortable"
 			line-thickness="1"
 			align="start"
 		>
 			<slot name="cast"></slot>
-			<template v-for="(e, index) in entries">
+			<template v-for="(e, index) in (entries || []).filter(entry => entry.status !== 'deleted')">
 				<LogicEntryCategory
 					:id="e.categoryId"
 					#="{title, icon, color, entry}"
 				>
-					<v-timeline-item>
+					<v-timeline-item fill-dot>
 						<template #opposite>
 							<v-sheet
 								min-width="160"
 								class="text-body-2  d-flex flex-column pl-2"
 							>
 								<div><span>{{ index + 1 }}.</span>
-									<span class="text-high-emphasis">{{ title }}</span>
+									<span class="font-weight-bold">{{ title }}</span>
 								</div>
-								<div class="text-caption text-primary">#{{ e.entryNumber }}</div>
+								<div
+									class="text-caption text-primary"
+									@click="entryDetail(e)"
+								>#{{ e.entryNumber }}
+								</div>
 								<div
 									class="text-caption"
 									v-if="e.status=== 'finished'"
@@ -70,7 +89,7 @@ const colorStatus = (status: string) => {
 							<!--							>-->
 							<!--							</v-badge>-->
 							<v-avatar
-								variant="elevated"
+								variant="outlined"
 								:color
 								:icon
 							/>
@@ -374,6 +393,16 @@ const colorStatus = (status: string) => {
 			</template>
 		</v-timeline>
 	</div>
+	<v-dialog
+		width="auto"
+		v-model="dialog"
+	>
+		<component
+			:is="component"
+			v-bind="bindData.prop"
+			v-on="bindData.event"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped>

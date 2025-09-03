@@ -7,7 +7,9 @@ const prop = withDefaults(defineProps<{
 	item: any;
 	hideFooter?: boolean;
 	isPrint?: boolean;
+	keyId?: string;
 }>(), {
+	keyId: 'id',
 	hideFooter: false,
 	isPrint: true
 });
@@ -15,10 +17,11 @@ const emit = defineEmits<{
 	(e: 'close', item: any | null): void;
 }>();
 
-const {data, status} = await useLazyAsyncData(`cast-detail-${prop.item.id}`, async () => {
+const castId = computed(() => prop.item[prop.keyId])
+const {data, status} = await useLazyAsyncData('cast-paper-print', async () => {
 	const [detail, details] = await Promise.all([
-		useCast().findById(prop.item.id),
-		useCast().listDetailById(prop.item.id)
+		useCast().findById(castId.value),
+		useCast().listDetailById(castId.value)
 	]);
 	return {
 		detail, details
@@ -31,6 +34,7 @@ const print = () => {
 
 <template>
 	<v-card>
+		
 		<div class="overflow-y-auto">
 			<v-sheet
 				v-if="status=='pending'"
@@ -243,8 +247,8 @@ const print = () => {
 						>
 							<v-col
 								cols="6"
-								v-for="(item, index) in data.details"
-								:key="item.id"
+								v-for="(d, index) in (<any[]>data.details || [])"
+								:key="d.id"
 								class="pr-1"
 							>
 								<v-sheet
@@ -255,26 +259,26 @@ const print = () => {
 								>
 									<div class="flex-fill">
 										<div class="font-weight-bold font-10 text-primary">
-											{{ index + 1 }}. {{ item.jewelryCode }}
+											{{ index + 1 }}. {{ d?.jewelryCode }}
 										</div>
 										<LogicJewelryCategory
-											:id="item.jewelryCategoryId"
+											:id="d.jewelryCategoryId"
 											#default="{description}"
 										>
 											<div class="font-italic">{{ description }}</div>
 										</LogicJewelryCategory>
 										<div class="d-flex flex-row justify-space-between align-center ">
 											ទំហំ៖
-											<b>{{ item.grade }}</b> - {{ item.size }}
+											<b>{{ d?.grade }}</b> - {{ d.size }}
 											<v-spacer/>
 											<span
 												class="text-primary-darken-1"
-												v-if="item.parentCode"
+												v-if="d.parentCode"
 											>(គ្រឿងខ្វះ⭐)
 											</span>
 										</div>
 										<LogicCustomer
-											:id="item.customerId"
+											:id="d.customerId"
 											#="{group, customerName}"
 										>
 											<div>{{ group }} - <b>{{ customerName }}</b></div>
@@ -297,19 +301,19 @@ const print = () => {
 													color="primary"
 													size="small"
 													variant="flat"
-												>{{ formatNum(item.weightResult) }}
+												>{{ formatNum(d?.weightResult) }}
 												</v-chip>
 											</div>
 										</template>
 									</div>
 									<div>
 										<v-img
-											:src="useImageUrl(item.avatarUrl, 200, '')"
+											:src="useImageUrl(d.avatarUrl, 200, '')"
 											:width="80"
 											:height="65"
 										/>
 										<div class="text-end font-weight-normal text-error font-11">
-											{{ useDateFormat(item.deadline, 'DD/MM/YYYY').value }}
+											{{ useDateFormat(d?.deadline, 'DD/MM/YYYY').value }}
 										</div>
 									</div>
 								</v-sheet>

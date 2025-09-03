@@ -5,7 +5,7 @@
 import {UseClipboard} from "@vueuse/components";
 import type {ActionEntry} from "~/types/action";
 import {reasons} from "~/types/reason";
-import {EntryNote, EntryReturn, JewelryProgressAssembly, UtilAskToDelete, UtilFreezeItem} from "#components";
+import {EntryNote, EntryReturn, JewelryRecordDialog, UtilAskToDelete, UtilFreezeItem} from "#components";
 
 const {replace} = useRouter()
 
@@ -170,7 +170,7 @@ const actions: ActionEntry<any>[] = [
 			componentEvents.value = {
 				close: onClose
 			}
-			dialogComponent.value = JewelryProgressAssembly;
+			dialogComponent.value = JewelryRecordDialog;
 			dialog.value = true;
 		}
 	},

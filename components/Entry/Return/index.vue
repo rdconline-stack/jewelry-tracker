@@ -134,9 +134,9 @@ onMounted(() => {
 				</template>
 				<v-card-text class="d-flex flex-row pa-0">
 					<div class="pa-1">
-						<EntryUtilDetailHistory
-							:height="700"
+						<JewelryRecord
 							:jewelry-id="item.jewelryId"
+							valid-dialog
 						/>
 					</div>
 					<div class="flex-fill pa-3 d-flex ga-3 flex-column">

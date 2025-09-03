@@ -95,10 +95,11 @@ onMounted(async () => {
 						</v-btn>
 					</v-btn-toggle>
 				</div>
+				<v-divider/>
 				<v-sheet
 					width="680"
 					height="700"
-					class="d-flex align-center justify-center"
+					class="d-flex align-center justify-center ma-1"
 				>
 					<template v-if="showOrder">
 						<PrintElementOrder
