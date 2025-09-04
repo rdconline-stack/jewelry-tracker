@@ -5,9 +5,11 @@
 withDefaults(defineProps<{
 	text?: string,
 	color?: 'success' | 'warning' | 'info' | 'primary';
+	icon?: string;
 	height?: string | number;
 	width?: string | number;
 }>(), {
+	icon: 'mdi-ring',
 	color: 'primary',
 	text: $t('loadingData'),
 	height: '200',
@@ -23,12 +25,15 @@ withDefaults(defineProps<{
 	>
 		<v-progress-circular
 			:color
-			size="60"
-			width="5"
+			size="70"
+			width="7"
 			indeterminate
 		>
 			<template #default>
-				<v-icon icon="mdi-ring"/>
+				<v-icon
+					size="large"
+					:icon
+				/>
 			</template>
 		</v-progress-circular>
 		<span :class="`text-${color}`">{{ text }}</span>

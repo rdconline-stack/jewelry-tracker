@@ -89,7 +89,7 @@ const entryDetail = (e: any) => {
 							<!--							>-->
 							<!--							</v-badge>-->
 							<v-avatar
-								variant="outlined"
+								variant="text"
 								:color
 								:icon
 							/>

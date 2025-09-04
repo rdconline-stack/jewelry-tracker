@@ -82,12 +82,17 @@ const onCast = (c: any) => {
 			</v-hover>
 		</template>
 		<template #icon>
-			<v-avatar
-				class="text-body-2 font-weight-bold"
-				variant="elevated"
-				color="primary"
-			>{{ c.remark }}
-			</v-avatar>
+			<v-badge
+				color="accent"
+				icon="mdi-fire"
+			>
+				<v-avatar
+					class="text-body-2 font-weight-bold"
+					variant="elevated"
+					color="primary"
+				>{{ c.remark }}
+				</v-avatar>
+			</v-badge>
 		</template>
 		<template #default>
 			<v-timeline

@@ -31,7 +31,11 @@ const showReference = defineModel<boolean>('showReference', {
 });
 const emit = defineEmits<{
 	(e: 'selected'): void
-}>()
+}>();
+
+const gradeMap = useState<any>('jewelryGradeMap', () => {
+	return {}
+});
 </script>
 
 <template>
@@ -86,7 +90,7 @@ const emit = defineEmits<{
 					<v-chip
 						density="comfortable"
 						size="small"
-						color="primary"
+						:color="gradeMap[item.grade]?.color"
 						class="font-weight-bold"
 					>{{ item.grade }}
 					</v-chip>
