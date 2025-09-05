@@ -2,15 +2,22 @@
 	setup
 	lang="ts"
 >
-
+//if position not work init useStaff().positionList(true) before start this component
 const jewellers = defineModel({
 	default: []
-})
+});
+const height = ref(600);
+const width = ref(820);
 
-const filterStaff = ref<any>({
+const filter = ref<any>({
 	positionId: null,
 	search: null
 });
+const s = useState<any[]>('staffPositions', () => {
+	return [];
+})
+
+const positions = ref([]);
 const positionMap = useState<any>('staffPositionMap', () => {
 	return {}
 });
@@ -23,6 +30,20 @@ const fetchData = async () => {
 		const data = await useStaff().listHandCounts();
 		if (data) items.value = data;
 		items.value = items.value.sort((a, b) => b.handed - a.handed);
+		const existPosition = [...new Set(items.value.map(item => item.positionId))]
+			.filter(value => value);
+		console.log(existPosition);
+		const handByGroup = (id: number) => (items.value ?? [])
+			.filter(item => item.positionId === id)
+			.reduce((a, b) => a + b.handed, 0)
+		s.value
+			.filter(p => p.org === 'JW' && !p.isDeleted)
+			.forEach((value) => {
+				positions.value.push({...value, handed: handByGroup(value.id)});
+			})
+		positions.value = positions.value
+			.sort((a, b) => b.handed - a.handed)
+			.filter(value => existPosition.includes(value.id));
 	} catch (e) {
 		console.error(e)
 	} finally {
@@ -30,35 +51,29 @@ const fetchData = async () => {
 	}
 }
 
-const filteredStaffs = (items: any) => {
-	let list = items;
-	if (filterStaff.value.positionId) {
-		list = list.filter((item: any) => item.positionId == filterStaff.value.positionId)
-	}
-	if (filterStaff.value.search) {
-		list = list.filter((fi: any) => {
-			return (fi.fullName + (fi.code || ''))
-				.toLowerCase()
-				.includes(filterStaff.value.search.toLowerCase().toLocaleString().trim())
-		});
+
+const filteredStaffs = computed(() => {
+	let list: any[] = items.value;
+	if (filter.value.positionId) list = list.filter((item: any) => item.positionId === filter.value.positionId)
+	if (filter.value.search) {
+		list = searchStringKey(list, ['code', 'fullName'], filter.value.search)
 	}
 	return list;
-}
-const mapCountEntry = ref<any>({});
+})
 
-const colorCount = (value: number) => {
-	if (value > 10) {
-		return 'error';
+const warningColor = (value: number) => {
+	const colorRanges = [
+		{min: 11, color: 'error'},
+		{min: 6, color: 'accent'},
+		{min: 3, color: 'indigo'},
+		{min: 1, color: 'green'},
+	];
+	for (const range of colorRanges) {
+		if (value >= range.min) {
+			return range.color;
+		}
 	}
-	if (value > 7) {
-		return 'warning';
-	}
-	if (value > 4) {
-		return 'indigo'
-	}
-	if (value > 0) {
-		return 'green'
-	}
+	return;
 };
 
 onMounted(() => {
@@ -67,99 +82,126 @@ onMounted(() => {
 </script>
 
 <template>
-	<!--		<div class="text-center">-->
-	<!--			<v-slide-group-->
-	<!--				v-model="filterStaff.positionId"-->
-	<!--				show-arrows-->
-	<!--				:max-width="820"-->
-	<!--			>-->
-	<!--				<v-slide-group-item-->
-	<!--					v-for="position in positions"-->
-	<!--					:key="position"-->
-	<!--					:value="position"-->
-	<!--					#="{isSelected, toggle}"-->
-	<!--				>-->
-	<!--					<v-btn-->
-	<!--						class="mr-1"-->
-	<!--						:class="isSelected ? 'font-weight-bold' : undefined"-->
-	<!--						rounded-->
-	<!--						v-if="position"-->
-	<!--						:color="isSelected ? 'red' : ''"-->
-	<!--						variant="tonal"-->
-	<!--						@click="toggle"-->
-	<!--					>{{ positionMap[position]?.title }}-->
-	<!--					</v-btn>-->
-	<!--				</v-slide-group-item>-->
-	<!--			</v-slide-group>-->
-	<!--		</div>-->
-	<!--		<div>-->
-	<!--			<v-text-field-->
-	<!--				hide-details-->
-	<!--				append-inner-icon="$search"-->
-	<!--				v-model="filterStaff.search"-->
-	<!--			/>-->
-	<!--		</div>-->
-	<v-divider/>
+	<v-sheet
+		:max-width="width"
+		class="text-center py-1 pb-1"
+	>
+		<v-slide-group
+			v-model="filter.positionId"
+			show-arrows
+			center-active
+		>
+			<v-slide-group-item
+				v-for="position in positions"
+				:key="position"
+				:value="position.id"
+				#="{isSelected, toggle}"
+			>
+				<v-btn
+					class="mr-1 mb-1"
+					size="small"
+					:color="isSelected ? 'red' : ''"
+					:variant="isSelected ? 'flat' : 'tonal'"
+					rounded
+					@click="toggle"
+				>
+					<template #default>
+						<span class="text-caption">{{
+								position.title
+							}} <span
+								v-show="position.handed > 0"
+								class="text-caption font-weight-bold"
+								:class="isSelected ? '': `text-${warningColor(position.handed)}`"
+							>x{{ position?.handed }}</span></span>
+					</template>
+				</v-btn>
+			</v-slide-group-item>
+		</v-slide-group>
+	</v-sheet>
+	<div class="pa-1">
+		<v-text-field
+			autofocus
+			hide-details
+			placeholder="កូដ, ឈ្មោះ.."
+			append-inner-icon="$search"
+			v-model="filter.search"
+		/>
+	</div>
 	<v-data-iterator
 		:loading
 		:items-per-page="items.length"
-		:items
+		:items="filteredStaffs"
 		return-object
 		v-model="jewellers"
 	>
 		<template #loader>
 			<v-sheet
-				:height="600"
-				:width="820"
+				:height
+				:width
 			>
-				
 				<UtilLoading icon="mdi-account"/>
+			</v-sheet>
+		</template>
+		<template #no-data>
+			<v-sheet
+				:height
+				:width
+			>
+				<UtilEmpty/>
 			</v-sheet>
 		</template>
 		<template #default="{items, toggleSelect, isSelected}">
 			<v-sheet
-				:height="600"
-				:width="820"
+				:height
+				:width
 				class="d-flex flex-row flex-wrap ga-2 overflow-y-auto align-content-start pa-2"
 			>
-				<v-card
-					width="190"
-					class="pa-2 text-body-2"
-					border
-					v-for="staff in items"
-					:class="isSelected(staff) ? 'bg-indigo-lighten-5' : ''"
-					@click="toggleSelect(staff)"
-				>
-					<div class="d-flex flex-row justify-space-between">
-						<div class="d-flex flex-column ga-1">
-							<span class="text-caption">{{ staff.raw.code }}</span>
-							<h3>{{ staff.raw.fullName }}</h3>
-							<pre
-								v-if="staff.raw.positionId"
-								class="text-indigo"
-							>{{ positionMap[staff.raw.positionId]?.title }}</pre>
-						</div>
-						<div>
-							<v-avatar
-								tile
-								size="60"
-								:image="useImageUrl(staff.raw.avatarUrl, 120,120)"
-							>
-							</v-avatar>
-						</div>
-					</div>
-					<div class="d-flex flex-row justify-space-between align-center mt-2">
-						<span>{{ $t('jw') + $t('doing') }}:</span>
-						<v-chip
-							v-if="staff.raw.handed >0"
-							label
-							size="small"
-							:color="colorCount(staff.raw.handed)"
-							variant="elevated"
-						>x{{ staff.raw.handed }}
-						</v-chip>
-					</div>
-				</v-card>
+				<template v-for="staff in items">
+					<v-hover #default="{props: hover, isHovering}">
+						<v-card
+							v-bind="hover"
+							width="190"
+							class="pa-2 text-body-2"
+							:border="!isHovering || isSelected(staff)"
+							:elevation="isHovering && !isSelected(staff) ? 5:0"
+							:class="isSelected(staff) ? 'bg-indigo-lighten-5' : ''"
+							@click="toggleSelect(staff)"
+						>
+							<div class="d-flex flex-row justify-space-between">
+								<div class="d-flex flex-column ga-1">
+									<span class="text-caption">{{ staff.raw.code }}</span>
+									<h3>{{ staff.raw.fullName }}</h3>
+									<pre
+										v-if="staff.raw.positionId"
+										class="text-indigo"
+									>{{ positionMap[staff.raw.positionId]?.title }}</pre>
+								</div>
+								<div>
+									<v-avatar
+										tile
+										size="60"
+										icon="mdi-account-circle"
+										:image="useImageUrl(staff.raw.avatarUrl, 120,120)"
+										:variant="'tonal'"
+									>
+									</v-avatar>
+								</div>
+							</div>
+							<div class="d-flex flex-row justify-space-between align-center mt-2">
+								<span class="text-caption">{{ $t('jw') + $t('doing') }}:</span>
+								<v-chip
+									v-if="staff.raw.handed >0"
+									variant="elevated"
+									elevation="5"
+									label
+									size="small"
+									:color="warningColor(staff.raw.handed)"
+								>x{{ staff.raw.handed }}
+								</v-chip>
+							</div>
+						</v-card>
+					</v-hover>
+				</template>
 			</v-sheet>
 		</template>
 	</v-data-iterator>

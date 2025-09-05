@@ -33,9 +33,25 @@ const bind = shallowRef({
 	event: {},
 	prop: {}
 })
-const uploadImage = (event: any) => {
-	submitData.value.photoUrl = event;
-}
+
+const photos = ref<string[]>([]);
+const loss = computed(() => {
+	return Number(submitData.value.weightUpdate - submitData.value.weightInit);
+})
+const warningColor = (value: number) => {
+	const colorRanges = [
+		{min: 10, color: 'red-darken-4'},
+		{min: 6, color: 'red-darken-2'},
+		{min: 2, color: 'red-lighten-1'},
+		{min: 1, color: 'red-lighten-4'},
+	];
+	for (const range of colorRanges) {
+		if (value >= range.min) {
+			return range.color;
+		}
+	}
+	return;
+};
 const pickJeweller = () => {
 	component.value = JewellerDialog;
 	bind.value = {
@@ -43,16 +59,65 @@ const pickJeweller = () => {
 		event: {
 			close: () => {
 				dialog.value = false;
+			},
+			selected: (jw: any[]) => {
+				if (jw) jewellerIds.value = jw
+				dialog.value = false;
 			}
 		},
 	}
 	dialog.value = true
+};
+const uploaded = (event: any) => {
+	photos.value.push(event);
 }
+const remove = (event: any, index: number) => {
+	photos.value.splice(index, 1);
+};
+const text = ref<string | null>(null)
+const validateRange = [
+	{max: 5, value: 100},
+	{max: 10, value: 250},
+	{max: 15, value: 600},
+	{max: 30, value: 1000},
+	{max: 50, value: 1500},
+	{max: 70, value: 3000},
+];
+const validate = computed(() => {
+	const l = Math.abs(loss.value);
+	if (!submitData.value.weightUpdate) {
+		text.value = 'needInput'
+		return false;
+	}
+	if (l > 100) {
+		text.value = 'lossTooMuch'
+		return false
+	}
+	for (const range of validateRange) {
+		if (submitData.value.weightInit <= range.value) {
+			if (l > range.max) {
+				text.value = 'thisKindJwLossOverState'
+				return false;
+			}
+		}
+	}
+	if (l > 0) {
+		if (photos.value.length === 0) {
+			text.value = 'needAtLeastPhoto'
+			return false
+		}
+		text.value = null
+	}
+	text.value = null
+	return true;
+})
 const onSubmit = async () => {
 	loading.value = true;
+	submitData.value.weightShellUpdate = submitData.value.weightUpdate;
+	submitData.value.photoUrl = (photos.value || []).join(';')
 	const payload = {
 		categoryId: prop.objRef.categoryId,
-		jewellerIds: jewellerIds.value,
+		jewellerIds: jewellerIds.value.map(j => j.id),
 		photoUrls: submitData.value.photoUrl,
 		materialCode: prop.objRef.jewelry.materialCode,
 		netLevel: prop.objRef.jewelry.netLevel,
@@ -65,8 +130,10 @@ const onSubmit = async () => {
 		]
 		
 	};
-	jsonLog(payload);
-	// const res = await useEntry().add(payload);
+	const res = await useEntry().add(payload);
+	if (res) {
+		emit('close', res)
+	}
 	loading.value = false
 }
 
@@ -97,7 +164,7 @@ const onSubmit = async () => {
 					<div>
 						<JewelryRecord :jewelry-id="objRef.jewelry.id"/>
 					</div>
-					<div class="d-flex flex-column text-body-2 ga-1">
+					<div class="d-flex flex-column text-body-2 ga-2">
 						<UtilJewelryInformation
 							:item="objRef.jewelry"
 							:width="365"
@@ -106,14 +173,8 @@ const onSubmit = async () => {
 							:hide-weight="true"
 							show-weight-type="update"
 						/>
-						<div class="d-flex flex-row align-center justify-space-between mb-2">
-							<pre>រូបលើជញ្ជីង៖</pre>
-							<UtilViewUpload
-								:crop="false"
-								@uploaded="uploadImage"
-							/>
-						</div>
-						<div class="d-flex flex-row align-center ga-2">
+						
+						<div class="d-flex flex-row align-center ga-2 mt-2">
 							<div>
 								<v-text-field
 									active
@@ -138,31 +199,94 @@ const onSubmit = async () => {
 								></v-text-field>
 							</div>
 						</div>
-						<div class="d-flex flex-row justify-space-between ">
+						<div class="d-flex flex-row align-center justify-space-between ga-2 ">
+							<div>
+								បំរែបំរួល៖
+							</div>
+							<v-spacer/>
+							<span class="text-caption font-weight-bold">{{
+									loss > 0 ? $t('over') : loss < 0 ? 'បាត់' : ''
+								}}</span>
+							<v-sheet
+								min-width="60"
+								class="text-end"
+							>
+								<v-chip
+									label
+									size="small"
+									:color="warningColor(Math.abs(loss))"
+									variant="flat"
+								>{{ Math.abs(loss) }}
+								</v-chip>
+							</v-sheet>
+						</div>
+						<div class="d-flex flex-row justify-space-between align-center">
 							<v-btn
+								rounded
+								append-icon="mdi-account"
 								:text="$t('jeweller')"
 								@click="pickJeweller"
 							></v-btn>
 							<v-sheet
 								max-width="280"
 								class=" d-flex flex-row flex-wrap align-content-center ga-1"
+								v-if="jewellerIds.length > 0"
 							>
 								<v-chip
+									label
 									v-for="(j, index) in jewellerIds"
 									:key="j.id"
 									:text="j.fullName"
 									:append-avatar="useImageUrl(j.avatarUrl, 80,80)"
+									closable
 									@click:close="jewellerIds.splice(index, 1)"
 								></v-chip>
 							</v-sheet>
+							<v-sheet v-else>
+								<v-alert
+									max-height="50"
+									variant="tonal"
+									density="compact"
+									text="មិនទាន់កំណត់ជាង!"
+									type="warning"
+								></v-alert>
+							</v-sheet>
 						</div>
+						<div class="pt-3">
+							<v-textarea
+								rows="2"
+								:label="$t('note')"
+								v-model="submitData.note"
+							></v-textarea>
+						</div>
+						<v-badge
+							location="top"
+							:content="text"
+							:model-value="text==='needAtLeastPhoto'"
+						>
+							<UtilUploadMulti
+								width="370"
+								:height="300"
+								:no-select="true"
+								@update:uploaded="uploaded"
+								@update:remove="remove"
+							/>
+						</v-badge>
 					</div>
 				</div>
 			</template>
 			<template #submit>
+				<v-alert
+					density="compact"
+					v-if="!validate"
+				>{{ text }}
+				</v-alert>
 				<v-btn
+					:loading
+					:disabled="!validate || loading"
+					variant="flat"
 					text="submit"
-					@click="onSubmit"
+					@click="!loading ? onSubmit():undefined"
 				></v-btn>
 			</template>
 		</UtilDialogCard>

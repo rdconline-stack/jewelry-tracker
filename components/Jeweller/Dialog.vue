@@ -4,9 +4,11 @@
 >
 const emit = defineEmits<{
 	(e: 'close'): void
+	(e: 'selected', res: any[]): void
 }>();
-const title = '';
-const icon = '';
+const title = 'រើសជាង';
+const icon = 'account-hard-hat';
+const jewellers = ref([])
 </script>
 
 <template>
@@ -16,7 +18,10 @@ const icon = '';
 		@close="emit('close')"
 	>
 		<template #default>
-			<Jeweller/>
+			<Jeweller v-model="jewellers"/>
+		</template>
+		<template #submit>
+			<v-btn @click="emit('selected', jewellers)">Select</v-btn>
 		</template>
 	</UtilDialogCard>
 </template>

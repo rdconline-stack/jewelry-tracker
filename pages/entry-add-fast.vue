@@ -80,9 +80,7 @@ const onPickItem = (item: any) => {
 onMounted(() => {
 	fetchData();
 	useEntryCategory().list();
-})
-onUpdated(() => {
-	useStaff().list()
+	useStaff().positionList(true)
 })
 </script>
 

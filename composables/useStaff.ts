@@ -60,7 +60,9 @@ export const useStaff = () => {
         return map;
     };
     const positionList = async (forceFetch: boolean = false) => {
-        const positions = useState<any[]>('staffPositions');
+        const positions = useState<any[]>('staffPositions', () => {
+            return [];
+        });
         if (!(positions.value && positions.value.length) || forceFetch) {
             const data = await useAuthFetch<any[]>('/api/staff/position', {key: 'staffPosition', params: {org: 'JW'}});
             // @ts-ignore
