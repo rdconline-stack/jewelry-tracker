@@ -143,7 +143,7 @@ onMounted(() => {
 		<template #item.code="{item}">
 			<div class="d-flex justify-center">
 				<UtilJewelryInformation
-					show-weight-type='init'
+					show-weight-type='update'
 					:dialog-image="true"
 					:width="330"
 					:item

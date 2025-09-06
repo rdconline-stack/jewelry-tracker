@@ -75,6 +75,7 @@ const remove = (event: any, index: number) => {
 	photos.value.splice(index, 1);
 };
 const text = ref<string | null>(null)
+const color = ref<string | null>(null)
 const validateRange = [
 	{max: 5, value: 100},
 	{max: 10, value: 250},
@@ -86,29 +87,34 @@ const validateRange = [
 const validate = computed(() => {
 	const l = Math.abs(loss.value);
 	if (!submitData.value.weightUpdate) {
-		text.value = 'needInput'
+		text.value = 'needInputWeightReturn';
+		color.value = 'error'
 		return false;
 	}
 	if (l > 100) {
 		text.value = 'lossTooMuch'
+		color.value = 'error'
 		return false
 	}
 	for (const range of validateRange) {
 		if (submitData.value.weightInit <= range.value) {
 			if (l > range.max) {
 				text.value = 'thisKindJwLossOverState'
+				color.value = 'error'
 				return false;
 			}
 		}
 	}
 	if (l > 0) {
 		if (photos.value.length === 0) {
-			text.value = 'needAtLeastPhoto'
+			text.value = 'needAtLeastPhoto';
+			color.value = 'warning'
 			return false
 		}
 		text.value = null
 	}
 	text.value = null
+	color.value = null
 	return true;
 })
 const onSubmit = async () => {
@@ -162,7 +168,10 @@ const onSubmit = async () => {
 			<template #default>
 				<div class="d-flex flex-row ga-2">
 					<div>
-						<JewelryRecord :jewelry-id="objRef.jewelry.id"/>
+						<JewelryRecord
+							:height="745"
+							:jewelry-id="objRef.jewelry.id"
+						/>
 					</div>
 					<div class="d-flex flex-column text-body-2 ga-2">
 						<UtilJewelryInformation
@@ -196,6 +205,7 @@ const onSubmit = async () => {
 									autofocus
 									type="number"
 									v-model="submitData.weightUpdate"
+									@keydown.enter="validate ? onSubmit(): undefined"
 								></v-text-field>
 							</div>
 						</div>
@@ -229,6 +239,7 @@ const onSubmit = async () => {
 							></v-btn>
 							<v-sheet
 								max-width="280"
+								min-height="70"
 								class=" d-flex flex-row flex-wrap align-content-center ga-1"
 								v-if="jewellerIds.length > 0"
 							>
@@ -242,7 +253,11 @@ const onSubmit = async () => {
 									@click:close="jewellerIds.splice(index, 1)"
 								></v-chip>
 							</v-sheet>
-							<v-sheet v-else>
+							<v-sheet
+								v-else
+								min-height="70"
+								class="pa-2"
+							>
 								<v-alert
 									max-height="50"
 									variant="tonal"
@@ -256,12 +271,14 @@ const onSubmit = async () => {
 							<v-textarea
 								rows="2"
 								:label="$t('note')"
+								hide-details
 								v-model="submitData.note"
 							></v-textarea>
 						</div>
 						<v-badge
 							location="top"
-							:content="text"
+							color="error"
+							icon="mdi-help-rhombus"
 							:model-value="text==='needAtLeastPhoto'"
 						>
 							<UtilUploadMulti
@@ -276,11 +293,21 @@ const onSubmit = async () => {
 				</div>
 			</template>
 			<template #submit>
-				<v-alert
-					density="compact"
-					v-if="!validate"
-				>{{ text }}
-				</v-alert>
+				<v-sheet height="40">
+					<v-alert
+						class="ma-0"
+						density="compact"
+						:color="color || undefined"
+						v-if="!validate"
+					>
+						<template #prepend>
+							<v-icon icon="mdi-help-rhombus-outline"/>
+						</template>
+						<template #append>
+							<span class="text-body-2">{{ $t(text || '') }}</span>
+						</template>
+					</v-alert>
+				</v-sheet>
 				<v-btn
 					:loading
 					:disabled="!validate || loading"

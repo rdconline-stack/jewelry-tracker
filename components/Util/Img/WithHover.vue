@@ -27,9 +27,8 @@ const prop = withDefaults(defineProps<{
 	>
 		<template #activator="{props}">
 			<v-card
-				v-bind="props"
+				v-bind="{...props}"
 				rounded
-				:border
 				:width
 				:height
 			>

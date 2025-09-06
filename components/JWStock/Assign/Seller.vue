@@ -99,7 +99,7 @@ onMounted(async () => {
 				<v-sheet
 					width="680"
 					height="700"
-					class="d-flex align-center justify-center ma-1"
+					class=" ma-1"
 				>
 					<template v-if="showOrder">
 						<PrintElementOrder

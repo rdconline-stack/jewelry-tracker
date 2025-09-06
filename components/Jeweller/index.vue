@@ -6,7 +6,7 @@
 const jewellers = defineModel({
 	default: []
 });
-const height = ref(600);
+const height = defineModel('height', {default: 600});
 const width = ref(820);
 
 const filter = ref<any>({
@@ -32,7 +32,6 @@ const fetchData = async () => {
 		items.value = items.value.sort((a, b) => b.handed - a.handed);
 		const existPosition = [...new Set(items.value.map(item => item.positionId))]
 			.filter(value => value);
-		console.log(existPosition);
 		const handByGroup = (id: number) => (items.value ?? [])
 			.filter(item => item.positionId === id)
 			.reduce((a, b) => a + b.handed, 0)

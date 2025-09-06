@@ -359,6 +359,8 @@ const resetFilter = () => {
 		endDate: null,
 		isStatement: null,
 		entryNumber: null,
+		materialCode: null,
+		netLevel: null,
 		orderBy: 'created_at',
 		orderDir: 'desc'
 	}

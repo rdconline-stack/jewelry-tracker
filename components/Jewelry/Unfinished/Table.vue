@@ -2,7 +2,7 @@
 	setup
 	lang="ts"
 >
-import {JewelryProgressAssembly, PrintOrder, PrintUnfinishedJewelry, UtilImgGridAndFull} from "#components";
+import {JewelryRecordDialog, PrintOrder, PrintUnfinishedJewelry, UtilImgGridAndFull} from "#components";
 import {UseClipboard} from "@vueuse/components";
 
 const prop = withDefaults(defineProps<{
@@ -133,7 +133,7 @@ const filteredItems = computed(() => {
 	});
 });
 const timeline = (item: any) => {
-	componentDialog.value = JewelryProgressAssembly;
+	componentDialog.value = JewelryRecordDialog;
 	eventAndPropDialog.value = {
 		prop: {
 			item

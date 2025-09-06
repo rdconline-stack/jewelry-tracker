@@ -151,7 +151,7 @@ onMounted(() => {
 
 <template>
 	<v-card
-		class="d-flex justify-space-between align-center pr-2 bg-indigo-lighten-5"
+		class="d-flex flex-row justify-space-between align-center pr-2 bg-indigo-lighten-5"
 	>
 		<v-sheet
 			class="bg-transparent pa-2"
@@ -172,6 +172,12 @@ onMounted(() => {
 				/>
 			</v-btn-toggle>
 		</v-sheet>
+		<dev-only>
+			<v-btn
+				icon="mdi-account"
+				to="/entry_jeweller"
+			></v-btn>
+		</dev-only>
 		<!--<editor-fold desc="entry category">-->
 		<v-sheet
 			max-width="1500"

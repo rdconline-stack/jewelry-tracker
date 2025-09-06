@@ -31,9 +31,9 @@ withDefaults(defineProps<{
 	>
 		<v-avatar
 			variant="tonal"
-			:image="useImageUrl(item.avatarUrl, 100,100)"
 			size="40"
 			icon="mdi-account-circle"
+			:image="useImageUrl(item?.avatarUrl, 100,100)"
 		>
 		</v-avatar>
 		<v-sheet

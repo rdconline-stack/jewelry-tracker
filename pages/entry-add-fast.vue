@@ -12,7 +12,10 @@ definePageMeta({
 const {back, push} = useRouter()
 
 const loading = ref(false);
-const filter = ref({});
+const filter = ref({
+	sortBy: "updated_at",
+	orderDir: "desc"
+});
 const currentPage = ref(1);
 const itemsPerPage = ref(15);
 const items = ref<any[]>([])
@@ -45,8 +48,6 @@ const updateFilter = (event: any) => {
 	})
 	if (!loading.value) fetchData(true);
 }
-
-
 const selectedCategory = ref(null)
 
 
@@ -68,7 +69,10 @@ const onPickItem = (item: any) => {
 		},
 		event: {
 			close: (event: any) => {
-				if (event) fetchData(false);
+				if (event) {
+					selectedCategory.value = null;
+					fetchData(false)
+				}
 				dialog.value = false;
 			}
 		}
@@ -100,47 +104,74 @@ onMounted(() => {
 				@click="back"
 			>
 			</v-btn>
-			<v-toolbar-title class="text-body-2 font-weight-bold">
+			<v-toolbar-title class="text-body-1 font-weight-bold">
 				{{ $t('fastEntry') }}
 				<v-icon color="purple">mdi-flash</v-icon>
 			</v-toolbar-title>
 			<v-spacer></v-spacer>
 			<v-toolbar-items>
-				<v-sheet
-					width="400"
-					class="bg-transparent"
-				>
-					<LogicEntryCategory
-						:is-fast="true"
-						#="{categories}"
-					>
-						<v-select
-							item-value="id"
-							hide-details
-							variant="solo-filled"
-							:items="categories"
-							v-model="selectedCategory"
+				<div class="d-flex flex-row align-center ga-2">
+					<div>
+						<v-alert
+							v-if="!selectedCategory"
+							color="error"
+							density="compact"
+							variant="tonal"
+							icon="mdi-warning"
 						>
 							<template #prepend>
-								{{ $t('entryCategory') }}
+								<div class="text-body-2 font-weight-bold">ជ្រើសប្រភេទបញ្ជីាជាង</div>
 							</template>
-							<template #selection="{item}">
-								<v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
-								<span>&nbsp;{{ item.raw.title }}</span>
+							<template #append>
+								<v-icon icon="mdi-information"/>
 							</template>
-							<template #item="{item, props}">
-								<v-list-item v-bind="props">
-									<template #prepend>
-										<v-icon :color="item.raw.color">{{ item.raw.icon }}</v-icon>
-									</template>
-									<template #title>
-										{{ item.raw.title }}
-									</template>
-								</v-list-item>
-							</template>
-						</v-select>
-					</LogicEntryCategory>
-				</v-sheet>
+						</v-alert>
+					</div>
+					<v-sheet
+						width="300"
+						class="bg-transparent"
+					>
+						<LogicEntryCategory
+							:is-fast="true"
+							#="{categories}"
+						>
+							<v-select
+								chips
+								item-value="id"
+								hide-details
+								variant="solo-filled"
+								:items="categories"
+								v-model="selectedCategory"
+							>
+								<template #chip="{item}">
+									<v-chip
+										variant="flat"
+										:color="item.raw.color"
+										:text="item.raw.title"
+										:append-icon="item.raw.icon"
+									></v-chip>
+								</template>
+								<template #item="{item, props}">
+									<v-list-item v-bind="props">
+										<template #append>
+											<v-avatar
+												variant="tonal"
+												:color="item.raw.color"
+												:icon="item.raw.icon"
+											></v-avatar>
+										</template>
+										<template #title>
+											<span class="text-body-2">{{ item.raw.title }}</span>
+										</template>
+										<template #subtitle>
+											<span>{{ item.raw.description }}</span>
+										</template>
+									</v-list-item>
+								</template>
+							</v-select>
+						</LogicEntryCategory>
+					</v-sheet>
+				</div>
 			
 			</v-toolbar-items>
 		</v-toolbar>

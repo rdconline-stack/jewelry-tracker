@@ -69,65 +69,9 @@ onMounted(() => {
 	>
 		<v-divider/>
 		<v-card-text class="pa-2 d-flex ga-3">
-			<EntryUtilDetailHistory
-				:jewelry-id="item.id"
-				:height="735"
-				:show-entry="true"
-				#default="{progress}"
-			>
-				<dev-only>
-					<v-timeline
-						density="comfortable"
-						
-						align="start"
-						side="end"
-					>
-						<v-timeline-item
-							class="text-body-2"
-							v-for="detail in progress"
-						>
-							<template #opposite>
-								<UtilPhotos
-									:width="120"
-									v-if="detail.photos"
-									:src="detail.photos"
-								/>
-							</template>
-							<div class="d-flex flex-row">
-								<v-sheet
-									width="110"
-									class="me-4"
-								>
-									<UtilDateView
-										v-if="detail.createdAt"
-										:date="detail.createdAt"
-										format="DD/MM/YYYY hh:mm A"
-									/>
-									<UtilDateView
-										v-if="detail.updatedAt"
-										:date="detail.updatedAt"
-										format="DD/MM/YYYY hh:mm A"
-									/>
-								</v-sheet>
-								<v-sheet
-									min-width="100"
-									class="d-flex flex-column ga-1"
-								>
-									<strong>{{ detail.description }}</strong>
-									<UtilUserCreatedByProfile
-										v-if="detail.createdByProfile"
-										:item="detail"
-									/>
-									<UtilUserCreatedByProfile
-										v-if="detail.updatedByProfile"
-										:item="detail"
-									/>
-								</v-sheet>
-							</div>
-						</v-timeline-item>
-					</v-timeline>
-				</dev-only>
-			</EntryUtilDetailHistory>
+			<div>
+				<JewelryRecord :jewelry-id="item.id"/>
+			</div>
 			<v-sheet
 				width="365"
 				class="d-flex flex-column justify-start ga-1"
