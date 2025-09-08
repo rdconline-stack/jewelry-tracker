@@ -53,7 +53,7 @@ tr {
 		<tbody>
 		<template v-for="(c, i) in casts">
 			<tr
-				v-for="(item, index) in (value ?? []).filter(v=> v.id == c.castId)"
+				v-for="(item, index) in (value ?? []).filter(v=> v.castId == c.castId)"
 				:key="index"
 			>
 				<td
@@ -64,6 +64,7 @@ tr {
 				>{{ i + 1 }}.
 				</td>
 				<td>
+
 					<LogicEntryCategory
 						:id="item.entryCategoryId"
 						#default="{title}"
@@ -95,14 +96,14 @@ tr {
 				<td
 					class="text-end"
 				>
-					<div>
+					<div class="text-primary">
 						{{ formatNum(item.weightRemainingMaterial + item.weightRemainingStone) }}
 					</div>
 					<div
 						v-if="item.weightRemainingMaterialAudit"
 						class="d-flex flex-row align-center justify-end"
 					>
-						<span class=" ">{{
+						<span>{{
 								formatNum(item.weightRemainingMaterialAudit)
 							}}</span>
 						:
@@ -123,7 +124,7 @@ tr {
 			</tr>
 			<!--<editor-fold desc="cast section">-->
 			<tr
-				class="font-weight-bold"
+				class="font-weight-bold bg-blue-grey-lighten-5"
 			>
 				<td
 					colspan="2"
@@ -146,9 +147,6 @@ tr {
 					/>
 
 				</td>
-				<td class="text-center font-weight-bold">
-					<HelpJsonObj :obj="c"/>
-				</td>
 				<td>{{ formatNum(c.weightInit) }}</td>
 				<td class="text-end pr-2">
 					{{ formatNum(c.weightAddedMaterial + c.weightAddedStone, 'standard', 0, true) }}
@@ -158,7 +156,7 @@ tr {
 				</td>
 				<td
 				>
-					<div class="text-end">
+					<div class="text-end text-primary">
 						{{
 							formatNum(c.weightRemainingMaterial + c.weightRemainingStone)
 						}}
@@ -166,7 +164,6 @@ tr {
 					<div
 						class="d-flex flex-row align-center justify-end"
 					>
-
 						<v-icon
 							icon="mdi-recycle-variant"
 							size="x-small"
@@ -182,14 +179,6 @@ tr {
 				</td>
 				<td class="text-end text-error">
 					{{ formattedWeight(c.weightLoss) }}
-					<!--																		<span class="text-error">{{-->
-					<!--																				formatNum(Math.abs(sumArray(indexDetails.filter((item: any) => item.castId == castId),-->
-					<!--																					'weightLoss')))-->
-					<!--																			}}</span>-->
-					<!--								<span-->
-					<!--									v-if="sumArray(indexDetails.filter((item: any) => item.castId == castId),-->
-					<!--																						'weightLoss') <0"-->
-					<!--								>{{ $t('over') }}</span>-->
 				</td>
 			</tr>
 			<!--</editor-fold>-->

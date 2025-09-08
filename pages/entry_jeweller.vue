@@ -77,8 +77,10 @@ onMounted(() => {
 </script>
 
 <template>
-	<div class="d-flex flex-row ga-1">
+	<div class="d-flex flex-row ga-1 pa-2">
 		<v-sheet
+			rounded
+			elevation="2"
 			min-width="300"
 			max-width="350"
 		>
@@ -94,7 +96,7 @@ onMounted(() => {
 		</v-sheet>
 		<v-data-table-virtual
 			fixed-header
-			:height="$vuetify.display.height - 100"
+			:height="$vuetify.display.height - 109"
 			:items
 			:loading
 		>

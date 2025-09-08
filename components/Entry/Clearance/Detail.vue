@@ -62,6 +62,9 @@ const statementVia = computed<any>(() => {
 	};
 	if (castDate && !castId) return {title: 'castDate', value: castDate};
 });
+const materialMap = useState<any>('materialMap', () => {
+	return {}
+});
 const print = () => {
 	printElement('paperClosesDetail')
 
@@ -75,12 +78,12 @@ onMounted(() => {
 
 <template>
 	<v-card
-		min-width="800"
+		min-width="750"
 	>
 		<UtilLoading v-if="loading"></UtilLoading>
 		<div v-else-if="detail">
 			<v-sheet
-				:height="600"
+				:height="800"
 				class="pa-2 overflow-y-auto text-body-2"
 			>
 				<v-sheet
@@ -166,70 +169,11 @@ onMounted(() => {
 					>
 						x {{ detail.details?.length }} បញ្ជី
 					</div>
-
+					<div class="font-weight-bold py-1">{{ $t('total') }}:</div>
 					<table
 						v-if="detail"
 						class="w-100"
 					>
-						<tbody>
-						<tr>
-							<td class="text-center">{{ detail.details.length }}</td>
-							<td class="text-center font-weight-bold">{{ formatNum(detail?.weightInit) }}</td>
-							<td class="text-center">{{ formatNum(detail?.weightSpare) }}</td>
-							<td class="text-center">
-								{{
-									formatNum(detail?.weightAddedMaterial + detail?.weightAddedStone, 'standard', 0, true)
-								}}
-							</td>
-							<td class="text-center">{{
-									formatNum(detail?.weightRemainingMaterial + detail?.weightRemainingStone)
-								}}
-								<b>{{
-										formatNum(sumKeys(detail.details, ['weightRemainingMaterial', 'weightRemainingStone']))
-									}}</b>
-							</td>
-							<td class="text-center">{{
-									formatNum(detail?.weightRemainingMaterialAudit)
-								}}
-							</td>
-							<td class="text-center font-weight-bold">{{
-									formatNum(detail?.weightUpdate)
-								}}
-							</td>
-							<td class="text-center">
-								<b>{{ formattedWeight(detail?.weightLoss) }}</b>
-							</td>
-						</tr>
-						</tbody>
-						<tfoot>
-						<tr>
-							<!--							<td class="text-center">គិតសុទ្ធ(24k)</td>-->
-							<!--							<td class="text-center font-weight-bold">{{ formatNum(detail.weightNetInit) }}</td>-->
-							<!--							<td class="text-center">{{ formatNum(detail.weightNetSpare) }}</td>-->
-							<!--							<td class="text-center">{{-->
-							<!--									formatNum(detail.weightNetAddedMaterial)-->
-							<!--								}}-->
-							<!--							</td>-->
-							<!--							<td class="text-center">{{-->
-							<!--									formatNum(detail.weightNetRemainingMaterial)-->
-							<!--								}}-->
-							<!--							</td>-->
-							<!--							<td class="text-center">{{-->
-							<!--									formatNum(detail.weightNetRemainingMaterialAudit)-->
-							<!--								}}-->
-							<!--							</td>-->
-							<!--							<td class="text-center font-weight-bold">{{-->
-							<!--									formatNum(detail.weightNetUpdate)-->
-							<!--								}}-->
-							<!--							</td>-->
-							<!--							<td class="text-center">-->
-							<!--								<span v-if="detail.weightLoss < 0">{{ $t('over') }}</span>-->
-							<!--								<span class="text-red font-weight-bold">{{-->
-							<!--										formatNum(Math.abs(detail.weightNetLoss))-->
-							<!--									}}</span>-->
-							<!--							</td>-->
-						</tr>
-						</tfoot>
 						<thead>
 						<tr>
 							<th>
@@ -246,7 +190,7 @@ onMounted(() => {
 							</th>
 
 							<th>
-								{{ $t('remain') + $t('jeweller') }}
+								សំណល់គ្រឿង
 							</th>
 							<th>
 								{{ $t('debris') + '♻' }}
@@ -259,39 +203,70 @@ onMounted(() => {
 							</th>
 						</tr>
 						</thead>
-					</table>
-					<table width="100%">
-						<thead>
-						<tr>
-							<th
-								class="text-center"
-							>
-								ធាតុ
-							</th>
-							<th></th>
-							<th></th>
-							<th></th>
-							<th></th>
-							<th></th>
-							<th></th>
-						</tr>
-						</thead>
 						<tbody>
-						<tr v-for="m in (<any[]>responseMaterialsNet || [])">
-							<td>{{ m.materialCode }}</td>
+						<tr>
+							<td class="text-center">{{ detail.details.length }}</td>
+							<td class="text-center font-weight-bold">{{ formatNum(detail?.weightInit) }}</td>
+							<td class="text-center">{{ formatNum(detail?.weightSpare) }}</td>
+							<td class="text-center">
+								{{
+									formatNum(detail?.weightAddedMaterial + detail?.weightAddedStone, 'standard', 0, true)
+								}}
+							</td>
+							<td class="text-center text-decoration-underline font-weight-bold text-primary">{{
+									formatNum(detail?.weightRemainingMaterial + detail?.weightRemainingStone)
+								}}
+							</td>
+							<td class="text-center">{{
+									formatNum(detail?.weightRemainingMaterialAudit)
+								}}
+							</td>
+							<td class="text-center font-weight-bold">{{
+									formatNum(detail?.weightUpdate)
+								}}
+							</td>
+							<td class="text-center text-error">
+								<b>{{ formattedWeight(detail?.weightLoss) }}</b>
+							</td>
+						</tr>
+						<tr>
+							<td
+								colspan="8"
+								class="font-italic"
+							>
+								សុទ្ធ(24k)តាមធាតុ
+							</td>
+						</tr>
+						<tr
+							class="text-center"
+							v-for="m in (<any[]>responseMaterialsNet || [])"
+						>
+							<td
+								class="font-weight-bold font-italic text-start"
+								:class="`text-${ materialMap[m.materialCode]?.color}`"
+							>
+								<template v-if="m.materialCode">
+									{{ m.materialCode }}
+									<span class="font-weight-light text-black">({{ materialMap[m.materialCode]?.name
+										}})</span>
+								</template>
+							</td>
 							<td>{{ formatNum(m.weightNetInit) }}</td>
 							<td>{{ formatNum(m.weightNetSpare) }}</td>
 							<td>{{ formatNum(m.weightNetAddedMaterial) }}</td>
-							<td>{{ formatNum(m.weightNetRemainingMaterial) }}</td>
+							<td class="text-primary text-decoration-underline">{{
+									formatNum(m.weightNetRemainingMaterial) }}
+							</td>
+							<td>{{ formatNum(m.weightNetRemainingMaterialAudit) }}</td>
 							<td>{{ formatNum(m.weightNetUpdate) }}</td>
-							<td>{{ formattedWeight(m.weightNetLoss) }}</td>
+							<td class="text-error">{{ formattedWeight(m.weightNetLoss) }}</td>
 						</tr>
 						</tbody>
 					</table>
 				</v-sheet>
 			</v-sheet>
 		</div>
-
+		<v-divider/>
 		<v-card-actions>
 			<UtilBtnClose @close="emit('close')"/>
 			<v-spacer/>

@@ -40,10 +40,10 @@ const onPick = (item: any) => {
 }
 const onCloseDialog = (event: any) => {
 	if (event) {
-	
+
 	}
 	dialog.value = false;
-	
+
 }
 const getFetch = async () => {
 	loading.value = true;
@@ -88,7 +88,7 @@ const getTotalByKey = (key: string, items: any[]) => {
 const onFormSubmit = () => {
 	typeOfDialog.value = 'submitForm';
 	dialog.value = true;
-	
+
 }
 onMounted(() => {
 	getFetch()
@@ -216,7 +216,7 @@ onMounted(() => {
 								</v-alert>
 							</div>
 						</div>
-						
+
 						<v-divider class="mx-2"/>
 						<v-list
 							class="bg-transparent ma-0 pa-0"
@@ -333,6 +333,7 @@ onMounted(() => {
 								@click="onFormSubmit"
 							>{{ $t('give') }}
 							</v-btn>
+							<div>{{ entryCategoryId }}</div>
 						</div>
 					</v-sheet>
 					<!--</editor-fold>-->

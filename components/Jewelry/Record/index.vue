@@ -73,7 +73,7 @@ onMounted(() => {
 
 <template>
 	<div
-		
+
 		v-if="complements && complements.length > 1"
 	>
 		<JewelryRecordElementComplements
@@ -89,7 +89,7 @@ onMounted(() => {
 			<v-spacer/>
 			<v-checkbox
 				hide-details
-				density="comfortable"
+				density="compact"
 				v-model="isTimeline"
 			>
 				<template #prepend>
@@ -110,7 +110,7 @@ onMounted(() => {
 			color="warning"
 		/>
 		<template v-else>
-			
+
 			<template v-if="!isTimeline">
 				<JewelryRecordElementEntries v-model="entries">
 					<template #cast>
@@ -126,7 +126,7 @@ onMounted(() => {
 				v-model="timeline"
 			/>
 		</template>
-	
+
 	</v-sheet>
 </template>
 

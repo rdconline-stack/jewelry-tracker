@@ -3,7 +3,7 @@
 	lang="ts"
 >
 
-import {JewelryProgressAssembly, PrintEntry} from "#components";
+import {JewelryRecordDialog, PrintEntry} from "#components";
 
 const prop = defineProps<{
 	cast: any;
@@ -130,8 +130,8 @@ const headers: readonly any[] = [
 				sortable: false,
 				align: 'end'
 			},
-		
-		
+
+
 		],
 	},
 	{
@@ -234,7 +234,7 @@ const detailEntry = (a: any, b: any) => {
 	}
 	component.value = PrintEntry;
 	dialog.value = true;
-	
+
 }
 const rowClass = (row: any) => {
 	return row.item.isRecyclable ? {
@@ -242,7 +242,7 @@ const rowClass = (row: any) => {
 	} : ''
 }
 const jewelryProgress = (item: any) => {
-	component.value = JewelryProgressAssembly;
+	component.value = JewelryRecordDialog;
 	eventAndProp.value = {
 		prop: {
 			item: item,
@@ -320,7 +320,7 @@ onMounted(() => {
 					</v-stepper-item>
 				</template>
 			</v-stepper-header>
-			
+
 			<v-stepper-window class="ma-0">
 				<!--region JW-->
 				<v-stepper-window-item
@@ -341,7 +341,7 @@ onMounted(() => {
 					</v-sheet>
 				</v-stepper-window-item>
 				<!--endregion-->
-				
+
 				<v-stepper-window-item
 					value="entry"
 				>
@@ -444,7 +444,7 @@ onMounted(() => {
 										<span>{{ statusMap[item.status]?.title }}</span>
 										<v-icon :icon="statusMap[item.status]?.icon"/>
 									</div>
-								
+
 								</template>
 								<template #item.progress="{item}">
 									<v-progress-circular
@@ -461,7 +461,7 @@ onMounted(() => {
 										</template>
 									</v-progress-circular>
 								</template>
-								
+
 								<template #header.jewellerIds="{column}">
 									<v-icon icon="mdi-account-multiple-outline"/>
 									<strong>{{ column.title }}</strong>
@@ -492,7 +492,7 @@ onMounted(() => {
 										}}
 										<v-icon icon="mdi-arrow-top-right-bold-box"></v-icon>
 									</div>
-								
+
 								</template>
 								<template #header.weightInit="{column}">
 									<div class="text-indigo d-flex  align-center ma-0 pa-0 border-s fill-height pl-2">
@@ -523,7 +523,7 @@ onMounted(() => {
 										v-if="value"
 									>
 										<span class="text-body-2 text-error">{{ formatNum(value) }}</span>
-									
+
 									</div>
 								</template>
 								<template #header.weightAddedMaterial="{column}">
@@ -540,7 +540,7 @@ onMounted(() => {
 										v-if="value"
 									>
 										<span class="text-body-2 text-indigo">{{ formatNum(value) }}</span>
-									
+
 									</div>
 								</template>
 								<template #header.weightAddedStone="{column}">
@@ -559,7 +559,7 @@ onMounted(() => {
 											v-if="value"
 											class="text-body-2 text-indigo"
 										>{{ formatNum(value) }}</span>
-									
+
 									</div>
 								</template>
 								<!--</editor-fold>-->
@@ -579,7 +579,7 @@ onMounted(() => {
 										<span
 											class="text-body-2 font-weight-bold"
 										>{{ formatNum(value) }}</span>
-									
+
 									</div>
 								</template>
 								<template #header.weightRemainingMaterial="{column}">
@@ -633,7 +633,7 @@ onMounted(() => {
 										v-if="value"
 									>
 										<span class="text-body-2 text-indigo">{{ formatNum(value) }}</span>
-									
+
 									</div>
 								</template>
 								<!--</editor-fold>-->
@@ -644,7 +644,7 @@ onMounted(() => {
 										}}
 										<v-icon icon="mdi-alert-octagram-outline"></v-icon>
 									</div>
-								
+
 								</template>
 								<template #header.weightLoss="{column}">
 									<div class="text-error d-flex flex-row align-center ma-0 pa-0 border-s fill-height pl-2">
@@ -694,7 +694,7 @@ onMounted(() => {
 									</div>
 								</template>
 								<!--</editor-fold>-->
-							
+
 							</v-data-table-virtual>
 						</v-col>
 						<v-col
@@ -888,7 +888,7 @@ onMounted(() => {
 								v-if="!isAvailable"
 								@click="isAvailable = true"
 							>
-							
+
 							</v-btn>
 							<v-btn
 								v-if="isAvailable"
