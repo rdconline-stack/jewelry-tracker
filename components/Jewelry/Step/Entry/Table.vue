@@ -4,25 +4,20 @@
 >
 import type {Header} from "~/types/type";
 
-const prop = defineProps<{ items: any[], cartItems: any[] }>();
+const prop = withDefaults(defineProps<{
+	items: any[],
+	cartItems: any[],
+	height?: number;
+	additionalValid?: boolean
+}>(), {
+	height: 174,
+	additionalValid: false,
+});
 const emit = defineEmits<{
 	(e: 'pick', item: any): void;
 	(e: 'ctrl:click', item: any): void;
 }>()
-const validatePickable = (itemSelected: any) => {
-	const selectedId = !!(prop.cartItems.find((item: any) => item.jewelryId === itemSelected.id));
-	if (prop.cartItems.length > 0) {
-		if (prop.cartItems[0].castId != itemSelected.castId) {
-			return true
-		}
-		if (selectedId) {
-			return true
-		}
-	} else {
-		return false
-	}
-}
-
+const loading = defineModel('loading', {default: false});
 const headers: readonly Header[] = [
 	{
 		title: $t('index'),
@@ -67,9 +62,18 @@ const headers: readonly Header[] = [
 	}
 ];
 
-const onSelected = (item: any) => {
-	emit('pick', item);
+const validatePickable = (itemSelected: any): boolean => {
+	if (prop.additionalValid) return prop.additionalValid;
+	if (prop.cartItems.length === 0) return false;
+	
+	const isAlreadySelected = prop.cartItems.some(
+		(item: any) => item.jewelryId === itemSelected.id
+	);
+	if (isAlreadySelected) return true;
+	return prop.cartItems[0].castId !== itemSelected.castId;
+	
 }
+
 onMounted(() => {
 	useJewelry().stages()
 })
@@ -79,12 +83,16 @@ onMounted(() => {
 	<v-data-table-virtual
 		fixed-header
 		hover
+		:loading
 		:headers
 		:items
-		:height="$vuetify.display.height - 174"
+		:height="$vuetify.display.height - height"
 	>
 		<template #no-data>
 			<UtilEmpty/>
+		</template>
+		<template #loading>
+			<UtilLoading/>
 		</template>
 		<template #item.updatedAt="{item}">
 			<UtilUserCreatedByProfile
@@ -135,7 +143,7 @@ onMounted(() => {
 		<template #item.code="{item}">
 			<div class="d-flex justify-center">
 				<UtilJewelryInformation
-					show-weight-type='init'
+					show-weight-type='update'
 					:dialog-image="true"
 					:width="330"
 					:item
@@ -143,32 +151,34 @@ onMounted(() => {
 			</div>
 		</template>
 		<template #item.stage="{ item}">
-			<LogicJewelryStage
-				:value="item.manufacturingStage"
-				#="{stageMap}"
-			>
-				<v-card
-					variant="tonal"
-					rounded
-					class="text-center d-flex flex-column ga-1 justify-center align-center text-body-2"
-					:color="stageMap.color"
-					min-height="75"
-					width="120"
+			<div class="d-flex justify-center">
+				<LogicJewelryStage
+					:value="item.manufacturingStage"
+					#="{stageMap}"
 				>
-					<pre>{{ $t(stageMap.title) }}</pre>
-					<v-icon
-						size="30"
-						:icon="stageMap.icon"
-					/>
-				</v-card>
-			</LogicJewelryStage>
+					<v-card
+						variant="tonal"
+						rounded
+						class="text-center d-flex flex-column ga-1 justify-center align-center text-body-2"
+						:color="stageMap.color"
+						min-height="75"
+						width="120"
+					>
+						<pre>{{ $t(stageMap.title) }}</pre>
+						<v-icon
+							size="30"
+							:icon="stageMap.icon"
+						/>
+					</v-card>
+				</LogicJewelryStage>
+			</div>
 		</template>
 		<template #item.action="{ item }">
 			<v-btn
 				:disabled="validatePickable(item) || item.manufacturingStageStatus === 'BROKEN'"
 				:color="item.manufacturingStageStatus === 'BROKEN' ? 'error': 'indigo'"
 				:text="item.manufacturingStageStatus === 'BROKEN' ? $t('jw') + $t('broken') : $t('pick')"
-				@click="onSelected(item)"
+				@click="emit('pick', item)"
 			/>
 		</template>
 	</v-data-table-virtual>

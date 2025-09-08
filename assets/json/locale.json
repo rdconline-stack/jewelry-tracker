@@ -1,5 +1,13 @@
 {
   "en": {
+    "needInputWeightReturn": "need input weight return",
+    "lossTooMuch": "loss too much",
+    "thisKindJwLossOverState": "this kind jewelry loss over state",
+    "needAtLeastPhoto": "need at least a photo",
+    "returned": "returned",
+    "assigned": "assigned",
+    "assign": "assign",
+    "seller": "seller",
     "record": "record",
     "referenceCode": "reference code",
     "mode": "mode",
@@ -586,6 +594,14 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "needInputWeightReturn": "តម្រូវបញ្ជូលទម្ងន់ទទួល",
+    "lossTooMuch": "បាត់ច្រើនលើសកម្រិត",
+    "thisKindJwLossOverState": "លើសលក្ខខណ្ឌទម្ងន់គ្រឿងប្រភេទនេះ",
+    "needAtLeastPhoto": "ទាមទាររូបភាពយ៉ាងតិចមួយសន្លឹក",
+    "returned": "បានត្រលប់",
+    "assigned": "បានកំណត់",
+    "assign": "កំណត់",
+    "seller": "អ្នកលក់",
     "record": "កំណត់ត្រា",
     "referenceCode": "កូដយោង",
     "mode": "ម៉ូត",

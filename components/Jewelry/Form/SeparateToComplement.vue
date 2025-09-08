@@ -79,14 +79,7 @@ const validateBroken = computed(() => {
 		<template #default>
 			<div class="d-flex flex-row align-start ga-1">
 				<div>
-					<EntryUtilDetailHistory
-						v-if="item.id"
-						:jewelry-id="item.id"
-						:height="755"
-						:show-entry="true"
-						:show-filter="false"
-					>
-					</EntryUtilDetailHistory>
+					<JewelryRecord :jewelry-id="item.id"/>
 				</div>
 				<v-sheet
 					border

@@ -294,6 +294,17 @@ export const useJewelry = () => {
             body
         });
     };
+    const setSeller = async (body: any): Promise<any> => {
+        return await useAuthFetch<any>('/api/sale/seller/set', {
+            method: 'PUT',
+            body
+        });
+    };
+    const listSeller = async (): Promise<any> => {
+        return await useAuthFetch<any>('/api/sale/seller/list', {
+            method: 'GET',
+        });
+    };
     const categories = async (forceFetch: boolean = false) => {
         const categories = useState<any[]>('jewelryCategories', () => {
             return []
@@ -376,6 +387,8 @@ export const useJewelry = () => {
         setBroken,
         upsertCategory,
         recover,
-        updateAssemblyData
+        updateAssemblyData,
+        setSeller,
+        listSeller
     });
 }

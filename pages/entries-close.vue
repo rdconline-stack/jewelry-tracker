@@ -46,7 +46,7 @@ const headers = ref<readonly any[]>([
 		title: $t('via'),
 		key: 'by',
 		sortable: false,
-		
+
 	},
 	{
 		title: $t('status'),
@@ -113,7 +113,7 @@ const headers = ref<readonly any[]>([
 		sortable: false,
 		align: 'end',
 	},
-	
+
 	{
 		title: $t('note'),
 		sortable: false,
@@ -232,7 +232,7 @@ const closeDialog = (event: any) => {
 		refButton.value.click();
 	}
 	dialog.value = false
-	
+
 };
 const cellRows = (cell: any) => {
 	return cell.item.status == 'deleted' ? {
@@ -316,13 +316,29 @@ onMounted(() => {
 						<template
 							v-for="(route,index) in routesAdd"
 						>
-							<v-list-item
-								:title="route.title"
-								:append-icon="route.icon"
-								:to="route.path"
-								:disabled="route.isDev"
-								:class="index < routesAdd.length ? 'border-b': ''"
-							/>
+							<v-hover #="{props, isHovering}">
+								<v-list-item
+									v-bind="props"
+									:append-icon="route.icon"
+									:to="route.path"
+									:disabled="route.isDev"
+									:class="index < routesAdd.length ? 'border-b': ''"
+								>
+									<template #title>
+										<span :class="isHovering ? 'font-weight-bold text-primary':''">{{ route.title
+											}}</span>
+									</template>
+									<template #subtitle>
+										<span class="text-caption">{{ route.description }}</span>
+									</template>
+									<template #append>
+										<v-avatar
+											variant="tonal"
+											:icon="route.icon"
+										></v-avatar>
+									</template>
+								</v-list-item>
+							</v-hover>
 						</template>
 					</v-list>
 				</template>
@@ -371,7 +387,7 @@ onMounted(() => {
 								:append-icon="status.icon"
 								:value="status.value"
 							>
-							
+
 							</v-btn>
 						</v-btn-toggle>
 					</div>
@@ -452,7 +468,7 @@ onMounted(() => {
 						<span>{{ $t(value) }}</span>
 					</v-chip>
 				</v-sheet>
-			
+
 			</template>
 			<template #item.weight="{item}">
 				<div class="d-flex flex-column">
@@ -580,8 +596,8 @@ onMounted(() => {
 					}}
 				</v-sheet>
 			</template>
-			
-			
+
+
 			<template #item.weightLoss="{value}">
 				<span v-if="value < 0">{{ $t('over') }}</span>
 				<span class="text-error font-weight-bold text-body-2">{{ formatNumber(Math.abs(value)) }}</span>
@@ -615,7 +631,7 @@ onMounted(() => {
 						:show-time-ago="true"
 					/>
 				</v-sheet>
-			
+
 			</template>
 			<template #item.note="{value, item}">
 				<div class="d-flex flex-row align-center ga-1">

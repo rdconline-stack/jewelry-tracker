@@ -21,7 +21,7 @@ export const statuesWax = [
         icon: 'mdi-delete-outline',
         title: $t('deleted'),
         value: 'deleted',
-        color: 'red'
+        color: 'amber-darken-4'
     },
     {
         icon: 'mdi-sticker-alert-outline',
@@ -33,8 +33,28 @@ export const statuesWax = [
 
 export const entryStatuses = [
     {title: $t('all'), icon: '$menu', filter: {isFrozen: null, isFinished: null, isClosed: null, isClosable: null}},
-    {title: $t('inProgress'), icon: '$loading', color: 'primary', filter: {isFrozen: null, isFinished: false, isClosed: false, isClosable: false}},
-    {title: $t('isFrozen'), icon: 'mdi-snowflake', color: 'blue', filter: {isFrozen: true, isFinished: false, isClosed: false}},
-    {title: $t('isClosable'), icon: '$ratingHalf', color: 'blue', filter: {isFrozen: null, isFinished: false, isClosed: false, isClosable: true}},
-    {title: $t('isFinished'), icon: '$success', color: 'success', filter: {isFinished: true, isFrozen: null, isClosed: true}},
+    {
+        title: $t('inProgress'),
+        icon: '$loading',
+        color: 'primary',
+        filter: {isFrozen: null, isFinished: false, isClosed: false, isClosable: false}
+    },
+    {
+        title: $t('isFrozen'),
+        icon: 'mdi-snowflake',
+        color: 'blue',
+        filter: {isFrozen: true, isFinished: false, isClosed: false}
+    },
+    {
+        title: $t('isClosable'),
+        icon: '$ratingHalf',
+        color: 'blue',
+        filter: {isFrozen: null, isFinished: false, isClosed: false, isClosable: true}
+    },
+    {
+        title: $t('isFinished'),
+        icon: '$success',
+        color: 'success',
+        filter: {isFinished: true, isFrozen: null, isClosed: true}
+    },
 ];

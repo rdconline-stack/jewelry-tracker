@@ -53,9 +53,8 @@ const onSelect = (): void => {
 					min-width="550"
 					class="flex-grow-1"
 				>
-					<EntryUtilDetailHistory
+					<JewelryRecord
 						:jewelry-id="prop.item.id"
-						:height="700"
 					/>
 				</v-sheet>
 				<v-sheet

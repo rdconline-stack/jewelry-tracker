@@ -67,7 +67,7 @@ const onPaperCast = (item: any) => {
 	componentSelected.value = CastActionPrint;
 	eventAndProp.value = {
 		prop: {
-			isPrint: false,
+			isPrint: true,
 			hideFooter: false,
 			item
 		},

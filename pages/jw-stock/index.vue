@@ -32,8 +32,8 @@ const menus = ref<any[]>(
 			icon: 'mdi-plex',
 		},
 		{
-			title: 'last 7 days',
-			value: 'sale',
+			title: 'sold',
+			value: 'sold',
 			color: 'success',
 			icon: 'mdi-invoice-text-check-outline',
 		}
@@ -48,9 +48,7 @@ const eventAndProp = shallowRef({
 const switchComponent = () => {
 	eventAndProp.value = {
 		event: {},
-		prop: {
-			filterProp: {title: `filter-${menuValue.value}`, isFinished: false,},
-		}
+		prop: {}
 	}
 	switch (menuValue.value) {
 		case 'chart':
@@ -58,14 +56,43 @@ const switchComponent = () => {
 			break;
 		case 'progress': {
 			component.value = JWStockComponentProgress;
+			eventAndProp.value = {
+				event: {},
+				prop: {
+					filterProp: {
+						title: `filter-${menuValue.value}`,
+						isFinished: false,
+					},
+				}
+			}
 			break;
 		}
 		case 'finished': {
 			component.value = JWStockComponentFinished;
+			eventAndProp.value = {
+				event: {},
+				prop: {
+					filterProp: {
+						title: `filter-${menuValue.value}`,
+						productionStep: 'FINISHED',
+						findSeller: true
+					},
+				}
+			}
 			break;
 		}
-		case 'sale': {
+		case 'sold': {
 			component.value = JWStockComponentSale;
+			eventAndProp.value = {
+				event: {},
+				prop: {
+					filterProp: {
+						title: `filter-${menuValue.value}`,
+						stockStatus: 'SOLD',
+						findSeller: true
+					},
+				}
+			}
 			break;
 		}
 	}
@@ -79,7 +106,8 @@ onMounted(() => {
 </script>
 
 <template>
-	<div class="pa-2 d-flex flex-row">
+	<div class="pa-2 d-flex flex-row align-center px-2">
+		<strong>តារាងស្តុកគ្រឿង</strong>
 		<v-spacer/>
 		<v-btn-toggle
 			border

@@ -76,7 +76,7 @@ const arrayObject = computed(() => {
 									justify="space-between"
 								>
 									<v-col cols="1">{{ index + 1 }}</v-col>
-									<v-col class="text-primary">{{ item.key }} <b class="text-black"> ({{
+									<v-col class="text-primary">{{ item.key }} :<b class="text-accent"> ({{
 											typeof item.value
 										}})</b></v-col>
 									<v-col

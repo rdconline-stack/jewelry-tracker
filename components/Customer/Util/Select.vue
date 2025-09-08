@@ -139,7 +139,7 @@ watchEffect(() => {
 	>
 		<v-col cols="6">
 			<v-select
-				min-width="120"
+				min-width="100"
 				:items="groups"
 				item-title="code"
 				item-value="code"
@@ -175,7 +175,7 @@ watchEffect(() => {
 		</v-col>
 		<v-col cols="6">
 			<v-text-field
-				min-width="180"
+				min-width="150"
 				class="cursor-pointer"
 				readonly
 				:label="$t('customer')"

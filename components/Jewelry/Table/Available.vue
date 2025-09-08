@@ -3,21 +3,20 @@
 	lang="ts"
 >
 
-import type {Pagination} from "~/types/pagination";
-import type {Header} from "~/types/type";
-
 defineProps({
 	height: Number
 });
-const jewelries = ref<any[]>([]);
-const currentFilter = ref<any>({
-	page: 1,
-	limit: 10,
-	isFinished: false
-});
 
-const serverPagination = ref<Pagination | any>({});
-const headers: Header[] = [
+const filter = ref({
+	isFinished: false
+})
+const itemsPerPage = ref(15);
+const currentPage = ref(1);
+const items = ref<any[]>([])
+const serverPagination = ref<any>();
+
+
+const headers: readonly any[] = [
 	{title: $t('index'), align: 'center', key: 'index', sortable: false, width: 20},
 	{title: $t('type') + '/' + $t('orderNumber'), align: 'start', key: 'type', sortable: false, minWidth: '50'},
 	{title: $t('updatedAt'), align: 'start', key: 'updatedAt', sortable: false},
@@ -51,48 +50,37 @@ const headers: Header[] = [
 ]
 
 const loading = ref(false);
-const totalRecord = ref<Number>(0);
-const onFetchData = async (filter: any) => {
+const onFetchData = async () => {
 	loading.value = true;
-	currentFilter.value = {...currentFilter.value, ...filter};
-	const {records, pagination} = await useJewelry().list({...currentFilter.value});
-	jewelries.value = records;
-	serverPagination.value = pagination;
+	const {records, pagination} = await useJewelry().list({
+		...filter.value,
+		limit: itemsPerPage.value,
+		page: currentPage.value,
+	});
+	if (records) items.value = records;
+	if (pagination) serverPagination.value = pagination;
 	loading.value = false
-	if (jewelries.value && jewelries.value.length) {
-		totalRecord.value = pagination.totalRecord
-	}
-}
-const handlePagination = (event: any) => {
-	const filter = useUtil().handlePageChange(event, currentFilter.value);
-	onFetchData(filter);
 }
 defineExpose({
 	onFetchData
 })
 onMounted(() => {
-	useCustomer().list();
+	onFetchData();
 })
 </script>
 
 <template>
-	<v-data-table-server
-		:headers="headers"
+	<v-data-table-virtual
+		:headers
 		:height="(height || $vuetify.display.height - 185)"
 		:loading
-		:items="jewelries"
-		:items-length="serverPagination.totalRecord || 0"
-		:items-per-page="serverPagination.limit || 25"
-		:items-per-page-text="$t('itemsPerPageText')"
-		@update:itemsPerPage="handlePagination({limit: $event})"
-		@update:page="handlePagination({page: $event})"
-		@update:sortBy="handlePagination({sortBy: $event})"
+		:items
 		fixed-header
 		hover
 		item-value="id"
 	>
 		<template #loading>
-			<v-skeleton-loader type="table-row@2"></v-skeleton-loader>
+			<UtilLoading/>
 		</template>
 		<!--    filter-->
 		<template #top>
@@ -211,7 +199,16 @@ onMounted(() => {
 				:item="item"
 			></slot>
 		</template>
-	</v-data-table-server>
+		<template #bottom>
+			<UtilTablePagination
+				v-model:items-per-page="itemsPerPage"
+				v-model:current-page="currentPage"
+				:loading
+				:pagination="serverPagination"
+				@updated="onFetchData"
+			/>
+		</template>
+	</v-data-table-virtual>
 </template>
 
 <style scoped>
