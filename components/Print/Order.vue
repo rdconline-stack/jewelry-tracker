@@ -7,8 +7,10 @@ import {useDateFormat} from "@vueuse/core";
 const prop = withDefaults(defineProps<{
 	item: any;
 	isPrint?: boolean;
+	onlyPaper?: boolean
 }>(), {
-	isPrint: false
+	isPrint: false,
+	onlyPaper: false,
 });
 
 const emit = defineEmits<{
@@ -291,5 +293,44 @@ const print = () => {
 	lang="scss"
 	scoped
 >
-@import "assets/css/printable";
+div {
+	@media print {
+		font-size: 10px;
+		
+	}
+}
+
+table, th, td {
+	border: 1px solid grey;
+	border-collapse: collapse;
+	@media print {
+		font-size: 10px;
+		
+	}
+}
+
+thead, tfoot {
+	@media print {
+		page-break-inside: unset;
+		
+	}
+}
+
+th, td {
+	padding-left: 3px;
+	padding-top: 3px;
+	padding-bottom: 3px;
+}
+
+tr {
+	@media print {
+		page-break-inside: avoid;
+	}
+}
+
+#break_page {
+	@media print {
+		page-break-inside: avoid;
+	}
+}
 </style>

@@ -3,6 +3,7 @@
 	lang="ts"
 >
 const prop = defineProps<{
+	isFinished: boolean,
 	jw: any
 }>();
 const emit = defineEmits<{
@@ -18,6 +19,7 @@ const materialMap = useState<any>('materialMap', () => {
 	return {}
 });
 
+
 </script>
 
 <template>
@@ -28,14 +30,14 @@ const materialMap = useState<any>('materialMap', () => {
 			border
 			class="text-body-2 cursor-pointer"
 			:key="jw.id"
-			min-width="299"
+			width="375"
 			min-height="250"
 			:variant="isHovering? 'tonal': 'text'"
 		>
 			<v-img
-				cover
-				height="200px"
-				:src="useImageUrl(jw.avatarUrl, 170, 170)"
+				:cover="!isFinished"
+				height="250px"
+				:src="useImageUrl(jw.avatarUrl, 220, 220)"
 				:lazy-src="useImageUrl(jw.avatarUrl, 20, 20)"
 			>
 				<template v-slot:placeholder>
@@ -69,7 +71,7 @@ const materialMap = useState<any>('materialMap', () => {
 						}}
 					</div>
 				</div>
-				<div>
+				<div class="py-1">
 					<v-chip
 						variant="outlined"
 						class="font-weight-bold"
@@ -86,18 +88,19 @@ const materialMap = useState<any>('materialMap', () => {
 						<span>{{ group }}</span>-<b>{{ customerName }}</b>
 					</LogicCustomer>
 				</div>
-				<div class="text-caption text-primary">
+				<div class="text-caption text-primary py-1">
 					<LogicJewelryCategory
 						:id="jw.categoryId"
-						#="{
-										description
-									}"
+						#="{description}"
 					>
 						{{ description }}
 					</LogicJewelryCategory>
 					<div></div>
 				</div>
-				<div class="d-flex flex-row justify-space-between mt-1">
+				<div
+					class="d-flex flex-row justify-space-between mt-1"
+					v-if="!isFinished"
+				>
 					<v-chip
 						size="small"
 						label
@@ -120,8 +123,31 @@ const materialMap = useState<any>('materialMap', () => {
 						</v-sheet>
 					</template>
 				</div>
+				<div
+					v-else
+					class="d-flex flex-row  align-center ga-1 "
+				>
+					<div>ទម្ងន់បញ្ចប់:
+						<v-badge
+							floating
+							:model-value="jw.stockStatus === 'RETURN'"
+							color="transparent"
+							offset-y="3"
+						>
+							<template #default><b>{{ formatNum(jw.updatedWeight) }}</b></template>
+							<template #badge>
+								<JewelryUtilSignReturnWeight/>
+							</template>
+						</v-badge>
+					</div>
+					
+					<v-spacer/>
+					<JewelryUtilSellerAssign
+						type="mid"
+						:model-value="jw.sellers"
+					/>
+				</div>
 			</div>
-		
 		</v-card>
 	</v-hover>
 </template>

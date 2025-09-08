@@ -10,6 +10,7 @@ import {
 	JewelryFormSeparateToComplement,
 	JewelryFormUpdateInformation,
 	JewelryProgressAssembly,
+	JewelryRecordDialog,
 	PrintJeweryLabel
 } from "#components";
 
@@ -141,7 +142,7 @@ const actions = ref<GroupsAction<any>[]>([
 		show: () => true,
 		disable: () => false,
 		onClick: (item: any) => {
-			actionComponent.value = JewelryProgressAssembly;
+			actionComponent.value = JewelryRecordDialog;
 			actionComponentEventProp.value = {
 				prop: {
 					item: item

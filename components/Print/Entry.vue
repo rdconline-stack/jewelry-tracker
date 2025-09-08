@@ -4,14 +4,16 @@
 >
 
 
-import {JewelryProgressAssembly} from "#components";
+import {JewelryRecordDialog} from "#components";
 
 const prop = withDefaults(defineProps<{
 	item: any;
+	keyId?: string
 	printOnly?: boolean;
 	showClose?: boolean;
 	child?: any
 }>(), {
+	keyId: 'id',
 	printOnly: false,
 	showClose: false
 });
@@ -20,6 +22,7 @@ const emit = defineEmits<{
 	(e: 'loading', loading: boolean): void;
 }>();
 
+const entryId = computed(() => prop.item[prop.keyId]);
 const profile = useState<any>('authProfile', () => {
 	return {}
 });
@@ -31,16 +34,16 @@ const print = () => {
 const {data, status} = await useLazyAsyncData(`print-entry-detail`, async () => {
 	const [details, info, materials, stones] = await Promise.all([
 		useEntry().detail({
-			entryId: prop.item.id
+			entryId: entryId.value
 		}),
 		useEntry().findById({
-			entryId: prop.item.id
+			entryId: entryId.value
 		}),
 		useEntry().materialNotes({
-			entryId: prop.item.id
+			entryId: entryId.value
 		}),
 		useEntry().stoneNotes({
-			entryId: prop.item.id
+			entryId: entryId.value
 		})
 	]);
 	
@@ -63,7 +66,7 @@ const stonesByJewelryId = (id: number) => {
 	return []
 }
 
-const stoneComputed = computed(() => data.value?.stones.filter(e => e.jewelryId === null) || []);
+const stoneComputed = computed(() => (data.value?.stones || []).filter(e => e.jewelryId === null) || []);
 
 const previewState = computed(() => {
 	if (data.value && status.value == 'success') {
@@ -86,7 +89,7 @@ const bind = shallowRef({
 })
 
 const recordJw = (itemRef: any) => {
-	component.value = JewelryProgressAssembly;
+	component.value = JewelryRecordDialog;
 	bind.value = {
 		prop: {
 			item: itemRef,
@@ -257,7 +260,7 @@ onBeforeMount(() => {
 							</thead>
 							<tbody>
 							<template
-								v-for="(item, index) in data.details"
+								v-for="(item, index) in (<any[]>data.details || [])"
 							>
 								<tr
 									@click="recordJw(item)"
@@ -293,7 +296,7 @@ onBeforeMount(() => {
 											<div class="flex-fill d-flex flex-column align-start justify-start">
 												<div>
 													<span>ប្រភេទ៖</span>
-													<b>{{ item.isManufacturing ? 'ផលិត' : 'ជួសជុល' }}</b>
+													<b>{{ item?.isManufacturing ? 'ផលិត' : 'ជួសជុល' }}</b>
 													<b
 														v-if="item.deadline"
 														:class="[
@@ -472,7 +475,7 @@ onBeforeMount(() => {
 									</td>
 								</tr>
 								<!--<editor-fold desc="Stone Detail">-->
-								<template v-if="!printOnly && data.stones.length >0">
+								<template v-if="!printOnly && data?.stones.length >0">
 									<tr
 										v-for="(st, i) in stonesByJewelryId(item.jewelryId)"
 										:key="i"
@@ -748,7 +751,7 @@ onBeforeMount(() => {
 								</tr>
 								</thead>
 								<tbody>
-								<tr v-for="(st, i) in stoneComputed">
+								<tr v-for="(st, i) in (<any[]>stoneComputed || [])">
 									<td class="text-center">{{ i + 1 }}</td>
 									<LogicStoneByShapeName
 										:shape-name="st.shapeName"
@@ -1030,7 +1033,7 @@ onBeforeMount(() => {
 										height="25"
 										align="center"
 										class="text-body-2"
-									>{{ formatNum(data.info?.weightInit) }}
+									>{{ formatNum(data?.info.weightInit) }}
 										<template
 											v-if="child"
 										>
@@ -1048,14 +1051,14 @@ onBeforeMount(() => {
 												</v-chip>
 											</v-badge>
 											= <b class="text-body-2">{{
-												formatNum(data.info?.weightInit + child.initWeight)
+												formatNum(data?.info.weightInit + child.initWeight)
 											}}</b></template>
 									</td>
 									<td
 										align="center"
 										class="text-body-2"
 									>{{
-											formatNum(data.info?.weightAddedMaterial + data.info?.weightAddedStone)
+											formatNum(Number(data?.info.weightAddedMaterial + data?.info.weightAddedStone))
 										}}
 									</td>
 									<td
@@ -1063,14 +1066,14 @@ onBeforeMount(() => {
 										class="text-body-2"
 										width="80"
 									>
-										{{ formatNum(data.info?.weightSpare) }}
+										{{ formatNum(data?.info.weightSpare) }}
 									</td>
 									<td
 										align="center"
 										class="text-body-2"
 									>
 										{{
-											formatNum(data.info?.weightUpdate)
+											formatNum(data?.info.weightUpdate)
 										}}
 									</td>
 									<td
@@ -1078,7 +1081,7 @@ onBeforeMount(() => {
 										class="text-body-2"
 									>
 										{{
-											formatNum(data.info?.weightRemainingStone + data.info?.weightRemainingMaterial)
+											formatNum(data?.info.weightRemainingStone + data?.info.weightRemainingMaterial)
 										}}
 									</td>
 									<td
@@ -1088,10 +1091,10 @@ onBeforeMount(() => {
 									>
 										<span
 											class="text-caption mr-2"
-											v-if="data.info?.weightLoss < 0"
+											v-if="data?.info.weightLoss < 0"
 										>លើស</span>
 										<b class="text-error">{{
-												formatNum(Math.abs(data.info?.weightLoss))
+												formatNum(Math.abs(data?.info.weightLoss))
 											}}</b>
 									</td>
 								</tr>

@@ -3,7 +3,7 @@
 	lang="ts"
 >
 
-import {JewelryProgressFullTimeline} from "#components";
+import {JewelryRecordDialog} from "#components";
 
 const prop = defineProps<{
 	filterProp: any
@@ -42,7 +42,8 @@ const bindData = shallowRef({
 	event: {},
 	prop: {}
 });
-const dialog = ref(false)
+const dialog = ref(false);
+const isFullscreen = ref(false);
 
 const fetchData = async () => {
 	loading.value = true;
@@ -86,7 +87,9 @@ const onReset = () => {
 }
 
 const onSelected = (event: any) => {
-	component.value = JewelryProgressFullTimeline;
+	if (!event) return;
+	// component.value = JewelryProgressFullTimeline;
+	component.value = JewelryRecordDialog;
 	bindData.value = {
 		prop: {item: event},
 		event: {
@@ -95,7 +98,7 @@ const onSelected = (event: any) => {
 			}
 		}
 	}
-	if (event) dialog.value = true
+	dialog.value = true
 }
 onMounted(() => {
 	fetchData()
@@ -201,6 +204,7 @@ onMounted(() => {
 				<template v-else-if="items.length>0">
 					<JWStockCartItem
 						v-for="item in items"
+						:is-finished="false"
 						:jw="item"
 						@selected="onSelected"
 					/>
@@ -208,16 +212,22 @@ onMounted(() => {
 			</v-sheet>
 			<v-divider/>
 			<div class="pa-1 d-flex flex-row align-center">
-				<div class="d-flex flex-row text-caption">
-					<div
-						v-if="summaryServer"
-						v-for="[key, value] in Object.entries(summaryServer)"
+				<div
+					class="d-flex flex-row align-center"
+					v-if="summaryServer"
+				>
+					ទម្ងន់សរុប៖ <b class="text-body-1 font-weight-bold pl-2">{{
+						formatNum(summaryServer?.totalUpdatedWeight)
+					}}</b> <span class="px-2">≈</span>
+					<v-badge
+						floating
+						content="សុទ្ធ"
 					>
-						<div>{{ key }}: <b> {{
-								typeof value == 'number' ? formatNum(value, 'compact', 0) : undefined
-							}}</b>
+						<div
+							class="text-accent"
+						>{{ formatNum(summaryServer?.totalNetUpdatedWeight) }}
 						</div>
-					</div>
+					</v-badge>
 				</div>
 				<v-spacer/>
 				<UtilTablePagination
@@ -233,9 +243,10 @@ onMounted(() => {
 	</div>
 	<v-dialog
 		v-model="dialog"
+		width="auto"
 		persistent
 		:transition="false"
-		fullscreen
+		v-model:fullscreen="isFullscreen"
 	>
 		<component
 			:is="component"
