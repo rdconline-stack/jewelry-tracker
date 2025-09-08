@@ -2,32 +2,35 @@
 	setup
 	lang="ts"
 >
-
 definePageMeta({
 	layout: false,
 });
 
+const castKey = useMenu().checkKey('entry:create_by_cast');
+const height = computed(() => {
+	if (!castKey) return 174;
+	return 230
+})
 const {query} = useRoute()
 const {back} = useRouter();
+const isCast = ref(true);
 const isGrid = ref<boolean>(false)
 const entryCategoryId = computed(() => {
 	return parseInt(<any>query.category_id)
 });
-const loading = ref(false);
-const itemsPerPage = ref(25);
-const currentPage = ref(1);
+const castEntryNumber = ref();
 
-const items = ref<any[]>();
+const loading = ref(false);
+const itemsPerPage = ref(15);
+const currentPage = ref(1);
+const items = ref<any[]>([]);
+
 const summary = ref();
 const pagination = ref()
-const castEntryNumber = ref();
 const filter = ref<any>({
-	limit: itemsPerPage.value,
-	page: currentPage.value,
 	sortBy: "updated_at",
 	orderDir: "desc"
 });
-const itemsComputed = computed<any>(() => items.value || [])
 
 const dialog = ref(false);
 const selectedItem = ref();
@@ -45,41 +48,50 @@ const onCloseDialog = (event: any) => {
 	dialog.value = false;
 
 }
-const getFetch = async () => {
+const fetchData = async () => {
 	loading.value = true;
-	const res = await useJewelry().listJewelryEntryStep(filter.value);
-	if (res) {
-		items.value = res.records;
-		summary.value = res.summary;
-		pagination.value = res.pagination;
+	try {
+		const {
+			records,
+			summary: responseSummary,
+			pagination: responsePagination
+		} = await useJewelry().listJewelryEntryStep({
+			...filter.value,
+			page: currentPage.value,
+			limit: itemsPerPage.value,
+		});
+		if (records) items.value = records;
+		if (summary) summary.value = responseSummary;
+		if (pagination) pagination.value = responsePagination;
+	} catch (e) {
+		console.error(e);
+	} finally {
+		loading.value = false;
 	}
-	loading.value = false;
 }
 const updateFilter = (event: any) => {
 	currentPage.value = 1;
-	filter.value = {...filter.value, ...event, page: currentPage.value};
-	getFetch()
-};
-const updatePagination = () => {
-	filter.value = {...filter.value, limit: itemsPerPage.value, page: currentPage.value};
-	getFetch()
+	Object.keys(event).forEach(key => {
+		filter.value[key] = event[key];
+	});
+	if (!loading.value) fetchData()
 };
 const validatePickable = (itemSelected: any, items: any[]): boolean => {
 	const selectedId = !!(items.find((item: any) => item.jewelryId === itemSelected.id));
 	if (items.length > 0) {
-		if (items[0].castId != itemSelected.castId) {
-			return true
-		}
-		if (selectedId) {
-			return true
-		}
+		if (items[0].castId != itemSelected.castId)
+			return true;
+
+		if (selectedId)
+			return true;
 	}
+
 	return false
 }
 const onCtrlClick = (event: any) => {
-	filter.value.castEntryNumber = event;
-	castEntryNumber.value = event
-	getFetch()
+	// filter.value.castEntryNumber = event;
+	// castEntryNumber.value = event
+	// fetchData()
 };
 const getTotalByKey = (key: string, items: any[]) => {
 	return formatNum(items.map((item: any) => item[key]).reduce((acc, item) => parseFloat(acc) + parseFloat(item), 0));
@@ -91,7 +103,7 @@ const onFormSubmit = () => {
 
 }
 onMounted(() => {
-	getFetch()
+	if (!isCast.value) fetchData()
 });
 
 
@@ -99,72 +111,102 @@ onMounted(() => {
 
 <template>
 	<EntryCart #="{cartItems, add, remove}">
+		<v-toolbar
+			density="compact"
+		>
+			<template #prepend>
+				<v-btn
+					class="font-weight-bold"
+					:text="$t('cancel')"
+					prepend-icon="mdi-arrow-left-circle-outline"
+					rounded
+					variant="tonal"
+					@click="back"
+				/>
+				<h4 class="ml-2">{{ $t('createNewEntry') }}</h4>
+			</template>
+		</v-toolbar>
+
 		<LogicEntryCategory
 			v-if="entryCategoryId"
 			:id="entryCategoryId"
 			#="{title,color,icon}"
 		>
-			<v-toolbar
-				density="compact"
-				:color
-			>
-				<template #prepend>
-					<v-btn
-						class="font-weight-bold"
-						:text="$t('cancel')"
-						prepend-icon="mdi-arrow-left-circle-outline"
-						rounded
-						variant="tonal"
-						@click="back"
-					/>
-					<h4 class="ml-2">{{ $t('createNewEntry') }}</h4>
-				</template>
-			</v-toolbar>
 			<div class="d-flex flex-row pa-1 ga-1">
 				<div class="flex-fill d-flex flex-column">
-					<JewelryStepEntryFilter
-						v-model:cast-entry-number="castEntryNumber"
-						v-model:loading="loading"
-						v-model:is-grid="isGrid"
-						@updated:filter="updateFilter"
-					/>
-					<v-divider/>
-					<template v-if="loading">
-						<UtilLoading/>
-					</template>
-					<template v-if="!loading">
-						<v-sheet
-							v-if="isGrid"
-							:height="$vuetify.display.height - 174"
-							class="overflow-y-auto d-flex flex-row flex-wrap ga-1 justify-start align-content-start pa-1"
+					<div
+						class="d-flex justify-center pb-1"
+						v-if="castKey"
+					>
+						<v-btn-toggle
+							mandatory
+							border
+							divided
+							v-model="isCast"
 						>
-							<JewelryStepEntryCardItem
-								v-for="item in (<any[]>itemsComputed || [])"
-								:key="item.id"
-								:item
-								:disabled="validatePickable(item, cartItems) || item.manufacturingStageStatus === 'BROKEN'"
-								@selected="onPick(item)"
-							/>
-						</v-sheet>
-						<JewelryStepEntryTable
-							v-else
-							:items="itemsComputed"
-							:cartItems
-							@ctrl:click="onCtrlClick"
-							@pick="onPick"
-						/>
-					</template>
-					<v-spacer/>
-					<v-divider/>
-					<div class="pa-1 d-flex flex-row">
-						<v-spacer/>
-						<UtilTablePagination
-							:pagination
-							v-model:items-per-page="itemsPerPage"
-							v-model:current-page="currentPage"
-							@updated="updatePagination"
-						/>
+							<v-btn
+								text="គ្រឿង"
+								append-icon="mdi-list-box"
+								:value="false"
+							></v-btn>
+							<v-btn
+								text="ពុម្ភ"
+								append-icon="mdi-fire"
+								:value="true"
+							></v-btn>
+						</v-btn-toggle>
 					</div>
+					<v-divider/>
+					<template v-if="!isCast">
+						<JewelryStepEntryFilter
+							v-model:cast-entry-number="castEntryNumber"
+							v-model:loading="loading"
+							v-model:is-grid="isGrid"
+							@updated:filter="updateFilter"
+						/>
+						<v-divider/>
+						<template v-if="loading">
+							<UtilLoading/>
+						</template>
+						<template v-else>
+							<v-sheet
+								v-if="isGrid"
+								:height="$vuetify.display.height - height"
+								class="overflow-y-auto d-flex flex-row flex-wrap ga-1 justify-start align-content-start pa-1"
+							>
+								<JewelryStepEntryCardItem
+									v-for="item in (<any[]>items || [])"
+									:key="item.id"
+									:item
+									:disabled="validatePickable(item, cartItems) || item.manufacturingStageStatus === 'BROKEN'"
+									@selected="onPick(item)"
+								/>
+							</v-sheet>
+							<JewelryStepEntryTable
+								v-else
+								:items
+								:cartIems="cartItems"
+								:height
+								@ctrl:click="onCtrlClick"
+								@pick="onPick"
+							/>
+						</template>
+						<v-spacer/>
+						<v-divider/>
+						<div class="pa-1 d-flex flex-row">
+							<v-spacer/>
+							<UtilTablePagination
+								deep
+								:pagination
+								v-model:items-per-page="itemsPerPage"
+								v-model:current-page="currentPage"
+								@updated="fetchData"
+							/>
+						</div>
+					</template>
+					<template v-else>
+						<EntryCartTableCast/>
+					</template>
 				</div>
 				<v-sheet
 					width="700"
@@ -333,7 +375,6 @@ onMounted(() => {
 								@click="onFormSubmit"
 							>{{ $t('give') }}
 							</v-btn>
-							<div>{{ entryCategoryId }}</div>
 						</div>
 					</v-sheet>
 					<!--</editor-fold>-->
