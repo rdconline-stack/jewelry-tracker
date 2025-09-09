@@ -10,6 +10,15 @@ const addToCart = (item: any): void => {
 const removeFromCart = (index: number): void => {
 	carts.value.splice(index, 1);
 }
+
+const reset = () => {
+	carts.value = [];
+}
+
+const assignArray = (arr: any[]): void => {
+	if (!Array.isArray(arr)) return;
+	carts.value = arr;
+}
 </script>
 
 <template>
@@ -17,6 +26,8 @@ const removeFromCart = (index: number): void => {
 		:cartItems="carts"
 		:add="addToCart"
 		:remove="removeFromCart"
+		:assign="assignArray"
+		:reset="reset"
 	></slot>
 </template>
 

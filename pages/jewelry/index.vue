@@ -9,7 +9,6 @@ import {
 	JewelryFormFinish,
 	JewelryFormSeparateToComplement,
 	JewelryFormUpdateInformation,
-	JewelryProgressAssembly,
 	JewelryRecordDialog,
 	PrintJeweryLabel
 } from "#components";
@@ -61,7 +60,7 @@ const closeDialog = (event: any) => {
 	}
 	selectedItem.value = null;
 	dialog.value = false
-	
+
 };
 
 
@@ -78,7 +77,7 @@ const addJewelry = () => {
 
 
 const detailJewelry = (event: any) => {
-	actionComponent.value = JewelryProgressAssembly;
+	actionComponent.value = JewelryRecordDialog;
 	actionComponentEventProp.value = {
 		prop: {
 			item: event
@@ -118,7 +117,7 @@ const actions = ref<GroupsAction<any>[]>([
 		title: 'PRINT LABEL!',
 		icon: 'mdi-tag',
 		color: 'indigo',
-		
+
 		show: (item: any) => item.productionStep == 'FINISHED',
 		disable: () => false,
 		onClick: (item: any) => {
@@ -138,7 +137,7 @@ const actions = ref<GroupsAction<any>[]>([
 		title: $t('entryProgress'),
 		icon: 'mdi-progress-star-four-points',
 		color: 'indigo',
-		
+
 		show: () => true,
 		disable: () => false,
 		onClick: (item: any) => {
@@ -219,7 +218,7 @@ const actions = ref<GroupsAction<any>[]>([
 			return item.productionStep != 'FINISHED'
 				&& useMenu().checkKey('jewelry:can-create-separate')
 				&& item.isManufacturing
-			
+
 		},
 		disable: () => false,
 		onClick: (item: any) => {

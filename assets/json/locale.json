@@ -1,5 +1,6 @@
 {
   "en": {
+    "castNum": "cast number",
     "needInputWeightReturn": "need input weight return",
     "lossTooMuch": "loss too much",
     "thisKindJwLossOverState": "this kind jewelry loss over state",
@@ -594,6 +595,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "castNum": "លេខពុម្ភ",
     "needInputWeightReturn": "តម្រូវបញ្ជូលទម្ងន់ទទួល",
     "lossTooMuch": "បាត់ច្រើនលើសកម្រិត",
     "thisKindJwLossOverState": "លើសលក្ខខណ្ឌទម្ងន់គ្រឿងប្រភេទនេះ",

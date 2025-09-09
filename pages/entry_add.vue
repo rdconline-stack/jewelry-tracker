@@ -13,7 +13,7 @@ const height = computed(() => {
 })
 const {query} = useRoute()
 const {back} = useRouter();
-const isCast = ref(true);
+const isCast = ref(false);
 const isGrid = ref<boolean>(false)
 const entryCategoryId = computed(() => {
 	return parseInt(<any>query.category_id)
@@ -110,7 +110,7 @@ onMounted(() => {
 </script>
 
 <template>
-	<EntryCart #="{cartItems, add, remove}">
+	<EntryCart #="{cartItems, add, remove, reset, assign}">
 		<v-toolbar
 			density="compact"
 		>
@@ -143,6 +143,7 @@ onMounted(() => {
 							border
 							divided
 							v-model="isCast"
+							@update:model-value="reset"
 						>
 							<v-btn
 								text="គ្រឿង"
@@ -185,7 +186,7 @@ onMounted(() => {
 							<JewelryStepEntryTable
 								v-else
 								:items
-								:cartIems="cartItems"
+								:cart-items="cartItems"
 								:height
 								@ctrl:click="onCtrlClick"
 								@pick="onPick"
@@ -205,7 +206,10 @@ onMounted(() => {
 						</div>
 					</template>
 					<template v-else>
-						<EntryCartTableCast/>
+						<EntryCartTableCast
+							@assign="assign"
+							:disabled="cartItems.length > 0"
+						/>
 					</template>
 				</div>
 				<v-sheet

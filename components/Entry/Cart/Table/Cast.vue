@@ -3,17 +3,34 @@
 	lang="ts"
 >
 
-import {useDateFormat} from "@vueuse/core";
+import {EntryCartByCast} from "#components";
+
+const prop = defineProps<{
+	disabled: boolean,
+}>()
+const emit = defineEmits<{
+	(e: 'assign', arr: any[]): void
+}>()
 
 const filter = ref({
 	status: 'cut',
 	isClosed: false,
+	orderBy: 'cast_date',
+	orderDir: 'desc',
+	remark: null,
 	search: null
-})
+});
 const itemsPerPage = ref(15);
 const currentPage = ref(1);
 const items = ref<any[]>([]);
 const pagination = ref<any>();
+
+const component = shallowRef();
+const bind = shallowRef({
+	prop: {},
+	event: {}
+});
+const dialog = ref(false);
 
 const loading = ref(false);
 const fetchData = async () => {
@@ -36,23 +53,110 @@ const onFilter = () => {
 	currentPage.value = 1;
 	if (!loading.value) fetchData()
 }
+const reset = () => {
+	const defaultFilter = {
+		status: 'cut',
+		isClosed: false,
+		remark: null,
+		search: null
+	}
+	Object.keys(defaultFilter).forEach((key) => {
+		filter.value[key] = defaultFilter[key];
+	})
+	onFilter();
+}
+const selected = (c: any) => {
+	component.value = EntryCartByCast;
+	bind.value = {
+		prop: {
+			castId: c.id
+		},
+		event: {
+			close: () => {
+				dialog.value = false;
+			},
+			selected: (arr: any[]) => {
+
+				if (arr.length > 0) {
+					const mapArr = arr.map(c => {
+						return {
+							...c,
+							weightInit: c.weightResult,
+							weightSpare: 0,
+							weightJeweller: c.weightResult
+						}
+					})
+					emit('assign', mapArr);
+				}
+				dialog.value = false;
+			}
+		}
+	}
+	if (c && !prop.disabled) dialog.value = true
+}
 onMounted(() => {
 	fetchData()
 })
 </script>
 
 <template>
-	<div class="d-flex flex-row align-center pa-2">
+	<div class="d-flex flex-row align-center ga-2 pa-2">
+		<div>
+			<v-btn-toggle
+				border
+				divided
+				mandatory
+				v-model="filter.status"
+				@update:model-value="onFilter"
+			>
+				<v-btn
+					color="primary"
+					append-icon="mdi-account-hard-hat-outline"
+					text="ចាក់រួច"
+					value="cast"
+				/>
+				<v-btn
+					append-icon="mdi-file-chart-check"
+					color="success"
+					text="កាត់រួច"
+					value="cut"
+				/>
+			</v-btn-toggle>
+		</div>
+		<div>
+			<v-text-field
+				:label="$t('castNum')"
+				min-width="130"
+				append-inner-icon="mdi-nut"
+				hide-details
+				autofocus
+				v-model="filter.remark"
+				@keydown.enter="onFilter"
+			></v-text-field>
+		</div>
 		<div>
 			<v-text-field
 				:label="$t('search')"
 				min-width="180"
 				append-inner-icon="$search"
 				hide-details
-				autofocus
 				v-model="filter.search"
 				@keydown.enter="onFilter"
 			></v-text-field>
+		</div>
+		<div>
+			<v-btn
+				icon="$search"
+				@click="onFilter"
+			/>
+		</div>
+		<div>
+			<v-btn
+				color="accent"
+				variant="text"
+				icon="$reset"
+				@click="reset"
+			/>
 		</div>
 	</div>
 	<v-sheet
@@ -67,21 +171,23 @@ onMounted(() => {
 		/>
 	</v-sheet>
 	<v-sheet
-		v-else
+		v-else-if="items.length > 0"
 		:height="$vuetify.display.height -220"
 		border
 		rounded
 		class="d-flex flex-row flex-wrap align-content-start ga-1 pa-1 overflow-y-auto"
 	>
-		<template v-for="(c, i) in items">
+		<template v-for="c in items">
 			<v-hover #="{props, isHovering}">
 				<v-card
+					:disabled
+					density="compact"
 					v-bind="props"
 					width="233"
-					min-height="300"
 					:border="!isHovering"
-					:elevation="isHovering ?  5 :  0"
-					class="pa-2 cursor-pointer"
+					:elevation="isHovering ?  8 :  0"
+					class="pa-2 cursor-pointer d-flex ga-1 flex-column"
+					@click="selected(c)"
 				>
 					<div class="d-flex flex-row justify-space-between">
 						<div class="d-flex flex-column">
@@ -91,6 +197,7 @@ onMounted(() => {
 							<pre>{{ c?.entryNumber }}</pre>
 						</div>
 						<v-avatar
+							tile
 							variant="elevated"
 							color="primary"
 						>{{ c?.remark }}
@@ -105,15 +212,42 @@ onMounted(() => {
 							:actual-level="c.actualNetLevel"
 						/>
 					</div>
-					<div>
-						<pre></pre>
+					<div class="d-flex flex-row align-center justify-space-between text-body-2">
+						<pre>ចំនួនគ្រឿង៖</pre>
+
+						<v-progress-circular
+							size="60"
+							:width="6"
+							:model-value="percent(c?.totalCut + c?.totalCut, c?.totalCount)"
+							:color="colorPercent(percent(c?.totalCut + c?.totalBroken, c?.totalCount))"
+						>
+							<template #default>
+								<div>{{ c?.totalCut + c?.totalBroken }}/ <b class="text-primary">{{ c?.totalCount }}</b>
+								</div>
+							</template>
+						</v-progress-circular>
 					</div>
-					<div>
-						<HelpJsonObj :obj="c"/>
+					<div class="d-flex flex-row align-center justify-space-between text-body-2">
+						<pre>កាត់បាត់៖</pre>
+						<div class="text-error">{{ formattedWeight(c?.weightCutLoss) }}</div>
 					</div>
+					<v-divider class="mt-1"/>
+					<v-card-actions class="ma-0 pa-0 text-body-2">
+						<pre>ទម្ងន់កាត់៖</pre>
+						<v-spacer/>
+						<div class="font-weight-bold text-success">{{ formatNum(c?.weightJewelryCut) }}</div>
+					</v-card-actions>
 				</v-card>
 			</v-hover>
 		</template>
+	</v-sheet>
+	<v-sheet
+		v-else-if="items.length === 0"
+		:height="$vuetify.display.height -220"
+		border
+		rounded
+	>
+		<UtilEmpty/>
 	</v-sheet>
 	<UtilTablePagination
 		deep
@@ -122,6 +256,17 @@ onMounted(() => {
 		v-model:current-page="currentPage"
 		@updated="fetchData"
 	/>
+	<v-dialog
+		v-model="dialog"
+		width="auto"
+		persistent
+	>
+		<component
+			:is="component"
+			v-bind="bind.prop"
+			v-on="bind.event"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped>
