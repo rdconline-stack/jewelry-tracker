@@ -3,7 +3,7 @@
 	lang="ts"
 >
 import {useDateFormat} from "@vueuse/core";
-import {CastDialogEntryByCastId, CastUtilJwProgressById} from "#components";
+import {CastDialogEntryByCastId, JewelryRecordDialog} from "#components";
 
 const prop = defineProps<{
 	item: any
@@ -27,7 +27,7 @@ const headers = ref<readonly any[]>([
 		sortable: false,
 		align: 'start',
 		width: 120,
-		
+
 	},
 	{
 		title: $t('progress'),
@@ -35,7 +35,7 @@ const headers = ref<readonly any[]>([
 		sortable: false,
 		align: 'center',
 		width: 150,
-		
+
 	},
 	{
 		title: $t('customer'),
@@ -57,15 +57,15 @@ const headers = ref<readonly any[]>([
 		sortable: false,
 		fixed: true
 	},
-	
+
 	{
 		title: $t('weight') + $t('cast'),
 		key: 'weightResult',
 		sortable: false,
 		width: 110,
-		
+
 	},
-	
+
 	{
 		title: $t('debris') + '♻',
 		key: 'weightRemainingMaterialAudit',
@@ -116,7 +116,7 @@ const items = computed<any[]>(() => {
 		if (isFinished.value == true) {
 			list = list.filter((item: any) => item.isFinished);
 		}
-		
+
 		summary.value = data.value.summary
 	}
 	return list
@@ -155,10 +155,11 @@ const isFinished = ref<true | false | 'all'>('all')
 const switchSide = ref<'parent' | 'child'>('parent')
 const selectedCast = ref()
 const stageDetail = (item: any) => {
-	component.value = CastUtilJwProgressById;
+	component.value = JewelryRecordDialog;
 	componentEventAndProp.value = {
 		prop: {
-			item: item
+			item: item,
+			keyId: 'jewelryId'
 		},
 		event: {
 			close: () => {
@@ -303,7 +304,7 @@ const onEntryByCastId = () => {
 							</div>
 						</LogicCustomer>
 					</template>
-					
+
 					<template #item.jewelry="{item}">
 						<UtilJewelryInformation
 							:width="350"
@@ -314,15 +315,15 @@ const onEntryByCastId = () => {
 							:show-material="true"
 						/>
 					</template>
-					
+
 					<template #item.status="{value}">
 						<CastUtilStatus :value/>
 					</template>
-					
+
 					<template #item.weightResult="{value}">
 						<b class="text-indigo">{{ formatNum(value) }}</b>
 					</template>
-					
+
 					<template #item.manufacturingStage="{value, item}">
 						<JewelryStatusManufacturingStage
 							@stage:selected="stageDetail(item)"
@@ -337,7 +338,7 @@ const onEntryByCastId = () => {
 						</div>
 					</template>
 					<template #item.weightFinished="{ item}">
-						
+
 						<div
 							class="d-flex flex-column align-end justify-end ga-2"
 							v-if="item.productionStep === 'FINISHED' || item.productionStep === 'BROKEN'"
@@ -362,7 +363,7 @@ const onEntryByCastId = () => {
 							<span class="text-caption text-error">{{ $t('unfinished') }}</span>
 						</div>
 					</template>
-					
+
 					<template #item.pos="{item, value}">
 						<div>
 							<div class="text-indigo font-weight-bold text-body-1">
@@ -379,7 +380,7 @@ const onEntryByCastId = () => {
 							</v-hover>
 						</div>
 					</template>
-					
+
 					<template #top>
 						<div class="pa-1 ga-1 d-flex flex-row align-center">
 							<v-spacer/>
