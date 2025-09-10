@@ -3,7 +3,7 @@
 	lang="ts"
 >
 import type {Header} from "~/types/type";
-import {CastUtilJwProgressById} from "#components";
+import {JewelryRecordDialog} from "#components";
 import {useDateFormat} from "@vueuse/core";
 
 const prop = defineProps<{
@@ -30,7 +30,7 @@ const items = computed(() => {
 		if (isFinished.value == true) {
 			list = list.filter((item: any) => item.isFinished);
 		}
-		
+
 		summary.value = data.value.summary
 	}
 	return list
@@ -56,7 +56,7 @@ const headers = ref<readonly Header[]>([
 		sortable: false,
 		align: 'center',
 		width: 150,
-		
+
 	},
 	{
 		title: $t('customer'),
@@ -78,15 +78,15 @@ const headers = ref<readonly Header[]>([
 		sortable: false,
 		fixed: true
 	},
-	
+
 	{
 		title: $t('weight') + $t('cast'),
 		key: 'weightResult',
 		sortable: false,
 		width: 110,
-		
+
 	},
-	
+
 	{
 		title: $t('debris') + '♻',
 		key: 'weightRemainingMaterialAudit',
@@ -128,7 +128,8 @@ const componentEventAndProp = shallowRef({
 const isFinished = ref<true | false | 'all'>('all')
 
 const stageDetail = (item: any) => {
-	component.value = CastUtilJwProgressById;
+	jsonLog(item)
+	component.value = JewelryRecordDialog;
 	componentEventAndProp.value = {
 		prop: {
 			item: item
@@ -186,7 +187,7 @@ const stageDetail = (item: any) => {
 						</v-chip>
 						<span v-if="item.remark==0">ពុម្ភដៃ</span></div>
 				</div>
-			
+
 			</template>
 			<template #item.customerId="{value, item}">
 				<div
@@ -205,7 +206,7 @@ const stageDetail = (item: any) => {
 					</div>
 				</LogicCustomer>
 			</template>
-			
+
 			<template #item.jewelry="{item}">
 				<UtilJewelryInformation
 					:width="350"
@@ -216,15 +217,15 @@ const stageDetail = (item: any) => {
 					:show-material="true"
 				/>
 			</template>
-			
+
 			<template #item.status="{value}">
 				<CastUtilStatus :value/>
 			</template>
-			
+
 			<template #item.weightResult="{value}">
 				<b class="text-indigo">{{ formatNum(value) }}</b>
 			</template>
-			
+
 			<template #item.manufacturingStage="{value, item}">
 				<JewelryStatusManufacturingStage
 					@stage:selected="stageDetail(item)"
@@ -239,7 +240,7 @@ const stageDetail = (item: any) => {
 				</div>
 			</template>
 			<template #item.weightFinished="{ item}">
-				
+
 				<div
 					class="d-flex flex-column align-end justify-end ga-2"
 					v-if="item.productionStep === 'FINISHED' || item.productionStep === 'BROKEN'"
@@ -264,7 +265,7 @@ const stageDetail = (item: any) => {
 					<span class="text-caption text-error">{{ $t('unfinished') }}</span>
 				</div>
 			</template>
-			
+
 			<template #item.pos="{item, value}">
 				<div>
 					<div class="text-indigo font-weight-bold text-body-1">
@@ -281,7 +282,7 @@ const stageDetail = (item: any) => {
 					</v-hover>
 				</div>
 			</template>
-			
+
 			<template #bottom>
 				<v-divider/>
 				<div class="pa-1 pt-2 ga-1 d-flex flex-row align-center">
@@ -325,7 +326,7 @@ const stageDetail = (item: any) => {
 					<!--					>-->
 					<!--					</v-sheet>-->
 				</div>
-			
+
 			</template>
 		</v-data-table-virtual>
 	</UtilDialogCard>
