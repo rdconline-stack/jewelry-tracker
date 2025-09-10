@@ -8,7 +8,7 @@ definePageMeta({
 
 const castKey = useMenu().checkKey('entry:create_by_cast');
 const height = computed(() => {
-	if (!castKey) return 174;
+	if (!castKey) return 175;
 	return 230
 })
 const {query} = useRoute()
@@ -18,7 +18,6 @@ const isGrid = ref<boolean>(false)
 const entryCategoryId = computed(() => {
 	return parseInt(<any>query.category_id)
 });
-const castEntryNumber = ref();
 
 const loading = ref(false);
 const itemsPerPage = ref(15);
@@ -29,7 +28,8 @@ const summary = ref();
 const pagination = ref()
 const filter = ref<any>({
 	sortBy: "updated_at",
-	orderDir: "desc"
+	orderDir: "desc",
+	castEntryNumber: null
 });
 
 const dialog = ref(false);
@@ -88,10 +88,8 @@ const validatePickable = (itemSelected: any, items: any[]): boolean => {
 
 	return false
 }
-const onCtrlClick = (event: any) => {
-	// filter.value.castEntryNumber = event;
-	// castEntryNumber.value = event
-	// fetchData()
+const filterCast = (event: any) => {
+	filter.value.castEntryNumber = event
 };
 const getTotalByKey = (key: string, items: any[]) => {
 	return formatNum(items.map((item: any) => item[key]).reduce((acc, item) => parseFloat(acc) + parseFloat(item), 0));
@@ -110,7 +108,7 @@ onMounted(() => {
 </script>
 
 <template>
-	<EntryCart #="{cartItems, add, remove, reset, assign}">
+	<EntryCart #="{cartItems, add, remove, reset, assign, validate, isManufacturing}">
 		<v-toolbar
 			density="compact"
 		>
@@ -134,37 +132,53 @@ onMounted(() => {
 		>
 			<div class="d-flex flex-row pa-1 ga-1">
 				<div class="flex-fill d-flex flex-column">
-					<div
-						class="d-flex justify-center pb-1"
+					<template
 						v-if="castKey"
 					>
-						<v-btn-toggle
-							mandatory
-							border
-							divided
-							v-model="isCast"
-							@update:model-value="reset"
+						<div
+							class="d-flex justify-center pb-1"
 						>
-							<v-btn
-								text="គ្រឿង"
-								append-icon="mdi-list-box"
-								:value="false"
-							></v-btn>
-							<v-btn
-								text="ពុម្ភ"
-								append-icon="mdi-fire"
-								:value="true"
-							></v-btn>
-						</v-btn-toggle>
-					</div>
-					<v-divider/>
+							<v-btn-toggle
+								mandatory
+								border
+								divided
+								v-model="isCast"
+								@update:model-value="reset"
+							>
+								<v-btn
+									text="គ្រឿង"
+									append-icon="mdi-list-box"
+									:value="false"
+								></v-btn>
+								<v-btn
+									text="ពុម្ភ"
+									append-icon="mdi-fire"
+									:value="true"
+								></v-btn>
+							</v-btn-toggle>
+						</div>
+						<v-divider/>
+					</template>
 					<template v-if="!isCast">
 						<JewelryStepEntryFilter
-							v-model:cast-entry-number="castEntryNumber"
 							v-model:loading="loading"
 							v-model:is-grid="isGrid"
 							@updated:filter="updateFilter"
-						/>
+						>
+							<template #cast>
+								<div>
+									<v-text-field
+										width="160"
+										:label="$t('entryNumber')+ $t('cast')"
+										v-model="filter.castEntryNumber"
+										hide-spin-buttons
+										hide-details
+										clearable
+										@keydown.enter="updateFilter"
+									/>
+								</div>
+							</template>
+						</JewelryStepEntryFilter>
 						<v-divider/>
 						<template v-if="loading">
 							<UtilLoading/>
@@ -188,7 +202,7 @@ onMounted(() => {
 								:items
 								:cart-items="cartItems"
 								:height
-								@ctrl:click="onCtrlClick"
+								@ctrl:click="filterCast"
 								@pick="onPick"
 							/>
 						</template>
@@ -232,14 +246,14 @@ onMounted(() => {
 								/>
 								{{ title }}
 							</h4>
-							<div>
+							<div v-if="isManufacturing">
 								<v-alert
 									class="cursor-pointer"
 									color="primary"
 									variant="tonal"
 									border="start"
 									density="compact"
-									@click="onCtrlClick(cartItems[0].castEntryNumber)"
+									@click="filterCast(cartItems[0].castEntryNumber)"
 									v-if="cartItems.length > 0"
 								>
 									<template #default>
@@ -272,7 +286,7 @@ onMounted(() => {
 								class="text-center fill-height d-flex flex-column justify-center bg-white mx-2"
 								v-if="cartItems.length == 0 "
 							>
-								<UtilEmpty
+								<UtilEmptyList
 									image="/into.png"
 									:text="$t('emptyList') + '!'"
 								/>
@@ -349,21 +363,19 @@ onMounted(() => {
 								>{{ cartItems.length }}
 								</v-chip>
 							</v-sheet>
-							,
+
 							<div>{{ $t('weightInit') }}:</div>
 							<v-sheet
 								class="font-weight-bold bg-transparent ml-1"
 								width="50"
 							>{{ getTotalByKey('weightInit', cartItems) }}
 							</v-sheet>
-							,
 							<div>{{ $t('weightSpare') }}:</div>
 							<v-sheet
 								width="40"
 								class="text-error font-weight-bold bg-transparent ml-1"
 							>{{ getTotalByKey('weightSpare', cartItems) }}
 							</v-sheet>
-							,
 							<div>{{ $t('weightJeweller') }}:</div>
 							<v-chip
 								size="small"
@@ -372,11 +384,11 @@ onMounted(() => {
 							</v-chip>
 							<v-spacer/>
 							<v-btn
-								:disabled="cartItems.length === 0"
+								:disabled="!validate"
 								width="200"
 								variant="elevated"
 								append-icon="mdi-send-circle"
-								@click="onFormSubmit"
+								@click="validate ? onFormSubmit(): undefined"
 							>{{ $t('give') }}
 							</v-btn>
 						</div>
