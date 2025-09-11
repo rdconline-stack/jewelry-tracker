@@ -4,7 +4,7 @@
 >
 import type {Header} from "~/types/type";
 import {statuesWax} from "~/types/utilities-filter";
-import {CastFormTriggerJewelry} from "#components";
+import {CastFormTriggerJewelry, CastUtilBackwardDetail} from "#components";
 
 const route = useRoute();
 const {back} = useRouter();
@@ -101,62 +101,23 @@ const filteredItems = computed(() => {
 	return filtered
 })
 
-// const actions = ref<any[]>([
-// 	{
-// 		title: $t('return'),
-// 		icon: 'mdi-undo-variant',
-// 		color: 'error',
-// 		cover(item: CastDetail) {
-// 			return (item.status === 'cast' || item.status === 'wax');
-// 		},
-// 		onChange(item: CastDetail) {
-// 			componentType.value = CastUtilBackwardDetail;
-// 			eventAndProp.value = {
-// 				prop: {
-// 					icon: 'mdi-alert-octagon-outline',
-// 					title: $t('areYouSure') + '?',
-// 					type: 'warning',
-// 					note: $t('weightWillBeReset'),
-// 				},
-// 				event: {
-// 					cancel: () => {
-// 						dialog.value = false
-// 					},
-// 					confirm: () => {
-//
-// 					}
-// 				}
-// 			}
-// 			dialog.value = true
-// 		},
-// 	},
-// 	{
-// 		title: $t('damaged'),
-// 		icon: 'mdi-alert-octagram-outline',
-// 		cover(item: CastDetail) {
-// 			return (item.status === 'wax' || item.status === 'broken' || item.status === 'cut');
-// 		},
-// 		onChange(item: any) {
-// 			componentType.value = CastActionBrokenDetail;
-// 			eventAndProp.value = {
-// 				prop: {
-// 					item: item
-// 				},
-// 				event: {
-// 					close: async () => {
-// 						const res = await useCast().backwardDetail(item.id)
-// 						dialog.value = false
-// 					}
-// 				},
-// 			}
-// 			dialog.value = true
-// 		}
-// 	}
-// ]);
 
 const categories = useState<any[]>('jewelryCategories', () => {
 	return []
 });
+const summary = computed(() => {
+	if (!detail.value) return;
+	const totalCount = detail.value.totalCount;
+	const totalCut = detail.value.totalCut;
+	const totalBroken = detail.value.totalBroken;
+	const totalDisorganize = Number(detail.value.totalCount) - Number(detail.value.totalCut + detail.value.totalBroken);
+	return {
+		totalCount,
+		totalCut,
+		totalBroken,
+		totalDisorganize,
+	}
+})
 
 const fetchData = async () => {
 	loading.value = true
@@ -165,9 +126,13 @@ const fetchData = async () => {
 		if (info) detail.value = info;
 		if (details) {
 			items.value = details
-			items.value = Array.from(items.value ?? []).map((item: any) => {
+			items.value = Array.from(items.value ?? []).map((item: any, index: number) => {
 				const parentId = Array.from(categories.value ?? []).find((c: any) => c.id === item.jewelryCategoryId);
-				return {...item, parentCategoryId: parentId?.parentId ?? item.jewelryCategoryId};
+				return {
+					...item,
+					castIndex: index + 1,
+					parentCategoryId: parentId?.parentId ?? item.jewelryCategoryId
+				};
 			})
 			categoryIds.value = [...new Set(Array.from(items.value ?? []).map(d => d.parentCategoryId))];
 		}
@@ -178,21 +143,54 @@ const fetchData = async () => {
 	}
 }
 const selected = (a, b) => {
-	componentType.value = CastFormTriggerJewelry
-	eventAndProp.value = {
-		prop: {
-			item: b.item
-		},
-		event: {
-			close: (event) => {
-				if (event) fetchData()
-				dialog.value = false
+	const status: 'broken' | 'wax' | 'cut' | 'cast' = b.item.status;
+	if (status === 'cast') {
+		componentType.value = CastFormTriggerJewelry
+		eventAndProp.value = {
+			prop: {
+				item: b.item,
+				weightCutBalance: detail.value.weightCutBalance,
+			},
+			event: {
+				close: (event) => {
+					if (event) fetchData()
+					dialog.value = false;
+					componentType.value = null
+				}
+			}
+		}
+	} else if (status === 'cut' || 'broken') {
+		componentType.value = CastUtilBackwardDetail;
+		eventAndProp.value = {
+			prop: {
+				id: b.item.id,
+				jewelryId: b.item.jewelryId,
+				icon: 'reiterate',
+				title: 'លុបកាត់',
+				type: 'warning',
+				note: $t('weightWillBeReset'),
+			},
+			event: {
+				cancel: (e) => {
+					if (e) fetchData();
+					dialog.value = false
+					componentType.value = null
+				},
 			}
 		}
 	}
-	if (a && b.item.status == 'cast') dialog.value = true
+	if (status != 'wax') dialog.value = true
 }
-
+const reset = () => {
+	const defaultFilter = {
+		parentCategoryId: null,
+		isCut: 'all',
+		search: null
+	}
+	Object.keys(defaultFilter).forEach(key => {
+		filter.value[key] = defaultFilter[key];
+	})
+}
 onMounted(() => {
 	fetchData()
 })
@@ -269,6 +267,12 @@ onMounted(() => {
 				v-model="filter.search"
 			></v-text-field>
 		</div>
+		<div>
+			<v-btn
+				@click="reset"
+				icon="$reset"
+			></v-btn>
+		</div>
 	</div>
 	<v-divider/>
 	<div class="d-flex flex-row ga-1 pa-1">
@@ -291,7 +295,6 @@ onMounted(() => {
 					>
 						<template #title>
 							<span class="text-body-2">{{ description }}</span>
-
 						</template>
 						<template #subtitle>
 							<span class="text-caption font-weight-bold text-primary">{{
@@ -325,21 +328,44 @@ onMounted(() => {
 				class="text-body-2"
 				@click:row="selected"
 			>
-				<template #top>
-
-				</template>
 				<template #bottom>
 					<v-divider/>
-					<!--					<div class="pa-2 d-flex flex-row justify-space-between ga-1 align-center">-->
-					<!--						<v-spacer/>-->
-					<!--						{{ $t('total') }}:-->
-					<!--						({{ detail?.weightJewelryCut }} + {{ detail?.weightRemnant }} / {{ detail?.weightJewelry }})-->
-					<!--						<v-chip-->
-					<!--							:color="colorEqually(detail?.weightCutBalance  || 0)"-->
-					<!--							v-if="detail?.weightJewelry"-->
-					<!--						>{{ $t('equally') }}:-->
-					<!--							<b>{{ detail?.weightCutBalance }}</b></v-chip>-->
-					<!--					</div>-->
+					<div
+						class="pa-2 d-flex flex-row justify-space-between ga-1 align-center"
+						v-if="summary"
+					>
+						<div>សរុប៖</div>
+						<div>ចំនួនគ្រឿង៖ <b>{{ summary?.totalCount }}</b></div>
+						<div>កាត់រូច៖
+						</div>
+						<v-chip
+							color="success"
+							label
+							class="font-weight-bold"
+							variant="flat"
+						>{{ summary?.totalCut }}
+						</v-chip>
+						<div>ខូច៖ <b class="text-error">{{ summary?.totalBroken }}</b></div>
+						<v-spacer/>
+						<div>ចំនួនមិនទាន់កាត់៖
+						</div>
+						<v-chip
+							variant="elevated"
+							label
+							color="accent"
+						>{{ summary?.totalDisorganize }}
+						</v-chip>
+						<div>បំរែបំរួលទម្ងន់៖</div>
+						<div>គ្រឿងចាក់រួច៖ <b class="px-2">{{ formatNum(detail?.weightJewelry) }}</b></div>
+						<div>កាត់៖ <b class="px-2 text-success">{{ formatNum(detail?.weightJewelryCut) }}</b></div>
+						<div>{{ summary.totalDisorganize > 0 ? '≈' : '=' }}</div>
+						<v-chip
+							label
+							variant="elevated"
+							color="error"
+						>{{ formattedWeight(-detail?.weightCutBalance, true) }}
+						</v-chip>
+					</div>
 				</template>
 				<template #no-data>
 					<UtilEmpty
@@ -348,8 +374,8 @@ onMounted(() => {
 				<template #loading>
 					<UtilLoading/>
 				</template>
-				<template #item.index="{index}">
-					<b>{{ index + 1 }}.</b>
+				<template #item.index="{item}">
+					<b>{{ item.castIndex }}.</b>
 				</template>
 				<template #item.status="{value}">
 					<CastUtilStatus
@@ -409,6 +435,7 @@ onMounted(() => {
 				<template #item.photoUrls="{value, item}">
 					<div class="d-flex justify-center">
 						<UtilPhotos
+							is-up-to-date
 							:src="`${item.samplePhotos.join(';')}${value ? ';'+ value: '' }`"
 							:width="120"
 							:height="80"
@@ -422,12 +449,6 @@ onMounted(() => {
 						:note="value || ''"
 					/>
 				</template>
-				<!--				<template #item.action="{item}">-->
-				<!--					<UtilGroupAction-->
-				<!--						:lists="actions"-->
-				<!--						:item-->
-				<!--					/>-->
-				<!--				</template>-->
 			</v-data-table-virtual>
 		</div>
 	</div>

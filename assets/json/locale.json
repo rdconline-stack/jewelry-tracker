@@ -1,5 +1,6 @@
 {
   "en": {
+    "needInput": "need input",
     "castNum": "cast number",
     "needInputWeightReturn": "need input weight return",
     "lossTooMuch": "loss too much",
@@ -595,6 +596,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "needInput": "តម្រូវបញ្ជូល",
     "castNum": "លេខពុម្ភ",
     "needInputWeightReturn": "តម្រូវបញ្ជូលទម្ងន់ទទួល",
     "lossTooMuch": "បាត់ច្រើនលើសកម្រិត",

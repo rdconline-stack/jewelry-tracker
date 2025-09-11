@@ -4,17 +4,20 @@
 >
 import {useDateFormat} from "@vueuse/core";
 
-const prop = defineProps<{ item: any }>()
+const prop = withDefaults(defineProps<{ item: any, keyId?: string }>(), {
+	keyId: 'id'
+})
 const loading = ref(false);
 const detail = ref<any>();
 const entryCategories = useState<any[]>('entryCategories', () => {
 	return []
 });
+const id = computed(() => prop.item[prop.keyId]);
 const fetchData = async () => {
 	loading.value = true;
 	try {
 		const data = await useJewelry().getDetailById({
-			jewelry_id: prop.item.id,
+			jewelry_id: id.value,
 			code: prop.item.jewelryCode,
 		})
 		if (data) detail.value = data
@@ -63,7 +66,7 @@ onMounted(() => {
 				<div class="d-flex flex-column align-end">
 					<div>ID រចនា៖ <b>{{ detail?.designCode }}</b></div>
 					<div>ថ្ងៃយក៖ <b>{{ useDateFormat(detail?.deadline, 'DD/MM/YYYY').value }}</b></div>
-				
+
 				</div>
 			</div>
 			<v-sheet
@@ -104,10 +107,10 @@ onMounted(() => {
 								/>
 							</template>
 						</div>
-					
+
 					</v-col>
 				</v-row>
-			
+
 			</v-sheet>
 			<table
 				width="100%"
@@ -261,7 +264,7 @@ onMounted(() => {
 div {
 	@media print {
 		font-size: 10px;
-		
+
 	}
 }
 
@@ -270,14 +273,14 @@ table, th, td {
 	border-collapse: collapse;
 	@media print {
 		font-size: 10px;
-		
+
 	}
 }
 
 thead, tfoot {
 	@media print {
 		page-break-inside: unset;
-		
+
 	}
 }
 

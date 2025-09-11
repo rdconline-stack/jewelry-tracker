@@ -79,7 +79,7 @@ onMounted(() => {
 				@click="filter.isClosed = !filter.isClosed"
 			/>
 		</v-btn-group>
-		
+
 		<v-responsive
 			max-width="220"
 			class="py-3"
@@ -145,7 +145,7 @@ onMounted(() => {
 			class="py-3"
 		>
 			<v-text-field
-				
+
 				density="comfortable"
 				:label="$t('castNumber')"
 				type="number"
@@ -183,7 +183,7 @@ onMounted(() => {
 			icon="mdi-magnify"
 			@click="search"
 		/>
-		
+
 		<v-spacer></v-spacer>
 		<v-btn-group
 			divided
@@ -221,7 +221,6 @@ onMounted(() => {
 				@click="createWax"
 			/>
 		</v-btn-group>
-	
 	</div>
 	<v-divider/>
 	<Cast

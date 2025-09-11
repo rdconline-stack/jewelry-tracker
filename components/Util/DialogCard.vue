@@ -10,10 +10,12 @@ withDefaults(defineProps<{
 	icon: string,
 	className?: string,
 	classHeader?: string,
+	color?: 'primary' | 'accent' | 'error' | 'success' | string,
 }>(), {
 	title: $t('setTitle'),
 	icon: 'focus-field-vertical',
-	className: 'pa-1'
+	className: 'pa-1',
+	color: 'primary',
 })
 </script>
 
@@ -23,7 +25,12 @@ withDefaults(defineProps<{
 			class="text-body-2 d-flex flex-row align-center ga-2"
 			:class="classHeader"
 		>
-			<v-icon :icon="`mdi-${icon}`"/>
+			<v-avatar
+				variant="tonal"
+				size="small"
+				:icon="`mdi-${icon}`"
+				:color
+			/>
 			<h4>{{ title }}!</h4>
 			<v-spacer/>
 			<slot name="header"></slot>

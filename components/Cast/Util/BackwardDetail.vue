@@ -1,49 +1,59 @@
-<script setup lang="ts">
+<script
+	setup
+	lang="ts"
+>
 
-withDefaults(defineProps<{
+const prop = withDefaults(defineProps<{
+	id: number;
+	jewelryId: number;
 	icon?: string;
 	title?: string;
 	note?: string;
 	type?: 'warning' | 'error' | 'success'
-}>(),{
-})
+}>(), {})
 const loading = ref(false)
 const emit = defineEmits<{
-	(e: 'cancel'): void;
-	(e: 'confirm'): void;
+	(e: 'cancel', res?: any): void;
 }>()
+const submit = async () => {
+	loading.value = true;
+	if (prop.id) {
+		const res = await useCast().backwardDetail(prop.id)
+		if (res) emit('cancel', res)
+	}
+	loading.value = false
+}
 </script>
 
 <template>
-	<v-card>
-		<v-card-title class="text-body-2 d-flex flex-row align-center ga-2">
-			<v-icon :icon />
-			<b>{{title}}</b>
-		</v-card-title>
-		<v-card-text class="pa-2">
-			<v-alert
-				variant="tonal"
-				:type="type"
-			>{{note}}</v-alert>
-		</v-card-text>
-		<v-divider></v-divider>
-		<v-card-actions>
-			<v-btn
-				variant="tonal"
-				:text="$t('cancel')"
-				@click="emit('cancel')"
-			/>
-			<v-spacer />
+	<UtilDialogCard
+		:icon
+		:title
+		color="error"
+		@close="emit('cancel')"
+	>
+		<JewelryRecord :jewelry-id="jewelryId"/>
+		<template #submit>
+			<v-spacer/>
+			<div>
+				<v-alert
+					variant="tonal"
+					density="compact"
+					class="text-body-2"
+					:type="type"
+				>{{ note }}
+				</v-alert>
+			</div>
 			<v-btn
 				:disabled="loading"
 				:loading="loading"
 				:text="$t('confirm')"
 				variant="elevated"
 				color="indigo"
-				@click="emit('confirm')"
+				@click="!loading ?submit(): undefined"
 			/>
-		</v-card-actions>
-	</v-card>
+		</template>
+	</UtilDialogCard>
 </template>
 
 <style scoped>
