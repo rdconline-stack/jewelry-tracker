@@ -4,6 +4,7 @@
 >
 const prop = defineProps<{
 	castId: number,
+	isNetComplement: boolean,
 }>();
 const emit = defineEmits<{
 	(e: 'close'): void
@@ -19,7 +20,6 @@ const fetchData = async () => {
 	loading.value = true;
 	try {
 		const {info, details} = await useCast().infoById(prop.castId)
-		console.log(info);
 		if (info) detail.value = info;
 		if (details) items.value = details;
 	} catch (error) {
@@ -53,16 +53,16 @@ const label = computed(() => {
 	return [
 		{
 			icon: 'mdi-content-cut',
+			title: 'ពុម្ភគ្រឿងខ្វះ',
+			description: 'គ្រឿងទាំងអស់ក្នុងពុម្ភជាគ្រឿងខ្វះទាំងអស់!',
+			state: !prop.isNetComplement,
+		},
+		{
+			icon: 'mdi-content-cut',
 			title: 'កាត់គ្រឿង',
 			description: 'តម្រូវកាត់គ្រឿងទាំងអស់',
 			state: !(Array.from(items.value).some((item) => item.status === 'cast')),
 		},
-		// {
-		// 	icon: 'mdi-weight-gram',
-		// 	title: 'ស្មើរទម្ងន់',
-		// 	description: 'ទម្ងន់កាត់ពីពម្ភមិនស្មើទម្ងន់ត្រូវផ្តល់ជាង',
-		// 	state: sumKeys(items.value, ['weightResult']) === detail.value?.weightJewelryCut
-		// },
 		{
 			icon: 'mdi-plus-minus-box',
 			title: 'ទម្ងន់ពុម្ភកាត់បាត់',
@@ -74,7 +74,6 @@ const label = computed(() => {
 })
 const validate = computed(() => {
 	const stateLabel = label.value.every(l => l.state)
-	console.log(stateLabel)
 	if (!(detail.value || items.value)) return false;
 	if (!stateLabel) return false
 	return (items.value.length > 0);
@@ -237,7 +236,7 @@ onMounted(() => {
 							class="ml-2"
 							color="accent"
 							variant="elevated"
-						>{{ formatNum(sumKeys(items, ['weightResult'])) }}
+						>{{ formatNum(sumKeys(arrCut, ['weightResult'])) }}
 						</v-chip>
 					</div>
 				</template>

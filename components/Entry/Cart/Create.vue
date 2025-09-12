@@ -50,7 +50,7 @@ const onSubmit = async () => {
 		);
 		submitFormData.value.details.push(selectedObject);
 	})
-	
+
 	submitFormData.value.castRemark = prop.details[0].castRemark;
 	submitFormData.value.castEntryNumber = prop.details[0].castEntryNumber;
 	submitFormData.value.categoryId = prop.entryCategoryId;
@@ -88,7 +88,7 @@ const onSubmit = async () => {
 					class="pa-1"
 				>
 					<Jeweller
-						:height="670"
+						:height="650"
 						v-model="jewellers"
 					/>
 				</div>
@@ -114,7 +114,7 @@ const onSubmit = async () => {
 						<pre>{{ $t('set') + $t('jeweller') }}:</pre>
 						<v-sheet
 							max-width="260"
-							min-height="100"
+							min-height="80"
 							class="d-flex flex-row flex-wrap align-center justify-end align-content-start ga-1"
 						>
 							<v-chip

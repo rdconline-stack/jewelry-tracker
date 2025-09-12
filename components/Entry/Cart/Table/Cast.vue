@@ -11,8 +11,9 @@ const prop = defineProps<{
 const emit = defineEmits<{
 	(e: 'assign', arr: any[]): void
 }>()
-
+const statusFilter = ref<'cast' | 'cut'>('cut')
 const filter = ref({
+	noEntry: true,
 	status: 'cut',
 	isClosed: false,
 	orderBy: 'cast_date',
@@ -33,6 +34,9 @@ const bind = shallowRef({
 const dialog = ref(false);
 
 const loading = ref(false);
+const isComplement = (c: any): boolean => {
+	return !!(c.totalCount === c.complementCount);
+}
 const fetchData = async () => {
 	loading.value = true;
 	try {
@@ -53,6 +57,21 @@ const onFilter = () => {
 	currentPage.value = 1;
 	if (!loading.value) fetchData()
 }
+const updateStatus = () => {
+	if (!statusFilter.value) return;
+	filter.value.status = statusFilter.value;
+	switch (statusFilter.value) {
+		case 'cast': {
+			filter.value.noEntry = false
+			break;
+		}
+		case 'cut': {
+			filter.value.noEntry = true
+			break;
+		}
+	}
+	onFilter();
+}
 const reset = () => {
 	const defaultFilter = {
 		status: 'cut',
@@ -69,14 +88,14 @@ const selected = (c: any) => {
 	component.value = EntryCartByCast;
 	bind.value = {
 		prop: {
-			castId: c.id
+			castId: c.id,
+			isNetComplement: isComplement(c)
 		},
 		event: {
 			close: () => {
 				dialog.value = false;
 			},
 			selected: (arr: any[]) => {
-
 				if (arr.length > 0) {
 					const mapArr = arr.map(c => {
 						return {
@@ -106,8 +125,8 @@ onMounted(() => {
 				border
 				divided
 				mandatory
-				v-model="filter.status"
-				@update:model-value="onFilter"
+				v-model="statusFilter"
+				@update:model-value="updateStatus"
 			>
 				<v-btn
 					color="primary"
@@ -191,9 +210,17 @@ onMounted(() => {
 				>
 					<div class="d-flex flex-row justify-space-between">
 						<div class="d-flex flex-column">
-							<div class="text-caption text-primary font-weight-bold">{{
-									useDateFormat(c?.castDate, 'DD/MM/YYYY') }}
-							</div>
+							<v-badge
+								inline
+								floating
+								offset-x="-2"
+								class="text-caption text-capitalize"
+								:content="useTimeAgo(c?.castDate).value"
+							>
+								<div class="text-caption text-primary font-weight-bold">
+									{{ useDateFormat(c?.castDate, 'DD/MM/YY') }}
+								</div>
+							</v-badge>
 							<pre>{{ c?.entryNumber }}</pre>
 						</div>
 						<v-avatar
@@ -204,17 +231,24 @@ onMounted(() => {
 						</v-avatar>
 					</div>
 					<div class="text-body-2 d-flex flex-row align-center">
-						<pre>ទឹក៖ </pre>
 						<UtilMaterialView
-							size="small"
+							variant="flat"
 							:code="c.materialCode"
 							:level="c.netLevel"
 							:actual-level="c.actualNetLevel"
 						/>
+						<v-spacer/>
+						<v-chip
+							v-if="isComplement(c)"
+							size="small"
+							variant="outlined"
+							color="accent"
+							label
+						>ខ្វះសុទ្ធ
+						</v-chip>
 					</div>
 					<div class="d-flex flex-row align-center justify-space-between text-body-2">
 						<pre>ចំនួនគ្រឿង៖</pre>
-
 						<v-progress-circular
 							size="60"
 							:width="6"

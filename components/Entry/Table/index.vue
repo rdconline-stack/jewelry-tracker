@@ -7,6 +7,7 @@ import type {ActionEntry} from "~/types/action";
 import type {Pagination} from "~/types/pagination";
 import {
 	EntryAccessory,
+	EntryClone,
 	EntryCloseForm,
 	EntryDeleted,
 	EntryFilterDeep,
@@ -23,6 +24,7 @@ const emit = defineEmits<{
 }>()
 
 const categoryId = inject<any>('entry-category-id')
+
 
 const filter = defineModel<any>(
 	'filter',
@@ -66,7 +68,7 @@ const headers: readonly any[] =
 			sortable: false,
 			width: 200
 		},
-		
+
 		{
 			title: $t('jeweller'),
 			key: 'jewellerIds',
@@ -120,7 +122,7 @@ const headers: readonly any[] =
 			sortable: false,
 			width: 50
 		},
-	
+
 	];
 
 const itemsPerPage = ref(15);
@@ -133,6 +135,8 @@ const selectedItem = ref<any>();
 
 const dialogComponent = shallowRef();
 const dialog = ref(false);
+const isFullscreen = ref(false);
+
 const dynamicPropsAndEvents = shallowRef<any>({
 	props: {},
 	events: {}
@@ -160,6 +164,28 @@ const actions: ActionEntry<any>[] = [
 			dialog.value = true;
 		}
 	},
+	{
+		title: $t('acceptReturn'),
+		icon: 'mdi-arrow-left-bottom',
+		enable(item: any) {
+			return item.status == 'in_progress';
+		},
+		disable(): boolean {
+			return false
+		},
+		onChange(item: any) {
+			dialogComponent.value = EntryClone;
+			dynamicPropsAndEvents.value = {
+				props: {
+					entry: item,
+				},
+				events: {close: closeDialog}
+			}
+			isFullscreen.value = true
+			if (item) dialog.value = true;
+		}
+	},
+
 	{
 		title: $t('table') + ' ' + $t('remark'),
 		icon: 'mdi-swap-vertical-variant',
@@ -195,7 +221,7 @@ const actions: ActionEntry<any>[] = [
 		},
 		onChange(item: any) {
 			navigateTo({
-				
+
 				name: 'entry-detail-id',
 				params: {
 					id: item.id
@@ -326,7 +352,7 @@ const actions: ActionEntry<any>[] = [
 							fetchServerItems()
 						}
 						dialog.value = false
-						
+
 					}
 				}
 			}
@@ -373,6 +399,7 @@ const resetFilter = () => {
 }
 const closeDialog = (event: any) => {
 	dialog.value = false;
+	isFullscreen.value = false
 	if (event) {
 		fetchServerItems();
 	}
@@ -438,7 +465,7 @@ const deepFilter = () => {
 		}
 	}
 	dialog.value = true;
-	
+
 }
 const categoryMap = useState<any>('entryCategoryMap');
 await callOnce(async () => {
@@ -472,7 +499,7 @@ onMounted(() => {
 					:refresh="onFilter"
 					:resetFilter="resetFilter"
 				></slot>
-				
+
 				<v-spacer/>
 				<v-btn
 					rounded
@@ -489,7 +516,7 @@ onMounted(() => {
 		<template #loading>
 			<UtilLoading/>
 		</template>
-		
+
 		<template #item.id="{item}">
 			<div class="d-flex flex-column align-start py-1 ga-1">
 				<v-hover #default="{props, isHovering}"><pre
@@ -499,7 +526,7 @@ onMounted(() => {
 					:class="{'text-decoration-underline cursor-pointer':isHovering}"
 				>{{ item.entryNumber }}</pre>
 				</v-hover>
-				
+
 				<LabelCategory
 					:id="item.categoryId"
 					size="small"
@@ -610,7 +637,7 @@ onMounted(() => {
 					:width="100"
 				/>
 			</div>
-		
+
 		</template>
 		<template #item.materialCode="{item}">
 			<div class="d-flex flex-row justify-center">
@@ -673,13 +700,13 @@ onMounted(() => {
 						<template #badge>
 							<span class="text-caption text-warning font-weight-bold">លើស</span>
 						</template>
-					
+
 					</v-badge>
 				</div>
 				<v-divider/>
 				<div class="d-flex flex-row justify-space-between">
 					<div>{{ $t('debris') }} ៖</div>
-					
+
 					<v-sheet
 						min-width="30"
 						class="text-end font-weight-bold"
@@ -700,7 +727,7 @@ onMounted(() => {
 						text="គ្មានកំទេច"
 						v-else
 					>
-					
+
 					</v-chip>
 				</div>
 			</v-sheet>
@@ -756,13 +783,13 @@ onMounted(() => {
 			>
 			</EntryTableAction>
 		</template>
-		
+
 		<template #no-data>
 			<UtilEmpty
 				:title="$t('noData')"
 			/>
 		</template>
-		
+
 		<template #bottom>
 			<v-divider/>
 			<div class="d-flex flex-row pa-1 ">
@@ -786,7 +813,7 @@ onMounted(() => {
 							>
 								{{ count.count }}
 							</v-chip>
-						
+
 						</LogicEntryCategory>
 					</div>
 				</div>
@@ -807,6 +834,8 @@ onMounted(() => {
 		width="auto"
 		persistent
 		no-click-animation
+		:transition="false"
+		v-model:fullscreen="isFullscreen"
 		@after-leave="console.log('leave!')"
 	>
 		<component

@@ -43,10 +43,8 @@ const onPick = (item: any) => {
 }
 const onCloseDialog = (event: any) => {
 	if (event) {
-
 	}
 	dialog.value = false;
-
 }
 const fetchData = async () => {
 	loading.value = true;
@@ -94,11 +92,9 @@ const filterCast = (event: any) => {
 const getTotalByKey = (key: string, items: any[]) => {
 	return formatNum(items.map((item: any) => item[key]).reduce((acc, item) => parseFloat(acc) + parseFloat(item), 0));
 }
-
 const onFormSubmit = () => {
 	typeOfDialog.value = 'submitForm';
 	dialog.value = true;
-
 }
 onMounted(() => {
 	if (!isCast.value) fetchData()
@@ -236,7 +232,7 @@ onMounted(() => {
 						rounded
 						class="bg-indigo-lighten-5"
 					>
-						<div class="d-flex flex-row justify-space-between align-center">
+						<div class="d-flex flex-row justify-space-between align-center px-2">
 							<h4 class="pa-3">
 								<v-icon
 									:color
@@ -246,6 +242,7 @@ onMounted(() => {
 								/>
 								{{ title }}
 							</h4>
+							<v-spacer/>
 							<div v-if="isManufacturing">
 								<v-alert
 									class="cursor-pointer"
@@ -275,6 +272,13 @@ onMounted(() => {
 									</template>
 								</v-alert>
 							</div>
+							<v-btn
+								variant="text"
+								size="small"
+								text="reset"
+								append-icon="$reset"
+								@click="reset"
+							/>
 						</div>
 
 						<v-divider class="mx-2"/>
@@ -304,6 +308,7 @@ onMounted(() => {
 										<div>
 											<UtilJewelryInformation
 												elevation="0"
+												show-category
 												:width="340"
 												:hide-weight="true"
 												:item
