@@ -1,5 +1,7 @@
 {
   "en": {
+    "other": "other",
+    "imgScale": "Image Scale",
     "needInput": "need input",
     "castNum": "cast number",
     "needInputWeightReturn": "need input weight return",
@@ -596,6 +598,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "other": "ផ្សេងៗ",
+    "imgScale": "រូបភាពជញ្ជីង",
     "needInput": "តម្រូវបញ្ជូល",
     "castNum": "លេខពុម្ភ",
     "needInputWeightReturn": "តម្រូវបញ្ជូលទម្ងន់ទទួល",
