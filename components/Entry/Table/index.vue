@@ -171,7 +171,7 @@ const actions: ActionEntry<any>[] = [
 			return item.status == 'in_progress';
 		},
 		disable(): boolean {
-			return false
+			return !useMenu().checkKey('entry:clone')
 		},
 		onChange(item: any) {
 			dialogComponent.value = EntryClone;
@@ -179,7 +179,15 @@ const actions: ActionEntry<any>[] = [
 				props: {
 					entry: item,
 				},
-				events: {close: closeDialog}
+				events: {
+					close: (event: any) => {
+						if (event) {
+							filter.value.entryNumber = event
+							onFilter()
+						}
+						dialog.value = false;
+					}
+				}
 			}
 			isFullscreen.value = true
 			if (item) dialog.value = true;

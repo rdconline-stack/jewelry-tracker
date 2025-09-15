@@ -2,11 +2,12 @@
 	setup
 	lang="ts"
 >
+
 const props = defineProps<{
 	entry: any
 }>()
 const emit = defineEmits<{
-	(e: 'close'): void
+	(e: 'close', res?: any): void
 }>();
 
 const entryId = computed(() => props.entry.id);
@@ -21,15 +22,71 @@ const items = ref<any[]>([]);
 const dialogType = ref<'accept' | 'submit'>();
 const dialog = ref(false);
 
+const selectedItem = ref();
+const selectedEntryCategoryId = ref()
 
-const selectedItem = ref()
+const headers: readonly any[] = [
+	{
+		title: $t('index'),
+		key: 'index',
+		sortable: false,
+		width: 30
+	},
+	{
+		title: $t('info'),
+		key: 'info',
+		align: 'center',
+		sortable: false,
+	},
+	{
+		title: $t('give') + $t('jeweller'),
+		key: 'give',
+		sortable: false,
+		align: 'center',
+	},
+	{
+		title: $t('imgScale'),
+		key: 'imgScale',
+		sortable: false,
+		align: 'center',
+	},
+	{
+		title: '',
+		key: 'weightAccept',
+		sortable: false,
+		width: 200,
+		value: (item: any) => (item.weightInit + item.weightStoneAdded) - item.weightUpdate,
+	}
+]
 
-const select = (item: any) => {
-	selectedItem.value = item;
-	if (item.status == 'in_progress') dialog.value = true
+const select = (a: any, b: any) => {
+	selectedItem.value = b.item;
+	if (b.item.status == 'in_progress') {
+		dialogType.value = 'accept';
+		dialog.value = true
+	}
 }
-
-
+const objJW = (obj: any) => {
+	return {
+		jewelryId: selectedItem.value.jewelryId,
+		avatarUrl: selectedItem.value.avatarUrl,
+		jewelryCode: selectedItem.value.jewelryCode,
+		grade: selectedItem.value.grade,
+		size: selectedItem.value.size,
+		jewelryCategoryId: selectedItem.value.jewelryCategoryId,
+		photoUrl: obj.photoUrl,
+		note: null,
+		weightInit: obj.weightUpdate,
+		weightSpare: 0,
+		weightJeweller: obj.weightUpdate,
+	}
+}
+const onCloseDialog = (event: any) => {
+	if (event) {
+		emit('close', event)
+	}
+	dialog.value = false;
+}
 const fetchData = async () => {
 	loading.value = true;
 	try {
@@ -48,9 +105,21 @@ const fetchData = async () => {
 	} finally {
 		loading.value = false;
 	}
+};
+const nextEntry = (id: number) => {
+	selectedEntryCategoryId.value = id;
+	if (id) {
+		dialogType.value = 'submit';
+		dialog.value = true;
+	}
+
 }
 onMounted(() => {
-	fetchData()
+	fetchData();
+});
+callOnce(async () => {
+	await useStone().listShape(true);
+	await useStone().list(true);
 })
 
 </script>
@@ -60,7 +129,7 @@ onMounted(() => {
 		<v-card>
 			<LogicEntryCategory
 				:id="entry.categoryId"
-				#="{color, title}"
+				#="{categories, color, title , entry: obj}"
 			>
 				<v-toolbar
 					density="compact"
@@ -82,344 +151,537 @@ onMounted(() => {
 					</template>
 				</v-toolbar>
 				<div>
-					<UtilLoading v-if="loading"/>
 					<div
-						v-else
 						class="d-flex flex-row justify-space-between ga-1 pa-1"
 					>
+
 						<v-sheet
 							class="text-body-2 flex-fill"
 						>
-							<v-table
+							<v-data-table-virtual
 								density="compact"
-								class="border"
-								:height="$vuetify.display.height - 229"
+								class="border text-body-2"
 								fixed-header
+								hover
+								:height="$vuetify.display.height - 145"
+								:items
+								:loading
+								:headers
+								:show-expand="obj.stage==='SETTING'"
+								@click:row="select"
 							>
-								<thead>
-								<tr class="text-center">
-									<th>Nº</th>
-									<th>រូបភាព (x{{ items.length }})</th>
-									<th>ពត៏មានគ្រឿង</th>
-									<th>ទម្ងន់ផ្តល់អោយជាង</th>
-									<th class="text-center">រូបជញ្ជីង</th>
-									<th>ទទួល
-										<v-icon
-											size="small"
-											icon="mdi-arrow-bottom-left-thin-circle-outline"
+								<template #loading>
+									<UtilLoading/>
+								</template>
+								<template #item.index="{index}">
+									<b>{{ index + 1 }}.</b>
+								</template>
+								<template #item.info="{item}">
+									<div class="d-flex justify-center">
+										<UtilJewelryInformation
+											:hide-weight="true"
+											:show-category="true"
+											:width="370"
+											:item
 										/>
-									</th>
-								</tr>
-								</thead>
-								<tbody>
-								<template
-									v-for="(item, index) in (<any[]>items || [])"
-								>
+									</div>
+								</template>
+								<template #item.give="{item}">
+									<div class="d-flex flex-column align-start justify-center text-body-2 ga-1">
+										<div>
+											ទម្ងន់៖
+											<b class=" font-weight-bold text-primary">{{ formatNum(item.weightInit)
+												}}</b>
+										</div>
+										<div>
+											<template v-if="item.weightInit != item.weightJeweller">
+												ជាង៖ <b class="text-caption font-weight-bold">{{ item.weightJeweller
+												}}</b>
+											</template>
+											<template v-if="item.weightSpare>0">
+												,<span class="text-purple">សល់៖ {{ formatNum(item.weightSpare) }}</span>
+											</template>
+										</div>
+										<div
+											v-if=" item.weightComplement"
+											class="d-flex flex-row ga-1 align-center"
+										>គ្រឿងខ្វះ៖
+											<v-chip
+												color="indigo"
+												size="x-small"
+												class="font-weight-bold"
+
+											>+{{ item.weightComplement }}
+											</v-chip>
+										</div>
+										<div v-if="sumArray(item.stones, 'weight')> 0 ">
+											ត្បូងបន្ថែម៖ + {{
+												formatNum(sumArray(stones.filter((item: any) => !item.isRemaining), 'weight'), 'standard', 1)
+											}}
+										</div>
+										<v-sheet
+											v-if="item.jewellerIds && item.jewellerIds.length > 0"
+											width="250"
+											class="text-body-2 d-flex flex-row flex-wrap ga-1"
+										>
+											<LogicStaff
+												v-for="(jw) in item.jewellerIds "
+												:id="jw"
+												#default="{fullName,avatarUrl}"
+											>
+												<v-chip
+													v-if="fullName"
+													:text="fullName"
+													class="text-caption"
+													label
+													color="primary"
+													variant="outlined"
+													:append-avatar="useImageUrl(avatarUrl, 80, 80)"
+												>
+												</v-chip>
+											</LogicStaff>
+										</v-sheet>
+									</div>
+								</template>
+								<template #item.imgScale="{item}">
+									<v-sheet
+										width="200"
+										class="d-flex flex-row flex-wrap ga-1 pa-1"
+									>
+										<template v-if="item.photoUrls">
+											<UtilImgWithHover
+												v-for="(src, index) in item.photoUrls.split(';').filter(src=> src)"
+												:key="index"
+												:src
+												:width="90"
+												:height="70"
+												init-size="180"
+												location="bottom center"
+											/>
+										</template>
+									</v-sheet>
+								</template>
+								<template #header.weightAccept="{column}">
+									<div class="d-flex flex-row justify-end">
+										<v-chip
+											label
+											variant="elevated"
+											color="success"
+											append-icon="mdi-arrow-left-bottom"
+											:text="$t('weight') + $t('accept')"
+										></v-chip>
+									</div>
+								</template>
+								<template #item.weightAccept="{item, value}">
+									<div
+										class="d-flex flex-column align-end"
+									>
+										<template
+											v-if="item.weightUpdate"
+
+										>
+											<v-chip
+												color="success"
+												class="font-weight-bold"
+											>{{ item.weightUpdate }}
+											</v-chip>
+											<v-chip
+												label
+												size="small"
+												variant="text"
+												:color="value < 0 ? 'success' : value > 0 ?'accent': ''"
+												:append-icon="value < 0 ? 'mdi-arrow-up-thick' : value > 0 ?'mdi-arrow-down-thick': ''"
+											>{{ formattedWeight(value, true) }}
+											</v-chip>
+										</template>
+										<template v-if="item.isBroken">
+											<v-chip
+												color="error"
+												class="font-weight-bold"
+												v-if="item.isBroken"
+											>{{ item.weightUpdate }}
+											</v-chip>
+											<div class="text-error">{{ $t('broken') }}</div>
+										</template>
+									</div>
+								</template>
+								<template #expanded-row="{columns, item}">
 									<tr
-										class="cursor-pointer align-center"
-										@click="select(item)"
+										v-for="(st, i) in item.stones"
+										:key="i"
 									>
 										<td
-											width="20"
-											class="text-center pa-1"
-										>{{ index + 1 }}
-										</td>
-										<td
-											class="text-center"
-											width="125"
+											:colspan="columns.length"
+											class="text-body-2"
 										>
-											<v-img
-												v-if="item.avatarUrl"
-												:width="120"
-												:height="90"
-												:src="useImageUrl(item.avatarUrl, 300, 0)"
-											/>
-											<v-sheet
-												height="90"
-												v-else
+											<div
+												class="d-flex flex-row justify-end ga-2 align-center pa-1"
+												:class="st.isRemaining ? 'bg-indigo-lighten-5':''"
 											>
-
-											</v-sheet>
-										</td>
-										<td width="320">
-											<div class="d-flex flex-row justify-center">
-
-												<div class="flex-fill d-flex flex-column align-start justify-start">
-													<div>
-														<span>ប្រភេទ៖</span>
-														<b>{{ item?.isManufacturing ? 'ផលិត' : 'ជួសជុល' }}</b>
-														<b
-															v-if="item.deadline"
-															:class="[
-				                                                       useUtil().calculateDuration(new Date(), new Date(item.deadline)).days <= 0 ?
-				                                                        'text-decoration-underline':''
-				                                                        ]"
-														>-{{ $t('deadline') }}: {{
-																useDateFormat(new Date(item.deadline), 'DD/MM/YYYY').value
-															}}</b>
-													</div>
-
-													<div>
-														<span>អតិថិជន៖</span>
-														<LogicCustomer
-															:id="item?.customerId"
-															#="{group, customerName}"
-														>
-															<b>{{ group }}-{{ customerName }}</b>
-														</LogicCustomer>
-													</div>
-													<div><span>កូដ៖</span> <b class="text-primary">{{
-															item.jewelryCode
-														}}</b></div>
-													<div>
-														<span>ទឹក៖</span> <b>{{ item.materialCode }}-{{
-															item.netLevel
-														}}% </b>
-														<span v-if="item.grade || item.size"> ,កម្រិត៖ </span><b
-														v-if="item.grade"
-													>{{ item.grade }}</b><b
-														v-if="item.size"
-													>-{{ item.size }}</b>
-													</div>
-												</div>
-											</div>
-
-										</td>
-										<td
-											height="10"
-											width="205"
-										>
-											<div class="d-flex flex-column h-100  align-start justify-start">
-												<LogicJewelryCategory
-													:id="item.jewelryCategoryId"
-													#="{description}"
+												<v-sheet
+													min-width="135"
+													class="text-end bg-transparent text-caption"
+												>{{ useDateFormat(st?.updatedAt, 'DD/MM/YY hh:mm A').value }}
+												</v-sheet>
+												<v-sheet
+													width="60"
+													class="bg-transparent"
 												>
-													<div>ម៉ូត៖ <b class="text-primary">{{ description }}</b></div>
-												</LogicJewelryCategory>
-												<div>ជាង៖ <b class="text-caption font-weight-bold">{{
-														item.weightJeweller
-													}}</b>
-													,<span>សល់៖ {{ item.weightSpare }}</span>
-												</div>
-												<div
-													v-if=" item.weightComplement"
-													class="d-flex flex-row ga-1 align-center"
-												>គ្រឿងខ្វះ៖
+													<v-chip
+														v-if="st.isRemaining"
+														variant="text"
+														size="small"
+														:text="$t('return')"
+
+													/>
 													<v-chip
 														color="indigo"
-														size="x-small"
-														class="font-weight-bold"
-
-													>+{{ item.weightComplement }}
-													</v-chip>
-												</div>
-												<div v-if="sumArray(item.stones, 'weight')> 0 ">
-													ត្បូងបន្ថែម៖ + {{
-														formatNum(sumArray(stones.filter((item: any) => !item.isRemaining), 'weight'), 'standard', 1)
-													}}
-												</div>
-												<div
-													v-if="item.jewellerIds && item.jewellerIds.length > 0"
-												>
-													<LogicStaff
-														v-for="(jw) in item.jewellerIds "
-														:id="jw"
-														#default="{fullName}"
-													>
-														<v-chip
-															size="x-small"
-															class="ma-1 font-weight-bold"
-														>{{ fullName || 'Unknown' }}
-														</v-chip>
-													</LogicStaff>
-												</div>
-											</div>
-
-										</td>
-										<td>
-											<div class="d-flex flex-row justify-center">
-												<template v-if="item.photoUrls">
-													<UtilImgWithHover
-														v-for="(src, index) in item.photoUrls.split(';').filter(src=> src)"
-														:key="index"
-														:src
+														append-icon="mdi-arrow-top-right-thick"
+														v-else
+														variant="text"
+														size="small"
+														:text="$t('give')"
 													/>
-												</template>
+												</v-sheet>
+												<v-sheet
+													width="120"
+													class="bg-transparent text-caption"
+												>
+													<div v-if="st.note">{{ st?.note }}</div>
+												</v-sheet>
+												<v-spacer/>
+												<v-sheet
+													class="bg-transparent"
+												>{{ i + 1 }}.
+												</v-sheet>
+												<LogicStoneByShapeName
+													:shape-name="st.shapeName"
+													#default="{shape}"
+												>
+													<v-sheet
+														border
+														class="d-flex flex-row align-center pa-1 ga-1 rounded"
+													>
+														<v-avatar
+															v-tooltip:top="shape.shapeName.toUpperCase()"
+															:image="useImageUrl(shape.avatarUrl, 80, 80)"
+														/>
+
+														<LogicStoneByStoneTypeId
+															:id="st.stoneTypeId"
+															#default="{stone}"
+														>
+															<v-sheet
+																v-if="stone.name "
+																min-width="55"
+																class="bg-transparent"
+															>{{ stone.name }}
+															</v-sheet>
+														</LogicStoneByStoneTypeId>
+														<v-sheet
+															min-width="90"
+															class="bg-transparent"
+														>
+															<b>{{ st.length }}</b>mm
+															<span
+																v-if="!shape.isWidthEqual"
+															>
+																									x {{ st.width }}
+																								</span>
+														</v-sheet>
+													</v-sheet>
+												</LogicStoneByShapeName>
+												ស្តុកដាំ៖
+												<v-sheet
+													min-width="50"
+													class="text-caption text-end bg-transparent"
+												>
+													<b
+														:class="{'text-purple':st.stoneStatus=== 'customer'}"
+													>{{ $t(st?.stoneStatus) }}</b>
+												</v-sheet>
+												<span class="px-3">|</span>
+												<div>ចំនួន៖</div>
+												<v-sheet
+													width="60"
+													class="text-end bg-transparent"
+												><span class="text-primary">{{ st?.quantity }}p</span></v-sheet>
+												<div>=</div>
+												<v-sheet
+													class="bg-transparent"
+													min-width="50"
+												> {{ formatNum(st.weightCt, 'standard', 2) }} ct
+												</v-sheet>
+												<div>≈</div>
+												<v-sheet
+													class="bg-transparent text-end  text-accent"
+													width="50"
+												> {{ formatNum(st.weight, 'standard', 1) }} L
+												</v-sheet>
+												<!--												-->
+
 											</div>
-										</td>
-										<td
-											width="90"
-											align="end"
-										>
-											<HelpJsonObj :obj="item"/>
-											<v-chip
-												v-if="item.isFinished"
-												color="success"
-												variant="flat"
-												:text="formatNum(item.weightUpdate)"
-											></v-chip>
 										</td>
 									</tr>
-									<template v-if="item.stones && item.stones.length >0">
-										<tr
-											v-for="(st, i) in item.stones"
-											:key="i"
+									<tr
+									>
+										<td
+											:colspan="6"
+											class="text-body-2 font-weight-bold"
 										>
+											<div
+												class="d-flex flex-row justify-end ga-2 align-center pa-1"
+											>
+												<span class="px-3">សរុប៖</span>
+												<div>ចំនួន៖</div>
+												<v-sheet
+													width="60"
+													class="text-end bg-transparent"
+												><b class="text-primary">{{ sumKeys(item.stones, ['quantity'])
+													}}p</b></v-sheet>
+												<div>=</div>
+												<v-sheet
+													class="bg-transparent"
+													min-width="50"
+												> {{ formatNum(sumKeys(item.stones, ['weightCt']), 'standard', 2) }}
+													ct
+												</v-sheet>
+												<div>≈</div>
+												<v-sheet
+													class="bg-transparent text-end font-weight-bold text-accent"
+													width="50"
+												> {{ formatNum(sumKeys(item.stones, ['weight']), 'standard', 1) }} L
+												</v-sheet>
+												<!--												-->
+
+											</div>
+										</td>
+									</tr>
+								</template>
+
+							</v-data-table-virtual>
+							<!--							<div-->
+							<!--								class="d-flex flex-row align-start ga-1 justify-space-between"-->
+							<!--								v-if="obj.isRecyclable"-->
+							<!--							>-->
+							<!--								<div class="w-50">-->
+							<!--									<div class="text-center my-2">បន្ថែម</div>-->
+							<!--									<table class="w-100">-->
+							<!--										<thead>-->
+							<!--										<tr>-->
+							<!--											<th width="140">{{ $t('material') }} / ប្រភព</th>-->
+							<!--											<th width="180">{{ $t('note') }}</th>-->
+							<!--											<th>{{ $t('weight') }}</th>-->
+							<!--											<th width="100">{{ $t('date') }}</th>-->
+							<!--										</tr>-->
+							<!--										</thead>-->
+							<!--										<tbody>-->
+							<!--										<template v-if="Array.from(materials).filter(m=>!m.isRemaining).length >0">-->
+							<!--											<tr-->
+							<!--												v-for="mt in Array.from(materials).filter(m=>!m.isRemaining)"-->
+							<!--											>-->
+							<!--												<td>-->
+							<!--													<div class="d-flex flex-column">-->
+							<!--														<div class="d-flex flex-row ga-1">-->
+							<!--															<LogicMaterialCategory-->
+							<!--																:id="mt.categoryId"-->
+							<!--																#="{material}"-->
+							<!--															>-->
+							<!--																<span class="text-caption">{{ material.title }}</span>-->
+							<!--															</LogicMaterialCategory>-->
+							<!--															<v-chip-->
+							<!--																size="x-small"-->
+							<!--																class="font-weight-bold"-->
+							<!--																v-if="mt.isRemainingAudit"-->
+							<!--															>-->
+							<!--																<span>{{ $t('debris') }}</span>-->
+							<!--																<v-icon icon="mdi-recycle"/>-->
+							<!--															</v-chip>-->
+							<!--														</div>-->
+							<!--														<div class="d-flex flex-row ga-1">-->
+							<!--														<span-->
+							<!--															class="text-caption text-orange-accent-4-->
+							<!--"-->
+							<!--														>{{-->
+							<!--																mt?.updatedByProfile?.fullName-->
+							<!--															}}</span>-->
+							<!--															<div class="text-caption font-weight-bold">-->
+							<!--																({{ mt?.materialCode }}-{{ mt?.netLevel }}%)-->
+							<!--															</div>-->
+							<!--														</div>-->
+							<!--													</div>-->
+							<!--												</td>-->
+							<!--												<td-->
+							<!--												>-->
+							<!--													{{ mt?.note }}-->
+							<!--												</td>-->
+							<!--												<td-->
+							<!--													align="center"-->
+							<!--												>-->
+							<!--													{{ formatNumber(mt.weight, 'standard') }}-->
+							<!--												</td>-->
+							<!--												<td-->
+							<!--													align="center"-->
+							<!--													class="px-1"-->
+
+							<!--												>-->
+							<!--													{{ useDateFormat(mt?.updatedAt, 'DD/MM/YY hh:mm a').value }}-->
+							<!--												</td>-->
+
+							<!--											</tr>-->
+							<!--										</template>-->
+							<!--										<template v-else>-->
+							<!--											<tr>-->
+							<!--												<td-->
+							<!--													height="47"-->
+							<!--													colspan="4"-->
+							<!--													align="center"-->
+							<!--												>-->
+							<!--													មិនមានបន្ថែមវត្ថុធាតុ-->
+							<!--												</td>-->
+							<!--											</tr>-->
+							<!--										</template>-->
+							<!--										</tbody>-->
+							<!--									</table>-->
+							<!--								</div>-->
+							<!--								<div class="w-50">-->
+							<!--									<div class="text-center my-2">ទទួល</div>-->
+							<!--									<table class="w-100">-->
+							<!--										<thead>-->
+							<!--										<tr>-->
+							<!--											<th width="140">{{ $t('material') }}</th>-->
+							<!--											<th width="180">{{ $t('note') }}</th>-->
+							<!--											<th>{{ $t('weight') }}</th>-->
+							<!--											<th width="100">{{ $t('date') }}</th>-->
+							<!--										</tr>-->
+							<!--										</thead>-->
+							<!--										<tbody>-->
+							<!--										<template v-if="Array.from(materials).filter(m=>m.isRemaining).length >0">-->
+							<!--											<tr v-for="mt in Array.from(materials).filter(m=>m.isRemaining)">-->
+							<!--												<td-->
+							<!--													height="25"-->
+							<!--												>-->
+							<!--													<div class="d-flex flex-column">-->
+							<!--														<div class="d-flex flex-row ga-1">-->
+							<!--															<LogicMaterialCategory-->
+							<!--																:id="mt.categoryId"-->
+							<!--																#="{material}"-->
+							<!--															>-->
+							<!--																<span class="text-caption">{{ material.title }}</span>-->
+							<!--															</LogicMaterialCategory>-->
+							<!--															<v-chip-->
+							<!--																size="x-small"-->
+							<!--																class="font-weight-bold"-->
+							<!--																v-if="mt.isRemainingAudit"-->
+							<!--															>-->
+							<!--																<span>{{ $t('debris') }}</span>-->
+							<!--																<v-icon icon="mdi-recycle"/>-->
+							<!--															</v-chip>-->
+							<!--														</div>-->
+							<!--														<div class="text-caption font-weight-bold">-->
+							<!--															{{ mt?.materialCode }} - -->
+							<!--															{{ mt?.netLevel }}%-->
+							<!--														</div>-->
+							<!--													</div>-->
+							<!--												</td>-->
+							<!--												<td-->
+							<!--												>-->
+							<!--													{{ mt?.note }}-->
+							<!--												</td>-->
+							<!--												<td-->
+							<!--													align="center"-->
+							<!--													class="px-2"-->
+							<!--												>-->
+							<!--													{{ formatNum(mt.weight) }}-->
+							<!--												</td>-->
+							<!--												<td-->
+							<!--													align="center"-->
+							<!--												>-->
+							<!--													{{ useDateFormat(mt?.updatedAt, 'DD/MM/YY hh:mm a').value }}-->
+							<!--												</td>-->
+
+							<!--											</tr>-->
+							<!--										</template>-->
+							<!--										<template v-else>-->
+							<!--											<tr>-->
+							<!--												<td-->
+							<!--													height="47"-->
+							<!--													colspan="4"-->
+							<!--													align="center"-->
+							<!--												>-->
+							<!--													មិនមានគ្រឿងទទួលត្រលប់-->
+							<!--												</td>-->
+							<!--											</tr>-->
+							<!--										</template>-->
+							<!--										</tbody>-->
+							<!--									</table>-->
+							<!--								</div>-->
+							<!--							</div>-->
+							<div
+							>
+								<h4 class="pt-1">សរុប៖</h4>
+								<div>
+									<table class="w-100 rounded">
+										<thead>
+										<tr>
+											<th>គ្រឿង+ គ្រឿងថែម</th>
+											<th>ទម្ងន់យកថែម</th>
+											<th>នៅសល់</th>
+											<th>គ្រឿងទទួលពីជាង</th>
+											<th>ទទួលដុំ ឬ កំទេច</th>
+											<th class="text-error">សរុបបាត់</th>
+										</tr>
+										</thead>
+										<tbody>
+										<tr>
 											<td
-												:colspan="6"
+												height="25"
+												align="center"
+												class="text-body-2"
+											>{{ formatNum(detail?.weightInit) }}
+											</td>
+											<td
+												align="center"
+												class="text-body-2"
+											>{{
+													formatNum(Number(detail?.weightAddedMaterial + detail?.weightAddedStone), 'standard', 0, true)
+												}}
+											</td>
+											<td
+												align="center"
 												class="text-body-2"
 											>
-												<div
-													class="d-flex flex-row justify-end ga-2 align-center pa-1"
-													:class="st.isRemaining ? 'bg-indigo-lighten-5':''"
-												>
-													<v-sheet
-														min-width="135"
-														class="text-end bg-transparent text-caption"
-													>{{ useDateFormat(st?.updatedAt, 'DD/MM/YY hh:mm A').value }}
-													</v-sheet>
-													<v-sheet
-														width="60"
-														class="bg-transparent"
-													>
-														<v-chip
-															v-if="st.isRemaining"
-															variant="text"
-															size="small"
-															:text="$t('return')"
-
-														/>
-														<v-chip
-															color="indigo"
-															append-icon="mdi-arrow-top-right-thick"
-															v-else
-															variant="text"
-															size="small"
-															:text="$t('give')"
-														/>
-													</v-sheet>
-													<v-sheet
-														width="120"
-														class="bg-transparent text-caption"
-													>
-														<div v-if="st.note">{{ st?.note }}</div>
-													</v-sheet>
-													<v-spacer/>
-													<v-sheet
-														class="bg-transparent"
-													>{{ i + 1 }}.
-													</v-sheet>
-													<LogicStoneByShapeName
-														:shape-name="st.shapeName"
-														#default="{shape}"
-													>
-														<v-sheet
-															border
-															class="d-flex flex-row pa-1 ga-1 rounded"
-														>
-															<UtilImage
-																v-if="shape.avatarUrl"
-																:border="false"
-																:width="20"
-																:height="20"
-																:src="shape.avatarUrl"
-															/>
-
-															<LogicStoneByStoneTypeId
-																:id="st.stoneTypeId"
-																#default="{stone}"
-															>
-																<v-sheet
-																	v-if="stone.name "
-																	min-width="55"
-																	class="bg-transparent"
-																>{{ stone.name }}
-																</v-sheet>
-															</LogicStoneByStoneTypeId>
-															<v-sheet
-																min-width="90"
-																class="bg-transparent"
-															>
-																<b>{{ st.length }}</b>mm
-																<span
-																	v-if="!shape.isWidthEqual"
-																>
-																	x {{ st.width }}
-																</span>
-															</v-sheet>
-														</v-sheet>
-													</LogicStoneByShapeName>
-													ស្តុកដាំ៖
-													<v-sheet
-														min-width="50"
-														class="text-caption text-end bg-transparent"
-													>
-														<b
-															:class="{'text-purple':st.stoneStatus=== 'customer'}"
-														>{{ $t(st?.stoneStatus) }}</b>
-													</v-sheet>
-													<span class="px-3">|</span>
-													<div>ចំនួន៖</div>
-													<v-sheet
-														width="60"
-														class="text-end bg-transparent"
-													><span class="text-primary">{{ st?.quantity }}p</span></v-sheet>
-													<div>=</div>
-													<v-sheet
-														class="bg-transparent"
-														min-width="50"
-													> {{ formatNum(st.weightCt, 'standard', 2) }} ct
-													</v-sheet>
-													<div>≈</div>
-													<v-sheet
-														class="bg-transparent text-end  text-accent"
-														width="50"
-													> {{ formatNum(st.weight, 'standard', 1) }} L
-													</v-sheet>
-													<!--												-->
-
-												</div>
+												{{ formatNum(detail?.weightSpare) }}
 											</td>
-										</tr>
-										<tr
-										>
 											<td
-												:colspan="6"
-												class="text-body-2 font-weight-bold"
+												align="center"
+												class="text-body-2"
 											>
-												<div
-													class="d-flex flex-row justify-end ga-2 align-center pa-1"
-												>
-													<span class="px-3">សរុប៖</span>
-													<div>ចំនួន៖</div>
-													<v-sheet
-														width="60"
-														class="text-end bg-transparent"
-													><b class="text-primary">{{ sumKeys(item.stones, ['quantity'])
-														}}p</b></v-sheet>
-													<div>=</div>
-													<v-sheet
-														class="bg-transparent"
-														min-width="50"
-													> {{ formatNum(sumKeys(item.stones, ['weightCt']), 'standard', 2) }}
-														ct
-													</v-sheet>
-													<div>≈</div>
-													<v-sheet
-														class="bg-transparent text-end font-weight-bold text-accent"
-														width="50"
-													> {{ formatNum(sumKeys(item.stones, ['weight']), 'standard', 1) }} L
-													</v-sheet>
-													<!--												-->
-
-												</div>
+												{{
+													formatNum(detail?.weightUpdate)
+												}}
+											</td>
+											<td
+												align="center"
+												class="text-body-2 text-decoration-underline font-weight-bold text-primary"
+											>
+												{{
+													formatNum(detail?.weightRemainingStone + detail?.weightRemainingMaterial)
+												}}
+											</td>
+											<td
+												align="center"
+												class="text-body-2"
+											>
+												<b class="text-error">{{
+														formattedWeight(detail?.weightLoss, true)
+													}}</b>
 											</td>
 										</tr>
-									</template>
-								</template>
-								</tbody>
-							</v-table>
-
+										</tbody>
+									</table>
+								</div>
+							</div>
 						</v-sheet>
 						<!--<editor-fold desc="cart">-->
 						<v-sheet
@@ -493,6 +755,7 @@ onMounted(() => {
 											</v-sheet>
 											<div>
 												<v-btn
+													disabled
 													@click="remove(index)"
 													variant="text"
 													icon="mdi-close-octagon"
@@ -535,13 +798,60 @@ onMounted(() => {
 								>{{ sumKeys(cartItems, ['weightJeweller']) }}
 								</v-chip>
 								<v-spacer/>
-								<v-btn
-									:disabled="!validate"
-									width="200"
-									variant="elevated"
-									append-icon="mdi-send-circle"
-								>{{ $t('give') }}
-								</v-btn>
+								<v-menu location="top">
+									<template #activator="{props}">
+										<v-btn
+											:disabled="!validate"
+											width="200"
+											variant="elevated"
+											append-icon="mdi-send-circle"
+											v-bind="props"
+										>{{ $t('give') }}
+										</v-btn>
+									</template>
+									<template #default>
+										<v-list
+											class="pa-0"
+											density="default"
+										>
+											<template
+												v-for="type in categories"
+											>
+												<v-hover #default="{props, isHovering}">
+													<v-list-item
+														class="text-body-2 border-b"
+														v-bind="props"
+														:class="isHovering? 'py-2':''"
+														:value="type.id"
+														@click="nextEntry(type.id)"
+													>
+														<template #prepend>
+															<div class="d-flex flex-column align-start">
+																<div
+																	:class="isHovering ? 'font-weight-bold':''"
+																>{{ type.title }}
+																</div>
+																<v-chip
+																	color="accent"
+																	v-if="type.isRecyclable"
+																	size="small"
+																	append-icon="$debris"
+																	text="បញ្ជីកម្ទេច"
+																/>
+															</div>
+														</template>
+														<template #append>
+															<v-icon
+																:color="type.color"
+															>{{ type.icon }}
+															</v-icon>
+														</template>
+													</v-list-item>
+												</v-hover>
+											</template>
+										</v-list>
+									</template>
+								</v-menu>
 							</div>
 						</v-sheet>
 
@@ -556,14 +866,47 @@ onMounted(() => {
 			width="auto"
 		>
 			<EntryCloneAccept
+				v-if="dialogType == 'accept'"
 				:item="selectedItem"
 				:category-id="entry.categoryId"
 				@close="dialog=false"
+				@returned="(e: any)=> {
+					if(e){
+						if(!e.isBroken){
+							add({...objJW(e)})
+						}
+						fetchData()
+					}
+					dialog =false
+				}"
+			/>
+			<EntryCartCreate
+				v-if="dialogType=='submit'"
+				:details="cartItems"
+				:entry-category-id="selectedEntryCategoryId"
+				:init="sumKeys(cartItems, ['weightInit'])"
+				:spare="sumKeys( cartItems, ['weightSpare'])"
+				:jeweller="sumKeys(cartItems, ['weightJeweller'])"
+				@close="dialog=false"
+				@updated="onCloseDialog"
 			/>
 		</v-dialog>
 	</EntryCart>
 </template>
 
 <style scoped>
+table, th, tr {
+	border: 1px solid grey;
+	border-collapse: collapse;
+	@media print {
+		font-size: 10px;
+
+	}
+}
+
+td {
+	padding-top: 8px;
+	padding-bottom: 8px;
+}
 
 </style>

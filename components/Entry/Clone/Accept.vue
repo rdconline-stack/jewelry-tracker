@@ -2,21 +2,27 @@
 	setup
 	lang="ts"
 >
+
+import weightWarn from "~/utils/fix/weight-warn";
+
 const props = defineProps<{
 	item: any,
 	categoryId: number;
 }>();
 const emit = defineEmits<{
-	(e: 'close'): void
+	(e: 'close'): void,
+	(e: 'returned', obj: any): void,
 }>()
 const title = ref($t('accept') + $t('jw') + props.item.jewelryCode);
 const icon = ref('arrow-down-right');
 const payload = ref<any>({
+	entryId: props.item.entryId,
+	jewelryId: props.item.jewelryId,
 	photoUrl: null,
 	note: null,
 	weightUpdate: null,
 	weightShellUpdate: null,
-	isFinished: null,
+	isFinished: true,
 	isBroken: false,
 });
 const form = ref();
@@ -31,6 +37,9 @@ const balance = computed(() => {
 	if (!props.item) return;
 	return (props.item.weightInit + weightStones.value) - payload.value.weightUpdate;
 })
+const warningAlert = ref<'broken' | 'over' | 'common' | false>(false);
+const loading = ref(false);
+const dialog = ref(false);
 const updateIsBroken = () => {
 	if (payload.value.isBroken) {
 		payload.value.weightUpdate = 0
@@ -40,9 +49,43 @@ const updateIsBroken = () => {
 		payload.value.weightShellUpdate = null;
 	}
 }
-const submit = async () => {
-	const {valid} = await form.value.validate()
-	if (valid) jsonLog(payload.value);
+const uploaded = (event: string) => {
+	payload.value.photoUrl = event;
+}
+const submit = async (rq: { photoRq: boolean }) => {
+	payload.value.weightShellUpdate = payload.value.weightUpdate;
+	const {valid} = await form.value.validate();
+	const hasPhoto = !!payload.value.photoUrl;
+	const validPhoto = !rq.photoRq || hasPhoto;
+	if (!valid || !validPhoto) return;
+	else {
+		if (payload.value.isBroken) {
+			warningAlert.value = 'broken';
+			dialog.value = true;
+		} else {
+			const totalWeight = props.item.weightInit + weightStones.value;
+			const lossAmount = Math.abs(balance.value);
+			if (weightWarn(totalWeight, lossAmount)) {
+				warningAlert.value = 'over';
+				dialog.value = true
+			} else {
+				warningAlert.value = 'common';
+				await onSubmit()
+			}
+		}
+	}
+};
+const onSubmit = async () => {
+	loading.value = true;
+	try {
+		const res = await useEntry().toggleFinishDetail(payload.value)
+		if (res) emit('returned', {...res, ...payload.value});
+	} catch (err) {
+		console.log(err);
+	} finally {
+		loading.value = false;
+		dialog.value = false;
+	}
 }
 </script>
 
@@ -105,9 +148,7 @@ const submit = async () => {
 										:width="200"
 										:height="180"
 										:crop="false"
-										@uploaded="args => {
-                                                payload.photoUrl = args
-                                            }"
+										@uploaded="uploaded"
 									/>
 								</v-badge>
 							</div>
@@ -174,7 +215,7 @@ const submit = async () => {
 								:readonly="payload.isBroken"
 								:rules="weightAcceptRules"
 								v-model="payload.weightUpdate"
-								@keydown.enter.prevent="submit"
+								@keydown.enter.prevent="submit({photoRq: isPhotoRequired})"
 							>
 								<template #prepend>
 									<v-sheet
@@ -193,21 +234,117 @@ const submit = async () => {
 								</template>
 							</v-text-field>
 						</div>
+						<div>
+							<v-textarea
+								:label="$t('remark')"
+								rows="2"
+								hide-details
+								v-model="payload.note"
+							></v-textarea>
+						</div>
 					</v-sheet>
 				</div>
 				<template #submit>
-					<HelpJsonObj :obj="item"/>
 					<v-btn
 						variant="flat"
 						color="success"
 						append-icon="mdi-arrow-bottom-left-thick"
-						@click="submit"
+						:loading="loading && warningAlert == 'common'"
+						@click="submit({photoRq: isPhotoRequired})"
 					>{{ $t('accept') }}
 					</v-btn>
 				</template>
 			</UtilDialogCard>
 		</v-form>
 	</LogicEntryCategory>
+	<v-dialog
+		v-model="dialog"
+		width="auto"
+		persistent
+	>
+		<v-card
+			v-if="warningAlert == 'broken'"
+		>
+			<template #prepend>
+				<v-avatar
+					variant="flat"
+					color="error"
+					icon="mdi-image-broken-variant"
+				></v-avatar>
+			</template>
+			<template #title>
+				<span class="font-weight-bold text-body-1">
+					 បញ្ជាក់គ្រឿងខូច ?
+				</span>
+			</template>
+			<template #text>
+				<span class="text-medium-emphasis">
+					ទម្ងន់គ្រឿងទទួលស្មើសូន្យ ហើយបញ្ជូលទៅជាងកម្ទេច!
+				</span>
+			</template>
+			<template v-slot:actions>
+				<v-btn
+					@click="dialog = false"
+					color="error"
+					prepend-icon="mdi-close-box"
+				>
+					cancel
+				</v-btn>
+				<v-spacer></v-spacer>
+
+				<v-btn
+					:loading="loading "
+					variant="flat"
+					color="primary"
+					prepend-icon="mdi-check"
+					@click="onSubmit"
+				>
+					Ok
+				</v-btn>
+			</template>
+		</v-card>
+		<v-card
+			v-if="warningAlert == 'over'"
+		>
+			<template #prepend>
+				<v-avatar
+					variant="tonal"
+					color="accent"
+					icon="mdi-scale-unbalanced"
+				></v-avatar>
+			</template>
+			<template #title>
+				<span class="font-weight-bold text-body-1">
+					 បញ្ជាក់បំរែបរែទម្ងន់ទទួល
+				</span>
+			</template>
+			<template #text>
+				<span class="text-medium-emphasis">
+					ទម្ងន់គ្រឿងទទួលប្រែប្រួល ខ្លាំង!
+				</span>
+			</template>
+			<template v-slot:actions>
+				<v-btn
+					@click="dialog = false"
+					color="error"
+					prepend-icon="mdi-close-box"
+				>
+					cancel
+				</v-btn>
+				<v-spacer></v-spacer>
+
+				<v-btn
+					:loading
+					variant="flat"
+					color="primary"
+					prepend-icon="mdi-check"
+					@click="onSubmit"
+				>
+					Ok
+				</v-btn>
+			</template>
+		</v-card>
+	</v-dialog>
 </template>
 
 <style scoped>

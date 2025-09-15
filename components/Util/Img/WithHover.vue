@@ -29,6 +29,7 @@ const prop = withDefaults(defineProps<{
 			<v-card
 				v-bind="{...props}"
 				rounded
+				:border
 				:width
 				:height
 			>

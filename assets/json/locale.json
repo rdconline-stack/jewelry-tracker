@@ -1,5 +1,6 @@
 {
   "en": {
+    "acceptReturn": "return entry",
     "other": "other",
     "imgScale": "Image Scale",
     "needInput": "need input",
@@ -598,6 +599,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "acceptReturn": "ទទួលគ្រឿង និងបង្កើតបញ្ជីបន្ទាប់",
     "other": "ផ្សេងៗ",
     "imgScale": "រូបភាពជញ្ជីង",
     "needInput": "តម្រូវបញ្ជូល",
