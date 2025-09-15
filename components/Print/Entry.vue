@@ -46,7 +46,7 @@ const {data, status} = await useLazyAsyncData(`print-entry-detail`, async () => 
 			entryId: entryId.value
 		})
 	]);
-	
+
 	return {
 		details, info, materials, stones
 	}
@@ -174,7 +174,7 @@ onBeforeMount(() => {
 							<div v-if="data.info?.castDate">ថ្ងៃចាក់៖ <b>{{
 									useDateFormat(data.info?.castDate, 'DD/MM/YY')
 								}}</b></div>
-						
+
 						</div>
 						<v-sheet
 							:width="child ? 200 : 150"
@@ -232,7 +232,7 @@ onBeforeMount(() => {
 						</v-sheet>
 					</div>
 					<!--</editor-fold>-->
-					
+
 					<h3 class="text-capitalize text-center">
 						<LogicEntryCategory
 							:id="data.info?.categoryId"
@@ -287,12 +287,12 @@ onBeforeMount(() => {
 											height="90"
 											v-else
 										>
-										
+
 										</v-sheet>
 									</td>
 									<td width="320">
 										<div class="d-flex flex-row justify-center">
-											
+
 											<div class="flex-fill d-flex flex-column align-start justify-start">
 												<div>
 													<span>ប្រភេទ៖</span>
@@ -307,7 +307,7 @@ onBeforeMount(() => {
 															useDateFormat(new Date(item.deadline), 'DD/MM/YYYY').value
 														}}</b>
 												</div>
-												
+
 												<div>
 													<span>អតិថិជន៖</span>
 													<LogicCustomer
@@ -358,7 +358,7 @@ onBeforeMount(() => {
 												</div>
 											</div>
 										</div>
-									
+
 									</td>
 									<td
 										height="10"
@@ -389,7 +389,7 @@ onBeforeMount(() => {
 													color="indigo"
 													size="x-small"
 													class="font-weight-bold"
-												
+
 												>+{{ item.weightComplement }}
 												</v-chip>
 											</div>
@@ -424,7 +424,7 @@ onBeforeMount(() => {
 										width="90"
 										align="center"
 									>
-										
+
 										<template v-if="!printOnly">
 											<div
 												class="text-capitalize"
@@ -506,7 +506,7 @@ onBeforeMount(() => {
 														:height="20"
 														:src="shape.avatarUrl"
 													/>
-													
+
 													<LogicStoneByStoneTypeId
 														:id="st.stoneTypeId"
 														#default="{stone}"
@@ -560,7 +560,7 @@ onBeforeMount(() => {
 														variant="text"
 														size="small"
 														:text="$t('return')"
-													
+
 													/>
 													<v-chip
 														color="indigo"
@@ -582,7 +582,7 @@ onBeforeMount(() => {
 													width="50"
 													class="text-caption text-end bg-transparent"
 												>
-													
+
 													<b :class="{'text-purple':st.stoneStatus=== 'customer'}">{{
 															$t(st.stoneStatus)
 														}}</b>
@@ -726,7 +726,7 @@ onBeforeMount(() => {
 						</div>
 					</div>
 					<!--</editor-fold>-->
-					
+
 					<!--<editor-fold desc="Stone">-->
 					<div
 						class="d-print-block "
@@ -734,7 +734,7 @@ onBeforeMount(() => {
 						v-if="previewState && !printOnly && stoneComputed.length > 0"
 					>
 						<h4 class="py-1">ត្បូងមិនបានកំណត់លើគ្រឿង៖</h4>
-						
+
 						<div>
 							<table class="w-100">
 								<thead>
@@ -766,7 +766,7 @@ onBeforeMount(() => {
 											:height="20"
 											:src="shape.avatarUrl"
 										/>
-										
+
 										<LogicStoneByStoneTypeId
 											:id="st.stoneTypeId"
 											#default="{stone}"
@@ -816,7 +816,7 @@ onBeforeMount(() => {
 											variant="text"
 											size="small"
 											:text="$t('return')"
-										
+
 										/>
 										<v-chip
 											color="indigo"
@@ -913,11 +913,11 @@ onBeforeMount(() => {
 											<td
 												align="center"
 												class="px-1"
-											
+
 											>
 												{{ useDateFormat(mt.updatedAt, 'DD/MM/YY hh:mm a').value }}
 											</td>
-										
+
 										</tr>
 									</template>
 									<template v-else>
@@ -989,7 +989,7 @@ onBeforeMount(() => {
 											>
 												{{ useDateFormat(mt.updatedAt, 'DD/MM/YY hh:mm a').value }}
 											</td>
-										
+
 										</tr>
 									</template>
 									<template v-else>
@@ -1111,11 +1111,11 @@ onBeforeMount(() => {
 						</div>
 					</div>
 					<!--</editor-fold>-->
-				
+
 				</div>
 			</div>
 		</v-sheet>
-		
+
 		<v-card-actions v-if="showClose || printOnly">
 			<UtilBtnClose
 				v-if="showClose"
@@ -1125,7 +1125,7 @@ onBeforeMount(() => {
 			<template v-if="printOnly">
 				<v-sheet
 					width="200"
-				
+
 				>
 					<v-radio-group
 						inline
@@ -1172,14 +1172,14 @@ table, th, td {
 	border-collapse: collapse;
 	@media print {
 		font-size: 10px;
-		
+
 	}
 }
 
 thead {
 	@media print {
 		page-break-inside: unset;
-		
+
 	}
 }
 

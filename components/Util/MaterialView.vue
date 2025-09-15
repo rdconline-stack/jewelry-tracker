@@ -6,14 +6,16 @@ interface Props {
 	code?: string | null;
 	level?: number | null;
 	actualLevel?: number | null;
-	size?: string;
+	size?: 'small' | 'medium' | 'large';
 	variant?: 'tonal' | 'text' | 'flat'
+	transaction?: boolean
 }
 
 const prop = withDefaults(defineProps<Props>(), {
 	code: null,
 	level: null,
-	variant: 'text'
+	variant: 'text',
+	transaction: false,
 });
 const getColor = () => {
 	if (prop.code === 'k' || prop.code === 'K') {
@@ -26,7 +28,11 @@ const getColor = () => {
 }
 const balance = computed(() => {
 	if (prop.level && prop.actualLevel) {
-		return formatNum(parseFloat(prop.actualLevel) - parseFloat(prop.level), 'standard', 2) + '%'
+		const b = Number(prop.actualLevel) - Number(prop.level)
+		return {
+			color: b < 0 ? 'error' : b > 0 ? 'success' : '',
+			value: formatNum(b, 'standard', 2, true) + '%'
+		}
 	} else {
 		return false
 	}
@@ -34,23 +40,38 @@ const balance = computed(() => {
 </script>
 
 <template>
-	<v-chip
-		density="compact"
-		class="text-uppercase font-weight-bold"
-		:variant
-		:text="`${code}-${level}%${actualLevel? (' => ' + actualLevel) : ''}`"
-		:color="getColor()"
-		:size="size"
-	>
-		{{ code }}-{{ level }}%
-		<template v-if="actualLevel">
-			<v-icon
-				color="primary"
-				icon="mdi-arrow-right-thin"
-			/>
-			<span class="font-weight-light text-indigo">{{ actualLevel }}%</span>
-		</template>
-	</v-chip>
+	<div class="d-flex flex-row align-center">
+		<v-chip
+			density="compact"
+			class="text-uppercase font-weight-bold"
+			:variant
+			:text="`${code}-${level}%${actualLevel? (' => ' + actualLevel) : ''}`"
+			:color="getColor()"
+			:size
+		>
+			{{ code }}-{{ level }}%
+		</v-chip>
+		<v-badge
+			floating
+			offset-x="15"
+			offset-y="5"
+			color="transparent"
+			v-if="actualLevel"
+		>
+
+			<template #default><span class="font-weight-light text-caption text-indigo">>{{ actualLevel }}</span>
+			</template>
+			<template #badge>
+				<v-chip
+					:color="balance?.color"
+					variant="text"
+					size="x-small"
+					class="font-weight-bold"
+				>{{ balance?.value }}
+				</v-chip>
+			</template>
+		</v-badge>
+	</div>
 </template>
 
 <style scoped>

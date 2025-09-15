@@ -23,7 +23,6 @@ const hasEntry = ref<boolean>(true);
 const filter = ref<any>({
 	isManufacturing: true,
 	castRemark: null,
-	castEntryNumber: castEntryNumber.value,
 	categoryIds: null,
 	search: null,
 })
@@ -47,9 +46,23 @@ const updateManufacture = () => {
 	filter.value.castEntryNumber = null;
 	emit('updated:filter', filter.value)
 }
+const reset = () => {
+	const defaultFilter = {
+		isManufacturing: true,
+		castRemark: null,
+
+		categoryIds: null,
+		search: null,
+	}
+	Object.keys(defaultFilter).forEach((key: string) => {
+		filter.value[key] = defaultFilter[key];
+	})
+	onFilter()
+}
 onMounted(() => {
 	useJewelry().categories();
 })
+
 </script>
 
 <template>
@@ -116,25 +129,14 @@ onMounted(() => {
 					@keydown.enter="onFilter"
 				/>
 			</div>
-			<div>
-				<v-text-field
-					width="160"
-					:label="$t('entryNumber')+ $t('cast')"
-					v-model="castEntryNumber"
-					hide-spin-buttons
-					hide-details
-					clearable
-					
-					@keydown.enter="onFilter"
-				/>
-			</div>
+			<slot name="cast"></slot>
 		</template>
-		<div>
-			<UtilPickableJewelryCategory
-				:multi="true"
-				v-model:value="filter.categoryIds"
-			></UtilPickableJewelryCategory>
-		</div>
+		<!--		<div>-->
+		<!--			<UtilPickableJewelryCategory-->
+		<!--				:multi="true"-->
+		<!--				v-model:value="filter.categoryIds"-->
+		<!--			></UtilPickableJewelryCategory>-->
+		<!--		</div>-->
 		<div>
 			<v-text-field
 				width="180"
@@ -154,6 +156,13 @@ onMounted(() => {
 				icon="$search"
 				:disabled="loading"
 				@click="onFilter"
+			/>
+		</div>
+		<div>
+			<v-btn
+				variant="tonal"
+				icon="$restart"
+				@click="reset"
 			/>
 		</div>
 	</div>

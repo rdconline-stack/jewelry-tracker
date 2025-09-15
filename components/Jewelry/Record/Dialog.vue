@@ -18,7 +18,7 @@ const jewelryId = computed(() => prop.item[prop.keyId])
 		icon="record-rec"
 	>
 		<JewelryRecord
-			:valid-dialog="false"
+			:valid-dialog="true"
 			:jewelry-id="jewelryId"
 		/>
 	</UtilDialogCard>

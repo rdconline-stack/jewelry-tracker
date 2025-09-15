@@ -7,9 +7,11 @@ const prop = withDefaults(defineProps<{
 	notes: string[],
 	title?: string;
 	showRq?: boolean;
+	disabled?: boolean;
 }>(), {
 	title: $t('note'),
 	showRq: false,
+	disabled: false,
 });
 const emit = defineEmits<{
 	(e: 'change', note: string): void;
@@ -30,13 +32,14 @@ watchEffect(() => {
 
 <template>
 	<v-select
+		:disabled
 		:label="title"
 		:items="allNotes"
 		v-model="note"
 		hide-details
 	></v-select>
 	<v-alert
-		
+
 		density="compact"
 		variant="tonal"
 		color="warning"

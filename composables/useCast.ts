@@ -1,6 +1,11 @@
 import type {AcceptItem, WaxSubmit} from "~/types/cast";
 import type {PaginatedData} from "~/types/pagination";
 
+interface CastData {
+    info: any,
+    details: any
+}
+
 const productStatues = [
     'CANCELLED',
     'CLEANING',
@@ -126,6 +131,35 @@ export const useCast = () => {
             }
         });
     }
+    const infoById = async (castId: number) => {
+        try {
+            const {data} = await useAsyncData<CastData>(`cast-information-${castId}`, async () => {
+                const [info, details] = await Promise.all([
+                    $fetch('/api/cast/find_by_cast_id', {
+                        key: 'cast_info',
+                        params: {castId}
+                    }),
+                    $fetch('/api/cast/detail_by_cast_id', {
+                        key: 'cast_details',
+                        params: {castId}
+                    })
+                ]);
+                return {info, details};
+            });
+
+            return {
+                info: data.value?.info.data ?? null,
+                details: data.value?.details.data ?? null,
+            };
+        } catch (err) {
+            console.error('Failed to fetch cast data:', err);
+            return {
+                info: null,
+                details: null,
+            };
+        }
+    };
+
     const trackDetailById = async (castId: number) => {
         return await useAuthFetch<any[]>('/api/cast/track_detail_by_cast_id', {
             key: 'cast_detail_by_cast_id',
@@ -190,6 +224,7 @@ export const useCast = () => {
         edit,
         productStep,
         listCastedDaily,
-        listCastedMonthly
+        listCastedMonthly,
+        infoById
     })
 }

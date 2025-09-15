@@ -22,16 +22,10 @@ const submitData = ref({
 	photoUrl: null,
 	note: null,
 })
-const inputWeightJeweller = ref<any>(null);
 
 const uploadImage = (event: any) => {
 	submitData.value.photoUrl = event;
 }
-setTimeout(() => {
-	if (inputWeightJeweller.value) {
-		inputWeightJeweller.value.focus();
-	}
-}, 100);
 
 const onSelect = (): void => {
 	submitData.value.weightInit = weightInit.value;
@@ -47,16 +41,15 @@ const onSelect = (): void => {
 		:title="$t('pickableJwToEntry')"
 		@close="emit('close', null)"
 	>
-		<v-form v-model="form">
-			<div class="d-flex flex-row ga-1 text-body-2">
-				<v-sheet
-					min-width="550"
-					class="flex-grow-1"
-				>
-					<JewelryRecord
-						:jewelry-id="prop.item.id"
-					/>
-				</v-sheet>
+		<div class="d-flex flex-row ga-1 text-body-2">
+			<v-sheet
+				min-width="550"
+			>
+				<JewelryRecord
+					:jewelry-id="prop.item.id"
+				/>
+			</v-sheet>
+			<v-form v-model="form">
 				<v-sheet
 					rounded
 					border
@@ -132,12 +125,12 @@ const onSelect = (): void => {
 						<div>
 							<v-text-field
 								hide-spin-buttons
-								ref="inputWeightJeweller"
 								type="number"
 								width="200"
 								reverse
 								v-model="weightJeweller"
 								prepend-inner-icon="mdi-login"
+								autofocus
 								@keydown.enter="form ? onSelect() : undefined"
 								:rules="[
 									(v: number) =>  !!v || $t('needToFill'),
@@ -156,8 +149,9 @@ const onSelect = (): void => {
 						/>
 					</div>
 				</v-sheet>
-			</div>
-		</v-form>
+			</v-form>
+
+		</div>
 		<template #submit>
 			<v-btn
 				@click="onSelect"

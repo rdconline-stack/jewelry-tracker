@@ -81,7 +81,6 @@ const filterEntry = ref<any>({
 	orderDir: 'desc'
 })
 
-
 const isExpand = ref(false);
 const filterDetail = ref<any>({
 	onlyMe: false,
@@ -132,7 +131,7 @@ const reset = () => {
 		orderBy: 'updated_at',
 		orderDir: 'desc'
 	}
-	
+
 }
 callOnce(async () => {
 	await useStaff().positionList()
@@ -356,7 +355,7 @@ onMounted(() => {
 									@keydown.enter="refresh"
 									v-model.lazy="filterEntry.entryNumber"
 								/>
-							
+
 							</v-sheet>
 							<v-btn
 								variant="flat"
@@ -372,7 +371,7 @@ onMounted(() => {
 								@click="resetFilter"
 							/>
 						</div>
-					
+
 					</div>
 				</template>
 			</EntryTable>
@@ -475,9 +474,9 @@ onMounted(() => {
 								@keydown.enter="refresh"
 								v-model.lazy="filterDetail.entryNumber"
 							/>
-						
+
 						</v-sheet>
-						
+
 						<v-sheet
 							width="220"
 							class="bg-transparent"
@@ -504,7 +503,7 @@ onMounted(() => {
 							color="warning"
 							@click="resetFilter"
 						></v-btn>
-					
+
 					</div>
 				</template>
 			</EntryDetail>

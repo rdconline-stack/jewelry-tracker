@@ -6,9 +6,9 @@ import type {Header} from "~/types/type";
 
 const prop = withDefaults(defineProps<{
 	items: any[],
-	cartItems: any[],
 	height?: number;
 	additionalValid?: boolean
+
 }>(), {
 	height: 174,
 	additionalValid: false,
@@ -54,24 +54,26 @@ const headers: readonly Header[] = [
 		sortable: false,
 		align: 'center'
 	},
-	
+
 	{
 		key: 'action',
 		sortable: false,
 		align: 'end'
 	}
 ];
+const cartItems = defineModel('cartItems', {
+	default: []
+})
+
 
 const validatePickable = (itemSelected: any): boolean => {
+	if (cartItems.value.length === 0) return false;
 	if (prop.additionalValid) return prop.additionalValid;
-	if (prop.cartItems.length === 0) return false;
-	
-	const isAlreadySelected = prop.cartItems.some(
+	const isAlreadySelected = cartItems.value.some(
 		(item: any) => item.jewelryId === itemSelected.id
 	);
 	if (isAlreadySelected) return true;
-	return prop.cartItems[0].castId !== itemSelected.castId;
-	
+	return cartItems.value[0].castId !== itemSelected.castId;
 }
 
 onMounted(() => {
