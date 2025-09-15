@@ -122,7 +122,7 @@ onMounted(() => {
 				</JewelryRecordElementEntries>
 			</template>
 			<JewelryRecordElementTimeline
-				v-show="isTimeline || (entries.length == 0 && cast.length ==0)"
+				v-if="isTimeline || (entries.length == 0 && cast.length ==0)"
 				v-model="timeline"
 			/>
 		</template>

@@ -1,5 +1,12 @@
 import type {PaginatedData} from "~/types/pagination";
 
+interface EntryData {
+    detail: any;
+    materials: any[];
+    stones: any[];
+    items: any[]
+}
+
 export const useEntry = () => {
 
     const entryStatuses = () => {
@@ -211,7 +218,30 @@ export const useEntry = () => {
             params: filter
         });
     };
-
+    const fetchAllInfoById = async (id: any): Promise<EntryData> => {
+        try {
+            const [details, info, materials, stones] = await Promise.all([
+                useAuthFetch('/api/entry/detail', {params: {entryId: id}}),
+                useAuthFetch(`/api/entry/find_by_id`, {params: {entryId: id}}),
+                useAuthFetch(`/api/entry/material_note`, {params: {entryId: id}}),
+                useAuthFetch(`/api/entry/stone_note`, {params: {entryId: id}})
+            ]);
+            return {
+                detail: info,
+                materials: materials,
+                stones: stones,
+                items: details
+            };
+        } catch (e) {
+            console.error("Fetch failed:", e);
+            return {
+                detail: {},
+                materials: [],
+                stones: [],
+                items: []
+            };
+        }
+    };
 
     return ({
         entryStatuses,
@@ -242,6 +272,7 @@ export const useEntry = () => {
         add,
         createStatement,
         upsertStatement,
-        findStatementById
+        findStatementById,
+        fetchAllInfoById,
     });
 }

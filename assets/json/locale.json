@@ -1,5 +1,10 @@
 {
   "en": {
+    "acceptReturn": "return entry",
+    "other": "other",
+    "imgScale": "Image Scale",
+    "needInput": "need input",
+    "castNum": "cast number",
     "needInputWeightReturn": "need input weight return",
     "lossTooMuch": "loss too much",
     "thisKindJwLossOverState": "this kind jewelry loss over state",
@@ -594,6 +599,11 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "acceptReturn": "ទទួលគ្រឿង និងបង្កើតបញ្ជីបន្ទាប់",
+    "other": "ផ្សេងៗ",
+    "imgScale": "រូបភាពជញ្ជីង",
+    "needInput": "តម្រូវបញ្ជូល",
+    "castNum": "លេខពុម្ភ",
     "needInputWeightReturn": "តម្រូវបញ្ជូលទម្ងន់ទទួល",
     "lossTooMuch": "បាត់ច្រើនលើសកម្រិត",
     "thisKindJwLossOverState": "លើសលក្ខខណ្ឌទម្ងន់គ្រឿងប្រភេទនេះ",

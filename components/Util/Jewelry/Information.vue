@@ -12,6 +12,7 @@ interface Props {
 	imageWidth?: number;
 	imageHeight?: number;
 	customImage?: boolean;
+	showCategory?: boolean;
 	showWeightType?: 'init' | 'update' | 'both'
 }
 
@@ -24,6 +25,7 @@ withDefaults(defineProps<Props>(), {
 	imageWidth: 90,
 	imageHeight: 73,
 	customImage: false,
+	showCategory: false,
 	showWeightType: 'init'
 });
 const showReference = defineModel<boolean>('showReference', {
@@ -61,7 +63,7 @@ const gradeMap = useState<any>('jewelryGradeMap', () => {
 			/>
 		</div>
 		<div class="d-flex flex-column align-start ga-1 flex-fill">
-			
+
 			<div class="d-flex flex-row justify-space-between ga-1">
 				<div
 					@click="emit('selected')"
@@ -116,7 +118,7 @@ const gradeMap = useState<any>('jewelryGradeMap', () => {
 			>
 				<template v-if="showWeightType == 'init' || showWeightType == 'both'">
 					<pre class="text-caption">{{ $t('weightInit') }}:</pre>
-					
+
 					<b>{{ item?.weightInit }}</b> <b v-if="item.initWeight">{{
 						formatNum(item.initWeight)
 					}}</b>
@@ -126,12 +128,19 @@ const gradeMap = useState<any>('jewelryGradeMap', () => {
 						class="text-caption"
 						v-if="item.updatedWeight"
 					>,{{ $t('weightLatest') }}:</pre>
-					
+
 					<b v-if="item.updatedWeight">{{
 							formatNum(item.updatedWeight)
 						}}</b>
 				</template>
 			</div>
+			<LogicJewelryCategory
+				v-if="item.jewelryCategoryId && showCategory"
+				:id="item.jewelryCategoryId"
+				#="{description}"
+			>
+				<div class="text-caption text-primary">{{ description }}</div>
+			</LogicJewelryCategory>
 		</div>
 	</v-card>
 </template>

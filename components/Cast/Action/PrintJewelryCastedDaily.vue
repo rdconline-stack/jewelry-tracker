@@ -51,7 +51,7 @@ const entriesUsage = computed(() => {
 	const entryCategories = useState<any[]>('entryCategories', () => {
 		return []
 	});
-	
+
 	return entryCategories.value.filter(item => item.isPrint)
 })
 
@@ -131,7 +131,7 @@ const onPrint = () => {
 						</tbody>
 					</table>
 					<h5 class="py-1">គ្រឿងតាមពុម្ភ៖</h5>
-					<table>
+					<table class="w-100">
 						<thead>
 						<tr>
 							<th
@@ -168,17 +168,17 @@ const onPrint = () => {
 								>
 									ទៅ
 								</th>
-								
+
 								<th>
 									ទទួល
 								</th>
 							</template>
 						</tr>
-						
-						
+
+
 						</thead>
 						<tbody>
-						
+
 						<tr v-for="(item, index) in jewelries.items">
 							<td class="text-center">{{ index + 1 }}</td>
 							<td>
@@ -198,15 +198,15 @@ const onPrint = () => {
 							<td class="text-center">{{ formatNum(item.weightResult) }}</td>
 							<template v-for="category  in entriesUsage">
 								<td
-									
+
 									class="font-weight-medium"
 								>
 									<v-sheet width="50"/>
 								</td>
-								
+
 								<td>
 									<v-sheet width="50"/>
-								
+
 								</td>
 							</template>
 							<td></td>
@@ -246,10 +246,10 @@ th,
 td {
 	border: 1px solid grey;
 	border-collapse: collapse;
-	
+
 	@media print {
 		font-size: 11px;
-		
+
 	}
 }
 

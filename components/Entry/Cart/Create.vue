@@ -6,12 +6,13 @@ const {push} = useRouter();
 const prop = defineProps<{
 	details: any[],
 	entryCategoryId: number;
-	jeweller: string;
-	spare: string;
-	init: string;
+	jeweller: number;
+	spare: number;
+	init: number;
 }>();
 const emit = defineEmits<{
 	(e: 'close', res: null): void;
+	(e: 'updated', res: any): void;
 }>()
 const submitFormData = ref<any>({
 	remark: null,
@@ -25,10 +26,6 @@ const submitFormData = ref<any>({
 	jewellerIds: [],
 	autoClose: false,
 	details: []
-});
-const filterStaff = ref<any>({
-	positionId: null,
-	search: null
 });
 const photos = ref<any[]>([]);
 const loading = ref(false);
@@ -50,7 +47,6 @@ const onSubmit = async () => {
 		);
 		submitFormData.value.details.push(selectedObject);
 	})
-	
 	submitFormData.value.castRemark = prop.details[0].castRemark;
 	submitFormData.value.castEntryNumber = prop.details[0].castEntryNumber;
 	submitFormData.value.categoryId = prop.entryCategoryId;
@@ -62,7 +58,8 @@ const onSubmit = async () => {
 	}
 	const res = await useEntry().add(submitFormData.value);
 	if (res) {
-		emit('close', null)
+		emit('close', null);
+		emit('updated', res.entryNumber);
 		await push({
 			name: 'entry',
 			query: {
@@ -76,19 +73,28 @@ const onSubmit = async () => {
 <template>
 	<LogicEntryCategory
 		:id="entryCategoryId"
-		#="{isPhotoRequired}"
+		#="{isPhotoRequired, title, icon, color}"
 	>
 		<UtilDialogCard
 			icon="check-circle-outline"
 			:title="$t('confirmCreateEntry')"
 			@close="emit('close', null)"
 		>
+			<template #header>
+				<v-chip
+					variant="elevated"
+					label
+					:text="title"
+					:color
+					:append-icon="icon"
+				></v-chip>
+			</template>
 			<div class="d-flex flex-row">
 				<div
 					class="pa-1"
 				>
 					<Jeweller
-						:height="670"
+						:height="650"
 						v-model="jewellers"
 					/>
 				</div>
@@ -100,21 +106,21 @@ const onSubmit = async () => {
 				>
 					<div class="d-flex flex-row align-center justify-space-between pa-2">
 						<pre>{{ $t('weightInit') }}:</pre>
-						<b>{{ init }}</b>
+						<b>{{ formatNum(init) }}</b>
 					</div>
 					<div class="d-flex flex-row align-center justify-space-between pa-2">
 						<pre>{{ $t('weightSpare') }}:</pre>
-						<b class="text-error">{{ spare }}</b>
+						<b class="text-error">{{ formatNum(spare) }}</b>
 					</div>
 					<div class="d-flex flex-row align-center justify-space-between pa-2">
 						<pre>{{ $t('weightJeweller') }}:</pre>
-						<b>{{ jeweller }}</b>
+						<b>{{ formatNum(jeweller) }}</b>
 					</div>
 					<div class="d-flex flex-row align-start justify-space-between pa-2">
 						<pre>{{ $t('set') + $t('jeweller') }}:</pre>
 						<v-sheet
 							max-width="260"
-							min-height="100"
+							min-height="80"
 							class="d-flex flex-row flex-wrap align-center justify-end align-content-start ga-1"
 						>
 							<v-chip
