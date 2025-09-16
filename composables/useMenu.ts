@@ -213,6 +213,13 @@ export const useMenu = () => {
                     devOnly: false,
                 },
                 {
+                    title: $t('stone'),
+                    icon: 'mdi-diamond',
+                    link: '/inventory/stone',
+                    viewKey: 'inventory:stone',
+                    devOnly: false,
+                },
+                {
                     title: $t('inventory'),
                     icon: 'mdi-storefront',
                     link: '/inventory',

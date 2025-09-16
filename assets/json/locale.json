@@ -1,5 +1,11 @@
 {
   "en": {
+    "process": "process",
+    "latest": "latest",
+    "noStock": "no stock",
+    "hasStock": "has stock",
+    "showPrice": "show price",
+    "management": "management",
     "acceptReturn": "return entry",
     "other": "other",
     "imgScale": "Image Scale",
@@ -599,6 +605,12 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "process": "ប្រតិបត្តិការណ៍",
+    "latest": "ចុងក្រោយ",
+    "noStock": "គ្មានស្តុក",
+    "hasStock": "មានស្តុក",
+    "showPrice": "បង្ហាញតម្លៃ",
+    "management": "ការគ្រប់គ្រង",
     "acceptReturn": "ទទួលគ្រឿង និងបង្កើតបញ្ជីបន្ទាប់",
     "other": "ផ្សេងៗ",
     "imgScale": "រូបភាពជញ្ជីង",
