@@ -19,6 +19,9 @@ export const useSale = () => {
     const updateStatusIncentive = async (body: any) => {
         return await useAuthFetch<any>('/api/sale/incentive/update_status', {body, method: 'patch'});
     }
+    const groupUnpaid = async (filter: any) => {
+        return await useAuthFetch<any>('/api/sale/group/list_unpaid', {key: 'sale', params: filter});
+    }
     return {
         invoiceList,
         invoiceDetail,
@@ -26,5 +29,6 @@ export const useSale = () => {
         listIncentive,
         detailIncentiveById,
         updateStatusIncentive,
+        groupUnpaid
     }
 }

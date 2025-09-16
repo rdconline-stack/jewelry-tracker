@@ -1,5 +1,6 @@
 {
   "en": {
+    "unpaid": "unpaid",
     "process": "process",
     "latest": "latest",
     "noStock": "no stock",
@@ -605,6 +606,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "unpaid": "ជំពាក់",
     "process": "ប្រតិបត្តិការណ៍",
     "latest": "ចុងក្រោយ",
     "noStock": "គ្មានស្តុក",
