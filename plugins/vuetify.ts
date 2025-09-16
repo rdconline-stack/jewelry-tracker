@@ -59,6 +59,9 @@ export default defineNuxtPlugin((nuxtApp) => {
             },
             VDatePicker: {
                 elevation: 0
+            },
+            VToolbar: {
+                density: 'compact'
             }
         },
         icons: {
