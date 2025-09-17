@@ -1,5 +1,7 @@
 {
   "en": {
+    "mainLength": "main length",
+    "color": "color",
     "process": "process",
     "latest": "latest",
     "noStock": "no stock",
@@ -9,6 +11,7 @@
     "acceptReturn": "return entry",
     "other": "other",
     "imgScale": "Image Scale",
+    "needPick": "need pick",
     "needInput": "need input",
     "castNum": "cast number",
     "needInputWeightReturn": "need input weight return",
@@ -605,6 +608,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "mainLength": "ប្រវែងគោល",
+    "color": "ពណ៍",
     "process": "ប្រតិបត្តិការណ៍",
     "latest": "ចុងក្រោយ",
     "noStock": "គ្មានស្តុក",
@@ -614,6 +619,7 @@
     "acceptReturn": "ទទួលគ្រឿង និងបង្កើតបញ្ជីបន្ទាប់",
     "other": "ផ្សេងៗ",
     "imgScale": "រូបភាពជញ្ជីង",
+    "needPick": "តម្រូវជ្រើសរើស",
     "needInput": "តម្រូវបញ្ជូល",
     "castNum": "លេខពុម្ភ",
     "needInputWeightReturn": "តម្រូវបញ្ជូលទម្ងន់ទទួល",

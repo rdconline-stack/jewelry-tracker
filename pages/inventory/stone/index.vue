@@ -2,7 +2,7 @@
 	setup
 	lang="ts"
 >
-import {InventoryStoneDetail} from "#components";
+import {InventoryStoneCreateStock, InventoryStoneDetail} from "#components";
 
 const {back} = useRouter();
 
@@ -60,17 +60,34 @@ const selected = (item: any) => {
 			item: item
 		},
 		event: {
-			close: () => {
-				dialog.value = false
-			}
+			close: closeDialog
 		}
 	}
 	if (item) dialog.value = true;
 }
+const onCreate = () => {
+	component.value = InventoryStoneCreateStock;
+	fullscreen.value = false;
+	bind.value = {
+		prop: {},
+		event: {
+			close: closeDialog
+		}
+	}
+	dialog.value = true;
+}
+const closeDialog = (event: any) => {
+	if (event) filter.value.search = event.code;
+	fetchData()
+	dialog.value = false
+}
 onMounted(() => {
+	fetchData();
+})
+onBeforeMount(() => {
 	useStone().listShape(true);
 	useStone().list(true);
-	fetchData();
+
 })
 </script>
 
@@ -94,6 +111,7 @@ onMounted(() => {
 				color="primary"
 				append-icon="mdi-plus"
 				:text="$t('create') + $t('stock')"
+				@click="onCreate"
 			></v-btn>
 		</template>
 	</v-toolbar>
@@ -176,6 +194,7 @@ onMounted(() => {
 		</template>
 	</v-sheet>
 	<v-dialog
+		width="auto"
 		persistent
 		:transition="false"
 		:fullscreen
