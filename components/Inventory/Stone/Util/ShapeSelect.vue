@@ -21,7 +21,7 @@ const modelValue = defineModel({
 
 <template>
 	<v-select
-		min-width="200"
+		min-width="270"
 		item-title="shapeName"
 		:item-value="itemValue"
 		:label="$t('shape') + $t('stone')"

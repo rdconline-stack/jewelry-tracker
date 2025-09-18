@@ -1,5 +1,8 @@
 {
   "en": {
+    "totalPrice": "total price",
+    "importStock": "import stock",
+    "exportStock": "export stock",
     "mainLength": "main length",
     "color": "color",
     "process": "process",
@@ -608,6 +611,9 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "totalPrice": "តម្លៃសរុប",
+    "importStock": "ទិញចូល",
+    "exportStock": "បញ្ចេញ",
     "mainLength": "ប្រវែងគោល",
     "color": "ពណ៍",
     "process": "ប្រតិបត្តិការណ៍",

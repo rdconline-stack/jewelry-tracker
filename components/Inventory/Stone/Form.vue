@@ -20,6 +20,7 @@ const payload = defineModel({
 		length: null,
 		width: null,
 		depth: null,
+		isExistLength: true
 	}
 });
 
@@ -35,6 +36,8 @@ const payload = defineModel({
 					:width="140"
 					:height="140"
 					:crop="true"
+					:init-view="useImageUrl(payload.avatarUrl)"
+					:avatar-crop="true"
 					@uploaded="args => {
                         payload.avatarUrl = args
                     }"
@@ -80,6 +83,7 @@ const payload = defineModel({
 					<InventoryStoneUtilMainLength
 						:hide-details="false"
 						:rq="true"
+						v-model:found="payload.isExistLength"
 						v-model="payload.length"
 					/>
 				</div>

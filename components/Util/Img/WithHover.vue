@@ -3,7 +3,7 @@
 	lang="ts"
 >
 const prop = withDefaults(defineProps<{
-	src: string | null,
+	src: string | null | undefined,
 	width?: string | number,
 	height?: string | number,
 	initSize?: string | number,

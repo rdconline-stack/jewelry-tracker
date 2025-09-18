@@ -9,11 +9,13 @@ withDefaults(defineProps<
 		height?: number,
 		initView?: string,
 		crop?: boolean,
-		watermarkText?: string
+		watermarkText?: string,
+		avatarCrop?: boolean,
 	}>(), {
 	width: 200,
 	height: 150,
 	crop: true,
+	avatarCrop: false,
 })
 const emit = defineEmits(['uploaded']);
 const previewImg = ref('');
@@ -28,7 +30,7 @@ const onUploaded = (imgUrl: string) => {
 </script>
 
 <template>
-	
+
 	<v-hover v-slot="{ isHovering, props }">
 		<v-card
 			v-bind="props"
@@ -55,6 +57,7 @@ const onUploaded = (imgUrl: string) => {
 							@preview="onPreview($event)"
 							@uploaded="onUploaded($event)"
 							:crop="crop"
+							:avatar-crop="avatarCrop"
 						/>
 					</v-sheet>
 				</v-expand-transition>

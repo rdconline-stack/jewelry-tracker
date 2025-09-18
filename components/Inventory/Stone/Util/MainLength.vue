@@ -16,16 +16,23 @@ const modelValue = defineModel({
 const dialog = ref(false);
 const lengths = await useStone().lengths() as any[];
 const search = ref(null);
+const findExitLength = defineModel('found', {
+	default: true,
+})
 const filteredLengths = computed(() => {
 	let filteredItems = lengths;
 	if (search.value) filteredItems = searchStringKey(filteredItems, ['length'], search.value)
 	return filteredItems;
 });
+const updateValue = (value: number) => {
+	const compareValue = parseFloat(String(value))
+	const lengths = Array.from(filteredLengths.value || []);
+	findExitLength.value = Array.from(lengths).some(l => formatNum(l.length, 'standard', 1) === formatNum(compareValue, 'standard', 1));
+};
 const select = (length: string) => {
 	modelValue.value = length;
 	dialog.value = false;
 }
-const findExitLength = computed(() => Array.from(lengths).some(l => l.length == modelValue.value));
 </script>
 
 <template>
@@ -43,6 +50,7 @@ const findExitLength = computed(() => Array.from(lengths).some(l => l.length == 
 				 v => /^-?\d+(\.\d+)?$/.test(v) || 'Only numbers allowed'
 			]"
 			v-model="modelValue"
+			@update:model-value="updateValue($event)"
 		>
 
 		</v-text-field>

@@ -21,6 +21,7 @@ const payload = ref<any>({
 	length: null,
 	width: null,
 	depth: null,
+	isExistLength: true
 });
 const loading = ref(false);
 const create = async () => {
@@ -28,8 +29,13 @@ const create = async () => {
 	if (valid) {
 		loading.value = true;
 		try {
+			const lengthFix = Number(payload.value.length).toFixed(1)
+			if (!payload.value.isExistLength) await useStone().createLength({
+				id: null,
+				length: lengthFix,
+			});
 			const res = await useStone().createStock(payload.value);
-			if (res) emit('close', res);
+			if (res) emit('close', res.code);
 		} catch (e) {
 			console.log(e);
 		} finally {

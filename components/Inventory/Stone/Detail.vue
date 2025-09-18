@@ -9,7 +9,7 @@ const prop = defineProps<{
 const emit = defineEmits<{
 	(e: 'close', res: any): void;
 }>();
-const form = ref(null);
+const form = ref<any>(null);
 const payload = ref<any>({
 	id: null,
 	avatarUrl: null,
@@ -24,16 +24,19 @@ const payload = ref<any>({
 	length: null,
 	width: null,
 	depth: null,
+	isExistLength: false,
 })
 const loading = ref(false);
-const res = ref<any | null>(null);
+const res = ref<any>(null);
+
 const updateStone = async () => {
 	const {valid} = await form.value.validate();
 	if (valid) {
 		loading.value = true;
 		try {
+			if (!payload.value.isExistLength) await useStone().createLength({id: null, length: payload.value.length});
 			const data = await useStone().updateStockInfo(payload.value);
-			if (data) res.value.code = payload.value.code;
+			if (data) res.value = payload.value.code;
 		} catch (e) {
 			console.log(e)
 		} finally {
@@ -42,7 +45,9 @@ const updateStone = async () => {
 	}
 }
 
+
 onMounted(() => {
+	res.value = null;
 	Object.keys(payload.value).forEach((key) => {
 		payload.value[key] = prop.item[key];
 	})
@@ -67,15 +72,15 @@ onMounted(() => {
 		</v-toolbar>
 		<div class="d-flex flex-row">
 			<v-sheet
-				min-width="400"
-				max-width="400"
+				min-width="450"
+				max-width="450"
 				class="pl-1"
 			>
 				<InventoryStoneForm
 					v-model:form="form"
 					v-model="payload"
 				/>
-				<div>
+				<div class="pt-2">
 					<v-btn
 						:loading
 						height="50"

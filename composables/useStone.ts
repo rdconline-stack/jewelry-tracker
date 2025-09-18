@@ -1,3 +1,5 @@
+import type {PaginatedData} from "~/types/pagination";
+
 export const useStone = () => {
     const list = async (forceFetch: boolean = false) => {
         const stoneTypes = useState<any[]>('stoneTypes', () => {
@@ -123,6 +125,19 @@ export const useStone = () => {
             body,
             method: 'post'
         })
+    };
+    const listImport = async (filter: any): Promise<PaginatedData<any>> => {
+        return await useAuthFetch<any[]>('/api/stone/import/list', {
+            key: 'import_stone',
+            params: filter
+        })
+    }
+    const cancelImport = async (body: any) => {
+        return await useAuthFetch<any[]>('/api/stone/delete/import', {
+            key: 'import_stone',
+            body,
+            method: 'put'
+        })
     }
     return ({
         list,
@@ -137,6 +152,9 @@ export const useStone = () => {
         lengths,
         createStock,
         updateStockInfo,
-        createLength
+        createLength,
+
+        listImport,
+        cancelImport,
     });
 }

@@ -34,21 +34,21 @@ const showPrice = defineModel('showPrice', {default: true})
 			rounded
 			class="pa-1 pb-0 cursor-pointer text-body-2"
 		>
-			<div class="d-flex flex-row justify-space-between">
-				<div class="d-flex flex-column">
-					<div class="text-caption">
-						{{ item.code }}
-					</div>
-					<LogicStoneByStoneTypeId
-						:id="item.typeId"
-						#default="{stone}"
-					>
-						<div class="font-weight-bold">{{ stone.name }}</div>
-					</LogicStoneByStoneTypeId>
-					<LogicStoneByShapeName
-						:id="item.shapeId"
-						#default="{shape}"
-					>
+			<LogicStoneByShapeName
+				:id="item.shapeId"
+				#default="{shape}"
+			>
+				<div class="d-flex flex-row justify-space-between">
+					<div class="d-flex flex-column">
+						<div class="text-caption">
+							{{ item.code }}
+						</div>
+						<LogicStoneByStoneTypeId
+							:id="item.typeId"
+							#default="{stone}"
+						>
+							<div class="font-weight-bold">{{ stone.name }}</div>
+						</LogicStoneByStoneTypeId>
 						<div class="pt-1">
 							<v-avatar
 								v-tooltip:top="shape.shapeName.toUpperCase()"
@@ -61,23 +61,23 @@ const showPrice = defineModel('showPrice', {default: true})
 								class="text-capitalize"
 							>{{ item.color }}</span>
 						</div>
-						<div>
-							<div class="font-weight-bold text-primary">
-								{{ formatNum(item.length, 'standard', 1)
-								}} mm
-							</div>
-							<span v-if="!shape.isWidthEqual"> x{{ formatNum(item.width, 'standard', 2) }}
-							x{{ formatNum(item.depth, 'standard', 2) }}</span>
-						</div>
-					</LogicStoneByShapeName>
+					</div>
+					<UtilImgWithHover
+						height="80"
+						width="80"
+						init-size="180"
+						:src="item.avatarUrl"
+					/>
 				</div>
-				<UtilImgWithHover
-					height="80"
-					width="80"
-					init-size="180"
-					:src="item.avatarUrl"
-				/>
-			</div>
+				<div class="d-flex flex-row">
+					<div class="font-weight-bold text-primary">
+						{{ formatNum(item.length, 'standard', 1)
+						}} mm
+					</div>
+					<span v-if="!shape.isWidthEqual"> x{{ formatNum(item.width, 'standard', 1) }}
+							x{{ formatNum(item.depth, 'standard', 1) }}</span>
+				</div>
+			</LogicStoneByShapeName>
 			<v-divider class="mx-2 mt-2"/>
 			<v-card-actions class="d-flex flex-row justify-space-evenly pa-0 pt-1">
 				<div class="d-flex flex-column align-center ">
