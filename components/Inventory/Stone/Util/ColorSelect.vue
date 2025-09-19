@@ -3,9 +3,11 @@
 	lang="ts"
 >
 withDefaults(defineProps<{
+	readonly?: boolean;
 	hideDetails?: boolean;
 	rq?: boolean;
 }>(), {
+	readonly: false,
 	hideDetails: true,
 	rq: false,
 })
@@ -22,7 +24,8 @@ const colors = await useStone().colors() as any[];
 		:label="$t('color') + $t('stone')"
 		:hide-details
 		:items="colors"
-		clearable
+		:clearable="!readonly"
+		:readonly
 		item-title="color"
 		item-value="color"
 		:rules="[

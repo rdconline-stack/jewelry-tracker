@@ -3,6 +3,8 @@
 	lang="ts"
 >
 
+import {useMenu} from "#imports";
+
 const prop = defineProps<{
 	item: any
 }>();
@@ -77,10 +79,14 @@ onMounted(() => {
 				class="pl-1"
 			>
 				<InventoryStoneForm
+					:readonly="!useMenu().checkKey('menu_stone:update_information_stock')"
 					v-model:form="form"
 					v-model="payload"
 				/>
-				<div class="pt-2">
+				<div
+					class="pt-2"
+					v-if="useMenu().checkKey('menu_stone:update_information_stock')"
+				>
 					<v-btn
 						:loading
 						height="50"

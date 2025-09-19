@@ -2,6 +2,11 @@
 	setup
 	lang="ts"
 >
+withDefaults(defineProps<{
+	readonly?: boolean;
+}>(), {
+	readonly: false,
+})
 const form = defineModel('form', {
 	default: null
 });
@@ -33,6 +38,7 @@ const payload = defineModel({
 			<div class="d-flex flex-row align-center justify-space-between">
 				<pre>រូបស្តុក</pre>
 				<UtilViewUpload
+					v-if="!readonly"
 					:width="140"
 					:height="140"
 					:crop="true"
@@ -42,9 +48,16 @@ const payload = defineModel({
                         payload.avatarUrl = args
                     }"
 				/>
+				<UtilImgWithHover
+					v-else
+					:src="payload.avatarUrl"
+					:width="140"
+					:height="140"
+				/>
 			</div>
 			<div>
 				<v-text-field
+					:readonly
 					:label="$t('code')"
 					:rules="[
 						v=> !!v || $t('needInput')
@@ -54,12 +67,14 @@ const payload = defineModel({
 			</div>
 			<div class="d-flex flex-row ga-1">
 				<InventoryStoneUtilTypeSelect
+					:readonly
 					:hide-details="false"
 					:rq="true"
 					v-model="payload.typeId"
 				/>
 				<div>
 					<InventoryStoneUtilShapeSelect
+						:readonly
 						:hide-details="false"
 						:rq="true"
 						item-value="id"
@@ -73,6 +88,7 @@ const payload = defineModel({
 			</div>
 			<div>
 				<InventoryStoneUtilColorSelect
+					:readonly
 					:hide-details="false"
 					:rq="true"
 					v-model="payload.color"
@@ -81,6 +97,7 @@ const payload = defineModel({
 			<div class="d-flex flex-row ga-2">
 				<div>
 					<InventoryStoneUtilMainLength
+						:readonly
 						:hide-details="false"
 						:rq="true"
 						v-model:found="payload.isExistLength"
@@ -94,6 +111,7 @@ const payload = defineModel({
 				>
 					<div>
 						<v-text-field
+							:readonly
 							:disabled="shape.isWidthEqual"
 							width="120"
 							label="ទទឹង"
@@ -108,6 +126,7 @@ const payload = defineModel({
 					</div>
 					<div>
 						<v-text-field
+							:readonly
 							:disabled="shape.isWidthEqual"
 							width="120"
 							label="កំពស់"
@@ -124,6 +143,7 @@ const payload = defineModel({
 			</div>
 			<div>
 				<v-textarea
+					:readonly
 					:label="$t('description')"
 					rows="2"
 					hide-details

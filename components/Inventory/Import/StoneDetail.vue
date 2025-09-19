@@ -34,7 +34,7 @@ const cancelImport = async () => {
 			density="comfortable"
 		>
 			<v-btn
-				v-if="!item.isDeleted"
+				v-if="!item.isDeleted && useMenu().checkKey('menu_stone:delete_import')"
 				color="error"
 				:text="$t('delete')"
 				append-icon="mdi-trash-can"

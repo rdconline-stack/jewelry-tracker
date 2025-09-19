@@ -2,7 +2,7 @@
 	setup
 	lang="ts"
 >
-import {InventoryImportStoneDetail} from "#components";
+import {InventoryImportAdd, InventoryImportStoneDetail} from "#components";
 
 const emit = defineEmits<{
 	(e: 'close', res?: any): void
@@ -21,6 +21,13 @@ const currentPage = ref(1);
 
 const items = ref<any[]>([]);
 const pagination = ref<any>();
+
+const dialogComponent = shallowRef();
+const dialogBind = shallowRef({
+	prop: {},
+	event: {}
+});
+const dialog = ref(false)
 
 const headers: readonly any[] = [
 	{
@@ -70,6 +77,7 @@ const headers: readonly any[] = [
 		align: 'end',
 		key: 'updatedAt',
 		sortable: false,
+
 	}
 ]
 
@@ -80,6 +88,7 @@ const bind = shallowRef({
 	event: {}
 });
 const selectItem = ref(null);
+
 const updateDate = (event: any) => {
 	filter.value.startDate = defaultDateFormat(event.start);
 	filter.value.endDate = defaultDateFormat(event.end);
@@ -105,7 +114,7 @@ const onFilter = () => {
 	if (!loading.value) fetchData();
 }
 const selected = (a: any, b: any) => {
-	selectItem.value = b.item.id
+	selectItem.value = b.item
 	component.value = InventoryImportStoneDetail;
 	bind.value = {
 		prop: {
@@ -113,6 +122,30 @@ const selected = (a: any, b: any) => {
 		},
 		event: {}
 	}
+}
+const rowCell = (event: any) => {
+	if (!selectItem.value) return;
+	const index = selectItem.value.index;
+	const rowIndex = event.item.index;
+	return rowIndex === index ? {
+		class: 'bg-indigo-lighten-5'
+	} : ''
+}
+const createBuy = () => {
+	dialogComponent.value = InventoryImportAdd;
+	dialogBind.value = {
+		prop: {},
+		event: {
+			close: (e: any) => {
+				if (e) {
+					onFilter()
+					selectItem.value = null
+				}
+				dialog.value = false
+			}
+		}
+	}
+	dialog.value = true
 }
 onMounted(() => {
 	fetchData();
@@ -131,7 +164,7 @@ onMounted(() => {
 					class="font-weight-bold"
 					@click="emit('close')"
 				></v-btn>
-				<span class="font-weight-bold px-2">{{ $t('importStock') + $t('stone') }}</span>
+				<span class="font-weight-bold px-2">{{ $t('table') + $t('importStock') + $t('stone') }}</span>
 			</template>
 			<template #append>
 				<v-btn
@@ -140,6 +173,7 @@ onMounted(() => {
 					rounded
 					text="ទិញបន្ថែម"
 					append-icon="mdi-import"
+					@click="createBuy"
 				/>
 			</template>
 		</v-toolbar>
@@ -153,11 +187,8 @@ onMounted(() => {
 				:loading
 				:items
 				:height="$vuetify.display.height - 165"
-				key="id"
 				@click:row="selected"
-				show-select
-				select-strategy="single"
-				v-model:model-value="selectItem"
+				:row-props="rowCell"
 			>
 				<template #top>
 					<div class="pa-2 d-flex flex-row ga-2">
@@ -251,12 +282,25 @@ onMounted(() => {
 				:height="$vuetify.display.height - 65"
 			>
 				<component
+					v-if="selectItem"
 					:is="component"
 					v-bind="bind.prop"
 				/>
 			</v-sheet>
 		</div>
 	</v-card>
+	<v-dialog
+		v-model="dialog"
+		persistent
+		width="auto"
+		fullscreen
+	>
+		<component
+			:is="dialogComponent"
+			v-bind="dialogBind.prop"
+			v-on="dialogBind.event"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped>

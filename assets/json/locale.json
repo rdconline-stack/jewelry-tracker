@@ -1,5 +1,8 @@
 {
   "en": {
+    "submitBuyStone": "submit buy stone",
+    "buyPrice": "buy price",
+    "stockItem": "stock item",
     "totalPrice": "total price",
     "importStock": "import stock",
     "exportStock": "export stock",
@@ -611,6 +614,9 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "submitBuyStone": "បញ្ជាក់ទិញត្បូង",
+    "buyPrice": "តម្លៃទិញ",
+    "stockItem": "ទំនិញក្នុងស្តុក",
     "totalPrice": "តម្លៃសរុប",
     "importStock": "ទិញចូល",
     "exportStock": "បញ្ចេញ",

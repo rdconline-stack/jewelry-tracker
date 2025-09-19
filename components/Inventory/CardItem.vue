@@ -3,7 +3,7 @@
 	lang="ts"
 >
 const props = withDefaults(defineProps<{
-	width?: number,
+	width?: number | string,
 	height?: number | 'auto',
 	item: any,
 	border?: boolean,
@@ -24,11 +24,11 @@ const props = withDefaults(defineProps<{
 			:min-width="width"
 			:elevation="isHovering? 2 : 0"
 			rounded
-			class="cursor-pointer text-body-2 d-flex flex-row"
+			class="cursor-pointer text-body-2 d-flex flex-row align-center ga-1 pa-1"
 		>
 			<UtilImgWithHover
-				height="60"
-				width="60"
+				height="70"
+				width="70"
 				init-size="180"
 				:src="item.avatarUrl"
 			/>
@@ -59,8 +59,7 @@ const props = withDefaults(defineProps<{
 					</div>
 					<div class="d-flex flex-row">
 						<div class="font-weight-bold text-primary">
-							{{ formatNum(item.length, 'standard', 1)
-							}} mm
+							{{ formatNum(item.length, 'standard', 1) }} mm
 						</div>
 						<span v-if="!shape.isWidthEqual"> x{{ formatNum(item.width, 'standard', 1) }}
 							x{{ formatNum(item.depth, 'standard', 1) }}</span>

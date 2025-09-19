@@ -3,6 +3,7 @@
 	lang="ts"
 >
 import {InventoryImportStone, InventoryStoneCreateStock, InventoryStoneDetail} from "#components";
+import {useMenu} from "#imports";
 
 const {back} = useRouter();
 
@@ -131,6 +132,7 @@ onBeforeMount(() => {
 						:text="$t('exportStock')"
 					/>
 					<v-btn
+						v-if="useMenu().checkKey('menu_stone:table_import')"
 						append-icon="mdi-arrow-bottom-left-thick"
 						:text="$t('importStock')"
 						@click="transaction(false)"

@@ -3,9 +3,11 @@
 	lang="ts"
 >
 withDefaults(defineProps<{
+	readonly?: boolean,
 	hideDetails?: boolean;
 	rq?: boolean;
 }>(), {
+	readonly: false,
 	hideDetails: true,
 	rq: false,
 })
@@ -38,9 +40,10 @@ const select = (length: string) => {
 <template>
 	<div class="d-flex flex-row ga-1">
 		<v-text-field
+			:readonly
 			width="120"
 			label="បណ្តោយ"
-			clearable
+			:clearable="!readonly"
 			type="number"
 			hide-spin-buttons
 			:hide-details

@@ -126,6 +126,14 @@ export const useStone = () => {
             method: 'post'
         })
     };
+    const createImport = async (body: any) => {
+        return await useAuthFetch<any[]>('/api/stone/create/import', {
+            key: 'import_stone',
+            body,
+            method: 'post'
+        })
+    };
+
     const listImport = async (filter: any): Promise<PaginatedData<any>> => {
         return await useAuthFetch<any[]>('/api/stone/import/list', {
             key: 'import_stone',
@@ -136,7 +144,7 @@ export const useStone = () => {
         return await useAuthFetch<any[]>('/api/stone/delete/import', {
             key: 'import_stone',
             body,
-            method: 'put'
+            method: 'patch'
         })
     }
     return ({
@@ -154,6 +162,7 @@ export const useStone = () => {
         updateStockInfo,
         createLength,
 
+        createImport,
         listImport,
         cancelImport,
     });

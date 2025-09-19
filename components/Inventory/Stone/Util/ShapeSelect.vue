@@ -3,10 +3,12 @@
 	lang="ts"
 >
 withDefaults(defineProps<{
+	readonly?: boolean;
 	itemValue?: 'shapeName' | 'id'
 	hideDetails?: boolean;
 	rq?: boolean;
 }>(), {
+	readonly: false,
 	itemValue: 'id',
 	hideDetails: true,
 	rq: false,
@@ -23,11 +25,12 @@ const modelValue = defineModel({
 	<v-select
 		min-width="270"
 		item-title="shapeName"
+		:readonly
 		:item-value="itemValue"
 		:label="$t('shape') + $t('stone')"
 		:items="shapes"
 		:hide-details
-		clearable
+		:clearable="!readonly"
 		:rules="[
 			 v => (rq ? !!v || $t('needPick') : true)
 		]"
