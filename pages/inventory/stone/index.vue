@@ -2,7 +2,8 @@
 	setup
 	lang="ts"
 >
-import {InventoryStoneDetail} from "#components";
+import {InventoryImportStone, InventoryStoneCreateStock, InventoryStoneDetail} from "#components";
+import {useMenu} from "#imports";
 
 const {back} = useRouter();
 
@@ -60,17 +61,49 @@ const selected = (item: any) => {
 			item: item
 		},
 		event: {
-			close: () => {
-				dialog.value = false
-			}
+			close: closeDialog
 		}
 	}
 	if (item) dialog.value = true;
 }
+const onCreate = () => {
+	component.value = InventoryStoneCreateStock;
+	fullscreen.value = false;
+	bind.value = {
+		prop: {},
+		event: {
+			close: closeDialog
+		}
+	}
+	dialog.value = true;
+}
+const closeDialog = (event: any) => {
+	if (event) {
+		filter.value.search = event;
+		fetchData()
+	}
+	dialog.value = false
+}
+const transaction = (isExport: boolean) => {
+	if (!isExport) {
+		component.value = InventoryImportStone;
+		bind.value = {
+			prop: {},
+			event: {
+				close: closeDialog
+			}
+		}
+	}
+	fullscreen.value = true;
+	dialog.value = true;
+}
 onMounted(() => {
+	fetchData();
+})
+onBeforeMount(() => {
 	useStone().listShape(true);
 	useStone().list(true);
-	fetchData();
+
 })
 </script>
 
@@ -88,13 +121,32 @@ onMounted(() => {
 			<span class="text-body-1 font-weight-bold px-2">{{ $t('management') + $t('stone') }}</span>
 		</template>
 		<template #append>
-			<v-btn
-				rounded
-				variant="elevated"
-				color="primary"
-				append-icon="mdi-plus"
-				:text="$t('create') + $t('stock')"
-			></v-btn>
+			<div class="d-flex flex-row justify-end ga-2 align-center">
+				<v-btn-group
+					divided
+					border
+					density="comfortable"
+				>
+					<v-btn
+						append-icon="mdi-arrow-top-right-thick"
+						:text="$t('exportStock')"
+					/>
+					<v-btn
+						v-if="useMenu().checkKey('menu_stone:table_import')"
+						append-icon="mdi-arrow-bottom-left-thick"
+						:text="$t('importStock')"
+						@click="transaction(false)"
+					/>
+				</v-btn-group>
+				<v-btn
+					rounded
+					variant="elevated"
+					color="primary"
+					append-icon="mdi-plus"
+					:text="$t('create') + $t('stock')"
+					@click="onCreate"
+				></v-btn>
+			</div>
 		</template>
 	</v-toolbar>
 	<div class="d-flex flex-row pa-2 ga-2">
@@ -176,6 +228,7 @@ onMounted(() => {
 		</template>
 	</v-sheet>
 	<v-dialog
+		width="auto"
 		persistent
 		:transition="false"
 		:fullscreen
