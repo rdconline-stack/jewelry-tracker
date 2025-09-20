@@ -1,3 +1,5 @@
+import type {PaginatedData} from "~/types/pagination";
+
 export const useStone = () => {
     const list = async (forceFetch: boolean = false) => {
         const stoneTypes = useState<any[]>('stoneTypes', () => {
@@ -89,6 +91,62 @@ export const useStone = () => {
         }
         return map;
     }
+    const transaction = async (id: number) => {
+        return await useAuthFetch<any[]>('/api/stone/transaction', {
+            params: {
+                stone_id: id
+            }
+        })
+    }
+    const createStock = async (body: any) => {
+        return await useAuthFetch<any[]>('/api/stone/create/stock', {
+            key: 'stone_stock',
+            body,
+            method: 'post'
+        })
+    }
+    const updateStockInfo = async (body: any) => {
+        return await useAuthFetch<any[]>('/api/stone/stock_in_update', {
+            key: 'stone_stock',
+            body,
+            method: 'put'
+        })
+    }
+
+    const colors = async () => {
+        return await useAuthFetch<any[]>('/api/stone/util/color')
+    }
+    const lengths = async () => {
+        return await useAuthFetch<any[]>('/api/stone/util/length')
+    }
+    const createLength = async (body: any) => {
+        return await useAuthFetch<any[]>('/api/stone/create/length', {
+            key: 'stone_length',
+            body,
+            method: 'post'
+        })
+    };
+    const createImport = async (body: any) => {
+        return await useAuthFetch<any[]>('/api/stone/create/import', {
+            key: 'import_stone',
+            body,
+            method: 'post'
+        })
+    };
+
+    const listImport = async (filter: any): Promise<PaginatedData<any>> => {
+        return await useAuthFetch<any[]>('/api/stone/import/list', {
+            key: 'import_stone',
+            params: filter
+        })
+    }
+    const cancelImport = async (body: any) => {
+        return await useAuthFetch<any[]>('/api/stone/delete/import', {
+            key: 'import_stone',
+            body,
+            method: 'patch'
+        })
+    }
     return ({
         list,
         listShape,
@@ -96,6 +154,16 @@ export const useStone = () => {
         map,
         upsertSizeChart,
         listStock,
-        exportStock
+        exportStock,
+        transaction,
+        colors,
+        lengths,
+        createStock,
+        updateStockInfo,
+        createLength,
+
+        createImport,
+        listImport,
+        cancelImport,
     });
 }

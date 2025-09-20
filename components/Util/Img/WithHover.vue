@@ -3,7 +3,7 @@
 	lang="ts"
 >
 const prop = withDefaults(defineProps<{
-	src: string,
+	src: string | null | undefined,
 	width?: string | number,
 	height?: string | number,
 	initSize?: string | number,
@@ -34,6 +34,7 @@ const prop = withDefaults(defineProps<{
 				:height
 			>
 				<v-img
+					v-if="src"
 					rounded
 					:cover
 					:height
@@ -62,6 +63,7 @@ const prop = withDefaults(defineProps<{
 				min-height="600"
 			>
 				<v-img
+					v-if="src"
 					rounded
 					:height="600"
 					:src="useImageUrl(src,'', '')"

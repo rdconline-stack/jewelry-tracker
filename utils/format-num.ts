@@ -9,7 +9,8 @@ export default function (
     const formatted = Intl.NumberFormat('en-GB', {
         style: 'decimal',
         notation,
-        maximumFractionDigits
+        maximumFractionDigits,
+        minimumFractionDigits: maximumFractionDigits,
     }).format(value);
 
     return showPlusSign && value > 0 ? `+${formatted}` : formatted;

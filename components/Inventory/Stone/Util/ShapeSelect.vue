@@ -3,9 +3,15 @@
 	lang="ts"
 >
 withDefaults(defineProps<{
+	readonly?: boolean;
 	itemValue?: 'shapeName' | 'id'
+	hideDetails?: boolean;
+	rq?: boolean;
 }>(), {
+	readonly: false,
 	itemValue: 'id',
+	hideDetails: true,
+	rq: false,
 })
 const shapes = useState<any[]>('stoneShape', () => {
 	return []
@@ -17,12 +23,17 @@ const modelValue = defineModel({
 
 <template>
 	<v-select
-		min-width="200"
+		min-width="270"
+		item-title="shapeName"
+		:readonly
 		:item-value="itemValue"
 		:label="$t('shape') + $t('stone')"
 		:items="shapes"
-		hide-details
-		clearable
+		:hide-details
+		:clearable="!readonly"
+		:rules="[
+			 v => (rq ? !!v || $t('needPick') : true)
+		]"
 		v-model="modelValue"
 	>
 		<template #item="{props, item}">

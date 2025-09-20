@@ -2,11 +2,9 @@
 	setup
 	lang="ts"
 >
-const props = withDefaults(defineProps<{
-	items: any
-}>(), {
-	items: []
-})
+const props = defineProps<{
+	id: number
+}>();
 const headers = ref<readonly any[]>([
 	{
 		title: $t('index'),
@@ -72,11 +70,19 @@ const types = [
 		icon: 'mdi-file-import-outline'
 	}
 ];
+const items = ref<any[]>([]);
+const loading = ref(false);
+const fetchData = async () => {
+	loading.value = true;
+	const data = await useStone().transaction(props.id);
+	if (data) items.value = data;
+	items.value = Array.from(items.value).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+	loading.value = false;
+}
 const mapTypes = (value): any => Array.from(types).find(item => item.value == value);
-const itemsComputed = computed(() => {
-	return (props.items ?? []).slice().sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-});
-
+onMounted(() => {
+	fetchData();
+})
 </script>
 
 <template>
@@ -86,11 +92,15 @@ const itemsComputed = computed(() => {
 		density="compact"
 		hover
 		:height="$vuetify.display.height - 100"
-		:items="itemsComputed"
+		:items
 		:headers
+		:loading
 	>
 		<template #no-data>
 			<UtilEmpty/>
+		</template>
+		<template #loading>
+			<UtilLoading color="warning"/>
 		</template>
 		<template #top>
 			<div class="d-flex flex-row justify-center ga-1 align-center pa-0 text-accent">
