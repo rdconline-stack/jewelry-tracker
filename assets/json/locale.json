@@ -1,5 +1,7 @@
 {
   "en": {
+    "invoiceCount": "invoice count",
+    "exactly": "exactly",
     "unpaid": "unpaid",
     "submitBuyStone": "submit buy stone",
     "buyPrice": "buy price",
@@ -615,6 +617,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "invoiceCount": "ចំនួនវិក្កយបត្រ",
+    "exactly": "ជាក់ស្តែង",
     "submitBuyStone": "បញ្ជាក់ទិញត្បូង",
     "buyPrice": "តម្លៃទិញ",
     "stockItem": "ទំនិញក្នុងស្តុក",

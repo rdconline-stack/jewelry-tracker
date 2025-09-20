@@ -12,7 +12,8 @@ const {back} = useRouter()
 const loading = ref(false);
 const items = ref<any[]>([]);
 const groups = ref<any[]>([]);
-const selectedGroup = ref()
+const selectedGroup = ref();
+const invoiceValue = ref(null)
 
 const fetchData = async () => {
 	loading.value = true;
@@ -43,6 +44,11 @@ const fetchData = async () => {
 		loading.value = false;
 	}
 }
+const itemsComputed = computed(() => {
+	let filtered = Array.from(items.value).sort((a, b) => (b.remainPayment) - a.remainPayment)
+	if (selectedGroup.value?.group) filtered = Array.from(filtered).filter(item => item.group === selectedGroup.value?.group)
+	return filtered
+})
 onMounted(() => {
 	fetchData()
 })
@@ -61,50 +67,108 @@ onMounted(() => {
 			></v-btn>
 			<div class="pl-2">{{ $t('group') + $t('sale') + $t('unpaid') }}</div>
 		</template>
+		<template #append>
+		</template>
 	</v-toolbar>
-	<div class="d-flex flex-row justify-center">
-		<UtilLoading
-			color="success"
-			v-if="loading"
-		/>
-		<div v-else>
-			<v-sheet
-				class="mx-auto"
-				elevation="8"
-				max-width="1600"
-			>
-				<v-slide-group
-					v-model="selectedGroup"
-					class="pa-1"
-					selected-class="bg-success"
-					show-arrows
+	<UtilLoading
+		color="success"
+		v-if="loading"
+	/>
+	<div
+		v-else
+	>
+		<v-slide-group
+			selected-class="bg-green-lighten-4"
+			class="pa-1"
+			show-arrows
+			v-model="selectedGroup"
+		>
+			<v-slide-group-item>
+				<v-card
+					width="230"
+					elevation="2"
+					class="pa-2 ma-1 text-body-1 bg-indigo-lighten-5 d-flex flex-column ga-1"
 				>
-					<v-slide-group-item
-						v-for="g in groups"
-						:key="g.group"
-						v-slot="{ isSelected, toggle, selectedClass }"
-					>
-						<v-card
-							:class="['ma-1 pa-2 text-body-1', selectedClass]"
-							color="grey-lighten-1"
-							width="220"
-							@click="toggle"
-						>
-							<div class="font-weight-bold">{{ g.group }}</div>
-							<div class="d-flex flex-row justify-space-between">
-								<span>{{ $t('total') }}:</span>
-								<b>{{ formatCurrency(g?.totalPayment) }}</b>
-							</div>
-							<div class="d-flex fill-height align-center justify-center">
-								<v-scale-transition>
-								</v-scale-transition>
-							</div>
-						</v-card>
-					</v-slide-group-item>
-				</v-slide-group>
-			</v-sheet>
-			{{ items[0] }}
-		</div>
+					<div class="font-weight-bold">{{ $t('total') }}</div>
+					<div class="d-flex flex-row justify-space-between align-center">
+						<span>{{ $t('total') }}:</span>
+						<span class="text-h5 font-weight-bold">{{ formatCurrency(sumKeys(groups, ['totalPayment']))
+							}}</span>
+					</div>
+					<div class="d-flex flex-row justify-space-between">
+						<span>{{ $t('invoiceCount') }}:</span>
+						<b class="text-primary">{{ formatNum(sumKeys(groups, ['totalInvoiceCount'])) }}</b>
+					</div>
+					<div class="d-flex flex-row justify-space-between">
+						<span>{{ $t('pendingPayment') }}:</span>
+						<span class="text-primary">{{ formatCurrency(sumKeys(groups, ['totalPendingPayment']))
+							}}</span>
+					</div>
+					<div class="d-flex flex-row justify-space-between">
+						<span>{{ $t('debit') + $t('exactly') }}:</span>
+						<b class="text-accent">{{
+								formatCurrency(sumKeys(groups, ['totalRemainPayment']) - sumKeys(groups, ['totalPendingPayment']))
+							}}</b>
+					</div>
+				</v-card>
+			</v-slide-group-item>
+			<v-slide-group-item
+				v-for="g in groups"
+				:key="g.group"
+				:value="g"
+				v-slot="{ isSelected, toggle, selectedClass }"
+			>
+				<v-card
+					:class="['ma-1 pa-2 text-body-1 d-flex flex-column ga-1', selectedClass]"
+					width="230"
+					:border="!selectedClass"
+					@click="toggle"
+				>
+					<div>{{ g.group }}</div>
+					<div class="d-flex flex-row justify-space-between align-center">
+						<span>{{ $t('total') }}:</span>
+						<span class="text-h6">{{ formatCurrency(g?.totalPayment) }}</span>
+					</div>
+					<div class="d-flex flex-row justify-space-between">
+						<span>{{ $t('invoiceCount') }}:</span>
+						<b class="text-primary">{{ g?.totalInvoiceCount }}</b>
+					</div>
+					<div class="d-flex flex-row justify-space-between align-center">
+						<span>{{ $t('pendingPayment') }}:</span>
+
+						<v-spacer/>
+						<v-chip
+							variant="elevated"
+							size="x-small"
+							:color="colorPercent(percent(g?.totalPendingPayment, g?.totalRemainPayment))"
+							v-if="g.totalPendingPayment > 0 && g?.totalRemainPayment > 0"
+						>{{
+								formatNum(percent(g?.totalPendingPayment, g?.totalRemainPayment), 'standard', 2)
+							}}%
+						</v-chip>
+						<span class="text-primary">{{ formatCurrency(g?.totalPendingPayment)
+							}}</span>
+					</div>
+					<div class="d-flex flex-row justify-space-between">
+						<span>{{ $t('debit') + $t('exactly') }}:</span>
+						<span class="text-accent">{{
+								formatCurrency(g?.totalRemainPayment - g?.totalPendingPayment)
+							}}</span>
+					</div>
+				</v-card>
+			</v-slide-group-item>
+		</v-slide-group>
+		<v-sheet
+			:height="$vuetify.display.height - 275"
+			class="d-flex flex-row flex-wrap align-content-start w-100 overflow-y-auto pa-2 ga-2 bg-indigo-lighten-5"
+		>
+			<template v-for="c in itemsComputed">
+				<PaymentCardCustomer
+					v-model="invoiceValue"
+					:item="c"
+				/>
+			</template>
+		</v-sheet>
 	</div>
 </template>
 
