@@ -236,6 +236,22 @@ export const useMenu = () => {
                 },
             ]
         },
+        {
+            title: $t('payment'),
+            icon: 'mdi-cash-sync',
+            link: '/payment',
+            viewKey: 'menu_payment',
+            devOnly: false,
+            children: [
+                {
+                    title: $t('group') + $t('unpaid'),
+                    icon: 'mdi-account-group-outline',
+                    link: '/payment/group',
+                    viewKey: 'menu_payment:group',
+                    devOnly: false,
+                },
+            ]
+        },
 
         {
             title: $t('sellStone'),

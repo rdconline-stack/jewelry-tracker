@@ -1,5 +1,8 @@
 {
   "en": {
+    "invoiceCount": "invoice count",
+    "exactly": "exactly",
+    "unpaid": "unpaid",
     "submitBuyStone": "submit buy stone",
     "buyPrice": "buy price",
     "stockItem": "stock item",
@@ -614,6 +617,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "invoiceCount": "ចំនួនវិក្កយបត្រ",
+    "exactly": "ជាក់ស្តែង",
     "submitBuyStone": "បញ្ជាក់ទិញត្បូង",
     "buyPrice": "តម្លៃទិញ",
     "stockItem": "ទំនិញក្នុងស្តុក",
@@ -622,6 +627,7 @@
     "exportStock": "បញ្ចេញ",
     "mainLength": "ប្រវែងគោល",
     "color": "ពណ៍",
+    "unpaid": "ជំពាក់",
     "process": "ប្រតិបត្តិការណ៍",
     "latest": "ចុងក្រោយ",
     "noStock": "គ្មានស្តុក",

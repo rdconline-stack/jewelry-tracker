@@ -60,11 +60,18 @@ export const useCustomer = () => {
         }
         return customerGroupMap;
     };
+    const updatePaymentStatus = async (body: any) => {
+        return await useAuthFetch<any[]>('/api/customer/update/payment_status', {
+            body,
+            method: 'PATCH',
+        })
+    }
     return ({
         list,
         map,
         groupList,
         groupMap,
         findById,
+        updatePaymentStatus,
     });
 }
