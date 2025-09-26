@@ -2,6 +2,8 @@
 	setup
 	lang="ts"
 >
+import {PaymentGroupExport} from "#components";
+
 interface SaleItem {
 	group: string;
 	totalPayment: number;
@@ -12,7 +14,7 @@ const {back} = useRouter()
 const loading = ref(false);
 const items = ref<any[]>([]);
 const groups = ref<any[]>([]);
-const selectedGroup = ref();
+const selectedGroup = ref('all');
 const invoiceValue = ref(null)
 
 const fetchData = async () => {
@@ -46,9 +48,29 @@ const fetchData = async () => {
 }
 const itemsComputed = computed(() => {
 	let filtered = Array.from(items.value).sort((a, b) => (b.remainPayment) - a.remainPayment)
-	if (selectedGroup.value?.group) filtered = Array.from(filtered).filter(item => item.group === selectedGroup.value?.group)
+	if (selectedGroup.value !== 'all') filtered = Array.from(filtered).filter(item => item.group === selectedGroup.value)
 	return filtered
+});
+const dialog = ref(false);
+const component = shallowRef();
+const bind = shallowRef({
+	event: {},
+	prop: {}
 })
+const exportData = () => {
+	component.value = PaymentGroupExport;
+	bind.value = {
+		prop: {
+			items: itemsComputed.value
+		},
+		event: {
+			close: () => {
+				dialog.value = false;
+			}
+		}
+	}
+	dialog.value = true;
+}
 onMounted(() => {
 	fetchData()
 })
@@ -81,13 +103,18 @@ onMounted(() => {
 			selected-class="bg-green-lighten-4"
 			class="pa-1"
 			show-arrows
+			mandatory
 			v-model="selectedGroup"
 		>
-			<v-slide-group-item>
+			<v-slide-group-item
+				v-slot="{ isSelected, toggle, selectedClass }"
+				value='all'
+			>
 				<v-card
 					width="230"
-					elevation="2"
-					class="pa-2 ma-1 text-body-1 bg-indigo-lighten-5 d-flex flex-column ga-1"
+					:class="['ma-1 pa-2 text-body-1 d-flex flex-column ga-1', selectedClass]"
+					:border="!selectedClass"
+					@click="toggle"
 				>
 					<div class="font-weight-bold">{{ $t('total') }}</div>
 					<div class="d-flex flex-row justify-space-between align-center">
@@ -115,12 +142,12 @@ onMounted(() => {
 			<v-slide-group-item
 				v-for="g in groups"
 				:key="g.group"
-				:value="g"
+				:value="g.group"
 				v-slot="{ isSelected, toggle, selectedClass }"
 			>
 				<v-card
-					:class="['ma-1 pa-2 text-body-1 d-flex flex-column ga-1', selectedClass]"
 					width="230"
+					:class="['ma-1 pa-2 text-body-1 d-flex flex-column ga-1', selectedClass]"
 					:border="!selectedClass"
 					@click="toggle"
 				>
@@ -169,7 +196,19 @@ onMounted(() => {
 				/>
 			</template>
 		</v-sheet>
+		<div class="position-fixed right-0 bottom-0 pa-2">
+			<v-btn @click="exportData">export</v-btn>
+		</div>
 	</div>
+	<v-dialog
+		v-model="dialog"
+	>
+		<component
+			:is="component"
+			v-bind="bind.prop"
+			v-on="bind.event"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped>
