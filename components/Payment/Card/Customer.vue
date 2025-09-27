@@ -41,7 +41,7 @@ const paymentStatusMap = computed(() => {
 	})
 	return {map, statues};
 });
-const invoices = computed(() => Array.from(prop.item.invoices).sort((a, b) => new Date(a?.createdAt).getTime() - new Date(b?.createdAt).getTime()));
+const invoices = computed(() => Array.from(prop.item.invoices).sort((a: any, b: any) => new Date(a?.createdAt).getTime() - new Date(b?.createdAt).getTime()));
 const update = async () => {
 	const res = await useCustomer().updatePaymentStatus({
 		customerId: prop.item.customerId,
@@ -88,7 +88,7 @@ const invoiceDetail = (item: any) => {
 			#="{customerName}"
 		>
 			<div
-				class="d-flex flex-row justify-space-between pa-1 pl-3"
+				class="d-flex flex-row justify-space-between pa-2 pl-3"
 			>
 				<div class="d-flex flex-column ga-1 align-start">
 					<b class="text-body-1 font-weight-bold">{{ customerName }}</b>
@@ -114,6 +114,7 @@ const invoiceDetail = (item: any) => {
 				</div>
 				<div>
 					<v-select
+						:readonly="!useMenu().checkKey('menu_payment:customer_status')"
 						variant="solo"
 						reverse
 						hide-details
@@ -176,9 +177,16 @@ const invoiceDetail = (item: any) => {
 				</template>
 				<template #append>
 					<div class="d-flex flex-column align-end">
-						<div class="text-accent">{{ formatCurrency(invoice.remainPayment) }}</div>
-						<div class="text-primary font-weight-bold text-body-2">{{ formatCurrency(invoice.pendingPayment)
-							}}
+						<div class="text-primary text-body-2">{{ formatCurrency(invoice.remainPayment) }}</div>
+						<div class="text-caption d-flex flex-row ga-1">
+							<span> {{ $t('waitingToAccept') }}:</span>
+							<v-sheet
+								class="text-accent font-weight-bold text-body-2 text-end"
+								min-width="60"
+							>{{
+									formatCurrency(invoice.pendingPayment)
+								}}
+							</v-sheet>
 						</div>
 					</div>
 				</template>

@@ -303,6 +303,7 @@ export const useMenu = () => {
         }
         return false
     }
+
     const update = async () => {
         const {data} = await $fetch('/api/user_profile_features');
         if (data) {
