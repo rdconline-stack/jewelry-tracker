@@ -14,7 +14,7 @@ const {back} = useRouter()
 const loading = ref(false);
 const items = ref<any[]>([]);
 const groups = ref<any[]>([]);
-const selectedGroup = ref('all');
+const selectedGroup = ref('total');
 const invoiceValue = ref(null)
 
 const fetchData = async () => {
@@ -48,7 +48,7 @@ const fetchData = async () => {
 }
 const itemsComputed = computed(() => {
 	let filtered = Array.from(items.value).sort((a, b) => (b.remainPayment) - a.remainPayment)
-	if (selectedGroup.value !== 'all') filtered = Array.from(filtered).filter(item => item.group === selectedGroup.value)
+	if (selectedGroup.value !== 'total') filtered = Array.from(filtered).filter(item => item.group === selectedGroup.value)
 	return filtered
 });
 const dialog = ref(false);
@@ -61,7 +61,8 @@ const exportData = () => {
 	component.value = PaymentGroupExport;
 	bind.value = {
 		prop: {
-			items: itemsComputed.value
+			items: itemsComputed.value,
+			selectedGroup: selectedGroup.value,
 		},
 		event: {
 			close: () => {
@@ -108,7 +109,7 @@ onMounted(() => {
 		>
 			<v-slide-group-item
 				v-slot="{ isSelected, toggle, selectedClass }"
-				value='all'
+				value='total'
 			>
 				<v-card
 					width="230"
