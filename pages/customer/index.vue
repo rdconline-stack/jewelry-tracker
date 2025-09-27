@@ -4,11 +4,14 @@
 >
 import type {Header} from "~/types/type";
 
-const groups = (await useCustomer().groupList());
+const groups = useState<any[]>('customerGroups', () => {
+	return []
+});
 const groupActive = computed(() => groups.value.filter((item: any) => item.isActive == true));
 
 const filter = ref<any>({
-	group: null
+	group: 'all',
+	search: null,
 });
 const headers: readonly Header[] = [
 	{
@@ -37,42 +40,70 @@ const headers: readonly Header[] = [
 		sortable: false
 	},
 	{
-		key: 'updatedAt',
+		key: 'createdAt',
 		sortable: false,
 		align: 'center'
 	},
 	{
-		key: 'action',
+		key: 'updatedAt',
 		sortable: false,
-		align: 'end'
-	}
+		align: 'center'
+	},
+	
 ];
-const loading = ref(false)
-const refresh = () => {
-	loading.value = true;
-	setTimeout(() => {
-		loading.value = false;
-	}, 1200)
+const loading = ref(false);
+const items = ref([]);
+const itemsPerPage = ref(25);
+const currentPage = ref(1)
+const refresh = async () => {
+	const data = await useCustomer().list()
+	if (data) items.value = data.value;
 }
+const itemsComputed = computed(() => {
+	let filtered = items.value ?? [];
+	filtered = Array.from(filtered).map((item: any, index: number) => ({
+		index: index + 1,
+		...item,
+	})).sort((a, b) => (new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()))
+	if (filter.value.group !== 'all') filtered = Array.from(filtered).filter((item: any) => item.group === filter.value.group);
+	if (filter.value.search) filtered = searchStringKey(filtered, ['name', 'phone', 'address'], filter.value.search);
+	return filtered
+})
+
+onMounted(() => {
+	useCustomer().groupList(true)
+	refresh()
+})
 </script>
 
 <template>
-	<div class="d-flex flex-row align-center px-1">
+	<div class="d-flex flex-row align-center pa-1">
 		<v-slide-group
 			mandatory
 			show-arrows
 			v-model="filter.group"
-			@update:model-value="refresh"
 		>
 			<v-slide-group-item
-				v-for="group in groupActive"
-				:key="group.id"
-				:value="group.id"
+				value="all"
 				v-slot="{ isSelected, toggle }"
 			>
 				<v-btn
-					:variant="isSelected ? 'flat' : 'text'"
-					class="ma-1 font-weight-bold"
+					:variant="isSelected ? 'flat' : 'tonal'"
+					class="mr-1 "
+					@click="toggle"
+				>
+					{{ $t('all') }}
+				</v-btn>
+			</v-slide-group-item>
+			<v-slide-group-item
+				v-for="group in groupActive"
+				:key="group.id"
+				:value="group.code"
+				v-slot="{ isSelected, toggle }"
+			>
+				<v-btn
+					:variant="isSelected ? 'flat' : 'tonal'"
+					class="mr-1 font-weight-bold"
 					@click="toggle"
 				>
 					{{ group.code }}
@@ -86,13 +117,47 @@ const refresh = () => {
 	</div>
 	<v-divider/>
 	<v-data-table
-		:height="$vuetify.display.height - 160"
+		hover
+		fixed-footer
+		fixed-header
+		:height="$vuetify.display.height - 221"
 		:headers
-		:items="[]"
+		:items="itemsComputed"
 		:loading
+		v-model:items-per-page="itemsPerPage"
+		v-model:page="currentPage"
 	>
+		<template #top>
+			<div class="pa-2 d-flex flex-row">
+				<div>
+					<v-text-field
+						min-width="230"
+						hide-details
+						:label="$t('search')"
+						placeholder="name, phone, address,...."
+						append-inner-icon="$search"
+						v-model="filter.search"
+					/>
+				</div>
+			</div>
+			<v-divider/>
+		</template>
 		<template #loading>
 			<UtilLoading/>
+		</template>
+		<template #item.createdAt="{item}">
+			<UtilUserCreatedByProfile
+				:item="item.createdByProfile"
+				:date="item.createdAt"
+				show-time-ago
+			/>
+		</template>
+		<template #item.updatedAt="{item}">
+			<UtilUserCreatedByProfile
+				:item="item.updatedByProfile"
+				:date="item.updatedAt"
+				show-time-ago
+			/>
 		</template>
 		<template #no-data>
 			<UtilEmpty :text="$t('noData')"/>
