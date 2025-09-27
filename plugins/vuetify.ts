@@ -37,6 +37,10 @@ export default defineNuxtPlugin((nuxtApp) => {
             }
         },
         defaults: {
+            VDialog: {
+                persistent: true,
+                width: 'auto'
+            },
             VCard: {
                 elevation: 0,
                 border: false
