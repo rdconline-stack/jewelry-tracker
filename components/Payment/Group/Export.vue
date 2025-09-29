@@ -13,25 +13,37 @@ const icon = ref('file-export-outline');
 const customerMap = useState<any>('customerMap', () => {
 	return {}
 });
-const mapItems = computed(() => Array.from(props.items).flatMap((customer) =>
-	Array.from(customer.invoices).map((invoice: any) => {
-		return props.selectedGroup === 'total' ? {
-			Date: useDateFormat(invoice?.createdAt, 'DD/MM/YY').value,
-			Group: customer.group,
-			Name: customerMap.value[customer.customerId].name || undefined,
-			Invoice: invoice.invoiceNumber,
-			RemainingAmount: Number(invoice.remainPayment) - Number(invoice.pendingPayment),
-		} : {
-			Date: useDateFormat(invoice?.createdAt, 'DD/MM/YY').value,
-			Name: customerMap.value[customer.customerId].name || undefined,
-			Invoice: invoice.invoiceNumber,
-			RemainingAmount: Number(invoice.remainPayment) - Number(invoice.pendingPayment),
-		}
-	})
-).map((invoice: any, index: number) => ({
-	NO: index + 1,
-	...invoice,
-})))
+
+const filter = ref<any>({
+	hasRemain: true
+})
+const mapItems = computed(() => {
+	let filtered: any[] = [];
+	filtered = Array.from(props.items).flatMap((customer) =>
+		Array.from(customer.invoices).map((invoice: any) => {
+			return props.selectedGroup === 'total' ? {
+				Date: useDateFormat(invoice?.createdAt, 'DD/MM/YY').value,
+				Group: customer.group,
+				Name: customerMap.value[customer.customerId].name || undefined,
+				Invoice: invoice.invoiceNumber,
+				RemainingAmount: Number(invoice.remainPayment) - Number(invoice.pendingPayment),
+			} : {
+				Date: useDateFormat(invoice?.createdAt, 'DD/MM/YY').value,
+				Name: customerMap.value[customer.customerId].name || undefined,
+				Invoice: invoice.invoiceNumber,
+				RemainingAmount: Number(invoice.remainPayment) - Number(invoice.pendingPayment),
+			}
+		})
+	)
+	if (filter.value.hasRemain) filtered = Array.from(filtered)
+		.filter((invoice: any) => Math.abs(invoice.RemainingAmount) > 0)
+
+	filtered = Array.from(filtered).map((invoice: any, index: number) => ({
+		NO: index + 1,
+		...invoice,
+	}));
+	return filtered;
+})
 const objLength = computed<number>(() => Object.keys(mapItems.value[0]).map(key => key.length).length)
 const headers = computed(() => Object.keys(mapItems.value[0]).map(key => key))
 const exportAsExcel = () => {
@@ -73,6 +85,16 @@ const exportAsExcel = () => {
 		:icon
 		color="primary"
 	>
+		<div class="d-flex flex-row">
+			<div>
+				<v-checkbox
+					hide-details
+					v-model="filter.hasRemain"
+				>
+					<template #append><span class="text-body-2">បង្ហាញទាំងអស់</span></template>
+				</v-checkbox>
+			</div>
+		</div>
 		<v-sheet
 			id="paymentRemaining"
 			height="600"
@@ -163,7 +185,7 @@ table, th, td {
 	}
 }
 
-thead {
+thead, tfoot {
 	@media print {
 		page-break-inside: unset;
 	}
