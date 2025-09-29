@@ -1,5 +1,6 @@
 {
   "en": {
+    "deactivate": "deactivate",
     "updateCustomerInformation": "update customer information",
     "createNewCustomer": "create new customer",
     "address": "address",
@@ -623,6 +624,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "deactivate": "បានបិទសកម្មភាព",
     "updateCustomerInformation": "កែប្រែពត័មានអតិថិជន",
     "createNewCustomer": "បង្កើតអតិថិជនថ្មី",
     "address": "អាស័យដ្ឋាន",
