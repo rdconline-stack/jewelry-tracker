@@ -1,5 +1,11 @@
 {
   "en": {
+    "updateCustomerInformation": "update customer information",
+    "createNewCustomer": "create new customer",
+    "address": "address",
+    "phone": "phone",
+    "customerName": "customer name",
+    "shop": "shop",
     "invoiceCount": "invoice count",
     "exactly": "exactly",
     "unpaid": "unpaid",
@@ -617,6 +623,12 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "updateCustomerInformation": "កែប្រែពត័មានអតិថិជន",
+    "createNewCustomer": "បង្កើតអតិថិជនថ្មី",
+    "address": "អាស័យដ្ឋាន",
+    "phone": "លេខទូរស័ព្ទ",
+    "customerName": "ឈ្មោះអតិថិជន",
+    "shop": "ហាង",
     "invoiceCount": "ចំនួនវិក្កយបត្រ",
     "exactly": "ជាក់ស្តែង",
     "submitBuyStone": "បញ្ជាក់ទិញត្បូង",
