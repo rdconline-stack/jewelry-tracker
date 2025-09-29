@@ -66,6 +66,19 @@ export const useCustomer = () => {
             method: 'PATCH',
         })
     }
+
+    const createCustomer = async (body: any) => {
+        return await useAuthFetch<any>('/api/customer/create', {
+            body,
+            method: 'POST',
+        })
+    }
+    const updateInfo = async (body: any) => {
+        return await useAuthFetch<any>('/api/customer/update/info', {
+            body,
+            method: 'put',
+        })
+    }
     return ({
         list,
         map,
@@ -73,5 +86,7 @@ export const useCustomer = () => {
         groupMap,
         findById,
         updatePaymentStatus,
+        createCustomer,
+        updateInfo,
     });
 }
