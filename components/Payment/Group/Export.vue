@@ -185,7 +185,7 @@ table, th, td {
 	}
 }
 
-thead {
+thead, tfoot {
 	@media print {
 		page-break-inside: unset;
 	}
