@@ -77,14 +77,13 @@ export const usePOS = () => {
         }
     }
     const materialRates = async () => {
-        const materials = await useAuthFetch<MaterialRate[]>(
+        const materialState = useState<MaterialRate[]>('materialRateState', () => {
+            return []
+        })
+        return await useAuthFetch(
             '/api/pos/material/list',
             {key: 'pos'}
         );
-        const materialState = useState<MaterialRate[]>('materialRateState', () => {
-            return materials
-        })
-        return materialState.value;
     }
     const upsertMaterial = async (body: any) => {
         return await useAuthFetch<any>(
@@ -119,6 +118,12 @@ export const usePOS = () => {
                 params: filter
             }
         )
+    };
+
+    const init = async () => {
+        return await Promise.all([
+            useAuthFetch('/api/pos/material/list'),
+        ])
     }
     return {
 
@@ -131,6 +136,7 @@ export const usePOS = () => {
         upsertMaterial,
         statusInvoice,
         invoiceById,
-        recordById
+        recordById,
+        init
     }
 }

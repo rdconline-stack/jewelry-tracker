@@ -226,14 +226,6 @@ export const useMenu = () => {
                     viewKey: 'inventory:table',
                     devOnly: true,
                 },
-                {
-                    title: $t('POS'),
-                    icon: 'mdi-ticket-percent-outline',
-                    link: '/pos',
-                    viewKey: 'inventory:pos',
-                    authCheck: 'menu_pointofsale',
-                    devOnly: true
-                },
             ]
         },
         {
@@ -248,6 +240,13 @@ export const useMenu = () => {
                     icon: 'mdi-account-group-outline',
                     link: '/payment/group',
                     viewKey: 'menu_payment:group',
+                    devOnly: false,
+                },
+                {
+                    title: 'លក់',
+                    icon: 'mdi-point-of-sale',
+                    link: '/payment/pos',
+                    viewKey: 'menu_payment:pos',
                     devOnly: false,
                 },
             ]
