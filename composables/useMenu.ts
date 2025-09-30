@@ -56,7 +56,7 @@ export const useMenu = () => {
             icon: 'mdi-face-agent',
             link: '/customer',
             viewKey: 'customer',
-            devOnly: true
+            devOnly: false
         },
         {
             title: $t('cast'),

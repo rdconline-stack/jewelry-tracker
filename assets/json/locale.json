@@ -1,5 +1,8 @@
 {
   "en": {
+    "createNewGroup": "create new group",
+    "updateGroupInformation": "update group information",
+    "deactivate": "deactivate",
     "updateCustomerInformation": "update customer information",
     "createNewCustomer": "create new customer",
     "address": "address",
@@ -623,6 +626,9 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "createNewGroup": "បង្កើតក្រុមថ្មី",
+    "updateGroupInformation": "កែប្រែពត៏មានក្រុម",
+    "deactivate": "បានបិទសកម្មភាព",
     "updateCustomerInformation": "កែប្រែពត័មានអតិថិជន",
     "createNewCustomer": "បង្កើតអតិថិជនថ្មី",
     "address": "អាស័យដ្ឋាន",

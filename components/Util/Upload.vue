@@ -74,6 +74,7 @@ const doUpload = async () => {
 	const formData = new FormData();
 	formData.append("file", wImg, "upload.png");
 	const response = await useUploader().upload(formData);
+	preUrl.value = String(response);
 	emit('uploaded', response);
 	uploading.value = false;
 }
@@ -89,12 +90,21 @@ const onCrop = () => {
 	});
 }
 
+const preUrl = ref<string>('');
+const previewImage = () => {
+	console.log(preUrl.value);
+	previewDialog.value = true;
+}
+
 onMounted(() => {
 	if (props.avatarCrop) {
 		customRatio.value = 1
 	}
 	if (props.cropRatio) {
 		customRatio.value = props.cropRatio;
+	}
+	if (props.initUrl) {
+		preUrl.value = props.initUrl;
 	}
 })
 </script>
@@ -116,19 +126,19 @@ onMounted(() => {
 		></v-btn>
 		<div class="d-flex justify-center ga-5">
 			<v-btn
+				v-if="!hideButton && blobURL || initUrl"
 				variant="flat"
 				icon="mdi-eye"
-				@click="previewDialog = true"
+				@click="previewImage"
 				:class="props.class || ''"
-				v-if="!hideButton && blobURL || initUrl"
 			></v-btn>
 			<v-btn
+				v-if="!hideButton && blobURL"
 				variant="flat"
 				icon="mdi-crop"
 				@click="cropDialog = true"
 				:class="props.class || ''"
 				:color="color || 'primary'"
-				v-if="!hideButton && blobURL"
 			></v-btn>
 		</div>
 		<input
@@ -210,9 +220,32 @@ onMounted(() => {
 			max-width="500"
 			v-model="previewDialog"
 		>
-			<v-img
-				:src="cropImage || blobURL || initUrl"
-			/>
+			<v-card
+				color="transparent"
+				width="700"
+				min-height="600"
+			>
+				<v-img
+					v-if="preUrl"
+					rounded
+					:height="600"
+					:src="useImageUrl(preUrl,'', '')"
+					:lazy-src="useImageUrl(preUrl, 20,20)"
+				>
+					<template v-slot:placeholder>
+						<div class="d-flex align-center justify-center fill-height">
+							<v-progress-circular
+								color="grey-lighten-4"
+								indeterminate
+								width="2"
+								size="50"
+							>
+								<v-icon icon="mdi-download-circle-outline"/>
+							</v-progress-circular>
+						</div>
+					</template>
+				</v-img>
+			</v-card>
 		</v-dialog>
 	</form>
 </template>
