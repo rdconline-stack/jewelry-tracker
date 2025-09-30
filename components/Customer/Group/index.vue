@@ -41,6 +41,13 @@ const headers = ref<readonly any[]>([
 		sortable: false,
 	},
 	{
+		title: $t('payment'),
+		key: 'paymentMethods',
+		width: '220',
+		align: 'center',
+		sortable: false,
+	},
+	{
 		title: $t('createdAt'),
 		key: 'createdAt',
 		sortable: false,
@@ -118,6 +125,7 @@ onMounted(() => {
 	>
 		<template #header>
 			<v-btn
+				v-if="useMenu().checkKey('customer:create_group')"
 				:text="$t('createGroup')"
 				append-icon="mdi-plus"
 				@click="create"
@@ -164,6 +172,20 @@ onMounted(() => {
 			</template>
 			<template #item.customerCount="{value}">
 				x<b>{{ value }}</b>
+			</template>
+			<template #item.paymentMethods="{value}">
+				<v-chip-group
+					column
+					v-if="value"
+				>
+					<v-chip
+						base-color="success"
+						variant="flat"
+						label
+						v-for="p in Array.from(value).map(payment=> payment.walletName)"
+					>{{ p }}
+					</v-chip>
+				</v-chip-group>
 			</template>
 			<template #item.createdAt="{item}">
 				<UtilUserCreatedByProfile

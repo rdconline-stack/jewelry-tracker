@@ -3,12 +3,8 @@
 	lang="ts"
 >
 import {mainColors} from "#imports";
+import type {PaymentMethod} from "~/types/model/payment-method";
 
-interface PaymentMethod {
-	qrcode: string,
-	walletName: string,
-	accountName: string
-}
 
 const props = defineProps<{
 	item?: any
@@ -16,22 +12,40 @@ const props = defineProps<{
 const emit = defineEmits<{
 	(e: 'close', item?: any): void
 }>()
-const title = props.item ? 'updateGroupInformation' : 'createNewGroup';
+const title = props.item ? $t('updateGroupInformation') : $t('createNewGroup');
 const icon = props.item ? 'update' : 'plus';
 
 const loading = ref(false);
 const form = ref();
-const payload = ref({
+
+const dialog = ref(false);
+const payload = ref<any>({
 	id: null,
 	color: null,
 	code: null,
-
+	isActive: true,
 	paymentMethods: []
-})
+});
+
+const paymentMethods = ref<PaymentMethod[]>([]);
+const addToPaymentMethods = (e: PaymentMethod): void => {
+	paymentMethods.value.push({...e})
+	dialog.value = false;
+}
+
 const submit = async () => {
 	const {valid} = await form.value.validate();
 	if (valid) {
-		jsonLog(payload.value)
+		loading.value = true;
+		payload.value.paymentMethods = paymentMethods.value
+		let res = null
+		if (!props.item) {
+			res = await useCustomer().createGroup(payload.value);
+		} else if (useMenu().checkKey('customer:update_group')) {
+			res = await useCustomer().updateGroup(payload.value);
+		}
+		if (res) emit('close', res);
+		loading.value = false;
 	}
 }
 onMounted(() => {
@@ -39,6 +53,11 @@ onMounted(() => {
 		Object.keys(payload.value).forEach((key) => {
 			payload.value[key] = props.item[key];
 		})
+		if (payload.value.paymentMethods) {
+			payload.value.paymentMethods.forEach((paymentMethod: PaymentMethod) => {
+				paymentMethods.value.push({...paymentMethod})
+			})
+		}
 	}
 })
 </script>
@@ -52,6 +71,35 @@ onMounted(() => {
 	>
 		<v-form ref="form">
 			<div class="d-flex flex-column text-body-2 ga-2 pa-2">
+				<div
+					v-if="item"
+					class="align-center d-flex flex-row justify-space-between"
+				>
+					<v-sheet width="130">
+						{{ $t('status') }}:
+					</v-sheet>
+					<div>
+						<v-btn-toggle
+							border
+							mandatory
+							v-model="payload.isActive"
+						>
+
+							<v-btn
+								size="small"
+								text="active"
+								color="success"
+								:value="true"
+							/>
+							<v-btn
+								size="small"
+								text="deactivate"
+								color="error"
+								:value="false"
+							/>
+						</v-btn-toggle>
+					</div>
+				</div>
 				<div>
 					<v-text-field
 						min-width="400"
@@ -127,9 +175,66 @@ onMounted(() => {
 						</template>
 					</v-text-field>
 				</div>
-				<v-list>
-					<v-list-item v-for="p in (<PaymentMethod[]>payload.paymentMethods)">
-						{{ p }}
+				<h4>{{ $t('payment') }}</h4>
+				<v-list
+					height="250"
+					border
+					rounded
+					class="pa-0 ma-0 overflow-y-auto"
+				>
+					<v-list-item class="ma-0 pa-0">
+						<v-dialog
+							location="auto"
+							persistent
+							v-model="dialog"
+						>
+							<template #activator="{props}">
+								<v-btn
+									v-bind="props"
+									class="font-weight-bold"
+									variant="tonal"
+									block
+									height="50"
+									text="បន្ថែម"
+									append-icon="mdi-plus"
+								></v-btn>
+							</template>
+							<template #default>
+								<CustomerGroupPaymentMethod
+									@close="dialog=false"
+									@add="addToPaymentMethods"
+								/>
+							</template>
+						</v-dialog>
+					</v-list-item>
+					<v-list-item
+						class="ma-0"
+						v-for="(p, i) in paymentMethods"
+					>
+						<template #prepend>
+							<b class="pr-3">{{ i + 1 }}.</b>
+						</template>
+						<template #title>
+							<span class="text-body-2">{{ p.walletName }}</span>
+						</template>
+						<template #subtitle>
+							<span class="text-caption font-weight-bold">{{ p.accountName }}</span>
+						</template>
+						<template #append>
+							<UtilImgWithHover
+								:src="p.qrcode"
+								width="70"
+								height="70"
+								init-size="180"
+							/>
+							<v-btn
+								size="small"
+								variant="text"
+								icon="mdi-close"
+								color="error"
+								@click="paymentMethods.splice(i, 1)"
+							/>
+						</template>
 					</v-list-item>
 				</v-list>
 			</div>

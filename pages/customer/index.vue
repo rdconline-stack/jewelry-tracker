@@ -8,7 +8,9 @@ import {CustomerGroup, CustomerUpsertForm} from "#components";
 const groups = useState<any[]>('customerGroups', () => {
 	return []
 });
-const groupActive = computed(() => groups.value.filter((item: any) => item.isActive == true));
+const groupActive = computed(() => Array.from(groups.value)
+	.filter(g => g.customerCount > 0)
+	.sort((a, b) => b.customerCount - a.customerCount));
 
 const filter = ref<any>({
 	group: 'all',
@@ -145,44 +147,47 @@ onMounted(() => {
 
 <template>
 	<div class="d-flex flex-row align-center pa-1">
-		<v-slide-group
-			mandatory
-			show-arrows
-			v-model="filter.group"
-		>
-			<v-slide-group-item
-				value="all"
-				v-slot="{ isSelected, toggle }"
+		<v-sheet :max-width="$vuetify.display.width - 300">
+			<v-slide-group
+				mandatory
+				show-arrows
+				v-model="filter.group"
+
 			>
-				<v-btn
-					:variant="isSelected ? 'flat' : 'tonal'"
-					class="mr-1 "
-					@click="toggle"
+				<v-slide-group-item
+					value="all"
+					v-slot="{ isSelected, toggle }"
 				>
-					{{ $t('all') }}
-				</v-btn>
-			</v-slide-group-item>
-			<v-slide-group-item
-				v-for="group in groupActive"
-				:key="group.id"
-				:value="group.code"
-				v-slot="{ isSelected, toggle }"
-			>
-				<v-btn
-					:variant="isSelected ? 'flat' : 'tonal'"
-					class="mr-1 font-weight-bold"
-					@click="toggle"
+					<v-btn
+						:variant="isSelected ? 'flat' : 'tonal'"
+						class="mr-1 "
+						@click="toggle"
+					>
+						{{ $t('all') }}
+					</v-btn>
+				</v-slide-group-item>
+				<v-slide-group-item
+					v-for="group in groupActive"
+					:key="group.id"
+					:value="group.code"
+					v-slot="{ isSelected, toggle }"
 				>
-					{{ group.code }}
-					<v-chip
-						size="x-small"
-						variant="elevated"
-						color="success"
-					>x{{ group.customerCount }}
-					</v-chip>
-				</v-btn>
-			</v-slide-group-item>
-		</v-slide-group>
+					<v-btn
+						:variant="isSelected ? 'flat' : 'tonal'"
+						class="mr-1 font-weight-bold"
+						@click="toggle"
+					>
+						{{ group.code }}
+						<v-chip
+							size="x-small"
+							variant="elevated"
+							color="success"
+						>x{{ group.customerCount }}
+						</v-chip>
+					</v-btn>
+				</v-slide-group-item>
+			</v-slide-group>
+		</v-sheet>
 		<v-spacer/>
 		<v-btn-group
 			divided
