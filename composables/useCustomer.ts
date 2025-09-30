@@ -79,6 +79,17 @@ export const useCustomer = () => {
             method: 'put',
         })
     }
+
+    const createGroup = async (body: any) => {
+        return await useAuthFetch<any>('/api/customer/create/group', {body, method: 'POST'})
+    }
+    const updateGroup = async (body: any) => {
+        return await useAuthFetch<any>('/api/customer/update/group', {
+            body,
+            method: 'put',
+        })
+    }
+
     return ({
         list,
         map,
@@ -88,5 +99,6 @@ export const useCustomer = () => {
         updatePaymentStatus,
         createCustomer,
         updateInfo,
+        createGroup, updateGroup
     });
 }
