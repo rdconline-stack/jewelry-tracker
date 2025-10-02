@@ -33,8 +33,8 @@ const loading = ref(false);
 const initFetch = async () => {
 	loading.value = true;
 	try {
-		const data = await usePOS().materialRates();
-		if (data) exchanges.value = data;
+		const [exchange] = await usePOS().init();
+		if (exchange) exchanges.value = exchange;
 		exchanges.value = Array.from(exchanges.value).filter((e) => !e.parentId && e.isActive);
 	} catch (e) {
 		console.error(e);

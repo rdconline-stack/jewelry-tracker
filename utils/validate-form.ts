@@ -11,4 +11,6 @@ export function onlyDigitsInput(value: any) {
 }
 
 export const phoneRule = value =>
-    value === null || value === '' || /^[0-9\- ]{9,30}$/.test(value) || 'Only digits, spaces, or dashes allowed'
+    value === null || value === '' || /^[0-9\- ]{9,30}$/.test(value) || 'Only digits, spaces, or dashes allowed';
+export const cannotSmallerThan = (value: number, min: number = 0) => value >= min || $t('cannotSmallerThan') + min;
+export const cannotBiggerThan = (value: number, max: number) => value >= max || $t('cannotBiggerThan') + max;

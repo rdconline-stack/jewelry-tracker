@@ -1,5 +1,6 @@
 import type {Product} from "~/types/inventory";
 import type {Invoice, InvoiceStatus, MaterialRate, TimelineInvoice} from "~/types/pos";
+import type {PaginatedData} from "~/types/pagination";
 
 const invoiceStatus: InvoiceStatus[] = [
     {
@@ -120,6 +121,15 @@ export const usePOS = () => {
         )
     };
 
+    //list any stock for sale
+    const listJWFromCast = async (filter: any) => {
+        return await useAuthFetch<PaginatedData<any>>('/api/pos/stock/cast_jw_list', {
+            params: filter,
+            method: 'GET'
+        })
+    }
+
+
     const init = async () => {
         return await Promise.all([
             useAuthFetch('/api/pos/material/list'),
@@ -137,6 +147,8 @@ export const usePOS = () => {
         statusInvoice,
         invoiceById,
         recordById,
-        init
+        init,
+
+        listJWFromCast,
     }
 }
