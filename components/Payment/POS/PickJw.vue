@@ -3,8 +3,9 @@
 	lang="ts"
 >
 
-import {cannotSmallerThan} from "~/utils/validate-form";
+import {cannotSmallerThan, needFillNumber} from "~/utils/validate-form";
 import formatMaterialRateWeight from "~/utils/fix/format-material-rate-weight";
+import {useMenu} from "#imports";
 
 const props = defineProps<{
 	item: any,
@@ -13,12 +14,14 @@ const props = defineProps<{
 
 const emit = defineEmits<{
 	(e: 'close'): void;
+	(e: 'select', payload: any): void
 }>()
 const title = $t('pick') + $t('jw');
 const icon = 'auto-mode';
 const viewState = ref<'default' | 'record'>('default');
 
 const payload = ref<any>({
+	triggerIndex: null,
 	custom: false,
 	jewelryCode: null,
 	materialCode: null,
@@ -30,39 +33,44 @@ const payload = ref<any>({
 	laborCost: 0,
 	chromeCost: 0,
 	settingCost: 0,
-
 	stones: [],
 });
-const form = ref();
-const add = async () => {
-	const {valid} = await form.value.validate();
-	if (valid) {
-		jsonLog(payload.value);
-	}
-};
+
+const form = ref<any>(null);
 const materialMap = useState<any>('materialMap', () => {
 	return {}
 });
+const total = computed(() => {
+	if (!payload.value.weight) return;
+	const netWeight = Number(payload.value.weight * payload.value.netLevel / 100);
+	const materialRatePerLi = Number(payload.value.materialAskRate / 1000)
+	const addOnPrice = Number(payload.value.laborCost) + Number(payload.value.chromeCost) + Number(payload.value.settingCost);
+	return netWeight * materialRatePerLi + addOnPrice;
+});
 
-function validateCost(value: any) {
-	let errors = null;
-	console.log(typeof (value));
-	if (!!value || isNaN(value)) {
-		errors = $t('needInput');
+const add = async () => {
+	const {valid} = await form.value.validate();
+	if (valid) {
+		payload.value.total = total.value;
+		emit('select', payload.value);
+		emit('close');
 	}
+};
 
-	if (value < 0) {
-		errors = $t('cannotBeSmallerThan ');
-	}
-	return errors ? errors : true;
-}
 
 onMounted(() => {
-	payload.value.weight = props.item.updatedWeight;
-	payload.value.jewelryCode = props.item.jewelryCode;
-	payload.value.materialCode = props.item.materialCode;
-	payload.value.netLevel = props.item.netLevel;
-	payload.value.materialAskRate = Array.from(props.materialRates).find(v => v.code === props.item.materialCode).ask;
+	if (props.item.obj.triggerIndex >= 0) {
+		Object.keys(props.item.obj).forEach(key => {
+			payload.value[key] = props.item.obj[key];
+		})
+	}
+	if (!props.item.obj.triggerIndex) {
+		payload.value.weight = props.item.updatedWeight;
+		payload.value.jewelryCode = props.item.code;
+		payload.value.materialCode = props.item.materialCode;
+		payload.value.netLevel = props.item.netLevel;
+		payload.value.materialAskRate = Array.from(props.materialRates).find(v => v.code === props.item.materialCode).ask;
+	}
 })
 </script>
 
@@ -74,24 +82,12 @@ onMounted(() => {
 		@close="emit('close')"
 	>
 		<template #header>
-			<dev-only>
-				<v-btn-toggle
-					mandatory
-					border
-					divided
-					density="compact"
-					v-model="viewState"
-				>
-					<v-btn
-						text="default"
-						value="default"
-					></v-btn>
-					<v-btn
-						text="record"
-						value="record"
-					></v-btn>
-				</v-btn-toggle>
-			</dev-only>
+			<div>
+				<v-btn
+					text="add"
+					@click=""
+				/>
+			</div>
 		</template>
 		<template #default>
 			<v-form ref="form">
@@ -156,6 +152,7 @@ onMounted(() => {
 						</div>
 						<div>
 							<v-text-field
+								:readonly="!useMenu().checkKey('menu_payment:pos_custom_weight')"
 								type="number"
 								hide-spin-buttons
 								autofocus
@@ -244,14 +241,38 @@ onMounted(() => {
 							</v-text-field>
 						</div>
 						<v-divider/>
+						<div class="d-flex flex-row justify-end">
+							<div>
+								<v-alert
+									color="accent"
+									icon="mdi-subdirectory-arrow-right"
+									density="compact"
+									variant="tonal"
+									v-if="item.estimatedLaborCost"
+								>
+									<template #append>
+										<span class="text-body-2 mr-5">{{ $t('laborCostHasBeenSet') }}:</span>
+										<v-chip
+											color="success"
+											size="small"
+											variant="elevated"
+										>{{ formatCurrency(item.estimatedLaborCost) }}
+										</v-chip>
+									</template>
+								</v-alert>
+							</div>
+						</div>
 						<div>
 							<v-text-field
+								active
+								density="compact"
 								type="number"
 								hide-spin-buttons
 								reverse
+								prefix="$"
 								@focusin.prevent="$event.target.select()"
 								:rules="[
-									v=> needInputField(v),
+									v =>  needFillNumber(v),
 									v => cannotSmallerThan(v, 0)
 								]"
 								v-model="payload.laborCost"
@@ -268,12 +289,15 @@ onMounted(() => {
 						</div>
 						<div>
 							<v-text-field
+								active
+								density="compact"
 								type="number"
 								hide-spin-buttons
 								reverse
+								prefix="$"
 								@focusin.prevent="$event.target.select()"
 								:rules="[
-									v=> needInputField(v),
+									v =>  needFillNumber(v),
 									v => cannotSmallerThan(v, 0)
 								]"
 								v-model.number="payload.chromeCost"
@@ -290,15 +314,17 @@ onMounted(() => {
 						</div>
 						<div>
 							<v-text-field
+								active
+								density="compact"
 								type="number"
 								hide-spin-buttons
 								prefix="$"
 								reverse
 								@focusin.prevent="$event.target.select()"
 								:rules="[
-								v=>	validateCost(v)
-									]
-						"
+									v =>  needFillNumber(v),
+									v => cannotSmallerThan(v, 0)
+								]"
 								v-model="payload.settingCost"
 							>
 								<template #prepend>
@@ -307,6 +333,28 @@ onMounted(() => {
 										min-width="220"
 									>
 										តម្លៃដាំ៖
+									</v-sheet>
+								</template>
+							</v-text-field>
+						</div>
+						<v-divider/>
+						<div>
+							<v-text-field
+								variant="solo-filled"
+								readonly
+								reverse
+								hide-details
+							>
+								<template #default>
+									<span class="font-weight-bold text-body-1 text-indigo">{{ formatCurrency(total)
+										}}</span>
+								</template>
+								<template #prepend>
+									<v-sheet
+										class="text-body-2 font-weight-bold"
+										min-width="220"
+									>
+										សរុប៖
 									</v-sheet>
 								</template>
 							</v-text-field>

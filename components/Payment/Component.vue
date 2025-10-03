@@ -18,13 +18,15 @@ const branches = ref<any[]>([]);
 
 const add = (item: any) => {
 	if (!item) return;
-	carts.value.push({...item});
+	if (item.triggerIndex == null) {
+		carts.value.push({...item});
+	} else {
+		carts.value[item.triggerIndex] = item;
+	}
 }
 const remove = (index: number) => {
-	if (!index) return;
 	carts.value.splice(index, 1);
 }
-
 const activeSubmit = () => {
 	dialog.value = true;
 };
@@ -42,8 +44,9 @@ const initFetch = async () => {
 		loading.value = false;
 	}
 }
-callOnce(async () => {
-	await initFetch();
+onMounted(() => {
+	initFetch();
+	useJewelry().categories(true);
 })
 
 </script>

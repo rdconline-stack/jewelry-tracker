@@ -5,6 +5,9 @@
 
 import formatNetWeight from "~/utils/format-net-weight";
 
+const carts = defineModel('carts', {
+	default: []
+})
 const emit = defineEmits<{
 	(e: 'pick', item: any): void
 }>();
@@ -49,7 +52,7 @@ const headers: readonly any[] = [
 	{
 		title: $t('index'),
 		key: 'index',
-		width: 30,
+		width: 20,
 		sortable: false,
 	},
 	{
@@ -82,8 +85,16 @@ const materialMap = useState<any>('materialMap', () => {
 	return {}
 });
 
+const validate = (item: any) => {
+	return Boolean(Array.from(carts.value ?? []).find(c => item.code === c.jewelryCode));
+}
 const clickRows = (a, b) => {
-	emit('pick', b.item)
+	if (!validate(b.item)) emit('pick', b.item)
+}
+const rowClass = (row: any) => {
+	return validate(row.item) ? {
+		class: 'bg-indigo-lighten-5'
+	} : ''
 }
 onMounted(() => {
 	fetchData();
@@ -99,6 +110,7 @@ onMounted(() => {
 		:loading
 		:headers
 		:height="$vuetify.display.height-167"
+		:row-props="rowClass"
 		@click:row="clickRows"
 	>
 		<template #top>
@@ -135,6 +147,7 @@ onMounted(() => {
 		<template #loading>
 			<UtilLoading/>
 		</template>
+
 		<template #item.order={item}>
 			<div class="d-flex justify-center">
 				<v-card
@@ -197,12 +210,12 @@ onMounted(() => {
 			<div class="d-flex flex-column  align-end">
 				<div
 					class="d-flex flex-row ga-2 align-center"
-					v-if="item.estimateLaborCost"
 				>
 					<pre class="text-caption">{{ $t('laborPrice') }}:</pre>
 					<v-chip
 						size="small"
-						color="success"
+						:variant="item.estimatedLaborCost> 0 ? 'elevated' : 'text'"
+						:color="item.estimatedLaborCost > 0? 'success': ''"
 					>{{ formatCurrency(item.estimatedLaborCost, 'standard', 1) }}
 					</v-chip>
 				</div>
@@ -223,7 +236,7 @@ onMounted(() => {
 					<span class="px-1">=</span>
 					<v-sheet
 						min-width="40"
-						class="text-accent text-end font-weight-bold"
+						class="text-accent text-end font-weight-bold pr-1 rounded"
 					>{{ formatNetWeight(item.updatedWeight, item.netLevel) }}
 					</v-sheet>
 				</div>
