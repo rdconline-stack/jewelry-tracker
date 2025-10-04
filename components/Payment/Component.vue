@@ -46,6 +46,8 @@ const initFetch = async () => {
 }
 onMounted(() => {
 	initFetch();
+	useStone().list(true)
+	useStone().listShape(true)
 	useJewelry().categories(true);
 })
 

@@ -6,6 +6,7 @@
 import {cannotSmallerThan, needFillNumber} from "~/utils/validate-form";
 import formatMaterialRateWeight from "~/utils/fix/format-material-rate-weight";
 import {useMenu} from "#imports";
+import {PaymentPOSPickStone} from "#components";
 
 const props = defineProps<{
 	item: any,
@@ -57,6 +58,29 @@ const add = async () => {
 	}
 };
 
+const dialog = ref<boolean>(false);
+const component = shallowRef();
+const bind = shallowRef({
+	prop: {},
+	event: {}
+});
+
+const onStockStone = () => {
+	component.value = PaymentPOSPickStone;
+	bind.value = {
+		prop: {},
+		event: {
+			close: () => {
+				dialog.value = false;
+			},
+			submit: (e: any) => {
+				if (e) payload.value.stones = e;
+				dialog.value = false;
+			}
+		}
+	}
+	dialog.value = true;
+}
 
 onMounted(() => {
 	if (props.item.obj.triggerIndex >= 0) {
@@ -84,8 +108,10 @@ onMounted(() => {
 		<template #header>
 			<div>
 				<v-btn
-					text="add"
-					@click=""
+					variant="tonal"
+					append-icon="mdi-diamond-stone"
+					:text="$t('addOnStoneSell')"
+					@click="onStockStone"
 				/>
 			</div>
 		</template>
@@ -360,6 +386,22 @@ onMounted(() => {
 							</v-text-field>
 						</div>
 					</v-sheet>
+					<PaymentStoneCart
+						v-model:stones="payload.stones"
+						#="{stones, add, remove, reset}"
+					>
+						<v-sheet
+							border
+							rounded
+							class="pa-0"
+						>
+							<PaymentTableStoneSell
+								:stones
+								v-if="payload.stones.length >0"
+							/>
+						</v-sheet>
+					</PaymentStoneCart>
+
 				</div>
 			</v-form>
 
@@ -372,6 +414,17 @@ onMounted(() => {
 			/>
 		</template>
 	</UtilDialogCard>
+	<v-dialog
+		v-model="dialog"
+		width="auto"
+		persistent
+	>
+		<component
+			:is="component"
+			v-on="bind.event"
+			v-bind="bind.prop"
+		/>
+	</v-dialog>
 </template>
 
 <style scoped>

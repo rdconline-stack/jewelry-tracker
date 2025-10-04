@@ -4,6 +4,11 @@
 >
 import {InventoryStoneCreateStock} from "#components";
 
+withDefaults(defineProps<{
+	minusHeight?: number
+}>(), {
+	minusHeight: 122
+})
 const emit = defineEmits<{
 	(e: 'selected', item: any): void
 }>();
@@ -35,8 +40,11 @@ const fetchData = async () => {
 		loading.value = false;
 	}
 }
+const valid = (item: any): boolean => {
+	return !carts.value.some(c => c.stoneId === item.id || c.id == item.id)
+}
 const select = (item: any) => {
-	if (!carts.value.some(c => c.stoneId === item.id)) {
+	if (valid(item)) {
 		emit('selected', item);
 	}
 };
@@ -97,7 +105,7 @@ onMounted(() => {
 	</div>
 	<v-divider/>
 	<v-sheet
-		:height="$vuetify.display.height - 122"
+		:height="$vuetify.display.height - minusHeight"
 		class="bg-indigo-lighten-5"
 		:class="loading ?
 		 'd-flex flex-column justify-center align-center'
@@ -110,6 +118,7 @@ onMounted(() => {
 				v-for="item in itemsComputed"
 				:item
 				:show-price="false"
+				:picked="valid(item)"
 				@selected="select(item)"
 			/>
 		</template>
