@@ -1,5 +1,13 @@
 {
   "en": {
+    "stoneItem": "stone item",
+    "emptyData": "empty data",
+    "setSellPriceStone": "set sell price stone",
+    "unitSale": "unit sale",
+    "unitPrice": "unit price",
+    "addOnStoneSell": "add on stone sell",
+    "laborCostHasBeenSet": "labor cost has been set",
+    "materialAskRate": "material ask rate",
     "createNewGroup": "create new group",
     "updateGroupInformation": "update group information",
     "deactivate": "deactivate",
@@ -626,6 +634,14 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "stoneItem": "ពត៏មានត្បូង",
+    "emptyData": "មិនមានទិន្នន័យ",
+    "setSellPriceStone": "កំណត់តម្លៃត្បូងលក់",
+    "unitSale": "ខ្នាតលក់",
+    "unitPrice": "តម្លៃរាយ",
+    "addOnStoneSell": "លក់បន្ថែមត្បូង",
+    "laborCostHasBeenSet": "តម្លៃឈ្នួលដែលបានកំណត់",
+    "materialAskRate": "អត្រាលក់",
     "createNewGroup": "បង្កើតក្រុមថ្មី",
     "updateGroupInformation": "កែប្រែពត៏មានក្រុម",
     "deactivate": "បានបិទសកម្មភាព",

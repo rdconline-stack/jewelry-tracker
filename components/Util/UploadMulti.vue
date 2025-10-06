@@ -119,15 +119,12 @@ const onRemove = (i) => {
 							align="center"
 							align-content="center"
 						>
-							<!--							<v-col cols="1">-->
-							<!--								<span class="text-caption">{{ i + 1 }}.</span>-->
-							<!--							</v-col>-->
+
 							<v-col
 								cols="3"
 								align-self="center"
 								align="center"
 							>
-								
 								<v-progress-circular
 									:rotate="360"
 									:size="50"
@@ -145,37 +142,13 @@ const onRemove = (i) => {
 								align-self="center"
 								align="center"
 							>
-								<v-card
-									width="110"
-									height="80"
+								<UtilImgWithHover
 									border
-									variant="text"
-								>
-									<v-dialog max-width="500">
-										<template v-slot:activator="{ props: activatorProps }">
-											<v-img
-												:src="preview.preview"
-												v-bind="activatorProps"
-											>
-												<template v-slot:placeholder>
-													<div class="d-flex align-center justify-center fill-height">
-														<v-progress-circular
-															color="grey-lighten-4"
-															indeterminate
-														></v-progress-circular>
-													</div>
-												</template>
-											</v-img>
-										</template>
-										
-										<template v-slot:default="{ isActive }">
-											<v-img
-												:src="preview.preview"
-											/>
-										</template>
-									</v-dialog>
-								
-								</v-card>
+									width="100"
+									height="80"
+									:src="preview.uploadedUrl"
+									init-size="200"
+								/>
 							</v-col>
 							<v-col cols="3">
 								<v-btn
