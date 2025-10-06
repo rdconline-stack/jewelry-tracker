@@ -5,7 +5,7 @@
 
 const emit = defineEmits<{
 	(e: 'close'): void;
-	(e: 'submit'): void;
+	(e: 'submit', stones: any[]): void;
 }>();
 const title = $t('addOnStoneSell');
 const icon = 'diamond'
@@ -32,7 +32,7 @@ const selectItem = (e: any) => {
 		>
 			<div class="d-flex flex-row">
 				<v-sheet
-					width="1070"
+					width="860"
 				>
 					<InventoryStoneStocks
 						:minus-height="400"
@@ -41,11 +41,23 @@ const selectItem = (e: any) => {
 					/>
 				</v-sheet>
 				<PaymentTableStoneSell
+					height="545"
 					v-model="stones"
 				/>
 			</div>
+			<template #submit>
+				<v-btn
+					variant="flat"
+					append-icon="mdi-check"
+					text="ok"
+					@click="emit('submit',stones)"
+				/>
+			</template>
 		</UtilDialogCard>
-		<v-dialog v-model="dialog">
+		<v-dialog
+			v-model="dialog"
+			persistent
+		>
 			<PaymentFormSaleStone
 				:item="selectedStone"
 				@pick="e=>{add(e); dialog=false;}"

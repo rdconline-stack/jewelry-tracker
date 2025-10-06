@@ -10,6 +10,7 @@ const props = withDefaults(defineProps<{
 }>(), {
 	width: 206,
 	height: 'auto',
+	picked: false,
 });
 
 const emit = defineEmits<{
@@ -68,7 +69,7 @@ const showPrice = defineModel('showPrice', {default: true})
 						offset-x="5"
 						color="success"
 						icon="mdi-check"
-						:model-value="!picked"
+						:model-value="picked"
 					>
 						<UtilImgWithHover
 							height="80"

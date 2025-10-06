@@ -2,7 +2,7 @@
 	setup
 	lang="ts"
 >
-import {needBiggerThan} from "~/utils/validate-form";
+import {cannotSmallerThan, needBiggerThan} from "~/utils/validate-form";
 
 const props = defineProps<{
 	item: any;
@@ -64,10 +64,12 @@ onMounted(() => {
 					type="number"
 					hide-spin-buttons
 					autofocus
+					prefix="x"
 					:rules="[
 						v=> needFillNumber(v),
-						v=>needBiggerThan(v, 0)
+						v=> needBiggerThan(v, 0)
 					]"
+					@focusin="$event.target.select()"
 					v-model="submitData.quantity"
 				>
 					<template #prepend>
@@ -85,10 +87,14 @@ onMounted(() => {
 						border
 						divided
 						mandatory
+						color="accent"
 						v-model="submitData.unit"
 					>
-						<v-btn value="គ្រាប់">គ្រាប់</v-btn>
-						<v-btn value="ការ៉ាត់">ការ៉ាត់</v-btn>
+						<v-btn
+							value="គ្រាប់"
+						>គ្រាប់(P)
+						</v-btn>
+						<v-btn value="ការ៉ាត់">ការ៉ាត់(Carat)</v-btn>
 					</v-btn-toggle>
 				</div>
 				<v-text-field
@@ -99,9 +105,11 @@ onMounted(() => {
 					prefix="$"
 					:rules="[
 						v=> needFillNumber(v),
-						v=>needBiggerThan(v, 0)
+						v=>cannotSmallerThan(v, 0)
 					]"
+					@focusin="$event.target.select()"
 					v-model="submitData.price"
+					@keydown.enter="submit"
 				>
 					<template #prepend>
 						<v-sheet

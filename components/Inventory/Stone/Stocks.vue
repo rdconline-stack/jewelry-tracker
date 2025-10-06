@@ -5,9 +5,9 @@
 import {InventoryStoneCreateStock} from "#components";
 
 withDefaults(defineProps<{
-	minusHeight?: number
+	minusHeight?: number,
 }>(), {
-	minusHeight: 122
+	minusHeight: 122,
 })
 const emit = defineEmits<{
 	(e: 'selected', item: any): void
@@ -41,10 +41,10 @@ const fetchData = async () => {
 	}
 }
 const valid = (item: any): boolean => {
-	return !carts.value.some(c => c.stoneId === item.id || c.id == item.id)
+	return carts.value.some(c => c.stoneId === item.id || c.id == item.id)
 }
 const select = (item: any) => {
-	if (valid(item)) {
+	if (!valid(item)) {
 		emit('selected', item);
 	}
 };
@@ -99,6 +99,7 @@ onMounted(() => {
 		</div>
 		<v-spacer/>
 		<v-btn
+			v-if="useMenu().checkKey('menu_stone:create_by_stock_usage')"
 			:text="$t('create')+$t('stock')"
 			@click="createStock"
 		/>

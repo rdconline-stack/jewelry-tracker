@@ -1,5 +1,7 @@
 {
   "en": {
+    "stoneItem": "stone item",
+    "emptyData": "empty data",
     "setSellPriceStone": "set sell price stone",
     "unitSale": "unit sale",
     "unitPrice": "unit price",
@@ -632,6 +634,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "stoneItem": "ពត៏មានត្បូង",
+    "emptyData": "មិនមានទិន្នន័យ",
     "setSellPriceStone": "កំណត់តម្លៃត្បូងលក់",
     "unitSale": "ខ្នាតលក់",
     "unitPrice": "តម្លៃរាយ",

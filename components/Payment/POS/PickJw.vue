@@ -75,6 +75,7 @@ const onStockStone = () => {
 			},
 			submit: (e: any) => {
 				if (e) payload.value.stones = e;
+				console.log(e)
 				dialog.value = false;
 			}
 		}
@@ -390,18 +391,12 @@ onMounted(() => {
 						v-model:stones="payload.stones"
 						#="{stones, add, remove, reset}"
 					>
-						<v-sheet
-							border
-							rounded
-							class="pa-0"
-						>
-							<PaymentTableStoneSell
-								:stones
-								v-if="payload.stones.length >0"
-							/>
-						</v-sheet>
+						<PaymentTableStoneSell
+							height="500"
+							:model-value="stones"
+							v-if="payload.stones.length >0"
+						/>
 					</PaymentStoneCart>
-
 				</div>
 			</v-form>
 
