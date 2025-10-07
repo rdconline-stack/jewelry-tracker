@@ -4,9 +4,10 @@
 >
 
 import {cannotSmallerThan, needFillNumber} from "~/utils/validate-form";
-import formatMaterialRateWeight from "~/utils/fix/format-material-rate-weight";
 import {useMenu} from "#imports";
 import {PaymentPOSPickStone} from "#components";
+import calculateWeightPrice from "~/utils/fix/calculate-weight-price";
+import formatMaterialRateWeight from "~/utils/fix/format-material-rate-weight";
 
 const props = defineProps<{
 	item: any,
@@ -28,9 +29,12 @@ const payload = ref<any>({
 	materialCode: null,
 	materialAskRate: 0,
 	netLevel: null,
-	weight: null,
-	shellWeight: null,
 
+	weight: null,
+	weightNet: null,
+	weightPrice: null,
+
+	shellWeight: null,
 	laborCost: 0,
 	chromeCost: 0,
 	settingCost: 0,
@@ -53,6 +57,13 @@ const add = async () => {
 	const {valid} = await form.value.validate();
 	if (valid) {
 		payload.value.total = total.value;
+		payload.value.shellWeight = payload.value.weight;
+		payload.value.weightNet = calculateNetWeight(payload.value.weight, payload.value.netLevel);
+		payload.value.weightPrice = calculateWeightPrice(
+			payload.value.weight,
+			payload.value.netLevel,
+			payload.value.materialAskRate
+		);
 		emit('select', payload.value);
 		emit('close');
 	}
@@ -68,7 +79,7 @@ const bind = shallowRef({
 const onStockStone = () => {
 	component.value = PaymentPOSPickStone;
 	bind.value = {
-		prop: {},
+		prop: {stones: payload.value.stones},
 		event: {
 			close: () => {
 				dialog.value = false;
@@ -82,6 +93,12 @@ const onStockStone = () => {
 	}
 	dialog.value = true;
 }
+
+const estimateLaborPrice = computed(() => {
+	// const compare = calculateWeightPrice(payload.value.weight, payload.value.netLevel, payload.value.materialAskRate);
+	const compare = payload.value.weight;
+	return compare * 0.15
+})
 
 onMounted(() => {
 	if (props.item.obj.triggerIndex >= 0) {
@@ -107,14 +124,6 @@ onMounted(() => {
 		@close="emit('close')"
 	>
 		<template #header>
-			<div>
-				<v-btn
-					variant="tonal"
-					append-icon="mdi-diamond-stone"
-					:text="$t('addOnStoneSell')"
-					@click="onStockStone"
-				/>
-			</div>
 		</template>
 		<template #default>
 			<v-form ref="form">
@@ -306,10 +315,17 @@ onMounted(() => {
 							>
 								<template #prepend>
 									<v-sheet
-										class="text-body-2 font-weight-bold"
+										class="text-body-2 font-weight-bold d-flex flex-row align-center"
 										min-width="220"
 									>
 										តម្លៃឈ្នួល៖
+										<v-spacer/>
+										<!--										<v-chip-->
+										<!--											v-tooltip:bottom="'គិត15%នៃតម្លៃទម្ងន់'"-->
+										<!--											size="small"-->
+										<!--											prepend-icon="mdi-sync-alert"-->
+										<!--										>{{ formatCurrency(estimateLaborPrice, 'standard', 2) }}-->
+										<!--										</v-chip>-->
 									</v-sheet>
 								</template>
 							</v-text-field>
@@ -365,6 +381,19 @@ onMounted(() => {
 							</v-text-field>
 						</div>
 						<v-divider/>
+						<div class="d-flex flex-row align-center justify-space-between text-body-2">
+							<pre>{{ $t('add') }}</pre>
+							<div>
+								<v-btn
+									variant="tonal"
+									rounded
+									:text="$t('stone')"
+									append-icon="mdi-diamond"
+									@click="onStockStone"
+								/>
+							</div>
+						</div>
+						<v-divider/>
 						<div>
 							<v-text-field
 								variant="solo-filled"
@@ -387,24 +416,35 @@ onMounted(() => {
 							</v-text-field>
 						</div>
 					</v-sheet>
+					<!--<editor-fold desc="Stone">-->
 					<PaymentStoneCart
 						v-model:stones="payload.stones"
 						#="{stones, add, remove, reset}"
 					>
-						<PaymentTableStoneSell
-							height="500"
-							:model-value="stones"
+						<div
 							v-if="payload.stones.length >0"
-						/>
+							class="bg-indigo-lighten-5 rounded pr-1"
+						>
+							<div class="text-center text-body-2 pa-2">{{ $t('recheckStoneTable') }}
+								<v-icon icon="mdi-diamond-stone"/>
+							</div>
+							<PaymentTableStoneSell
+								height="518"
+								:model-value="stones"
+							/>
+						</div>
 					</PaymentStoneCart>
+					<!--</editor-fold>-->
 				</div>
 			</v-form>
 
 		</template>
 		<template #submit>
 			<v-btn
-				text="add"
-				append-icon="mdi-plus"
+				variant="elevated"
+				:color="item.obj.triggerIndex == null ?'success': 'accent'"
+				:text="item.obj.triggerIndex == null ? 'add':'update'"
+				:append-icon="item.obj.triggerIndex == null ?'mdi-plus':undefined"
 				@click="add"
 			/>
 		</template>

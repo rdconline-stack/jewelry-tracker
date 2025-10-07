@@ -2,15 +2,33 @@
 	setup
 	lang="ts"
 >
-const componentSubmitForm = shallowRef();
+const payload = ref({
+	branchId: null,
+	customerId: null,
+	referenceOrderNumber: null,
+	details: [],
+	bookingAmount: null,
+})
+
+const component = shallowRef();
 const bind = shallowRef({
 	prop: {},
 	event: {}
 });
 const dialog = ref(false)
+
 const carts = ref<any[]>([]);
 const summary = computed(() => {
-	return {}
+	const weight = sumKeys(carts.value, ['weight'])
+	const weightNet = sumKeys(carts.value, ['weightNet'])
+	const weightPrice = sumKeys(carts.value, ['weightPrice'])
+	const laborCost = sumKeys(carts.value, ['laborCost', 'chromeCost', 'settingCost']);
+	let stone = 0;
+	carts.value.forEach(item => {
+		const total = sumKeys(item.stones, ['total']);
+		stone += total;
+	})
+	return {weight, weightNet, weightPrice, laborCost, stone}
 });
 
 const exchanges = ref<any[]>([]);
@@ -63,6 +81,7 @@ onMounted(() => {
 		:exchanges="exchanges"
 		:branches="branches"
 		:refreshInit="initFetch"
+		:payload="payload"
 	/>
 	<v-dialog
 		width="auto"
@@ -70,7 +89,7 @@ onMounted(() => {
 		v-model="dialog"
 	>
 		<component
-			:is="componentSubmitForm"
+			:is="component"
 			v-bind="bind.prop"
 			v-on="bind.event"
 		/>

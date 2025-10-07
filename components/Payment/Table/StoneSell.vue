@@ -2,42 +2,46 @@
 	setup
 	lang="ts"
 >
-withDefaults(defineProps<{ height: string }>(), {
+const props = withDefaults(defineProps<{ height?: string, onlyView?: boolean }>(), {
 	height: 'auto',
+	onlyView: false,
 })
 const stones = defineModel({
 	default: []
 })
 
-const headers = [
-	{
-		width: 30,
-		title: 'index'
-	},
-	{
-		width: 230,
-		title: 'stoneItem'
-	},
-	{
-		width: 40,
-		title: 'quantity'
-	},
-	{
-		width: 40,
-		title: 'unit'
-	},
-	{
-		width: 60,
-		title: 'unitPrice'
-	},
-	{
-		width: 80,
-		title: 'total'
-	},
-	{
+const headers = computed(() => {
+	const d = [
+		{
+			width: 30,
+			title: 'index'
+		},
+		{
+			width: 230,
+			title: 'stoneItem'
+		},
+		{
+			width: 40,
+			title: 'quantity'
+		},
+		{
+			width: 40,
+			title: 'unit'
+		},
+		{
+			width: 60,
+			title: 'unitPrice'
+		},
+		{
+			width: 80,
+			title: 'total'
+		},
+	];
+	return props.onlyView ? d : d.concat({
 		width: 50,
 		title: ''
-	}];
+	})
+})
 const totalByUnit = computed(() => {
 	const units = [...new Set((stones.value ?? []).map(s => s.unit))];
 	return units.map(unit => {
@@ -55,10 +59,11 @@ const totalByUnit = computed(() => {
 </script>
 
 <template>
-	<div class="d-flex flex-column">
+	<div class="d-flex flex-column justify-end align-end">
 		<v-table
 			fixed-header
 			fixed-footer
+			hover
 			:height
 			class="border ml-1 rounded"
 			density="compact"
@@ -67,12 +72,13 @@ const totalByUnit = computed(() => {
 			<tr>
 				<template v-for="h in headers">
 					<th
-						class="text-center font-weight-bold"
+						class="font-weight-bold text-center"
 						:class="h.title==='total' ? 'text-end':''"
 					>
 						<v-sheet
 							:min-width="h.width"
 							:max-width="h.width"
+
 						>
 							{{ $t(h.title) }}
 						</v-sheet>
@@ -95,9 +101,9 @@ const totalByUnit = computed(() => {
 					<td class="text-center">{{ formatNum(item.quantity, 'standard', 2) }}</td>
 					<td class="text-center">{{ item.unit }}</td>
 					<td class="text-center">{{ formatCurrency(item.price, 'standard', 2) }}</td>
-					<td class="text-end font-weight-bold text-primary">{{ formatCurrency(item.total, 'standard', 2) }}
+					<td class="text-end  text-primary">{{ formatCurrency(item.total, 'standard', 2) }}
 					</td>
-					<td>
+					<td v-if="!onlyView">
 						<v-btn
 							color="error"
 							variant="text"
@@ -128,11 +134,11 @@ const totalByUnit = computed(() => {
 					<v-chip
 						label
 						size="small"
-						class="font-weight-bold"
+						color="primary"
 					>x{{ formatNum(t.value, 'standard', 2) }}
 					</v-chip>
 					<span class="px-2">=</span>
-					<b>{{ formatCurrency(t.price, 'standard', 2) }}</b>
+					<span>{{ formatCurrency(t.price, 'standard', 2) }}</span>
 					<span v-if="i==0">,</span>
 				</div>
 			</template>

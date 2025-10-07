@@ -30,10 +30,13 @@ const submitData = ref({
 	unit: 'គ្រាប់',
 	total: 0
 });
+
+
 const total = computed(() => Number(submitData.value.price) * Number(submitData.value.quantity));
 const submit = async () => {
 	const {valid} = await form.value.validate()
 	if (valid) {
+		if (submitData.value.unit == 'គ្រាប់') submitData.value.quantity = Math.floor(submitData.value.quantity);
 		submitData.value.total = total.value;
 		emit('pick', {...payload.value, ...submitData.value})
 	}

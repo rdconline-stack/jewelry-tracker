@@ -1,5 +1,6 @@
 {
   "en": {
+    "recheckStoneTable": "recheck stone table",
     "stoneItem": "stone item",
     "emptyData": "empty data",
     "setSellPriceStone": "set sell price stone",
@@ -634,6 +635,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "recheckStoneTable": "ផ្ទៀងផ្ទាត់តារាងត្បូង",
     "stoneItem": "ពត៏មានត្បូង",
     "emptyData": "មិនមានទិន្នន័យ",
     "setSellPriceStone": "កំណត់តម្លៃត្បូងលក់",

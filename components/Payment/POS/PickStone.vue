@@ -2,6 +2,7 @@
 	setup
 	lang="ts"
 >
+const props = defineProps<{ stones: any[] }>()
 
 const emit = defineEmits<{
 	(e: 'close'): void;
@@ -17,6 +18,9 @@ const selectItem = (e: any) => {
 	if (e) selectedStone.value = e;
 	dialog.value = true;
 }
+onMounted(() => {
+	stones.value = props.stones;
+})
 </script>
 
 <template>
