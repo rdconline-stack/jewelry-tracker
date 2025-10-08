@@ -18,7 +18,7 @@ const pickJW = (item: any) => {
 </script>
 
 <template>
-	<PaymentComponent #default="{exchanges, refreshInit, carts, add, remove, summary, payload}">
+	<PaymentComponent #default="{exchanges, refreshInit, carts, add, remove, summary, payload, customer, submit}">
 		<div class="d-flex flex-row ga-2 pa-2">
 			<div class="flex-fill">
 				<PaymentTableJWFromCast
@@ -274,23 +274,25 @@ const pickJW = (item: any) => {
 				<!--</editor-fold>-->
 				<!--<editor-fold desc="Total">-->
 				<div
-					class="pa-1 d-flex flex-row ga-1 align-center"
+					class="pa-1 d-flex flex-row ga-2 align-center"
 				>
 
 					<v-sheet
 						rounded
 						:height="70"
-						min-width="300"
-						border
+						class="d-flex flex-row justify-center"
+						@click="customer"
 					>
 						<LogicCustomer
 							:id="payload.customerId"
 							#="{group, customerName,color, phone}"
 						>
+
 							<v-card
 								v-if="payload.customerId"
 								min-width="180"
 								max-width="180"
+								:height="70"
 								:color
 								variant="tonal"
 								class="d-flex flex-row align-center justify-space-between pa-1"
@@ -309,10 +311,38 @@ const pickJW = (item: any) => {
 									></v-avatar>
 								</div>
 							</v-card>
+							<v-card
+								v-else
+								min-width="180"
+								max-width="180"
+								:height="70"
+								:color
+								variant="tonal"
+								class="d-flex flex-row align-center justify-center pa-1"
+							>
+								{{ $t('selectCustomer') }}
+							</v-card>
 						</LogicCustomer>
+						<PaymentCardRemainCustomer :model-value="payload.customerId"/>
+						<v-spacer/>
 					</v-sheet>
+					<v-spacer/>
 					<div class="flex-fill fill-height justify-center d-flex flex-row">
-
+						<v-text-field
+							hide-details
+							variant="solo-inverted"
+							readonly
+							reverse
+						>
+							<template #prepend>
+								<v-sheet min-width="120">
+									{{ $t('total') }}
+								</v-sheet>
+							</template>
+							<template #default>
+								<div class="font-weight-bold text-primary">{{ formatCurrency(summary.total) }}</div>
+							</template>
+						</v-text-field>
 					</div>
 					<v-sheet
 						width="200"
@@ -321,11 +351,11 @@ const pickJW = (item: any) => {
 						<v-btn
 							block
 							class="fill-height"
+							@click="submit"
 						>
 							invoice
 						</v-btn>
 					</v-sheet>
-
 				</div>
 				<!--</editor-fold>-->
 			</v-sheet>

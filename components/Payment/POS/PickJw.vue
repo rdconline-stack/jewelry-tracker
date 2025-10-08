@@ -79,7 +79,9 @@ const bind = shallowRef({
 const onStockStone = () => {
 	component.value = PaymentPOSPickStone;
 	bind.value = {
-		prop: {stones: payload.value.stones},
+		prop: {
+			stones: payload.value.stones
+		},
 		event: {
 			close: () => {
 				dialog.value = false;
@@ -94,6 +96,9 @@ const onStockStone = () => {
 	dialog.value = true;
 }
 
+const remove = (i: number) => {
+	payload.value.stones.splice(i, 1);
+}
 const estimateLaborPrice = computed(() => {
 	// const compare = calculateWeightPrice(payload.value.weight, payload.value.netLevel, payload.value.materialAskRate);
 	const compare = payload.value.weight;
@@ -417,23 +422,19 @@ onMounted(() => {
 						</div>
 					</v-sheet>
 					<!--<editor-fold desc="Stone">-->
-					<PaymentStoneCart
-						v-model:stones="payload.stones"
-						#="{stones, add, remove, reset}"
+					<div
+						v-if="payload.stones.length >0"
+						class="bg-indigo-lighten-5 rounded pr-1"
 					>
-						<div
-							v-if="payload.stones.length >0"
-							class="bg-indigo-lighten-5 rounded pr-1"
-						>
-							<div class="text-center text-body-2 pa-2">{{ $t('recheckStoneTable') }}
-								<v-icon icon="mdi-diamond-stone"/>
-							</div>
-							<PaymentTableStoneSell
-								height="518"
-								:model-value="stones"
-							/>
+						<div class="text-center text-body-2 pa-2">{{ $t('recheckStoneTable') }}
+							<v-icon icon="mdi-diamond-stone"/>
 						</div>
-					</PaymentStoneCart>
+						<PaymentTableStoneSell
+							height="518"
+							:model-value="payload.stones"
+							@remove="remove"
+						/>
+					</div>
 					<!--</editor-fold>-->
 				</div>
 			</v-form>

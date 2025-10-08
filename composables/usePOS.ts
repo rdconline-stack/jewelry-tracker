@@ -128,7 +128,14 @@ export const usePOS = () => {
             method: 'GET'
         })
     }
-
+    const customerRemainPayment = async (id: number) => {
+        return await useAuthFetch('/api/sale/customer/remain_payment', {
+            params: {
+                customerId: id
+            },
+            method: 'GET',
+        })
+    }
 
     const init = async () => {
         return await Promise.all([
@@ -150,5 +157,6 @@ export const usePOS = () => {
         init,
 
         listJWFromCast,
+        customerRemainPayment,
     }
 }

@@ -1,5 +1,6 @@
 {
   "en": {
+    "selectCustomer": "select customer",
     "recheckStoneTable": "recheck stone table",
     "stoneItem": "stone item",
     "emptyData": "empty data",
@@ -635,6 +636,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "selectCustomer": "រើសអតិថិជន",
     "recheckStoneTable": "ផ្ទៀងផ្ទាត់តារាងត្បូង",
     "stoneItem": "ពត៏មានត្បូង",
     "emptyData": "មិនមានទិន្នន័យ",

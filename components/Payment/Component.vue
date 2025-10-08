@@ -27,8 +27,9 @@ const summary = computed(() => {
 	carts.value.forEach(item => {
 		const total = sumKeys(item.stones, ['total']);
 		stone += total;
-	})
-	return {weight, weightNet, weightPrice, laborCost, stone}
+	});
+	const total = weightPrice + laborCost + stone;
+	return {weight, weightNet, weightPrice, laborCost, stone, total}
 });
 
 const exchanges = ref<any[]>([]);
@@ -44,6 +45,10 @@ const add = (item: any) => {
 }
 const remove = (index: number) => {
 	carts.value.splice(index, 1);
+}
+
+const activeCustomer = () => {
+	dialog.value = true
 }
 const activeSubmit = () => {
 	dialog.value = true;
@@ -62,6 +67,18 @@ const initFetch = async () => {
 		loading.value = false;
 	}
 }
+
+
+watch(() => carts.value.length, (newLength) => {
+	if (newLength > 0) {
+		payload.value.customerId = carts.value[0].jwObj.customerId;
+	} else {
+		payload.value.customerId = null;
+	}
+}, {
+	deep: true,
+});
+
 onMounted(() => {
 	initFetch();
 	useStone().list(true)
@@ -77,11 +94,12 @@ onMounted(() => {
 		:add="add"
 		:remove="remove"
 		:summary="summary"
-		:submit="activeSubmit"
 		:exchanges="exchanges"
 		:branches="branches"
 		:refreshInit="initFetch"
 		:payload="payload"
+		:submit="activeSubmit"
+		:customer="activeCustomer"
 	/>
 	<v-dialog
 		width="auto"

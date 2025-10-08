@@ -2,13 +2,22 @@
 	setup
 	lang="ts"
 >
-const props = withDefaults(defineProps<{ height?: string, onlyView?: boolean }>(), {
-	height: 'auto',
-	onlyView: false,
-})
+const props = withDefaults(
+	defineProps<{
+		height?: string,
+		onlyView?: boolean
+	}>(), {
+		height: 'auto',
+		onlyView: false,
+	}
+)
+const emit = defineEmits<{
+	(e: 'remove', index: number): void
+}>();
 const stones = defineModel({
 	default: []
 })
+
 
 const headers = computed(() => {
 	const d = [
@@ -78,7 +87,6 @@ const totalByUnit = computed(() => {
 						<v-sheet
 							:min-width="h.width"
 							:max-width="h.width"
-
 						>
 							{{ $t(h.title) }}
 						</v-sheet>
@@ -108,7 +116,7 @@ const totalByUnit = computed(() => {
 							color="error"
 							variant="text"
 							icon="mdi-close"
-							@click="stones.splice(index, 1)"
+							@click="emit('remove', index)"
 						></v-btn>
 					</td>
 				</tr>
