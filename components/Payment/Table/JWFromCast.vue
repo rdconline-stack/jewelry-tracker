@@ -5,6 +5,9 @@
 
 import formatNetWeight from "~/utils/format-net-weight";
 
+const props = defineProps<{
+	resetData: any
+}>()
 const carts = defineModel('carts', {
 	default: []
 })
@@ -96,6 +99,11 @@ const rowClass = (row: any) => {
 		class: 'bg-indigo-lighten-5'
 	} : ''
 }
+watch(() => props.resetData, (newValue, oldValue) => {
+	if (newValue !== oldValue) {
+		onFilter()
+	}
+})
 onMounted(() => {
 	fetchData();
 })

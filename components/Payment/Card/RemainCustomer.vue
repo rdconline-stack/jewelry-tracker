@@ -22,16 +22,15 @@ watchEffect(() => {
 
 <template>
 	<v-card
-		v-if="customerId"
 		min-width="200"
-		class="d-flex flex-column text-body-2 justify-center ga-1 pa-1"
+		class="d-flex flex-column text-body-2 justify-center ga-1"
 	>
 		<template v-if="loading">
 			<div class="ma-auto">
 				<v-progress-circular indeterminate/>
 			</div>
 		</template>
-		<template v-else-if="paymentRemaining">
+		<template v-else-if="paymentRemaining && customerId">
 			<div class="d-flex flex-row">
 				<div>សរុប៖</div>
 				<v-spacer/>
@@ -50,6 +49,18 @@ watchEffect(() => {
 						formatCurrency(paymentRemaining?.remainPayment - paymentRemaining?.totalPendingPayment) }}
 				</div>
 			</div>
+		</template>
+		<template
+			v-else-if="customerId"
+		>
+			<v-card
+				color="success"
+				variant="tonal"
+				class="d-flex flex-column justify-center bg-indigo-lighten-5 fill-height align-center"
+			>
+				<div>{{ $t('noRemainPayment') }}</div>
+				<v-icon>mdi-information-slab-circle-outline</v-icon>
+			</v-card>
 		</template>
 	</v-card>
 

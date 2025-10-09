@@ -23,13 +23,14 @@ const fetchDetail = async () => {
 		const response = await useSale().invoiceDetail(prop.invoice.invoiceNumber);
 		if (response)
 			detail.value = response;
+		console.log(response);
 	} catch (e) {
 		console.error(e);
 	} finally {
 		loading.value = false;
 	}
-	
-	
+
+
 }
 const print = () => {
 	printElement('invoiceSale')
@@ -44,12 +45,16 @@ const onSelected = (invalid: boolean) => {
 		...detail.value,
 		additionalLaborCost: addit
 	};
-	
+
 	if (!invalid) {
 		emit('select', obj);
 	}
 };
+const totalRemain = computed(() => {
 
+	const minusValue = Number(detail.value.labourDiscount);
+	return 0
+})
 
 onMounted(() => {
 	fetchDetail();
@@ -168,7 +173,7 @@ onMounted(() => {
 										<div class="d-flex flex-row justify-end py-1 pl-4">
 											<v-icon icon="mdi-circle-small"/>
 											<v-sheet
-												width="380"
+												min-width="380"
 											>
 												{{ stone.code }}
 												<span> {{ stone.typeName }}</span>
@@ -184,8 +189,11 @@ onMounted(() => {
 												<span v-if="stone.width > 0 && stone.length !== stone.width">x{{
 														stone.width
 													}}</span>
-												<span v-if="stone.dept > 0">x{{ stone.dept }}</span>
-											
+												<v-sheet
+													v-if="stone.dept > 0"
+												>x{{ stone.dept }}
+												</v-sheet>
+
 											</v-sheet>
 											<v-sheet
 												width="70"
@@ -200,7 +208,7 @@ onMounted(() => {
 											</v-sheet>
 											=
 											<v-sheet
-												width="70"
+												width="80"
 												class="pr-1 text-end"
 											> {{ formatCurrency(stone.price * stone.quantity, 'standard', 2) }}
 											</v-sheet>
@@ -223,7 +231,7 @@ onMounted(() => {
 						>
 						</td>
 						<td>
-						
+
 						</td>
 						<td class="text-center">{{ formatCurrency(detail.amount?.laborCost) }}</td>
 						<td class="text-center">{{ formatCurrency(detail.amount?.chromeCost) }}</td>
@@ -264,7 +272,7 @@ onMounted(() => {
 								<th
 									width="100px"
 									class="text-end pr-1"
-								>{{ formatCurrency(0) }}
+								>{{ formatCurrency(detail?.laborCostDiscount) }}
 								</th>
 							</tr>
 							<tr class="font-weight-medium">
@@ -276,7 +284,7 @@ onMounted(() => {
 								<th
 									width="100px"
 									class="text-end pr-1"
-								>{{ formatCurrency(0) }}
+								>{{ formatCurrency(detail?.bookingAmount) }}
 								</th>
 							</tr>
 							<tr class="font-weight-medium">
@@ -288,7 +296,7 @@ onMounted(() => {
 								<th
 									width="100px"
 									class="text-end pr-1"
-								>{{ formatCurrency(detail.amount.totalPayment - detail.amount.totalReturn) }}
+								>{{ formatCurrency(detail?.remainPayment) }}
 								</th>
 							</tr>
 							</thead>
@@ -362,7 +370,7 @@ onMounted(() => {
 .override-print-font-size {
 	@media print {
 		font-size: 13px;
-		
+
 	}
 }
 

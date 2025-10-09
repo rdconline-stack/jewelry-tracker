@@ -18,11 +18,12 @@ const pickJW = (item: any) => {
 </script>
 
 <template>
-	<PaymentComponent #default="{exchanges, refreshInit, carts, add, remove, summary, payload, customer, submit}">
+	<PaymentComponent #default="{exchanges, refreshInit, carts, add, remove, summary, payload, setLabor , customer, submit, invalid, reset}">
 		<div class="d-flex flex-row ga-2 pa-2">
 			<div class="flex-fill">
 				<PaymentTableJWFromCast
 					:carts="carts"
+					:reset-data="reset"
 					@pick="e=> {pickJW({...e, obj: {triggerIndex: null}})}"
 				/>
 			</div>
@@ -224,7 +225,10 @@ const pickJW = (item: any) => {
 							</template>
 						</v-text-field>
 					</div>
-					<div>
+					<div
+						class="cursor-pointer"
+						@click="setLabor"
+					>
 						<v-text-field
 							class="font-weight-bold"
 							reverse
@@ -280,7 +284,7 @@ const pickJW = (item: any) => {
 					<v-sheet
 						rounded
 						:height="70"
-						class="d-flex flex-row justify-center"
+						class="d-flex flex-row justify-center ga-2 cursor-pointer"
 						@click="customer"
 					>
 						<LogicCustomer
@@ -349,6 +353,7 @@ const pickJW = (item: any) => {
 						:height="70"
 					>
 						<v-btn
+							:disabled="invalid"
 							block
 							class="fill-height"
 							@click="submit"

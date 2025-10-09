@@ -56,6 +56,7 @@ const total = computed(() => {
 const add = async () => {
 	const {valid} = await form.value.validate();
 	if (valid) {
+		payload.value.code = payload.value.jewelryCode;
 		payload.value.total = total.value;
 		payload.value.shellWeight = payload.value.weight;
 		payload.value.weightNet = calculateNetWeight(payload.value.weight, payload.value.netLevel);
@@ -438,7 +439,6 @@ onMounted(() => {
 					<!--</editor-fold>-->
 				</div>
 			</v-form>
-
 		</template>
 		<template #submit>
 			<v-btn

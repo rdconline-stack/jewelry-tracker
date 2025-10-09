@@ -2,12 +2,13 @@
 	setup
 	lang="ts"
 >
-const payload = ref({
+import {CustomerDialog, InvoiceSaleDetail, PaymentFormDynamicLaborCost, PaymentPOSCreate} from "#components";
+
+const payload = ref<any>({
 	branchId: null,
 	customerId: null,
 	referenceOrderNumber: null,
 	details: [],
-	bookingAmount: null,
 })
 
 const component = shallowRef();
@@ -35,6 +36,10 @@ const summary = computed(() => {
 const exchanges = ref<any[]>([]);
 const branches = ref<any[]>([]);
 
+const customerTrigger = ref<number | null>(null)
+
+const refreshData = ref(null);
+
 const add = (item: any) => {
 	if (!item) return;
 	if (item.triggerIndex == null) {
@@ -48,12 +53,82 @@ const remove = (index: number) => {
 }
 
 const activeCustomer = () => {
+	component.value = CustomerDialog;
+	bind.value = {
+		prop: {
+			id: payload.value.customerId,
+		},
+		event: {
+			close: (e: number) => {
+				if (e) {
+					customerTrigger.value = e;
+					payload.value.customerId = e;
+				}
+				closeDialog()
+			}
+		}
+	}
 	dialog.value = true
 }
 const activeSubmit = () => {
+	payload.value.details = carts.value
+	component.value = PaymentPOSCreate;
+	bind.value = {
+		prop: {
+			submitData: payload.value,
+			summary: summary.value,
+		},
+		event: {
+			close: (e: any) => {
+				if (e) {
+					refreshData.value = e
+					showInvoice(e)
+					reset()
+				}
+				closeDialog()
+			}
+		}
+	}
 	dialog.value = true;
 };
 
+
+const setDynamicLaborCost = () => {
+	component.value = PaymentFormDynamicLaborCost;
+	bind.value = {
+		prop: {
+			carts: carts.value
+		},
+		event: {
+			close: closeDialog
+		}
+	}
+	dialog.value = true;
+}
+const showInvoice = (e) => {
+	setTimeout(() => {
+		component.value = InvoiceSaleDetail;
+		console.log(e)
+		bind.value = {
+			prop: {
+				invoice: e,
+				variant: 'print'
+			},
+			event: {
+				close: () => {
+					dialog.value = false;
+				}
+			}
+		}
+		dialog.value = true;
+	}, 500)
+
+}
+
+const closeDialog = () => {
+	component.value = null;
+	dialog.value = false;
+}
 const loading = ref(false);
 const initFetch = async () => {
 	loading.value = true;
@@ -68,12 +143,35 @@ const initFetch = async () => {
 	}
 }
 
+const invalid = computed(() => {
+	const lengthDetail = carts.value.length
+	return (
+		!payload.value.customerId
+		|| lengthDetail == 0
+	)
+})
+const reset = () => {
+	initFetch();
+	carts.value = [];
+	const d = {
+		branchId: null,
+		customerId: null,
+		referenceOrderNumber: null,
+		details: [],
+		bookingAmount: null,
+	}
+	Object.keys(d).forEach((key) => {
+		payload.value[key] = d[key]
+	})
+}
 
 watch(() => carts.value.length, (newLength) => {
-	if (newLength > 0) {
-		payload.value.customerId = carts.value[0].jwObj.customerId;
-	} else {
-		payload.value.customerId = null;
+	if (!customerTrigger.value) {
+		if (newLength > 0) {
+			payload.value.customerId = carts.value[0].jwObj.customerId;
+		} else {
+			payload.value.customerId = null;
+		}
 	}
 }, {
 	deep: true,
@@ -98,8 +196,11 @@ onMounted(() => {
 		:branches="branches"
 		:refreshInit="initFetch"
 		:payload="payload"
+		:invalid="invalid"
+		:setLabor="setDynamicLaborCost"
 		:submit="activeSubmit"
 		:customer="activeCustomer"
+		:reset="refreshData"
 	/>
 	<v-dialog
 		width="auto"

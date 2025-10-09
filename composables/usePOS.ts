@@ -142,6 +142,12 @@ export const usePOS = () => {
             useAuthFetch('/api/pos/material/list'),
         ])
     }
+    const createInvoice = async (body: any) => {
+        return await useAuthFetch('/api/sale/invoice/create', {
+            method: 'POST',
+            body
+        })
+    }
     return {
 
         submit,
@@ -158,5 +164,6 @@ export const usePOS = () => {
 
         listJWFromCast,
         customerRemainPayment,
+        createInvoice,
     }
 }

@@ -90,6 +90,17 @@ export const useCustomer = () => {
         })
     }
 
+
+    const getGroupAndCustomer = async () => {
+        const [group, customer] = await Promise.all([
+            useAuthFetch<any[]>('/api/customer_group', {}),
+            useAuthFetch<any[]>('/api/customer', {}),
+        ])
+        return {
+            group,
+            customer
+        }
+    }
     return ({
         list,
         map,
@@ -99,6 +110,7 @@ export const useCustomer = () => {
         updatePaymentStatus,
         createCustomer,
         updateInfo,
-        createGroup, updateGroup
+        createGroup, updateGroup,
+        getGroupAndCustomer
     });
 }
