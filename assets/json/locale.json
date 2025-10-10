@@ -1,5 +1,8 @@
 {
   "en": {
+    "newSetLaborCost": "new set labor cost",
+    "setDynamicLaborCost": "set dynamic labor cost",
+    "materialAndLevel": "material and level",
     "bookingAmount": "booking amount",
     "createInvoice": "create invoice",
     "pickCustomer": "pick customer",
@@ -640,6 +643,9 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "newSetLaborCost": "កំណត់ឈ្នួលរួម",
+    "setDynamicLaborCost": "កំណត់តម្លៃឈ្នួលរួម",
+    "materialAndLevel": "លោហះ និងទឹក",
     "bookingAmount": "ប្រាក់កក់",
     "createInvoice": "បង្កើតវក្កយបត្រ",
     "pickCustomer": "ជ្រើសរើសអតិថិជន",

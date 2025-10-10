@@ -100,7 +100,20 @@ const setDynamicLaborCost = () => {
 			carts: carts.value
 		},
 		event: {
-			close: closeDialog
+			close: closeDialog,
+			update: (arrNewLaborCostById: any[]) => {
+				if (arrNewLaborCostById.length > 0) {
+					const costMap = new Map(arrNewLaborCostById.map(obj => [obj.id, obj.newLaborCost]));
+
+					carts.value.forEach((item: any) => {
+						const newCost = costMap.get(item.jwObj.id);
+						if (newCost !== undefined && newCost > 0) {
+							item.laborCost = newCost;
+						}
+					});
+				}
+				dialog.value = false
+			}
 		}
 	}
 	dialog.value = true;
