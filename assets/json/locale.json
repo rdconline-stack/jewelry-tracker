@@ -1,5 +1,7 @@
 {
   "en": {
+    "hasBeenSet": "has been set",
+    "changeUrlImg": "change image url",
     "newSetLaborCost": "new set labor cost",
     "setDynamicLaborCost": "set dynamic labor cost",
     "materialAndLevel": "material and level",
@@ -643,6 +645,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "hasBeenSet": "បានកំណត់",
+    "changeUrlImg": "ផ្លាស់ប្តូររូបភាព",
     "newSetLaborCost": "កំណត់ឈ្នួលរួម",
     "setDynamicLaborCost": "កំណត់តម្លៃឈ្នួលរួម",
     "materialAndLevel": "លោហះ និងទឹក",

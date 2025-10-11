@@ -36,6 +36,17 @@ const summary = computed(() => {
 const exchanges = ref<any[]>([]);
 const branches = ref<any[]>([]);
 
+const types = ref([
+	{
+		icon: 'mdi-storefront-check-outline',
+		value: 'stock',
+	},
+	{
+		icon: 'mdi-tune-vertical-variant',
+		value: 'custom'
+	}
+])
+
 const customerTrigger = ref<number | null>(null)
 
 const refreshData = ref(null);
@@ -201,6 +212,7 @@ onMounted(() => {
 
 <template>
 	<slot
+		:types="types"
 		:carts="carts"
 		:add="add"
 		:remove="remove"

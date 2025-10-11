@@ -67,6 +67,8 @@ const materialAndNetLevelMap = computed(() => {
 						const id = j.jwObj.id;
 						return {
 							id,
+							replaceAvatarUrl: j.avatarUrl,
+							oldLaborCost: j.laborCost,
 							...j.jwObj,
 							weight,
 							isSelect: isSelect(id),
@@ -87,11 +89,12 @@ const updateArr = () => {
 		.map(item => ({
 			id: item.id,
 			newLaborCost: item.newLaborCost,
-		}));
+		}))
+		.filter(item => pickJewelries.value.includes(item.id));
 	emit('update', arrayMap)
 }
 onMounted(() => {
-	pickJewelries.value = [...new Set(Array.from(props.carts).map(c => c.jwObj.id))];
+	// pickJewelries.value = [...new Set(Array.from(props.carts).map(c => c.jwObj.id))];
 })
 </script>
 
@@ -149,6 +152,7 @@ onMounted(() => {
 									hide-weight
 									:show-material="false"
 									:item
+									:replace-avatar-url="item.replaceAvatarUrl"
 									width="320"
 								/>
 							</v-list-item-action>
@@ -166,10 +170,34 @@ onMounted(() => {
 								<v-text-field
 									variant="solo-inverted"
 									hide-details
-									min-width="120"
+									min-width="320"
+									max-width="320"
 									readonly
 									reverse
 								>
+									<template #prepend>
+										<v-sheet
+											min-width="160"
+											max-width="160"
+											class="d-flex flex-row justify-space-between align-center"
+										>
+											<span class="text-body-2">  {{ $t('hasBeenSet') }}:
+											</span>
+											<v-spacer/>
+											<v-chip
+												class="font-weight-bold"
+												color="primary"
+											>{{
+													formatCurrency(item.oldLaborCost, 'standard', 2) }}
+											</v-chip>
+										</v-sheet>
+									</template>
+									<template #prepend-inner>
+										<v-icon
+											size="small"
+											icon="mdi-tag-arrow-right-outline"
+										/>
+									</template>
 									<template #default>
 										<div class="text-accent font-weight-bold">
 											{{ formatCurrency(item.newLaborCost, 'standard', 2) }}

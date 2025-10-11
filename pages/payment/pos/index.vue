@@ -10,6 +10,8 @@ const materialMap = useState<any>('materialMap', () => {
 const dialog = ref(false);
 const selectedItem = ref<any>();
 
+const type = ref('stock')
+
 const pickJW = (item: any) => {
 	selectedItem.value = {...item};
 	if (item) dialog.value = true
@@ -18,7 +20,7 @@ const pickJW = (item: any) => {
 </script>
 
 <template>
-	<PaymentComponent #default="{exchanges, refreshInit, carts, add, remove, summary, payload, setLabor , customer, submit, invalid, reset}">
+	<PaymentComponent #default="{ types,exchanges, refreshInit, carts, add, remove, summary, payload, setLabor , customer, submit, invalid, reset}">
 		<div class="d-flex flex-row ga-2 pa-2">
 			<div class="flex-fill">
 				<PaymentTableJWFromCast
@@ -34,6 +36,22 @@ const pickJW = (item: any) => {
 				class="text-body-2"
 			>
 				<div class="d-flex flex-row align-center justify-end">
+					<div>
+						<v-btn-toggle
+							mandatory
+							divided
+							v-model="type"
+						>
+							<template v-for="t in types">
+								<v-btn
+									:value="t.value"
+									:append-icon="t.icon"
+								>{{ t.value }}
+								</v-btn>
+							</template>
+						</v-btn-toggle>
+					</div>
+					<v-spacer></v-spacer>
 					<template
 						v-for="e in exchanges"
 						:key="e.code"
@@ -98,6 +116,7 @@ const pickJW = (item: any) => {
 										width="280"
 										hide-weight
 										:show-material="false"
+										:replace-avatar-url="c.avatarUrl"
 										show-category
 									/>
 								</td>
@@ -109,9 +128,9 @@ const pickJW = (item: any) => {
 								</td>
 								<td>{{ formatNum(c.weight) }}</td>
 								<td>{{ formatNum(c.materialAskRate) }}</td>
-								<td>{{ formatCurrency(c.laborCost) }}</td>
-								<td>{{ formatCurrency(c.chromeCost) }}</td>
-								<td>{{ formatCurrency(c.settingCost) }}</td>
+								<td class="text-accent">{{ formatCurrency(c.laborCost) }}</td>
+								<td class="text-accent">{{ formatCurrency(c.chromeCost) }}</td>
+								<td class="text-accent">{{ formatCurrency(c.settingCost) }}</td>
 								<td class="font-weight-bold text-end">{{ formatCurrency(c.total) }}
 								</td>
 								<td width="20">
@@ -235,6 +254,7 @@ const pickJW = (item: any) => {
 							variant="solo-inverted"
 							density="compact"
 							min-width="180"
+							color="accent"
 							hide-details
 						>
 							<template #prepend>
@@ -246,7 +266,7 @@ const pickJW = (item: any) => {
 								</v-sheet>
 							</template>
 							<template #default>
-								<span class="text-body-2 font-weight-bold">{{
+								<span class="text-body-2 font-weight-bold text-accent">{{
 										formatCurrency(summary.laborCost, 'standard', 2) }}</span>
 							</template>
 						</v-text-field>

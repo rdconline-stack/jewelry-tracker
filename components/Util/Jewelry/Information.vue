@@ -13,10 +13,11 @@ interface Props {
 	imageHeight?: number;
 	customImage?: boolean;
 	showCategory?: boolean;
-	showWeightType?: 'init' | 'update' | 'both'
+	showWeightType?: 'init' | 'update' | 'both',
+	replaceAvatarUrl?: string;
 }
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
 	showMaterial: true,
 	dialogImage: false,
 	hideWeight: false,
@@ -38,6 +39,7 @@ const emit = defineEmits<{
 const gradeMap = useState<any>('jewelryGradeMap', () => {
 	return {}
 });
+const avatarUrl = computed(() => props.replaceAvatarUrl ? props.replaceAvatarUrl : props.item.avatarUrl);
 </script>
 
 <template>
@@ -52,7 +54,7 @@ const gradeMap = useState<any>('jewelryGradeMap', () => {
 				:width="imageWidth"
 				:height="imageHeight"
 				:dialog="dialogImage"
-				:src="item.avatarUrl "
+				:src="avatarUrl"
 			/>
 			<UtilPhotos
 				v-else

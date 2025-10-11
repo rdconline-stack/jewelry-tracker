@@ -57,6 +57,7 @@ const totalRemain = computed(() => {
 })
 
 onMounted(() => {
+	useStone().list(true)
 	fetchDetail();
 })
 </script>
@@ -170,8 +171,20 @@ onMounted(() => {
 							<td colspan="10">
 								<ul>
 									<li v-for="stone in item.stones">
-										<div class="d-flex flex-row justify-end py-1 pl-4">
+										<div class="d-flex flex-row align-center ga-1 justify-end py-1 pl-4">
 											<v-icon icon="mdi-circle-small"/>
+
+											<img
+												v-if="stone.avatarUrl"
+												alt=""
+												width="35"
+												height="35"
+												:src="useImageUrl(stone.avatarUrl, 220, 220)"
+											>
+											<v-sheet
+												v-else
+												width="35"
+											></v-sheet>
 											<v-sheet
 												min-width="380"
 											>

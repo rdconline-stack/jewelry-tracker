@@ -20,11 +20,12 @@ const emit = defineEmits<{
 }>()
 const title = $t('pick') + $t('jw');
 const icon = 'auto-mode';
-const viewState = ref<'default' | 'record'>('default');
 
 const payload = ref<any>({
 	triggerIndex: null,
 	custom: false,
+
+	avatarUrl: null,
 	jewelryCode: null,
 	materialCode: null,
 	materialAskRate: 0,
@@ -100,11 +101,13 @@ const onStockStone = () => {
 const remove = (i: number) => {
 	payload.value.stones.splice(i, 1);
 }
-const estimateLaborPrice = computed(() => {
-	// const compare = calculateWeightPrice(payload.value.weight, payload.value.netLevel, payload.value.materialAskRate);
-	const compare = payload.value.weight;
-	return compare * 0.15
-})
+
+
+const uploaded = (e: any) => {
+	if (e) {
+		payload.value.avatarUrl = e
+	}
+}
 
 onMounted(() => {
 	if (props.item.obj.triggerIndex >= 0) {
@@ -113,6 +116,7 @@ onMounted(() => {
 		})
 	}
 	if (!props.item.obj.triggerIndex) {
+		payload.value.avatarUrl = props.item.avatarUrl;
 		payload.value.weight = props.item.updatedWeight;
 		payload.value.jewelryCode = props.item.code;
 		payload.value.materialCode = props.item.materialCode;
@@ -140,14 +144,23 @@ onMounted(() => {
 							width="400"
 							hide-weight
 						/>
+						<div class="d-flex flex-row align-center justify-end text-body-2 px-3">
+							<div>{{ $t('changeUrlImg') }}</div>
+							<v-spacer/>
+							<UtilUpload
+								:crop="true"
+								:crop-ratio="1"
+								@uploaded="uploaded"
+							/>
+						</div>
 						<v-card
 							:width="400"
 							:height="400"
 						>
 							<v-img
 								:height="400"
-								:src="useImageUrl(item.avatarUrl, '' ,'')"
-								:lazy-src="useImageUrl(item.avatarUrl, 20,20)"
+								:src="useImageUrl(payload.avatarUrl, '' ,'')"
+								:lazy-src="useImageUrl(payload.avatarUrl, 20,20)"
 							>
 								<template v-slot:placeholder>
 									<div class="d-flex align-center justify-center fill-height">
