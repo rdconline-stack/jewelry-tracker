@@ -6,7 +6,7 @@
 import formatNetWeight from "~/utils/format-net-weight";
 
 const props = defineProps<{
-	resetData: any
+	resetData: any,
 }>()
 const carts = defineModel('carts', {
 	default: []
@@ -119,7 +119,7 @@ onMounted(() => {
 		:headers
 		:height="$vuetify.display.height-167"
 		:row-props="rowClass"
-		@click:row="clickRows"
+		@click:row=" clickRows"
 	>
 		<template #top>
 			<div class="d-flex flex-row ga-2 pb-2 pt-0 pl-0">

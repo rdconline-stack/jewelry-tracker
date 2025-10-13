@@ -9,17 +9,58 @@ const props = defineProps<{
 const emit = defineEmits<{
 	(e: 'close', event?: any): void
 }>()
+
+const shapeMapById = useState<any>('shapeMapById', () => {
+	return {}
+});
+const stoneTypeMap = useState<any>('stoneMap', () => {
+	return {}
+});
+
+
 const title = $t('createInvoice');
 const icon = 'invoice-send';
 const bookAmount = ref<number>(0);
 
 const loading = ref(false);
-const form = ref()
+const form = ref();
+const payload = computed(() => {
+	if (!props.submitData) return {};
+	const dataForm = ref(props.submitData);
+	dataForm.value.details = Array.from(dataForm.value.details).map((item) => ({
+		custom: item.custom,
+		avatarUrl: item.avatarUrl,
+		jewelryCode: item.jewelryCode,
+		code: item.code,
+		materialCode: item.materialCode,
+		materialAskRate: item.materialAskRate,
+		netLevel: item.netLevel,
+		weight: item.weight,
+		shellWeight: item.shellWeight,
+
+		laborCost: item.laborCost,
+		chromeCost: item.chromeCost,
+		settingCost: item.settingCost,
+
+		description: item.description,
+		stones: Array.from(item.stones).map((s: any) => ({
+			...s,
+
+			typeName: stoneTypeMap.value[s.typeId].name,
+			shapeName: shapeMapById.value[s.shapeId].shapeName,
+			shapeAvatarUrl: shapeMapById.value[s.shapeId].avatarUrl,
+		})),
+	}));
+
+	dataForm.value.bookingAmount = bookAmount.value;
+	return dataForm.value;
+})
 const submit = async () => {
 	loading.value = true;
 	const {valid} = await form.value.validate();
+
 	if (valid) {
-		const res = await usePOS().createInvoice({...props.submitData, bookingAmount: bookAmount.value});
+		const res = await usePOS().createInvoice(payload.value);
 		if (res) {
 			emit('close', res);
 		}

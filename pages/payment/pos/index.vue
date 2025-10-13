@@ -14,8 +14,11 @@ const type = ref('stock')
 
 const pickJW = (item: any) => {
 	selectedItem.value = {...item};
-	if (item) dialog.value = true
+	if (item) dialog.value = true;
 }
+onMounted(() => {
+	useStone().list(true)
+})
 
 </script>
 
@@ -26,7 +29,9 @@ const pickJW = (item: any) => {
 				<PaymentTableJWFromCast
 					:carts="carts"
 					:reset-data="reset"
-					@pick="e=> {pickJW({...e, obj: {triggerIndex: null}})}"
+					@pick="e=> {
+						if(type==='stock')	pickJW({...e, obj: {triggerIndex: null}})
+					}"
 				/>
 			</div>
 			<v-sheet
@@ -41,6 +46,7 @@ const pickJW = (item: any) => {
 							mandatory
 							divided
 							v-model="type"
+							@update:model-value="refreshInit"
 						>
 							<template v-for="t in types">
 								<v-btn
