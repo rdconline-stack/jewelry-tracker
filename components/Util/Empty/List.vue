@@ -2,25 +2,31 @@
 	setup
 	lang="ts"
 >
-defineProps<{
+withDefaults(defineProps<{
+	title?: string;
 	text?: string;
-}>()
+	image?: string;
+}>(), {
+	title: $t('emptyData'),
+	image: '/png/empty-folder.png',
+})
 </script>
 
 <template>
 	<v-empty-state
 		min-width="400"
-		image="/png/empty-folder.png"
+		size="100"
+		:image
+		class="ma-auto"
 	>
 		<template #title>
-			<span class="text-body-1 font-weight-bold">
-				Empty Data!
-			</span>
+			<div class="text-body-1 py-3">
+				{{ title }}
+			</div>
 		</template>
 		<template #text>
 			<div class="text-medium-emphasis">{{ text }}</div>
 		</template>
-		<template #actions></template>
 	</v-empty-state>
 </template>
 

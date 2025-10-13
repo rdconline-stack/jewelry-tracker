@@ -1,5 +1,6 @@
 import type {Product} from "~/types/inventory";
 import type {Invoice, InvoiceStatus, MaterialRate, TimelineInvoice} from "~/types/pos";
+import type {PaginatedData} from "~/types/pagination";
 
 const invoiceStatus: InvoiceStatus[] = [
     {
@@ -77,14 +78,13 @@ export const usePOS = () => {
         }
     }
     const materialRates = async () => {
-        const materials = await useAuthFetch<MaterialRate[]>(
+        const materialState = useState<MaterialRate[]>('materialRateState', () => {
+            return []
+        })
+        return await useAuthFetch(
             '/api/pos/material/list',
             {key: 'pos'}
         );
-        const materialState = useState<MaterialRate[]>('materialRateState', () => {
-            return materials
-        })
-        return materialState.value;
     }
     const upsertMaterial = async (body: any) => {
         return await useAuthFetch<any>(
@@ -119,6 +119,34 @@ export const usePOS = () => {
                 params: filter
             }
         )
+    };
+
+    //list any stock for sale
+    const listJWFromCast = async (filter: any) => {
+        return await useAuthFetch<PaginatedData<any>>('/api/pos/stock/cast_jw_list', {
+            params: filter,
+            method: 'GET'
+        })
+    }
+    const customerRemainPayment = async (id: number) => {
+        return await useAuthFetch('/api/sale/customer/remain_payment', {
+            params: {
+                customerId: id
+            },
+            method: 'GET',
+        })
+    }
+
+    const init = async () => {
+        return await Promise.all([
+            useAuthFetch('/api/pos/material/list'),
+        ])
+    }
+    const createInvoice = async (body: any) => {
+        return await useAuthFetch('/api/sale/invoice/create', {
+            method: 'POST',
+            body
+        })
     }
     return {
 
@@ -131,6 +159,11 @@ export const usePOS = () => {
         upsertMaterial,
         statusInvoice,
         invoiceById,
-        recordById
+        recordById,
+        init,
+
+        listJWFromCast,
+        customerRemainPayment,
+        createInvoice,
     }
 }

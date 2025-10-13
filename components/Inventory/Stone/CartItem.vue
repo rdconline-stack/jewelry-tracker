@@ -5,10 +5,12 @@
 const props = withDefaults(defineProps<{
 	width?: number,
 	height?: number | 'auto',
-	item: any
+	item: any,
+	picked?: boolean,
 }>(), {
 	width: 206,
 	height: 'auto',
+	picked: false,
 });
 
 const emit = defineEmits<{
@@ -47,11 +49,11 @@ const showPrice = defineModel('showPrice', {default: true})
 							:id="item.typeId"
 							#default="{stone}"
 						>
-							<div class="font-weight-bold">{{ stone.name }}</div>
+							<div class="font-weight-bold">{{ stone?.name }}</div>
 						</LogicStoneByStoneTypeId>
 						<div class="pt-1">
 							<v-avatar
-								v-tooltip:top="shape.shapeName.toUpperCase()"
+								v-tooltip:top="shape?.shapeName.toUpperCase()"
 								variant="text"
 								tile
 								size="x-small"
@@ -62,12 +64,20 @@ const showPrice = defineModel('showPrice', {default: true})
 							>{{ item.color }}</span>
 						</div>
 					</div>
-					<UtilImgWithHover
-						height="80"
-						width="80"
-						init-size="180"
-						:src="item.avatarUrl"
-					/>
+					<v-badge
+						offset-y="5"
+						offset-x="5"
+						color="success"
+						icon="mdi-check"
+						:model-value="picked"
+					>
+						<UtilImgWithHover
+							height="80"
+							width="80"
+							init-size="180"
+							:src="item.avatarUrl"
+						/>
+					</v-badge>
 				</div>
 				<div class="d-flex flex-row">
 					<div class="font-weight-bold text-primary">
