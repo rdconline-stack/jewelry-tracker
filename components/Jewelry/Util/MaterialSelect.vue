@@ -34,7 +34,7 @@ const materials = useState<any[]>('materials', () => []);
 				:items="materials"
 				:hide-details="hideDetails"
 				:readonly
-				:clearable="readonly"
+				clearable
 				hide-selected
 				v-model="materialCode"
 			>

@@ -2,6 +2,7 @@
 	setup
 	lang="ts"
 >
+const props = defineProps<{ stones: any[] }>()
 
 const emit = defineEmits<{
 	(e: 'close'): void;
@@ -12,17 +13,20 @@ const icon = 'diamond'
 const dialog = ref(false);
 const payload = ref<any>({});
 const selectedStone = ref();
-const stones = ref([]);
+const arrStones = ref<any[]>([])
 const selectItem = (e: any) => {
 	if (e) selectedStone.value = e;
 	dialog.value = true;
 }
+watch(() => props.stones, (newValue: any[]) => {
+	arrStones.value = newValue
+})
 </script>
 
 <template>
 	<PaymentStoneCart
-		v-model:stones="stones"
-		#default="{ add, remove,reset}"
+		v-model:stones="arrStones"
+		#default="{stones, add, remove,reset}"
 	>
 		<UtilDialogCard
 			:title
@@ -36,13 +40,14 @@ const selectItem = (e: any) => {
 				>
 					<InventoryStoneStocks
 						:minus-height="400"
-						:carts="stones"
+						:carts="arrStones"
 						@selected="selectItem"
 					/>
 				</v-sheet>
 				<PaymentTableStoneSell
 					height="545"
-					v-model="stones"
+					:model-value="stones"
+					@remove="remove"
 				/>
 			</div>
 			<template #submit>
@@ -50,7 +55,9 @@ const selectItem = (e: any) => {
 					variant="flat"
 					append-icon="mdi-check"
 					text="ok"
-					@click="emit('submit',stones)"
+					:disabled="stones.length === 0"
+					@click="emit('submit',arrStones)"
+
 				/>
 			</template>
 		</UtilDialogCard>
@@ -60,8 +67,11 @@ const selectItem = (e: any) => {
 		>
 			<PaymentFormSaleStone
 				:item="selectedStone"
-				@pick="e=>{add(e); dialog=false;}"
 				@close="dialog=false"
+				@pick="e=>{
+					add(e);
+					dialog=false;
+				}"
 			/>
 		</v-dialog>
 	</PaymentStoneCart>

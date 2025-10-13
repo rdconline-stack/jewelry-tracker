@@ -12,7 +12,7 @@ interface Props {
 	cropRatio?: number,
 	watermarkText?: string
 	initUrl?: string,
-	avatarCrop: boolean
+	avatarCrop?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {

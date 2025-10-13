@@ -28,8 +28,8 @@ const fetchDetail = async () => {
 	} finally {
 		loading.value = false;
 	}
-	
-	
+
+
 }
 const print = () => {
 	printElement('invoiceSale')
@@ -44,14 +44,14 @@ const onSelected = (invalid: boolean) => {
 		...detail.value,
 		additionalLaborCost: addit
 	};
-	
+
 	if (!invalid) {
 		emit('select', obj);
 	}
 };
 
-
 onMounted(() => {
+	useStone().list(true)
 	fetchDetail();
 })
 </script>
@@ -129,6 +129,7 @@ onMounted(() => {
 					<template
 						v-for="(item, i) in detail.details"
 					>
+						<!--<editor-fold desc="Jewelry Item Detail">-->
 						<tr
 							class="border-bottom"
 							:class="{'text-decoration-line-through':item.isCancelled}"
@@ -158,6 +159,7 @@ onMounted(() => {
 							<td class="text-center print-fix-width">{{ formatCurrency(item.settingCost) }}</td>
 							<td class="text-end pr-2">{{ formatCurrency(totalRowPrice(item)) }}</td>
 						</tr>
+						<!--</editor-fold>-->
 						<tr
 							class="border-bottom"
 							v-if="item.stones && item.stones.length > 0"
@@ -165,44 +167,77 @@ onMounted(() => {
 							<td colspan="10">
 								<ul>
 									<li v-for="stone in item.stones">
-										<div class="d-flex flex-row justify-end py-1 pl-4">
+										<div class="d-flex flex-row align-center ga-1 justify-end py-1 pl-4">
+											<v-spacer/>
 											<v-icon icon="mdi-circle-small"/>
+
+											<!--region AvatarUrl-->
 											<v-sheet
-												width="380"
+												width="30"
+											>
+												<img
+													v-if="stone.avatarUrl"
+													alt=""
+													width="30"
+													height="30"
+													:src="useImageUrl(stone.avatarUrl, 220, 220)"
+												>
+											</v-sheet>
+											<v-spacer/>
+											<!--endregion-->
+											<v-sheet
+												class="stone-override-print-font-size text-end"
 											>
 												{{ stone.code }}
-												<span> {{ stone.typeName }}</span>
-												<v-avatar
-													size="15"
-													:image="useImageUrl(stone.shapeAvatarUrl, 20,20)"
-												/>
-												<span class="text-capitalize">({{ stone.shapeName }} {{
+												<span class="stone-override-print-font-size"> {{ stone.typeName
+													}}</span>
+												<!--												<v-avatar-->
+												<!--													size="15"-->
+												<!--													:image="useImageUrl(stone.shapeAvatarUrl, 20,20)"-->
+												<!--												/>-->
+												<span class="text-uppercase stone-override-print-font-size">({{
+														stone.shapeName }} {{
 														stone.color
 													}})</span>
+
+											</v-sheet>
+											<v-spacer/>
+											<div>
 												ខ្នាត:
-												<span v-if="stone.length > 0">{{ stone.length }}mm</span>
-												<span v-if="stone.width > 0 && stone.length !== stone.width">x{{
-														stone.width
+												<span
+													v-if="stone.length > 0"
+													class="stone-override-print-font-size"
+												>{{ formatNum(stone.length, 'standard', 1) }}mm</span>
+												<span
+													v-if="stone.width > 0"
+													class="stone-override-print-font-size"
+												>x{{
+														formatNum(stone.width, 'standard', 1)
 													}}</span>
-												<span v-if="stone.dept > 0">x{{ stone.dept }}</span>
-											
-											</v-sheet>
+												<span
+													v-if="stone.depth > 0"
+													class="stone-override-print-font-size"
+												>x{{ formatNum(stone.depth, 'standard', 1) }}
+												</span>
+											</div>
+											<v-spacer/>
 											<v-sheet
-												width="70"
-												class="text-end"
-											> {{ stone.quantity }} {{ stone.unit }} x
+												min-width="35"
+												class="text-end stone-override-print-font-size"
+											> {{ stone.quantity }} {{ stone.unit }}
 											</v-sheet>
+											x
 											<v-sheet
-												width="60"
-												class="pl-1"
+												min-width="35"
+												class="pl-1 text-end stone-override-print-font-size"
 											>
 												{{ formatCurrency(stone.price, 'standard', 1) }}
 											</v-sheet>
 											=
 											<v-sheet
-												width="70"
-												class="pr-1 text-end"
-											> {{ formatCurrency(stone.price * stone.quantity, 'standard', 2) }}
+												min-width="50"
+												class="pr-1 text-end stone-override-print-font-size"
+											> {{ formatCurrency(stone.price * stone.quantity, 'standard', 1) }}
 											</v-sheet>
 										</div>
 									</li>
@@ -223,7 +258,7 @@ onMounted(() => {
 						>
 						</td>
 						<td>
-						
+
 						</td>
 						<td class="text-center">{{ formatCurrency(detail.amount?.laborCost) }}</td>
 						<td class="text-center">{{ formatCurrency(detail.amount?.chromeCost) }}</td>
@@ -264,7 +299,7 @@ onMounted(() => {
 								<th
 									width="100px"
 									class="text-end pr-1"
-								>{{ formatCurrency(0) }}
+								>{{ formatCurrency(detail?.laborCostDiscount) }}
 								</th>
 							</tr>
 							<tr class="font-weight-medium">
@@ -276,7 +311,7 @@ onMounted(() => {
 								<th
 									width="100px"
 									class="text-end pr-1"
-								>{{ formatCurrency(0) }}
+								>{{ formatCurrency(detail?.bookingAmount) }}
 								</th>
 							</tr>
 							<tr class="font-weight-medium">
@@ -288,7 +323,7 @@ onMounted(() => {
 								<th
 									width="100px"
 									class="text-end pr-1"
-								>{{ formatCurrency(detail.amount.totalPayment - detail.amount.totalReturn) }}
+								>{{ formatCurrency(detail?.remainPayment) }}
 								</th>
 							</tr>
 							</thead>
@@ -361,8 +396,14 @@ onMounted(() => {
 <style scoped>
 .override-print-font-size {
 	@media print {
-		font-size: 13px;
-		
+		font-size: 11px;
+	}
+}
+
+.stone-override-print-font-size {
+	font-size: 12px;
+	@media print {
+		font-size: 10px;
 	}
 }
 
@@ -375,7 +416,7 @@ table, th {
 	border: 1px solid grey;
 	border-collapse: collapse;
 	@media print {
-		font-size: 13px;
+		font-size: 11px;
 	}
 }
 
