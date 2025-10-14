@@ -1,5 +1,7 @@
 {
   "en": {
+    "between": "between",
+    "addCustomJW": "add custom jewelry",
     "hasBeenSet": "has been set",
     "changeUrlImg": "change image url",
     "newSetLaborCost": "new set labor cost",
@@ -645,6 +647,8 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "between": "ចន្លោះ",
+    "addCustomJW": "បន្ថែមគ្រឿង",
     "hasBeenSet": "បានកំណត់",
     "changeUrlImg": "ផ្លាស់ប្តូររូបភាព",
     "newSetLaborCost": "កំណត់ឈ្នួលរួម",

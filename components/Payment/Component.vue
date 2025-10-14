@@ -2,7 +2,13 @@
 	setup
 	lang="ts"
 >
-import {CustomerDialog, InvoiceSaleDetail, PaymentFormDynamicLaborCost, PaymentPOSCreate} from "#components";
+import {
+	CustomerDialog,
+	InvoiceSaleDetail,
+	PaymentFormDynamicLaborCost,
+	PaymentPOSCreate,
+	PaymentPOSPickJwCustomize
+} from "#components";
 
 const payload = ref<any>({
 	branchId: null,
@@ -50,6 +56,14 @@ const types = ref([
 const customerTrigger = ref<number | null>(null)
 
 const refreshData = ref(null);
+const loading = ref(false);
+const invalid = computed(() => {
+	const lengthDetail = carts.value.length
+	return (
+		!payload.value.customerId
+		|| lengthDetail == 0
+	)
+})
 
 const add = (item: any) => {
 	if (!item) return;
@@ -115,7 +129,6 @@ const setDynamicLaborCost = () => {
 			update: (arrNewLaborCostById: any[]) => {
 				if (arrNewLaborCostById.length > 0) {
 					const costMap = new Map(arrNewLaborCostById.map(obj => [obj.id, obj.newLaborCost]));
-
 					carts.value.forEach((item: any) => {
 						const newCost = costMap.get(item.jwObj.id);
 						if (newCost !== undefined && newCost > 0) {
@@ -153,13 +166,13 @@ const closeDialog = () => {
 	component.value = null;
 	dialog.value = false;
 }
-const loading = ref(false);
+
 const initFetch = async () => {
 	loading.value = true;
 	try {
 		const [exchange] = await usePOS().init();
 		if (exchange) exchanges.value = exchange;
-		exchanges.value = Array.from(exchanges.value).filter((e) => !e.parentId && e.isActive);
+		exchanges.value = Array.from(exchanges.value).filter((e) => e.isActive);
 	} catch (e) {
 		console.error(e);
 	} finally {
@@ -167,16 +180,11 @@ const initFetch = async () => {
 	}
 }
 
-const invalid = computed(() => {
-	const lengthDetail = carts.value.length
-	return (
-		!payload.value.customerId
-		|| lengthDetail == 0
-	)
-})
+
 const reset = () => {
 	initFetch();
 	carts.value = [];
+	customerTrigger.value = null
 	const d = {
 		branchId: null,
 		customerId: null,
@@ -189,9 +197,29 @@ const reset = () => {
 	})
 }
 
+const activeCustomJW = (ref: any) => {
+	component.value = PaymentPOSPickJwCustomize;
+	bind.value = {
+		prop: {
+			item: ref || null,
+			index: carts.value.length + 1,
+			materialRates: exchanges.value
+		},
+		event: {
+			close: closeDialog,
+			select: (e: any) => {
+				const exist = Array.from(carts.value).find((c) => c.code === e.code);
+				jsonLog(e)
+				if (!exist) add(e)
+			}
+		}
+	};
+	dialog.value = true;
+}
+
 watch(() => carts.value.length, (newLength) => {
 	if (!customerTrigger.value) {
-		if (newLength > 0) {
+		if (newLength > 0 && !carts.value[0].custom) {
 			payload.value.customerId = carts.value[0].jwObj.customerId;
 		} else {
 			payload.value.customerId = null;
@@ -225,7 +253,9 @@ onMounted(() => {
 		:setLabor="setDynamicLaborCost"
 		:submit="activeSubmit"
 		:customer="activeCustomer"
-		:reset="refreshData"
+		:refreshData="refreshData"
+		:activeCustomJW="activeCustomJW"
+		:reset="reset"
 	/>
 	<v-dialog
 		width="auto"

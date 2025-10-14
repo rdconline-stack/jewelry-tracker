@@ -10,12 +10,14 @@ const materialMap = useState<any>('materialMap', () => {
 const dialog = ref(false);
 const selectedItem = ref<any>();
 
-const type = ref('stock')
+const type = ref('custom')
 
 const pickJW = (item: any) => {
 	selectedItem.value = {...item};
 	if (item) dialog.value = true;
 }
+
+const cartHeaders = ref<any[]>(['index', 'jw', 'material', 'weight', 'materialAskRate', 'labor', 'chrome', 'setting', 'total', ''])
 onMounted(() => {
 	useStone().list(true)
 })
@@ -23,12 +25,12 @@ onMounted(() => {
 </script>
 
 <template>
-	<PaymentComponent #default="{ types,exchanges, refreshInit, carts, add, remove, summary, payload, setLabor , customer, submit, invalid, reset}">
+	<PaymentComponent #default="{ types,exchanges,activeCustomJW, refreshInit, carts, add, remove, summary, payload, setLabor , customer, submit, invalid, reset, refreshData}">
 		<div class="d-flex flex-row ga-2 pa-2">
 			<div class="flex-fill">
 				<PaymentTableJWFromCast
 					:carts="carts"
-					:reset-data="reset"
+					:reset-data="refreshData"
 					@pick="e=> {
 						if(type==='stock')	pickJW({...e, obj: {triggerIndex: null}})
 					}"
@@ -46,7 +48,7 @@ onMounted(() => {
 							mandatory
 							divided
 							v-model="type"
-							@update:model-value="refreshInit"
+							@update:model-value="reset"
 						>
 							<template v-for="t in types">
 								<v-btn
@@ -64,7 +66,7 @@ onMounted(() => {
 					>
 						<div
 							class="mr-1"
-							v-if="e.ask"
+							v-if="e.ask && !e.parentId"
 						>
 							<b>{{ e.code }}</b>({{ e.name }}):
 							<v-chip
@@ -92,23 +94,18 @@ onMounted(() => {
 						hover
 						:height="$vuetify.display.height  - 243"
 						density="compact"
-						v-if="carts.length > 0"
 					>
 						<thead>
 						<tr class="text-center">
-							<th class="text-center">{{ $t('index') }}</th>
-							<th class="text-center">{{ $t('jw') }}</th>
-							<th class="text-center">{{ $t('material') }}</th>
-							<th class="text-center">{{ $t('weight') }}</th>
-							<th class="text-center">{{ $t('materialAskRate') }}</th>
-							<th class="text-center">{{ $t('labor') }}</th>
-							<th class="text-center">{{ $t('chrome') }}</th>
-							<th class="text-center">{{ $t('setting') }}</th>
-							<th class="text-center font-weight-bold">{{ $t('total') }}</th>
-							<th></th>
+							<th
+								class="text-center"
+								v-for="h in cartHeaders"
+								:class="{'font-weight-bold':h==='total'}"
+							>{{ $t(h) }}
+							</th>
 						</tr>
 						</thead>
-						<tbody>
+						<tbody v-if="carts.length > 0">
 						<template v-for="(c, i) in carts">
 							<tr>
 								<td
@@ -118,6 +115,7 @@ onMounted(() => {
 								</td>
 								<td class="pa-1 text-center">
 									<UtilJewelryInformation
+										v-if="!c.custom"
 										:item="c.jwObj"
 										width="280"
 										hide-weight
@@ -125,10 +123,25 @@ onMounted(() => {
 										:replace-avatar-url="c.avatarUrl"
 										show-category
 									/>
+									<v-card
+										v-else
+										elevation="2"
+										width="280"
+										class="pa-1 d-flex flex-row ga-1 justify-start"
+									>
+										<UtilImgWithHover
+											width="75"
+											height="75"
+											:src="c.avatarUrl"
+										/>
+										<div class="flex-fill d-flex flex-column align-start">
+											<div>{{ c.code }}</div>
+										</div>
+									</v-card>
 								</td>
 								<td>
 									<UtilMaterialView
-										:level="c.netLevel"
+										:level="Number(c.netLevel)"
 										:code="c.materialCode"
 									/>
 								</td>
@@ -145,12 +158,12 @@ onMounted(() => {
 											variant="tonal"
 											size="x-small"
 											icon="mdi-pencil"
-											@click="pickJW({
+											@click="type=== 'stock' ? pickJW({
 													...c.jwObj,
 													obj: {
 														 ...c,
 														triggerIndex: i,
-													}})"
+													}}) : activeCustomJW(c)"
 										/>
 										<v-btn
 											size="x-small"
@@ -175,10 +188,34 @@ onMounted(() => {
 							</tr>
 						</template>
 						</tbody>
+						<tbody v-else-if="type=='stock'">
+						<tr>
+							<td
+								:colspan="cartHeaders.length"
+								class="pt-16"
+							>
+								<div class="ma-auto">
+									<UtilEmptyList/>
+								</div>
+							</td>
+						</tr>
+						</tbody>
+						<tfoot v-if="type==='custom'">
+						<td
+							:colspan="cartHeaders.length"
+							class="pa-2"
+						>
+							<v-btn
+								block
+								height="45"
+								append-icon="mdi-pencil-plus"
+								@click="activeCustomJW"
+							>{{ $t('addCustomJW') }}
+							</v-btn>
+						</td>
+						</tfoot>
 					</v-table>
-					<template v-else>
-						<UtilEmptyList/>
-					</template>
+
 				</v-sheet>
 				<!--</editor-fold>-->
 				<v-divider

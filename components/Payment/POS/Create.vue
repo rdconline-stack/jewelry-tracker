@@ -31,7 +31,7 @@ const payload = computed(() => {
 		custom: item.custom,
 		avatarUrl: item.avatarUrl,
 		jewelryCode: item.jewelryCode,
-		code: item.code,
+		code: item.code ?? item.jewelryCode,
 		materialCode: item.materialCode,
 		materialAskRate: item.materialAskRate,
 		netLevel: item.netLevel,
@@ -51,7 +51,9 @@ const payload = computed(() => {
 			shapeAvatarUrl: shapeMapById.value[s.shapeId].avatarUrl,
 		})),
 	}));
-
+	dataForm.value.custom = Array.from(dataForm.value.details).every((item) =>
+		item.custom
+	)
 	dataForm.value.bookingAmount = bookAmount.value;
 	return dataForm.value;
 })
