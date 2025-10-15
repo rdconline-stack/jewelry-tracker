@@ -7,7 +7,8 @@ import {
 	InvoiceSaleDetail,
 	PaymentFormDynamicLaborCost,
 	PaymentPOSCreate,
-	PaymentPOSPickJwCustomize
+	PaymentPOSPickJwCustomize,
+	PaymentUtilMaterialRates
 } from "#components";
 
 const payload = ref<any>({
@@ -128,9 +129,9 @@ const setDynamicLaborCost = () => {
 			close: closeDialog,
 			update: (arrNewLaborCostById: any[]) => {
 				if (arrNewLaborCostById.length > 0) {
-					const costMap = new Map(arrNewLaborCostById.map(obj => [obj.id, obj.newLaborCost]));
+					const costMap = new Map(arrNewLaborCostById.map(obj => [obj.jewelryCode, obj.newLaborCost]));
 					carts.value.forEach((item: any) => {
-						const newCost = costMap.get(item.jwObj.id);
+						const newCost = costMap.get(item.jewelryCode);
 						if (newCost !== undefined && newCost > 0) {
 							item.laborCost = newCost;
 						}
@@ -197,24 +198,44 @@ const reset = () => {
 	})
 }
 
-const activeCustomJW = (ref: any) => {
+const activeCustomJW = (itemRef: any) => {
 	component.value = PaymentPOSPickJwCustomize;
 	bind.value = {
 		prop: {
-			item: ref || null,
+			item: itemRef ?? null,
 			index: carts.value.length + 1,
 			materialRates: exchanges.value
 		},
 		event: {
 			close: closeDialog,
 			select: (e: any) => {
-				const exist = Array.from(carts.value).find((c) => c.code === e.code);
-				jsonLog(e)
-				if (!exist) add(e)
+				const existIndex = Array.from(carts.value).findIndex((c) => c.code === e.code);
+				if (existIndex === -1) add(e);
+				else {
+					Object.keys(e).forEach((key) => {
+						carts.value[existIndex][key] = e[key]
+					})
+				}
 			}
 		}
 	};
 	dialog.value = true;
+}
+
+const setMaterialRate = (material: any) => {
+	component.value = PaymentUtilMaterialRates
+	bind.value = {
+		prop: {
+			material: material
+		},
+		event: {
+			close: (e: any) => {
+				if (e) reset()
+				closeDialog()
+			}
+		}
+	}
+	if (material) dialog.value = true;
 }
 
 watch(() => carts.value.length, (newLength) => {
@@ -256,6 +277,7 @@ onMounted(() => {
 		:refreshData="refreshData"
 		:activeCustomJW="activeCustomJW"
 		:reset="reset"
+		:setMaterialRate="setMaterialRate"
 	/>
 	<v-dialog
 		width="auto"

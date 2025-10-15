@@ -17,7 +17,7 @@ const emit = defineEmits<{
 	(e: 'close'): void;
 	(e: 'select', payload: any): void
 }>()
-const title = $t('pick') + $t('customize') + $t('jw');
+const title = $t('pick') + $t('custom') + $t('jw');
 const icon = 'refresh-auto';
 
 const dialog = ref<boolean>(false);
@@ -87,7 +87,7 @@ const onStockStone = () => {
 	component.value = PaymentPOSPickStone;
 	bind.value = {
 		prop: {
-			stones: payload.value.stones
+			items: payload.value.stones
 		},
 		event: {
 			close: () => {
@@ -95,7 +95,6 @@ const onStockStone = () => {
 			},
 			submit: (e: any) => {
 				if (e) payload.value.stones = e;
-				console.log(e)
 				dialog.value = false;
 			}
 		}

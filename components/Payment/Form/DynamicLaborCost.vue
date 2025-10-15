@@ -52,27 +52,26 @@ const materialAndNetLevelMap = computed(() => {
 		netLevelSet.forEach((netLevel: any) => {
 			const filtered = Array.from(props.carts)
 				.filter(c => (c.materialCode === material && c.netLevel === netLevel));
-			const filteredSelects = filtered.filter(c => pickJewelries.value.includes(c.jwObj.id));
+			const filteredSelects = filtered.filter(c => pickJewelries.value.includes(c.jewelryCode));
 			if (filtered.length > 0) {
 				const totalLaborCost = input.value[`${material}-${netLevel}`] ? input.value[`${material}-${netLevel}`] : 0;
 				const totalWeight = sumKeys(filteredSelects, ['weight']);
 				const labourCostPerLi = totalLaborCost / totalWeight;
-				const isSelect = (id: number): boolean => pickJewelries.value.includes(id);
+				const isSelect = (jewelryCode: string): boolean => pickJewelries.value.includes(jewelryCode);
 				newArray.push({
 					materialCode: material,
 					netLevel: netLevel,
 					weight: totalWeight,
 					jewelries: filtered.map(j => {
 						const weight = j.weight;
-						const id = j.jwObj.id;
 						return {
-							id,
 							replaceAvatarUrl: j.avatarUrl,
 							oldLaborCost: j.laborCost,
 							...j.jwObj,
 							weight,
-							isSelect: isSelect(id),
-							newLaborCost: isSelect(id) ? labourCostPerLi * weight : 0,
+							jewelryCode: j.jewelryCode,
+							isSelect: isSelect(j.jewelryCode),
+							newLaborCost: isSelect(j.jewelryCode) ? labourCostPerLi * weight : 0,
 						}
 					}),
 					newSetLaborCost: totalLaborCost,
@@ -87,10 +86,10 @@ const updateArr = () => {
 	const arrayMap = Array.from(materialAndNetLevelMap.value)
 		.flatMap(mn => mn.jewelries)
 		.map(item => ({
-			id: item.id,
+			jewelryCode: item.jewelryCode,
 			newLaborCost: item.newLaborCost,
 		}))
-		.filter(item => pickJewelries.value.includes(item.id));
+		.filter(item => pickJewelries.value.includes(item.jewelryCode));
 	emit('update', arrayMap)
 }
 onMounted(() => {
@@ -114,7 +113,7 @@ onMounted(() => {
 			<template #item.materialAndLevel="{item}">
 				<UtilMaterialView
 					:code="item.materialCode"
-					:level="item.netLevel"
+					:level="Number(item.netLevel)"
 				/>
 			</template>
 			<template #item.weight="{value}">
@@ -140,7 +139,7 @@ onMounted(() => {
 				>
 					<v-list-item
 						v-for="item in value"
-						:value="item.id"
+						:value="item.jewelryCode"
 					>
 						<template v-slot:prepend="{ isSelected, select }">
 							<v-list-item-action start>

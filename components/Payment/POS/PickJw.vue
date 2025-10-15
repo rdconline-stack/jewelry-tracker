@@ -82,7 +82,7 @@ const onStockStone = () => {
 	component.value = PaymentPOSPickStone;
 	bind.value = {
 		prop: {
-			stones: payload.value.stones
+			items: payload.value.stones
 		},
 		event: {
 			close: () => {
@@ -90,7 +90,6 @@ const onStockStone = () => {
 			},
 			submit: (e: any) => {
 				if (e) payload.value.stones = e;
-				console.log(e)
 				dialog.value = false;
 			}
 		}

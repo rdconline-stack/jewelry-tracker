@@ -1,5 +1,6 @@
 {
   "en": {
+    "exchangeRateMaterial": "exchange rate material",
     "between": "between",
     "addCustomJW": "add custom jewelry",
     "hasBeenSet": "has been set",
@@ -647,6 +648,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "exchangeRateMaterial": "អត្រាលោហះធាតុ",
     "between": "ចន្លោះ",
     "addCustomJW": "បន្ថែមគ្រឿង",
     "hasBeenSet": "បានកំណត់",

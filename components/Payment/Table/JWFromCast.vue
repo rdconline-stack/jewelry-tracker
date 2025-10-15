@@ -17,6 +17,7 @@ const emit = defineEmits<{
 const filter = ref<any>({
 	orderBy: 'updated_at',
 	orderDir: 'desc',
+	customerGroup: null,
 	materialCode: null,
 	netLevel: null,
 	search: null
@@ -27,6 +28,10 @@ const pagination = ref();
 const summary = ref()
 const itemsPerPage = ref(15);
 const currentPage = ref(1)
+
+const groups = useState<any[]>('customerGroups', () => {
+	return []
+});
 
 const fetchData = async () => {
 	try {
@@ -124,12 +129,47 @@ onMounted(() => {
 		<template #top>
 			<div class="d-flex flex-row ga-2 pb-2 pt-0 pl-0">
 				<div>
+					<v-select
+						min-width="100"
+						:items="groups"
+						item-title="code"
+						item-value="code"
+						hide-selected
+						hide-details
+						clearable
+						:label="$t('group')"
+						v-model="filter.customerGroup"
+					>
+						<template #selection="{item}">
+							<div
+								class="text-body-2"
+								:class="`font-weight-bold text-${item.raw.color}`"
+							>{{ item.title }}
+							</div>
+						</template>
+						<template #item="{props, item}">
+							<v-hover #default="{props:hover, isHovering}">
+								<v-list-item v-bind="{...props, ...hover}">
+									<template #title>
+										<div
+											class="text-body-2"
+											:class="[`text-${item.raw.color}`, {'font-weight-bold  text-decoration-underline': isHovering}]"
+										>{{ item.title }}
+										</div>
+									</template>
+								</v-list-item>
+							</v-hover>
+						</template>
+					</v-select>
+				</div>
+				<div>
 					<JewelryUtilMaterialSelect
 						hide-details
 						v-model:code="filter.materialCode"
 						v-model:level="filter.netLevel"
 					/>
 				</div>
+
 				<div>
 					<v-text-field
 						min-width="200"
@@ -180,8 +220,8 @@ onMounted(() => {
 					#="{group, customerName,color, phone}"
 				>
 					<v-card
-						min-width="180"
-						max-width="180"
+						min-width="170"
+						max-width="170"
 						:color
 						variant="tonal"
 						class="d-flex flex-row align-center justify-space-between pa-1"
@@ -251,15 +291,26 @@ onMounted(() => {
 			</div>
 		</template>
 		<template #bottom>
+
 			<v-divider/>
-			<UtilTablePagination
-				deep
-				:loading
-				:pagination
-				v-model:items-per-page="itemsPerPage"
-				v-model:current-page="currentPage"
-				@updated="fetchData"
-			/>
+			<div class="d-flex flex-row ga-2  align-center">
+				<pre>{{ $t('weight') }}:</pre>
+				<v-chip
+					color="success"
+					label
+					variant="elevated"
+				>{{ formatNum(summary?.totalWeight) }}
+				</v-chip>
+				<v-spacer></v-spacer>
+				<UtilTablePagination
+					deep
+					:loading
+					:pagination
+					v-model:items-per-page="itemsPerPage"
+					v-model:current-page="currentPage"
+					@updated="fetchData"
+				/>
+			</div>
 		</template>
 	</v-data-table-virtual>
 </template>

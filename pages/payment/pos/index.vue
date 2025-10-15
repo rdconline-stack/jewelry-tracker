@@ -10,7 +10,7 @@ const materialMap = useState<any>('materialMap', () => {
 const dialog = ref(false);
 const selectedItem = ref<any>();
 
-const type = ref('custom')
+const type = ref('stock')
 
 const pickJW = (item: any) => {
 	selectedItem.value = {...item};
@@ -20,12 +20,13 @@ const pickJW = (item: any) => {
 const cartHeaders = ref<any[]>(['index', 'jw', 'material', 'weight', 'materialAskRate', 'labor', 'chrome', 'setting', 'total', ''])
 onMounted(() => {
 	useStone().list(true)
+	useCustomer().groupList(true)
 })
 
 </script>
 
 <template>
-	<PaymentComponent #default="{ types,exchanges,activeCustomJW, refreshInit, carts, add, remove, summary, payload, setLabor , customer, submit, invalid, reset, refreshData}">
+	<PaymentComponent #default="{ types,exchanges,activeCustomJW, refreshInit, carts, add, remove, summary, payload, setLabor , customer, submit, invalid, reset, refreshData, setMaterialRate}">
 		<div class="d-flex flex-row ga-2 pa-2">
 			<div class="flex-fill">
 				<PaymentTableJWFromCast
@@ -70,6 +71,7 @@ onMounted(() => {
 						>
 							<b>{{ e.code }}</b>({{ e.name }}):
 							<v-chip
+								@click="setMaterialRate(e)"
 								size="small"
 								variant="elevated"
 								:color="materialMap[e.code]?.color"
@@ -80,7 +82,7 @@ onMounted(() => {
 					<v-btn
 						variant="text"
 						icon="$reset"
-						@click="refreshInit"
+						@click="reset"
 					/>
 				</div>
 				<v-divider/>
@@ -195,24 +197,26 @@ onMounted(() => {
 								class="pt-16"
 							>
 								<div class="ma-auto">
-									<UtilEmptyList/>
+									<UtilEmptyList image="/empty-invoice.jpg"/>
 								</div>
 							</td>
 						</tr>
 						</tbody>
 						<tfoot v-if="type==='custom'">
-						<td
-							:colspan="cartHeaders.length"
-							class="pa-2"
-						>
-							<v-btn
-								block
-								height="45"
-								append-icon="mdi-pencil-plus"
-								@click="activeCustomJW"
-							>{{ $t('addCustomJW') }}
-							</v-btn>
-						</td>
+						<tr>
+							<td
+								:colspan="cartHeaders.length"
+								class="pa-2"
+							>
+								<v-btn
+									block
+									height="45"
+									append-icon="mdi-pencil-plus"
+									@click="activeCustomJW(null)"
+								>{{ $t('addCustomJW') }}
+								</v-btn>
+							</td>
+						</tr>
 						</tfoot>
 					</v-table>
 
