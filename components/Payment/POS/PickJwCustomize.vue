@@ -8,6 +8,7 @@ import calculateWeightPrice from "~/utils/fix/calculate-weight-price";
 import MaterialSelect from "~/components/Jewelry/Util/MaterialSelect.vue";
 
 const props = defineProps<{
+
 	item: any,
 	index: number,
 	materialRates: any[],

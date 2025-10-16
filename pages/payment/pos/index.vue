@@ -3,38 +3,36 @@
 	lang="ts"
 >
 
-const accessPage = useMenu().checkKey('menu_payment:pos');
+const accessPage = ref(false);
 const materialMap = useState<any>('materialMap', () => {
 	return {}
 });
-const dialog = ref(false);
-const selectedItem = ref<any>();
 
 const type = ref('stock')
-
-const pickJW = (item: any) => {
-	selectedItem.value = {...item};
-	if (item) dialog.value = true;
-}
 
 const cartHeaders = ref<any[]>(['index', 'jw', 'material', 'weight', 'materialAskRate', 'labor', 'chrome', 'setting', 'total', ''])
 onMounted(() => {
 	useStone().list(true)
 	useCustomer().groupList(true)
 })
+onBeforeMount(() => {
+	accessPage.value = useMenu().checkKey('menu_payment:pos');
+})
 
 </script>
 
 <template>
-	<PaymentComponent #default="{ types,exchanges,activeCustomJW, refreshInit, carts, add, remove, summary, payload, setLabor , customer, submit, invalid, reset, refreshData, setMaterialRate}">
+
+	<PaymentComponent
+		v-if="accessPage"
+		#default="{ types,exchanges ,activeJW,activeCustomJW, refreshInit, carts, add, remove, summary, payload, setLabor , customer, submit, invalid, reset, refreshData, setMaterialRate}"
+	>
 		<div class="d-flex flex-row ga-2 pa-2">
 			<div class="flex-fill">
 				<PaymentTableJWFromCast
 					:carts="carts"
 					:reset-data="refreshData"
-					@pick="e=> {
-						if(type==='stock')	pickJW({...e, obj: {triggerIndex: null}})
-					}"
+					@pick="type=== 'stock' ? activeJW($event, false) : undefined"
 				/>
 			</div>
 			<v-sheet
@@ -118,7 +116,7 @@ onMounted(() => {
 								<td class="pa-1 text-center">
 									<UtilJewelryInformation
 										v-if="!c.custom"
-										:item="c.jwObj"
+										:item="c.metaData"
 										width="280"
 										hide-weight
 										:show-material="false"
@@ -160,12 +158,8 @@ onMounted(() => {
 											variant="tonal"
 											size="x-small"
 											icon="mdi-pencil"
-											@click="type=== 'stock' ? pickJW({
-													...c.jwObj,
-													obj: {
-														 ...c,
-														triggerIndex: i,
-													}}) : activeCustomJW(c)"
+											@click="type=== 'stock' ? activeJW(c, true)
+													: activeCustomJW(c)"
 										/>
 										<v-btn
 											size="x-small"
@@ -432,24 +426,14 @@ onMounted(() => {
 				<!--</editor-fold>-->
 			</v-sheet>
 		</div>
-		<v-dialog
-			v-model="dialog"
-			persistent
-		>
-			<PaymentPOSPickJw
-				:item="selectedItem"
-				:material-rates="exchanges"
-				@select="(event)=>{add({jwObj: selectedItem, ...event})}"
-				@close="dialog=false"
-			/>
-		</v-dialog>
+
 	</PaymentComponent>
-	<!--	<v-sheet-->
-	<!--		v-else-->
-	<!--		:height="$vuetify.display.height - 50"-->
-	<!--	>-->
-	<!--		<UtilEmptyAccess/>-->
-	<!--	</v-sheet>-->
+	<v-sheet
+		v-else
+		:height="$vuetify.display.height - 50"
+	>
+		<UtilEmptyAccess/>
+	</v-sheet>
 </template>
 
 <style scoped>

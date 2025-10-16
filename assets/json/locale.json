@@ -1,5 +1,6 @@
 {
   "en": {
+    "currentMaterialAskRate": "current material ask rate",
     "exchangeRateMaterial": "exchange rate material",
     "between": "between",
     "addCustomJW": "add custom jewelry",
@@ -648,6 +649,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "currentMaterialAskRate": "អត្រាលក់ចេញបច្ចុប្បន្ន",
     "exchangeRateMaterial": "អត្រាលោហះធាតុ",
     "between": "ចន្លោះ",
     "addCustomJW": "បន្ថែមគ្រឿង",

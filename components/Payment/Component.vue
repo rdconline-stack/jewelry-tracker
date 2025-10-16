@@ -7,6 +7,7 @@ import {
 	InvoiceSaleDetail,
 	PaymentFormDynamicLaborCost,
 	PaymentPOSCreate,
+	PaymentPOSPickJw,
 	PaymentPOSPickJwCustomize,
 	PaymentUtilMaterialRates
 } from "#components";
@@ -198,6 +199,30 @@ const reset = () => {
 	})
 }
 
+const activeJW = (itemRef: any, edit: boolean) => {
+	component.value = PaymentPOSPickJw;
+	bind.value = {
+		prop: {
+			isEdit: edit,
+			item: itemRef,
+			materialRates: exchanges.value
+		},
+		event: {
+			close: closeDialog,
+			select: (e) => {
+				const existIndex = Array.from(carts.value).findIndex((c) => c.code === e.code);
+				if (existIndex === -1) add(e);
+				else {
+					Object.keys(e).forEach((key) => {
+						carts.value[existIndex][key] = e[key]
+					})
+				}
+			}
+		}
+	}
+	if (itemRef) dialog.value = true;
+}
+
 const activeCustomJW = (itemRef: any) => {
 	component.value = PaymentPOSPickJwCustomize;
 	bind.value = {
@@ -241,13 +266,14 @@ const setMaterialRate = (material: any) => {
 watch(() => carts.value.length, (newLength) => {
 	if (!customerTrigger.value) {
 		if (newLength > 0 && !carts.value[0].custom) {
-			payload.value.customerId = carts.value[0].jwObj.customerId;
+			payload.value.customerId = carts.value[0]?.metaData.customerId;
 		} else {
 			payload.value.customerId = null;
 		}
 	}
 }, {
 	deep: true,
+	immediate: true
 });
 
 onMounted(() => {
@@ -276,6 +302,7 @@ onMounted(() => {
 		:customer="activeCustomer"
 		:refreshData="refreshData"
 		:activeCustomJW="activeCustomJW"
+		:activeJW="activeJW"
 		:reset="reset"
 		:setMaterialRate="setMaterialRate"
 	/>

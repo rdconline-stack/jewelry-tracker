@@ -13,7 +13,14 @@ const prop = withDefaults(defineProps<{
 const emit = defineEmits<{
 	(e: 'close'): void;
 	(e: 'select', item: any): void;
-}>()
+}>();
+const config = computed(() => {
+	if (!detail.value) return;
+	return {
+		logo: '/logo/RD-LOGO-TRANSPERANT-SMALL.png',
+		...detail.value?.config[0].metaData.printTemplate
+	}
+})
 const loading = ref(false);
 const detail = ref<any>();
 const additionalLaborCost = ref<number>(0);
@@ -80,29 +87,67 @@ onMounted(() => {
 				v-if="detail"
 				class="override-print-font-size"
 			>
+				<div id="water-mark">
+					<v-img
+						max-width="120"
+						max-height="120"
+						src="/logo/RD-LOGO-TRANSPERANT-SMALL.png"
+					>
+					</v-img>
+				</div>
+				<div class="pt-1  d-flex flex-row border-t justify-space-between position-fixed bottom-0 right-0 left-0">
+					<div
+						class="d-flex flex-row"
+						v-for="payment in config.paymentMethods"
+					>
+						<v-sheet class="d-print-block d-none">
+							<img
+								:width="payment.avatarSize"
+								:height="payment.avatarSize"
+								:src="useImageUrl(payment.avatarUrl, 100, 100, 180)"
+							/>
+						</v-sheet>
+						<div class="fill-height d-flex flex-column justify-space-evenly">
+							<span
+								v-for="text in payment.texts"
+								class="override-print-font-size d-none d-print-block"
+							>{{ text }}</span>
+						</div>
+					</div>
+				</div>
 				<!--<editor-fold desc="Header & Detail">-->
 				<div class="d-flex flex-row justify-center">
-					<h4>Invoice</h4>
+					<h6 class="text-uppercase">Invoice</h6>
 				</div>
 				<div class="d-flex flex-row justify-space-between override-print-font-size">
 					<div class="d-flex flex-column">
 						<div>អ្នកលក់៖ <span>{{ detail?.createdByProfile.fullName }}</span></div>
-						<div class="d-none d-print-block">Tels: <span>(+855) 085 5555 58</span></div>
-						<div class="d-none d-print-block">(+855) 016 66 77 86</div>
-						<div class="d-none d-print-block">(+855) 070 90 57 77</div>
+						<div
+							class="d-none d-print-block"
+							v-for="(tel,index) in config?.contacts"
+						>
+							<template v-if="index === 0">Tels:
+							</template>
+							<span>{{ tel }}</span></div>
 					</div>
 					<div class="d-flex flex-column align-end">
-						<div>No: <span class="font-weight-bold">{{ detail?.invoiceNumber }}</span></div>
+						<div>No: <span class="font-weight-bold">
+							<span
+								class="pr-1 text-h6 text-accent d-print-none"
+								v-if="detail.custom"
+							>*</span>{{ detail?.invoiceNumber }}</span>
+						</div>
 						<div>កាលបរិច្ឆេទ: <span>{{ useDateFormat(detail?.createdAt, 'DD/MM/YYYY hh:mm A') }}</span>
 						</div>
 						<LogicCustomer
 							:id="detail?.customerId"
-							#default="{group, customerName,phone}"
+							#default="{group, customerName,phone, foundCustomer}"
 						>
 							<div>អតិថិជន:
 								<span class="font-weight-bold">{{ group }}-{{ customerName }}</span>
 							</div>
 							<div>លេខទូរស័ព្ទ: <span>{{ phone }}</span></div>
+							<div>អស័យដ្ឋាន: <span>{{ foundCustomer.address }}</span></div>
 						</LogicCustomer>
 					</div>
 				</div>
@@ -439,6 +484,19 @@ td {
 .border-bottom {
 	border-bottom: 1px solid grey;
 	border-collapse: collapse;
+}
+
+#water-mark {
+	opacity: 0.3;
+	position: fixed;
+	bottom: 0;
+	right: 0;
+	left: 0;
+	top: 0;
+	z-index: -1;
+	display: flex;
+	justify-content: center;
+	align-items: center;
 }
 
 tr {

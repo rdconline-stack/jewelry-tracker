@@ -97,7 +97,31 @@ const validate = (item: any) => {
 	return Boolean(Array.from(carts.value ?? []).find(c => item.code === c.jewelryCode));
 }
 const clickRows = (a, b) => {
-	if (!validate(b.item)) emit('pick', b.item)
+	const obj = b.item ?? {};
+	if (!validate(b.item)) emit('pick', {
+		custom: false,
+		avatarUrl: obj.avatarUrl,
+		jewelryCode: obj.code,
+
+		code: obj.code,
+
+		materialCode: obj.materialCode,
+		netLevel: obj.netLevel,
+		materialAskRate: 0,
+		weight: obj.updatedWeight,
+		weightNet: null,
+		weightPrice: null,
+
+		shellWeight: obj.updatedWeight,
+		laborCost: 0,
+		chromeCost: 0,
+		settingCost: 0,
+		stones: [],
+
+		metaData: {
+			...obj
+		},
+	})
 }
 const rowClass = (row: any) => {
 	return validate(row.item) ? {
@@ -291,7 +315,6 @@ onMounted(() => {
 			</div>
 		</template>
 		<template #bottom>
-
 			<v-divider/>
 			<div class="d-flex flex-row ga-2  align-center">
 				<pre>{{ $t('weight') }}:</pre>
