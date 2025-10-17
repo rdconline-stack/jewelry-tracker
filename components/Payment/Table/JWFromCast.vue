@@ -172,6 +172,7 @@ onMounted(() => {
 							</div>
 						</template>
 						<template #item="{props, item}">
+
 							<v-hover #default="{props:hover, isHovering}">
 								<v-list-item v-bind="{...props, ...hover}">
 									<template #title>
@@ -222,19 +223,25 @@ onMounted(() => {
 
 		<template #item.order={item}>
 			<div class="d-flex justify-center">
-				<v-card
-					border
-					class="pa-1 d-flex flex-column align-start text-caption"
+				<v-badge
+					color="accent"
+					:model-value="item.invoiceNumbers.length"
+					:content="item.invoiceNumbers.length"
 				>
-					<div>NO៖ <span class="text-high-emphasis">{{ item.orderNumber }}</span></div>
-					<div>កម្ម៉ង់៖ <span class="text-high-emphasis font-weight-bold">{{
-							useDateFormat(item.orderDate, 'DD/M	M/YY')
-						}}</span></div>
-					<div>បញ្ចប់៖ <span class="text-high-emphasis font-weight-bold">{{
-							useDateFormat(item.updatedAt, 'DD/MM/YY')
-						}}</span></div>
+					<v-card
+						border
+						class="pa-1 d-flex flex-column align-start text-caption"
+					>
+						<div>NO៖ <span class="text-high-emphasis">{{ item.orderNumber }}</span></div>
+						<div>កម្ម៉ង់៖ <span class="text-high-emphasis font-weight-bold">{{
+								useDateFormat(item.orderDate, 'DD/M	M/YY')
+							}}</span></div>
+						<div>បញ្ចប់៖ <span class="text-high-emphasis font-weight-bold">{{
+								useDateFormat(item.updatedAt, 'DD/MM/YY')
+							}}</span></div>
 
-				</v-card>
+					</v-card>
+				</v-badge>
 			</div>
 		</template>
 		<template #item.customer="{item}">
@@ -280,6 +287,7 @@ onMounted(() => {
 		</template>
 		<template #item.weight="{item}">
 			<div class="d-flex flex-column  align-end">
+
 				<div
 					class="d-flex flex-row ga-2 align-center"
 				>
