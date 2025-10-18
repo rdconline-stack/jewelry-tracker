@@ -44,6 +44,7 @@ onBeforeMount(() => {
 				<div class="d-flex flex-row align-center justify-end">
 					<div>
 						<v-btn-toggle
+							:disabled="!useMenu().checkKey('menu_payment:can_sell_custom')"
 							mandatory
 							divided
 							v-model="type"

@@ -56,6 +56,7 @@ const materialMap = useState<any>('materialMap', () => {
 
 
 const currentMaterialAsk = ref(null);
+const lastMaterialAsk = ref(null);
 const weightPrice = computed(() => {
 	if (!payload.value.weight || !payload.value.materialAskRate || !payload.value.netLevel) return 0;
 	return calculateWeightPrice(payload.value.weight, payload.value.netLevel, payload.value.materialAskRate, 2);
@@ -116,9 +117,12 @@ const uploaded = (e: any) => {
 onBeforeMount(() => {
 	payload.value = props.item;
 	const foundMaterialAsk = Array.from(props.materialRates ?? []).find(m => m.code === payload.value.materialCode) ?? 'fa';
-	if (foundMaterialAsk) {
+	currentMaterialAsk.value = foundMaterialAsk;
+	lastMaterialAsk.value = props.item.metaData.materialRate;
+	if (lastMaterialAsk.value) {
+		payload.value.materialAskRate = lastMaterialAsk.value;
+	} else if (foundMaterialAsk) {
 		payload.value.materialAskRate = foundMaterialAsk.ask;
-		currentMaterialAsk.value = foundMaterialAsk;
 	}
 })
 </script>
@@ -281,12 +285,31 @@ onBeforeMount(() => {
 								</div>
 							</v-alert>
 						</div>
+						<div v-if="lastMaterialAsk">
+							<v-alert
+								variant="tonal"
+								density="compact"
+								type="warning"
+								icon="mdi-clock-alert"
+							>
+								<div class="d-flex flex-row align-center">
+									<span class="text-body-2 font-weight-bold">
+										{{ $t('lastMaterialAskRate') }}៖</span>
+									<v-spacer/>
+									<v-chip
+										color="accents"
+										size="small"
+										variant="elevated"
+									>{{ formatNum(lastMaterialAsk) }}
+									</v-chip>
+								</div>
+							</v-alert>
+						</div>
 						<div v-if="useMenu().checkKey('menu_payment:pos_custom_materialaskrate')">
 							<v-text-field
 
 								type="number"
 								hide-spin-buttons
-								autofocus
 								reverse
 								@focusin.prevent="$event.target.select()"
 								:rules="[

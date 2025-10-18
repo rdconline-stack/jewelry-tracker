@@ -224,23 +224,35 @@ onMounted(() => {
 		<template #item.order={item}>
 			<div class="d-flex justify-center">
 				<v-badge
-					color="accent"
-					:model-value="item.invoiceNumbers.length"
-					:content="item.invoiceNumbers.length"
+					color="transparent"
+					:model-value="item.invoiceNumbers.length > 0"
 				>
-					<v-card
-						border
-						class="pa-1 d-flex flex-column align-start text-caption"
-					>
-						<div>NO៖ <span class="text-high-emphasis">{{ item.orderNumber }}</span></div>
-						<div>កម្ម៉ង់៖ <span class="text-high-emphasis font-weight-bold">{{
-								useDateFormat(item.orderDate, 'DD/M	M/YY')
-							}}</span></div>
-						<div>បញ្ចប់៖ <span class="text-high-emphasis font-weight-bold">{{
-								useDateFormat(item.updatedAt, 'DD/MM/YY')
-							}}</span></div>
+					<template #default>
+						<v-card
+							border
+							class="pa-1 d-flex flex-column align-start text-caption"
+						>
+							<div>NO៖ <span class="text-high-emphasis">{{ item.orderNumber }}</span></div>
+							<div>កម្ម៉ង់៖ <span class="text-high-emphasis font-weight-bold">
+								{{ useDateFormat(item.orderDate, 'DD/MM/YY') }}
+							</span>
+							</div>
+							<div>បញ្ចប់៖
+								<span class="text-high-emphasis font-weight-bold">{{
+										useDateFormat(item.updatedAt, 'DD/MM/YY')
+									}}</span></div>
 
-					</v-card>
+						</v-card>
+					</template>
+					<template #badge>
+						<v-chip
+							prepend-icon="mdi-arrow-u-left-top"
+							variant="flat"
+							color="accent"
+							size="x-small"
+							:text="item.invoiceNumbers.length"
+						/>
+					</template>
 				</v-badge>
 			</div>
 		</template>
