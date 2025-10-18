@@ -35,6 +35,9 @@ const totalRows = 50
 const {chunkedRows, totalPages} = useSmartPrintChunking({totalRows, rowHeightPx: 50, contentHeightMm: 120})
 
 
+onMounted(() => {
+
+})
 </script>
 
 <template>

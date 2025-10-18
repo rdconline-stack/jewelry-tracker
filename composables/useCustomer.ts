@@ -5,7 +5,9 @@ export const useCustomer = () => {
             return {}
         });
         if (!customers.value || !customerMap.value || customers.value.length == 0 || forceFetch) {
-            const data = await useAuthFetch<any[]>('/api/customer', {key: 'customers'});
+            const data = await useAuthFetch<any[]>('/api/customer', {
+                key: 'customers'
+            });
             // @ts-ignore
             customers.value = (data || []);
         }
