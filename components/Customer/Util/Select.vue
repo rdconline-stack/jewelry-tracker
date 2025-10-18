@@ -8,7 +8,7 @@ const prop = defineProps({
 		type: Array<string>,
 		default: []
 	},
-	
+
 	filterCustomerIds: {
 		type: Array<string>,
 		default: []
@@ -42,7 +42,7 @@ const groups = computed(() => {
 	if (prop.filterGroups && prop.filterGroups.length > 0) {
 		return defaults.value.filter(v => prop.filterGroups.includes(v.code))
 	}
-	
+
 	return defaults.value
 })
 const customerGroupMap = useState<any>('customerGroupMap', () => {
@@ -175,7 +175,7 @@ watchEffect(() => {
 		</v-col>
 		<v-col cols="6">
 			<v-text-field
-				min-width="150"
+				width="150"
 				class="cursor-pointer"
 				readonly
 				:label="$t('customer')"

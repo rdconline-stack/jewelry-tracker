@@ -2,10 +2,15 @@
 	setup
 	lang="ts"
 >
+
 const prop = withDefaults(defineProps<{
 	hideDetails?: boolean,
 	readonly?: boolean,
+	required?: boolean,
+	filterAskRate?: any,
 }>(), {
+	filterAskRate: [],
+	required: false,
 	hideDetails: false,
 	readonly: false,
 })
@@ -21,7 +26,11 @@ const netLevel = defineModel('level', {
 	required: true,
 });
 
-const materials = useState<any[]>('materials', () => []);
+const materials = computed(() => {
+	const state = useState<any[]>('materials', () => [])
+	return prop.filterAskRate.length > 0 ? Array.from(state.value).filter(m => prop.filterAskRate.includes(m.code)) : state.value
+
+});
 
 </script>
 
@@ -36,6 +45,9 @@ const materials = useState<any[]>('materials', () => []);
 				:readonly
 				clearable
 				hide-selected
+				:rules="[
+					v=> (!v && required) ? $t('needInput') :true
+				]"
 				v-model="materialCode"
 			>
 				<template #chip="{item}">
@@ -71,6 +83,11 @@ const materials = useState<any[]>('materials', () => []);
 				hide-spin-buttons
 				:readonly
 				v-model="netLevel"
+				@focusin="$event.target.select()"
+				:rules="[
+					v=> (!v && required) ? $t('needInput') :true,
+					v=> v < 0 || v> 100 ? $t('between') +' 0-100' : true
+				]"
 				@keydown.enter="emit('keydown:enter')"
 			></v-text-field>
 		</v-col>

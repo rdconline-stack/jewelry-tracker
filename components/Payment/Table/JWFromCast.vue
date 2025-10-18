@@ -17,6 +17,7 @@ const emit = defineEmits<{
 const filter = ref<any>({
 	orderBy: 'updated_at',
 	orderDir: 'desc',
+	customerGroup: null,
 	materialCode: null,
 	netLevel: null,
 	search: null
@@ -27,6 +28,10 @@ const pagination = ref();
 const summary = ref()
 const itemsPerPage = ref(15);
 const currentPage = ref(1)
+
+const groups = useState<any[]>('customerGroups', () => {
+	return []
+});
 
 const fetchData = async () => {
 	try {
@@ -92,7 +97,31 @@ const validate = (item: any) => {
 	return Boolean(Array.from(carts.value ?? []).find(c => item.code === c.jewelryCode));
 }
 const clickRows = (a, b) => {
-	if (!validate(b.item)) emit('pick', b.item)
+	const obj = b.item ?? {};
+	if (!validate(b.item)) emit('pick', {
+		custom: false,
+		avatarUrl: obj.avatarUrl,
+		jewelryCode: obj.code,
+
+		code: obj.code,
+
+		materialCode: obj.materialCode,
+		netLevel: obj.netLevel,
+		materialAskRate: 0,
+		weight: obj.updatedWeight,
+		weightNet: null,
+		weightPrice: null,
+
+		shellWeight: obj.updatedWeight,
+		laborCost: 0,
+		chromeCost: 0,
+		settingCost: 0,
+		stones: [],
+
+		metaData: {
+			...obj
+		},
+	})
 }
 const rowClass = (row: any) => {
 	return validate(row.item) ? {
@@ -124,12 +153,48 @@ onMounted(() => {
 		<template #top>
 			<div class="d-flex flex-row ga-2 pb-2 pt-0 pl-0">
 				<div>
+					<v-select
+						min-width="100"
+						:items="groups"
+						item-title="code"
+						item-value="code"
+						hide-selected
+						hide-details
+						clearable
+						:label="$t('group')"
+						v-model="filter.customerGroup"
+					>
+						<template #selection="{item}">
+							<div
+								class="text-body-2"
+								:class="`font-weight-bold text-${item.raw.color}`"
+							>{{ item.title }}
+							</div>
+						</template>
+						<template #item="{props, item}">
+
+							<v-hover #default="{props:hover, isHovering}">
+								<v-list-item v-bind="{...props, ...hover}">
+									<template #title>
+										<div
+											class="text-body-2"
+											:class="[`text-${item.raw.color}`, {'font-weight-bold  text-decoration-underline': isHovering}]"
+										>{{ item.title }}
+										</div>
+									</template>
+								</v-list-item>
+							</v-hover>
+						</template>
+					</v-select>
+				</div>
+				<div>
 					<JewelryUtilMaterialSelect
 						hide-details
 						v-model:code="filter.materialCode"
 						v-model:level="filter.netLevel"
 					/>
 				</div>
+
 				<div>
 					<v-text-field
 						min-width="200"
@@ -158,19 +223,37 @@ onMounted(() => {
 
 		<template #item.order={item}>
 			<div class="d-flex justify-center">
-				<v-card
-					border
-					class="pa-1 d-flex flex-column align-start text-caption"
+				<v-badge
+					color="transparent"
+					:model-value="item.invoiceNumbers.length > 0"
 				>
-					<div>NO៖ <span class="text-high-emphasis">{{ item.orderNumber }}</span></div>
-					<div>កម្ម៉ង់៖ <span class="text-high-emphasis font-weight-bold">{{
-							useDateFormat(item.orderDate, 'DD/M	M/YY')
-						}}</span></div>
-					<div>បញ្ចប់៖ <span class="text-high-emphasis font-weight-bold">{{
-							useDateFormat(item.updatedAt, 'DD/MM/YY')
-						}}</span></div>
+					<template #default>
+						<v-card
+							border
+							class="pa-1 d-flex flex-column align-start text-caption"
+						>
+							<div>NO៖ <span class="text-high-emphasis">{{ item.orderNumber }}</span></div>
+							<div>កម្ម៉ង់៖ <span class="text-high-emphasis font-weight-bold">
+								{{ useDateFormat(item.orderDate, 'DD/MM/YY') }}
+							</span>
+							</div>
+							<div>បញ្ចប់៖
+								<span class="text-high-emphasis font-weight-bold">{{
+										useDateFormat(item.updatedAt, 'DD/MM/YY')
+									}}</span></div>
 
-				</v-card>
+						</v-card>
+					</template>
+					<template #badge>
+						<v-chip
+							prepend-icon="mdi-arrow-u-left-top"
+							variant="flat"
+							color="accent"
+							size="x-small"
+							:text="item.invoiceNumbers.length"
+						/>
+					</template>
+				</v-badge>
 			</div>
 		</template>
 		<template #item.customer="{item}">
@@ -180,8 +263,8 @@ onMounted(() => {
 					#="{group, customerName,color, phone}"
 				>
 					<v-card
-						min-width="180"
-						max-width="180"
+						min-width="170"
+						max-width="170"
 						:color
 						variant="tonal"
 						class="d-flex flex-row align-center justify-space-between pa-1"
@@ -216,6 +299,7 @@ onMounted(() => {
 		</template>
 		<template #item.weight="{item}">
 			<div class="d-flex flex-column  align-end">
+
 				<div
 					class="d-flex flex-row ga-2 align-center"
 				>
@@ -252,14 +336,24 @@ onMounted(() => {
 		</template>
 		<template #bottom>
 			<v-divider/>
-			<UtilTablePagination
-				deep
-				:loading
-				:pagination
-				v-model:items-per-page="itemsPerPage"
-				v-model:current-page="currentPage"
-				@updated="fetchData"
-			/>
+			<div class="d-flex flex-row ga-2  align-center">
+				<pre>{{ $t('weight') }}:</pre>
+				<v-chip
+					color="success"
+					label
+					variant="elevated"
+				>{{ formatNum(summary?.totalWeight) }}
+				</v-chip>
+				<v-spacer></v-spacer>
+				<UtilTablePagination
+					deep
+					:loading
+					:pagination
+					v-model:items-per-page="itemsPerPage"
+					v-model:current-page="currentPage"
+					@updated="fetchData"
+				/>
+			</div>
 		</template>
 	</v-data-table-virtual>
 </template>

@@ -3,35 +3,36 @@
 	lang="ts"
 >
 
-const accessPage = useMenu().checkKey('menu_payment:pos');
+const accessPage = ref(false);
 const materialMap = useState<any>('materialMap', () => {
 	return {}
 });
-const dialog = ref(false);
-const selectedItem = ref<any>();
 
 const type = ref('stock')
 
-const pickJW = (item: any) => {
-	selectedItem.value = {...item};
-	if (item) dialog.value = true;
-}
+const cartHeaders = ref<any[]>(['index', 'jw', 'material', 'weight', 'materialAskRate', 'labor', 'chrome', 'setting', 'total', ''])
 onMounted(() => {
 	useStone().list(true)
+	useCustomer().groupList(true)
+})
+onBeforeMount(() => {
+	accessPage.value = useMenu().checkKey('menu_payment:pos');
 })
 
 </script>
 
 <template>
-	<PaymentComponent #default="{ types,exchanges, refreshInit, carts, add, remove, summary, payload, setLabor , customer, submit, invalid, reset}">
+
+	<PaymentComponent
+		v-if="accessPage"
+		#default="{ types,exchanges ,activeJW,activeCustomJW, refreshInit, carts, add, remove, summary, payload, setLabor , customer, submit, invalid, reset, refreshData, setMaterialRate}"
+	>
 		<div class="d-flex flex-row ga-2 pa-2">
 			<div class="flex-fill">
 				<PaymentTableJWFromCast
 					:carts="carts"
-					:reset-data="reset"
-					@pick="e=> {
-						if(type==='stock')	pickJW({...e, obj: {triggerIndex: null}})
-					}"
+					:reset-data="refreshData"
+					@pick="type=== 'stock' ? activeJW($event, false) : undefined"
 				/>
 			</div>
 			<v-sheet
@@ -43,10 +44,11 @@ onMounted(() => {
 				<div class="d-flex flex-row align-center justify-end">
 					<div>
 						<v-btn-toggle
+							:disabled="!useMenu().checkKey('menu_payment:can_sell_custom')"
 							mandatory
 							divided
 							v-model="type"
-							@update:model-value="refreshInit"
+							@update:model-value="reset"
 						>
 							<template v-for="t in types">
 								<v-btn
@@ -64,10 +66,11 @@ onMounted(() => {
 					>
 						<div
 							class="mr-1"
-							v-if="e.ask"
+							v-if="e.ask && !e.parentId"
 						>
 							<b>{{ e.code }}</b>({{ e.name }}):
 							<v-chip
+								@click="setMaterialRate(e)"
 								size="small"
 								variant="elevated"
 								:color="materialMap[e.code]?.color"
@@ -78,7 +81,7 @@ onMounted(() => {
 					<v-btn
 						variant="text"
 						icon="$reset"
-						@click="refreshInit"
+						@click="reset"
 					/>
 				</div>
 				<v-divider/>
@@ -92,23 +95,18 @@ onMounted(() => {
 						hover
 						:height="$vuetify.display.height  - 243"
 						density="compact"
-						v-if="carts.length > 0"
 					>
 						<thead>
 						<tr class="text-center">
-							<th class="text-center">{{ $t('index') }}</th>
-							<th class="text-center">{{ $t('jw') }}</th>
-							<th class="text-center">{{ $t('material') }}</th>
-							<th class="text-center">{{ $t('weight') }}</th>
-							<th class="text-center">{{ $t('materialAskRate') }}</th>
-							<th class="text-center">{{ $t('labor') }}</th>
-							<th class="text-center">{{ $t('chrome') }}</th>
-							<th class="text-center">{{ $t('setting') }}</th>
-							<th class="text-center font-weight-bold">{{ $t('total') }}</th>
-							<th></th>
+							<th
+								class="text-center"
+								v-for="h in cartHeaders"
+								:class="{'font-weight-bold':h==='total'}"
+							>{{ $t(h) }}
+							</th>
 						</tr>
 						</thead>
-						<tbody>
+						<tbody v-if="carts.length > 0">
 						<template v-for="(c, i) in carts">
 							<tr>
 								<td
@@ -118,17 +116,33 @@ onMounted(() => {
 								</td>
 								<td class="pa-1 text-center">
 									<UtilJewelryInformation
-										:item="c.jwObj"
+										v-if="!c.custom"
+										:item="c.metaData"
 										width="280"
 										hide-weight
 										:show-material="false"
 										:replace-avatar-url="c.avatarUrl"
 										show-category
 									/>
+									<v-card
+										v-else
+										elevation="2"
+										width="280"
+										class="pa-1 d-flex flex-row ga-1 justify-start"
+									>
+										<UtilImgWithHover
+											width="75"
+											height="75"
+											:src="c.avatarUrl"
+										/>
+										<div class="flex-fill d-flex flex-column align-start">
+											<div>{{ c.code }}</div>
+										</div>
+									</v-card>
 								</td>
 								<td>
 									<UtilMaterialView
-										:level="c.netLevel"
+										:level="Number(c.netLevel)"
 										:code="c.materialCode"
 									/>
 								</td>
@@ -145,12 +159,8 @@ onMounted(() => {
 											variant="tonal"
 											size="x-small"
 											icon="mdi-pencil"
-											@click="pickJW({
-													...c.jwObj,
-													obj: {
-														 ...c,
-														triggerIndex: i,
-													}})"
+											@click="type=== 'stock' ? activeJW(c, true)
+													: activeCustomJW(c)"
 										/>
 										<v-btn
 											size="x-small"
@@ -175,10 +185,36 @@ onMounted(() => {
 							</tr>
 						</template>
 						</tbody>
+						<tbody v-else-if="type=='stock'">
+						<tr>
+							<td
+								:colspan="cartHeaders.length"
+								class="pt-16"
+							>
+								<div class="ma-auto">
+									<UtilEmptyList image="/empty-invoice.jpg"/>
+								</div>
+							</td>
+						</tr>
+						</tbody>
+						<tfoot v-if="type==='custom'">
+						<tr>
+							<td
+								:colspan="cartHeaders.length"
+								class="pa-2"
+							>
+								<v-btn
+									block
+									height="45"
+									append-icon="mdi-pencil-plus"
+									@click="activeCustomJW(null)"
+								>{{ $t('addCustomJW') }}
+								</v-btn>
+							</td>
+						</tr>
+						</tfoot>
 					</v-table>
-					<template v-else>
-						<UtilEmptyList/>
-					</template>
+
 				</v-sheet>
 				<!--</editor-fold>-->
 				<v-divider
@@ -391,24 +427,14 @@ onMounted(() => {
 				<!--</editor-fold>-->
 			</v-sheet>
 		</div>
-		<v-dialog
-			v-model="dialog"
-			persistent
-		>
-			<PaymentPOSPickJw
-				:item="selectedItem"
-				:material-rates="exchanges"
-				@select="(event)=>{add({jwObj: selectedItem, ...event})}"
-				@close="dialog=false"
-			/>
-		</v-dialog>
+
 	</PaymentComponent>
-	<!--	<v-sheet-->
-	<!--		v-else-->
-	<!--		:height="$vuetify.display.height - 50"-->
-	<!--	>-->
-	<!--		<UtilEmptyAccess/>-->
-	<!--	</v-sheet>-->
+	<v-sheet
+		v-else
+		:height="$vuetify.display.height - 50"
+	>
+		<UtilEmptyAccess/>
+	</v-sheet>
 </template>
 
 <style scoped>

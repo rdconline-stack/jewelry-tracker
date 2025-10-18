@@ -1,5 +1,10 @@
 {
   "en": {
+    "lastMaterialAskRate": "latest material ask rate",
+    "currentMaterialAskRate": "current material ask rate",
+    "exchangeRateMaterial": "exchange rate material",
+    "between": "between",
+    "addCustomJW": "add custom jewelry",
     "hasBeenSet": "has been set",
     "changeUrlImg": "change image url",
     "newSetLaborCost": "new set labor cost",
@@ -645,6 +650,11 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "lastMaterialAskRate": "អត្រាលក់ចុងក្រោយ",
+    "currentMaterialAskRate": "អត្រាលក់ចេញបច្ចុប្បន្ន",
+    "exchangeRateMaterial": "អត្រាលោហះធាតុ",
+    "between": "ចន្លោះ",
+    "addCustomJW": "បន្ថែមគ្រឿង",
     "hasBeenSet": "បានកំណត់",
     "changeUrlImg": "ផ្លាស់ប្តូររូបភាព",
     "newSetLaborCost": "កំណត់ឈ្នួលរួម",

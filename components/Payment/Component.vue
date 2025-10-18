@@ -2,7 +2,15 @@
 	setup
 	lang="ts"
 >
-import {CustomerDialog, InvoiceSaleDetail, PaymentFormDynamicLaborCost, PaymentPOSCreate} from "#components";
+import {
+	CustomerDialog,
+	InvoiceSaleDetail,
+	PaymentFormDynamicLaborCost,
+	PaymentPOSCreate,
+	PaymentPOSPickJw,
+	PaymentPOSPickJwCustomize,
+	PaymentUtilMaterialRates
+} from "#components";
 
 const payload = ref<any>({
 	branchId: null,
@@ -50,6 +58,14 @@ const types = ref([
 const customerTrigger = ref<number | null>(null)
 
 const refreshData = ref(null);
+const loading = ref(false);
+const invalid = computed(() => {
+	const lengthDetail = carts.value.length
+	return (
+		!payload.value.customerId
+		|| lengthDetail == 0
+	)
+})
 
 const add = (item: any) => {
 	if (!item) return;
@@ -114,10 +130,9 @@ const setDynamicLaborCost = () => {
 			close: closeDialog,
 			update: (arrNewLaborCostById: any[]) => {
 				if (arrNewLaborCostById.length > 0) {
-					const costMap = new Map(arrNewLaborCostById.map(obj => [obj.id, obj.newLaborCost]));
-
+					const costMap = new Map(arrNewLaborCostById.map(obj => [obj.jewelryCode, obj.newLaborCost]));
 					carts.value.forEach((item: any) => {
-						const newCost = costMap.get(item.jwObj.id);
+						const newCost = costMap.get(item.jewelryCode);
 						if (newCost !== undefined && newCost > 0) {
 							item.laborCost = newCost;
 						}
@@ -153,13 +168,13 @@ const closeDialog = () => {
 	component.value = null;
 	dialog.value = false;
 }
-const loading = ref(false);
+
 const initFetch = async () => {
 	loading.value = true;
 	try {
 		const [exchange] = await usePOS().init();
 		if (exchange) exchanges.value = exchange;
-		exchanges.value = Array.from(exchanges.value).filter((e) => !e.parentId && e.isActive);
+		exchanges.value = Array.from(exchanges.value).filter((e) => e.isActive);
 	} catch (e) {
 		console.error(e);
 	} finally {
@@ -167,16 +182,11 @@ const initFetch = async () => {
 	}
 }
 
-const invalid = computed(() => {
-	const lengthDetail = carts.value.length
-	return (
-		!payload.value.customerId
-		|| lengthDetail == 0
-	)
-})
+
 const reset = () => {
 	initFetch();
 	carts.value = [];
+	customerTrigger.value = null
 	const d = {
 		branchId: null,
 		customerId: null,
@@ -189,16 +199,81 @@ const reset = () => {
 	})
 }
 
+const activeJW = (itemRef: any, edit: boolean) => {
+	component.value = PaymentPOSPickJw;
+	bind.value = {
+		prop: {
+			isEdit: edit,
+			item: itemRef,
+			materialRates: exchanges.value
+		},
+		event: {
+			close: closeDialog,
+			select: (e) => {
+				const existIndex = Array.from(carts.value).findIndex((c) => c.code === e.code);
+				if (existIndex === -1) add(e);
+				else {
+					Object.keys(e).forEach((key) => {
+						carts.value[existIndex][key] = e[key]
+					})
+				}
+			}
+		}
+	}
+	if (itemRef) dialog.value = true;
+}
+
+const activeCustomJW = (itemRef: any) => {
+	component.value = PaymentPOSPickJwCustomize;
+	bind.value = {
+		prop: {
+			item: itemRef ?? null,
+			index: carts.value.length + 1,
+			materialRates: exchanges.value
+		},
+		event: {
+			close: closeDialog,
+			select: (e: any) => {
+				const existIndex = Array.from(carts.value).findIndex((c) => c.code === e.code);
+				if (existIndex === -1) add(e);
+				else {
+					Object.keys(e).forEach((key) => {
+						carts.value[existIndex][key] = e[key]
+					})
+				}
+			}
+		}
+	};
+	dialog.value = true;
+}
+
+const setMaterialRate = (material: any) => {
+	component.value = PaymentUtilMaterialRates
+	bind.value = {
+		prop: {
+			material: material
+		},
+		event: {
+			close: (e: any) => {
+				if (e) reset()
+				closeDialog()
+			}
+		}
+	}
+	if (material) dialog.value = true;
+}
+
 watch(() => carts.value.length, (newLength) => {
 	if (!customerTrigger.value) {
-		if (newLength > 0) {
-			payload.value.customerId = carts.value[0].jwObj.customerId;
+		if (newLength > 0 && !carts.value[0].custom) {
+			payload.value.customerId = carts.value[0]?.metaData.customerId;
 		} else {
 			payload.value.customerId = null;
 		}
 	}
 }, {
 	deep: true,
+	immediate: true
 });
 
 onMounted(() => {
@@ -225,7 +300,11 @@ onMounted(() => {
 		:setLabor="setDynamicLaborCost"
 		:submit="activeSubmit"
 		:customer="activeCustomer"
-		:reset="refreshData"
+		:refreshData="refreshData"
+		:activeCustomJW="activeCustomJW"
+		:activeJW="activeJW"
+		:reset="reset"
+		:setMaterialRate="setMaterialRate"
 	/>
 	<v-dialog
 		width="auto"

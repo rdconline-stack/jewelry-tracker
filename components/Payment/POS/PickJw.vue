@@ -3,13 +3,11 @@
 	lang="ts"
 >
 
-import {cannotSmallerThan, needFillNumber} from "~/utils/validate-form";
-import {useMenu} from "#imports";
 import {PaymentPOSPickStone} from "#components";
 import calculateWeightPrice from "~/utils/fix/calculate-weight-price";
-import formatMaterialRateWeight from "~/utils/fix/format-material-rate-weight";
 
 const props = defineProps<{
+	isEdit?: boolean,
 	item: any,
 	materialRates: any[],
 }>();
@@ -22,15 +20,15 @@ const title = $t('pick') + $t('jw');
 const icon = 'auto-mode';
 
 const payload = ref<any>({
-	triggerIndex: null,
+	index: null,
 	custom: false,
-
 	avatarUrl: null,
 	jewelryCode: null,
+	code: null,
+
 	materialCode: null,
 	materialAskRate: 0,
 	netLevel: null,
-
 	weight: null,
 	weightNet: null,
 	weightPrice: null,
@@ -40,12 +38,29 @@ const payload = ref<any>({
 	chromeCost: 0,
 	settingCost: 0,
 	stones: [],
+
+	metaData: null,
+});
+
+const dialog = ref<boolean>(false);
+const component = shallowRef();
+const bind = shallowRef({
+	prop: {},
+	event: {}
 });
 
 const form = ref<any>(null);
 const materialMap = useState<any>('materialMap', () => {
 	return {}
 });
+
+
+const currentMaterialAsk = ref(null);
+const lastMaterialAsk = ref(null);
+const weightPrice = computed(() => {
+	if (!payload.value.weight || !payload.value.materialAskRate || !payload.value.netLevel) return 0;
+	return calculateWeightPrice(payload.value.weight, payload.value.netLevel, payload.value.materialAskRate, 2);
+})
 const total = computed(() => {
 	if (!payload.value.weight) return;
 	const netWeight = Number(payload.value.weight * payload.value.netLevel / 100);
@@ -53,6 +68,7 @@ const total = computed(() => {
 	const addOnPrice = Number(payload.value.laborCost) + Number(payload.value.chromeCost) + Number(payload.value.settingCost);
 	return netWeight * materialRatePerLi + addOnPrice;
 });
+
 
 const add = async () => {
 	const {valid} = await form.value.validate();
@@ -70,19 +86,11 @@ const add = async () => {
 		emit('close');
 	}
 };
-
-const dialog = ref<boolean>(false);
-const component = shallowRef();
-const bind = shallowRef({
-	prop: {},
-	event: {}
-});
-
 const onStockStone = () => {
 	component.value = PaymentPOSPickStone;
 	bind.value = {
 		prop: {
-			stones: payload.value.stones
+			items: payload.value.stones
 		},
 		event: {
 			close: () => {
@@ -90,38 +98,31 @@ const onStockStone = () => {
 			},
 			submit: (e: any) => {
 				if (e) payload.value.stones = e;
-				console.log(e)
 				dialog.value = false;
 			}
 		}
 	}
 	dialog.value = true;
 }
-
 const remove = (i: number) => {
 	payload.value.stones.splice(i, 1);
 }
-
-
 const uploaded = (e: any) => {
 	if (e) {
 		payload.value.avatarUrl = e
 	}
 }
 
-onMounted(() => {
-	if (props.item.obj.triggerIndex >= 0) {
-		Object.keys(props.item.obj).forEach(key => {
-			payload.value[key] = props.item.obj[key];
-		})
-	}
-	if (!props.item.obj.triggerIndex) {
-		payload.value.avatarUrl = props.item.avatarUrl;
-		payload.value.weight = props.item.updatedWeight;
-		payload.value.jewelryCode = props.item.code;
-		payload.value.materialCode = props.item.materialCode;
-		payload.value.netLevel = props.item.netLevel;
-		payload.value.materialAskRate = Array.from(props.materialRates).find(v => v.code === props.item.materialCode).ask;
+
+onBeforeMount(() => {
+	payload.value = props.item;
+	const foundMaterialAsk = Array.from(props.materialRates ?? []).find(m => m.code === payload.value.materialCode) ?? 'fa';
+	currentMaterialAsk.value = foundMaterialAsk;
+	lastMaterialAsk.value = props.item.metaData.materialRate;
+	if (lastMaterialAsk.value) {
+		payload.value.materialAskRate = lastMaterialAsk.value;
+	} else if (foundMaterialAsk) {
+		payload.value.materialAskRate = foundMaterialAsk.ask;
 	}
 })
 </script>
@@ -140,7 +141,7 @@ onMounted(() => {
 				<div class="d-flex flex-row ga-1">
 					<div class="d-flex flex-column ga-2">
 						<UtilJewelryInformation
-							:item
+							:item="payload.metaData"
 							width="400"
 							hide-weight
 						/>
@@ -179,7 +180,7 @@ onMounted(() => {
 						</v-card>
 					</div>
 					<v-sheet
-						width="400"
+						width="360"
 						border
 						rounded
 						class="pa-2 d-flex flex-column ga-2 justify-start"
@@ -193,14 +194,15 @@ onMounted(() => {
 								class="font-weight-bold"
 							>
 								<template #default>
-									<span class="text-success">{{ formatNum(item.updatedWeight) }}</span>
+									<span class="text-success">{{ formatNum(item.metaData?.updatedWeight) }}</span>
 								</template>
 								<template #prepend>
 									<v-sheet
-										class="text-body-2"
+										class="text-body-2 d-flex flex-row align-center ga-1"
 										min-width="180"
 									>
-										ទម្ងន់បញ្ចប់ៈ
+										<v-icon icon="mdi-check-circle-outline"/>
+										ទម្ងន់បញ្ចប់៖
 									</v-sheet>
 								</template>
 							</v-text-field>
@@ -224,6 +226,7 @@ onMounted(() => {
 										class="text-body-2 font-weight-bold"
 										min-width="180"
 									>
+										<v-icon icon="mdi-scale-unbalanced"/>
 										ទម្ងន់លក់ចេញ៖
 									</v-sheet>
 								</template>
@@ -243,7 +246,7 @@ onMounted(() => {
 										size="small"
 										variant="elevated"
 										:color="materialMap[payload.materialCode]?.color"
-									>{{ Math.ceil(payload.netLevel) }}%
+									>{{ Math.ceil(payload?.netLevel) }}%
 									</v-chip>
 									<span class="px-1">=</span>
 								</template>
@@ -252,13 +255,77 @@ onMounted(() => {
 										class="text-body-2"
 										min-width="150"
 									>
-										ទម្ងន់សុទ្ធ({{ materialMap[payload.materialCode]?.title }}):
+										<v-icon icon="mdi-percent-circle"/>
+										ទម្ងន់សុទ្ធ({{ materialMap[payload?.materialCode]?.title }}):
 									</v-sheet>
 								</template>
 								<template #default>
 									<span class="font-weight-bold text-accent">
 										{{ formatNetWeight(payload.weight, item.netLevel) }}
 									</span>
+								</template>
+							</v-text-field>
+						</div>
+						<div>
+							<v-alert
+								variant="tonal"
+								density="compact"
+								type="success"
+							>
+								<div class="d-flex flex-row align-center">
+									<span class="text-body-2 font-weight-bold">{{ $t('currentMaterialAskRate')
+										}}៖</span>
+									<v-spacer/>
+									<v-chip
+										color="primary"
+										size="small"
+										variant="elevated"
+									>{{ formatNum(currentMaterialAsk?.ask) }}
+									</v-chip>
+								</div>
+							</v-alert>
+						</div>
+						<div v-if="lastMaterialAsk">
+							<v-alert
+								variant="tonal"
+								density="compact"
+								type="warning"
+								icon="mdi-clock-alert"
+							>
+								<div class="d-flex flex-row align-center">
+									<span class="text-body-2 font-weight-bold">
+										{{ $t('lastMaterialAskRate') }}៖</span>
+									<v-spacer/>
+									<v-chip
+										color="accents"
+										size="small"
+										variant="elevated"
+									>{{ formatNum(lastMaterialAsk) }}
+									</v-chip>
+								</div>
+							</v-alert>
+						</div>
+						<div v-if="useMenu().checkKey('menu_payment:pos_custom_materialaskrate')">
+							<v-text-field
+
+								type="number"
+								hide-spin-buttons
+								reverse
+								@focusin.prevent="$event.target.select()"
+								:rules="[
+									v=> needInputField(v),
+									v => cannotSmallerThan(v, 0)
+								]"
+								v-model="payload.materialAskRate"
+							>
+								<template #prepend>
+									<v-sheet
+										class="text-body-2 font-weight-bold"
+										min-width="180"
+									>
+										<v-icon icon="mdi-refresh-circle"/>
+										កែអត្រាលក់ចេញ៖
+									</v-sheet>
 								</template>
 							</v-text-field>
 						</div>
@@ -270,14 +337,6 @@ onMounted(() => {
 								hide-details
 								variant="solo"
 							>
-								<template #prepend-inner>
-									<span class="px-1">x</span>
-									<div
-										class="font-weight-bold"
-									>{{ formatNum(payload?.materialAskRate) }}
-									</div>
-									<span class="px-1">=</span>
-								</template>
 								<template #prepend>
 									<v-sheet
 										class="text-body-2"
@@ -288,14 +347,11 @@ onMounted(() => {
 								</template>
 								<template #default>
 									<span class="text-primary font-weight-bold">
-										{{
-											formatMaterialRateWeight(payload.weight, payload.netLevel, payload.materialAskRate)
-										}}
+										{{ formatCurrency(weightPrice) }}
 									</span>
 								</template>
 							</v-text-field>
 						</div>
-						<v-divider/>
 						<div class="d-flex flex-row justify-end">
 							<div>
 								<v-alert
@@ -327,9 +383,9 @@ onMounted(() => {
 								prefix="$"
 								@focusin.prevent="$event.target.select()"
 								:rules="[
-									v =>  needFillNumber(v),
-									v => cannotSmallerThan(v, 0)
-								]"
+															v =>  needFillNumber(v),
+															v => cannotSmallerThan(v, 0)
+														]"
 								v-model="payload.laborCost"
 							>
 								<template #prepend>
@@ -359,9 +415,9 @@ onMounted(() => {
 								prefix="$"
 								@focusin.prevent="$event.target.select()"
 								:rules="[
-									v =>  needFillNumber(v),
-									v => cannotSmallerThan(v, 0)
-								]"
+															v =>  needFillNumber(v),
+															v => cannotSmallerThan(v, 0)
+														]"
 								v-model.number="payload.chromeCost"
 							>
 								<template #prepend>
@@ -384,9 +440,9 @@ onMounted(() => {
 								reverse
 								@focusin.prevent="$event.target.select()"
 								:rules="[
-									v =>  needFillNumber(v),
-									v => cannotSmallerThan(v, 0)
-								]"
+															v =>  needFillNumber(v),
+															v => cannotSmallerThan(v, 0)
+														]"
 								v-model="payload.settingCost"
 							>
 								<template #prepend>
@@ -421,8 +477,9 @@ onMounted(() => {
 								hide-details
 							>
 								<template #default>
-									<span class="font-weight-bold text-body-1 text-indigo">{{ formatCurrency(total)
-										}}</span>
+															<span class="font-weight-bold text-body-1 text-indigo">{{
+																	formatCurrency(total)
+																}}</span>
 								</template>
 								<template #prepend>
 									<v-sheet
@@ -456,9 +513,9 @@ onMounted(() => {
 		<template #submit>
 			<v-btn
 				variant="elevated"
-				:color="item.obj.triggerIndex == null ?'success': 'accent'"
-				:text="item.obj.triggerIndex == null ? 'add':'update'"
-				:append-icon="item.obj.triggerIndex == null ?'mdi-plus':undefined"
+				:color="!isEdit ?'success': 'accent'"
+				:text="!isEdit  ? 'add':'update'"
+				:append-icon="!isEdit ?'mdi-plus':undefined"
 				@click="add"
 			/>
 		</template>
