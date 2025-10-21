@@ -8,7 +8,7 @@ const {back} = useRouter();
 
 const {startOfMonth} = useDate()
 
-const startDate = startOfMonth(new Date()).toString();
+const startDate = startOfMonth(new Date());
 const endDate = new Date().toString();
 
 onMounted(async () => {
