@@ -219,7 +219,7 @@ const onRows = (a, b) => {
 			close
 		}
 	}
-	fullScreen.value = true;
+	fullScreen.value = false;
 	dialog.value = true;
 }
 const close = () => {
@@ -351,6 +351,7 @@ onMounted(() => {
 	<v-dialog
 		v-model:fullscreen="fullScreen"
 		v-model="dialog"
+		persistent
 	>
 		<component
 			:is="component"
