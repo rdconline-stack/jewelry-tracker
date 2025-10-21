@@ -1,5 +1,6 @@
 {
   "en": {
+    "finishedBy": "finished by",
     "lastMaterialAskRate": "latest material ask rate",
     "currentMaterialAskRate": "current material ask rate",
     "exchangeRateMaterial": "exchange rate material",
@@ -650,6 +651,7 @@
     "stage.finishing": "Finishing"
   },
   "kh": {
+    "finishedBy": "បញ្ចប់ដោយ",
     "lastMaterialAskRate": "អត្រាលក់ចុងក្រោយ",
     "currentMaterialAskRate": "អត្រាលក់ចេញបច្ចុប្បន្ន",
     "exchangeRateMaterial": "អត្រាលោហះធាតុ",

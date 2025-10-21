@@ -366,6 +366,11 @@ export const useJewelry = () => {
             params: filter
         });
     };
+
+    const finished = async (filter: any) => {
+        return await useAuthFetch('/api/jewelry/finished', {key: 'finished', params: filter});
+    }
+
     return ({
         currenStatus,
         stages,
@@ -389,6 +394,7 @@ export const useJewelry = () => {
         recover,
         updateAssemblyData,
         setSeller,
-        listSeller
+        listSeller,
+        finished
     });
 }
