@@ -18,6 +18,7 @@ interface ListData {
 	netLevel: number;
 	weightNet: number;
 	dayIndex: number;
+	metaData?: any
 }
 
 interface SummaryItem {
@@ -45,58 +46,84 @@ const bind = shallowRef({
 	event: {}
 });
 
-const {getDate} = useDate();
+const {getDate, endOfMonth} = useDate();
 const daysInMonth = computed(() => {
-	return Array.from({length: 31}, (_, i) => i + 1);
+	return Array.from({length: getDate(endOfMonth(new Date(prop.endDate)))}, (_, i) => i + 1);
 })
 
 const groups = ref<any[]>([]);
-const filter = ref({
+
+const filter = ref<any>({
 	groupName: null,
-	materialCode: null,
+	materialCode: ['K', 'KW'],
 	isNet: false,
 })
-const listDataArray: ListData[] = Array.from({length: 2000}, (_, i) => {
-	const day = Math.floor(Math.random() * 15) + 1;
-	const finishedAt = new Date(`2025-10-${String(day).padStart(2, '0')}`)
-	const netLevel = Math.floor(Math.random() * 100) + 1;// netLevel between 1 and 100
-	const weight = parseFloat((Math.random() * (3000 - 50) + 50).toFixed(2));
-	const weightNet = calculateNetWeight(weight, netLevel);
-	return {
-		index: i + 1,
-		finishedAt,
-		customerId: 10 + i,
-		categoryId: (i % 3) + 1,
-		jewelryId: 5000 + i + 1,
-		code: `JWL-${String(i + 1).padStart(3, '0')}`,
-		weight, // weight between 5 and 15
-		materialCode: ['K', 'KW', 'S'][i % 3],
-		groupName: ['Somnang', 'CEO', 'HEATY'][i % 3],
-		netLevel,
-		weightNet,
-		dayIndex: getDate(finishedAt),
-	}
-});
+// const listDataArray: ListData[] = Array.from({length: 1000}, (_, i) => {
+// 	const day = Math.floor(Math.random() * 15) + 1;
+// 	const finishedAt = new Date(`2025-10-${String(day).padStart(2, '0')}`)
+// 	const netLevel = Math.floor(Math.random() * 100) + 1;// netLevel between 1 and 100
+// 	const weight = parseFloat((Math.random() * (3000 - 50) + 50).toFixed(2));
+// 	const weightNet = calculateNetWeight(weight, netLevel);
+// 	const materialCodeOptions = ['K', 'KW', 'S'];
+// 	const groupNameOptions = ['Somnang', 'CEO', 'HEATY'];
+//
+// 	const materialCode = materialCodeOptions[Math.floor(Math.random() * materialCodeOptions.length)];
+// 	const groupName = groupNameOptions[Math.floor(Math.random() * groupNameOptions.length)];
+//
+// 	return {
+// 		index: i + 1,
+// 		finishedAt,
+// 		customerId: 10 + i,
+// 		categoryId: (i % 3) + 1,
+// 		jewelryId: 5000 + i + 1,
+// 		code: `JWL-${String(i + 1).padStart(3, '0')}`,
+// 		weight, // weight between 5 and 15
+// 		materialCode,
+// 		groupName,
+// 		netLevel,
+// 		weightNet,
+// 		dayIndex: getDate(finishedAt),
+// 	}
+// });
 
-const responseData = ref(null);
+const responseData = ref<ListData[]>([]);
 
 
 const loading = ref(false);
 const fetchData = async () => {
 	loading.value = true;
-	responseData.value = await useReport().manufacturingDailyTrackingCount({
+	const {records} = await useJewelry().finished({
 		startDate: defaultDateFormat(prop.startDate),
 		endDate: defaultDateFormat(prop.endDate),
 	});
+	if (records) {
+		responseData.value = Array.from(records).map((record: any, index: number) => {
+			const dayIndex = getDate(new Date(record.finishedAt));
+			return {
+				index,
+				dayIndex,
+				categoryId: record.categoryId,
+				code: record.jewelryCode,
+				customerId: record.customerId,
+				finishedAt: record.finishedAt,
+				groupName: record.customerGroup,
+				jewelryId: record.id,
+				materialCode: record.materialCode,
+				netLevel: record.netLevel,
+				weight: record.updatedWeight,
+				weightNet: calculateNetWeight(record.updatedWeight, record.netLevel),
+				metaData: {...record},
+			}
+		});
+	}
 	loading.value = false;
 }
 
-function getDaySummaries(data: typeof listDataArray): SummaryItem[] {
-	const days = [...new Set(data.map(item => item.dayIndex))].sort((a, b) => a - b);
-	return days.map((day, i) => {
+function getDaySummaries(data: typeof responseData.value): SummaryItem[] {
+	const triggerDaysByMonth = getDate(new Date(prop.endDate));
+	const countDays = Array.from({length: triggerDaysByMonth}, (_, i) => i + 1);
+	return countDays.map((day, i) => {
 		let filtered = data.filter(item => item.dayIndex === day);
-
-
 		return {
 			day,
 			index: i + 1,
@@ -108,14 +135,29 @@ function getDaySummaries(data: typeof listDataArray): SummaryItem[] {
 }
 
 const newArrayData = computed<SummaryItem[]>(() => {
-	if (listDataArray.length === 0) return [];
-	groups.value = [...new Set(listDataArray.map(l => l.groupName))];
-	let filtered = listDataArray ?? []
-	if (filter.value.materialCode) {
-		filtered = filtered.filter(item => item.materialCode === filter.value.materialCode);
+	if (responseData.value.length === 0) return [];
+	groups.value = [...new Set(responseData.value.map(l => l.groupName))];
+	let filtered = responseData.value ?? []
+	if (Array.isArray(filter.value.materialCode) && filter.value.materialCode.length > 0) {
+		filtered = filtered.filter(item => filter.value.materialCode.includes(item.materialCode));
 	}
+
+	if (typeof filter.value.groupName === 'string' && filter.value.groupName.trim() !== '') {
+		filtered = filtered.filter(item => item.groupName === filter.value.groupName);
+	}
+
+
 	return getDaySummaries(filtered);
 });
+
+const getByGroup = (group: string) => {
+	if (!responseData.value) return [];
+	let filtered = responseData.value;
+	if (Array.isArray(filter.value.materialCode) && filter.value.materialCode.length > 0) filtered = filtered.filter(item => filter.value.materialCode.includes(item.materialCode));
+	return Array.from(filtered).filter(item => item.groupName === group);
+}
+
+const tests = ref([])
 
 const chartConfig = computed(() => {
 
@@ -137,7 +179,11 @@ const chartConfig = computed(() => {
 					borderColor: filter.value.isNet ? '#FF6D00' : 'green',
 					type: 'line',
 					order: 0,
-					yAxisID: 'y1'
+					yAxisID: 'y1',
+					datalabels: {
+						align: 'end',
+						anchor: 'end'
+					}
 				},
 			]
 		},
@@ -157,7 +203,8 @@ const chartConfig = computed(() => {
 					color: 'white',
 					font: useChart().label,
 					formatter: Math.round,
-					padding: 4
+					padding: 4,
+					borderRadius: 4,
 				},
 				legend: {
 					display: true,
@@ -220,11 +267,12 @@ const chartConfig = computed(() => {
 					const label = chart.data.labels[index];
 					const value = chart.data.datasets[datasetIndex].data[index];
 
-					filteredArray = Array.from(listDataArray).filter(item => item.dayIndex === label);
+					if (label) filteredArray = Array.from(responseData.value).filter(item => item.dayIndex === label);
+					tests.value = filteredArray;
 					component.value = ReportDialogFinishedJW;
 					bind.value = {
 						prop: {
-							items: filteredArray
+							items: filteredArray ?? []
 						},
 						event: {
 							close: () => {
@@ -243,8 +291,8 @@ const chartConfig = computed(() => {
 	};
 	return config
 })
-watch(() => prop.startDate, () => {
-	fetchData();
+watch(() => prop.startDate, (newValue) => {
+	if (newValue) fetchData();
 }, {
 	deep: true,
 	immediate: true,
@@ -259,29 +307,74 @@ watch(() => prop.startDate, () => {
 	>
 		<UtilLoading v-if="loading"/>
 		<div v-else>
+			<div class="d-flex flex-row justify-center font-weight-bold pa-2">បញ្ចប់គ្រឿងប្រចាំខែ</div>
+			<v-divider/>
 			<div class="d-flex flex-row ga-2 pa-2">
 				<div>
 					<v-select
 						clearable
-						:label="$t('group')"
-						:items="groups"
-						hide-details
-						min-width="180"
-						v-model="filter.groupName"
-					/>
-				</div>
-				<div>
-					<v-select
-						clearable
+						multiple
 						:label="$t('material')"
 						:items="['K', 'KW', 'S']"
 						hide-details
 						min-width="180"
+						chips
+						closable-chips
 						v-model="filter.materialCode"
 					/>
 				</div>
 				<div>
+					<v-sheet
+						class="pl-1 pb-1"
+						max-width="1000"
+					>
+						<v-slide-group
+							v-model="filter.groupName"
+							center-active
+							show-arrows
+						>
+							<v-slide-group-item
+								v-for="n in groups"
+								:key="n"
+								:value="n"
+								v-slot="{ isSelected, toggle }"
+							>
+								<v-card
+									:border="!isSelected"
+									variant="tonal"
+									class="mr-1 pa-1 text-body-2"
+									:color="isSelected ? 'primary' : ''"
+									width="180"
+									@click="toggle"
+								>
+									<div class="font-weight-medium">{{ n }}</div>
+									<div class="d-flex flex-row justify-start ga-1 align-center">
+										{{ $t('total') }}:
+										<b>
+											{{ formatNum(sumKeys(getByGroup(n), ['weight'])) }}
+										</b>
+										<v-badge
+											content="សុទ្ធ"
+											color="primary"
+										>
+											<v-chip
+												size="small"
+												color="accent"
+												class="font-weight-bold"
+											>
+												{{ formatNum(sumKeys(getByGroup(n), ['weightNet'])) }}
+											</v-chip>
+										</v-badge>
+									</div>
+								</v-card>
+							</v-slide-group-item>
+						</v-slide-group>
+					</v-sheet>
+				</div>
+
+				<div>
 					<v-switch
+						inset
 						density="compact"
 						color="accent"
 						hide-details

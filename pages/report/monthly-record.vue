@@ -4,7 +4,7 @@
 >
 import {useDate} from "vuetify";
 
-const {startOfMonth, endOfMonth} = useDate()
+const {startOfMonth, endOfMonth, getMonth, getYear} = useDate()
 
 const startDate = ref<any>();
 const endDate = ref<any>();
@@ -12,15 +12,21 @@ const endDate = ref<any>();
 
 const selectMonth = (month: number, year: number) => {
 	if (!month || !year) return;
+	const isCurrentDate = getYear(new Date()) === year && getMonth(new Date()) === month;
+	console.log(isCurrentDate);
 	const triggerDate = new Date(year, month, 15);
 	startDate.value = startOfMonth(triggerDate);
-	endDate.value = endOfMonth(triggerDate);
+	if (isCurrentDate) {
+		endDate.value = new Date();
+	} else {
+		endDate.value = endOfMonth(triggerDate);
+	}
 };
 
 
 onBeforeMount(() => {
 	startDate.value = startOfMonth(new Date());
-	endDate.value = endOfMonth(new Date());
+	endDate.value = new Date();
 })
 
 </script>
