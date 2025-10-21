@@ -2,7 +2,14 @@
 	setup
 	lang="ts"
 >
+import {useDate} from "vuetify";
+
 const {back} = useRouter();
+
+const {startOfMonth} = useDate()
+
+const startDate = startOfMonth(new Date());
+const endDate = new Date().toString();
 
 onMounted(async () => {
 	await useEntryCategory().list();
@@ -29,6 +36,12 @@ onMounted(async () => {
 		class="overflow-y-auto"
 		:height="$vuetify.display.height -100"
 	>
+		<div>
+			<ReportCardRecord
+				:start-date="startDate"
+				:end-date="endDate"
+			/>
+		</div>
 		<div class="pa-2 font-weight-bold">ផ្នែកបញ្ជី</div>
 		<ReportDashboardElementEntryStatus/>
 		<div class="pa-2 font-weight-bold">ផ្នែកគ្រឿង</div>
