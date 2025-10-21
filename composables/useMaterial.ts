@@ -121,7 +121,6 @@ export const useMaterial = () => {
         return materialCategoryMap;
     }
 
-
     const listInventoryMaterial = async (forceFetch: Boolean = true, params: any) => {
         const materialInventories = useState<any>('materialInventories');
         if (forceFetch) {
@@ -146,6 +145,18 @@ export const useMaterial = () => {
         }
         return inventoryMaterialMap.value;
     };
+
+    const updateExchangeRate = async (body: any) => {
+        return await useAuthFetch<any>('/api/pos/material/exchange/update_rate', {body, method: 'put'});
+    }
+    const listExchangeHistory = async (code: string) => {
+        return await useAuthFetch<any>('/api/pos/material/exchange/history_material_code', {
+            params: {
+                materialCode: code,
+                method: 'GET'
+            }
+        })
+    }
     return ({
         list,
         listHolder,
@@ -161,6 +172,9 @@ export const useMaterial = () => {
         map,
         inventoryMaterialMap,
         categoryCategoryMap,
-        upsertMaterialCategory
+        upsertMaterialCategory,
+
+        updateExchangeRate,
+        listExchangeHistory,
     });
 }

@@ -2,7 +2,7 @@
 	setup
 	lang="ts"
 >
-const props = defineProps<{ stones: any[] }>()
+const props = defineProps<{ items: any[] }>()
 
 const emit = defineEmits<{
 	(e: 'close'): void;
@@ -18,15 +18,20 @@ const selectItem = (e: any) => {
 	if (e) selectedStone.value = e;
 	dialog.value = true;
 }
-watch(() => props.stones, (newValue: any[]) => {
-	arrStones.value = newValue
+
+
+watch(() => props.items, (newValue: any[]) => {
+	arrStones.value = [...newValue];
+}, {
+	deep: true,
+	immediate: true,
 })
 </script>
 
 <template>
 	<PaymentStoneCart
 		v-model:stones="arrStones"
-		#default="{stones, add, remove,reset}"
+		#default="{ add, remove,reset}"
 	>
 		<UtilDialogCard
 			:title
@@ -46,7 +51,7 @@ watch(() => props.stones, (newValue: any[]) => {
 				</v-sheet>
 				<PaymentTableStoneSell
 					height="545"
-					:model-value="stones"
+					:model-value="arrStones"
 					@remove="remove"
 				/>
 			</div>
@@ -55,7 +60,7 @@ watch(() => props.stones, (newValue: any[]) => {
 					variant="flat"
 					append-icon="mdi-check"
 					text="ok"
-					:disabled="stones.length === 0"
+					:disabled="arrStones.length === 0"
 					@click="emit('submit',arrStones)"
 
 				/>
